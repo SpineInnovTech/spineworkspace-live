@@ -1,20 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 let cookieValue: string | undefined;
-let legacyCookieValue: string | undefined;
+let signedInAt = 0;
 const { verifyCredential } = vi.hoisted(() => ({ verifyCredential: vi.fn() }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("./credential", () => ({ verifyCredential }));
-vi.mock("next/headers", () => ({
-  cookies: async () => ({
-    get: (name: string) =>
-      name === "iw_session" && cookieValue !== undefined
-        ? { name, value: cookieValue }
-        : name === "DS" && legacyCookieValue !== undefined
-          ? { name, value: legacyCookieValue }
-          : undefined,
-  }),
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+// The Console session cookie pair (ADR-2026-11-20-01): a credential with signed state.
+vi.mock("./console-session", async (original) => ({
+  ...(await original<typeof import("./console-session")>()),
+  readConsoleSession: async () =>
+    cookieValue === undefined
+      ? null
+      : {
+          credential: cookieValue,
+          state: {
+            principalId: "user-1",
+            tenantId: "tenant-a",
+            credentialBinding: "0".repeat(64),
+            signedInAt,
+            expiresAt: signedInAt + 8 * 60 * 60,
+            credentialExpiresAt: signedInAt + 900,
+          },
+        },
 }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -22,7 +31,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { getGatewaySessionCredential, resolveActor } from "./session";
+import { getGatewaySessionCredential, reauthenticationRequired, resolveActor } from "./session";
 import { resolveBoardActor } from "./board/authority";
 import { getViewer, requirePlatformOwner } from "./viewer";
 import { callGateway } from "./board/upstream";
@@ -34,7 +43,7 @@ function request(headers: Record<string, string> = {}): Request {
 describe("Platform identity authority", () => {
   beforeEach(() => {
     cookieValue = undefined;
-    legacyCookieValue = undefined;
+    signedInAt = Math.floor(Date.now() / 1000) - 60;
     verifyCredential.mockReset();
     verifyCredential.mockResolvedValue({ ok: false, error: "Invalid credential", status: 401 });
   });
@@ -73,7 +82,7 @@ describe("Platform identity authority", () => {
       userId: "user-1",
       tenantId: "tenant-a",
       workspaceId: "workspace-a",
-      profile: "member",
+      profile: "admin",
     });
     expect(
       await resolveActor(
@@ -86,6 +95,7 @@ describe("Platform identity authority", () => {
       via: "session",
     });
     expect(await getGatewaySessionCredential()).toBe("verified-token");
+    expect(verifyCredential).toHaveBeenCalledWith("verified-token", { principalId: "user-1", tenantId: "tenant-a" });
     expect(await getViewer()).toMatchObject({
       userId: "user-1",
       tenantId: "tenant-a",
@@ -117,7 +127,7 @@ describe("Platform identity authority", () => {
         userId: "user-1",
         tenantId: "tenant-a",
         workspaceId: "workspace-a",
-        profile: "member",
+        profile: "admin",
       })
       .mockResolvedValue({ ok: false, error: "Gateway unavailable", status: 503 });
     const current = request({ authorization: "Bearer unrelated-token" });
@@ -138,26 +148,51 @@ describe("Platform identity authority", () => {
     expect(verifyCredential).toHaveBeenCalledTimes(2);
   });
 
-  it("uses a verified legacy cookie fallback and keeps it paired with its actor", async () => {
-    cookieValue = "invalid-primary";
-    legacyCookieValue = "verified-legacy";
-    verifyCredential.mockImplementation(async (credential: string) =>
-      credential === legacyCookieValue
-        ? {
-            ok: true,
-            userId: "legacy-user",
-            tenantId: "tenant-b",
-            workspaceId: "workspace-b",
-            profile: "member",
-          }
-        : { ok: false, error: "Invalid credential", status: 401 }
-    );
-    const current = request();
-    expect(await resolveActor(current)).toMatchObject({ userId: "legacy-user" });
-    cookieValue = "changed-cookie";
-    legacyCookieValue = undefined;
-    expect(await getGatewaySessionCredential(current)).toBe("verified-legacy");
-    expect(verifyCredential).toHaveBeenCalledTimes(2);
+  it("gives a verified member no Console session", async () => {
+    cookieValue = "member-token";
+    verifyCredential.mockResolvedValue({
+      ok: true,
+      userId: "user-1",
+      tenantId: "tenant-a",
+      workspaceId: "workspace-a",
+      profile: "member",
+    });
+    expect(await resolveActor(request())).toBeNull();
+    expect(await getViewer()).toBeNull();
+    expect(await getGatewaySessionCredential()).toBeNull();
+  });
+
+  it("keeps reads open but refuses changes after the recent sign-in window", async () => {
+    cookieValue = "admin-token";
+    signedInAt = Math.floor(Date.now() / 1000) - 16 * 60;
+    verifyCredential.mockResolvedValue({
+      ok: true,
+      userId: "user-1",
+      tenantId: "tenant-a",
+      workspaceId: "workspace-a",
+      profile: "admin",
+    });
+    const read = new Request("https://platform.test/api/v1/members", { method: "GET" });
+    const change = new Request("https://platform.test/api/v1/members", { method: "POST" });
+    expect(await resolveActor(read)).toMatchObject({ userId: "user-1", via: "session" });
+    expect(await resolveActor(change)).toBeNull();
+    expect(await reauthenticationRequired(change)).toBe(true);
+    expect(await reauthenticationRequired(read)).toBe(false);
+  });
+
+  it("allows changes within 15 minutes of sign-in", async () => {
+    cookieValue = "admin-token";
+    signedInAt = Math.floor(Date.now() / 1000) - 5 * 60;
+    verifyCredential.mockResolvedValue({
+      ok: true,
+      userId: "user-1",
+      tenantId: "tenant-a",
+      workspaceId: "workspace-a",
+      profile: "admin",
+    });
+    const change = new Request("https://platform.test/api/v1/members", { method: "PATCH" });
+    expect(await resolveActor(change)).toMatchObject({ userId: "user-1" });
+    expect(await reauthenticationRequired(change)).toBe(false);
   });
 
   it("shares in-flight verification for the same request and verifies bearer fallback", async () => {

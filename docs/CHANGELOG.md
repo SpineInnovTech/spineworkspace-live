@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-20 — Platform Console administrator sign-in with its own session
+
+- The Platform Console (`apps/platform`, the console of record) now has its own administrator sign-in at `/login`, following the Figma "Spine Platform" sign-in design. Identity is One Auth (Neon Auth). Membership and role come from the Gateway on every request.
+- Only organization owners and admins receive a Console session. Platform operators land on the Control Board, and organization admins on their own board. Everyone else is refused and pointed to the Workbench.
+- The session is separate and stricter: host-only `SameSite=Strict` cookies, an 8-hour absolute lifetime that renewal cannot extend, and changes need a sign-in within 15 minutes. Console sign-in and sign-out leave the Workbench session alone.
+- The production release contract now requires `NEON_AUTH_URL` on Platform versions.
+- Proof: platform vitest 915/916; the one failure is the pre-existing provisioned-catalog drift, which no file in this change feeds. Typecheck is clean, `build:cf:prod` and `wrangler deploy --dry-run` pass, and the architecture, web-authority, runtime-boundary, deployment-policy, governed-wiring, release-contract, evidence and repository-boundary gates pass.
+- Unproven: live sign-in. Neon Auth still rejects `https://platform.spineworkspace.com` (`INVALID_ORIGIN`) until that origin is added to its trusted domains, and the Console is not yet released.
+- Trace: SPINE-AUTH, SPINE-UI, SPINE-SEC
+- Boundary: no release, DNS, secret or Neon Auth setting was changed.
+- Evidence: docs/canonical/adr/ADR-2026-11-20-01-platform-console-administrator-sign-in.md
+
 ## 2026-11-20 — Platform backends released from main; D1 owner schema applied
 
 - Repaired three production configs that the 2026-11-18 consolidation (`5dbd1ec8`) had broken: Tenants and Connector had duplicate `vars` tables, and Connector Sync had a duplicate `SYNC_QUEUE` producer. Every `services/*` production lane now passes `wrangler deploy --dry-run`.

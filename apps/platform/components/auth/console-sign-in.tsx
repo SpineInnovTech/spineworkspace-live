@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button, Input, Label, LogoMark } from "@spineworkspace/design-system/primitives";
+import { Fingerprint } from "lucide-react";
+import { LogoMark } from "@spineworkspace/design-system/primitives";
 
 type TenantChoice = { id: string; name: string };
 type Problem = { title: string; detail?: string; workbench?: boolean };
@@ -157,53 +158,93 @@ export function ConsoleSignIn({
     void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next, tenantId));
   }
 
-  return (
-    <main className="flex min-h-dvh items-center justify-center bg-background p-6">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-2">
-          <LogoMark size="sm" />
-          <div className="leading-none">
-            <p className="text-sm font-semibold leading-6 tracking-tight">SpineWorkspace</p>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Platform Console
-            </p>
-          </div>
-        </div>
+  const workbench = (path: string) => (workbenchOrigin ? `${workbenchOrigin}${path}` : null);
+  const links = [
+    { label: "Create account", href: workbench("/signup") },
+    { label: "Recover access", href: workbench("/auth/forgot-password") },
+    { label: "Accept invitation", href: workbench("/invitations/accept") },
+  ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
-        <section aria-labelledby="console-sign-in-title" className="rounded-lg border border-border bg-card p-6 shadow-sm">
-          <h1 id="console-sign-in-title" className="text-xl font-semibold tracking-tight">
-            Administrator sign-in
+  return (
+    <main className={`console-sign-in flex min-h-dvh bg-[var(--cs-canvas)] text-[var(--cs-ink)] ${styles}`}>
+      <section
+        aria-label="Spine Intelligence Platform"
+        className="relative hidden w-[52.5%] flex-col justify-between bg-[var(--cs-blue)] p-12 text-white lg:flex"
+      >
+        <BrandBadge />
+        <div className="max-w-xl">
+          <span className="inline-flex rounded-[14px] border border-[var(--cs-line)] bg-white/95 px-2 py-0.5 text-xs leading-5 text-[var(--cs-muted)]">
+            Platform Console
+          </span>
+          <h1 className="mt-4 text-5xl font-semibold leading-[1.05] tracking-[-0.025em]">
+            Run your business through one governed operating environment.
           </h1>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">
-            For organization administrators and platform operators. Use your SpineWorkspace account.
+          <p className="mt-6 max-w-lg text-base leading-7 text-white/75">
+            One Auth establishes identity. One Access resolves the organization, domain, data, tools, and actions
+            available to you.
+          </p>
+          <ul className="mt-12 grid max-w-[36rem] grid-cols-3 gap-3">
+            {[
+              ["Identity", "Verified session"],
+              ["Authority", "Policy-scoped access"],
+              ["Continuity", "Resumable Work"],
+            ].map(([label, value]) => (
+              <li key={label} className="rounded-[22px] border border-[var(--cs-line)] bg-white/5 p-4">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/70">{label}</p>
+                <p className="mt-1 text-sm leading-5">{value}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="text-xs leading-4 text-white/60">Spine Intelligence Platform · One Auth · One Access</p>
+      </section>
+
+      <section className="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-10">
+        <div className="mb-8 w-full max-w-[36rem] lg:hidden">
+          <BrandBadge compact />
+        </div>
+        <div className="w-full max-w-[36rem] rounded-[22px] border border-[var(--cs-line)] bg-white/80 px-6 py-7 shadow-sm sm:px-8">
+          <span
+            aria-hidden="true"
+            className="flex size-11 items-center justify-center rounded-[22px] bg-[var(--cs-blue)]/10 text-[var(--cs-blue)]"
+          >
+            <Fingerprint className="size-5" />
+          </span>
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--cs-muted)]">
+            Administrators
+          </p>
+          <h2 id="console-sign-in-title" className="mt-1 text-2xl font-semibold leading-8">
+            Welcome back
+          </h2>
+          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--cs-muted)]">
+            Sign in through One Auth to administer your organizations and the Platform.
           </p>
 
           {!authUrl ? (
-            <p role="alert" className="mt-5 rounded-md border border-border bg-muted/40 p-3 text-sm leading-6">
-              Sign-in isn&apos;t configured for this deployment. Set <code className="font-mono">NEON_AUTH_URL</code>{" "}
-              to the One Auth endpoint.
+            <p role="alert" className="mt-6 rounded-[14px] border border-[var(--cs-line)] bg-[var(--cs-canvas)] p-4 text-sm leading-6">
+              Sign-in isn&apos;t configured for this deployment. Set <code className="font-mono">NEON_AUTH_URL</code> to
+              the One Auth endpoint.
             </p>
           ) : tenants.length ? (
-            <div className="mt-5 space-y-3" aria-label="Choose organization">
+            <div className="mt-6 space-y-3" role="group" aria-label="Choose organization">
               <p className="text-sm font-medium">Choose the organization to administer</p>
               {tenants.map((tenant) => (
-                <Button
+                <button
                   key={tenant.id}
                   type="button"
-                  variant="outline"
                   disabled={pending}
-                  className="min-h-11 w-full justify-start whitespace-normal text-left"
+                  className="cs-control w-full justify-start border border-[var(--cs-line)] bg-white text-left hover:bg-[var(--cs-canvas)]"
                   onClick={() => choose(tenant.id)}
                 >
                   {tenant.name}
-                </Button>
+                </button>
               ))}
             </div>
           ) : (
-            <form className="mt-5 space-y-4" onSubmit={submit} noValidate={false}>
-              <div className="space-y-1.5">
-                <Label htmlFor="console-email">Email</Label>
-                <Input
+            <form className="mt-6 space-y-4" onSubmit={submit} aria-labelledby="console-sign-in-title">
+              <label className="block space-y-1.5">
+                <span className="text-sm font-medium">Work email</span>
+                <input
                   id="console-email"
                   type="email"
                   autoComplete="username"
@@ -211,21 +252,12 @@ export function ConsoleSignIn({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   disabled={pending}
+                  className="cs-control cs-input w-full"
                 />
-              </div>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="console-password">Password</Label>
-                  {workbenchOrigin ? (
-                    <a
-                      className="text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
-                      href={`${workbenchOrigin}/auth/forgot-password`}
-                    >
-                      Forgot password?
-                    </a>
-                  ) : null}
-                </div>
-                <Input
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-sm font-medium">Password</span>
+                <input
                   id="console-password"
                   type="password"
                   autoComplete="current-password"
@@ -233,32 +265,79 @@ export function ConsoleSignIn({
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   disabled={pending}
+                  className="cs-control cs-input w-full"
                 />
-              </div>
-              <Button type="submit" className="w-full" disabled={pending || !email.trim() || !password}>
+              </label>
+              <button
+                type="submit"
+                disabled={pending || !email.trim() || !password}
+                className="cs-control w-full justify-center bg-[var(--cs-blue)] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[var(--cs-blue-strong)] disabled:opacity-60"
+              >
                 {pending ? "Signing in…" : "Sign in"}
-              </Button>
+              </button>
             </form>
           )}
 
           {problem ? (
-            <div role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm leading-6">
+            <div role="alert" className="mt-4 rounded-[14px] border border-red-500/30 bg-red-500/10 p-3 text-sm leading-6">
               <p className="font-medium">{problem.title}</p>
-              {problem.detail ? <p className="text-muted-foreground">{problem.detail}</p> : null}
+              {problem.detail ? <p className="text-[var(--cs-muted)]">{problem.detail}</p> : null}
               {problem.workbench && workbenchOrigin ? (
-                <a className="mt-1 inline-block font-medium underline underline-offset-4" href={`${workbenchOrigin}/login`}>
+                <a className="mt-1 inline-block font-medium text-[var(--cs-link)] underline-offset-4 hover:underline" href={`${workbenchOrigin}/login`}>
                   Open the Workbench instead
                 </a>
               ) : null}
             </div>
           ) : null}
-        </section>
 
-        <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-          Signing in here doesn&apos;t sign you in to the Workbench. The Console session ends after 8 hours, and
-          changes ask you to sign in again after 15 minutes.
-        </p>
-      </div>
+          {links.length ? (
+            <nav aria-label="Account help" className="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--cs-line)] pt-5">
+              {links.map((link) => (
+                <a key={link.label} href={link.href} className="text-sm font-medium text-[var(--cs-link)] underline-offset-4 hover:underline">
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          ) : null}
+          <p className="mt-4 text-xs leading-5 text-[var(--cs-muted)]">
+            Authentication establishes identity only. Provider, domain, record, and action authority are evaluated
+            separately. This Console keeps its own session: it ends after 8 hours, changes ask you to sign in again
+            after 15 minutes, and signing in here doesn&apos;t sign you in to the Workbench.
+          </p>
+        </div>
+      </section>
     </main>
+  );
+}
+
+/** Figma "Spine Platform" sign-in palette, scoped to this page. */
+const styles = [
+  "[--cs-blue:#0665ff]",
+  "[--cs-blue-strong:#0459df]",
+  "[--cs-link:#0459df]",
+  "[--cs-ink:#08092e]",
+  "[--cs-muted:#586581]",
+  "[--cs-line:rgba(21,66,133,0.13)]",
+  "[--cs-canvas:#f6faff]",
+  "[&_.cs-control]:inline-flex [&_.cs-control]:h-11 [&_.cs-control]:items-center [&_.cs-control]:rounded-[14px] [&_.cs-control]:px-4 [&_.cs-control]:text-sm",
+  "[&_.cs-control]:outline-none [&_.cs-control:focus-visible]:ring-2 [&_.cs-control:focus-visible]:ring-[var(--cs-blue)] [&_.cs-control:focus-visible]:ring-offset-2",
+  "[&_.cs-input]:border [&_.cs-input]:border-[var(--cs-line)] [&_.cs-input]:bg-white [&_.cs-input]:px-3 [&_.cs-input]:shadow-[0_1px_2px_rgba(0,0,0,0.05)]",
+].join(" ");
+
+function BrandBadge({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={`inline-flex w-fit items-center gap-2 rounded-[22px] px-4 py-2.5 ${
+        compact ? "border border-[var(--cs-line)] bg-white" : "bg-white"
+      }`}
+    >
+      <LogoMark size="sm" />
+      <div className="leading-none">
+        <p className="text-sm font-semibold leading-5 text-[var(--cs-ink)]">
+          Spine <span className="text-[var(--cs-blue)]">InnovTech</span>
+        </p>
+        <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--cs-muted)]">Platform</p>
+      </div>
+    </div>
   );
 }

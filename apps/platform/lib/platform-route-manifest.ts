@@ -51,6 +51,7 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/health", "Console"],
   ["/intelligence", "Console"],
   ["/knowledge", "Console"],
+  ["/login", "Console"],
   ["/memory", "Console"],
   ["/organization", "Console"],
   ["/overview", "Console"],

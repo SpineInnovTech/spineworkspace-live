@@ -66,7 +66,8 @@ const platformBindings = [
   { name: "IW_ONBOARDING_SECRET", type: "secret_text" },
   ...Object.entries({ ENVIRONMENT: "production", IW_GATEWAY_URL: "https://gateway.spineworkspace.com",
     ONE_ACCESS_LOGIN_URL: "https://app.spineworkspace.com/login", AUTH_COOKIE_DOMAIN: "spineworkspace.com",
-    PLATFORM_BOARD_PERSISTENCE: "disabled" }).map(([name, text]) => ({ name, text, type: "plain_text" })),
+    PLATFORM_BOARD_PERSISTENCE: "disabled",
+    NEON_AUTH_URL: "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth" }).map(([name, text]) => ({ name, text, type: "plain_text" })),
 ];
 test("Platform activation requires the production handoff and rejects unverified persistence", () => {
   assert.doesNotThrow(() => assertFrontendVersionBindings("platform", { resources: { bindings: platformBindings } }));
