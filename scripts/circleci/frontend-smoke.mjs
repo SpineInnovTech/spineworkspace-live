@@ -47,19 +47,26 @@ try {
       if (guarded.pathname !== "/login" || guarded.searchParams.get("next") !== setup)
         throw new Error("Guided setup did not preserve its authenticated entry boundary");
     } else if (target === "platform") {
-      const consoleOrigin = `https://platform.${environment === "test" ? "test." : ""}spineworkspace.com`;
-      for (const path of ["/overview", "/integrate", "/integrate/marketplace"]) {
+      // ADR-2026-11-20-01: the Console signs administrators in on its own host.
+      const consoleOrigin = process.env.PLATFORM_SMOKE_ORIGIN
+        || `https://platform.${environment === "test" ? "test." : ""}spineworkspace.com`;
+      for (const path of ["/overview", "/integrate", "/integrate/marketplace", "/control"]) {
         const response = await page.goto(`${consoleOrigin}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
         const failure = publicEntryFailure(`${consoleOrigin}${path}`, response?.status() ?? null, page.url());
         if (failure) throw new Error(failure);
-        await page.getByText("Sign in required", { exact: true }).waitFor();
-        const href = await page.getByRole("link", { name: "Continue with One Access", exact: true }).getAttribute("href");
-        const login = new URL(href);
-        if (login.origin !== app || login.pathname !== "/login" || login.searchParams.get("next") !== "/auth/platform?target=integrations")
-          throw new Error("Platform entry did not preserve the verified Web sign-in handoff");
+        await page.waitForURL((url) => url.pathname === "/login", { timeout: 15000 });
+        const landed = new URL(page.url());
+        if (landed.origin !== new URL(consoleOrigin).origin || landed.searchParams.get("next") !== path)
+          throw new Error("Console entry did not keep the requested page on its own sign-in");
+        await page.getByRole("heading", { name: "Welcome back", exact: true }).waitFor({ timeout: 15000 });
+        if (await page.getByText(/Sign-in isn.t configured/).count()) throw new Error("Console sign-in is not configured");
+        await page.locator('input[type="email"]').waitFor();
+        await page.locator('input[type="password"]').waitFor();
       }
       const denied = await page.request.get(`${consoleOrigin}/api/v1/integration-manager/providers`);
       if (denied.status() !== 401) throw new Error("Platform integration API is not protected");
+      const session = await page.request.get(`${consoleOrigin}/api/v1/auth/session`);
+      if (session.status() !== 401) throw new Error("Console session API reported a session without sign-in");
     } else {
       await visit(apex);
       if (environment === "prod") await visit("https://www.spineworkspace.com");
