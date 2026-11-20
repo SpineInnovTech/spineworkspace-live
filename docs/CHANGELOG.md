@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-20 — Platform backends released from main; D1 owner schema applied
+
+- Repaired three production configs that the 2026-11-18 consolidation (`5dbd1ec8`) had broken: Tenants and Connector had duplicate `vars` tables, and Connector Sync had a duplicate `SYNC_QUEUE` producer. Every `services/*` production lane now passes `wrangler deploy --dry-run`.
+- Applied 18 pending D1 owner migrations after founder approval: 15 to `spineworkspace-spine-cache` and 3 to `spineworkspace-canonical-spine`. All were additive, with no drift. Independent readback shows all applied, and the Time Travel restore points are recorded.
+- Released 13 Workers from `main` `23eecc90`: spine, govern, signals, continuity, mcp-connector, loader, connector-sync, knowledge, iw-agent-runtime, hermes, workflow, mcp-pool and mcp-gateway. This was a direct release from a cloud session because GitHub Actions and CircleCI could not run.
+- Proof: release gates pass (policy, architecture, governed wiring, fabric, governed chain, runtime boundaries, evidence). Per-service build, release check and dry run pass. Live: gateway and MCP health checks plus the Web and Platform entry smoke tests pass after the release.
+- Unproven: the PostgreSQL owner schema (no credential, and no TCP 5432 from cloud sessions), and the authenticated user journey.
+- Not released: pipeline, intelligence, gateway, tenants, connector, context-fetch, platform, web and marketing. Each blocker is listed in the evidence.
+- Trace: SPINE-OPS, SPINE-CONSOLIDATION, SPINE-MEM
+- Boundary: no DNS, route or secret was changed. The rollback versions are in the receipt.
+- Evidence: docs/evidence/2026-11-20/platform-backend-direct-release.md
+
 ## 2026-11-18 — Branch consolidation into staging and main
 
 - Consolidated 24 work branches into `staging` and then `main`: the full dev integration line plus every branch carrying unique work — Vercel Connect organization installations, Spine Dev MCP registration, free-model routing, the published Spine Network marketplace entry, managed-catalog domain grouping, deployable catalog, browser-host redirects, MCP govern/listing fixes, JWT signing policy, release build ordering, Lovable pairing proofs, and the canonical-reconciliation and docs workstreams. Two identical session branches collapsed into one merge; the 11/12-era changelog, KANBAN and evidence records from every branch are preserved.

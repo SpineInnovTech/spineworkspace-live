@@ -1,0 +1,397 @@
+{
+  "schema": "spineworkspace/owner-schema/v1",
+  "scope": "d1-only",
+  "status": "APPLIED",
+  "observedAt": "2026-11-20T14:45:03.231Z",
+  "approval": "founder, in-session 2026-11-20 (Claude Code cloud session)",
+  "timeTravelBookmarksBeforeApply": {
+    "spine-cache": "00000478-00000000-00005129-3776a513fe83a8a7bac6a0aae287752f",
+    "canonical-spine": "0000005d-00000000-00005129-53e13f03c9c0596d85917a8fa4e080da"
+  },
+  "sources": [
+    {
+      "id": "d1-100-pipeline-outbox",
+      "file": "sql-migrations/100_pipeline_outbox_and_tenant_promotion_policy.sql",
+      "sha256": "c54583c3fef14cdeea27a9967a0fe96c31fc58f7a0815f2847a37123fcbf5682",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-103-work-retry-outbox",
+      "file": "sql-migrations/103_work_canonical_retry_outbox.sql",
+      "sha256": "f3be031e1bfcadf437a0b72dc9c51f029589306fc95a2dc3b686308df3167f71",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-109-work-retry-revisions",
+      "file": "sql-migrations/109_work_retry_revisions.sql",
+      "sha256": "d99bbfe13ce2176153cd185d470f288737c87abaf1c4d05d360e4e069e4bff60",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-037-developer-console",
+      "file": "sql-migrations/d1/037_developer_console.sql",
+      "sha256": "10cc08d59a1c920c0cd025085974f514cf7d9e37df88add1bed59e66a0b9da34",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-038-managed-connection-authorizations",
+      "file": "sql-migrations/d1/038_managed_connection_authorizations.sql",
+      "sha256": "a51821b9ce98921b2ff704e4216d9a9f82158f5f0b9682cb7fd886b8a10d65c4",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-039-mcp-discovery",
+      "file": "sql-migrations/d1/039_mcp_discovery.sql",
+      "sha256": "81ce182b864e3ae0020f5a9831c07bd1e0e19e70299f22d825a9c3e5b1c8039d",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-040-personal-hubspot-activations",
+      "file": "sql-migrations/d1/040_personal_hubspot_activations.sql",
+      "sha256": "e9d6b27dd1c757effe57fdeec35fd11307f7a7a793ecdcfc2e502d8a77749275",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-041-organization-installations",
+      "file": "sql-migrations/d1/041_organization_installations.sql",
+      "sha256": "69a9cf37a3eb968aea748d786a09702836918c7de19a87d09b8f7877001b3d98",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-042-mcp-server-instances",
+      "file": "sql-migrations/d1/042_mcp_server_instances.sql",
+      "sha256": "dc75c781663b550f4beb7a401c19ce935618c9bc0c8cdc396b7044963108904b",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-043-mcp-resource-prompt-discovery",
+      "file": "sql-migrations/d1/043_mcp_resource_prompt_discovery.sql",
+      "sha256": "124919b9cfa76f70fed6cc771b9c41b8964ba1ea986afdf51dc306c500b74659",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-intelligence-0005-console",
+      "file": "services/intelligence/migrations/0005_workspace_intelligence_console.sql",
+      "sha256": "2578047f24ceb581003d224c69f4121a372db283cc41ca5718452e8d8605250e",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-pipeline-0016-hydration-evidence",
+      "file": "services/pipeline/migrations/0016_workspace_hydration_evidence.sql",
+      "sha256": "8cf2be16350f3835cd381d8c30332028fcfe0a4e9f1b59628595c27ac3602951",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-pipeline-0017-console",
+      "file": "services/pipeline/migrations/0017_pipeline_console.sql",
+      "sha256": "7ceb8dfa6b347ff72e590711e760d36fc34a9ceb2097b5c4c2b1ed0cbc9234ea",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-pipeline-0018-cache-handoffs",
+      "file": "services/pipeline/migrations/0018_canonical_cache_handoffs.sql",
+      "sha256": "b70ec6c869e58442c4fdc955470400f1dfed615052a4344e65182d866d6a3fa6",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-pipeline-0019-personal-continuity",
+      "file": "services/pipeline/migrations/0019_personal_continuity.sql",
+      "sha256": "8245b02df13e49cdccbce39924fd7dd3ce0f91a8704ad4bef31b9f251e10212d",
+      "target": "spine-cache"
+    },
+    {
+      "id": "d1-govern-001-human-decisions",
+      "file": "services/govern/migrations/001_human_decisions.sql",
+      "sha256": "bedf586a71e1325690e04cbe6b59fb5a55f76c67ee8379c0fed928bbfc997c08",
+      "target": "canonical-spine"
+    },
+    {
+      "id": "d1-govern-002-policy-changes",
+      "file": "services/govern/migrations/002_console_policy_changes.sql",
+      "sha256": "f696394ac7a74f98f2d20dbc0b932f814a005895591bd6b76316af349fadfca7",
+      "target": "canonical-spine"
+    },
+    {
+      "id": "d1-govern-003-execution-refusals",
+      "file": "services/govern/migrations/003_execution_refusals.sql",
+      "sha256": "9bc35e3f7cea4f1bdcccd09d2e24b2fcc7fa95d1f2fa6fb4d7e1ea0104b16b72",
+      "target": "canonical-spine"
+    }
+  ],
+  "before": [
+    {
+      "id": "d1-100-pipeline-outbox",
+      "target": "spine-cache",
+      "state": "partial",
+      "pendingStatements": 3,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-103-work-retry-outbox",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 3,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-109-work-retry-revisions",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 5,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-037-developer-console",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 9,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-038-managed-connection-authorizations",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 2,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-039-mcp-discovery",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 3,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-040-personal-hubspot-activations",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 2,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-041-organization-installations",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 3,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-042-mcp-server-instances",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 9,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-043-mcp-resource-prompt-discovery",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 2,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-intelligence-0005-console",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 4,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0016-hydration-evidence",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 2,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0017-console",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 8,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0018-cache-handoffs",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 1,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0019-personal-continuity",
+      "target": "spine-cache",
+      "state": "absent",
+      "pendingStatements": 6,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-govern-001-human-decisions",
+      "target": "canonical-spine",
+      "state": "absent",
+      "pendingStatements": 4,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-govern-002-policy-changes",
+      "target": "canonical-spine",
+      "state": "absent",
+      "pendingStatements": 5,
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-govern-003-execution-refusals",
+      "target": "canonical-spine",
+      "state": "absent",
+      "pendingStatements": 5,
+      "drift": [],
+      "refusals": []
+    }
+  ],
+  "applied": [
+    "d1-100-pipeline-outbox",
+    "d1-103-work-retry-outbox",
+    "d1-109-work-retry-revisions",
+    "d1-037-developer-console",
+    "d1-038-managed-connection-authorizations",
+    "d1-039-mcp-discovery",
+    "d1-040-personal-hubspot-activations",
+    "d1-041-organization-installations",
+    "d1-042-mcp-server-instances",
+    "d1-043-mcp-resource-prompt-discovery",
+    "d1-intelligence-0005-console",
+    "d1-pipeline-0016-hydration-evidence",
+    "d1-pipeline-0017-console",
+    "d1-pipeline-0018-cache-handoffs",
+    "d1-pipeline-0019-personal-continuity",
+    "d1-govern-001-human-decisions",
+    "d1-govern-002-policy-changes",
+    "d1-govern-003-execution-refusals"
+  ],
+  "after": [
+    {
+      "id": "d1-100-pipeline-outbox",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-103-work-retry-outbox",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-109-work-retry-revisions",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-037-developer-console",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-038-managed-connection-authorizations",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-039-mcp-discovery",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-040-personal-hubspot-activations",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-041-organization-installations",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-042-mcp-server-instances",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-043-mcp-resource-prompt-discovery",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-intelligence-0005-console",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0016-hydration-evidence",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0017-console",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0018-cache-handoffs",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-pipeline-0019-personal-continuity",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-govern-001-human-decisions",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-govern-002-policy-changes",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    },
+    {
+      "id": "d1-govern-003-execution-refusals",
+      "state": "applied",
+      "drift": [],
+      "refusals": []
+    }
+  ]
+}
