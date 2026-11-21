@@ -1,0 +1,47 @@
+{
+  "schema": "spineworkspace/owner-schema-evidence/v1",
+  "observedAt": "2026-11-21T15:01:58.366Z",
+  "pgTarget": {
+    "hyperdriveId": "41b0649f6f274b589bccc9d2e6690637",
+    "endpoint": "ep-polished-meadow-awdoz02w",
+    "database": "neondb"
+  },
+  "beforeApply": [
+    {
+      "id": "pg-100-entity-type-index",
+      "state": "absent"
+    },
+    {
+      "id": "pg-110-work-revision-fence",
+      "state": "absent"
+    },
+    {
+      "id": "pg-111-fortress-episodes",
+      "state": "absent"
+    },
+    {
+      "id": "pg-111-intelligence-runs",
+      "state": "absent"
+    },
+    {
+      "id": "pg-112-intelligence-run-scope",
+      "state": "absent"
+    },
+    {
+      "id": "pg-113-canonical-intake-receipts",
+      "state": "absent"
+    }
+  ],
+  "applied": [
+    "pg-113-canonical-intake-receipts"
+  ],
+  "readbackGateway": [
+    {
+      "id": "pg-113-canonical-intake-receipts",
+      "state": "applied",
+      "missing": [],
+      "stale": []
+    }
+  ],
+  "restoreBranch": "br-wandering-butterfly-aws6yg7c (Neon, parent br-empty-dream-aw2o2h90 at LSN 0/AFC8528)"
+}

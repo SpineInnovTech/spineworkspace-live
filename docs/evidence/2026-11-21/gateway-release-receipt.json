@@ -1,0 +1,16 @@
+{
+  "schema": "spineworkspace/production-release-receipt/v1",
+  "status": "SUCCESS",
+  "runner": "Claude Code cloud session (founder-approved direct release)",
+  "sourceCommitSha": "215edf8cf636d194b62ecb6f21bb4e8bbfd956ea",
+  "serviceDeployments": [
+    {
+      "service": "gateway",
+      "worker": "spineworkspace-gateway",
+      "previousVersionId": "4985c026-d455-4ac6-8515-0032ab707444",
+      "deployedVersionId": "b5bb5afc-a295-4b1c-a492-b7ef8ba0c3dc"
+    }
+  ],
+  "schemaPrerequisite": "pg-113-canonical-intake-receipts applied 2026-11-21; Neon restore branch br-wandering-butterfly-aws6yg7c",
+  "rollback": "wrangler rollback 4985c026-d455-4ac6-8515-0032ab707444 -c services/gateway/wrangler.toml --env prod"
+}
