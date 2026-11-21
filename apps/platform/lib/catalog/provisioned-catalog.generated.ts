@@ -53,7 +53,7 @@ export interface ProvisionedAppRoute {
 export const PROVISIONED_CATALOG_SOURCES = {
   "mcpRegistry": {
     "path": "config/capabilities/mcp-global.json",
-    "sha256": "366aac555e1299c82d9ac5112e848f8c5322591d6ef784ffd4ec91bcf5d05509"
+    "sha256": "224a9f6e4ec93ec3aa5a9d0307c4a8a5a735ce43da0c934325c1fd889ac3ae79"
   },
   "hosts": {
     "path": "config/hosts/host-adapters.json",
@@ -61,7 +61,7 @@ export const PROVISIONED_CATALOG_SOURCES = {
   },
   "capabilities": {
     "path": "config/capabilities/capability-registry.json",
-    "sha256": "34849a608fc87b631ea8708270f4c1e9e9a622e23ec216ee9b0b2dc2b9545e89"
+    "sha256": "8fa90260be214cdafd01630a1c5131b7b9800966576fcbe857866a288bd15a6d"
   },
   "composio": {
     "path": "config/providers/composio-provisioning.json",
@@ -98,6 +98,7 @@ export const PROVISIONED_MCP_SERVERS: readonly ProvisionedMcpServer[] = [
   {"id":"customer-io","name":"Customer Io","bindingKey":"customer-io","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/customer.svg","transport":"http","ownerPlane":"spine-capability","state":"configured","activation":"on_demand","global":false,"discoverable":true,"capabilities":["messaging.campaign.manage","messaging.customer.manage"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","opencode","windsurf"]},
   {"id":"deepwiki","name":"Deepwiki","bindingKey":"deepwiki","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/deepwiki.svg","transport":"http","ownerPlane":"engineering","state":"available","activation":"always","global":true,"discoverable":true,"capabilities":[],"connectedHosts":["claude-code","claude-desktop","codex","cursor","devin","opencode","windsurf"]},
   {"id":"descope","name":"Descope","bindingKey":"descope","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/descope.svg","transport":"http","ownerPlane":"spine-capability","state":"disabled","activation":"dormant","global":false,"discoverable":false,"capabilities":["identity.project.manage","identity.user.manage"],"connectedHosts":["claude-code","codex","cursor","windsurf"]},
+  {"id":"dev-mcp","name":"Dev MCP","bindingKey":"spineworkspace-dev-mcp","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/spineworkspace.svg","transport":"http","ownerPlane":"engineering","state":"registered","activation":"on_demand","global":false,"discoverable":true,"capabilities":["dev.checks.run","dev.code.edit","dev.code.read","dev.deploy.inspect","dev.design.inspect","dev.git.action","dev.lovable.inspect","dev.manifest.prepare","dev.model.free_infer","dev.repo.discover"],"connectedHosts":[]},
   {"id":"devin","name":"Devin","bindingKey":"devin","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/devin.svg","transport":"http","ownerPlane":"engineering","state":"available","activation":"always","global":true,"discoverable":true,"capabilities":["engineering.devin.delegate"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","devin","opencode"]},
   {"id":"exa-code","name":"Exa Code","bindingKey":"exa-code","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/exa.svg","transport":"http","ownerPlane":"workflow","state":"configured","activation":"on_demand","global":false,"discoverable":true,"capabilities":["context.code.search"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","opencode","windsurf"]},
   {"id":"fetch","name":"Fetch","bindingKey":"fetch","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/fetch.svg","transport":"stdio","ownerPlane":"workflow","state":"configured","activation":"on_demand","global":false,"discoverable":true,"capabilities":["internal.http.fetch"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","opencode","windsurf"]},
@@ -245,6 +246,16 @@ export const PROVISIONED_CAPABILITIES: readonly ProvisionedCapability[] = [
   {"id":"design.code_connect","domain":"design","name":"design · code connect","effect":"write","risk":"medium","approval":true,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"figma"}]},
   {"id":"design.generate","domain":"design","name":"design · generate","effect":"write","risk":"medium","approval":true,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"figma"}]},
   {"id":"design.read","domain":"design","name":"design · read","effect":"read","risk":"read","approval":false,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"figma"}]},
+  {"id":"dev.checks.run","domain":"dev","name":"dev · checks · run","effect":"read","risk":"read","approval":false,"keywords":["checks","test","lint"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.code.edit","domain":"dev","name":"dev · code · edit","effect":"write","risk":"medium","approval":true,"keywords":["code","edit","write"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.code.read","domain":"dev","name":"dev · code · read","effect":"read","risk":"read","approval":false,"keywords":["code","read","file"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.deploy.inspect","domain":"dev","name":"dev · deploy · inspect","effect":"read","risk":"read","approval":false,"keywords":["deploy","inspect","release"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.design.inspect","domain":"dev","name":"dev · design · inspect","effect":"read","risk":"read","approval":false,"keywords":["design","inspect","ui"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.git.action","domain":"dev","name":"dev · git · action","effect":"write","risk":"medium","approval":true,"keywords":["git","commit","branch"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.lovable.inspect","domain":"dev","name":"dev · lovable · inspect","effect":"read","risk":"read","approval":false,"keywords":["lovable","inspect","workbench"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.manifest.prepare","domain":"dev","name":"dev · manifest · prepare","effect":"read","risk":"read","approval":false,"keywords":["manifest","prepare","config"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.model.free_infer","domain":"dev","name":"dev · model · free_infer","effect":"read","risk":"read","approval":false,"keywords":["model","free","inference"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.repo.discover","domain":"dev","name":"dev · repo · discover","effect":"read","risk":"read","approval":false,"keywords":["repository","discover","workspace"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
   {"id":"docs.cloudflare.search","domain":"docs","name":"Search Cloudflare Documentation","effect":"read","risk":"low","approval":false,"keywords":["docs","cloudflare","documentation","api","reference"],"routes":[{"kind":"mcp_pool","source":"host","integration":"cloudflare-docs"}]},
   {"id":"docs.file.read","domain":"docs","name":"docs · file · read","effect":"read","risk":"read","approval":false,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"google-drive"}]},
   {"id":"docs.file.search","domain":"docs","name":"docs · file · search","effect":"read","risk":"read","approval":false,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"google-drive"}]},
