@@ -62,7 +62,7 @@ async function forward(request: Request, route: Route) {
         "x-expected-workspace-id": actor.workspaceId,
       },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(reads ? 15_000 : 90_000)]),
     });
     if (!response.ok) {

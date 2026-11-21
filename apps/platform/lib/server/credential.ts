@@ -40,7 +40,7 @@ export async function tenantChoices(credential: string): Promise<TenantChoice[] 
     const response = await fetch(`${gateway}/api/v1/auth/me`, {
       headers: { authorization },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return null;
@@ -82,7 +82,7 @@ export async function verifyCredential(credential: string, selection?: TenantSel
     response = await fetch(`${gateway}/api/v1/workbench/actor`, {
       headers: { authorization, ...(selection ? { "x-tenant-id": selection.tenantId } : {}) },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     });
   } catch {

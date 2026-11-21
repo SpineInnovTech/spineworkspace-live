@@ -230,7 +230,7 @@ export class IntegrationManagementRegistryClient
     return this.fetcher.fetch(`${this.baseUrl}${path}`, {
       ...init,
       signal: AbortSignal.timeout(10_000),
-      redirect: "error",
+      redirect: "manual",
       headers: { ...this.headers, ...init?.headers },
     });
   }

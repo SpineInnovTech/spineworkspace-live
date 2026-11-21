@@ -32,7 +32,7 @@ export async function readApprovalReview(
         accept: "application/json",
       },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
     });
     if (response.status === 401 || response.status === 403) return { state: "denied" };

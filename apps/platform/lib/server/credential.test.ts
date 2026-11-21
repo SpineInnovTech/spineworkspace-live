@@ -91,7 +91,7 @@ describe("verifyCredential", () => {
     vi.stubGlobal("fetch", fetchMock);
     expect(await verifyCredential("session-token")).toEqual({ ok: false, status, error });
     expect(fetchMock).toHaveBeenCalledWith("https://gateway.test/api/v1/workbench/actor",
-      expect.objectContaining({ cache: "no-store", redirect: "error" }));
+      expect.objectContaining({ cache: "no-store", redirect: "manual" }));
   });
 
   it.each(["not json", "null", "{}"])("rejects malformed authority success without expiring the session: %s", async (body) => {

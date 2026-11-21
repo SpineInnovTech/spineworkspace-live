@@ -67,7 +67,7 @@ async function forward(request: Request, route: Route) {
       },
       body: rawBody,
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(20_000),
     });
     const body = asRecord(await response.json().catch(() => null));

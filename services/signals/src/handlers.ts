@@ -51,7 +51,7 @@ export class SignalHandler {
   private async dispatchToHandler(signal: SignalMessage, handlerUrl: string, idempotencyKey: string): Promise<void> {
     const response = await fetch(handlerUrl, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10000),
       headers: {
         "Content-Type": "application/json",

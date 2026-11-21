@@ -76,7 +76,7 @@ it("uses the verified workspace session and returns a private allowlisted review
         accept: "application/json",
       },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
     })
   );
 });

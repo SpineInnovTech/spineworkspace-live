@@ -115,7 +115,7 @@ export async function readPublishedContract(): Promise<OperationalState<Publishe
   try {
     const res = await fetch(`${base}/v1/contract`, {
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
       headers: { accept: "application/json" },
     });

@@ -87,7 +87,7 @@ async function gatewayReader(request: Request, actor: RequestActor) {
         },
         ...(body ? { body: JSON.stringify(body) } : {}),
         cache: "no-store",
-        redirect: "error",
+        redirect: "manual",
         signal,
       });
     } catch {

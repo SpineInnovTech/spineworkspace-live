@@ -41,7 +41,7 @@ export async function listDurableTools(env: ToolRegistryEnv): Promise<readonly T
     new Request("http://integration-management/api/v1/capability-registry/tools", {
       headers,
       signal: AbortSignal.timeout(10_000),
-      redirect: "error",
+      redirect: "manual",
     })
   ).catch(() => null);
 

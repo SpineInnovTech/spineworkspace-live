@@ -76,7 +76,7 @@ async function forward(request: Request, route: Route) {
       },
       body: registration ? JSON.stringify(registration) : undefined,
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(15_000),
     });
     if (resource === "workspace-schema" && response.status === 404) {

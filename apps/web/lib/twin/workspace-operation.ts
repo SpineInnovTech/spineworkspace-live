@@ -47,7 +47,7 @@ export async function runWorkspaceTwinRequest(request: Request, value: unknown):
     const tenantHint = await selectedTenantHint(request.headers, authorization);
     const profile = await fetcher(`${origin}/api/v1/workbench/actor`, {
       headers: { authorization, ...(tenantHint ? { "x-tenant-id": tenantHint } : {}) },
-      cache: "no-store", redirect: "error", signal: AbortSignal.any([request.signal, AbortSignal.timeout(12_000)]),
+      cache: "no-store", redirect: "manual", signal: AbortSignal.any([request.signal, AbortSignal.timeout(12_000)]),
     });
     if (!profile.ok) return reply({ error: "workspace_identity_unavailable" }, errorStatus(profile.status));
     const actor = actorSchema.safeParse(await profile.json());
@@ -60,7 +60,7 @@ export async function runWorkspaceTwinRequest(request: Request, value: unknown):
       ? { query: input.query ?? input.prompt, ...(entityId ? { entity_id: entityId } : {}) }
       : { objective: input.query ?? input.prompt, request_key: input.request_key, ...(input.context || entityId ? { context: { focus: { ...input.context?.focus, ...(entityId ? { entityId } : {}) } } } : {}) };
     const response = await fetcher(`${origin}/api/v1/cognitive/twin/${operation}`, {
-      method: "POST", headers, body: JSON.stringify(body), cache: "no-store", redirect: "error",
+      method: "POST", headers, body: JSON.stringify(body), cache: "no-store", redirect: "manual",
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(90_000)]),
     });
     if (!response.ok) {
@@ -79,7 +79,7 @@ export async function runWorkspaceTwinRequest(request: Request, value: unknown):
     const expectedId = `tpl_${Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("")}`;
     if (plan.data.planId !== expectedId) return reply({ error: "workspace_twin_invalid_response" }, 503);
     const readback = await fetcher(`${origin}/api/v1/cognitive/twin/plans/${plan.data.planId}`, {
-      headers, cache: "no-store", redirect: "error", signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]),
+      headers, cache: "no-store", redirect: "manual", signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]),
     });
     if (!readback.ok) return reply({ error: "twin_plan_readback_unconfirmed", planId: plan.data.planId, request_key: input.request_key }, errorStatus(readback.status));
     const saved = WorkspaceTwinPlanSchema.safeParse(await readback.json());

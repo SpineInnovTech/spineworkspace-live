@@ -72,7 +72,7 @@ async function forward(request: Request, route: Route) {
       },
       body,
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(20_000),
     });
     const raw: unknown = await response.json();

@@ -69,7 +69,7 @@ describe("scoped console owner facade", () => {
           "x-tenant-id": "tenant",
           "x-expected-workspace-id": "workspace",
         }),
-        redirect: "error",
+        redirect: "manual",
       })
     );
   });

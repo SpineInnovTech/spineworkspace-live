@@ -352,7 +352,7 @@ describe("Signals routed service and tenant authority with real SQLite schema", 
     await new SignalHandler().processSignal(event("tenant-a"), env);
     expect(fetchMock).toHaveBeenCalledWith(
       ENDPOINT,
-      expect.objectContaining({ redirect: "error", method: "POST" })
+      expect.objectContaining({ redirect: "manual", method: "POST" })
     );
   });
   it("tenant fences apply to replay execution and operational updates too", async () => {
