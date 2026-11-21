@@ -1,0 +1,36 @@
+{
+  "schema": "spineworkspace/production-release-receipt/v1",
+  "status": "SUCCESS",
+  "runner": "Claude Code cloud session (founder-approved direct release)",
+  "serviceDeployments": [
+    {
+      "service": "tenants",
+      "worker": "spineworkspace-tenants",
+      "sourceCommitSha": "215edf8cf636d194b62ecb6f21bb4e8bbfd956ea",
+      "previousVersionId": "4efac004-ac06-461d-ad8c-8dc75c8ab1a9",
+      "deployedVersionId": "98c3439d-6212-447c-8a19-481d8d91431a",
+      "beforeSecret": "75e052a4-4d14-4e2d-be1f-247ddd7cc957"
+    },
+    {
+      "service": "gateway",
+      "worker": "spineworkspace-gateway",
+      "sourceCommitSha": "43accac059d2625f0bfa2f899f773ef36a02d9da",
+      "previousVersionId": "3bb509fe-225f-4579-a767-974a0842932e",
+      "deployedVersionId": "6a8d6887-a25a-46b5-821b-602452255bdb"
+    }
+  ],
+  "secrets": [
+    "CONTEXT_GATEWAY_ASSERTION_SECRET (tenants)",
+    "TENANTS_GATEWAY_ASSERTION_SECRET (gateway)"
+  ],
+  "secretNote": "one new random value set on both Workers; not stored anywhere else; rotate by setting a new value on both",
+  "tenantsSchema": {
+    "database": "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a",
+    "objects": 52,
+    "columns": [
+      "tenants.operator_revision"
+    ],
+    "d1Bookmark": "00000502-00000000-0000512a-e36363eee72a49de40734c6e9c73e93f",
+    "readback": "missingObjects [] missingColumns []"
+  }
+}
