@@ -35,7 +35,10 @@ const entries = [
   ["ops", "ops", "dashboard"],
   ["personal", "personal", "notes"],
 ];
-it.each(entries)(
+// Account Success projections ask once which responsibility applies (since fc811471); the
+// cases below cover them. Every other domain opens automatically on first entry.
+const accountSuccess = new Set(["account-success", "technical-account-success"]);
+it.each(entries.filter(([domain]) => !accountSuccess.has(domain)))(
   "opens %s automatically with its permitted %s profile",
   async (domain, role, view) => {
     const fetcher = vi
@@ -63,8 +66,6 @@ it.each(entries)(
   }
 );
 it.each([
-  ["cs", "account-success", "cs-manager"],
-  ["tam", "technical-account-success", "tam"],
   ["engineering", "productengineering", "engineering"],
   ["product-engineering", "productengineering", "engineering"],
   ["hr", "humanresources", "hr"],
@@ -91,6 +92,55 @@ it.each([
   expect(resolveDomainLabel(alias)).toBe(resolveDomainLabel(domain));
   expect(DOMAIN_TO_DEFAULT_ROLE[alias]).toBe(role);
 });
+it.each([
+  ["account-success", "cs-manager"],
+  ["technical-account-success", "tam"],
+])("asks once which %s responsibility applies on first entry", async (domain) => {
+  const fetcher = vi.fn(async () =>
+    Response.json({ availableWorkRoles: WORK_ROLE_OPTIONS.map((o) => o.role), workProfile: null })
+  );
+  vi.stubGlobal("fetch", fetcher);
+  render(<DiscoverOnboarding entryDomain={domain} />);
+  expect(
+    await screen.findByRole("heading", { name: "What are you responsible for?" })
+  ).toBeTruthy();
+  expect(navigation.replace).not.toHaveBeenCalled();
+  expect(
+    fetcher.mock.calls.some(
+      (call) => (call as unknown[])[1] && ((call as unknown[])[1] as RequestInit).method === "POST"
+    )
+  ).toBe(false);
+});
+it.each([
+  ["cs", "account-success", "cs-manager", "csm"],
+  ["tam", "technical-account-success", "tam", "tam"],
+])(
+  "keeps alias %s mapped to %s without asking again for a returning %s profile",
+  async (alias, domain, role, responsibility) => {
+    const fetcher = vi.fn(async (url: string) =>
+      url.endsWith("/state")
+        ? Response.json({ state: { profileReady: true, profile: { department: domain } } })
+        : Response.json({
+            availableWorkRoles: WORK_ROLE_OPTIONS.map((o) => o.role),
+            workProfile: { role, projectionId: domain, responsibility },
+          })
+    );
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding entryDomain={alias} />);
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith(`/workspace/work/${domain}/dashboard`)
+    );
+    expect(screen.queryByRole("heading", { name: "What are you responsible for?" })).toBeNull();
+    expect(
+      fetcher.mock.calls.some(
+        (call) =>
+          (call as unknown[])[1] && ((call as unknown[])[1] as RequestInit).method === "POST"
+      )
+    ).toBe(false);
+    expect(resolveDomainLabel(alias)).toBe(resolveDomainLabel(domain));
+    expect(DOMAIN_TO_DEFAULT_ROLE[alias]).toBe(role);
+  }
+);
 it.each(["/workspace/work/sales/pipeline", "/workspace/settings"])(
   "preserves the requested destination %s",
   async (next) => {
