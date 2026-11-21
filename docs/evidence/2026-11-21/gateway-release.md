@@ -33,3 +33,25 @@ unavailable, as on 2026-11-20).
 Connections and organization installations answer (200). Access grants answer
 `503 access_grants_unavailable` (fail closed): they need `TENANTS_GATEWAY_ASSERTION_SECRET` on the
 Gateway, the matching `CONTEXT_GATEWAY_ASSERTION_SECRET` on Tenants, and a Tenants release.
+
+## Access grants: Tenants schema, shared secret, Tenants release, Gateway fix (later the same day)
+
+Founder-approved in sequence after the release above.
+
+- Tenants D1 owner schema on `782ba037` (Gateway membership database): 52 objects (13 tables, 14
+  indexes, 23 triggers on the new tables only) and `tenants.operator_revision INTEGER NOT NULL DEFAULT 0`.
+  D1 Time Travel bookmark taken first. SQL from `production-tenants-schema.mjs`'s own
+  `reviewTenantsInventory()` over a fresh preflight (schema hash checked), one D1 request; the
+  apply step's CI-only guard was not spoofed. Readback: nothing missing.
+- One new random assertion secret, set as `CONTEXT_GATEWAY_ASSERTION_SECRET` on Tenants and
+  `TENANTS_GATEWAY_ASSERTION_SECRET` on the Gateway. Not stored anywhere else.
+- Tenants released from `main` `215edf8c` (`75e052a4` live since 2026-10-23 -> `98c3439d`), with
+  `tenants-version` preflight and source check (`production-candidate-<sha>` message), Gateway
+  health, web and platform smoke, and a membership read.
+- Access grants still failed: 29 Gateway subrequests used `redirect: "error"`, which Workers rejects
+  when the Request is built (confirmed in workerd at the Gateway's compatibility date). Fixed on
+  `main` `43accac0` (`redirect: "manual"`, guard test) and the Gateway released again
+  (`3bb509fe` -> `6a8d6887`), same checks. Access grants, API keys and domain roles now answer 200.
+- The same `redirect: "error"` pattern remains in apps/platform, govern, intelligence, pipeline,
+  signals, hermes, connector, web, marketing and packages/connectors.
+- Receipt: [tenants-and-gateway-fix-receipt.json](tenants-and-gateway-fix-receipt.json).

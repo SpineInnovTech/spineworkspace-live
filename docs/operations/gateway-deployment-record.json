@@ -15,11 +15,11 @@
       ]
     },
     "prod": {
-      "sourceSha": "215edf8cf636d194b62ecb6f21bb4e8bbfd956ea",
-      "sourceConfigHash": "a89f94b76710ca2dfee491494be351a02f6088ad3a56e635ddabf08aa075aa34",
-      "artifactVersionId": "gateway-215edf8cf636",
+      "sourceSha": "43accac059d2625f0bfa2f899f773ef36a02d9da",
+      "sourceConfigHash": "8ac68828f88befdf543b99421f85f802e62c348304d89ded75c958ff91b94a5d",
+      "artifactVersionId": "gateway-43accac059d2",
       "bindingManifestHash": "42c26c62d2aee1b497989957a166b5526a8b5b0a8d26ae41ff913cfd287330e7",
-      "deployedAt": "2026-11-21T15:08:22.297Z",
+      "deployedAt": "2026-11-21T15:28:37.361Z",
       "productionRoute": "gateway.spineworkspace.com",
       "routes": [
         "gateway.spineworkspace.com",
