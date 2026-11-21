@@ -100,7 +100,7 @@ export async function handleApiKeysGateway(
           "x-iw-gateway-assertion": assertion,
           "x-tenant-id": scope.tenantId,
         },
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(12_000)]),
       })
     );
@@ -154,7 +154,7 @@ export async function handleApiKeyAccessGateway(
     const response = await deps.tenants.fetch(
       new Request(`https://tenants/internal/key-access/${match[1]}`, {
         headers: { authorization, "x-tenant-id": tenant, "x-expected-workspace-id": workspace },
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(12_000)]),
       })
     );

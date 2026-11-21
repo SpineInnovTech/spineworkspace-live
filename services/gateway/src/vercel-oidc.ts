@@ -69,7 +69,7 @@ async function loadJwks(issuer: string, fetchImpl: typeof fetch, now: number, fo
   try {
     const response = await fetchImpl(`${issuer}/.well-known/jwks`, {
       headers: { accept: "application/json" },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(5_000),
     });
     if (!response.ok) return cached?.keys ?? null;

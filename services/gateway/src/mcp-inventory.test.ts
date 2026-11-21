@@ -247,7 +247,7 @@ it("discovers bounded tool metadata and activates only the exact reviewed invent
   expect(requests).toHaveLength(5);
   expect(
     requests.every(
-      (item) => item.headers.get("authorization") === null && item.redirect === "error"
+      (item) => item.headers.get("authorization") === null && item.redirect === "manual"
     )
   ).toBe(true);
   expect(requests[1].headers.get("Mcp-Session-Id")).toBe("fixture-session");

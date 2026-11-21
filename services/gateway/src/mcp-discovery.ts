@@ -235,7 +235,7 @@ async function discover(
     const response = await send(
       new Request(url, {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         headers,
         signal: AbortSignal.timeout(5000),
         body: JSON.stringify({ jsonrpc: "2.0", ...(notification ? {} : { id }), method, params }),

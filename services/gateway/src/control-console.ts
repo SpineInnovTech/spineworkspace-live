@@ -62,7 +62,7 @@ export async function handleControlConsoleGateway(
           "x-iw-gateway-assertion": assertion,
           "x-tenant-id": scope.tenantId,
         },
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(12_000),
       })
     );

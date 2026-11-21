@@ -272,7 +272,7 @@ export async function drainDeveloperDeliveries(
           new Request(url, {
             method: "POST",
             body: row.payload_json,
-            redirect: "error",
+            redirect: "manual",
             signal: AbortSignal.timeout(5_000),
             headers: {
               "content-type": "application/json",
