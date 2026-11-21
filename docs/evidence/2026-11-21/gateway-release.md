@@ -55,3 +55,16 @@ Founder-approved in sequence after the release above.
 - The same `redirect: "error"` pattern remains in apps/platform, govern, intelligence, pipeline,
   signals, hermes, connector, web, marketing and packages/connectors.
 - Receipt: [tenants-and-gateway-fix-receipt.json](tenants-and-gateway-fix-receipt.json).
+
+## Redirect fix in the remaining Workers code (later the same day)
+
+- `a088b29c` on `main`: `redirect: "manual"` in govern, signals, hermes, intelligence, pipeline,
+  connector, packages/connectors, apps/platform, apps/web and apps/marketing (37 files);
+  apps/vercel-connect left alone (Vercel Node runtime). New `pnpm check:workers-redirect-mode`.
+- Released from `main` (only change since 2026-11-20 for these services): govern, signals, hermes;
+  gateway health, web and platform smoke, both MCP endpoints passed.
+  Receipt: [redirect-fix-release-receipt.json](redirect-fix-release-receipt.json).
+- Still to release with the fix: pipeline and intelligence (pg-100 to pg-112 not approved),
+  connector (vault secrets), and the platform, web and marketing frontends (asset upload).
+- Pre-existing test failures, unchanged by this work: apps/platform `provisioned-catalog`,
+  apps/web `m2-onboarding-stress-challenge` (4).
