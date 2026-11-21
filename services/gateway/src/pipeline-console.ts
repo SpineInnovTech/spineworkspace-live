@@ -24,7 +24,7 @@ export async function handlePipelineConsoleGateway(request: Request, scope: Appr
     const response = await deps.pipeline.fetch(new Request(`https://pipeline/internal/console/pipelines${suffix}`, {
       method: request.method, body, headers: { "content-type": "application/json", "x-service-secret": deps.serviceSecret,
         "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId, "x-actor-role": role },
-      redirect: "error", signal: AbortSignal.timeout(12_000),
+      redirect: "manual", signal: AbortSignal.timeout(12_000),
     }));
     if (!response.ok) return reply({ error: response.status === 409 ? "workflow_revision_conflict" : response.status === 404 ? "run_not_found" : "pipeline_console_unavailable" },
       [400, 403, 404, 409].includes(response.status) ? response.status : 503);

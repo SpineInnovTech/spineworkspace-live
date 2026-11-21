@@ -86,7 +86,7 @@ export async function handleDomainRolesGateway(
           "x-iw-gateway-assertion": assertion,
           "x-tenant-id": scope.tenantId,
         },
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(12_000)]),
       })
     );

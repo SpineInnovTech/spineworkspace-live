@@ -323,7 +323,7 @@ async function check(
       new Request(new URL(operation.path, request.url), {
         method: "GET",
         headers,
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(8000),
       })
     );

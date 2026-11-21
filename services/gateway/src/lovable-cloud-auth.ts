@@ -48,7 +48,7 @@ function b64urlBytes(part: string): Uint8Array {
 
 async function jwks(issuer: string, force = false): Promise<Jwk[]> {
   if (!force && jwksCache && jwksCache.issuer === issuer && Date.now() - jwksCache.fetchedAt < JWKS_TTL_MS) return jwksCache.keys;
-  const res = await fetch(`${issuer}/.well-known/jwks.json`, { redirect: "error", signal: AbortSignal.timeout(5000) });
+  const res = await fetch(`${issuer}/.well-known/jwks.json`, { redirect: "manual", signal: AbortSignal.timeout(5000) });
   if (!res.ok) return [];
   const body = (await res.json().catch(() => null)) as { keys?: Jwk[] } | null;
   const keys = Array.isArray(body?.keys) ? body.keys.filter((k) => k.kty === "EC" && k.crv === "P-256" && typeof k.kid === "string") : [];

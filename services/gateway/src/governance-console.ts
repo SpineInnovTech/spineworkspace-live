@@ -22,7 +22,7 @@ export async function handleGovernanceConsoleGateway(request: Request, scope: Ap
     const response = await deps.govern.fetch(new Request(`https://govern/v1/console/${view}`, {
       method: request.method, body, headers: { "content-type": "application/json", "x-service-secret": deps.serviceSecret,
         "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId,
-        "x-actor-type": "human", "x-actor-roles": role }, redirect: "error", signal: AbortSignal.timeout(12_000),
+        "x-actor-type": "human", "x-actor-roles": role }, redirect: "manual", signal: AbortSignal.timeout(12_000),
     }));
     if (!response.ok) return reply({ error: response.status === 409 ? "policy_revision_conflict" : response.status === 400 ? "invalid_policy_change" :
       response.status === 401 || response.status === 403 ? "forbidden" : "governance_console_unavailable" },

@@ -14,7 +14,7 @@ export async function handleContextGraphGateway(request: Request, scope: Approva
   try {
     const response = await deps.pipeline.fetch(new Request("https://pipeline/internal/console/context-graph", {
       headers: { "x-service-secret": deps.serviceSecret, "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId, "x-actor-role": role },
-      redirect: "error", signal: AbortSignal.timeout(12_000),
+      redirect: "manual", signal: AbortSignal.timeout(12_000),
     }));
     if (!response.ok) return reply({ error: "context_graph_unavailable" }, response.status === 403 ? 403 : 503);
     const data = parseContextGraphEvidence(await response.json(), { tenantId: scope.tenantId, workspaceId: scope.workspaceId, principalId: scope.actorId });

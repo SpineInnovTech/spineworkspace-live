@@ -43,7 +43,7 @@ export async function handleConfigurationLifecycleGateway(request: Request, scop
       principalId: scope.actorId, sessionId: `verified-product:${crypto.randomUUID()}`, roles: [scope.membershipRole], permissions: [] });
     const response = await deps.tenants.fetch(new Request(`https://tenants${path}`, { method, body: body || undefined,
       headers: { "content-type": "application/json", "x-iw-gateway-assertion": assertion, "x-tenant-id": scope.tenantId },
-      redirect: "error", signal: AbortSignal.timeout(12_000) }));
+      redirect: "manual", signal: AbortSignal.timeout(12_000) }));
     if (!response.ok) {
       // Owner errors are fixed categories; never return arbitrary upstream bodies.
       const status = [400, 401, 403, 404, 409, 413].includes(response.status) ? response.status : 503;
