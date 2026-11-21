@@ -77,7 +77,7 @@ async function forward(request: Request) {
       headers: { authorization: bearer, "content-type": "application/json" },
       body: JSON.stringify({ token: pending.token, ...(reviewHash ? { reviewHash } : {}) }),
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(12000),
     });
     const value: unknown = await response.json();

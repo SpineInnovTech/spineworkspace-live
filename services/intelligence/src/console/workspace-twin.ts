@@ -74,7 +74,7 @@ async function plan(env: WorkspaceTwinEnv, scope: IntelligenceWorkspaceScope, in
 }
 async function signals(env: WorkspaceTwinEnv, scope: IntelligenceWorkspaceScope) {
   if (!env.PIPELINE || !env.SERVICE_SECRET) throw new Error("workspace_admissions_unavailable");
-  const response = await env.PIPELINE.fetch(new Request("https://pipeline/internal/console/context-graph", { headers: { "x-service-secret": env.SERVICE_SECRET, "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.principalId, "x-actor-role": scope.role }, signal: AbortSignal.timeout(8000), redirect: "error" }));
+  const response = await env.PIPELINE.fetch(new Request("https://pipeline/internal/console/context-graph", { headers: { "x-service-secret": env.SERVICE_SECRET, "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId, "x-actor-id": scope.principalId, "x-actor-role": scope.role }, signal: AbortSignal.timeout(8000), redirect: "manual" }));
   if (!response.ok) throw new Error("workspace_admissions_unavailable");
   const graph = parseContextGraphEvidence(await response.json(), scope); if (!graph) throw new Error("workspace_admissions_invalid");
   return reply(WorkspaceTwinSignalsSchema.parse({ version: "workspace-twin-signals.v1", scope: scopeValue(scope), source: "canonical_admission", observedAt: graph.observedAt, inferencePerformed: false, truncated: graph.truncated,

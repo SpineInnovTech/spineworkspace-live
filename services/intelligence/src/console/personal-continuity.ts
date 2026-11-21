@@ -34,7 +34,7 @@ export async function readPersonalContext(
         [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader(access),
       },
       signal: AbortSignal.timeout(8000),
-      redirect: "error",
+      redirect: "manual",
     })
   );
   if (!response.ok) throw new Error("personal_context_unavailable");

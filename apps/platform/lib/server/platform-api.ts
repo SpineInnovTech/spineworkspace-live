@@ -225,7 +225,7 @@ export function callPlatform(
     headers,
     ...(call.body !== undefined ? { body: call.body } : {}),
     cache: "no-store",
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(call.timeoutMs),
   });
 }

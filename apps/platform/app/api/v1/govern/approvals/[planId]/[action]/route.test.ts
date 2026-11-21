@@ -25,7 +25,7 @@ it("forwards only verified session scope and projects credential-free independen
   const response = await call();
   expect(response.status).toBe(200); expect(await response.json()).toEqual({ outcome });
   expect(response.headers.get("cache-control")).toBe("private, no-store");
-  expect(fetch.mock.calls[0][1]).toMatchObject({ headers: { authorization: "Bearer fixture-session", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace" }, redirect: "error", cache: "no-store" });
+  expect(fetch.mock.calls[0][1]).toMatchObject({ headers: { authorization: "Bearer fixture-session", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace" }, redirect: "manual", cache: "no-store" });
 });
 it("blocks cross-origin mutations, stale scope, keys and non-admin roles before Gateway access", async () => {
   expect((await call("decide", { origin: "https://other.fixture" })).status).toBe(403);

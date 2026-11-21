@@ -14,7 +14,7 @@ export async function readGovernanceConsole(viewer: Viewer, view: GovernanceCons
     if (!credential) return { state: "denied" };
     const response = await fetch(`${base}/api/v1/governance-console/${view}`, { headers: {
       authorization: `Bearer ${credential}`, "x-tenant-id": viewer.tenantId, "x-expected-workspace-id": viewer.workspaceId,
-    }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15_000) });
+    }, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(15_000) });
     if (response.status === 401 || response.status === 403) return { state: "denied" };
     if (!response.ok) return { state: "unavailable" };
     const data = parseGovernanceConsoleEvidence(await response.json(), { tenantId: viewer.tenantId, workspaceId: viewer.workspaceId, principalId: viewer.userId }, view);

@@ -51,7 +51,7 @@ class GovernClient {
         method: init.method ?? "GET",
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
-        ...(init.signal ? { signal: init.signal, redirect: "error" as const } : {}),
+        ...(init.signal ? { signal: init.signal, redirect: "manual" as const } : {}),
       })
     );
   }

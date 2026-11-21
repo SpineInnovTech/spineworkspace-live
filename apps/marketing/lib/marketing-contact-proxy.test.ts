@@ -13,7 +13,7 @@ describe("same-deployment marketing contact", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "name_required" });
     expect(fetcher.mock.calls[0][0].href).toBe("http://gateway.internal/api/v1/public/contact");
-    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", body: "{}", redirect: "error", headers: { "content-type": "application/json" } });
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", body: "{}", redirect: "manual", headers: { "content-type": "application/json" } });
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
 

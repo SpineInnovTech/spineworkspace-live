@@ -99,7 +99,7 @@ export async function GET(request: Request) {
     const upstream = await fetch(`${base}/api/v1/workspace/discovery`, {
       headers: { authorization, "x-tenant-id": actor.tenantId },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
     });
 

@@ -81,7 +81,7 @@ describe("developer Console verified BFF", () => {
       "x-expected-workspace-id": actor.workspaceId,
       "content-type": "application/json",
     });
-    expect(fetcher.mock.calls[0][1].redirect).toBe("error");
+    expect(fetcher.mock.calls[0][1].redirect).toBe("manual");
   });
   it.each([{ via: "api-key" }, { profile: "member" }, { profile: "guest" }, { workspaceId: "" }])(
     "denies non-admin/non-session authority before upstream: %o",

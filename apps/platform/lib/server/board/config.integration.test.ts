@@ -22,7 +22,7 @@ beforeEach(() => {
   upstream=vi.fn(async (url:string,init:RequestInit) => {
     expect(new Headers(init.headers).get("authorization")).toBe("Bearer fixture-session");
     expect(new Headers(init.headers).get("x-expected-workspace-id")).toBe(actor.workspaceId);
-    expect(init).toMatchObject({ cache:"no-store",redirect:"error" });
+    expect(init).toMatchObject({ cache:"no-store",redirect:"manual" });
     return fixture.dispatch(new Request(url,init));
   });
   vi.stubGlobal("fetch",upstream);

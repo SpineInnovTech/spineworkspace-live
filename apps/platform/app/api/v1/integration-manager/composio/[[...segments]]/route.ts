@@ -125,7 +125,7 @@ async function dispatch(request: Request, context: Context) {
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(30_000),
     }
   );

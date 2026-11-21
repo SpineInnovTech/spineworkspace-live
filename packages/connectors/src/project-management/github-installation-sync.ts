@@ -69,7 +69,7 @@ async function github(fetchImpl: typeof fetch, token: string, path: string, apiB
         "x-github-api-version": "2022-11-28",
         "user-agent": "spineworkspace-connect",
       },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(15_000),
     });
   } catch {

@@ -20,7 +20,7 @@ async function readGatewayReadiness(): Promise<OperationalState<FleetReadiness>>
   try {
     const response = await fetch(`${gateway}/health/ready`, {
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok && response.status !== 503) return errorState(source, name, `Gateway returned HTTP ${response.status}.`);

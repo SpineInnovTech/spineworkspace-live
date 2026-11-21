@@ -37,7 +37,7 @@ async function read<T>(
         "x-tenant-id": viewer.tenantId,
       },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
     });
     if (response.status === 401 || response.status === 403) {

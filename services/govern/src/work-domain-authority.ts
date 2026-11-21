@@ -93,7 +93,7 @@ export async function readWorkDomainAuthority(
         "x-actor-id": scope.actorId,
       },
       body: JSON.stringify(target),
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
     })
   );

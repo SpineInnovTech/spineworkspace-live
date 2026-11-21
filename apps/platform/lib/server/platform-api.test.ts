@@ -140,7 +140,7 @@ describe("callPlatform", () => {
       method: "POST",
       body: "{}",
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       headers: {
         authorization: "Bearer verified-session",
         "content-type": "application/json",

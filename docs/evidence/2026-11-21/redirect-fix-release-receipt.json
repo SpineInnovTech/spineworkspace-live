@@ -1,0 +1,27 @@
+{
+  "schema": "spineworkspace/production-release-receipt/v1",
+  "status": "SUCCESS",
+  "runner": "Claude Code cloud session (founder-approved direct release)",
+  "sourceCommitSha": "a088b29c",
+  "reason": "redirect: \"error\" rejected by Workers; switched to \"manual\"",
+  "serviceDeployments": [
+    {
+      "service": "govern",
+      "worker": "spineworkspace-govern",
+      "previousVersionId": "894639fc-34d6-46a8-94f6-c2ffcf1a61e1",
+      "deployedVersionId": "7f2c664f-d4f5-4bd8-bd1d-d8f13b4840c7"
+    },
+    {
+      "service": "signals",
+      "worker": "spineworkspace-signals",
+      "previousVersionId": "cd34f5be-dcf3-4c53-a9f7-5b01ec65b68a",
+      "deployedVersionId": "76f2f60c-121c-4249-bf0a-e0a8abce0290"
+    },
+    {
+      "service": "hermes",
+      "worker": "spineworkspace-hermes",
+      "previousVersionId": "68352a6d-979b-4823-8c03-f8c2bdc27e2a",
+      "deployedVersionId": "5cb103e4-7937-4a9f-b638-d62b7ebb985e"
+    }
+  ]
+}

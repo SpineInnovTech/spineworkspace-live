@@ -30,6 +30,7 @@
     "check:gateway-dev-isolation": "node scripts/gateway/dev-isolation-guard.mjs",
     "check:external-hosting": "node scripts/check-external-hosting-bindings.mjs",
     "check:governed-url-literals": "node scripts/check-governed-url-literals.mjs",
+    "check:workers-redirect-mode": "node scripts/check-workers-redirect-mode.mjs",
     "check:frontend-pairing": "node scripts/validate-frontend-pairing-contract.mjs",
     "check:frontend-pairing:reference": "node --experimental-strip-types --no-warnings contracts/frontend-pairing/reference/pairing.checks.ts",
     "check:wrangler-platform-urls": "tsx scripts/validate-wrangler-platform-urls.ts",
