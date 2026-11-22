@@ -1,6 +1,6 @@
 # Workbench execution under the Promotion Law
 
-Date: 2026-11-22. Status: Phase A built on main (founder-approved); Phase B and the release window pending.
+Date: 2026-11-22. Status: Phases A and B built on main (founder-approved); the release window is pending.
 
 ## Why
 
@@ -126,11 +126,16 @@ The Platform Console and the Lovable Platform Spine app do not write canonical t
 - Behaviour change: an account's `industry_vertical` is no longer updated by the Workbench after an
   execution; it reaches the Spine only through Hermes' promotion of observed effects.
 
-### Phase B: pending
+### Phase B: built (main)
 
-The Workbench still keeps its own plan and decision mirror in `spine.decision_records`
-(`plan_*`, `recon_*` and Govern decision rows; `saveExecutionPlan`, `saveGovernanceDecision`, the
-approve route). Pipeline's decision writer only writes rows from its intake queue, so these rows are
-never fenced and do not block the Pipeline release. Phase B moves the mirror to the Workbench's D1
-(`execution_plans` already holds plans) and rewrites its readers; the guard then drops its
-two-file exception.
+- The Workbench keeps its own plans, decisions and reconciliations only in its D1
+  (`execution_plans`, `governance_decisions`, `execution_reconciliations`, which it already wrote).
+  `saveExecutionPlan`, `saveGovernanceDecision` and the approve route no longer write
+  `spine.decision_records`; approvals are recorded in the stored decision (`approvedBy`,
+  `approvedAt`, `reviewNotes`). Reads of older rows in `spine.decision_records` remain as a
+  fallback for history (reading does not break the rule).
+- `recordExecutionReconciliation` writes its durable record and the decision's `reconciled` status
+  through `persistWorkbenchRecord`, which throws unless D1 confirms (a failure stays
+  `reconciliation_pending` and is retried; previously a failed D1 write was silent).
+- The guard now allows no canonical Spine write anywhere in apps/web.
+- Proof: apps/web 4701 passed, tsc clean.

@@ -32,7 +32,6 @@ import {
   getExecutionPlan,
   getGovernanceDecision,
   saveGovernanceDecision,
-  executeRuntimeNeonSql,
   type StoredGovernanceDecision,
 } from "@/lib/capability/authority-store";
 
@@ -318,29 +317,18 @@ export async function POST(request: NextRequest) {
       ttlSeconds: typeof body.ttl_seconds === "number" && body.ttl_seconds > 0 ? body.ttl_seconds : 300,
     });
 
-    // Update the in-memory decision store
+    // Record the human approval in the Workbench's decision store (D1). Canonical decisions are
+    // Govern's; the Workbench never writes spine.decision_records (Promotion Law).
     await saveGovernanceDecision(
-      { ...(decision as StoredGovernanceDecision), decision: "approved" },
+      {
+        ...(decision as StoredGovernanceDecision),
+        decision: "approved",
+        approvedBy: actor.actorId,
+        approvedAt: nowIso,
+        reviewNotes: body.review_notes || "Human authority approved governed execution plan",
+      } as StoredGovernanceDecision,
       actor.tenantId
     );
-
-    // Record human approval event in Neon spine.decision_records
-    await executeRuntimeNeonSql(
-      `UPDATE spine.decision_records
-          SET decision = 'approved',
-              decided_by = $1,
-              rationale = $2,
-              decided_at = NOW(),
-              updated_at = NOW()
-        WHERE decision_id = $3 AND tenant_id = $4;`,
-      [
-        actor.actorId,
-        body.review_notes || "Human authority approved governed execution plan",
-        decision.id,
-        actor.tenantId,
-      ]
-    );
-
     return NextResponse.json({
       ok: true,
       approval_token: issued.token,
