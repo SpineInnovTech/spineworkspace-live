@@ -88,20 +88,29 @@ cannot sign in through One Auth, and Tenants has no operator command for members
 console only renames tenants, reviews releases and records incidents). Members join only through
 an owner/admin invitation and a verified-email accept.
 
-Steps (run right after the Workbench publish, so the 7-day invitations do not sit unused):
+**Superseded (founder review, 2026-11-22):** no direct D1 inserts. An audit row that describes
+an approval is not authority. The recovery needs its own narrowly scoped operation:
 
-1. Confirm `https://app.spineworkspace.com/invitations/accept` serves the page (404 on the
-   2026-11-10 build; added in `03f29aa1`).
-2. D1 Time Travel bookmark.
-3. One D1 batch: per tenant, a `tenant_users` row exactly as `POST /v1/tenants/:id/invitations`
-   writes it (`status 'invited'`, placeholder principal, `metadata.invitation_token` and
-   `invitation_expires_at`, role `owner`, the founder's One Auth email), plus a `membership_audit`
-   row (`action 'invitation.created'`, `reason 'founder_approved_recovery'`, actor = founder,
-   evidence: decision date, owners unreachable). Readback.
-4. The founder opens each accept link (delivered privately, never committed) and accepts with
-   the verified One Auth session; the accept flow rebinds the row and writes
-   `invitation.accepted`.
-5. Verify `GET /v1/memberships` lists three tenants and asks for a selection.
+- an independently authenticated recovery operator (today `platform_operators` is empty, so no
+  operator exists; the authority model is a founder decision);
+- explicit approval of the exact tenant ids, principal id, role and action;
+- a one-time operation id with idempotency;
+- recorded evidence that the legacy owner credentials are unreachable;
+- invited membership and audit written atomically, with an independent readback;
+- no change to, or deletion of, the Descope-era membership rows;
+- activation only through the separate verified-email accept.
+
+No founder identity or email becomes a permanent privileged exception.
+
+Done on the session branch: ordinary invitations now write `invitation.created` atomically with
+the invited membership and read both back (`services/tenants/src/index.ts`; tests in
+`tenant-users-invitations.test.ts`). It needs a Tenants release to take effect.
+
+Order (founder's sequence): Cloudflare credentials -> pinned schemas -> Workbench publish
+(accept page; 404 on the 2026-11-10 build, added in `03f29aa1`) -> recovery invitations ->
+verified accept and explicit tenant selection (`GET /v1/memberships`) -> Lovable MCP
+consolidation and the Account Success filter -> Customer Zero proof (read, governed approval,
+Hermes execution or explicit refusal, reconciliation, cross-tenant denial).
 
 Note: Spine InnovTech's Descope-era owner row has the same email. The invitation route's own
 email check would refuse a second row, but the schema allows it (unique is
