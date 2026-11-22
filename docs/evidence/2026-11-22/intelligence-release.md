@@ -35,3 +35,31 @@ release). Provisioning it is a platform-wide change and is not part of this rele
 Live: Create account form -> confirmation email ("Spine Platform — Confirm your email", from
 noreply@notify.spineworkspace.com, 17 s) -> link signs the user in and starts onboarding -> password
 sign-in works. Test inbox from mail.tm; test account marked safe to delete.
+
+## SERVICE_SECRET map (read-only, from main and the live Worker secret lists)
+
+Set in production only on `spineworkspace-govern`. Every checker fails closed when it is unset
+(403/401/503), so nothing is exposed; the dependent paths are simply unavailable.
+
+| Role | Services |
+| --- | --- |
+| Sends `x-service-secret` | gateway (to connector, govern, integration-management, intelligence, pipeline), govern (pipeline, spine), hermes (govern, pipeline), intelligence (govern, pipeline), loader (connector), connector (loader), connector-sync (connector), mcp-connector |
+| Checks it | connector (`/internal/capability/*` incl. `dispatch`, `/internal/personal-hubspot/*`), pipeline (`/internal/console/*`, context graph, continuity, activation hydration), intelligence (console policy), hermes, signals, govern, telemetry, integration-management-mcp; conformance is a test harness |
+
+Proposed rollout (not done): one new value; set it first on every checker (nothing new opens while
+no sender holds it), then on each sender one at a time with health, smoke and signed-in checks after
+each, so every newly enabled path is verified on its own. Govern's current value would be replaced.
+Note: connector `/internal/capability/dispatch` is governed execution against external providers;
+enabling its senders turns that path on in production for the first time.
+
+## pg-110 and the Workbench writers: design note
+
+apps/web `lib/capability/authority-store.ts:749` updates a Pipeline-owned `spine.work_records` row
+(status `completed`, `verified_in_source_provider`) after a provider action, then notifies Pipeline;
+`:707`, `:719` and `app/api/capability/approve/route.ts:329` update `spine.decision_records`.
+Pipeline allocates `write_revision` from a global sequence (`pipeline_work_write_revisions`) and only
+writes when its revision is higher. Advancing the revision from apps/web (+1) would compete with that
+sequence and could make Pipeline's next legitimate write lose. Migration 110 states older writers must
+fail rather than mutate fenced rows. The fix is to move these status changes behind Pipeline's
+canonical writer (it already receives the notification); a design change across apps/web and
+pipeline, so not made here.
