@@ -106,6 +106,24 @@ Done on the session branch: ordinary invitations now write `invitation.created` 
 the invited membership and read both back (`services/tenants/src/index.ts`; tests in
 `tenant-users-invitations.test.ts`). It needs a Tenants release to take effect.
 
+Built on the session branch (founder decision: offline-signed approval): Tenants
+`POST /v1/recovery/memberships`, Gateway `POST /api/v1/recovery/memberships`, Workbench
+`/invitations/recovery`, and the offline tool `scripts/recovery/membership-recovery.mjs`. Off
+unless `MEMBERSHIP_RECOVERY_PUBLIC_KEY` is set on Tenants. Runbook:
+`docs/operations/membership-recovery.md`. Needs Tenants, Gateway and Workbench releases.
+
+Release route (founder decision): **CircleCI**, from `main`, context `spine-production`
+(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PRODUCTION_SCHEMA_DATABASE_URL`):
+
+1. Schema: trigger a pipeline on `main` with `schema_prerequisites=true`,
+   `schema_targets=pipeline`. It runs the read-only preflight, waits for approval
+   (`approve-schema-prerequisites`), then applies with readback. Take a Neon restore branch from
+   `br-empty-dream-aw2o2h90` before approving.
+2. Services: trigger on `main` with `release_mode=release`, `dry_run=false`,
+   `confirm_production=true`, `release_services=pipeline,context-fetch,tenants,gateway,web,marketing,platform`,
+   `release_candidate_evidence=<commit and test evidence>`. It validates, waits for approval
+   (`approve-production`), then publishes with smoke checks and automatic rollback.
+
 Order (founder's sequence): Cloudflare credentials -> pinned schemas -> Workbench publish
 (accept page; 404 on the 2026-11-10 build, added in `03f29aa1`) -> recovery invitations ->
 verified accept and explicit tenant selection (`GET /v1/memberships`) -> Lovable MCP
