@@ -25,6 +25,25 @@ settled work. No secrets are in this file.
 - **Promotion Law**: only Pipeline writes canonical Spine data. Built on `main` as Phases A and B of
   `docs/plans/2026-11-22-workbench-execution-promotion-law.md` (`a9019136`, `56f7f189`).
 
+## Status 2026-11-22 13:45 UTC (nothing released or migrated since the entries above)
+
+- Three release sessions in `spineworkspace-live` stopped before any change: that environment has
+  no environment variables (`CLOUDFLARE_API_TOKEN`, `PRODUCTION_SCHEMA_DATABASE_URL` absent).
+- In the Default environment the `api.cloudflare.com` network secret now makes Cloudflare answer
+  `6003/6111 Invalid format for Authorization header` on every call (it worked on 2026-11-21/22
+  morning). Re-saving it through the secure form did not change that. The value must be the bare
+  token (no `Bearer`, no variable name, no quotes or whitespace).
+- Checked read-only meanwhile: production Neon answers over HTTPS; Hyperdrive
+  `41b0649f…` origin is `ep-polished-meadow-awdoz02w-pooler` / `neondb` (via the Cloudflare
+  connector); pg-100, pg-110, pg-111-fortress match their pinned hashes. pg-110 only refuses
+  UPDATEs of rows whose `write_revision > 0`, so applying it before the Workbench republish does
+  not break the current Workbench.
+- GitHub Actions: every run since at least 2026-11-22 morning ends in `startup_failure` (all
+  workflows, including Dependabot), so `release-production.yml` is not a fallback route.
+- Lovable: the request to connect the managed connectors was refused a third time ("workspace is
+  out of credits"). Live check `testadmin/integrations.cjs`: all passed; host connectors 6/6
+  Connected, managed connectors 6/6 Not connected.
+
 ## Open: release window (needs a session that can upload Worker assets)
 
 Blocked in sessions whose proxy rewrites the `api.cloudflare.com` Authorization header (asset-upload
