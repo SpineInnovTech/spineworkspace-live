@@ -1,6 +1,6 @@
 # Workbench execution under the Promotion Law
 
-Date: 2026-11-22. Status: proposed (founder chose "plan the proper route"). No code changed yet.
+Date: 2026-11-22. Status: Phase A built on main (founder-approved); Phase B and the release window pending.
 
 ## Why
 
@@ -107,3 +107,30 @@ fills that gap with its direct write.
 ### Out of scope
 
 The Platform Console and the Lovable Platform Spine app do not write canonical tables.
+
+## Progress
+
+### Phase A: built (main)
+
+- Pipeline: `canonical/work-completion.ts` (`completeWorkFromPromotedOutcome`) and
+  `/v1/spine/work/verify` now complete work with `work_id` + `execution_id`, only with a reconciled
+  Hermes continuity run, through `WorkCanonicalWriter` (fresh revision). Refusals: 409
+  `outcome_not_promoted`, 404 `work_not_found`, 409 `work_revision_superseded`, 503
+  `work_completion_unconfirmed`. Tests: `work-completion.test.ts`.
+- Workbench: `recordExecutionReconciliation` no longer writes `spine.work_records`,
+  `spine.kpi_signal_links` or `spine.account`; it calls `submitWorkCompletionToPipeline` (through the
+  Gateway; the route reaches Pipeline, checked in production) and stays `reconciliation_pending` on
+  any refusal. `createCanonicalWorkRecord` has no direct-Neon fallback (503 `pipeline_unavailable`).
+  Guard: `lib/spine/canonical-write-ownership.test.ts`. Tests: `work-completion-submission.test.ts`,
+  `create-canonical-work-record.test.ts`.
+- Behaviour change: an account's `industry_vertical` is no longer updated by the Workbench after an
+  execution; it reaches the Spine only through Hermes' promotion of observed effects.
+
+### Phase B: pending
+
+The Workbench still keeps its own plan and decision mirror in `spine.decision_records`
+(`plan_*`, `recon_*` and Govern decision rows; `saveExecutionPlan`, `saveGovernanceDecision`, the
+approve route). Pipeline's decision writer only writes rows from its intake queue, so these rows are
+never fenced and do not block the Pipeline release. Phase B moves the mirror to the Workbench's D1
+(`execution_plans` already holds plans) and rewrites its readers; the guard then drops its
+two-file exception.

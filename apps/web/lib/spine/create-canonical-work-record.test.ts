@@ -12,6 +12,7 @@ vi.mock("@/lib/spine-work-write", async (importOriginal) => {
 });
 
 import { createCanonicalWorkRecord } from "./create-canonical-work-record";
+import { postCanonicalWorkToPipeline } from "@/lib/spine-work-write";
 
 function fakeJwt(sub: string): string {
   const b64 = (v: unknown) =>
@@ -40,4 +41,17 @@ describe("createCanonicalWorkRecord", () => {
     const result = await createCanonicalWorkRecord(`Bearer ${fakeJwt("user-1")}`, { title: "  " });
     expect(result.ok).toBe(false);
   });
+
+  it("reports Pipeline unavailable instead of writing canonical work itself", async () => {
+    vi.mocked(postCanonicalWorkToPipeline).mockResolvedValueOnce(new Response("{}", { status: 502 }));
+    const result = await createCanonicalWorkRecord(`Bearer ${fakeJwt("user-1")}`, { title: "Agent task" });
+    expect(result).toEqual({ ok: false, error: "pipeline_unavailable", status: 503 });
+  });
+
+  it("reports Pipeline unavailable when it cannot be reached", async () => {
+    vi.mocked(postCanonicalWorkToPipeline).mockRejectedValueOnce(new Error("network down"));
+    const result = await createCanonicalWorkRecord(`Bearer ${fakeJwt("user-1")}`, { title: "Agent task" });
+    expect(result).toEqual({ ok: false, error: "pipeline_unavailable", status: 503 });
+  });
 });
+
