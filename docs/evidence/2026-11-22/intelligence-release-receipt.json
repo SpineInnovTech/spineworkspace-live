@@ -1,0 +1,34 @@
+{
+  "schema": "spineworkspace/production-release-receipt/v1",
+  "status": "SUCCESS",
+  "runner": "Claude Code cloud session (founder-approved direct release)",
+  "sourceCommitSha": "0ef7960e",
+  "serviceDeployments": [
+    {
+      "service": "intelligence",
+      "worker": "spineworkspace-intelligence",
+      "previousVersionId": "7c14dce6-06bf-4f95-9231-b4ee2b28db70",
+      "deployedVersionId": "81e89c90-583f-4126-8ada-973494b94d62",
+      "previousLiveSince": "2026-11-01"
+    }
+  ],
+  "schemaPrerequisites": {
+    "applied": [
+      "pg-111-intelligence-runs",
+      "pg-112-intelligence-run-scope"
+    ],
+    "restoreBranch": "br-twilight-tooth-awqbnmuv (Neon, parent br-empty-dream-aw2o2h90 at LSN 0/B07F400)",
+    "readback": [
+      {
+        "id": "pg-111-intelligence-runs",
+        "state": "applied",
+        "missing": []
+      },
+      {
+        "id": "pg-112-intelligence-run-scope",
+        "state": "applied",
+        "missing": []
+      }
+    ]
+  }
+}
