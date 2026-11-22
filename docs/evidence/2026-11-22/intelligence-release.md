@@ -63,3 +63,18 @@ sequence and could make Pipeline's next legitimate write lose. Migration 110 sta
 fail rather than mutate fenced rows. The fix is to move these status changes behind Pipeline's
 canonical writer (it already receives the notification); a design change across apps/web and
 pipeline, so not made here.
+
+## SERVICE_SECRET rollout (founder-approved: all except Connector)
+
+One new value set on 15 Workers in three phases: check-only (pipeline, spine, store, webhook-ingress,
+telemetry, integration-management-mcp), check-and-send (govern, which replaced its old value;
+intelligence, hermes, signals, loader, connector-sync), send-only (gateway, mcp-connector,
+twin-orchestrator). Before setting, the live code of the six oldest Workers was inspected: all refuse
+without the key (pipeline also admits service-binding calls), so no open path closed. Quick checks
+after each Worker; strict Gateway verification, web and platform smoke and the three signed-in
+suites after each phase: all passed.
+
+Result: the Gateway's intelligence console answers 200 (was 503). Pipeline's context graph and
+continuity console still answer 503 because the live Pipeline build (2026-11-01) predates those
+routes; they arrive with the Pipeline release. `spineworkspace-connector` has no key, so governed
+dispatch stays closed. Receipt: [service-secret-rollout-receipt.json](service-secret-rollout-receipt.json).
