@@ -75,6 +75,42 @@ signed-in checks; roll back the step's Workers on failure):
 The redirect fix (`redirect: "manual"`, on `main` since `a088b29c`) reaches Pipeline with step 3 and
 apps/web, apps/platform and apps/marketing with steps 4-5. Connector stays unreleased by decision.
 
+## Open: founder membership recovery (approved 2026-11-22, waits for the Workbench publish)
+
+Founder decisions: the founder's One Auth sign-in joins **both** Spine InnovTech
+(`43afe84d-f7c0-4aa6-bb21-83d3a801a70d`, owner) and Customer Zero Inc (`iw-customer-zero`,
+owner); the free personal tenant (`tenant-614b0b60…`) stays and One Access shows a chooser.
+**D1** (`spineworkspace-spine-cache`, `782ba037…`) is the tenancy authority; the production
+database's `platform.tenant_users` gets a read-only comparison later and row-by-row decisions.
+
+Why a recovery: both tenants' owners are Descope-era sign-ins (`U3KpRkex…`, `U3KiWW2a…`) that
+cannot sign in through One Auth, and Tenants has no operator command for memberships (the control
+console only renames tenants, reviews releases and records incidents). Members join only through
+an owner/admin invitation and a verified-email accept.
+
+Steps (run right after the Workbench publish, so the 7-day invitations do not sit unused):
+
+1. Confirm `https://app.spineworkspace.com/invitations/accept` serves the page (404 on the
+   2026-11-10 build; added in `03f29aa1`).
+2. D1 Time Travel bookmark.
+3. One D1 batch: per tenant, a `tenant_users` row exactly as `POST /v1/tenants/:id/invitations`
+   writes it (`status 'invited'`, placeholder principal, `metadata.invitation_token` and
+   `invitation_expires_at`, role `owner`, the founder's One Auth email), plus a `membership_audit`
+   row (`action 'invitation.created'`, `reason 'founder_approved_recovery'`, actor = founder,
+   evidence: decision date, owners unreachable). Readback.
+4. The founder opens each accept link (delivered privately, never committed) and accepts with
+   the verified One Auth session; the accept flow rebinds the row and writes
+   `invitation.accepted`.
+5. Verify `GET /v1/memberships` lists three tenants and asks for a selection.
+
+Note: Spine InnovTech's Descope-era owner row has the same email. The invitation route's own
+email check would refuse a second row, but the schema allows it (unique is
+`tenant_id, principal_id` only) and the accept flow matches by token. The old row stays; retiring
+it is a separate decision.
+
+Next after that: `docs/plans/2026-11-22-lovable-console-mcp-on-one-auth.md` (plan, not approved
+for code yet).
+
 ## Open: Lovable (Platform Spine app)
 
 - **Managed connectors** (Slack, Gmail, Google Calendar, Google Drive, Notion, Linear): the founder
