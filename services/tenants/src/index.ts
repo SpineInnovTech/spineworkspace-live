@@ -15,6 +15,7 @@ import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
 import { correlationIdFrom, resolveAuthority, writeMembershipAudit } from "./authority";
 import { handleInvitationEntry } from "./invitation-entry";
+import { handleMembershipRecovery } from "./membership-recovery";
 import { handleAccessGrants } from "./access-grants";
 import { handleApiKeyManagement, handleApiKeyRead } from "./api-keys";
 import { registryReviews } from "./registry-review";
@@ -684,6 +685,15 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
  */
 app.all("/v1/invitations/accept", (c) => handleInvitationEntry(c.req.raw, c.env));
 app.all("/v1/invitations/preview", (c) => handleInvitationEntry(c.req.raw, c.env));
+
+/**
+ * POST /v1/recovery/memberships
+ *
+ * One-time recovery for tenants whose owners can no longer sign in. Authorized by an approval
+ * signed offline (MEMBERSHIP_RECOVERY_PUBLIC_KEY; unset: 404) and the caller's own verified
+ * One Auth credential. Creates invited memberships only; activation is the ordinary accept.
+ */
+app.all("/v1/recovery/memberships", (c) => handleMembershipRecovery(c.req.raw, c.env));
 
 /**
  * GET /v1/memberships

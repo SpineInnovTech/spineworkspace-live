@@ -19,6 +19,8 @@ export interface Env {
   CONTEXT_GATEWAY_ASSERTION_SECRET?: string;
   /** Pins the membership policy snapshot recorded in audit rows. */
   MEMBERSHIP_POLICY_VERSION?: string;
+  /** base64url raw Ed25519 public key for one-time membership recovery; unset disables it. */
+  MEMBERSHIP_RECOVERY_PUBLIC_KEY?: string;
   // Legacy Supabase (connectors token store migrated to D1 in connector service + tenants/migrations/0006)
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
