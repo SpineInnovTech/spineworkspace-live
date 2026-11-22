@@ -1,0 +1,82 @@
+# Handoff: Platform release window, managed connectors, pentest
+
+Date: 2026-11-22. From: Claude Code cloud session `claude/friendly-heisenberg-gnjg1p`
+(<https://claude.ai/code/session_013p7pf4zbw1BkutkxVC1vir>). Continue from here; do not redo
+settled work. No secrets are in this file.
+
+## Live and verified (2026-11-21/22)
+
+- **Platform Spine app** (Lovable, <https://platform.spineinnovtech.com>, repo
+  `platform-spine-4b48d588`, last commit `0a27ede2`): console sign-in, Control Board, Integration
+  Manager (all five sections), Connector Marketplace (live catalog), host connectors (6/6 Connected,
+  including Perplexity and Google Maps via real calls), managed connector status checks, `/app`
+  workbench sign-up (real inbox) -> onboarding -> tasks/notes -> sign-out.
+- **Gateway** `6a8d6887` (redirect fix), **Tenants** `98c3439d`, **Intelligence** `81e89c90`,
+  **Govern/Signals/Hermes** (redirect fix), all from `main`. Records: `docs/evidence/2026-11-21/`,
+  `docs/evidence/2026-11-22/`.
+- **SERVICE_SECRET** on 15 Workers (all but Connector; founder decision). Intelligence console 200.
+- **Postgres** applied: pg-113, pg-111-intelligence-runs, pg-112. Restore branches in Neon project
+  `long-lake-80169625`: `br-wandering-butterfly-aws6yg7c`, `br-twilight-tooth-awqbnmuv`.
+
+## Decisions (founder)
+
+- Customer tool connections use **Lovable managed connectors**, not the Nango-based Connector
+  service. Connector stays unreleased and without SERVICE_SECRET (governed dispatch closed).
+- **Promotion Law**: only Pipeline writes canonical Spine data. Built on `main` as Phases A and B of
+  `docs/plans/2026-11-22-workbench-execution-promotion-law.md` (`a9019136`, `56f7f189`).
+
+## Open: release window (needs a session that can upload Worker assets)
+
+Blocked in sessions whose proxy rewrites the `api.cloudflare.com` Authorization header (asset-upload
+JWTs fail). Use the `spineworkspace-live` cloud environment with `CLOUDFLARE_API_TOKEN` set (account
+`3b815e3c…`; Workers Scripts edit, Workers Routes/Custom Domains edit on spineworkspace.com, D1 edit,
+Hyperdrive read). The founder adds it in Settings -> Environments.
+
+Order (each step: Gateway `/health`, `STRICT=1 scripts/verify-deployment.sh`, web and platform smoke,
+signed-in checks; roll back the step's Workers on failure):
+
+1. Read-only owner-schema preflight for `pipeline` (`scripts/release/production-owner-schema.mjs`;
+   cloud sessions cannot reach TCP 5432: run Postgres reads over Neon's HTTPS SQL endpoint, as in
+   `docs/evidence/2026-11-21/gateway-release.md`). Expected missing: pg-100, pg-110,
+   pg-111-fortress-episodes. Checked safe 2026-11-22 (small tables, `continuity_episodes` empty).
+2. Neon restore branch from production branch `br-empty-dream-aw2o2h90`; apply the three with
+   readback (one transaction each, `lock_timeout 5s`, planner-parsed statements, pinned hashes).
+3. Release **pipeline**, then **context-fetch**, from `main` (`pnpm run release:check` / dry run /
+   `release:deploy --confirm-production`). Pipeline's `/internal/console/context-graph`,
+   `/continuity`, `/pipelines` then serve the Gateway consoles (they answer 503 today).
+4. Republish the **Workbench** (`apps/web`) immediately after Pipeline: it no longer writes
+   canonical tables and completes work through Pipeline (`/v1/spine/work/verify`).
+5. Publish the **Platform** console (`apps/platform`, platform.spineworkspace.com) and **Marketing**.
+   The platform smoke on `main` (since `ac831f32`) expects the new Console sign-in; it passes once
+   this frontend is published.
+6. Verify one governed execution in the test organization: plan -> approval -> Hermes ->
+   promotion -> Pipeline completes the work. Connector dispatch is closed by decision, so this
+   covers plan, approval and the refusal path unless the founder opens it for the test org.
+
+The redirect fix (`redirect: "manual"`, on `main` since `a088b29c`) reaches Pipeline with step 3 and
+apps/web, apps/platform and apps/marketing with steps 4-5. Connector stays unreleased by decision.
+
+## Open: Lovable (Platform Spine app)
+
+- **Managed connectors** (Slack, Gmail, Google Calendar, Google Drive, Notion, Linear): the founder
+  linked them in the workspace, but the app still reports `not_linked` (no `<CONNECTOR>_API_KEY` in
+  the published app's environment). They must be connected to this project so Lovable injects the
+  keys, then the app republished. Status code: `src/lib/host-connectors/gateway.server.ts`
+  (`managedConnectorStatuses`); page `src/routes/platform.integrations.tsx`.
+  Checked 2026-11-22 after the founder linked them: still `not_linked`, also after a republish.
+  A request asking the Lovable agent to connect them to the project (no code changes) was refused:
+  "Your workspace is out of credits". Send it again once credits are available: connect Slack,
+  Gmail, Google Calendar, Google Drive, Notion and Linear to this project and report each key's
+  environment variable name (expected `<CONNECTOR>_API_KEY`).
+- **Aikido pentest**: connect Aikido (workspace owner, OAuth), run Quick and Deep scans, then
+  Security view -> "Agentic penetration test by Aikido". Scope: platform.spineinnovtech.com and
+  platform-spine.lovable.app only; keep gateway.spineworkspace.com and Neon Auth out. Test logins
+  are held privately by the founder (never commit them).
+- Locked boundary: legacy `/app` code stays untouched; Figma Make work lives under `/platform/*`.
+
+## Test data to clean up later
+
+One Auth user `console-e2e-admin@example.com` (D1 tenant `console-e2e-test`, workspace
+`console-e2e-test-ws`, tenant_users `console-e2e-test-owner`); Lovable Cloud users
+`app-e2e-tester@example.com` and one `spine-e2e-…@euploading.com`; the two Neon restore branches;
+the Neon API key on the founder's Default cloud environment.
