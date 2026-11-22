@@ -165,6 +165,7 @@ import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
 import { handlePersonalActivation } from "./personal-activation";
 import { handleInvitationEntry } from "./invitation-entry";
+import { handleMembershipRecoveryEntry } from "./membership-recovery-entry";
 import { handleAccessGrantsGateway } from "./access-grants";
 import { handleApiKeysGateway, handleApiKeyAccessGateway } from "./api-keys";
 import { handleRegistryConsoleGateway } from "./registry-console";
@@ -2626,6 +2627,12 @@ const handler = {
     // and verified email again at the invitation owner before any acceptance.
     if (path === "/api/v1/invitations/preview" || path === "/api/v1/invitations/accept") {
       return applyCorsHeaders(await handleInvitationEntry(request, env), request, allowedOrigins, { credentials: true });
+    }
+
+    // One-time membership recovery: the person has no membership in the tenants being
+    // recovered yet. Same exception shape as invitations; Tenants verifies the signed approval.
+    if (path === "/api/v1/recovery/memberships") {
+      return applyCorsHeaders(await handleMembershipRecoveryEntry(request, env), request, allowedOrigins, { credentials: true });
     }
 
     let email = "";
