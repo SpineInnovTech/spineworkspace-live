@@ -476,6 +476,7 @@ export type MembershipAuditAction =
   | "invitation.accepted"
   | "invitation.rejected"
   | "membership.removed"
+  | "membership.recovery_invited"
   | "consent.recorded"
   | "consent.revoked"
   | "continuity.decided"
