@@ -46,6 +46,7 @@ function seeded() {
   intent.run("int-notion-1", "tenant-a", "ws-a", "user-1", "notion", "notion-mcp-v1", 1, T, T);
   intent.run("int-hubspot-1", "tenant-a", "ws-a", "user-1", "hubspot", "hubspot-nango-personal-v1", 1, T, T);
   intent.run("int-notion-2", "tenant-a", "ws-a", "user-2", "notion", "notion-mcp-v1", 1, T, T);
+  intent.run("int-composio-1", "tenant-a", "ws-a", "user-1", "composio:slack", `composio-personal-v1:${"a".repeat(64)}`, 1, T, T);
   const connection = raw.prepare(`INSERT INTO tenant_connections (id, tenant_id, workspace_id, connector_id, connection_type, provider,
       granted_scopes, status, owner_actor_id, authorization_status, last_checked_at, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -75,7 +76,7 @@ describe("unified connection registry", () => {
     expect(sources).toEqual({ organization_installation: "available", managed_intent: "available", tenant_connection: "available", mcp_server: "available" });
     const view = byId(connections);
     expect(Object.keys(view).sort()).toEqual([
-      "managed_intent:int-hubspot-1", "managed_intent:int-notion-1", "mcp_server:srv-1", "mcp_server:srv-2",
+      "managed_intent:int-composio-1", "managed_intent:int-hubspot-1", "managed_intent:int-notion-1", "mcp_server:srv-1", "mcp_server:srv-2",
       "organization_installation:inst-a", "tenant_connection:host-1", "tenant_connection:legacy-revoked",
       "tenant_connection:nango:github:tenant-a",
     ]);
@@ -86,6 +87,10 @@ describe("unified connection registry", () => {
     });
     expect(view["managed_intent:int-notion-1"]).toMatchObject({
       ownershipMode: "platform_managed", subject: "user", broker: "vercel_connect", status: "pending", verification: "runtime",
+    });
+    expect(view["managed_intent:int-composio-1"]).toMatchObject({
+      ownershipMode: "platform_managed", subject: "user", broker: "composio", status: "pending",
+      verification: "runtime", credentialReference: { broker: "composio" },
     });
     // The personal company grant is evidence for the owner's HubSpot intent, not a second connection.
     expect(view["managed_intent:int-hubspot-1"]).toMatchObject({
@@ -106,6 +111,7 @@ describe("unified connection registry", () => {
     const forUser2 = byId((await listConnections(db, { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-2" })).connections);
     expect(forUser2["managed_intent:int-notion-2"]).toBeDefined();
     expect(forUser2["managed_intent:int-notion-1"]).toBeUndefined();
+    expect(forUser2["managed_intent:int-composio-1"]).toBeUndefined();
     expect(forUser2["managed_intent:int-hubspot-1"]).toBeUndefined();
     expect(forUser2["tenant_connection:host-1"]).toBeUndefined();
     // user-2's grant has no visible intent to attach to, so it stays a user-owned row for user-2 only.
@@ -140,6 +146,8 @@ describe("unified connection registry", () => {
     expect(intentBroker("notion", "notion-mcp-v1")).toBe("vercel_connect");
     expect(intentBroker("hubspot", "hubspot-nango-personal-v1")).toBe("nango");
     expect(intentBroker("nango:salesforce", "nango-personal-v1:abc")).toBe("nango");
+    expect(intentBroker("composio:slack", `composio-personal-v1:${"a".repeat(64)}`)).toBe("composio");
+    expect(intentBroker("slack", `composio-personal-v1:${"a".repeat(64)}`)).toBe("composio");
     expect(intentBroker("other", "other-v1")).toBe("legacy");
     const scope = { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" };
     expect((await routeConnectionRegistry(new Request("https://gateway.test/api/v1/connections", { method: "POST" }), {} as D1Database, scope)).status).toBe(405);
