@@ -95,6 +95,7 @@ function authorityCacheKey(tenantId: string, id: string): string {
   return JSON.stringify([tenantId, id]);
 }
 
+/** Test hook: forces durable persistence (Neon reads/writes and the Workbench's D1 records) to fail. */
 let forceNeonFailureForTesting = false;
 
 export function setForceNeonFailureForTesting(force: boolean): void {
@@ -437,28 +438,7 @@ export class DurableD1IdempotencyStore {
 export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
   globalPlans.set(authorityCacheKey(plan.tenantId, plan.id), plan);
   try {
-    const recordId = `plan_${plan.id}`;
-    await executeRuntimeNeonSql(
-      `INSERT INTO spine.decision_records (
-         id, decision_id, tenant_id, title, question, decision, rationale,
-         decided_by, authority_basis, decided_at, work_id, status, metadata, created_at, updated_at
-       ) VALUES (
-         $1, $2, $3, $4, $5, 'execution_plan', 'Immutable Governed Execution Plan',
-         $6, 'capability_fabric', NOW(), $7, 'prepared', $8::jsonb, NOW(), NOW()
-       ) ON CONFLICT (id) DO UPDATE SET
-         metadata = EXCLUDED.metadata,
-         updated_at = NOW();`,
-      [
-        recordId,
-        plan.id,
-        plan.tenantId,
-        plan.capabilityId,
-        plan.toolCapabilityId,
-        plan.actorId,
-        plan.workId || null,
-        JSON.stringify(plan),
-      ]
-    );
+    // The Workbench's plan store is its D1 (Promotion Law: no canonical Spine writes).
     await executeCloudflareD1HttpSql(
       `INSERT INTO execution_plans (id, tenant_id, workspace_id, actor_id, capability_id, tool_capability_id, connection_id, idempotency_key, correlation_id, risk_class, reversibility, plan_hash, plan_json, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -534,32 +514,8 @@ export async function saveGovernanceDecision(
   decision = { ...decision, tenantId };
   globalDecisions.set(authorityCacheKey(tenantId, decision.id), decision);
   try {
-    const recordId = `dec_${decision.id}`;
     const extDecision = decision as unknown as Record<string, unknown>;
-    await executeRuntimeNeonSql(
-      `INSERT INTO spine.decision_records (
-         id, decision_id, tenant_id, title, question, decision, rationale,
-         decided_by, authority_basis, decided_at, status, metadata, created_at, updated_at
-       ) VALUES (
-         $1, $2, $3, 'governance_decision', $4, $5, $6,
-         $7, $8, NOW(), $5, $9::jsonb, NOW(), NOW()
-       ) ON CONFLICT (id) DO UPDATE SET
-         decision = EXCLUDED.decision,
-         status = EXCLUDED.status,
-         metadata = EXCLUDED.metadata,
-         updated_at = NOW();`,
-      [
-        recordId,
-        decision.id,
-        tenantId,
-        String(extDecision.executionPlanId || ""),
-        decision.decision,
-        JSON.stringify(extDecision.reasonCodes || decision.reasons || []),
-        String(extDecision.actorId || "governance"),
-        String(extDecision.policySnapshotId || "default_policy"),
-        JSON.stringify(decision),
-      ]
-    );
+    // The Workbench's decision store is its D1 (Promotion Law: no canonical Spine writes).
     await executeCloudflareD1HttpSql(
       `INSERT INTO governance_decisions (id, tenant_id, workspace_id, actor_id, execution_plan_id, plan_hash, decision, reason_codes, policy_snapshot_id, decision_json, issued_at, expires_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), NULL)
@@ -627,6 +583,62 @@ export async function getGovernanceDecision(
   return null;
 }
 
+/**
+ * Writes one of the Workbench's own durable records (D1) and throws unless D1 confirms it, so a
+ * failed write leaves the execution reconciliation_pending instead of silently reconciled. A D1
+ * that is not configured (local development, tests) is skipped, as executeRuntimeNeonSql does.
+ */
+async function persistWorkbenchRecord(sql: string, params: unknown[]): Promise<void> {
+  if (forceNeonFailureForTesting) throw new Error("Forced Workbench persistence failure for testing");
+  const raw = await executeCloudflareD1Raw({ sql, params });
+  if (raw.executed && raw.success) return;
+  if (isTestEnv() || raw.error === "d1_runtime_unconfigured") return;
+  throw new Error(`workbench_record_unconfirmed: ${raw.error ?? "d1_write_failed"}`);
+}
+
+/** Pipeline refused or could not confirm work completion; the execution stays reconciliation_pending. */
+export class WorkCompletionNotConfirmedError extends Error {
+  constructor(readonly code: string) {
+    super(`work_completion_not_confirmed: ${code}`);
+    this.name = "WorkCompletionNotConfirmedError";
+  }
+}
+
+/**
+ * Submits a reconciled execution outcome to Pipeline, which alone completes canonical work
+ * (POST /v1/spine/work/verify through the Gateway). Throws unless Pipeline confirms.
+ */
+export async function submitWorkCompletionToPipeline(input: {
+  tenantId: string;
+  workId: string;
+  executionId: string;
+  outcomeRefs: string[];
+  sourceSignalId?: string;
+}): Promise<void> {
+  const origin =
+    process.env.IW_GATEWAY_URL ||
+    process.env.GATEWAY_URL ||
+    process.env.NEXT_PUBLIC_IW_API_URL ||
+    defaultGatewayOrigin();
+  const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/pipeline/v1/spine/work/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-tenant-id": input.tenantId },
+    body: JSON.stringify({
+      work_id: input.workId,
+      execution_id: input.executionId,
+      outcome_refs: input.outcomeRefs,
+      ...(input.sourceSignalId ? { source_signal_id: input.sourceSignalId } : {}),
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+    throw new WorkCompletionNotConfirmedError(
+      typeof body?.error === "string" ? body.error : `pipeline_http_${response.status}`
+    );
+  }
+}
+
 export async function recordExecutionReconciliation(options: {
   executionId: string;
   actionId: string;
@@ -670,162 +682,62 @@ export async function recordExecutionReconciliation(options: {
     reconciled_at: new Date().toISOString(),
   };
 
-  // Step 1: Attempt canonical Business Context Spine persistence in Neon
+  // Step 1: durable records. The Workbench's own reconciliation record and decision status live in
+  // its D1 (never in canonical Spine tables); canonical work completion is Pipeline's (1.3).
   try {
-    // 1.1 Persist durable reconciliation record in Neon spine.decision_records
-    await executeRuntimeNeonSql(
-      `INSERT INTO spine.decision_records (
-         id, decision_id, tenant_id, title, question, decision, rationale,
-         decided_by, authority_basis, decided_at, work_id, status, metadata, created_at, updated_at
-       ) VALUES (
-         $1, $2, $3, 'execution_reconciliation', $4, 'reconciled', $5,
-         $6, 'hermes_reconciliation', NOW(), $7, 'reconciled', $8::jsonb, NOW(), NOW()
-       ) ON CONFLICT (id) DO UPDATE SET
-         decision = 'reconciled',
-         status = 'reconciled',
-         metadata = EXCLUDED.metadata,
-         updated_at = NOW();`,
-      [
-        `recon_${executionId}`,
-        actionId,
-        tenantId,
-        executionId,
-        capabilityId,
-        actorId,
-        workId || null,
-        JSON.stringify(metadataPayload),
-      ]
+    // 1.1 Durable Workbench reconciliation record (D1).
+    await persistWorkbenchRecord(
+      `INSERT INTO execution_reconciliations (id, tenant_id, workspace_id, execution_id, execution_plan_id, state, result_json, reconciled_at)
+       VALUES (?, ?, ?, ?, ?, 'reconciled', ?, datetime('now'))
+       ON CONFLICT(id) DO UPDATE SET state = excluded.state, result_json = excluded.result_json;`,
+      [`rec_${executionId}`, tenantId, targetWs, executionId, planId, JSON.stringify({ ...resultPayload, ...metadataPayload })]
     );
 
-    // 1.2 Update associated governance decision record to 'reconciled'
+    // 1.2 Mark the governance decision reconciled in the Workbench's decision store (D1).
     const targetDecisionId =
       decisionId ||
       (resultPayload.decision_id as string) ||
       (resultPayload.governance_decision_id as string);
     if (targetDecisionId) {
-      await executeRuntimeNeonSql(
-        `UPDATE spine.decision_records
-            SET status = 'reconciled',
-                updated_at = NOW()
-          WHERE decision_id = $1 AND tenant_id = $2;`,
-        [targetDecisionId, tenantId]
+      await persistWorkbenchRecord(
+        `UPDATE governance_decisions
+            SET decision_json = json_set(decision_json, '$.status', 'reconciled')
+          WHERE tenant_id = ? AND id = ?;`,
+        [tenantId, targetDecisionId]
       );
       const inMemDec = globalDecisions.get(authorityCacheKey(tenantId, targetDecisionId));
       if (inMemDec) {
         (inMemDec as unknown as Record<string, unknown>).status = "reconciled";
       }
-    } else if (planId) {
-      await executeRuntimeNeonSql(
-        `UPDATE spine.decision_records
-            SET status = 'reconciled',
-                updated_at = NOW()
-          WHERE question = $1 AND tenant_id = $2 AND status != 'reconciled';`,
-        [planId, tenantId]
-      );
     }
 
-    // 1.3 If a workId is bound, update canonical spine.work_records reconciliation & verification state
+    // 1.3 Promotion Law: the Workbench never writes Pipeline-owned canonical rows (work records,
+    // KPI chain links, accounts). It submits the reconciled outcome; Pipeline completes the work
+    // only once Hermes' reconciled outcome for this execution has been promoted, and advances the
+    // KPI -> Signal -> Work chain itself. Any refusal (e.g. outcome_not_promoted) leaves this
+    // execution reconciliation_pending, and the execute route retries without re-running the
+    // provider action. Business fields such as an account's industry vertical reach the Spine
+    // through Hermes' promotion of observed effects, not from here.
     if (workId) {
       const providerEv = (resultPayload.external_provider_evidence ||
         resultPayload.providerEvidence ||
         {}) as Record<string, unknown>;
-
-      const outcomeRef = {
-        execution_id: executionId,
-        action_id: actionId,
-        plan_id: planId,
-        capability_id: capabilityId,
-        provider: providerEv.provider || undefined,
-        comment_id: providerEv.commentId || undefined,
-        comment_url: providerEv.commentHtmlUrl || undefined,
-        issue_url: providerEv.issueUrl || providerEv.issueHtmlUrl || undefined,
-        verified_in_source_provider: Boolean(
-          providerEv.readbackHttpStatus === 200 || providerEv.commentId
-        ),
-        reconciled_at: metadataPayload.reconciled_at,
-      };
-
-      await executeRuntimeNeonSql(
-        `UPDATE spine.work_records
-            SET verification_state = 'verified_in_source_provider',
-                reconciliation_state = 'reconciled',
-                status = 'completed',
-                outcome_refs = $1::jsonb,
-                updated_at = NOW()
-          WHERE work_id = $2 AND tenant_id = $3;`,
-        [JSON.stringify([outcomeRef]), workId, tenantId]
-      );
-
-      // F2: Advance the KPI -> Signal -> Work chain to 'verified' and notify Pipeline
-      let verifiedSignalId: string | undefined =
+      const outcomeRefs = [
+        `execution:${executionId}`,
+        `action:${actionId}`,
+        `plan:${planId}`,
+        providerEv.commentHtmlUrl,
+        providerEv.issueUrl || providerEv.issueHtmlUrl,
+      ].filter((ref): ref is string => typeof ref === "string" && ref.length > 0);
+      const sourceSignalId =
         (resultPayload.source_signal_id as string) ||
         (resultPayload.signalId as string) ||
-        (metadataPayload as any)?.signal_id;
-
-      try {
-        const chainRows = (await executeRuntimeNeonSql(
-          `UPDATE spine.kpi_signal_links
-              SET chain_state = 'verified',
-                  updated_at = NOW()
-            WHERE (work_id = $1 OR ($3::text IS NOT NULL AND signal_id = $3::text))
-              AND tenant_id = $2
-            RETURNING signal_id;`,
-          [workId, tenantId, verifiedSignalId || null]
-        )) as Array<{ signal_id?: string }>;
-
-        if (!verifiedSignalId && chainRows?.[0]?.signal_id) {
-          verifiedSignalId = chainRows[0].signal_id;
-        }
-      } catch (chainErr) {
-        console.warn("[authority-store] kpi_signal_links verified update fallback:", chainErr);
-      }
-
-      // Trigger Pipeline /v1/spine/work/verify to emit reconciliation_completed event
-      if (verifiedSignalId) {
-        try {
-          const origin =
-            process.env.IW_GATEWAY_URL ||
-            process.env.GATEWAY_URL ||
-            process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
-          await (await resolveGatewayFetcher())(`${origin}/api/v1/pipeline/v1/spine/work/verify`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-tenant-id": tenantId,
-            },
-            body: JSON.stringify({ source_signal_id: verifiedSignalId }),
-            signal: AbortSignal.timeout(6000),
-          }).catch((err) => {
-            console.warn("[authority-store] /v1/spine/work/verify notification caught:", err);
-          });
-        } catch (verifyCallErr) {
-          console.warn("[authority-store] /v1/spine/work/verify call error:", verifyCallErr);
-        }
-      }
-    }
-
-    // 1.4 If an entityId (account) is bound and target industryVertical was observed/reconciled, update spine.account
-    const providerEv = (resultPayload.external_provider_evidence ||
-      resultPayload.providerEvidence ||
-      {}) as Record<string, unknown>;
-    const observedFields = (providerEv.observedFields || {}) as Record<string, unknown>;
-    const targetVertical =
-      (observedFields.industryVertical as string) ||
-      ((resultPayload.businessMutation as any)?.current as string) ||
-      ((resultPayload.businessMutation as any)?.to as string);
-
-    if (entityId && targetVertical) {
-      await executeRuntimeNeonSql(
-        `UPDATE spine.account
-            SET industry_vertical = $1,
-                updated_at = NOW()
-          WHERE account_id = $2 AND tenant_id = $3;`,
-        [targetVertical, entityId, tenantId]
-      );
+        undefined;
+      await submitWorkCompletionToPipeline({ tenantId, workId, executionId, outcomeRefs, sourceSignalId });
     }
   } catch (neonErr) {
     const errorMsg = neonErr instanceof Error ? neonErr.message : String(neonErr);
-    console.error("[authority-store] Canonical Neon reconciliation persistence failed:", errorMsg);
+    console.error("[authority-store] Reconciliation persistence failed:", errorMsg);
 
     const pendingRecord: ReconciliationRecord = {
       reconciled: false,
@@ -842,23 +754,16 @@ export async function recordExecutionReconciliation(options: {
     globalReconciliations.set(`rec_${executionId}`, pendingRecord);
 
     throw new ReconciliationPersistenceError(
-      `Failed to persist canonical reconciliation into Neon Business Context Spine: ${errorMsg}`,
+      `Failed to persist reconciliation (Workbench record or Pipeline work completion): ${errorMsg}`,
       { executionId, actionId, workId, tenantId, cause: errorMsg }
     );
   }
 
-  // Step 2: Canonical Neon write succeeded. Attempt edge D1 audit/cache sync (best-effort projection)
+  // Step 2: durable records confirmed. The audit entry is best-effort.
   let edgePersisted = false;
   let edgeError: string | undefined;
 
   try {
-    const serialized = JSON.stringify(resultPayload);
-    await executeCloudflareD1HttpSql(
-      `INSERT INTO execution_reconciliations (id, tenant_id, workspace_id, execution_id, execution_plan_id, state, result_json, reconciled_at)
-       VALUES (?, ?, ?, ?, ?, 'reconciled', ?, datetime('now'))
-       ON CONFLICT(id) DO UPDATE SET state = excluded.state, result_json = excluded.result_json;`,
-      [`rec_${executionId}`, tenantId, targetWs, executionId, planId, serialized]
-    );
     await executeCloudflareD1HttpSql(
       `INSERT INTO action_audit (id, tenant_id, actor_id, capability_id, action, entity_id, context_id, provider, created_at)
        VALUES (?, ?, ?, ?, 'workbench_capability.executed.reconciled', ?, ?, 'github', datetime('now'))

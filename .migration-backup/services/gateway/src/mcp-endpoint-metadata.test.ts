@@ -236,6 +236,92 @@ describe("Canonical MCP discovery and deployment isolation", () => {
     expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
   });
 
+  it("routes the workbench MCP API with the signed app session and keeps the public MCP audience closed", async () => {
+    const env = { ...deployment(true), OAUTH_PUBLIC_JWK: publicKey };
+    const appAudience = env.OAUTH_RESOURCE.replace("://mcp.", "://app.");
+    const token = await signJWT({
+      iss: env.OAUTH_ISSUER,
+      aud: appAudience,
+      sub: "app-user",
+      tenant_id: "app-tenant",
+      role: "Member",
+      scope: "continuity:read",
+      exp: Math.floor(Date.now() / 1000) + 60,
+    }, privateKey);
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      "x-tenant-id": "forged-tenant",
+      "x-user-id": "forged-user",
+      "content-type": "application/json",
+    };
+    env.MCP_CONNECTOR.fetch = vi.fn(async () => Response.json({ ok: true }));
+    const response = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/api/v1/mcp", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    }), env, context);
+    expect(response.status).toBe(200);
+    const forwarded = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+    expect(new URL(forwarded.url).pathname).toBe("/mcp");
+    expect(forwarded.headers.get("x-tenant-id")).toBe("app-tenant");
+    expect(forwarded.headers.get("x-user-id")).toBe("app-user");
+    const denied = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/mcp", {
+      method: "POST",
+      headers,
+      body: "{}",
+    }), env, context);
+    expect(denied.status).toBe(401);
+  });
+
+  it("requires a bearer on the workbench SSE transport and advertises the gateway message path", async () => {
+    const env = { ...deployment(true), OAUTH_PUBLIC_JWK: publicKey };
+    const open = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/api/v1/mcp/sse"), env, context);
+    expect(open.status).toBe(401);
+    expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
+    const token = await signJWT({
+      iss: env.OAUTH_ISSUER,
+      aud: env.OAUTH_RESOURCE,
+      sub: "native-user",
+      tenant_id: "native-tenant",
+      role: "Member",
+      scope: "continuity:read",
+      exp: Math.floor(Date.now() / 1000) + 60,
+    }, privateKey);
+    env.MCP_CONNECTOR.fetch = vi.fn(async (request: Request) => {
+      const path = new URL(request.url).pathname;
+      if (path === "/sse/message") return Response.json({ forwarded: path });
+      return new Response("event: endpoint\ndata: https://gateway.test.spineworkspace.com/sse/message?sessionId=abc\n\n", {
+        headers: { "content-type": "text/event-stream" },
+      });
+    });
+    const sse = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/api/v1/mcp/sse", {
+      headers: { Authorization: `Bearer ${token}` },
+    }), env, context);
+    expect(sse.status).toBe(200);
+    expect(await sse.text()).toContain("https://gateway.test.spineworkspace.com/api/v1/mcp/sse/message?sessionId=abc");
+    const legacy = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/mcp/sse", {
+      headers: { Authorization: `Bearer ${token}` },
+    }), env, context);
+    expect(await legacy.text()).toContain("https://gateway.test.spineworkspace.com/mcp/sse/message?sessionId=abc");
+    const message = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/api/v1/mcp/sse/message?sessionId=abc", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+    }), env, context);
+    expect(message.status).toBe(200);
+    const paths = env.MCP_CONNECTOR.fetch.mock.calls.map((call: unknown[]) => new URL((call[0] as Request).url).pathname);
+    expect(paths).toEqual(["/sse", "/sse", "/sse/message"]);
+  });
+
+  it("does not treat mcp inventory as the workbench MCP transport", async () => {
+    const env = { ...deployment(true), OAUTH_PUBLIC_JWK: publicKey };
+    env.MCP_CONNECTOR.fetch = vi.fn(async () => Response.json({ unexpected: true }));
+    const response = await gateway.fetch(new Request("https://gateway.test.spineworkspace.com/api/v1/mcp-inventory"), env, context);
+    const forwardedPaths = env.MCP_CONNECTOR.fetch.mock.calls.map((call: unknown[]) => new URL((call[0] as Request).url).pathname);
+    expect(forwardedPaths.some((path: string) => path === "/mcp" || path === "/sse" || path === "/sse/message")).toBe(false);
+    expect([401, 403, 409, 503]).toContain(response.status);
+  });
+
   it("routes every published marketplace discovery URL to the real authorization server handler", async () => {
     const listing = (name: string) => JSON.parse(readFileSync(new NodeURL(`../../../config/marketplace/${name}.json`, import.meta.url), "utf8"));
     const chatgpt = listing("chatgpt");

@@ -89,9 +89,9 @@ describe("registry", () => {
   });
 
   it("registers every connector implementation at Platform scope before sampling tests", () => {
-    expect(PLATFORM_CONNECTOR_PROVISION).toHaveLength(CONNECTOR_CATALOG.length);
+    expect(PLATFORM_CONNECTOR_PROVISION).toHaveLength(CONNECTOR_CATALOG.length + 1);
     expect(new Set(PLATFORM_CONNECTOR_PROVISION.map((entry) => entry.connectorId)).size).toBe(
-      CONNECTOR_CATALOG.length
+      CONNECTOR_CATALOG.length + 1
     );
     for (const connector of PLATFORM_CONNECTOR_PROVISION) {
       expect(connector).toMatchObject({
@@ -109,7 +109,7 @@ describe("registry", () => {
     ).toEqual(["hubspot", "hubspot-marketing"]);
     expect(
       PLATFORM_CONNECTOR_PROVISION.filter((entry) => entry.provisioningPlane === "managed")
-    ).toHaveLength(100);
+    ).toHaveLength(101); // 100 managed OAuth providers plus the published Spine Network MCP entry
     expect(
       PLATFORM_CONNECTOR_PROVISION.filter(
         (entry) => entry.provisioningPlane === "host_managed"
@@ -127,7 +127,7 @@ describe("registry", () => {
       expect(replay).toEqual(first);
       expect(first.subject).toBe(subject);
       expect(PLATFORM_CONNECTOR_PROVISION).toContainEqual(first.connector);
-      expect(PLATFORM_CONNECTOR_PROVISION).toHaveLength(CONNECTOR_CATALOG.length);
+      expect(PLATFORM_CONNECTOR_PROVISION).toHaveLength(CONNECTOR_CATALOG.length + 1);
     }
   );
 
@@ -178,6 +178,7 @@ describe("registry", () => {
       expect.objectContaining({
         id: "iw-spine-network",
         name: "Spine Network MCP",
+        endpoint: "https://mcp.spineworkspace.com/mcp",
       }),
     ]);
   });

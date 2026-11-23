@@ -1,5 +1,197 @@
 # Changelog
 
+## 2026-11-23 — Connection revocation evidence v1, durable and served by the registry
+
+- `packages/contracts` now defines `connection-revocation-evidence` v1 (`connection-revocation.ts`) with three separate stages. Spine execution is `enabled`, `revocation_pending` or `disabled`. The broker is `connected`, `disconnected` or `unconfirmed`. The provider outcome is `requested`, `broker_reported`, `verified`, `partial`, `unsupported` or `unconfirmed`, with sources `composio_native_revoke`, `composio_revoke_job`, `provider_readback` and `none`. It carries exact timestamps, connection and intent identity, intent version, revocation id, correlation id, `attempts` and `unaccountedAttempts`. Broker and provider counts cover the whole removal across retries (from #840's carried-forward record), so a retry never forgets an account an earlier attempt deleted without a revocation report. `revocationEvidenceViolation()` enforces the invariants: a Composio native REVOKED answer is `broker_reported`, never `verified`; `verified` needs an independent provider readback; `broker_reported` and `unsupported` need every attempt accounted for.
+- The Gateway maps each stored `managed_connection_revocations` record (#840) to this contract. It returns the record as `evidence` on the revoke answer and as `revocation` on the connection registry row for the intent version it describes, so it survives frontend reloads. Evidence is never attached for an older version, another person, or from a generic `status`/`verification` readback. If the record cannot be read, or one stored record is unreadable, nothing is attached for it and the registry still lists the connection; consumers show "not reported". The Gateway refuses to emit evidence that breaks the contract's invariants.
+- Platform Spine (`SpineInnovTech/platform-spine-4b48d588#1`) validates and presents this evidence.
+- Follow-up (Codex on #841): the registry reads intents and revocation records separately, so a removal starting between the two reads could attach evidence for a newer version to the older row. Evidence now attaches only when its intent version equals the version the row was read at.
+- Proof: contracts tsc clean, 148 passed; gateway tsc clean, 1764 passed; connector tsc clean, 128 passed; platform tsc clean, 930 passed; release scripts 119 pass; architecture, evidence, governed-wiring, deployment-policy and redirect-mode gates pass.
+- Unproven: no live Composio run; migration 044 is not applied anywhere, so production serves no evidence yet.
+- Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
+- Boundary: no deployment, schema change, secret or release approval.
+- Evidence: docs/evidence/2026-11-23/composio-revocation-hardening.md
+
+## 2026-11-23 — Composio removal closes Spine first, revokes natively, and never reopens on failure
+
+- Revocation now starts at Spine's authorization boundary. One D1 batch inserts a `pending` revocation claim (`managed_connection_revocations`, migration 044), disables the intent and moves its version before Composio is called. Connect, re-authorization, disable and a second revocation are refused while the claim holds. The outcome is recorded in the same write that releases the claim. This fixes the race CodeRabbit Verify reproduced on #840: a blocked Connect moved the version, so a revocation that Composio had confirmed ended `connection_intent_changed` with the intent still enabled.
+- A failure, a timeout or an unconfirmed readback leaves the intent disabled and records `incomplete` with a count-only report. Re-authorization stays blocked until a retry confirms removal; a timed-out claim expires after two minutes and the next retry reconciles.
+- `composio-sync` reads Spine's authorization from D1 before every proxy dispatch. Only the Composio account lookup is cached, and only for the exact intent version, configuration and owner, so no cached binding outlives a revocation.
+- The Connector calls Composio's native `POST /connected_accounts/{id}/revoke` before deleting each account that may hold credentials. A 200 counts only when it names that account, `REVOKED` and at least one token; 400, 409, 500 and malformed answers are recorded as such. `DELETE ?revoke_on_delete=true` remains the best-effort fallback, and its job id is never treated as completion. Open Connect Links (INITIATED accounts) are deleted so they cannot complete into a new grant.
+- The Gateway answers `{ state: "revoked", account, revocation }`, a count-only record with no account or job ids. The Platform Console tells the person whether Composio reported the provider access revoked or that they should remove it at the provider.
+- Review follow-up (Codex on 437e35f5): the Composio account list carries each disabled app's removal state, and the Console offers "Retry removal" and reads the list again after a failed removal. Each Connector run reports which outcomes it deleted. A retry folds earlier attempts in, so an account deleted without a revocation report, or an attempt whose work is unknown, keeps the whole removal from reading as "Composio reports the provider access revoked".
+- Pagination (Codex on 5733784d): revocation lists every page of Composio accounts through `cursor`/`next_cursor` (bounded at 20 pages) before mutating, and a fresh fully paginated readback decides the result. Any incomplete traversal reports `unconfirmed`, never `not_connected`. Before this, 100 undeletable FAILED accounts could hide a live ACTIVE account on page 2.
+- Proof: connector tsc clean, 141 passed; gateway tsc clean, 1753 passed; platform tsc clean, 930 passed; release script tests (owner schema 17, managed connections 24, release plan 78) and the architecture, deployment, governed-wiring, URL-literal, redirect-mode, evidence and mock-array gates pass.
+- Unproven: live Composio behaviour (production has no Composio Connector routes or key), and migration 044 is not applied anywhere.
+- Trace: SPINE-SEC, SPINE-ECO, SPINE-UI
+- Boundary: no deployment, D1 or PostgreSQL change, secret or release approval.
+- Evidence: docs/evidence/2026-11-23/composio-revocation-hardening.md
+
+## 2026-11-23 — Composio is the default managed broker; Remove revokes the grant
+
+- Founder direction: Composio is the default broker for platform-managed customer tool connections across Spine (ADR-2026-11-23-01). It holds provider credentials; One Auth, One Access, the Gateway, Govern, Hermes and Pipeline keep authority.
+- The shared connection registry contract, the Gateway's registry classifier and the Platform Console now recognize `broker: "composio"` (previously shown as `legacy`), and the Integration Manager labels it.
+- Removing a Composio connection used to disable only the Spine intent while the account stayed live at Composio. Remove now revokes: the Connector deletes every connected account the person holds for that app with `revoke_on_delete=true`, which also starts Composio's job that revokes the provider credentials, and reads back that none is still active. The Gateway retires the intent only after that, and blocks new Connect authorizations for the intent while a revocation is in flight. Provider-side revocation is reported as requested (with Composio job ids): Composio has no API to read the job's outcome yet.
+- The 2026-11-22 SERVICE_SECRET receipt's `secret` key is renamed `secretName`; its prose value tripped the evidence gate's credential pattern and would have blocked the release executor.
+- Proof: connector 110 passed, gateway 1741 passed, platform 921 passed; contracts, connector, gateway and platform tsc clean; the release executor's non-mutating gates (policy, architecture, governed wiring, fabric, governed chain, web authority, signals, evidence) pass locally.
+- Unproven: any live Composio connection. Production runs the 2026-11-10 Connector without Composio routes and has no `COMPOSIO_API_KEY`; the Connector release still needs a reviewed decision. Provider-side revocation outcomes are visible only in the Composio dashboard.
+- Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
+- Boundary: no release, secret, provider account, membership or dispatch policy was changed.
+- Evidence: docs/canonical/adr/ADR-2026-11-23-01-composio-unified-managed-capability-plane.md, SpineInnovTech/spineworkspace-live#840
+
+## 2026-11-20 — Platform Console administrator sign-in with its own session
+
+- The Platform Console (`apps/platform`, the console of record) now has its own administrator sign-in at `/login`, following the Figma "Spine Platform" sign-in design. Identity is One Auth (Neon Auth). Membership and role come from the Gateway on every request.
+- Only organization owners and admins receive a Console session. Platform operators land on the Control Board, and organization admins on their own board. Everyone else is refused and pointed to the Workbench.
+- The session is separate and stricter: host-only `SameSite=Strict` cookies, an 8-hour absolute lifetime that renewal cannot extend, and changes need a sign-in within 15 minutes. Console sign-in and sign-out leave the Workbench session alone.
+- The production release contract now requires `NEON_AUTH_URL` on Platform versions.
+- Proof: platform vitest 915/916; the one failure is the pre-existing provisioned-catalog drift, which no file in this change feeds. Typecheck is clean, `build:cf:prod` and `wrangler deploy --dry-run` pass, and the architecture, web-authority, runtime-boundary, deployment-policy, governed-wiring, release-contract, evidence and repository-boundary gates pass.
+- Unproven: live sign-in. Neon Auth still rejects `https://platform.spineworkspace.com` (`INVALID_ORIGIN`) until that origin is added to its trusted domains, and the Console is not yet released.
+- Trace: SPINE-AUTH, SPINE-UI, SPINE-SEC
+- Boundary: no release, DNS, secret or Neon Auth setting was changed.
+- Evidence: docs/canonical/adr/ADR-2026-11-20-01-platform-console-administrator-sign-in.md
+
+## 2026-11-20 — Platform backends released from main; D1 owner schema applied
+
+- Repaired three production configs that the 2026-11-18 consolidation (`5dbd1ec8`) had broken: Tenants and Connector had duplicate `vars` tables, and Connector Sync had a duplicate `SYNC_QUEUE` producer. Every `services/*` production lane now passes `wrangler deploy --dry-run`.
+- Applied 18 pending D1 owner migrations after founder approval: 15 to `spineworkspace-spine-cache` and 3 to `spineworkspace-canonical-spine`. All were additive, with no drift. Independent readback shows all applied, and the Time Travel restore points are recorded.
+- Released 13 Workers from `main` `23eecc90`: spine, govern, signals, continuity, mcp-connector, loader, connector-sync, knowledge, iw-agent-runtime, hermes, workflow, mcp-pool and mcp-gateway. This was a direct release from a cloud session because GitHub Actions and CircleCI could not run.
+- Proof: release gates pass (policy, architecture, governed wiring, fabric, governed chain, runtime boundaries, evidence). Per-service build, release check and dry run pass. Live: gateway and MCP health checks plus the Web and Platform entry smoke tests pass after the release.
+- Unproven: the PostgreSQL owner schema (no credential, and no TCP 5432 from cloud sessions), and the authenticated user journey.
+- Not released: pipeline, intelligence, gateway, tenants, connector, context-fetch, platform, web and marketing. Each blocker is listed in the evidence.
+- Trace: SPINE-OPS, SPINE-CONSOLIDATION, SPINE-MEM
+- Boundary: no DNS, route or secret was changed. The rollback versions are in the receipt.
+- Evidence: docs/evidence/2026-11-20/platform-backend-direct-release.md
+
+## 2026-11-18 — Branch consolidation into staging and main
+
+- Consolidated 24 work branches into `staging` and then `main`: the full dev integration line plus every branch carrying unique work — Vercel Connect organization installations, Spine Dev MCP registration, free-model routing, the published Spine Network marketplace entry, managed-catalog domain grouping, deployable catalog, browser-host redirects, MCP govern/listing fixes, JWT signing policy, release build ordering, Lovable pairing proofs, and the canonical-reconciliation and docs workstreams. Two identical session branches collapsed into one merge; the 11/12-era changelog, KANBAN and evidence records from every branch are preserved.
+- Conflict resolutions keep the newer architecture where a branch predates a dev rework (Twin Home, marketing rebuild, Lovable auth, prod-wrangler configs) while keeping the branch's unique additions (organization-installations panel, published-entry pinning, marketplace published counts, local MCP transport docs).
+- Deliberately not merged: `continuity/sessions` (data branch), `archive/*`/`backup/*` (snapshots), `revert/marketing-canon-rollback` (never-applied rollback), `cursor/extract-surfaces-df70` (superseded surface deletion; its parity fix already landed in dev as fcf627cf0), `cursor/surfaces-snapshot-df70` (orphan snapshot of extracted surfaces), `preserve/*` (already contained in dev).
+- The Spine Network MCP entry is now a first-class Platform-scope provisioning registration (managed plane, user+organization subjects), so the marketplace catalog reports complete.
+- Proof: `pnpm run typecheck` 118/118; gateway vitest 1731/1731; connectors vitest 107/107; model-gateway vitest 181/181; platform vitest 896/898 with the same 2 failures as dev (generated-catalog drift, api-keys-panel readback); `git diff --check` clean.
+- Unproven: runtime behavior of the combined tree in a live environment; no Worker or deployment was changed.
+- Trace: SPINE-CONSOLIDATION → SPINE-UI, SPINE-CAP, SPINE-OPS, SPINE-DOC
+- Boundary: branch merge only; production publication remains a separate approved action.
+
+## 2026-11-17 — Host results persist in production; solution sites public again
+
+- Host results submitted through Spine Network MCP were queued and then lost: production D1 `spineworkspace-spine-cache` had no `org_memory`, `memory_promotion_audit` or `personal_memory`. The reviewed, hash-pinned memory schema (10 additive `CREATE … IF NOT EXISTS` statements) was applied manually with founder approval because the protected CircleCI path could not run, after a Time Travel bookmark. [Evidence](evidence/2026-11-17/host-first-result-persistence.md)
+- First persisted host result: Hermes read GitHub PR #838 with its own connection and reported it; Pipeline staged it for review with the receipt's trace ID, and `get_permitted_memory` correctly withholds it until approval.
+- Removed the Cloudflare Access application created from the dashboard at 02:24 UTC that limited `www` and every solution host to Cloudflare account members; 18/18 public hosts return their pages.
+- Proof: replica dry run (idempotent, deployed INSERTs staged and replayed); `production-memory-schema.test.mjs` 10/10; live readback through `reviewMemoryInventory` shows no missing table, index or column drift; live `org_memory` and audit rows; external HTTP check of 18 hosts; Access application list readback.
+- Unproven: approval and read-back of the result. G-41 forbids self-review, and in this one-member tenant the only possible reviewer is the requester. Hosts other than Grok carry no verified identity (`host: null`), receipts have no status lookup, and no governed host write exists.
+- Trace: SPINE-MEM, SPINE-ECO, SPINE-GOV, SPINE-OPS, SPINE-SEC
+- Boundary: no code, Worker, binding or secret changed. The schema change only added empty tables; the other Access applications and the reusable policy are unchanged.
+
+## 2026-11-17 — Spine Network MCP: governed capability listing fan-out and `get_history` schema
+
+- `get_available_actions` returned 500 for every caller. Govern's five capability source providers each re-read every capability's semantic record from Integration Management, so a listing of about 30 capabilities made 150 sequential service-binding calls and the request failed right after the 150th. Integration Management itself answered every call in under 1.7 s. Semantic reads are now memoized per capability on the request-scoped registry client; the per-id route stays authoritative and a failed read is never reused. [Evidence](evidence/2026-11-17/spine-network-govern-listing-and-history.md)
+- `get_history` returned `continuity: null` when the memory assembly was unavailable, which MCP hosts reject against its object schema. It now returns `{}`, as `get_my_continuity` does since `aff3a51b4`.
+- Proof: Govern client tests 12/12 and full suite 198/198, `tsc` clean; the new fan-out test fails against the unfixed client (8 calls instead of 2). MCP Connector `continuity-bridge.test.ts` 36/36 and full suite 493/493, `tsc` clean; the new `get_history` test fails against the unfixed source.
+- Unproven: nothing is deployed. Live `get_available_actions` and `get_history` readback follows separately approved Govern and MCP Connector releases. One failed capability lookup still fails the whole listing.
+- Trace: SPINE-GOV, SPINE-CAP, SPINE-MEM
+- Boundary: no schema, binding, secret, route or other Worker changed.
+
+## 2026-11-17 — Spine Network MCP: schema-valid continuity and business context (production hotfix)
+
+- `get_my_continuity` returns `{}` instead of `null` for `active_context` and `continuity` when the user has no active context or memory assembly. Its declared output schema requires objects, and hosts rejected the response. `get_business_context` no longer fails as a whole when live signals cannot be read: it logs a warning and returns `live_signals: []` with the other seven sections.
+- Published ahead of this merge to `spineworkspace-mcp-connector` version `89465b19-487e-4726-9c26-a75ab83ec9e6`, from `main` `32111e13` plus this change. The release wrapper's confirmed production run needs `CLOUDFLARE_API_TOKEN`, so the operator's authenticated Wrangler session published it with `--keep-vars`. Rollback version: `ebd97b6a-82c1-45f1-b0d8-e3e15c420104`. [Evidence](evidence/2026-11-17/mcp-connector-continuity-schema-hotfix.md)
+- Root cause of the signal failure (diagnosed, not repaired): no production store has the signal tables its readers query. `spineworkspace-spine-cache` has neither `signals` nor `cross_data`, and `spineworkspace-signals` has no tables. Intelligence's `/v1/signals` returns 500 for the same reason. The pipeline signal writer also hard-codes the tenant. [Root cause](evidence/2026-11-17/intelligence-live-signals-rca.md)
+- Proof: `continuity-bridge.test.ts` 35/35 (the new `active_context` assertion failed before the change); mcp-connector vitest 492/492 (33 files); typecheck clean; `git diff --check` clean; release dry-run validation passed. Live readback over OAuth: both tools accepted by the host's schema validation.
+- Unproven: an empty `live_signals` currently cannot be told apart from an unavailable signal source. `get_history` has the same latent `null` defect. No Workbench or Twin surface was exercised.
+- Trace: SPINE-MEM, SPINE-CTX, SPINE-SIG, SPINE-OPS
+- Boundary: no schema, migration, binding, DNS or other Worker changed. `spineworkspace-continuity` was redeployed from unchanged `main` (`321b825a`).
+## 2026-11-17 — Browser hosts land on their applications
+
+- A live read-only audit of every declared host found three availability gaps. `spineinnovtech.com/login` redirects to `auth.spineworkspace.com/login`, which returned 404 because the OAuth issuer had no browser page. `admin.spineworkspace.com` served only the Admin Service JSON. The live Platform build predates the operator Console, so `/control` returns 404. The `console.`, `api.` and `admin-api.` hosts have no DNS records. [Evidence](evidence/2026-11-17/browser-host-availability.md)
+- Gateway: on the auth host, browser `GET`/`HEAD` to `/`, `/login`, `/sign-in`, `/signup` and their variants now redirect to the Workbench sign-in or sign-up of the same deployment. Only a same-origin relative `next` is forwarded. OAuth discovery, JWKS and `/oauth/*` are unchanged, and other auth-host paths still return 404.
+- Admin Service: browser navigation to `admin.spineworkspace.com` redirects to the operator Console at `platform.spineworkspace.com/control`. API clients still get the JSON status, and every `/v1/*` route is unchanged.
+- Release topology: the Twin Workbench entrypoint is `app.spineworkspace.com/workspace/twin`; `/twin` returned 404.
+- Proof: `services/admin` vitest `src/admin.test.ts` 24/24, including 4 new cases. The auth-host redirect unit cases ran 16/16 in an isolated vitest run.
+- Unproven: the gateway integration cases in `auth-host-browser-entry.test.ts` and the gateway typecheck were not run locally because the disk was full; CI must run them. Nothing is published. The Admin Service redirect must be released only after a Platform release that makes `/control` serve.
+- Trace: SPINE-AUTH, SPINE-UI, SPINE-OPS
+- Boundary: no DNS, Worker route, deployment, OAuth endpoint, credential or API behavior changed.
+
+## 2026-11-16 — Composition host sign-in links keep the host’s own label
+
+- On a solution composition host the page’s own sign-in links now carry the host’s label, as its `/login` redirect already did. `success.spineworkspace.com` renders the Account Success door, whose Sign in, Log in and sign-up links carried `entry_domain=account-success`; they now carry `entry_domain=success` with the same Account Success destination. Door hosts are unchanged, and coming-soon doors keep the generic sign-in of the founder launch scope. Resolves the Codex P1 review finding on PR #827.
+- Proof: `apps/marketing` vitest 531/531 (27 files), including the new page and header cases, three of which fail without the change; `pnpm typecheck` 0 errors (with `@spineworkspace/contracts` built).
+- Unproven: nothing is published; the rendered links on the live hosts are verified only after the marketing release.
+- Trace: SPINE-UI, SPINE-AUTH
+- Boundary: page content, the `/login` and `/signup` redirects, DNS and Worker routes are unchanged.
+
+## 2026-11-16 — Solution composition hosts served and attached; 530 diagnosis corrected
+
+- `executive.`, `success.`, `product.` and `operations.spineworkspace.com` had no DNS record and no application routing; the `530` seen earlier came from this session's egress for unresolvable names. `apps/marketing` now serves each host with the door its solution card links to (derived from `SOLUTION_COMPOSITIONS`), keeps the host's own label for the sign-in hand-off, and attaches the four hosts as custom domains of the production marketing Worker, so the release creates DNS, certificate and route together. The release smoke covers them, and its Founder Ops rule keys on the resolved entry so `executive` keeps `company-overview`.
+- Evidence corrected: the four hosts plus `developers.` and `govern.` have no DNS record; `org-memory.`, `spineos.` and `zerocustomer.spineinnovtech.com` are NXDOMAIN (already retired); `twinchat.` is a Vercel CNAME; `platform.spineinnovtech.com` points at Lovable hosting. Adds PR #827's CI state, the supported `release-production.yml` path and the company-site release diff. [Evidence](evidence/2026-11-16/production-launch-discovery.md)
+- Proof: `apps/marketing` vitest 527/527; `pnpm typecheck` 0 errors (with `@spineworkspace/contracts` built); `node --test scripts/circleci/frontend-smoke-contract.test.mjs` 5/5; `NODE_ENV=production pnpm build` success; production server with real `Host` headers: four composition hosts 200 with their doors and `/login` 302 with their own `entry_domain`, `sales.` unchanged, `business-intelligence.` 404.
+- Unproven: nothing is published. DNS, certificates, Access policy and the release smoke for the four hosts are verified only after the marketing release.
+- Trace: SPINE-UI, SPINE-OPS, SPINE-AUTH
+- Boundary: no DNS, Worker, certificate or Access change made from here.
+
+## 2026-11-16 — One company, one product, one Platform: site ownership corrected, seven solution compositions, account history on the product site
+
+- ADR-2026-11-16-06 (founder direction, accepted): Spine InnovTech is the company (`spineinnovtech.com`, deployed from `SpineInnovTech/spinemarketing` as the Worker `spineinnovtech-marketing`), SpineWorkspace is the product (`spineworkspace.com`, `apps/marketing`) and the Spine Intelligence Platform is the one authority, also consumable without the first-party Workbench. Seven customer-facing solution compositions sit on the existing Solution Entry Contract and the 13-domain ontology. Frontend environments proceed in parallel with no master. Amends ADR-2026-11-16-02 (Replit no longer the first adapter), ADR-2026-11-16-03 (Razorpay first behind the provider-neutral adapter) and ADR-2026-11-16-04 (parallel tracks replace "Discovery Agent first"; the lifecycle stands).
+- Repository records: the release topology no longer lists the company site as an `apps/marketing` surface. It is an external surface of `spinemarketing`, the validator rejects any release surface that claims its hosts, and release manifests carry it as external. The deployment-ownership manifest declares the external `corporate-site` unit with its GitHub Actions (dev, test) and guarded manual production deployers.
+- Manifest: `SOLUTION_COMPOSITIONS` in `@spineworkspace/workbench-config`. Every host label resolves through `resolveSolutionEntry()` to its primary entry, every solution entry and ontology domain is placed once, and Legal, Personal and Platform stay cross-cutting.
+- Product site (`apps/marketing`): the account-history section from the approved Figma Make design follows the hero and the hero's scroll cue leads to it; the trust section answers "What can Twin do on its own?"; the solutions section shows the seven compositions, linking to existing solution doors, and keeps the link to all 13 domain solutions; a new FAQ states that the Platform can be used without SpineWorkspace.
+- Discovery: access available to this session, website ownership, live hosts, company-domain surface classes, live Beacon and ACK, PR #828 contained in `dev`, and acceptance-test status. [Evidence](evidence/2026-11-16/production-launch-discovery.md)
+- Proof: `@spineworkspace/workbench-config` vitest, solution compositions and entry contract, 16/16; `scripts/release/product-release-manifest.test.mjs` 6/6; `pnpm check:deployment-policy` clean apart from the expected declared-deployer warnings; `pnpm test:deployment-policy` 17/17; `apps/marketing` vitest 523/523; `check-evidence` and the frontend-pairing contract checks clean.
+- Unproven: nothing is published to production. The four solution hosts that answer 530 need Cloudflare routes. Pairing from Lovable and Replit, One Auth signup, Twin, governed execution, BYOK and Razorpay acceptance tests are blocked or pending (see evidence).
+- Trace: SPINE-UI, SPINE-OPS, SPINE-DOC, SPINE-AUTH
+- Boundary: no DNS, Worker route, production publication, identity, billing or database change.
+
+## 2026-11-16 — One Spine AI Model Control Plane: Models.dev and BYOK for every Workbench
+
+- ADR-2026-11-16-05 (founder direction, accepted): every Workbench, wherever it is hosted, consumes one Spine AI Model Control Plane built on `@spineworkspace/model-gateway`. Models.dev supplies metadata only; BYOK credentials live in a tenant-scoped encrypted vault and never reach a browser, a frontend's configuration or GitHub; routing is capability-aware; execution stays governed in the Twin runtime; model settings follow the user across hosts. Two commercial modes: Spine-managed AI with plan allowances, and BYOK with the provider paid directly (ADR-2026-11-16-03 decision 9).
+- Audit (step 1): `model-gateway` already covers catalogue loading, host-first routing and an execution ledger, but there is no BYOK (credential intake was retired with HTTP 410), no Gateway operation for models, two Models.dev loaders, and 22 source files calling providers (17) or Workers AI (6) outside the gateway, one of them both. The Figma Make reference app holds provider keys in its own environment. [Evidence](evidence/2026-11-16/ai-model-control-plane-audit.md)
+- Acceptance test: the same user moves from a Figma-hosted Workbench to a Replit- or Lovable-hosted one and keeps model choices and BYOK configuration without re-entering keys.
+- Trace: SPINE-TWIN, SPINE-AUTH, SPINE-GOV, SPINE-OPS
+- Boundary: decision record and read-only audit. No model route, credential store, Gateway operation, frontend or deployment changed.
+
+## 2026-11-16 — Discovery Agent first; frontend liberty
+
+- ADR-2026-11-16-04 (founder direction): the Discovery Agent is the delivery priority and the primary path for existing applications. It finds a customer's existing applications through the ecosystem and carries each one along a governed path — found, proposed, consented, bound, activated, verified — never automatically; discovery is not eligibility (canon 38, Rule 7). The runtime agent in `services/iw-agent-runtime` and the D1 orchestrator in `packages/discovery-fabric` become one capability with one inventory. The Replit pairing proof and plans and subscriptions follow, in that order.
+- ADR-2026-11-16-01 decision 9 gains frontend liberty: teams use, modify or replace frontends as they are comfortable — the default Workbench, a customized or forked copy, their own frontend or the applications they already use. The fixed sidebar governs the default Workbench; a customer-built frontend chooses its own navigation. Authority stays with the Platform.
+- Trace: SPINE-ECO, SPINE-CAP, SPINE-GOV, SPINE-UI
+- Boundary: decision records only. No discovery code, route, schema, consent flow or deployment changed.
+
+## 2026-11-16 — Plans and subscriptions: Stripe and Razorpay behind one billing contract (proposed)
+
+- Proposed ADR-2026-11-16-03 records the founder's payment direction: the first slice is SpineWorkspace's own plans and subscriptions in Administration › Plan & Usage, with Stripe and Razorpay behind one provider-neutral billing contract, hosted payment pages only, verified provider events, and entitlements derived and enforced by the Platform. It is built after the Replit pairing proof.
+- It records the existing state: `services/billing` already verifies both providers' webhooks, has two route generations and writes billing state to a Supabase database outside the two-database doctrine. Storage, provider assignment, prices, tax and metering are open.
+- Trace: SPINE-OPS, SPINE-GOV, SPINE-AUTH
+- Boundary: decision record only. No billing route, schema, provider account, webhook, price or credential changed.
+
+## 2026-11-16 — Headless Platform and frontend pairing
+
+- Record ADR-2026-11-16-01: the Platform stays central, headless and authoritative in this repository; Lovable, Figma, Replit and comparable tools may develop and host Workbenches; One Auth and One Access remain the only identity and authorization authorities.
+- Add the Frontend Beacon pairing contract v1 (`contracts/frontend-pairing/`): discovery → public ACK → One Auth → One Access → authorized connection manifest. It is a profile over operations the platform contract already publishes. `pnpm run check:frontend-pairing` verifies it, and `-- --live` checks the production catalogue.
+- Contract 1.1.0 resolves two review findings on PR #828. The manifest schema accepts the lock exactly as `--print-lock` prints it, and the validator fails if they disagree. A server-verified organization choice is forwarded as `x-tenant-id` with the bearer credential only, so a user with several memberships can pair; the Gateway still rechecks membership on every request. Proof: reference checks 21/21 and 5/5 live; validator clean offline and against production (57 operations); five mutations each caught.
+- ADR-2026-11-15-02 (proposed on `dev` on 2026-11-15) is superseded by ADR-2026-11-16-01. Both carry cross-references, the earlier text is kept unchanged as history, and the deployment-ownership declaration it introduced stays in force. `docs/operations/deployment-ownership.md` now points at the accepted record.
+- ADR-2026-11-16-01 decision 9, founder principle: Workbenches are portable, extensible and customer-customizable. The Platform publishes the Workbench definition and frontends render and extend it at personal, workspace and developer level; no customization changes authorization, creates competing business truth or bypasses governance. Navigation stays inside the fixed sidebar grammar, and sync back into Figma is never assumed.
+- Proposed ADR-2026-11-16-02: Workbench delivery — deploy, pair, customize and publish through one Spine Deployment Bridge, with Replit as the first adapter proof, then Lovable and v0, and validation that does not depend on CircleCI or GitHub Actions. Nothing in it is implemented.
+- Integrated with `dev` and retargeted to `dev`. CircleCI and GitHub Actions have no credits, so the twelve hard gates ran locally: all pass once three sandbox-only conditions are corrected (the TLS proxy's CA, rootless Docker port publishing and an exported `NODE_ENV`). No failure belongs to the PR or to `dev`'s code. [Evidence](evidence/2026-11-16/frontend-pairing-dev-integration.md)
+- Trace: SPINE-ECO, SPINE-GOV, SPINE-UI
+- Boundary: contract, documents and a validator only. No Gateway route, schema, deployment, DNS record or database changed. Three Gateway operations are proposed and not served. A paired run with a real One Auth session is not yet demonstrated. [Evidence](evidence/2026-11-16/frontend-pairing-foundation.md)
+
+## 2026-11-15 — Deployment ownership: the Platform stays central, Workbenches deploy from any tool
+
+- `config/deployments/deployment-ownership.json` records every deployable unit, its tier and every mechanism that can deploy it: 25 units (19 Platform Workers and 6 frontends), 15 deployers, and 36 Wrangler configs and 9 apps that have no deployer, each with a reason. [Guide](operations/deployment-ownership.md).
+- `check:deployment-ownership` enforces it and runs inside `check:deployment-policy`, so the CircleCI gate, Vercel CI, the GitHub gate and the production executor run it with no CI-config change. A frontend tool cannot deploy a Platform unit. Platform production has exactly one primary release. A frontend has at most one automatic deployer per platform and environment. Every Wrangler config, app and publishing workflow needs an owner.
+- Proposed ADR-2026-11-15-02 records the Platform-central decision and the Spine Beacon Discovery & Pairing Protocol. Nothing in it is implemented.
+- Proof: ownership tests 11/11, and removing any of three rules fails its own test; `test:deployment-policy` 17/17; `check:deployment-policy` passes with 13 open items printed. [Evidence](evidence/2026-11-15/deployment-ownership-gate.md).
+- Boundary: repository declarations only. No deployment, workflow, CI config or dashboard changed. Vercel, Cloudflare, Lovable and Mintlify settings are declared, not verified. Path: SPINE-OPS → SPINE-GOV.
+## 2026-11-15 — Canonical documentation reconciled with the archive; Workbench Master Registry
+
+- Reconcile the 2026-07-27 canonical update pack (38 files) with current canon and code. The archive's own authority order (pack above ADRs) is superseded by a dated record, not rewritten; 18 archive specifications are imported byte-identical with banners under `docs/canonical/archive/2026-07-27-canonical-update-pack/`. [Decision and Supersession Register](canonical/DECISION-AND-SUPERSESSION-REGISTER.md), [Documentation Update Register](canonical/DOCUMENTATION-UPDATE-REGISTER.md), [ADR-2026-11-15-02 (proposed)](canonical/adr/ADR-2026-11-15-02-canonical-documentation-reconciliation.md).
+- Add the Workbench Master Registry: every domain shell view (416), domain canvas (65), shared shell item (68), Twin facet (17) and archive-documented Human/Twin area, traced to component, projection, data contract, action, capability, role and Twin context, with a status. The rows are generated from code by `scripts/docs/generate-workbench-master-registry.ts`. [43](canonical/43-WORKBENCH-MASTER-REGISTRY.md).
+- Add specifications where no owner existed: Human and AI Workbench ([44](canonical/44-HUMAN-AND-AI-WORKBENCH-SPECIFICATION.md)), domains, roles and super-roles ([45](canonical/45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md)), Developer Studio ([46](canonical/46-DEVELOPER-STUDIO-AND-AGENTIC-HOME.md)), billing and entitlements ([47](canonical/47-BILLING-AND-ENTITLEMENTS.md)), and a commit-stamped [implementation status matrix](canonical/IMPLEMENTATION-STATUS-MATRIX-2026-11-15.md). Extend 35 (Auto-Tuning control contract), 42 (configuration layering), 17 (G-46 to G-54) and 18 (reconciliation terms).
+- Trace: SPINE-DOC, SPINE-PROJ, SPINE-UI, SPINE-TWIN
+- Proof: docs-only change; no runtime behavior affected. Registry generator run at `106d59ad`; Markdown link check over changed files (see [evidence](evidence/2026-11-15/canonical-documentation-reconciliation.md)).
+- Boundary: no route, navigation, schema, migration or deployment changed. Super-roles, Developer Studio, Auto-Tuning thresholds, the business-domain taxonomy, "Twin Workbench" naming, domain Workbench location and billing metrics await founder decisions D-01 to D-07. Runtime data binding of every view is Not Assessed.
+
 ## 2026-11-13 — Role and cross-domain projection
 
 - Freeze three projection concepts: domain (the business area), role (the responsibility lens) and cross-domain (bounded context from other domains needed for the current Work). The Workbench projection is thirteen layers; cross-domain sits between role and entity. [Specification](canonical/42-ROLE-AND-CROSS-DOMAIN-PROJECTION.md), [ADR-2026-11-13-05](canonical/adr/ADR-2026-11-13-05-role-and-cross-domain-projection.md).
@@ -64,6 +256,81 @@
 - Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
 - The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
 - Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
+## 2026-11-14 — Empty table sentences use the console body
+
+- An empty shared table now uses the 14px console sentence. The cell said “No rows.” and “The Gateway published no findings for this workspace.” at 12px. Row cells stay at 12px. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Planning-note marks use the badge pair
+
+- Open gap marks and the pricing and commercial success marks use the badge pair. Warning orange on the gap fill was 2.52:1, and on the canvas was 2.58:1. The inverse connector dot was 1.52:1 in dark mode. The badge text is 6.37:1 on the warning fill. The inverse dot uses the success fill, which is 12.04:1 on navy and 10.50:1 on the light foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Status dots use the badge text
+
+- Status dots use the badge text color. The warning dot on its badge fill was 2.52:1, and the same orange on a white card was 2.80:1. The badge text is 6.37:1 on the warning fill and 7.31:1 on white. Success, danger, and info dots use the same pair. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Table sort marks use full muted text
+
+- Unsorted columns in the shared console table use the full muted color. Muted text at 60% opacity was 2.57:1 on a white card. Full muted text is 5.97:1 in light and 6.85:1 on the dark card. The active sort mark stays in the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Pricing success marks use the badge text
+
+- The pricing check, flow mark, FREE and METERED labels, and the free-connector sentence use the success badge pair. White on the solid success fill was 3.74:1. The badge text is 6.73:1 in light and 8.71:1 on the dark tinted card. The red comparison mark stays on the danger fill, which already passes. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Links use a color that stays readable off a white card
+
+- Breadcrumbs, link buttons, integration step numerals, provider initials, and the open Twin label use the link color. Brand blue as text is 4.27:1 on the canvas and 4.05:1 on a primary wash. The link color is 6.18:1 on the canvas. A link inside an info banner, drawn at 90% opacity, is 4.56:1. In dark mode the tightest pair is 6.13:1. Brand blue on a white card stays. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Primary-wash sentences use the foreground
+
+- Intelligence and memory sentences on the primary wash now use the foreground. Brand blue on that wash was 4.05:1. Navy on the same wash is 11.85:1 in light and 13.92:1 in dark. The memory-layer and enterprise sentences use the full primary foreground. White at 80% opacity on the solid primary fill was 3.53:1 in light and 4.02:1 in dark. The full pair is 4.63:1 in light and 5.14:1 in dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Status sentences use the readable badge text
+
+- Console banners, status chips, and estate notes now paint their words with the badge text pairs. Warning on its wash was 2.53:1 and success was 3.32:1. The badge pairs are 6.37–7.15 in light and 7.39–8.71 in dark. A policy sentence on the primary wash uses the foreground. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Critical severity rings use the danger accent
+
+- The cumulative-plan CRITICAL chip uses `ring-danger/40`. The platform theme now registers `--danger` on the existing danger accent, so that ring resolves in light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Console status fills resolve in the platform theme
+
+- Warning, success, danger, and info notes on the estate pages and the release-review sentence now resolve to the theme badge pairs. The platform stylesheet defines those fills for light and dark. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate sentence wells use the console inset
+
+- Catalog callouts, price and buyer wells, lane titles, the “Done when” note, and commercial packaging rows use the 16px console inset. Founder sentences keep the 24px console line. Metric count tiles and caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Example wells use the console inset
+
+- Provider rows, orchestration steps, memory layers, and billing arithmetic on the estate notes use the 16px console inset. The pricing success mark uses the foreground token. Caption tiles stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate records use the console inset
+
+- Nested estate records for pricing, capability motion, intelligence, the cumulative plan, and Estate Hub tiers use the 16px console inset. The rented-versus-owned comparison cells stay on the 12px table inset. Host chips stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Empty fabric lanes and key records use the console radius
+
+- Empty Configuration Fabric lanes use the dashed console card. A new API key and the key list use the console card. A published route's documented response stays on the muted inset. The entity diagram uses the console radius. Chips, JSON, and the shared button stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Governed update surfaces use the console card
+
+- The company-description disclosure and the governance save result use the console card. The proposed description sits on a muted inset. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-14 — Estate comparison cells use the console line
+
+- Comparison headings and the free, pro, and enterprise sentences use the console title and body. Metric captions, chips, step marks, chart ticks, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate section titles use the console title
+
+- Planning-note region titles use the console title line. Metric captions, chips, step marks, comparison grids, slider scales, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Estate planning sentences use the console line
+
+- Recorded planning sentences, code paths, project addresses, and billing examples use the 14px console line. Eyebrows, chips, step marks, metric captions, chart ticks, comparison grids, and the flow rate table stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
+
+## 2026-11-13 — Fabric identifiers and catalog facts use the console line
+
+- Compiled section names, deployment variable names, and MCP catalog facts use the 14px console line. The compiled-lane status is a sentence at that size. Step marks, short badges, JSON documents, and the draft editor stay dense. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
 
 ## 2026-11-13 — Live directory rows use the console line
 
@@ -455,6 +722,23 @@
 - The home page shows those planes and the connector catalog. App marks load from the Simple Icons 15.22.0 CDN, with the Google favicon CDN for apps that release does not publish. A listed app is a catalog entry, not a live connection.
 - Trace: SPINE-UI, SPINE-ECO
 - Boundary: no connector credentials, no new provider adapters, and no claim that MuleSoft or Salesforce is installed in a workspace.
+## 2026-11-13 — Spine Network MCP in the marketplace catalog
+
+- The published Spine Network MCP connector (`iw-spine-network`) is now a row in every connector-catalog response, including `view=marketplace`. Department filters and the 50-item tray no longer drop it. Its status is `available`. Listing it does not mark it authorization-ready and does not open a personal Connect flow.
+- The platform marketplace shows it under Published. The Connect button and the Nango setup steps stay off that card.
+- Production catalog address remains `https://mcp.spineworkspace.com/mcp`. A local gateway can set `SPINE_NETWORK_MCP_URL` to an `http` or `https` address, which is how local Lovable dev points at its own `/mcp` server.
+- No production deploy, seed, or installation was run. [Local proof](evidence/2026-11-13/spine-network-marketplace.md).
+## 2026-11-13 — Homepage account-file layout
+
+- The apex homepage now leads with the canonical lines “Humans govern the business.” and “AI helps the work.” beside the existing workbench preview. The full lead and tagline are on the page. Shared heroes on other routes are unchanged.
+- Get started still opens the workspace chooser. Account Success still points at the app signup for that domain. How it works, the five platform parts, and the product tour stay on their existing routes.
+- No new claims, prices, or customers. Sample workbench images remain labeled as sample data. [Local proof](evidence/2026-11-13/marketing-home-ledger.md).
+
+## 2026-11-13 — Combined backend to frontend map
+
+- Freeze the working map from Platform destinations to BFF groups, service directories, and twelve canonical domains. Human Workbench, Twin, and Platform Console stay projections of one Spine-centered platform.
+- The count on `8692d0c67` is 59 navigation destinations, 27 `app/api/v1` groups, and 44 service directories. Reconciliation has no service of its own. `core-engine` and `store` stay named gaps, not new domains.
+- This does not move navigation, rename services, or publish a Worker. Symbol-level traceability remains open. [Map](evidence/2026-11-13/combined-backend-frontend-map.md).
 
 ## 2026-11-13 — Provision 100 managed connectors
 
@@ -462,7 +746,64 @@
 - New seed rows in the transitional connector catalog are `beta`. They are not marked production-available. The YAML catalog is 116 rows because it also keeps API-key and legacy entries. `monday.com` stays on the existing `monday_com` row.
 - No remote seed, D1 write, or production deploy was run. Marketplace cards appear when the gateway returns the catalog; authorization still depends on the managed provider being configured for that account.
 - The catalog id `onedrive` resolves to the configured managed provider `one-drive`, so Connect can use that OAuth app.
+## 2026-11-12 — Console: one platform access client for Integration Manager
 
+- New `apps/platform/lib/server/platform-api.ts` is the Console's one path to the platform (ADR-2026-11-12-04, decision 4). It provides the origin check, verified One Auth scope, the Gateway connection, the Gateway call, and no-store replies.
+- The seven Integration Manager routes moved onto it: connection registry, organization installations, provider accounts, Connect session, HubSpot authorization, adoption and company grants.
+  - None calls the Gateway directly any more. Each keeps its own order, messages and validation of what the Gateway returns.
+- What changes on the wire:
+  - One `x-correlation-id` per request is sent to the Gateway and returned on the response.
+  - Every error body now carries a stable `code` beside its message.
+  - A Gateway path outside `/api/v1/` is refused before any call.
+- **Proof (local):** client tests 20/20; Console 94 files, 777 tests; typecheck and ESLint clean; `check:architecture` passes.
+- **Not done:** the other forwarding routes and the Board reader still use their own forwarding. No UI change. Nothing published.
+
+## 2026-11-12 — Platform surfaces, seven hosts and the Console wiring matrix
+
+- **Decision:** [ADR-2026-11-12-04](canonical/adr/ADR-2026-11-12-04-platform-surfaces-hosts-and-console-wiring.md) records the founder's four 12 Nov directives.
+  - Mission: the Spine Intelligence Platform is independently consumable, and SpineWorkspace is its first-party application.
+  - Two boards: the customer Platform Board is `apps/platform` on `platform.*`; the operator-only Control Board's authority is checked on the server.
+  - Seven host responsibilities, recorded as the target rather than as deployed.
+  - One Console access contract: authenticated platform APIs only, no privileged database access.
+  - What counts as wired, the order of work, the completion journey, and the delivery rules.
+- **Evidence:** the [Console wiring matrix](operations/platform-console-wiring-matrix.md) traces every Console route handler (41) and Board surface to its Gateway owner. Paths were probed in-process against the Gateway with a signed token.
+  - Integration Manager: 7 of 14 capabilities connected locally, 3 partial, 1 blocked (per-user authorization on frozen Nango), 2 disconnected (mapping writes; capability invocation, which lives in `apps/web`), 1 static (schemas and mappings come from bundled catalogues). None is live.
+  - Two Console reads have no runtime handler: `GET /api/v1/connectors/hosts` (falls through to Connector, which does not define it) and `GET /api/v1/activation/readiness` (answers exactly like an invented path).
+  - Operator APIs enforce the separate Tenants `platform_operators` grant. `apps/platform-console` instead reads the canonical and identity databases directly and uses a different operator authority. It gets no host until its reads move behind operator APIs.
+- **Baseline:**
+  - `apps/platform`: typecheck clean, 757 tests.
+  - `apps/platform-console`: typecheck clean, 89 tests.
+  - `check:architecture` passes, including R25; the dependency ledger has 259 entries.
+- **Scope:** docs and analysis only. No route, host, binding or deployment changed.
+
+## 2026-11-12 — This repository is the Spine Intelligence Platform; boundary enforced
+
+- Decision [ADR-2026-11-12-03](canonical/adr/ADR-2026-11-12-03-platform-repository-and-product-separation.md): this repository is the platform; `apps/web` and `apps/marketing` are product apps that move to a product repository. Product apps reach the platform only through `@spineworkspace/sdk`, `@spineworkspace/contracts`, `@spineworkspace/design-system`, HTTPS and MCP; platform code never imports a product app; no platform logic or credential lives in a product app. Extraction comes first and URLs stay stable.
+- Architecture rule R25 scans imports in both directions and requires them to equal `config/governance/repository-boundary-ledger.txt` exactly: new coupling fails, and removed coupling must be struck. 262 entries today (`apps/web` 197, `apps/marketing` 16, platform-side imports of a product app 47, published-surface defects 2). `pnpm run report:repository-boundary` prints the burn-down.
+- Findings recorded as move criteria: the Console signs in through the product app, and MCP sends sign-up and onboarding there; `apps/web` carries the capability routes and an authority store with an in-process governance fallback; `contracts` and `design-system` cannot yet be installed outside this workspace.
+- First burn-down: `apps/web` no longer declares three platform packages it never imported (`context`, `intelligence-contracts`, `workbenches`). Ledger 262 → 259; web typecheck, 1,425 tests and production build pass.
+- Read-only production check: the live web Worker holds no database connection string and no Govern service secret, so the in-process governance fallback answers 503 there.
+- Nothing was moved, renamed, published or deployed.
+
+## 2026-11-12 — Console: organization installations and one connections view
+
+- Platform Console `/integrate` gains an organization-installation panel: status, last run, account, and bind, pause, resume and sync controls for workspace admins. Members see the state without controls.
+- Platform Console `/connections` now leads with the unified registry: both ownership modes, whose grant each connection is, and how each status is known. A source that cannot be read is reported as such, never shown as empty.
+- Two Console routes forward the verified session and workspace to the Gateway and return a reduced, validated view. Connector and installation references, credential and delegation references, and other people's identities stay server-side.
+- Gateway: the connection registry now refuses a stale `x-expected-workspace-id` with `integration_workspace_changed`, as the installation and managed-connection routes already do.
+- Local proof only (Console 757 tests, Gateway integration test). Not published.
+
+## 2026-11-12 — Unified connection registry (read model)
+
+- Decision [ADR-2026-11-12-02](canonical/adr/ADR-2026-11-12-02-connection-ownership-modes-and-registry.md): connections have an explicit ownership mode (platform-managed or host-managed), a subject (user or organization) and a broker. Credential references (never tokens) and host delegation references are kept apart. No role is stored on a connection.
+- Gateway `GET /api/v1/connections` presents organization installations, per-user intents, legacy tenant connections and customer MCP servers under one identity. Per-user grants show `pending` with runtime verification, because Spine stores no proof of them. A personal HubSpot company grant counts as verification evidence for its owner's intent. Other users' personal connections, other tenants, server URLs and credentials are never returned. Unreadable sources are reported, not shown as empty.
+
+## 2026-11-12 — Integrations on Vercel Connect: GitHub organization installations
+
+- Decision [ADR-2026-11-12-01](canonical/adr/ADR-2026-11-12-01-vercel-connect-organization-installations.md): Vercel Connect is the credential system of record (Nango frozen, retired after the first live provider). Organization installations are a second connection class: only an owner/admin binds, installation references never come from the browser, one installation feeds one workspace, and every authority change is versioned.
+- Gateway: D1 041 bindings and resumable cursors; admin routes at `/api/v1/organization-installations`; service routes at `/internal/connect/jobs/*`, accepted only with a Vercel OIDC workload token (exact issuer, audience, subject, project, team). Records enter Pipeline's scoped admission as deterministic `connector_sync` envelopes, so unchanged content replays instead of versioning. 041 is pinned in the owner-schema manifest.
+- New isolated Vercel `connect` service and installation-scoped GitHub extractor (`/installation/repositories`; the old adapter's `/user/repos` cannot work with installation tokens).
+- Proven locally end to end, across the runner, Gateway surface and Pipeline stages, to canonical acceptance. The production readback found no working customer integration; the approved vault-only assertion pair was created. [Evidence](evidence/2026-11-12/integration-chain-readiness.md).
 ## 2026-11-11 — Owner-schema release tooling and migration 113 repair
 
 - Migration 113 now follows `public.spine_entities.id`'s actual key type: `uuid` in production (from 001), `text` where 080 created it. It is never converted. A production-shaped UUID-key regression fails 3/3 before the fix; four local PostgreSQL suites pass 30/30 after it.
@@ -487,6 +828,50 @@
 - Add Pipeline-owned explicit Personal notes and Twin select/save/reload/resume/export/forget with current membership/context and deletion checks. Constrain the retained registry owner by existing L1 declarations and exact scoped bindings; snapshot reviews grant no execution authority.
 - Resolve all 15 high dependency findings with tested Zod/AI/Desktop/parser compatibility. Audit: zero critical/high, 62 moderate and six low remain. Restore six build exclusions and remove Docs' typecheck bypass.
 - Local proof: 117 typecheck tasks, 19 lint tasks, 51 configured builds, 94 regression tasks, 12 dependency probes, five AI transport fixtures, eight actual PostgreSQL registry tests, and six groups each for Personal and registry browsers. Existing lint warnings and opt-in skipped tests remain. No paid CI, provider writes, hosted migrations or production changes. [Evidence and limits](evidence/2026-11-11/platform-authority-closure.md).
+## 2026-11-12 — Solutions repository split plan (proposed)
+
+- Record the founder decision to move the 13 domain solutions, including their domain configuration, to a new SpineInnovTech repository, leaving this repository as one Spine Intelligence Platform with seven entry hosts. The [split plan](plans/2026-11-12-solutions-repo-split-plan.md) classifies 1,188 paths ([inventory](evidence/2026-11-12/solutions-split-inventory.csv)): about 793 files and 111.5k lines to move, with the authority couplings that must be cut first. It also reconciles the seven hosts against current Worker, Vercel and DNS declarations; `platform` has three conflicting owners and `admin` has no deployment. It proposes building the Workbench as one Lovable app over `@spineworkspace/sdk` instead of porting `apps/web`, starting from the existing Account Success & TAM project, with every app on the common Gateway and One Auth session (founder decision). The blockers it records are: the SDK is not on npm, there is no One Auth return handoff for a Workbench host, and the Lovable apps must be served on a `spineworkspace.com` host to receive the shared session. SDK 1.2.0 already covers projections and entities; memory documents are the remaining gap. Proposed only: no code moved, no route or DNS changed, nothing published.
+- Add Lovable workbench briefs ([index](plans/lovable/README.md), [Sales template](plans/lovable/sales.md)). Founder decisions: Account Success & TAM stays untouched; build the other 11 solution workbenches in Lovable, Sales first as the template, each on the common One Auth session and Gateway. On 2026-11-12 Lovable rejected creation of the Sales project because the workspace is out of credits; no project was created.
+## 2026-11-13 — AI Home uses the supported workspace Twin service
+
+- The chat composer and admitted-record list call `/api/v1/workspace-twin/ask` and `/api/v1/workspace-twin/signals`. The retired `/api/v1/twin` route stays a 410. Session answers are not described as durable run history.
+- Proof: `pnpm --filter ./apps/platform test` — vitest 733 passed and Twin scripts 43 passed, including adapter checks that the retired `/api/v1/twin` route is not requested.
+
+## 2026-11-13 — Platform AI Home chat shell
+
+- The retained Platform Twin Home at `/intelligence/twin` now opens as AI Home: a chat list, conversation, and evidence rail over the existing Twin run API. Saved proposals still go through the workspace Twin service and are labeled as suggestions, not approvals. Work-link readbacks stay on the page when a saved Work reference is present.
+- What this does not prove: a signed-in browser send, a live model route, or governed execution. This environment has no One Access login URL, so the route shows the existing sign-in gate. Next.js client hydration also does not attach in this browser because the dev websocket handshake fails; chat selection and search are proven in the view test. Platform tests: 733 vitest cases and 43 Twin runtime cases passed.
+- Product path: Platform Twin Home → current Twin run history → model result and evidence → separate saved proposal. Trace: SPINE-UI → SPINE-TWIN.
+## 2026-11-13 — Local MCP development through the gateway
+
+- Desktop hosts can call the 29 ratified semantic tools through
+  `https://gateway.spineworkspace.com/api/v1/mcp` and the SSE pair
+  `/api/v1/mcp/sse` and `/api/v1/mcp/sse/message`. The gateway verifies the
+  signed app session, stamps tenant and user from that token, and forwards
+  to the existing connector. The public `/mcp` resource path still requires
+  an MCP-audience token. `/api/v1/mcp-inventory` and `/api/v1/mcp-pool` stay
+  separate routes.
+- The stdio bridge accepts `SPINE_GATEWAY_URL` and `SPINE_AUTH_TOKEN`. A bare
+  gateway origin posts JSON-RPC to `/api/v1/mcp`. With neither URL set, the
+  bridge still uses `https://mcp.spineworkspace.com/mcp`.
+- Local host manifests and the Lovable in-project server pattern are recorded
+  in `docs/operations/local-mcp-development.md`. The Lovable server stays in
+  the workbench project. `@spineworkspace/mcp-bridge` is a private workspace
+  bin over the existing script. It is not published.
+- Proof: `node --test scripts/spineworkspace-mcp-bridge.test.mjs` — 20/20 pass.
+  `pnpm --filter @spineworkspace/gateway exec vitest run src/mcp-endpoint-metadata.test.ts`
+  — 25/25 pass. `node scripts/check-architecture-boundaries.mjs --strict` —
+  all rules pass, including R9 and R27.
+  [Evidence](evidence/2026-11-13/local-mcp-development.md).
+- Cursor manifests reference the session as `${env:SPINE_AUTH_TOKEN}`. Cursor
+  expands that form. A bare `${SPINE_AUTH_TOKEN}` is sent as text and the
+  gateway rejects it. Claude Desktop and Zed receive the session as a real
+  env value written on that machine.
+- Boundary: no deploy, no live membership read, no npm publish. A session
+  without a scope still fails closed at the connector. GitHub Actions on
+  this branch did not start because the account billing limit blocked the
+  jobs. That billing block is outside this change.
+- Trace: SPINE-CAP → SPINE-AUTH.
 
 ## 2026-11-11 — Reviewed candidate compatibility and verification
 
@@ -1226,6 +1611,13 @@ architecture decisions
   `docs/evidence/2026-10-24/goals-architecture-v2-acceptance.md`.
   Boundary: Live §14.1/§14.2 certification and full outbox consumer not proven on deployed Neon.
   Trace: SPINE-KPI, SPINE-DOC, SPINE-PROJ, SPINE-UI.
+- **[SPINE-UI · SPINE-OPS]** Refine the 28-route SpineWorkspace product site to the October 2026 content master (2026-10-24).
+  - Consolidates the Ice Blue, Blue, White, and navy visual system; rebuilds the responsive shell, homepage, governed-workflow storyboard, route heroes, Workbench and solution previews, forms, and footer; and applies local Magic Card, Border Beam, animated-grid, and bento treatments.
+  - Adds optimized marketing fonts and generated Open Graph/Twitter images. `/thank-you` now requires a short-lived marker created only after an accepted form response, so its URL alone is not proof of submission.
+  - **Proof:** marketing Vitest 106/106; marketing typecheck clean; changed-file ESLint clean; Next production build clean; OpenNext `build:cf:prod` generated the Worker and assets; targeted Chromium hero geometry 1/1; `git diff --check` clean.
+  - **Boundary:** Cloudflare deployment not performed because secrets added after sandbox creation were not injected into this running session. The legacy full Playwright suite remains stale against retired routes/UI (1/12 current assertions); no test files changed.
+  - **Trace:** SPINE-UI · SPINE-OPS
+  - **Evidence:** [marketing-template-pro-refinement.md](evidence/2026-10-24/marketing-template-pro-refinement.md).
 
 - **[SPINE-OPS]** Remove Vercel/Netlify bindings from `spineworkspace-live` (2026-10-22).
   Inventory confirmed the repo side carries no deploy binding to remove: no

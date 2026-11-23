@@ -160,7 +160,7 @@ Do not introduce warm cream, terracotta, acid-green, or purple gradients as prim
 
 ## 6. Implementation rules
 
-1. **One Workbench, not many apps.** Canvas, Application Mode, Twin and domain views are modes inside `apps/web` — never separate applications.
+1. **One Workbench, not many apps.** Canvas, Application Mode, Twin and domain views are modes inside `apps/web` — never separate applications. _Amended 2026-11-13 by [`40-THREE-CORE-EXPERIENCES.md`](40-THREE-CORE-EXPERIENCES.md) (ADR-2026-11-13-01): V1 has three experiences on one platform: the Human Workbench, the Twin Workbench (a first-class workspace, not a mode or panel) and the Platform Console._
 2. **Real data only.** Every table, filter, form and dashboard binds to a `WorkbenchProjection` from the projection contracts. No decorative tables or simulated success states.
 3. **Existing contracts first.** Use `apps/web`, `packages/design-system`, `packages/spine-schema`, projection contracts, Configuration Fabric and governance services. Do not bypass with direct table/API calls.
 4. **Reference for quality, not cloning.** Study UI Bakery, Coda, Linear and Superhuman for interaction quality, then implement with SpineWorkspace's own Business Context, KPI, Signal, Work and Twin semantics.

@@ -369,6 +369,12 @@ export {
 // Solution entry contract (Detail A)
 export * from "./solution-entry-contract";
 
+// Seven customer-facing solution compositions (ADR-2026-11-16-06), now suites of domain apps
+export * from "./solution-compositions";
+
+// Thirteen domain apps, one per ontology domain (ADR-2026-11-17-01)
+export * from "./domain-apps";
+
 // Domain pricing contract (Detail C)
 export * from "./domain-pricing-contract";
 export {

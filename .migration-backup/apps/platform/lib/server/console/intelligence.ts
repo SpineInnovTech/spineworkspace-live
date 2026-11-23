@@ -6,7 +6,7 @@ import {
   unbound,
   type OperationalState,
   type SourceRef,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 /**
  * Published contract of the intelligence worker. `/v1/contract` is a public
@@ -115,7 +115,7 @@ export async function readPublishedContract(): Promise<OperationalState<Publishe
   try {
     const res = await fetch(`${base}/v1/contract`, {
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
       headers: { accept: "application/json" },
     });

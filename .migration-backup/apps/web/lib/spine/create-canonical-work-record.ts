@@ -30,7 +30,6 @@ export type CreateCanonicalWorkResult = {
   error?: string;
 };
 
-import { executeRuntimeNeonSql } from "@/lib/capability/authority-store";
 
 function claimsFromAuthorization(authorization: string | null): { principalId: string; tenantId: string } {
   if (!authorization?.startsWith("Bearer ")) return { principalId: "", tenantId: "" };
@@ -145,33 +144,12 @@ export async function createCanonicalWorkRecord(
         return { ok: true, work_id: workId, tenant_id: effectiveTenantId, status: spineStatus };
       }
     } catch {
-      // Fall through to direct Neon write fallback
+      // Pipeline unreachable: reported below, never written around.
     }
 
-    // Direct Neon write fallback (Runtime PR-01 / PR-02)
-    await executeRuntimeNeonSql(
-      `INSERT INTO spine.work_records (
-         id, work_id, tenant_id, work_type, title, objective, status, priority, owner_id,
-         initiator, current_holder, metadata, created_at, updated_at
-       ) VALUES (
-         $1, $1, $2, 'task', $3, $4, $5, $6, $7, 'workbench', $7, $8::jsonb, NOW(), NOW()
-       ) ON CONFLICT (work_id) DO UPDATE SET
-         status = EXCLUDED.status,
-         metadata = EXCLUDED.metadata,
-         updated_at = NOW();`,
-      [
-        workId,
-        effectiveTenantId,
-        title,
-        input.objective?.trim() || title,
-        spineStatus,
-        input.priority ?? "medium",
-        ownerId,
-        JSON.stringify(input.metadata || {}),
-      ]
-    );
-
-    return { ok: true, work_id: workId, tenant_id: effectiveTenantId, status: spineStatus };
+    // Promotion Law: canonical work is written only by Pipeline. Without its confirmation the
+    // work is not created; there is no direct Neon fallback.
+    return { ok: false, error: "pipeline_unavailable", status: 503 };
   } catch {
     return { ok: false, error: "gateway_unreachable", status: 502 };
   }

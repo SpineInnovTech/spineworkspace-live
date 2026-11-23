@@ -4,6 +4,7 @@
    nothing of its own beyond density utilities. */
 
 @import "@spineworkspace/design-system/styles.css";
+@source "../../../../packages/design-system/src";
 
 @theme inline {
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
@@ -54,14 +55,14 @@
   --accent: var(--iw-primary-soft);
   --accent-foreground: var(--iw-primary);
   --destructive: var(--iw-danger);
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: var(--iw-text-inverse);
   --success: var(--iw-success);
   --warning: var(--iw-warning);
   --info: var(--iw-info);
   --border: var(--iw-border);
   --input: var(--iw-border);
   --ring: var(--iw-ring);
-  --radius: 0.5rem;
+  --radius: var(--iw-radius);
 }
 
 .dark {

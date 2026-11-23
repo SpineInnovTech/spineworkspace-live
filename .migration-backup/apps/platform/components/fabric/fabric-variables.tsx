@@ -1,5 +1,6 @@
-import { Badge, Panel } from "@spineworkspace/design-system";
+import { Badge, Panel } from "@spineworkspace/design-system/primitives";
 
+import { consoleEmptyClass } from "@/components/console/console-fields";
 import type { FabricLaneArtifact } from "@/lib/fabric-artifact";
 
 export function FabricVariables({ artifact }: { artifact: FabricLaneArtifact }) {
@@ -14,7 +15,7 @@ export function FabricVariables({ artifact }: { artifact: FabricLaneArtifact }) 
       }
     >
       {artifact.deploymentVarNames.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm leading-6 text-muted-foreground">
+        <p className={consoleEmptyClass}>
           This lane generates no deployment variables.
         </p>
       ) : (
@@ -22,7 +23,7 @@ export function FabricVariables({ artifact }: { artifact: FabricLaneArtifact }) 
           {artifact.deploymentVarNames.map((name) => (
             <li
               key={name}
-              className="rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-muted-foreground"
+              className="rounded-md border border-border bg-background px-2 py-1 font-mono text-sm leading-6 text-muted-foreground"
             >
               {name}
             </li>

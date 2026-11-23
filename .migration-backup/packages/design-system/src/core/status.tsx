@@ -5,16 +5,19 @@ export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
 export type StatusContrast = "standard" | "aa";
 
 const dotTone: Record<StatusTone, string> = {
-  success: "bg-success", warning: "bg-warning", danger: "bg-destructive",
-  info: "bg-info", neutral: "bg-muted-foreground",
+  success: "bg-success-muted-foreground",
+  warning: "bg-warning-muted-foreground",
+  danger: "bg-danger-muted-foreground",
+  info: "bg-info-muted-foreground",
+  neutral: "bg-muted-foreground",
 };
 const pillSurface: Record<StatusTone, string> = {
-  success: "border-success/40 bg-success/10", warning: "border-warning/40 bg-warning/10",
-  danger: "border-destructive/40 bg-destructive/10", info: "border-info/40 bg-info/10",
+  success: "border-success/40 bg-success-muted", warning: "border-warning/40 bg-warning-muted",
+  danger: "border-destructive/40 bg-danger-muted", info: "border-info/40 bg-info-muted",
   neutral: "border-border bg-muted",
 };
 const pillText: Record<StatusContrast, Record<StatusTone, string>> = {
-  standard: { success: "text-success", warning: "text-warning", danger: "text-destructive", info: "text-info", neutral: "text-muted-foreground" },
+  standard: { success: "text-success-muted-foreground", warning: "text-warning-muted-foreground", danger: "text-danger-muted-foreground", info: "text-info-muted-foreground", neutral: "text-muted-foreground" },
   aa: { success: "text-success-text", warning: "text-warning-text", danger: "text-danger-text", info: "text-info-text", neutral: "text-muted-foreground" },
 };
 

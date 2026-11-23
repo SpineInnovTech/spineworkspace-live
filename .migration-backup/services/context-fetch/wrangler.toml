@@ -113,6 +113,9 @@ head_sampling_rate = 1
 name = "spineworkspace-context-fetch"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
+[env.prod.vars]
+ENVIRONMENT = "production"
+
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"

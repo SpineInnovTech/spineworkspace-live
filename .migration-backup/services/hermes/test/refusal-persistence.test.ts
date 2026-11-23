@@ -54,7 +54,7 @@ describe("bounded durable refusal persistence", () => {
     for (const request of requests) {
       expect(request.headers.get("x-tenant-id")).toBe(refusal.tenantId);
       expect(request.headers.get("x-service-secret")).toBe("fixture-secret");
-      expect(request.redirect).toBe("error");
+      expect(request.redirect).toBe("manual");
     }
     expect(vi.getTimerCount()).toBe(0);
   });

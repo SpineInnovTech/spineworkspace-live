@@ -38,7 +38,7 @@ it("accepts the actual published registry and strips unexpected fields", async (
     "https://intelligence.fixture.example/v1/contract",
     expect.objectContaining({
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: expect.any(AbortSignal),
     })
   );

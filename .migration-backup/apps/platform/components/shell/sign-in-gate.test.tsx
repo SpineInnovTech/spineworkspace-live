@@ -2,13 +2,23 @@
 
 import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+const navigation = vi.hoisted(() => ({ path: "/members?tab=pending#invites", replace: vi.fn() }));
+vi.mock("@/lib/browser-navigation", () => ({
+  currentBrowserPath: () => navigation.path,
+  replaceBrowserLocation: navigation.replace,
+}));
+
 import { SignInGate } from "./sign-in-gate";
 
 let root: Root;
 let container: HTMLDivElement;
 
 beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  navigation.replace.mockReset();
+  navigation.path = "/members?tab=pending#invites";
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -17,17 +27,24 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.unstubAllGlobals();
 });
 
-it("uses the SpineWorkspace Platform wordmark and does not invent a local sign-in", () => {
+it("sends a visitor without a Console session to the Console's own sign-in, keeping the page", () => {
   act(() => {
-    root.render(<SignInGate loginUrl={null} />);
+    root.render(<SignInGate />);
   });
-  expect(container.textContent).toContain("SpineWorkspace");
-  const eyebrow = [...container.querySelectorAll("p")].find((node) => node.textContent === "Platform");
-  expect(eyebrow?.className).toContain("text-[11px]");
-  expect(eyebrow?.className).toContain("tracking-[0.16em]");
-  expect(container.textContent).not.toContain("INTELLIGENCE PLATFORM");
-  expect(container.textContent).toContain("ONE_ACCESS_LOGIN_URL");
-  expect(container.querySelector("form")).toBeNull();
+  const destination = `/login?${new URLSearchParams({ next: "/members?tab=pending#invites" })}`;
+  expect(navigation.replace).toHaveBeenCalledWith(destination);
+  expect(container.querySelector("a")?.getAttribute("href")).toBe(destination);
+  expect(container.textContent).toContain("Platform Console");
+  expect(container.textContent).not.toContain("One Access login");
+});
+
+it("never carries a credential-bearing path into the sign-in return", () => {
+  navigation.path = "/connections?token=secret";
+  act(() => {
+    root.render(<SignInGate />);
+  });
+  expect(navigation.replace).toHaveBeenCalledWith("/login");
 });

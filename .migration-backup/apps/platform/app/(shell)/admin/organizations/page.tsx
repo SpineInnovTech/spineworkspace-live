@@ -1,5 +1,5 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
-import { InspectorField, InspectorFields, Panel, PlatformBadge } from "@spineworkspace/design-system";
+import { InspectorField, InspectorFields, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import { AccessData, AccessTable } from "@/components/access/access-data";
 import { getAdministrationViewer, readIdentity, readWorkspaces } from "@/components/access/owner-api";
 import { ConsolePage } from "@/components/console/module-page";

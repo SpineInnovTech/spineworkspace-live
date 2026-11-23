@@ -1,5 +1,8 @@
 // Published only through the protected production release.
-// IW_ONBOARDING_SECRET must match Web; never put its value here.
+// IW_ONBOARDING_SECRET must match Web and also signs the Console's own session
+// state (ADR-2026-11-20-01); never put its value here. NEON_AUTH_URL is the One
+// Auth endpoint the administrator sign-in at /login uses; Neon Auth must list
+// this Console's origin as a trusted domain.
 // Board configuration writes remain disabled until a request-safe database adapter is verified.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -34,6 +37,7 @@
       ],
       "vars": {
         "ENVIRONMENT": "production",
+        "NEON_AUTH_URL": "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth",
         "IW_GATEWAY_URL": "https://gateway.spineworkspace.com",
         "ONE_ACCESS_LOGIN_URL": "https://app.spineworkspace.com/login",
         "AUTH_COOKIE_DOMAIN": "spineworkspace.com",
@@ -47,6 +51,7 @@
       "routes": [],
       "vars": {
         "ENVIRONMENT": "test",
+        "NEON_AUTH_URL": "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth",
         "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
         "ONE_ACCESS_LOGIN_URL": "https://app.test.spineworkspace.com/login",
         "AUTH_COOKIE_DOMAIN": "test.spineworkspace.com",

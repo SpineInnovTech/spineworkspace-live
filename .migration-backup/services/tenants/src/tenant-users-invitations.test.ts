@@ -22,6 +22,12 @@ CREATE TABLE tenant_users (
   UNIQUE(tenant_id, principal_id),
   UNIQUE(tenant_id, email)
 );
+CREATE TABLE membership_audit (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL, actor_id TEXT NOT NULL,
+  action TEXT NOT NULL, subject_id TEXT, decision TEXT NOT NULL, reason TEXT,
+  policy_version TEXT NOT NULL, correlation_id TEXT, evidence_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL
+);
 `;
 
 const TENANT = "tenant-a";
@@ -56,15 +62,28 @@ function sqliteDb(plan = "team") {
               return (raw.prepare(sql).get(...(args as never[])) as T | undefined) ?? null;
             },
             async all<T>() {
-              return { results: raw.prepare(sql).all(...(args as never[])) as T[] };
+              return { success: true, results: raw.prepare(sql).all(...(args as never[])) as T[] };
             },
             async run() {
-              raw.prepare(sql).run(...(args as never[]));
-              return { meta: { changes: 0 } };
+              const result = raw.prepare(sql).run(...(args as never[]));
+              return { success: true, meta: { changes: Number(result.changes) } };
             },
           };
         },
       };
+    },
+    // D1 runs a batch as one transaction: every statement commits or none does.
+    async batch(statements: { run: () => Promise<unknown> }[]) {
+      raw.exec("BEGIN");
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        raw.exec("COMMIT");
+        return results;
+      } catch (error) {
+        raw.exec("ROLLBACK");
+        throw error;
+      }
     },
   };
   return { raw, db };
@@ -120,6 +139,55 @@ describe.skipIf(!DatabaseSync)("POST /v1/tenants/:tenantId/invitations — name 
     expect(first.status).toBe(201);
     const second = await app.request(await inviteRequest({ email: "dup@example.com" }), {}, env(db));
     expect(second.status).toBe(409);
+  });
+
+  it("writes the invited membership and its invitation.created audit together", async () => {
+    const { raw, db } = sqliteDb();
+    const res = await app.request(await inviteRequest({ email: "Audited@Example.com", role: "admin" }), {}, env(db));
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { invitation: { token: string } };
+    const member = raw.prepare("SELECT id, status FROM tenant_users WHERE email = 'Audited@Example.com'").get() as {
+      id: string;
+      status: string;
+    };
+    expect(member.status).toBe("invited");
+    const audits = raw.prepare("SELECT * FROM membership_audit").all() as Array<Record<string, string>>;
+    expect(audits).toHaveLength(1);
+    expect(audits[0]).toMatchObject({
+      tenant_id: TENANT,
+      principal_id: INVITER,
+      actor_id: INVITER,
+      action: "invitation.created",
+      subject_id: member.id,
+      decision: "allowed",
+    });
+    const evidence = JSON.parse(audits[0].evidence_json) as Record<string, string>;
+    expect(evidence).toMatchObject({ email: "audited@example.com", role: "admin" });
+    expect(evidence.tokenHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(audits[0].evidence_json).not.toContain(body.invitation.token);
+  });
+
+  it("leaves no invited membership when the audit record cannot be written", async () => {
+    const { raw, db } = sqliteDb();
+    raw.exec("DROP TABLE membership_audit");
+    const res = await app.request(await inviteRequest({ email: "unaudited@example.com" }), {}, env(db));
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    const row = raw.prepare("SELECT id FROM tenant_users WHERE email = 'unaudited@example.com'").get();
+    expect(row).toBeUndefined();
+  });
+
+  it("does not report success when the membership and audit cannot be read back", async () => {
+    const { raw, db } = sqliteDb();
+    const reading = db.prepare;
+    db.prepare = (sql: string) => {
+      const statement = reading(sql);
+      if (!sql.includes("JOIN membership_audit")) return statement;
+      return { bind: () => ({ ...statement.bind(), first: async () => null }) } as never;
+    };
+    const res = await app.request(await inviteRequest({ email: "unread@example.com" }), {}, env(db));
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: string }).error).toBe("invitation_unconfirmed");
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM membership_audit").get()).toEqual({ n: 1 });
   });
 
   it("rejects an invitation body without email", async () => {

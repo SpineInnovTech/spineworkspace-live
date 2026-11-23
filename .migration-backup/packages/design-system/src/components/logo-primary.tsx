@@ -1,4 +1,3 @@
-import Image from "next/image";
 
 type LogoPrimaryProps = {
   className?: string;
@@ -37,13 +36,14 @@ export function LogoPrimary({
   };
 
   return (
-    <Image
+    <img
       src="/logo-primary.svg"
       alt={ariaLabel}
       width={545}
       height={159}
       className={`${sizeClasses[size]} w-auto ${variantClasses[variant]} ${className}`}
-      priority
+      loading="eager"
+      decoding="async"
     />
   );
 }
@@ -76,14 +76,15 @@ export function LogoMark({
   // The icon is in the left portion of the logo
   return (
     <div className={`${sizeClasses[size]} overflow-hidden ${className}`}>
-      <Image
+      <img
         src="/logo-primary.svg"
         alt={ariaLabel}
         width={545}
         height={159}
         className={`h-full w-auto max-w-none ${variantClasses[variant]}`}
         style={{ objectPosition: "left center", objectFit: "cover" }}
-        priority
+        loading="eager"
+        decoding="async"
       />
     </div>
   );

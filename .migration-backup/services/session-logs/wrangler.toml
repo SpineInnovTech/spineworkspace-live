@@ -151,13 +151,41 @@ id = "PENDING_CLOUDFLARE_CREATION"
 
 [env.production]
 name = "spineworkspace-session-logs"
-vars = { ENVIRONMENT = "production" }
+vars = { ENVIRONMENT = "production", SERVICE_NAME = "session-logs" }
 
 [[env.production.d1_databases]]
 binding = "SESSION_LOGS_DB"
-database_name = "spineworkspace-session-logs"
-database_id = "PENDING_CLOUDFLARE_CREATION"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.production.kv_namespaces]]
 binding = "SESSION_LOGS_KV"
-id = "PENDING_CLOUDFLARE_CREATION"
+id = "e9653f2864d04f98894f56435a3a2fb3"
+
+[env.production.durable_objects]
+bindings = [
+  { name = "SESSION_MEMORY", class_name = "SessionMemoryDO" },
+  { name = "INGEST_COORDINATOR", class_name = "IngestCoordinatorDO" }
+]
+
+[[env.production.queues.producers]]
+queue = "session-logs-ingest"
+binding = "SESSION_INGEST_QUEUE"
+
+[[env.production.queues.consumers]]
+queue = "session-logs-ingest"
+max_batch_size = 10
+max_batch_timeout = 30
+dead_letter_queue = "ops-dlq"
+
+[[env.production.workflows]]
+  name = "session-ingest-workflow"
+  binding = "SESSION_INGEST_WORKFLOW"
+  class_name = "SessionIngestWorkflow"
+
+[env.production.ai]
+binding = "AI"
+
+[[env.production.vectorize]]
+binding = "SESSION_MEMORY_INDEX"
+index_name = "spineworkspace-knowledge"

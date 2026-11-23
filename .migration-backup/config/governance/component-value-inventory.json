@@ -18,6 +18,7 @@
       "platform-console",
       "platform",
       "portfolio",
+      "vercel-connect",
       "vercel-gateway",
       "web"
     ],

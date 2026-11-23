@@ -113,6 +113,45 @@ This supersedes the earlier V1 main-first exception and staging-required lane
 rules for new work. Preserve staging/history; do not force-push or delete it.
 See `docs/operations/dev-main-branch-policy.md`.
 
+**Founder frontend-hosting direction — 2026-11-16:** The Spine Intelligence Platform stays
+central, headless and authoritative in this repository. Lovable, Figma, Replit and comparable
+tools may develop and host Workbenches; hosting confers no Platform authority. One Auth and One
+Access remain the only identity and authorization authorities, and a tool's own sign-in is at most
+an identity handoff the Gateway validates. Every frontend pairs through
+[`contracts/frontend-pairing/`](contracts/frontend-pairing/README.md) (discovery → public ACK →
+One Auth → One Access → connection manifest; discovery grants nothing) and keeps no user, tenant,
+connector-binding or business-record authority of its own. Existing Lovable databases are
+preserved until an approved, readback-verified migration. No production DNS change, publication,
+service shutdown or database migration without separate approval. See
+[ADR-2026-11-16-01](docs/canonical/adr/ADR-2026-11-16-01-headless-platform-externally-hosted-workbenches.md).
+Workbenches are portable, extensible and customer-customizable at personal, workspace and
+developer level, and teams may use, modify or replace frontends as they are comfortable: the
+Platform publishes the Workbench definition and frontends render and extend it, and no
+customization changes authorization, creates competing business truth or bypasses governance
+(decision 9). **Founder priority — 2026-11-16:** the Discovery Agent path, which finds a
+customer's existing applications through the ecosystem and carries them through consent, binding
+and activation to verified use, comes first
+([ADR-2026-11-16-04](docs/canonical/adr/ADR-2026-11-16-04-discovery-agent-first-for-existing-applications.md)).
+That single first priority is superseded by the parallel tracks of ADR-2026-11-16-06; the Discovery
+Agent lifecycle itself is unchanged.
+Every Workbench, wherever it is hosted, uses the one Spine AI Model Control Plane: Models.dev
+supplies metadata, and BYOK credentials, model selection, routing, metering and governed execution
+stay in the Platform. No frontend holds provider keys or model policy
+([ADR-2026-11-16-05](docs/canonical/adr/ADR-2026-11-16-05-one-spine-ai-model-control-plane.md)).
+
+**Founder production-launch direction — 2026-11-16:** one company, one product ecosystem, one
+Platform. Spine InnovTech's `spineinnovtech.com` is deployed from `SpineInnovTech/spinemarketing`
+as the Worker `spineinnovtech-marketing`; SpineWorkspace's `spineworkspace.com` is `apps/marketing`,
+which must never claim the company hosts. The Spine Intelligence Platform stays the only authority
+and can be consumed without the first-party Workbench. Seven customer-facing solution compositions
+sit on the Solution Entry Contract and the 13-domain ontology
+(`packages/workbench-config/src/solution-compositions.ts`) and add no backend, identity system or
+Twin. No frontend environment is the master: Figma Make, Lovable, Replit, v0/Vercel and custom
+frontends proceed in parallel against one pairing contract, and an environment is ready only when
+its deployed runtime passes the acceptance tests. Razorpay is the initial billing provider behind a
+provider-neutral adapter
+([ADR-2026-11-16-06](docs/canonical/adr/ADR-2026-11-16-06-one-company-one-product-ecosystem-one-platform.md)).
+
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 
 ---
@@ -126,6 +165,7 @@ schemas, projections, connectors, memory, governance, or execution:
 2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — **full architecture ASCII map** (YAML boot-first, flows A–D, linking, entry, execution; mandatory after `00`)
 3. `docs/canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md` — execution plan after `07` (Context Assembly is the product mechanism; ADR-2026-10-08-01). A merged PR is not product completion.
 4. `docs/canonical/UI-UX-REFERENCE-GUIDE.md` — **canonical UI/UX reference guide** (UI Bakery, Coda, Linear, Superhuman — interaction quality for Workbench; ice-blue/blue/navy/white system; One Workbench → Authorized Domain → Application/Canvas → One Twin → Governed Execution)
+4a. `docs/canonical/40-THREE-CORE-EXPERIENCES.md` — **V1 product structure**: Human Workbench · Twin Workbench · Platform Console on one platform (ADR-2026-11-13-01)
 5. `docs/canon/README.md` — agent-ready operating pack index (step-by-step companions to `07`)
 5. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
 6. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
@@ -238,6 +278,35 @@ spineworkspace-live/
 ├── scripts/                 # Build, deploy, verification scripts
 └── tests/                   # E2E, functional, edge tests
 ```
+
+---
+
+### Repository boundary (ADR-2026-11-12-03)
+
+This repository is the **Spine Intelligence Platform**. `apps/web` (the Workbench) and `apps/marketing`
+(the public site) are product apps: customers of the platform, being extracted to their own repository.
+
+- A product app reaches the platform only through the published surface (`@spineworkspace/sdk`,
+  `@spineworkspace/contracts`, `@spineworkspace/design-system`), HTTPS APIs and MCP.
+- Platform code (`services/`, `packages/`, other `apps/`, `scripts/`, `tests/`, `tools/`) never imports a product app.
+- Platform logic and platform credentials do not go into a product app. Put them behind a platform API.
+- Architecture rule R25 enforces the import side against `config/governance/repository-boundary-ledger.txt`.
+  New coupling fails the gate; when you remove coupling, delete its ledger line
+  (`pnpm run report:repository-boundary -- --prune`). Do not add ledger lines.
+
+**Platform surfaces and Console wiring ([ADR-2026-11-12-04](docs/canonical/adr/ADR-2026-11-12-04-platform-surfaces-hosts-and-console-wiring.md)).**
+
+- **Two boards.** `apps/platform` is the customer Platform Board on `platform.*`. The Control Board is
+  operator-only, and operator authority is checked on the server. Hiding navigation is not authorization.
+- **Seven hosts** (`auth`, `onboarding`, `connector`, `platform`, `mcp`, `marketplace`, `admin`) have
+  fixed responsibilities. The ADR records them as the target, not as deployed. Change no DNS or route until
+  that host has been verified.
+- **Access contract.** A Console's server side calls authenticated platform APIs only, never a database
+  with privileged credentials.
+- **Proof.** A view is wired only when its runtime path is proven. A 200 response or a stored credential is
+  not proof.
+- **Burn-down.** Track the work in the
+  [Console wiring matrix](docs/operations/platform-console-wiring-matrix.md). Raise a row only with evidence.
 
 ---
 

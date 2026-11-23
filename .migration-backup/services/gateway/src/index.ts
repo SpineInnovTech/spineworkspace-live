@@ -148,7 +148,7 @@ import {
   type AuthorityOk,
 } from "./request-authority";
 import { persistManualWorkCanonical } from "./canonical-registration";
-import { MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
+import { COMPOSIO_PROVIDER_PATH, MANAGED_PROVIDER_PATH, routeManagedProviders } from "./managed-provider-connections";
 import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
 import { knowledgeSearchRequest } from "./knowledge-search-request";
@@ -165,6 +165,7 @@ import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
 import { handlePersonalActivation } from "./personal-activation";
 import { handleInvitationEntry } from "./invitation-entry";
+import { handleMembershipRecoveryEntry } from "./membership-recovery-entry";
 import { handleAccessGrantsGateway } from "./access-grants";
 import { handleApiKeysGateway, handleApiKeyAccessGateway } from "./api-keys";
 import { handleRegistryConsoleGateway } from "./registry-console";
@@ -173,8 +174,20 @@ import { enforceDomainAccess, isDomainAccessControlledPath } from "./domain-acce
 import { isLegacyBusinessTarget, withDomainEvidenceBoundary } from "./domain-evidence-boundary";
 import { handleDeveloperConsole, type DeveloperDeliveryBinding } from "./developer-console";
 import { isManagedConnectionIntentPath, routeManagedConnectionIntents } from "./managed-connection-intents";
+import {
+  isConnectServicePath,
+  isOrganizationInstallationPath,
+  organizationInstallationConfig,
+  routeConnectService,
+  routeOrganizationInstallations,
+  syncIntervalMs,
+} from "./organization-installations";
+import { vercelOidcPolicy, verifyVercelServiceToken } from "./vercel-oidc";
+import { routeConnectionRegistry } from "./connection-registry";
+import { CONNECTION_REGISTRY_PATH } from "@spineworkspace/contracts";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
 import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
+import { resolveAuthHostBrowserRedirect } from "./auth-host-browser-entry";
 import {
   injectTraceContextToHeaders,
   resolveMultiTenantTraceContext,
@@ -199,6 +212,11 @@ export interface Env {
   CONNECTOR: Fetcher;
   /** Public 19-tool Spine MCP / semantic continuity boundary. */
   MCP_CONNECTOR: Fetcher;
+  /**
+   * Optional catalog address for Spine Network MCP. Production omits this and
+   * uses the published endpoint. Local dev sets it to the local MCP server.
+   */
+  SPINE_NETWORK_MCP_URL?: string;
   CONNECTOR_SYNC?: Fetcher;
   PIPELINE: Fetcher;
   /** Only the three private, authenticated memory-review operations. */
@@ -314,6 +332,19 @@ export interface Env {
   HUBSPOT_PERSONAL_CONNECTION_ENVIRONMENT?: string;
   MANAGED_CONNECTION_ENVIRONMENT?: string;
   HUBSPOT_APPROVED_CONNECTIONS?: string;
+  /** Scoped Pipeline admission for organization installation records (producer only). */
+  PIPELINE_QUEUE?: Queue;
+  /** Vercel OIDC service identity for the Vercel `connect` runtime; all required, or the surface fails closed. */
+  VERCEL_OIDC_ISSUER?: string;
+  CONNECT_SERVICE_AUDIENCE?: string;
+  CONNECT_SERVICE_SUBJECTS?: string;
+  VERCEL_CONNECT_PROJECT_ID?: string;
+  VERCEL_CONNECT_OWNER_ID?: string;
+  /** Operator configuration for organization installations; never browser input. */
+  CONNECT_OPERATOR_TENANT_ID?: string;
+  CONNECT_GITHUB_CONNECTOR_UID?: string;
+  CONNECT_GITHUB_OPERATOR_INSTALLATION_ID?: string;
+  CONNECT_SYNC_INTERVAL_MINUTES?: string;
   /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   /** Must match Tenants' CONTEXT_GATEWAY_ASSERTION_SECRET; no browser credentials. */
@@ -1326,6 +1357,26 @@ function routeConnectorSyncStatusRequest(
   return fallbackConnectorSyncStatus(env, tenantId, provider);
 }
 
+/** Desktop MCP transports on the gateway API. Distinct from mcp-inventory and mcp-pool. */
+function isWorkbenchMcpTransport(pathname: string): boolean {
+  return pathname === "/api/v1/mcp"
+    || pathname === "/api/v1/mcp/sse"
+    || pathname === "/api/v1/mcp/sse/message";
+}
+
+async function advertiseGatewaySseMessagePath(response: Response, publicMessageUrl: string): Promise<Response> {
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("text/event-stream")) return response;
+  const text = await response.text();
+  const rewritten = text.replace(
+    /data:\s*(https?:\/\/\S+\/sse\/message)(\?\S*)?/g,
+    (_match, _url, query: string | undefined) => `data: ${publicMessageUrl}${query ?? ""}`,
+  );
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(rewritten, { status: response.status, statusText: response.statusText, headers });
+}
+
 async function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   // Strip any client-supplied internal markers. The connector trusts resolved
   // tenant/user headers only when this private service assertion is present.
@@ -1358,7 +1409,8 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
     rewrittenPath === "/config/mcp-server" ||
     rewrittenPath.startsWith("/config/") ||
     rewrittenPath.startsWith("/v1/mcp/") ||
-    rewrittenPath.startsWith("/v1/continuity-bridge/");
+    rewrittenPath.startsWith("/v1/continuity-bridge/") ||
+    isWorkbenchMcpTransport(rewrittenPath);
 
   // Workbench → Gateway → IW-Spine-Network MCP. The connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers
@@ -1369,18 +1421,33 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
     rewrittenPath = rewrittenPath.replace("/v1/spine-network/", "/v1/continuity-bridge/");
   } else if (rewrittenPath === "/api/v1/spine-network" || rewrittenPath === "/v1/spine-network") {
     rewrittenPath = "/";
+  } else if (rewrittenPath === "/api/v1/mcp") {
+    rewrittenPath = "/mcp";
+  } else if (rewrittenPath === "/api/v1/mcp/sse" || rewrittenPath === "/mcp/sse") {
+    rewrittenPath = "/sse";
+  } else if (rewrittenPath === "/api/v1/mcp/sse/message" || rewrittenPath === "/mcp/sse/message") {
+    rewrittenPath = "/sse/message";
   }
 
   if (isContinuityBridge) {
+    const publicSseMessagePath = url.pathname === "/api/v1/mcp/sse"
+      ? "/api/v1/mcp/sse/message"
+      : url.pathname === "/mcp/sse"
+        ? "/mcp/sse/message"
+        : null;
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
-    return resilientFetch(
+    const response = await resilientFetch(
       "spineworkspace-mcp-connector",
       env.MCP_CONNECTOR,
       rewrittenRequest,
       getTenantId(request)
     );
+    if (request.method === "GET" && publicSseMessagePath) {
+      return advertiseGatewaySseMessagePath(response, `${url.origin}${publicSseMessagePath}`);
+    }
+    return response;
   }
 
   // Backward compatibility for legacy tenant-scoped connector status route.
@@ -1797,6 +1864,8 @@ const handler = {
       }
 
       if (isSpineWorkspaceSurfaceHost(hostname, "auth")) {
+        const browserEntry = resolveAuthHostBrowserRedirect(url, request.method);
+        if (browserEntry) return Response.redirect(browserEntry, 302);
         return new Response("Not Found", { status: 404 });
       }
     }
@@ -2073,6 +2142,19 @@ const handler = {
         }), request, allowedOrigins);
       }
       return withAllowlistedCors(await handleApiKeyAccessGateway(request, { tenants: env.TENANTS }), request, allowedOrigins);
+    }
+
+    // Vercel `connect` runtime: a service identity (Vercel OIDC), never a human
+    // session. It can only lease extraction work and deliver records for
+    // installations an owner/admin bound; it cannot reach any other route.
+    if (isConnectServicePath(path)) {
+      const identity = await verifyVercelServiceToken(request.headers.get("authorization"), vercelOidcPolicy(env));
+      if (!identity.ok) {
+        return Response.json({ error: identity.code }, { status: identity.status, headers: { "cache-control": "private, no-store" } });
+      }
+      return routeConnectService(request, {
+        db: env.DB, queue: env.PIPELINE_QUEUE, syncIntervalMs: syncIntervalMs(env),
+      });
     }
 
     // Body size limits (10 MB general, 1 MB webhooks)
@@ -2437,6 +2519,7 @@ const handler = {
       // below. The transport routes keep their OAuth resource-server gate.
       (url.pathname.startsWith("/api/v1/spine-network/")
         && !(request.method === "POST" && url.pathname.startsWith("/api/v1/spine-network/tools/")))
+      || isWorkbenchMcpTransport(url.pathname)
     ) {
       if (!mcpOAuth) return mcpOAuthUnavailable();
       const mcpAuthHeader = request.headers.get("Authorization");
@@ -2459,9 +2542,9 @@ const handler = {
       }
 
       let result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), mcpOAuth, env);
-      if (!result.valid && url.pathname.startsWith("/api/v1/spine-network/")) {
-        // This application API preserves signed app-session entry. Public MCP
-        // transports above never receive this additional audience candidate.
+      if (!result.valid && (url.pathname.startsWith("/api/v1/spine-network/") || isWorkbenchMcpTransport(url.pathname))) {
+        // Workbench API transports accept the signed app session. The public
+        // /mcp resource path keeps the MCP audience only.
         const applicationOAuth = applicationBridgeOAuthSurface(mcpOAuth, env);
         if (applicationOAuth) result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), applicationOAuth, env);
       }
@@ -2544,6 +2627,12 @@ const handler = {
     // and verified email again at the invitation owner before any acceptance.
     if (path === "/api/v1/invitations/preview" || path === "/api/v1/invitations/accept") {
       return applyCorsHeaders(await handleInvitationEntry(request, env), request, allowedOrigins, { credentials: true });
+    }
+
+    // One-time membership recovery: the person has no membership in the tenants being
+    // recovered yet. Same exception shape as invitations; Tenants verifies the signed approval.
+    if (path === "/api/v1/recovery/memberships") {
+      return applyCorsHeaders(await handleMembershipRecoveryEntry(request, env), request, allowedOrigins, { credentials: true });
     }
 
     let email = "";
@@ -3456,6 +3545,51 @@ const handler = {
       return withAllowlistedCors(catalogResponse, request, allowedOrigins);
     }
 
+    if (url.pathname === CONNECTION_REGISTRY_PATH) {
+      if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
+        return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
+          status: 401, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      if ((profile?.role || "").toLowerCase() === "host") {
+        return withAllowlistedCors(Response.json({ error: "human_session_required" }, { status: 403 }), request, allowedOrigins);
+      }
+      const registryWorkspaceId = await resolveWorkspaceScope();
+      if (!registryWorkspaceId) return workspaceUnresolvedResponse();
+      const expectedRegistryWorkspaceId = request.headers.get("x-expected-workspace-id");
+      if (expectedRegistryWorkspaceId !== null && expectedRegistryWorkspaceId !== registryWorkspaceId) {
+        return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+          status: 409, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      return withAllowlistedCors(await routeConnectionRegistry(forwardRequest(), env.DB, {
+        tenantId, workspaceId: registryWorkspaceId, actorId: user.id,
+      }), request, allowedOrigins);
+    }
+
+    if (isOrganizationInstallationPath(url.pathname)) {
+      if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
+        return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
+          status: 401, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      if ((profile?.role || "").toLowerCase() === "host") {
+        return withAllowlistedCors(Response.json({ error: "human_session_required" }, { status: 403 }), request, allowedOrigins);
+      }
+      const installationWorkspaceId = await resolveWorkspaceScope();
+      if (!installationWorkspaceId) return workspaceUnresolvedResponse();
+      const expectedWorkspaceId = request.headers.get("x-expected-workspace-id");
+      if (expectedWorkspaceId !== null && expectedWorkspaceId !== installationWorkspaceId) {
+        return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
+          status: 409, headers: { "cache-control": "private, no-store" },
+        }), request, allowedOrigins);
+      }
+      return withAllowlistedCors(await routeOrganizationInstallations(forwardRequest(), env.DB, {
+        actorType: "human", actorId: user.id, tenantId, workspaceId: installationWorkspaceId,
+        role: profile?.role || "member",
+      }, organizationInstallationConfig(env)), request, allowedOrigins);
+    }
+
     if (isManagedConnectionIntentPath(url.pathname)) {
       if (!verifiedProductUserId || verifiedProductUserId !== user.id) {
         return withAllowlistedCors(Response.json({ error: "product_session_required" }, {
@@ -3472,6 +3606,13 @@ const handler = {
         return withAllowlistedCors(Response.json({ error: "integration_workspace_changed" }, {
           status: 409, headers: { "cache-control": "private, no-store" },
         }), request, allowedOrigins);
+      }
+      if (url.pathname === COMPOSIO_PROVIDER_PATH || url.pathname.startsWith(`${COMPOSIO_PROVIDER_PATH}/`)) {
+        // Per-user Composio connections (ADR-2026-11-15-01): same intent table, authority and lease.
+        return withAllowlistedCors(await routeManagedProviders(forwardRequest(), env.DB, {
+          actorType: "human", actorId: user.id, tenantId, workspaceId: managedWorkspaceId,
+        }, { environment: env.MANAGED_CONNECTION_ENVIRONMENT, connector: env.CONNECTOR,
+          secret: await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET).catch(() => "") }, "composio"), request, allowedOrigins);
       }
       if (url.pathname === MANAGED_PROVIDER_PATH || url.pathname.startsWith(`${MANAGED_PROVIDER_PATH}/`)) {
         return withAllowlistedCors(await routeManagedProviders(forwardRequest(), env.DB, {

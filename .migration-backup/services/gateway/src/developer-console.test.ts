@@ -102,7 +102,7 @@ async function acknowledged(request: Request) {
   );
   expect(request.headers.get("authorization")).toBeNull();
   expect(request.headers.get("cookie")).toBeNull();
-  expect(request.redirect).toBe("error");
+  expect(request.redirect).toBe("manual");
   const receipt = JSON.stringify({
     deliveryId,
     eventId: event.id,
@@ -499,7 +499,7 @@ describe("developer evidence and concurrent state boundaries", () => {
     );
     await request(`/deliveries/${deliveries()[0].id}/retry`, "POST", {});
     expect(deliveries()[0]).toMatchObject({ state: "retry", receipt_json: null });
-    expect((send.mock.calls[1][0] as Request).redirect).toBe("error");
+    expect((send.mock.calls[1][0] as Request).redirect).toBe("manual");
   });
   it("recovers a crashed claim with the same delivery identity and bounds the final expired lease", async () => {
     await activate(await create());

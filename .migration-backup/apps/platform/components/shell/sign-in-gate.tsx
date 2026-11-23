@@ -1,12 +1,23 @@
-import { platformLoginUrl } from "@/lib/platform-login";
-import { Button, LogoMark, Panel } from "@spineworkspace/design-system";
+"use client";
+
+import { useEffect, useState } from "react";
+import { Button, LogoMark, Panel } from "@spineworkspace/design-system/primitives";
+
+import { currentBrowserPath, replaceBrowserLocation } from "@/lib/browser-navigation";
+import { consoleLoginPath } from "@/lib/console-login";
 
 /**
- * Rendered when production receives no One Access session. One Auth is the
- * authentication authority; the console never implements its own sign-in.
+ * Rendered when a request has no Console session. The Console has its own
+ * administrator sign-in (ADR-2026-11-20-01); the page the person asked for is
+ * kept as the return path.
  */
-export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
-  const destination = platformLoginUrl(loginUrl);
+export function SignInGate() {
+  const [destination, setDestination] = useState(consoleLoginPath());
+  useEffect(() => {
+    const target = consoleLoginPath(currentBrowserPath());
+    setDestination(target);
+    replaceBrowserLocation(target);
+  }, []);
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background p-6">
       <div className="w-full max-w-sm">
@@ -15,22 +26,14 @@ export function SignInGate({ loginUrl }: { loginUrl: string | null }) {
           <div className="leading-none">
             <p className="text-sm font-semibold leading-6 tracking-tight">SpineWorkspace</p>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Platform
+              Platform Console
             </p>
           </div>
         </div>
-        <Panel title="Sign in required" description="This console reads your One Access session.">
-          {destination ? (
-            <Button asChild>
-              <a href={destination}>Continue with One Access</a>
-            </Button>
-          ) : (
-            <p className="text-sm leading-6 text-muted-foreground">
-              Sign-in is not configured for this deployment. Set{" "}
-              <code className="font-mono text-sm leading-6">ONE_ACCESS_LOGIN_URL</code> to the One Auth entry
-              point.
-            </p>
-          )}
+        <Panel title="Sign in required" description="The Platform Console needs an administrator sign-in.">
+          <Button asChild>
+            <a href={destination}>Sign in</a>
+          </Button>
         </Panel>
       </div>
     </main>

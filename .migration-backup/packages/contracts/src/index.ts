@@ -36,6 +36,7 @@ export * from "./governance-console";
 
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
+export * from "./mcp-effective-tools";
 
 // MCP Project Configuration (tenant-scoped MCP pools)
 export * from "./mcp-project-config";
@@ -141,6 +142,14 @@ export * from "./marketplace/installation";
 
 // Owner-scoped intent only; provider authorization is verified at runtime.
 export * from "./managed-connections";
+
+// Workspace-owned provider installations brokered by Vercel Connect.
+export * from "./organization-installations";
+
+// One connection identity across ownership modes (platform- and host-managed).
+export * from "./connection-registry";
+// Stage-by-stage revocation evidence (Spine access, broker account, provider credential).
+export * from "./connection-revocation";
 
 // Spine compounding loop (context → propose → HITL → execute → reconcile)
 export * from "./spine/compounding-loop";

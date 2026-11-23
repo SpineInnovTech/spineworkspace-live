@@ -1,4 +1,11 @@
-import { MANAGED_CONNECTOR_PROVISION } from "@spineworkspace/connectors/managed-provision";
+import {
+  managedConnectMethod,
+  managedConnectorComposioSlug,
+} from "@spineworkspace/connectors/managed-connect";
+import {
+  MANAGED_CONNECTOR_DOMAINS,
+  MANAGED_CONNECTOR_PROVISION,
+} from "@spineworkspace/connectors/managed-provision";
 import type { ExtendedCategory, ExtendedConnector } from "./data";
 
 const CATEGORY_COLOR: Record<Exclude<ExtendedCategory, "All">, string> = {
@@ -13,31 +20,37 @@ const CATEGORY_COLOR: Record<Exclude<ExtendedCategory, "All">, string> = {
   Other: "#334155",
 };
 
-/** Platform catalog of connectors provisioned through the managed-provider plane. */
+/** Integration Manager link that opens a Composio app's real Connect flow. */
+export function managedConnectHref(slug: string): string {
+  return `/integrate?view=apps&app=${encodeURIComponent(slug)}`;
+}
+
+/**
+ * Platform catalog of connectors provisioned through the managed-provider plane.
+ * Each entry states how a person connects it. Connect opens the Integration
+ * Manager, which reads the real connection state from the Gateway; this catalog
+ * never marks a connector as connected.
+ */
 export const managedConnectorCatalog: ExtendedConnector[] = MANAGED_CONNECTOR_PROVISION.map(
-  (entry) => ({
-    id: entry.id,
-    name: entry.name,
-    description: entry.description,
-    category: entry.category,
-    color: CATEGORY_COLOR[entry.category],
-    authType: "oauth2",
-    managed: true,
-  })
+  (entry) => {
+    const connectMethod = managedConnectMethod(entry.id);
+    const slug = managedConnectorComposioSlug(entry.id);
+    return {
+      id: entry.id,
+      name: entry.name,
+      description: entry.description,
+      category: entry.category,
+      domain: entry.domain,
+      color: CATEGORY_COLOR[entry.category],
+      authType: connectMethod === "user-credential" ? "api_key" : "oauth2",
+      managed: true,
+      connectMethod,
+      connectHref: slug ? managedConnectHref(slug) : null,
+    };
+  }
 );
 
-const CATEGORY_ORDER: Array<Exclude<ExtendedCategory, "All">> = [
-  "AI",
-  "Analytics",
-  "Commerce",
-  "Communication",
-  "Content",
-  "Data",
-  "Developer",
-  "Productivity",
-  "Other",
-];
-
-export const managedConnectorCategories = CATEGORY_ORDER.filter((category) =>
-  managedConnectorCatalog.some((entry) => entry.category === category)
+/** Business domains that contain at least one managed connector, in display order. */
+export const managedConnectorDomains = MANAGED_CONNECTOR_DOMAINS.filter((domain) =>
+  managedConnectorCatalog.some((entry) => entry.domain === domain.id)
 );

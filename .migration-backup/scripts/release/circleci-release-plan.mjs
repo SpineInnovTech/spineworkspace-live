@@ -175,6 +175,7 @@ const GATEWAY_OPERATIONAL_MIGRATIONS = new Set([
   "sql-migrations/d1/036_connection_authorization_fail_closed.sql",
   "sql-migrations/d1/042_mcp_server_instances.sql",
   "sql-migrations/d1/043_mcp_resource_prompt_discovery.sql",
+  "sql-migrations/d1/044_managed_connection_revocations.sql",
 ]);
 
 export function selectTargets(changedPaths) {

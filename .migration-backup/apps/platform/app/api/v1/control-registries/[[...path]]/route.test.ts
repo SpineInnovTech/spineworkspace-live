@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 const mocks = vi.hoisted(() => ({ actor: vi.fn(), credential: vi.fn(), base: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/session", () => ({
   resolveActor: mocks.actor,
   getGatewaySessionCredential: mocks.credential,

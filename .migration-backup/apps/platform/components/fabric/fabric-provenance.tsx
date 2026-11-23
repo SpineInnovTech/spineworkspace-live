@@ -1,4 +1,4 @@
-import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system";
+import { Badge, consoleFieldLabelClass } from "@spineworkspace/design-system/primitives";
 
 import { shortSha, type FabricLaneArtifact } from "@/lib/fabric-artifact";
 

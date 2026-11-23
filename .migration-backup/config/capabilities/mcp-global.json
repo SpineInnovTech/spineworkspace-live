@@ -1,7 +1,7 @@
 {
   "$schema": "./mcp-global.schema.json",
   "version": "2026-09-18.freeze",
-  "description": "L1 Global MCP Capability Registry — every MCP server SpineWorkspace knows exists. Persisted does NOT mean loaded. Projections (config/profiles/*.json) decide what an agent actually sees.",
+  "description": "L1 Global MCP Capability Registry \u2014 every MCP server SpineWorkspace knows exists. Persisted does NOT mean loaded. Projections (config/profiles/*.json) decide what an agent actually sees.",
   "lifecycle_states": [
     "registered",
     "configured",
@@ -49,7 +49,7 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "spine-capability",
-      "notes": "Canonical capability/trust gateway — the ONLY agent-facing public MCP surface. All capability resolution, governance, and execution routing happens behind this.",
+      "notes": "Canonical capability/trust gateway \u2014 the ONLY agent-facing public MCP surface. All capability resolution, governance, and execution routing happens behind this.",
       "capabilities": [],
       "binding_key": "spineworkspace",
       "known_aliases": [
@@ -171,7 +171,7 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "notes": "Repo/code context provider — comprehension, not architecture authority.",
+      "notes": "Repo/code context provider \u2014 comprehension, not architecture authority.",
       "capabilities": [],
       "binding_key": "deepwiki",
       "connected_hosts": [
@@ -313,7 +313,7 @@
         "context.brain.read",
         "context.computer"
       ],
-      "notes": "FIRST CONTEXT PROVIDER — Brain/search/research/computer feed the Spine context assembler as evidence candidates. Also the local developer control plane (Command Center) that generates/syncs IDE projections from this registry.",
+      "notes": "FIRST CONTEXT PROVIDER \u2014 Brain/search/research/computer feed the Spine context assembler as evidence candidates. Also the local developer control plane (Command Center) that generates/syncs IDE projections from this registry.",
       "binding_key": "perplexity",
       "known_aliases": [
         "perplexity"
@@ -1135,7 +1135,7 @@
       "exposed_globally": false,
       "discoverable": false,
       "owner_plane": "spine-capability",
-      "state_reason": "retired — superseded by canonical gateway mcp.spineworkspace.com/mcp",
+      "state_reason": "retired \u2014 superseded by canonical gateway mcp.spineworkspace.com/mcp",
       "capabilities": [],
       "binding_key": "spineworkspace",
       "connected_hosts": [
@@ -1199,7 +1199,7 @@
       "exposed_globally": false,
       "discoverable": false,
       "owner_plane": "model-plane",
-      "state_reason": "model plane is OmniRoute's job — no direct local model MCP",
+      "state_reason": "model plane is OmniRoute's job \u2014 no direct local model MCP",
       "capabilities": [],
       "binding_key": "local-llama"
     },
@@ -1255,7 +1255,7 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "spine-capability",
-      "state_reason": "backend/workflow-specific admin capability — Neon is the fortress (canonical authority), not an agent browsing surface",
+      "state_reason": "backend/workflow-specific admin capability \u2014 Neon is the fortress (canonical authority), not an agent browsing surface",
       "capabilities": [
         "db.branch.manage",
         "db.project.manage"
@@ -1312,7 +1312,7 @@
       "exposed_globally": false,
       "discoverable": false,
       "owner_plane": "spine-capability",
-      "state_reason": "Spine owns memory — local memory MCP removed from all surfaces",
+      "state_reason": "Spine owns memory \u2014 local memory MCP removed from all surfaces",
       "capabilities": [],
       "binding_key": "memory",
       "connected_hosts": [
@@ -1460,7 +1460,7 @@
       "exposed_globally": false,
       "discoverable": false,
       "owner_plane": "spine-capability",
-      "state_reason": "duplicates canonical gateway — api.spineworkspace.com remains the platform API, not an MCP surface",
+      "state_reason": "duplicates canonical gateway \u2014 api.spineworkspace.com remains the platform API, not an MCP surface",
       "capabilities": [],
       "binding_key": "spineworkspace",
       "connected_hosts": [
@@ -1626,7 +1626,7 @@
       "exposed_globally": false,
       "discoverable": false,
       "owner_plane": "model-plane",
-      "state_reason": "reasoning is a model-plane concern — OmniRoute/iw-reasoning, not a tool",
+      "state_reason": "reasoning is a model-plane concern \u2014 OmniRoute/iw-reasoning, not a tool",
       "capabilities": [],
       "binding_key": "sequential-thinking",
       "connected_hosts": [
@@ -1833,8 +1833,8 @@
       "exposed_globally": false,
       "discoverable": false,
       "owner_plane": "model-plane",
-      "state_reason": "model plane runs behind the Model Router — OmniRoute is not an agent-facing MCP surface",
-      "notes": "IntelligenceIntent → Model Router → iw-* combo → OmniRoute. Agents never see this directly.",
+      "state_reason": "model plane runs behind the Model Router \u2014 OmniRoute is not an agent-facing MCP surface",
+      "notes": "IntelligenceIntent \u2192 Model Router \u2192 iw-* combo \u2192 OmniRoute. Agents never see this directly.",
       "capabilities": [
         "network.route.optimize"
       ],
@@ -1907,7 +1907,7 @@
       "known_aliases": [
         "iw-spine-local"
       ],
-      "notes": "Local HTTP surface of the first-party MCP pool — several hosts alias iw-spine to this during development.",
+      "notes": "Local HTTP surface of the first-party MCP pool \u2014 several hosts alias iw-spine to this during development.",
       "state": "configured",
       "activation": "on_demand",
       "exposed_globally": false,
@@ -1923,7 +1923,7 @@
         "codex",
         "cursor"
       ],
-      "notes": "Genspark agent MCP — observed on codex and cursor.",
+      "notes": "Genspark agent MCP \u2014 observed on codex and cursor.",
       "state": "configured",
       "activation": "on_demand",
       "exposed_globally": false,
@@ -1945,7 +1945,7 @@
         "cursor",
         "windsurf"
       ],
-      "notes": "Superhuman/Coda docs MCP — read/write Superhuman Docs surfaces.",
+      "notes": "Superhuman/Coda docs MCP \u2014 read/write Superhuman Docs surfaces.",
       "state": "configured",
       "activation": "on_demand",
       "exposed_globally": false,
@@ -1962,7 +1962,7 @@
       "connected_hosts": [
         "codex"
       ],
-      "notes": "Supermemory memory MCP — observed on codex.",
+      "notes": "Supermemory memory MCP \u2014 observed on codex.",
       "state": "configured",
       "activation": "on_demand",
       "exposed_globally": false,
@@ -2014,7 +2014,7 @@
       "connected_hosts": [
         "codex"
       ],
-      "notes": "Local Node REPL MCP — codex host tooling.",
+      "notes": "Local Node REPL MCP \u2014 codex host tooling.",
       "state": "configured",
       "activation": "on_demand",
       "exposed_globally": false,
@@ -2031,7 +2031,7 @@
       "connected_hosts": [
         "codex"
       ],
-      "notes": "ChatGPT desktop computer-use bridge — evidence that the ChatGPT host is present on this machine.",
+      "notes": "ChatGPT desktop computer-use bridge \u2014 evidence that the ChatGPT host is present on this machine.",
       "state": "configured",
       "activation": "on_demand",
       "exposed_globally": false,
@@ -2160,6 +2160,40 @@
         "database.schema.inspect",
         "database.query"
       ]
+    },
+    {
+      "id": "dev-mcp",
+      "type": "mcp",
+      "transport": "http",
+      "auth": {
+        "scheme": "spine-ingress",
+        "resolved_by": "Gateway ingress: One Auth session and One Access dev:read / dev:write, reached through the MCP Pool binding DEV_MCP",
+        "canon": "SpineInnovTech/spineworkspace-live:services/dev-mcp"
+      },
+      "state": "registered",
+      "state_reason": "Implemented in services/dev-mcp with its sandboxed runner; not deployed. The first deploy, its secrets, the Pool's DEV_MCP binding and a public ingress need approval. No client is connected yet.",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "engineering",
+      "notes": "Spine Dev MCP \u2014 free-model development connector: repository discovery and reads, patches on isolated dev branches, sandboxed checks, pull requests for human review, deployment inspection and deployment-manifest preparation. Inference uses free models only through the AI Model Control Plane (OpenRouter :free, Ollama, declared-free endpoints) and never falls back to a paid model. Proposed ingress gateway.spineworkspace.com/api/v1/dev-mcp/mcp is not provisioned.",
+      "capabilities": [
+        "dev.repo.discover",
+        "dev.code.read",
+        "dev.code.edit",
+        "dev.git.action",
+        "dev.checks.run",
+        "dev.model.free_infer",
+        "dev.lovable.inspect",
+        "dev.deploy.inspect",
+        "dev.design.inspect",
+        "dev.manifest.prepare"
+      ],
+      "binding_key": "spineworkspace-dev-mcp",
+      "known_aliases": [
+        "spine-dev-mcp"
+      ],
+      "connected_hosts": []
     }
   ]
 }

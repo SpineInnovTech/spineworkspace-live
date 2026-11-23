@@ -12,7 +12,7 @@ import {
   CoreTableRow,
   EmptyState,
   cn,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 export interface TableColumn<T> {
   id: string;

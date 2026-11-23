@@ -57,7 +57,7 @@ export async function forwardMarketingContact(
   } catch { return failure("invalid_request", 400); }
   try {
     const response = await (options.fetcher ?? fetch)(target, {
-      method: "POST", body, cache: "no-store", redirect: "error",
+      method: "POST", body, cache: "no-store", redirect: "manual",
       headers: { "content-type": "application/json" },
       signal: AbortSignal.timeout(15_000),
     });

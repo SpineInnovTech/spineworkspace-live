@@ -29,12 +29,20 @@ import { HelpScoutConnector } from "./support/helpscout";
 import { KustomerConnector } from "./support/kustomer";
 import { WhatsAppBusinessConnector } from "./support/whatsapp-business";
 import { IntercomConnector } from "./communication/intercom";
+import { routeThroughTransport, type ProviderTransport } from "./provider-transport";
 
 export interface ProviderBinding {
   /** Bearer/OAuth token resolved from the connection store (Nango or legacy). */
   accessToken?: string | null;
   /** Provider-specific connection metadata (instance_url, subdomain, …). */
   metadata?: Record<string, unknown>;
+  /**
+   * A managed broker that holds the credential and executes each request. With
+   * a transport the adapter needs no token: credential fields are satisfied by
+   * the broker, while non-credential metadata (instance URL, subdomain) is still
+   * required to build provider URLs.
+   */
+  transport?: ProviderTransport;
 }
 
 export class ConnectorBindingError extends Error {
@@ -82,8 +90,19 @@ function credential(b: ProviderBinding, keys: string[]): string | undefined {
   return meta(b, keys) ?? (b.accessToken || undefined);
 }
 
+/** Fields that only make up a credential. A broker transport supplies the credential itself. */
+const TRANSPORT_SUPPLIED = new Set([
+  "access_token",
+  "api_token",
+  "api_key",
+  "email",
+  "client_id",
+  "client_secret",
+]);
+
 function requireFields(b: ProviderBinding, provider: string, required: string[]): void {
   const missing = required.filter((k) => {
+    if (b.transport && TRANSPORT_SUPPLIED.has(k)) return false;
     if (k === "access_token") return !b.accessToken;
     // Credential-shaped fields are satisfied by metadata credential,
     // an alias metadata credential, OR the OAuth access token —
@@ -106,7 +125,7 @@ function requireAnyCredential(
   provider: string,
   alternates: string[]
 ): void {
-  if (b.accessToken) return;
+  if (b.accessToken || b.transport) return;
   if (alternates.some((k) => meta(b, [k]))) return;
   throw new ConnectorBindingError(provider, [`access_token OR ${alternates.join(" OR ")}`]);
 }
@@ -236,5 +255,13 @@ export function createProviderConnector(
 ): BaseConnector | null {
   const build = FACTORY[provider.toLowerCase()];
   if (!build) return null;
-  return build(binding);
+  const connector = build(binding);
+  if (binding.transport) {
+    try {
+      routeThroughTransport(connector, binding.transport);
+    } catch {
+      throw new ConnectorBindingError(provider, ["transport-capable client"]);
+    }
+  }
+  return connector;
 }

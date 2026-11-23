@@ -26,7 +26,7 @@ export async function readApprovalWorkResumption(outcome: ApprovalOutcome, planA
     const response = await deps.pipeline.fetch(new Request(target, { headers: {
       "x-service-secret": deps.serviceSecret, "x-tenant-id": scope.tenantId,
       "x-workspace-id": scope.workspaceId, "x-actor-id": scope.actorId,
-    }, redirect: "error", signal: AbortSignal.timeout(8_000) }));
+    }, redirect: "manual", signal: AbortSignal.timeout(8_000) }));
     if (!response.ok) return reply({ error: "work_resumption_unavailable" }, 503);
     const raw: unknown = await response.json();
     if (!raw || typeof raw !== "object" || !("scope" in raw) || !raw.scope || typeof raw.scope !== "object" ||

@@ -1,0 +1,1066 @@
+{
+  "$schema": "spineworkspace/deployable-catalog/v1",
+  "repository": "SpineInnovTech/spineworkspace-live",
+  "classes": [
+    "product-runtime",
+    "domain-app",
+    "platform-service",
+    "operator-app",
+    "public-site",
+    "paired-frontend",
+    "client-app",
+    "tooling"
+  ],
+  "lifecycleStates": [
+    "active",
+    "gap",
+    "decision-pending",
+    "retire-candidate",
+    "live-unmanaged"
+  ],
+  "releaseStatuses": [
+    "registered",
+    "not-registered",
+    "external"
+  ],
+  "entries": [
+    {
+      "id": "runtime-web",
+      "source": "apps/web",
+      "class": "product-runtime",
+      "group": "Workbench Runtime",
+      "runtime": "web",
+      "release": "registered",
+      "hosts": [
+        "app.spineworkspace.com",
+        "onboarding.spineworkspace.com",
+        "activation.spineworkspace.com",
+        "marketplace.spineworkspace.com",
+        "connector.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Unified Workbench runtime covering 13 domain apps, Twin, and embedded platform pages."
+    },
+    {
+      "id": "runtime-platform",
+      "source": "apps/platform",
+      "class": "product-runtime",
+      "group": "Customer Platform",
+      "runtime": "platform",
+      "release": "registered",
+      "hosts": [
+        "platform.spineworkspace.com",
+        "admin.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Customer-facing Platform application."
+    },
+    {
+      "id": "runtime-auth",
+      "source": "apps/auth",
+      "class": "product-runtime",
+      "group": "One Auth Entry",
+      "runtime": "auth",
+      "release": "not-registered",
+      "hosts": [
+        "auth.spineworkspace.com"
+      ],
+      "lifecycle": "gap",
+      "notes": "Sign-in currently runs at app.spineworkspace.com/login; auth. returns 404."
+    },
+    {
+      "id": "runtime-activation",
+      "source": "apps/activation",
+      "class": "product-runtime",
+      "group": "Activation",
+      "runtime": "activation",
+      "release": "not-registered",
+      "hosts": [
+        "activation.spineworkspace.com"
+      ],
+      "lifecycle": "retire-candidate",
+      "notes": "Hostname already served by apps/web."
+    },
+    {
+      "id": "runtime-connector",
+      "source": "apps/connector",
+      "class": "product-runtime",
+      "group": "Connector UI",
+      "runtime": "connector",
+      "release": "not-registered",
+      "hosts": [
+        "connector.spineworkspace.com"
+      ],
+      "lifecycle": "retire-candidate",
+      "notes": "Hostname already served by apps/web."
+    },
+    {
+      "id": "runtime-one-access",
+      "source": "apps/one-access",
+      "class": "product-runtime",
+      "group": "One Access UI",
+      "runtime": "one-access",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Standalone One Access frontend stub; decision pending consolidation with web/platform."
+    },
+    {
+      "id": "runtime-portfolio",
+      "source": "apps/portfolio",
+      "class": "product-runtime",
+      "group": "Portfolio Experience",
+      "runtime": "portfolio",
+      "release": "not-registered",
+      "hosts": [
+        "portfolio.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "portfolio.spineworkspace.com currently returns 522."
+    },
+    {
+      "id": "runtime-vercel-gateway",
+      "source": "apps/vercel-gateway",
+      "class": "product-runtime",
+      "group": "Gateway Proxy",
+      "runtime": "vercel-gateway",
+      "release": "registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Vercel edge proxy stub registered in deployment ownership."
+    },
+    {
+      "id": "domain-executive-strategy",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Executive & Strategy",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Executive & Strategy Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-sales-pipeline",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Sales & Revenue",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Sales & Pipeline Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-revenue-operations",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Sales & Revenue",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Revenue Operations Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-customer-success",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Customer Success & Support",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Reference domain application; first complete domain app."
+    },
+    {
+      "id": "domain-customer-support",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Customer Success & Support",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Customer Support Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-product-adoption",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Product & Engineering",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Product & Adoption Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-engineering-delivery",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Product & Engineering",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Engineering & Delivery Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-finance-billing",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Finance & Billing",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Finance & Billing Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-operations-process",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Operations, People & Compliance",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Operations & Process Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-people-talent",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Operations, People & Compliance",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "People & Talent Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-legal-compliance",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Operations, People & Compliance",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Legal & Compliance Workbench module; grouped under Operations, People & Compliance pending bundle confirmation."
+    },
+    {
+      "id": "domain-marketing-demand",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Marketing & Growth",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Marketing & Demand Workbench module inside apps/web."
+    },
+    {
+      "id": "domain-platform-administration",
+      "source": "apps/web",
+      "class": "domain-app",
+      "group": "Platform Administration",
+      "runtime": "web",
+      "release": "not-registered",
+      "hosts": [
+        "app.spineworkspace.com"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Platform Administration Workbench module inside apps/web."
+    },
+    {
+      "id": "operator-platform-console",
+      "source": "apps/platform-console",
+      "class": "operator-app",
+      "group": "Platform Operations",
+      "runtime": "platform-console",
+      "release": "not-registered",
+      "hosts": [
+        "console.spineworkspace.com"
+      ],
+      "lifecycle": "gap",
+      "notes": "Internal operator console; console.spineworkspace.com currently lacks DNS record."
+    },
+    {
+      "id": "operator-one-access-console",
+      "source": "apps/one-access-console",
+      "class": "operator-app",
+      "group": "Access Operations",
+      "runtime": "one-access-console",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "One Access operator console stub."
+    },
+    {
+      "id": "public-marketing",
+      "source": "apps/marketing",
+      "class": "public-site",
+      "group": "Public Web",
+      "runtime": "marketing",
+      "release": "registered",
+      "hosts": [
+        "spineworkspace.com",
+        "www.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Public website and 16 domain landing pages."
+    },
+    {
+      "id": "public-docs",
+      "source": "apps/docs",
+      "class": "public-site",
+      "group": "Public Documentation",
+      "runtime": "docs",
+      "release": "registered",
+      "hosts": [
+        "docs.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Hosted on Mintlify."
+    },
+    {
+      "id": "public-corporate-site",
+      "source": "external:spinemarketing",
+      "class": "public-site",
+      "group": "Corporate Web",
+      "runtime": "external",
+      "release": "external",
+      "hosts": [
+        "spineinnovtech.com",
+        "www.spineinnovtech.com"
+      ],
+      "lifecycle": "active",
+      "notes": "External repository spinemarketing; Cloudflare deploy pending."
+    },
+    {
+      "id": "client-desktop",
+      "source": "apps/desktop",
+      "class": "client-app",
+      "group": "Desktop Client",
+      "runtime": "desktop",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Electron desktop wrapper stub."
+    },
+    {
+      "id": "client-mobile",
+      "source": "apps/mobile",
+      "class": "client-app",
+      "group": "Mobile Client",
+      "runtime": "mobile",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Expo mobile wrapper stub."
+    },
+    {
+      "id": "paired-platform-spine",
+      "source": "external:lovable/platform-spine",
+      "class": "paired-frontend",
+      "group": "Paired Workbenches",
+      "runtime": "lovable-workbenches",
+      "release": "external",
+      "hosts": [
+        "platform.spineinnovtech.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Platform Spine frontend paired through Gateway ADR-2026-11-16-01."
+    },
+    {
+      "id": "paired-business-intelligence",
+      "source": "external:lovable/business-intelligence",
+      "class": "paired-frontend",
+      "group": "Paired Workbenches",
+      "runtime": "lovable-workbenches",
+      "release": "external",
+      "hosts": [
+        "business-cockpit.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Business Intelligence frontend paired through Gateway."
+    },
+    {
+      "id": "paired-account-success",
+      "source": "external:lovable/account-success",
+      "class": "paired-frontend",
+      "group": "Paired Workbenches",
+      "runtime": "lovable-workbenches",
+      "release": "external",
+      "hosts": [
+        "cs.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Account Success & TAM frontend paired through Gateway; auth-gated."
+    },
+    {
+      "id": "paired-archive-bridge",
+      "source": "external:lovable/archive-to-app-bridge",
+      "class": "paired-frontend",
+      "group": "Paired Workbenches",
+      "runtime": "lovable-workbenches",
+      "release": "external",
+      "hosts": [
+        "spine.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Archive to App Bridge paired frontend."
+    },
+    {
+      "id": "service-gateway",
+      "source": "services/gateway",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "gateway",
+      "release": "registered",
+      "hosts": [
+        "gateway.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Core API Gateway Worker and routing authority."
+    },
+    {
+      "id": "service-spine",
+      "source": "services/spine",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "spine",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Spine Fabric database and data mesh service."
+    },
+    {
+      "id": "service-signals",
+      "source": "services/signals",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "signals",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Realtime signal propagation and event fabric."
+    },
+    {
+      "id": "service-mcp-pool",
+      "source": "services/mcp-pool",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "mcp-pool",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "MCP server connection pool and multiplexer."
+    },
+    {
+      "id": "service-capability",
+      "source": "services/capability",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "capability",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Capability definition and enforcement service."
+    },
+    {
+      "id": "service-projection",
+      "source": "services/projection",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "projection",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Domain projection compiler and view builder."
+    },
+    {
+      "id": "service-core-engine",
+      "source": "services/core-engine",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "core-engine",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Platform core engine logic."
+    },
+    {
+      "id": "service-workbench-bff",
+      "source": "services/workbench",
+      "class": "platform-service",
+      "group": "Spine Fabric / Gateway",
+      "runtime": "workbench",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Backend-for-frontend service supporting Workbench surfaces."
+    },
+    {
+      "id": "service-tenants",
+      "source": "services/tenants",
+      "class": "platform-service",
+      "group": "One Auth / One Access",
+      "runtime": "tenants",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Tenant and organization resolution authority."
+    },
+    {
+      "id": "service-one-access",
+      "source": "services/one-access",
+      "class": "platform-service",
+      "group": "One Auth / One Access",
+      "runtime": "one-access",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "One Access authorization evaluator."
+    },
+    {
+      "id": "service-provider-management-mcp",
+      "source": "services/provider-management-mcp",
+      "class": "platform-service",
+      "group": "One Auth / One Access",
+      "runtime": "provider-management-mcp",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "MCP interface for identity provider management."
+    },
+    {
+      "id": "service-connector",
+      "source": "services/connector",
+      "class": "platform-service",
+      "group": "Integration Manager",
+      "runtime": "connector",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Connector registry and adapter service."
+    },
+    {
+      "id": "service-connector-sync",
+      "source": "services/connector-sync",
+      "class": "platform-service",
+      "group": "Integration Manager",
+      "runtime": "connector-sync",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Connector data synchronization service."
+    },
+    {
+      "id": "service-loader",
+      "source": "services/loader",
+      "class": "platform-service",
+      "group": "Integration Manager",
+      "runtime": "loader",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Entity and batch data loader."
+    },
+    {
+      "id": "service-integration-management-mcp",
+      "source": "services/integration-management-mcp",
+      "class": "platform-service",
+      "group": "Integration Manager",
+      "runtime": "integration-management-mcp",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Integration Manager MCP endpoint."
+    },
+    {
+      "id": "service-marketplace-installation",
+      "source": "services/marketplace-installation",
+      "class": "platform-service",
+      "group": "Integration Manager",
+      "runtime": "marketplace-installation",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Handles Marketplace app activations and bindings."
+    },
+    {
+      "id": "service-webhook-ingress",
+      "source": "services/webhook-ingress",
+      "class": "platform-service",
+      "group": "Integration Manager",
+      "runtime": "webhook-ingress",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Inbound webhook gateway for third-party events."
+    },
+    {
+      "id": "service-store",
+      "source": "services/store",
+      "class": "platform-service",
+      "group": "Integration Manager",
+      "runtime": "store",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Connector credential and configuration store."
+    },
+    {
+      "id": "service-mcp-connector",
+      "source": "services/mcp-connector",
+      "class": "platform-service",
+      "group": "Spine Network MCP",
+      "runtime": "mcp-connector",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "MCP protocol adapter for external connectors."
+    },
+    {
+      "id": "service-mcp-gateway",
+      "source": "services/mcp-gateway",
+      "class": "platform-service",
+      "group": "Spine Network MCP",
+      "runtime": "mcp-gateway",
+      "release": "registered",
+      "hosts": [
+        "mcp.spineworkspace.com"
+      ],
+      "lifecycle": "active",
+      "notes": "Public entry point for Spine Network MCP."
+    },
+    {
+      "id": "service-deployment-mcp",
+      "source": "services/deployment-mcp",
+      "class": "platform-service",
+      "group": "Spine Network MCP",
+      "runtime": "deployment-mcp",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "MCP server exposing deployment operations."
+    },
+    {
+      "id": "service-govern",
+      "source": "services/govern",
+      "class": "platform-service",
+      "group": "Governance / Hermes",
+      "runtime": "govern",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Governance policy engine and approval enforcement."
+    },
+    {
+      "id": "service-hermes",
+      "source": "services/hermes",
+      "class": "platform-service",
+      "group": "Governance / Hermes",
+      "runtime": "hermes",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Policy verification and audit trail generator."
+    },
+    {
+      "id": "service-continuity",
+      "source": "services/continuity",
+      "class": "platform-service",
+      "group": "Memory & Continuity",
+      "runtime": "continuity",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Cross-session and cross-domain continuity graph."
+    },
+    {
+      "id": "service-knowledge",
+      "source": "services/knowledge",
+      "class": "platform-service",
+      "group": "Memory & Continuity",
+      "runtime": "knowledge",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "RAG and structured knowledge indexing."
+    },
+    {
+      "id": "service-context-fetch",
+      "source": "services/context-fetch",
+      "class": "platform-service",
+      "group": "Memory & Continuity",
+      "runtime": "context-fetch",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "High-speed business context assembly Worker."
+    },
+    {
+      "id": "service-context",
+      "source": "services/context",
+      "class": "platform-service",
+      "group": "Memory & Continuity",
+      "runtime": "context",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Entity360 context definition store."
+    },
+    {
+      "id": "service-pipeline",
+      "source": "services/pipeline",
+      "class": "platform-service",
+      "group": "Automation / Pipelines",
+      "runtime": "pipeline",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Governed execution pipeline engine."
+    },
+    {
+      "id": "service-workflow",
+      "source": "services/workflow",
+      "class": "platform-service",
+      "group": "Automation / Pipelines",
+      "runtime": "workflow",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "State machine and multi-step workflow manager."
+    },
+    {
+      "id": "service-task-management",
+      "source": "services/task-management",
+      "class": "platform-service",
+      "group": "Automation / Pipelines",
+      "runtime": "task-management",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Task creation, assignment, and status updates."
+    },
+    {
+      "id": "service-normalizer",
+      "source": "services/normalizer",
+      "class": "platform-service",
+      "group": "Automation / Pipelines",
+      "runtime": "normalizer",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Schema normalization and payload canonicalization."
+    },
+    {
+      "id": "service-folder-watcher",
+      "source": "services/folder-watcher",
+      "class": "platform-service",
+      "group": "Automation / Pipelines",
+      "runtime": "folder-watcher",
+      "release": "not-registered",
+      "hosts": [
+        "watcher.spineworkspace.com"
+      ],
+      "lifecycle": "live-unmanaged",
+      "notes": "Runs live at watcher.spineworkspace.com outside official release process."
+    },
+    {
+      "id": "service-intelligence",
+      "source": "services/intelligence",
+      "class": "platform-service",
+      "group": "Intelligence & models",
+      "runtime": "intelligence",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Intelligence router and model gateway."
+    },
+    {
+      "id": "service-ai-provider-mcp",
+      "source": "services/ai-provider-mcp",
+      "class": "platform-service",
+      "group": "Intelligence & models",
+      "runtime": "ai-provider-mcp",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "MCP wrapper for external AI model providers."
+    },
+    {
+      "id": "service-huggingface-inference",
+      "source": "services/huggingface-inference",
+      "class": "platform-service",
+      "group": "Intelligence & models",
+      "runtime": "huggingface-inference",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Direct inference integration for open weights."
+    },
+    {
+      "id": "service-schema-ai",
+      "source": "services/schema-ai",
+      "class": "platform-service",
+      "group": "Intelligence & models",
+      "runtime": "schema-ai",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "AI-assisted schema mapping service."
+    },
+    {
+      "id": "service-iw-agent-runtime",
+      "source": "services/iw-agent-runtime",
+      "class": "platform-service",
+      "group": "Agents & Twin",
+      "runtime": "iw-agent-runtime",
+      "release": "registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "active",
+      "notes": "Role-aware AI Twin execution runtime."
+    },
+    {
+      "id": "service-twin-orchestrator",
+      "source": "services/twin-orchestrator",
+      "class": "platform-service",
+      "group": "Agents & Twin",
+      "runtime": "twin-orchestrator",
+      "release": "not-registered",
+      "hosts": [
+        "twin.spineworkspace.com"
+      ],
+      "lifecycle": "live-unmanaged",
+      "notes": "Live unmanaged deployment at twin.spineworkspace.com."
+    },
+    {
+      "id": "service-agent-registry",
+      "source": "services/agent-registry",
+      "class": "platform-service",
+      "group": "Agents & Twin",
+      "runtime": "agent-registry",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Registry for role definitions and agent skills."
+    },
+    {
+      "id": "service-admin",
+      "source": "services/admin",
+      "class": "platform-service",
+      "group": "Administration",
+      "runtime": "admin",
+      "release": "not-registered",
+      "hosts": [
+        "admin.spineworkspace.com"
+      ],
+      "lifecycle": "live-unmanaged",
+      "notes": "Live unmanaged deployment at admin.spineworkspace.com."
+    },
+    {
+      "id": "service-billing",
+      "source": "services/billing",
+      "class": "platform-service",
+      "group": "Billing",
+      "runtime": "billing",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Subscription and usage metering engine."
+    },
+    {
+      "id": "service-telemetry",
+      "source": "services/telemetry",
+      "class": "platform-service",
+      "group": "Observability",
+      "runtime": "telemetry",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Platform telemetry and metric aggregation."
+    },
+    {
+      "id": "service-session-logs",
+      "source": "services/session-logs",
+      "class": "platform-service",
+      "group": "Observability",
+      "runtime": "session-logs",
+      "release": "not-registered",
+      "hosts": [
+        "internal"
+      ],
+      "lifecycle": "decision-pending",
+      "notes": "Audit and session recording service."
+    },
+    {
+      "id": "tooling-conformance",
+      "source": "services/conformance",
+      "class": "tooling",
+      "group": "Quality & Conformance",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "active",
+      "notes": "Stop-ship conformance check tools; not deployed."
+    },
+    {
+      "id": "tooling-twin-local",
+      "source": "services/twin-local",
+      "class": "tooling",
+      "group": "Local Development",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "active",
+      "notes": "Local development harness for macOS."
+    },
+    {
+      "id": "tooling-mcp-servers",
+      "source": "apps/mcp-servers",
+      "class": "tooling",
+      "group": "MCP Servers",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Bundled MCP server packages."
+    },
+    {
+      "id": "tooling-pkg-api",
+      "source": "packages/api",
+      "class": "tooling",
+      "group": "Package Tooling",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Carries independent Worker configuration; decision-pending."
+    },
+    {
+      "id": "tooling-pkg-webhooks",
+      "source": "packages/webhooks",
+      "class": "tooling",
+      "group": "Package Tooling",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Carries independent Worker configuration; decision-pending."
+    },
+    {
+      "id": "tooling-pkg-mcp-tool-connector",
+      "source": "packages/spineworkspace-mcp-tool-connector",
+      "class": "tooling",
+      "group": "Package Tooling",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Carries independent Worker configuration; decision-pending."
+    }
+  ]
+}

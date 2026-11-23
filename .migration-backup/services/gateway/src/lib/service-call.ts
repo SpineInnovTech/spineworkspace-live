@@ -25,7 +25,9 @@ export async function mintServiceToken(
       scope: "service",
       exp: now + SERVICE_TOKEN_TTL_SECONDS,
     },
-    privateKey
+    privateKey,
+    undefined,
+    { requireRs256: true, tokenClass: "service" }
   );
 }
 

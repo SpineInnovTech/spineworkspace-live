@@ -302,3 +302,12 @@ test("bootstrap dry run never reads or changes remote resources", async (t) => {
   assert.equal(result.published, false);
   assert.equal(f.calls.some(c => c[0] === "fetch"), false);
 });
+
+test("frontend publication builds workspace dependencies before the Cloudflare build", async (t) => {
+  const f = await fixture(t);
+  await publishFrontend("marketing", "test", "false", f.deps);
+  const steps = f.calls.map((call) => call.join(" "));
+  const dependencies = steps.indexOf("pnpm exec turbo run build --filter=@spineworkspace/marketing^...");
+  const build = steps.indexOf("pnpm --filter @spineworkspace/marketing run build:cf:test");
+  assert.ok(dependencies >= 0 && build > dependencies, steps.join("\n"));
+});

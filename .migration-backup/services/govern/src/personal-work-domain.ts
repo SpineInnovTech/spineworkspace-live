@@ -167,7 +167,7 @@ async function readReceipt(owner: WorkDomainOwner, request: Request): Promise<un
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
     const response = await Promise.race([
-      owner.fetch(new Request(request, { signal: controller.signal, redirect: "error" })),
+      owner.fetch(new Request(request, { signal: controller.signal, redirect: "manual" })),
       deadline,
     ]);
     if ([403, 404, 409].includes(response.status)) return deny();

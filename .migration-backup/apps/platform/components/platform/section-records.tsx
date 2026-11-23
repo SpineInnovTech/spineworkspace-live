@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EmptyState, Panel } from "@spineworkspace/design-system";
+import { EmptyState, Panel } from "@spineworkspace/design-system/primitives";
 
 import { loadPlatformSection, type PlatformSectionData } from "@/lib/platform-section-data";
 import type { PlatformSectionCopy } from "@/lib/platform-sections";

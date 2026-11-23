@@ -3,6 +3,8 @@
 **When:** 2026-11-13
 **Branch:** `dev`, cherry-picked from `cursor/backend-frontend-map-1f34`
 **Baseline:** `8692d0c67` on main. `dev` parent `632b50ac6` adds BFF group `personal-continuity`.
+**Branch:** `cursor/backend-frontend-map-1f34`
+**Baseline:** `8692d0c67`
 
 ## Goal
 

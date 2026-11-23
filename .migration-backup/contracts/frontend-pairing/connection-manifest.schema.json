@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spineworkspace-frontend-connection-manifest.v1",
+  "title": "Frontend connection manifest",
+  "description": "Result of a Beacon pairing run. A frontend initializes only from this document. It never contains a credential. Platform payloads are carried verbatim and stay owned by the Platform.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "pairing",
+    "frontend",
+    "platform",
+    "identity",
+    "access",
+    "sections"
+  ],
+  "properties": {
+    "manifestVersion": { "const": "spineworkspace-frontend-connection-manifest.v1" },
+    "pairing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "state", "correlationId", "at", "composedBy", "steps"],
+      "properties": {
+        "profile": { "const": "spineworkspace-frontend-pairing.v1" },
+        "state": {
+          "enum": [
+            "paired",
+            "platform_unavailable",
+            "incompatible",
+            "sign_in_required",
+            "identity_not_accepted",
+            "access_denied"
+          ]
+        },
+        "correlationId": { "type": "string", "minLength": 8 },
+        "at": { "type": "string", "format": "date-time" },
+        "composedBy": { "enum": ["frontend-server", "gateway"] },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status"],
+            "properties": {
+              "id": { "enum": ["beacon", "ack", "one-auth", "one-access", "connection-manifest"] },
+              "status": { "enum": ["ok", "failed", "blocked", "skipped"] },
+              "httpStatus": { "type": ["integer", "null"] },
+              "detail": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "frontend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "host", "tool", "contractLock"],
+      "properties": {
+        "id": { "type": "string" },
+        "version": { "type": "string" },
+        "host": { "type": "string" },
+        "tool": {
+          "type": "string",
+          "description": "Hosting or development tool, for example lovable, figma, replit, vercel."
+        },
+        "contractLock": {
+          "description": "The frontend's spine-contract.lock.json, exactly as `node scripts/validate-frontend-pairing-contract.mjs --print-lock` prints it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["profile", "profileSha256", "contractVersion"],
+          "properties": {
+            "profile": { "type": "string" },
+            "profileVersion": { "type": "string" },
+            "profileSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "contractVersion": { "type": "string" },
+            "source": { "type": "string" },
+            "sourceCommit": { "type": "string" }
+          }
+        }
+      }
+    },
+    "platform": {
+      "description": "Null until the Platform acknowledges discovery.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["gatewayOrigin", "contractVersion", "apiVersion", "operationCount", "audiences"],
+      "properties": {
+        "gatewayOrigin": { "type": "string", "format": "uri" },
+        "catalogVersion": { "type": "string" },
+        "contractVersion": { "type": "string" },
+        "apiVersion": { "type": "string" },
+        "operationCount": { "type": "integer" },
+        "audiences": { "type": "array", "items": { "type": "string" } },
+        "events": { "type": "array", "items": { "type": "string" } },
+        "mcpTools": { "type": "array", "items": { "type": "string" } },
+        "directServiceAccess": { "type": "string" },
+        "missingRequiredOperations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "identity": {
+      "description": "Null until One Auth has signed the user in and the Gateway has accepted the credential.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["authority", "handoff"],
+      "properties": {
+        "authority": { "const": "one-auth" },
+        "handoff": {
+          "enum": ["one-auth-session", "gateway-validated-identity-handoff", "one-auth-oauth-pkce"]
+        }
+      }
+    },
+    "access": {
+      "description": "One Access resolution as returned by the Gateway. Null unless pairing.state is paired.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["actorId", "actorType", "tenantId", "workspaceId", "roles"],
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorType": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gateway", "capabilities", "projections", "twin", "governance"],
+      "properties": {
+        "gateway": { "$ref": "#/$defs/section" },
+        "capabilities": { "$ref": "#/$defs/section" },
+        "projections": { "$ref": "#/$defs/section" },
+        "twin": { "$ref": "#/$defs/section" },
+        "governance": { "$ref": "#/$defs/section" },
+        "work": { "$ref": "#/$defs/section" },
+        "continuity": { "$ref": "#/$defs/section" }
+      }
+    }
+  },
+  "$defs": {
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "method", "path", "served"],
+      "properties": {
+        "operationId": { "type": "string" },
+        "method": { "type": "string" },
+        "path": { "type": "string" },
+        "stability": { "type": "string" },
+        "served": {
+          "type": "boolean",
+          "description": "True when the live catalogue publishes the operation."
+        }
+      }
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "status"],
+      "properties": {
+        "operationId": { "type": "string" },
+        "status": { "enum": ["ok", "denied", "unavailable", "not_requested"] },
+        "httpStatus": { "type": ["integer", "null"] },
+        "data": { "description": "Platform payload, verbatim. Never sample data." }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "operations"],
+      "properties": {
+        "status": { "enum": ["available", "partial", "unavailable", "blocked"] },
+        "operations": { "type": "array", "items": { "$ref": "#/$defs/operation" } },
+        "reads": { "type": "array", "items": { "$ref": "#/$defs/read" } }
+      }
+    }
+  }
+}

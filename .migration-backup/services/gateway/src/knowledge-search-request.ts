@@ -32,7 +32,7 @@ export function knowledgeSearchRequest(request: Request): Request | Response {
     method: "POST",
     headers,
     body: JSON.stringify({ query, top_k: rawLimit === null ? 10 : Number(rawLimit) }),
-    redirect: "error",
+    redirect: "manual",
     signal: request.signal,
   });
 }

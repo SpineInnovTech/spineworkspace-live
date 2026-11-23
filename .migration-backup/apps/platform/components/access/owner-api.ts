@@ -1,6 +1,6 @@
 import "server-only";
 
-import { denied, errorState, ok, unbound, type OperationalState } from "@spineworkspace/design-system";
+import { denied, errorState, ok, unbound, type OperationalState } from "@spineworkspace/design-system/primitives";
 import { notFound } from "next/navigation";
 import { asRecord, gatewayBase } from "@/lib/server/board/upstream";
 import { getGatewaySessionCredential } from "@/lib/server/session";
@@ -37,7 +37,7 @@ async function read<T>(
         "x-tenant-id": viewer.tenantId,
       },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
     });
     if (response.status === 401 || response.status === 403) {

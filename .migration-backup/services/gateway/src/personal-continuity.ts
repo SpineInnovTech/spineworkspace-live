@@ -96,7 +96,7 @@ export async function handlePersonalContinuityGateway(
           "x-actor-id": scope.actorId,
           [TWIN_DOMAIN_CONTEXT_HEADER]: twinDomainContextHeader(access),
         },
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(12_000)]),
       })
     );

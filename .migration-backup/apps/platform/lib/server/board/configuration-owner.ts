@@ -17,7 +17,7 @@ export async function configurationOwnerRequest<K extends ConfigurationReplyKind
     response = await fetch(`${base}/api/v1/configuration-lifecycle${suffix}`, { method: body === undefined ? "GET" : "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${credential}`, "x-tenant-id": actor.tenantId,
         "x-expected-workspace-id": actor.workspaceId }, body: body === undefined ? undefined : JSON.stringify(body),
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15_000) });
+      cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(15_000) });
   } catch { throw new BoardStoreUnavailableError("The workspace configuration owner could not be reached. Retry this read before changing anything.", "unreachable"); }
   if (response.status === 404) throw new BoardNotFoundError("Configuration version or workspace not found.");
   if (response.status === 409) throw new BoardConflictError("Configuration or workspace changed. Refresh the version and impact preview before continuing.");

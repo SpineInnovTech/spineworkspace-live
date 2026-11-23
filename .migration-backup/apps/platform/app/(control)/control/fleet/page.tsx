@@ -1,4 +1,4 @@
-import { errorState, ok, Panel, PlatformBadge, unbound, type OperationalState } from "@spineworkspace/design-system";
+import { errorState, ok, Panel, PlatformBadge, unbound, type OperationalState } from "@spineworkspace/design-system/primitives";
 import { AccessData, AccessTable } from "@/components/access/access-data";
 import { ConsolePage } from "@/components/console/module-page";
 import { asRecord, gatewayBase } from "@/lib/server/board/upstream";
@@ -20,7 +20,7 @@ async function readGatewayReadiness(): Promise<OperationalState<FleetReadiness>>
   try {
     const response = await fetch(`${gateway}/health/ready`, {
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok && response.status !== 503) return errorState(source, name, `Gateway returned HTTP ${response.status}.`);

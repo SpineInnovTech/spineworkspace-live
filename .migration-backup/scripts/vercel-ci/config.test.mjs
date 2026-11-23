@@ -21,8 +21,19 @@ test("CI has a supported pinned Turbo and frozen install without changing deploy
   assert.equal(pkg.devDependencies.turbo, "2.11.7");
   assert.equal(vercel.ci.bootstrapping.installCommand, "pnpm install --frozen-lockfile");
   assert.deepEqual(vercel.ci.bootstrapping.installEnv, {});
-  assert.deepEqual(Object.keys(vercel.services).sort(), ["gateway", "marketing", "web"]);
+  assert.deepEqual(Object.keys(vercel.services).sort(), ["connect", "gateway", "marketing", "web"]);
   assert.equal(pkg.scripts["ci:release-gate"], "node scripts/vercel-ci/release-gate.mjs");
+});
+
+test("the connect service is reachable only on its own prefix and runs on one schedule", () => {
+  // Credential-bearing egress for organization installations (Vercel Connect).
+  assert.deepEqual(vercel.services.connect, { root: "apps/vercel-connect", framework: "hono", entrypoint: "src/index.ts" });
+  const routed = vercel.rewrites.filter(rule => rule.destination?.service === "connect");
+  assert.deepEqual(routed, [{ source: "/_connect/:path*", destination: { service: "connect" } }]);
+  // It must win over the host and catch-all rewrites that follow it.
+  assert.equal(vercel.rewrites[0].source, "/_connect/:path*");
+  assert.deepEqual(vercel.schedules, { "connect-sweep": { schedule: "*/15 * * * *", path: "/_connect/run", requestMethod: "GET" } });
+  assert.equal(vercel.crons, undefined);
 });
 
 test("automatic Git deployments allow dev and main only, including slash-named branch exclusions", () => {
@@ -32,7 +43,11 @@ test("automatic Git deployments allow dev and main only, including slash-named b
 });
 
 test("root gate preserves every CircleCI hard gate and rejects drift", () => {
-  assert.equal(validateGates(gates, circle).length, 11);
+  assert.equal(validateGates(gates, circle).length, 12);
+  const ownership = gates.find(gate => gate.name === "Product surface ownership and shared design system (hard gate)");
+  assert.ok(ownership);
+  assert.match(ownership.command, /node scripts\/product-surfaces\/ownership\.mjs/);
+  assert.match(ownership.command, /--experimental-strip-types --test scripts\/product-surfaces\/\*\.test\.mjs scripts\/design-system\/\*\.test\.mjs/);
   assert.throws(() => validateGates(gates.slice(1), circle), /drifted/);
   const changed = structuredClone(gates);
   changed[0].command += "\ntrue";
@@ -79,3 +94,4 @@ test("database startup and readiness errors cannot yield a green gate", () => {
   }), 1);
   assert.deepEqual(calls.at(-1).args.slice(0, 2), ["rm", "--force"]);
 });
+

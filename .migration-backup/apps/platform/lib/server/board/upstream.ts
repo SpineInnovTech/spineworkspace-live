@@ -2,6 +2,7 @@ import "server-only";
 
 import { getGatewaySessionCredential } from "../session";
 import type { BoardActor, BoardSurfaceState } from "./types";
+import { TENANT_WIDE_SCOPE } from "./policy";
 
 /**
  * Upstream reads for the Platform Board.
@@ -29,9 +30,12 @@ export const CONTRACT_PATHS = {
   connections: "/api/v1/marketplace/connections",
   syncStatus: "/api/v1/integrations/sync-status",
   connection: (id: string) => `/api/v1/marketplace/connections/${encodeURIComponent(id)}`,
-  hosts: "/api/v1/connectors/hosts",
+  /** Host clients: the One Auth consent ledger in Tenants, read through the Gateway. */
+  hosts: "/api/v1/access/grants",
   marketplace: "/api/v1/connectors/catalog",
-  activationReadiness: "/api/v1/activation/readiness",
+  /** Activation readiness is the latest run's step record; there is no separate readiness endpoint. */
+  activationRuns: "/api/v1/activation/runs?limit=1",
+  activationRun: (id: string) => `/api/v1/activation/runs/${encodeURIComponent(id)}`,
 } as const;
 
 export function gatewayBase(): string | null {
@@ -71,6 +75,12 @@ export async function callGateway<T>(
         "x-actor-access":
           actor.role === "member" || actor.role === "guest" ? "read" : "admin",
         "x-trace-id": actor.traceId,
+        // The platform access contract (ADR-2026-11-12-04): the Gateway reads x-correlation-id, and
+        // workspace-bound owners refuse a call without the workspace the person is looking at.
+        "x-correlation-id": actor.traceId,
+        ...(actor.workspaceId && actor.workspaceId !== TENANT_WIDE_SCOPE
+          ? { "x-expected-workspace-id": actor.workspaceId }
+          : {}),
         authorization: `Bearer ${credential}`,
       },
       cache: "no-store",

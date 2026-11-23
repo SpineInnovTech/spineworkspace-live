@@ -1,9 +1,9 @@
 import { ConsoleShell, type ViewerFacts } from "@/components/shell/console-shell";
 import { SignInGate } from "@/components/shell/sign-in-gate";
-import { CONTROL_NAV_GROUP, CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
+import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
+import { operatorConsoleNavigation } from "@/lib/operator-console-link";
+import { consoleAuthUrl } from "@/lib/server/auth-config";
 import { getViewer } from "@/lib/server/viewer";
-import { sessionOwnerOrigin } from "@/lib/session-renewal";
-import { platformLoginUrl } from "@/lib/platform-login";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function ShellLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   if (!viewer) {
-    return <SignInGate loginUrl={process.env.ONE_ACCESS_LOGIN_URL ?? null} />;
+    return <SignInGate />;
   }
 
   const facts: ViewerFacts = {
@@ -33,9 +33,9 @@ export default async function ShellLayout({ children }: { children: React.ReactN
       key={JSON.stringify([viewer.tenantId, viewer.workspaceId, viewer.userId])}
       viewer={facts}
       groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, viewer.profile)}
-      controlGroup={viewer.platformOwner ? CONTROL_NAV_GROUP : null}
+      controlGroup={viewer.platformOwner ? operatorConsoleNavigation(process.env.PLATFORM_CONSOLE_URL) : null}
       surface="console"
-      session={{ ownerOrigin: sessionOwnerOrigin(process.env.ONE_ACCESS_LOGIN_URL ?? null), loginUrl: platformLoginUrl(process.env.ONE_ACCESS_LOGIN_URL ?? null) }}
+      session={{ authUrl: consoleAuthUrl() }}
     >
       {children}
     </ConsoleShell>

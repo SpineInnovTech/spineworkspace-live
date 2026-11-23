@@ -36,7 +36,10 @@ it("forwards only an explicit opaque reference and verified workspace", async ()
   expect(response.status).toBe(201);
   expect(fetcher).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
     body: JSON.stringify({ reference: source.reference, revision: source.revision }),
-    headers: { authorization: "Bearer verified-session", "content-type": "application/json", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace" },
+    headers: {
+      authorization: "Bearer verified-session", "content-type": "application/json", "x-tenant-id": "tenant", "x-expected-workspace-id": "workspace",
+      "x-correlation-id": response.headers.get("x-correlation-id"),
+    },
   }));
 });
 

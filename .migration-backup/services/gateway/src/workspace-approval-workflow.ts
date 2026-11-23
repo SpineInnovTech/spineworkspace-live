@@ -52,7 +52,7 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
     const expected = { tenantId: scope.tenantId, workspaceId: scope.workspaceId, planId, planHash: plan.planHash };
     const readOutcome = async (): Promise<ApprovalOutcome | null> => {
       const response = await govern.fetch(new Request(`https://govern/v1/approvals/${planId}/outcome`, {
-        headers, redirect: "error", signal: AbortSignal.timeout(8_000),
+        headers, redirect: "manual", signal: AbortSignal.timeout(8_000),
       }));
       if (response.status === 403 || response.status === 404) throw new OutcomeReadDenied(response.status);
       return response.ok ? parseApprovalOutcome(await response.json(), expected) : null;
@@ -81,7 +81,7 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
     if (!deps.db) return reply({ error: "domain_authority_unavailable" }, 503);
     await assertPlanDomainAuthority(deps.db, plan, scope.actorId, executableDomainAccess);
     const decision = await govern.fetch(new Request(`https://govern/v1/approvals/${planId}/decide`, {
-      method: "POST", headers, body: JSON.stringify(parsed.data), redirect: "error", signal: AbortSignal.timeout(10_000),
+      method: "POST", headers, body: JSON.stringify(parsed.data), redirect: "manual", signal: AbortSignal.timeout(10_000),
     }));
     if (!decision.ok) {
       const denied: unknown = await decision.json().catch(() => null);
@@ -105,7 +105,7 @@ export async function handleWorkspaceApprovalWorkflow(request: Request, scope: A
       await assertPlanDomainAuthority(deps.db, plan, scope.actorId, executableDomainAccess);
       try {
         const dispatch = await deps.hermes.fetch(new Request("https://hermes/execute", {
-          method: "POST", headers, redirect: "error", signal: AbortSignal.timeout(20_000),
+          method: "POST", headers, redirect: "manual", signal: AbortSignal.timeout(20_000),
           body: JSON.stringify({ tenant_id: scope.tenantId, workspace_id: scope.workspaceId,
             actor_id: command.data.actorId, execution_plan_id: plan.id,
             governance_decision_id: outcome.governance_decision_id, capability_id: plan.capabilityId,

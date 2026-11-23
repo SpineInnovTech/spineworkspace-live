@@ -10,8 +10,9 @@ export type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-co
 /**
  * Typed frontend client for the shared platform API.
  *
- * Every SpineWorkspace app talks to the same /api/v1 surface, authenticated by
- * the shared verified iw_session cookie. Legacy Console API keys are retired.
+ * The Console talks to its /api/v1 surface with its own administrator session
+ * (ADR-2026-11-20-01), verified by the Gateway on every request. Legacy
+ * Console API keys are retired.
  * SWR deduplicates requests and keeps state in sync between components.
  */
 
@@ -92,9 +93,8 @@ export function useSession() {
   });
 }
 
+/** Ends the Console session only; a Workbench session on this browser is untouched. */
 export async function signOut(): Promise<void> {
-  const { endConsoleSession } = await import("./session-renewal");
-  await endConsoleSession();
   await request("/auth/session", { method: "DELETE" });
   await mutate("/auth/session");
 }

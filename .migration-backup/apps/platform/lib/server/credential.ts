@@ -23,6 +23,45 @@ function gatewayOrigin(): string {
   ).replace(/\/$/, "");
 }
 
+export interface TenantChoice {
+  id: string;
+  name: string;
+}
+
+/**
+ * Organizations the Gateway reports for this credential, offered when the
+ * person belongs to more than one. A choice is a hint the Gateway re-checks.
+ */
+export async function tenantChoices(credential: string): Promise<TenantChoice[] | null> {
+  const gateway = gatewayOrigin();
+  if (!gateway) return null;
+  const authorization = credential.startsWith("Bearer ") ? credential : `Bearer ${credential}`;
+  try {
+    const response = await fetch(`${gateway}/api/v1/auth/me`, {
+      headers: { authorization },
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return null;
+    const identity = (await response.json().catch(() => null)) as { tenants?: unknown } | null;
+    if (!identity || !Array.isArray(identity.tenants)) return [];
+    return identity.tenants
+      .filter(
+        (tenant): tenant is TenantChoice =>
+          Boolean(tenant) &&
+          typeof (tenant as TenantChoice).id === "string" &&
+          (tenant as TenantChoice).id.trim().length > 0 &&
+          (tenant as TenantChoice).id.length <= 200 &&
+          typeof (tenant as TenantChoice).name === "string"
+      )
+      .slice(0, 50)
+      .map(({ id, name }) => ({ id, name: name.slice(0, 200) }));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Platform profile from Gateway-verified membership roles.
  * Only a tenant owner or admin reaches "admin". Everything else — including
@@ -43,7 +82,7 @@ export async function verifyCredential(credential: string, selection?: TenantSel
     response = await fetch(`${gateway}/api/v1/workbench/actor`, {
       headers: { authorization, ...(selection ? { "x-tenant-id": selection.tenantId } : {}) },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     });
   } catch {

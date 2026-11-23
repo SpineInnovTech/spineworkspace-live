@@ -626,10 +626,31 @@ test("the actual release build loop builds Marketing before Web", async (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
     "--filter @spineworkspace/marketing test",
+    "exec turbo run build --filter=@spineworkspace/marketing^...",
     "--filter @spineworkspace/marketing build:cf:prod",
     "exec wrangler deploy -c apps/marketing/wrangler.jsonc --env prod --dry-run",
+    "exec turbo run build --filter=@spineworkspace/web^...",
     "--filter @spineworkspace/web build:cf:prod",
     "exec wrangler deploy -c apps/web/wrangler.jsonc --env prod --dry-run",
+  ]);
+});
+
+test("Platform builds its workspace dependencies before its Cloudflare build", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "platform-build-order-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('for service in "${BUILD_TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const end = source.indexOf("\ndone", start) + 5;
+  assert.ok(start >= 0 && end > start);
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync(bash, ["-c", `set -e\n${fixtureCommands}\nBUILD_TARGETS=(platform)\n${source.slice(start, end)}`], {
+    cwd: root, encoding: "utf8", env: { PATH: "/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "exec turbo run build --filter=@spineworkspace/platform^...",
+    "--filter @spineworkspace/platform build:cf:prod",
+    "exec wrangler deploy -c apps/platform/wrangler.jsonc --env prod --dry-run",
   ]);
 });
 

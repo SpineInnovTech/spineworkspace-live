@@ -1,0 +1,1189 @@
+path,bucket,domain,note,lines
+packages/workbench-config/src/projection-registry/work/book-of-records.ts,DECIDE-non13-manifest,book-of-records,,168
+packages/workbench-config/src/projection-registry/work/brandstore.ts,DECIDE-non13-manifest,brandstore,,149
+packages/workbench-config/src/projection-registry/work/business-intelligence.ts,DECIDE-non13-manifest,business-intelligence,,131
+packages/workbench-config/src/projection-registry/work/campaigns.ts,DECIDE-non13-manifest,campaigns,,158
+packages/workbench-config/src/projection-registry/work/knowledge-management.ts,DECIDE-non13-manifest,knowledge-management,,131
+packages/workbench-config/src/projection-registry/work/orgmemory.ts,DECIDE-non13-manifest,orgmemory,,168
+packages/workbench-config/src/projection-registry/work/product.ts,DECIDE-non13-manifest,product,,110
+packages/workbenches/src/book-of-records/capabilities.ts,DECIDE-non13-manifest,book-of-records,,19
+packages/workbenches/src/book-of-records/context.ts,DECIDE-non13-manifest,book-of-records,,23
+packages/workbenches/src/book-of-records/entities.ts,DECIDE-non13-manifest,book-of-records,,34
+packages/workbenches/src/book-of-records/index.ts,DECIDE-non13-manifest,book-of-records,,32
+packages/workbenches/src/book-of-records/kpis.ts,DECIDE-non13-manifest,book-of-records,,26
+packages/workbenches/src/book-of-records/manifest.ts,DECIDE-non13-manifest,book-of-records,,13
+packages/workbenches/src/book-of-records/signals.ts,DECIDE-non13-manifest,book-of-records,,19
+packages/workbenches/src/book-of-records/views.ts,DECIDE-non13-manifest,book-of-records,,125
+packages/workbenches/src/brandstore/capabilities.ts,DECIDE-non13-manifest,brandstore,,19
+packages/workbenches/src/brandstore/context.ts,DECIDE-non13-manifest,brandstore,,23
+packages/workbenches/src/brandstore/entities.ts,DECIDE-non13-manifest,brandstore,,26
+packages/workbenches/src/brandstore/index.ts,DECIDE-non13-manifest,brandstore,,32
+packages/workbenches/src/brandstore/kpis.ts,DECIDE-non13-manifest,brandstore,,19
+packages/workbenches/src/brandstore/manifest.ts,DECIDE-non13-manifest,brandstore,,12
+packages/workbenches/src/brandstore/signals.ts,DECIDE-non13-manifest,brandstore,,11
+packages/workbenches/src/brandstore/views.ts,DECIDE-non13-manifest,brandstore,,103
+packages/workbenches/src/business-intelligence/capabilities.ts,DECIDE-non13-manifest,business-intelligence,,19
+packages/workbenches/src/business-intelligence/context.ts,DECIDE-non13-manifest,business-intelligence,,24
+packages/workbenches/src/business-intelligence/entities.ts,DECIDE-non13-manifest,business-intelligence,,22
+packages/workbenches/src/business-intelligence/index.ts,DECIDE-non13-manifest,business-intelligence,,36
+packages/workbenches/src/business-intelligence/kpis.ts,DECIDE-non13-manifest,business-intelligence,,27
+packages/workbenches/src/business-intelligence/manifest.ts,DECIDE-non13-manifest,business-intelligence,,13
+packages/workbenches/src/business-intelligence/signals.ts,DECIDE-non13-manifest,business-intelligence,,19
+packages/workbenches/src/business-intelligence/views.ts,DECIDE-non13-manifest,business-intelligence,,81
+packages/workbenches/src/campaigns/capabilities.ts,DECIDE-non13-manifest,campaigns,,19
+packages/workbenches/src/campaigns/context.ts,DECIDE-non13-manifest,campaigns,,23
+packages/workbenches/src/campaigns/entities.ts,DECIDE-non13-manifest,campaigns,,22
+packages/workbenches/src/campaigns/index.ts,DECIDE-non13-manifest,campaigns,,32
+packages/workbenches/src/campaigns/kpis.ts,DECIDE-non13-manifest,campaigns,,25
+packages/workbenches/src/campaigns/manifest.ts,DECIDE-non13-manifest,campaigns,,12
+packages/workbenches/src/campaigns/signals.ts,DECIDE-non13-manifest,campaigns,,11
+packages/workbenches/src/campaigns/views.ts,DECIDE-non13-manifest,campaigns,,114
+packages/workbenches/src/knowledge-management/capabilities.ts,DECIDE-non13-manifest,knowledge-management,,19
+packages/workbenches/src/knowledge-management/context.ts,DECIDE-non13-manifest,knowledge-management,,23
+packages/workbenches/src/knowledge-management/entities.ts,DECIDE-non13-manifest,knowledge-management,,22
+packages/workbenches/src/knowledge-management/index.ts,DECIDE-non13-manifest,knowledge-management,,36
+packages/workbenches/src/knowledge-management/kpis.ts,DECIDE-non13-manifest,knowledge-management,,26
+packages/workbenches/src/knowledge-management/manifest.ts,DECIDE-non13-manifest,knowledge-management,,13
+packages/workbenches/src/knowledge-management/signals.ts,DECIDE-non13-manifest,knowledge-management,,19
+packages/workbenches/src/knowledge-management/views.ts,DECIDE-non13-manifest,knowledge-management,,81
+packages/workbenches/src/product/capabilities.ts,DECIDE-non13-manifest,product,,26
+packages/workbenches/src/product/context.ts,DECIDE-non13-manifest,product,,32
+packages/workbenches/src/product/entities.ts,DECIDE-non13-manifest,product,,45
+packages/workbenches/src/product/index.ts,DECIDE-non13-manifest,product,,32
+packages/workbenches/src/product/kpis.ts,DECIDE-non13-manifest,product,,25
+packages/workbenches/src/product/manifest.ts,DECIDE-non13-manifest,product,,12
+packages/workbenches/src/product/signals.ts,DECIDE-non13-manifest,product,,19
+packages/workbenches/src/product/views.ts,DECIDE-non13-manifest,product,,81
+apps/web/components/domain-views/book-of-records/projects-adapter.tsx,DECIDE-non13-ui,book-of-records,,118
+apps/web/components/domain-views/book-of-records/shared.tsx,DECIDE-non13-ui,book-of-records,,174
+apps/web/components/domain-views/brandstore/assets-adapter.tsx,DECIDE-non13-ui,brandstore,,131
+apps/web/components/domain-views/brandstore/campaigns-adapter.tsx,DECIDE-non13-ui,brandstore,,126
+apps/web/components/domain-views/brandstore/content-library-adapter.tsx,DECIDE-non13-ui,brandstore,,138
+apps/web/components/domain-views/brandstore/shared.tsx,DECIDE-non13-ui,brandstore,,174
+apps/web/components/domain-views/business-intelligence/analytics-adapter.tsx,DECIDE-non13-ui,business-intelligence,,127
+apps/web/components/domain-views/business-intelligence/dashboard-adapter.tsx,DECIDE-non13-ui,business-intelligence,,129
+apps/web/components/domain-views/business-intelligence/data-sources-adapter.tsx,DECIDE-non13-ui,business-intelligence,,134
+apps/web/components/domain-views/business-intelligence/metrics-adapter.tsx,DECIDE-non13-ui,business-intelligence,,131
+apps/web/components/domain-views/business-intelligence/shared.tsx,DECIDE-non13-ui,business-intelligence,,174
+apps/web/components/domain-views/campaigns/active-campaigns-adapter.tsx,DECIDE-non13-ui,campaigns,,143
+apps/web/components/domain-views/campaigns/attribution-adapter.tsx,DECIDE-non13-ui,campaigns,,138
+apps/web/components/domain-views/campaigns/campaign-builder-adapter.tsx,DECIDE-non13-ui,campaigns,,129
+apps/web/components/domain-views/campaigns/content-library-adapter.tsx,DECIDE-non13-ui,campaigns,,154
+apps/web/components/domain-views/campaigns/dashboard-adapter.tsx,DECIDE-non13-ui,campaigns,,132
+apps/web/components/domain-views/campaigns/email-adapter.tsx,DECIDE-non13-ui,campaigns,,148
+apps/web/components/domain-views/campaigns/forms-adapter.tsx,DECIDE-non13-ui,campaigns,,126
+apps/web/components/domain-views/campaigns/performance-adapter.tsx,DECIDE-non13-ui,campaigns,,133
+apps/web/components/domain-views/campaigns/shared.tsx,DECIDE-non13-ui,campaigns,,174
+apps/web/components/domain-views/campaigns/social-adapter.tsx,DECIDE-non13-ui,campaigns,,134
+apps/web/components/domain-views/it-admin/dashboard.tsx,DECIDE-non13-ui,it-admin,,225
+apps/web/components/domain-views/it-admin/it-admin-views.tsx,DECIDE-non13-ui,it-admin,,23
+apps/web/components/domain-views/it-admin/views/access-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/admin-view.tsx,DECIDE-non13-ui,it-admin,,4
+apps/web/components/domain-views/it-admin/views/audits-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/dashboard-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/data-flow-view.tsx,DECIDE-non13-ui,it-admin,,469
+apps/web/components/domain-views/it-admin/views/devices-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/incidents-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/inventory-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/licensing-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/network-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/policies-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/requests-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/security-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/settings-view.tsx,DECIDE-non13-ui,it-admin,,561
+apps/web/components/domain-views/it-admin/views/software-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/it-admin/views/vendors-view.tsx,DECIDE-non13-ui,it-admin,,5
+apps/web/components/domain-views/knowledge-management/articles-adapter.tsx,DECIDE-non13-ui,knowledge-management,,142
+apps/web/components/domain-views/knowledge-management/dashboard-adapter.tsx,DECIDE-non13-ui,knowledge-management,,128
+apps/web/components/domain-views/knowledge-management/documents-adapter.tsx,DECIDE-non13-ui,knowledge-management,,142
+apps/web/components/domain-views/knowledge-management/knowledge-hub-adapter.tsx,DECIDE-non13-ui,knowledge-management,,112
+apps/web/components/domain-views/knowledge-management/policies-adapter.tsx,DECIDE-non13-ui,knowledge-management,,131
+apps/web/components/domain-views/knowledge-management/procedures-adapter.tsx,DECIDE-non13-ui,knowledge-management,,137
+apps/web/components/domain-views/knowledge-management/shared.tsx,DECIDE-non13-ui,knowledge-management,,174
+apps/web/components/domain-views/leads/leads-data.ts,DECIDE-non13-ui,leads,,1
+apps/web/components/domain-views/leads/leads-workbench.tsx,DECIDE-non13-ui,leads,,701
+apps/web/components/domain-views/procurement/dashboard.tsx,DECIDE-non13-ui,procurement,,242
+apps/web/components/domain-views/procurement/procurement-views.tsx,DECIDE-non13-ui,procurement,,737
+apps/web/components/domain-views/procurement/renewals-view.tsx,DECIDE-non13-ui,procurement,,1
+apps/web/components/domain-views/procurement/views/approvals-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/catalog-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/compliance-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/contracts-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/dashboard-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/pos-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/renewals-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/requests-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/spend-insights-view.tsx,DECIDE-non13-ui,procurement,,1
+apps/web/components/domain-views/procurement/views/spend-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/procurement/views/vendors-view.tsx,DECIDE-non13-ui,procurement,,5
+apps/web/components/domain-views/product/dashboard-adapter.tsx,DECIDE-non13-ui,product,,115
+apps/web/components/domain-views/product/features-adapter.tsx,DECIDE-non13-ui,product,,133
+apps/web/components/domain-views/product/feedback-adapter.tsx,DECIDE-non13-ui,product,,134
+apps/web/components/domain-views/product/releases-adapter.tsx,DECIDE-non13-ui,product,,138
+apps/web/components/domain-views/product/roadmap-adapter.tsx,DECIDE-non13-ui,product,,149
+apps/web/components/domain-views/product/shared.tsx,DECIDE-non13-ui,product,,174
+apps/web/components/domain-views/salesops/dashboard.tsx,DECIDE-non13-ui,salesops,,346
+apps/web/components/domain-views/salesops/sales-workspace.tsx,DECIDE-non13-ui,salesops,,101
+apps/web/components/domain-views/salesops/salesops-views.tsx,DECIDE-non13-ui,salesops,,1
+apps/web/components/domain-views/salesops/views/accounts-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/activities-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/client-detail-view.tsx,DECIDE-non13-ui,salesops,,1
+apps/web/components/domain-views/salesops/views/clients-view.tsx,DECIDE-non13-ui,salesops,,1
+apps/web/components/domain-views/salesops/views/contacts-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/contracts-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/dashboard-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/deals-view.tsx,DECIDE-non13-ui,salesops,,9
+apps/web/components/domain-views/salesops/views/enablement-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/performance-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/pipeline-view.tsx,DECIDE-non13-ui,salesops,,9
+apps/web/components/domain-views/salesops/views/quotes-view.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/domain-views/salesops/views/sales-hub-view.tsx,DECIDE-non13-ui,salesops,,1
+apps/web/components/domain-views/student-teacher/at-risk-view.tsx,DECIDE-non13-ui,student-teacher,,1
+apps/web/components/domain-views/student-teacher/dashboard.tsx,DECIDE-non13-ui,student-teacher,,244
+apps/web/components/domain-views/student-teacher/student-teacher-views.tsx,DECIDE-non13-ui,student-teacher,,588
+apps/web/components/l1/book-of-records/book-of-records-views.tsx,DECIDE-non13-ui,book-of-records,,174
+apps/web/components/l1/book-of-records/book-of-records-workbench.tsx,DECIDE-non13-ui,book-of-records,,75
+apps/web/components/l1/book-of-records/compliance-view.tsx,DECIDE-non13-ui,book-of-records,,33
+apps/web/components/l1/book-of-records/episodes-view.tsx,DECIDE-non13-ui,book-of-records,,33
+apps/web/components/l1/book-of-records/index.ts,DECIDE-non13-ui,book-of-records,,17
+apps/web/components/l1/book-of-records/learnings-view.tsx,DECIDE-non13-ui,book-of-records,,33
+apps/web/components/l1/book-of-records/lineage-view.tsx,DECIDE-non13-ui,book-of-records,,33
+apps/web/components/l1/book-of-records/reconciliation-view.tsx,DECIDE-non13-ui,book-of-records,,33
+apps/web/components/l1/book-of-records/records-surface.tsx,DECIDE-non13-ui,book-of-records,,42
+apps/web/components/l1/book-of-records/snapshots-view.tsx,DECIDE-non13-ui,book-of-records,,33
+apps/web/components/l1/it-admin/dashboard.tsx,DECIDE-non13-ui,it-admin,,225
+apps/web/components/l1/it-admin/it-admin-views.tsx,DECIDE-non13-ui,it-admin,,23
+apps/web/components/l1/it-admin/views/access-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/admin-view.tsx,DECIDE-non13-ui,it-admin,,252
+apps/web/components/l1/it-admin/views/audits-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/dashboard-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/data-flow-view.tsx,DECIDE-non13-ui,it-admin,,444
+apps/web/components/l1/it-admin/views/devices-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/incidents-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/inventory-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/licensing-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/network-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/policies-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/requests-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/security-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/settings-view.tsx,DECIDE-non13-ui,it-admin,,500
+apps/web/components/l1/it-admin/views/software-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/it-admin/views/vendors-view.tsx,DECIDE-non13-ui,it-admin,,29
+apps/web/components/l1/leads/leads-data.ts,DECIDE-non13-ui,leads,,243
+apps/web/components/l1/leads/leads-workbench.tsx,DECIDE-non13-ui,leads,,725
+apps/web/components/l1/procurement/dashboard.tsx,DECIDE-non13-ui,procurement,,242
+apps/web/components/l1/procurement/procurement-views.tsx,DECIDE-non13-ui,procurement,,735
+apps/web/components/l1/procurement/renewals-view.tsx,DECIDE-non13-ui,procurement,,151
+apps/web/components/l1/procurement/views/approvals-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/catalog-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/compliance-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/contracts-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/dashboard-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/pos-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/renewals-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/requests-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/spend-insights-view.tsx,DECIDE-non13-ui,procurement,,244
+apps/web/components/l1/procurement/views/spend-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/procurement/views/vendors-view.tsx,DECIDE-non13-ui,procurement,,29
+apps/web/components/l1/salesops/dashboard.tsx,DECIDE-non13-ui,salesops,,5
+apps/web/components/l1/salesops/sales-workspace.tsx,DECIDE-non13-ui,salesops,,101
+apps/web/components/l1/salesops/salesops-views.tsx,DECIDE-non13-ui,salesops,,715
+apps/web/components/l1/salesops/views/accounts-view.tsx,DECIDE-non13-ui,salesops,,29
+apps/web/components/l1/salesops/views/activities-view.tsx,DECIDE-non13-ui,salesops,,29
+apps/web/components/l1/salesops/views/client-detail-view.tsx,DECIDE-non13-ui,salesops,,752
+apps/web/components/l1/salesops/views/clients-view.tsx,DECIDE-non13-ui,salesops,,404
+apps/web/components/l1/salesops/views/contacts-view.tsx,DECIDE-non13-ui,salesops,,29
+apps/web/components/l1/salesops/views/contracts-view.tsx,DECIDE-non13-ui,salesops,,29
+apps/web/components/l1/salesops/views/dashboard-view.tsx,DECIDE-non13-ui,salesops,,3
+apps/web/components/l1/salesops/views/deals-view.tsx,DECIDE-non13-ui,salesops,,9
+apps/web/components/l1/salesops/views/enablement-view.tsx,DECIDE-non13-ui,salesops,,29
+apps/web/components/l1/salesops/views/performance-view.tsx,DECIDE-non13-ui,salesops,,29
+apps/web/components/l1/salesops/views/pipeline-view.tsx,DECIDE-non13-ui,salesops,,171
+apps/web/components/l1/salesops/views/quotes-view.tsx,DECIDE-non13-ui,salesops,,29
+apps/web/components/l1/salesops/views/sales-hub-view.tsx,DECIDE-non13-ui,salesops,,503
+apps/web/components/l1/student-teacher/at-risk-view.tsx,DECIDE-non13-ui,student-teacher,,207
+apps/web/components/l1/student-teacher/dashboard.tsx,DECIDE-non13-ui,student-teacher,,244
+apps/web/components/l1/student-teacher/student-teacher-views.tsx,DECIDE-non13-ui,student-teacher,,586
+apps/web/lib/projection-registry/work/book-of-records.ts,DECIDE-non13-ui,book-of-records,,2
+apps/web/lib/projection-registry/work/brandstore.ts,DECIDE-non13-ui,brandstore,,2
+apps/web/lib/projection-registry/work/business-intelligence.ts,DECIDE-non13-ui,business-intelligence,,2
+apps/web/lib/projection-registry/work/campaigns.ts,DECIDE-non13-ui,campaigns,,2
+apps/web/lib/projection-registry/work/knowledge-management.ts,DECIDE-non13-ui,knowledge-management,,2
+apps/web/lib/projection-registry/work/orgmemory.ts,DECIDE-non13-ui,orgmemory,,2
+apps/web/lib/projection-registry/work/product.ts,DECIDE-non13-ui,product,,2
+apps/marketing/app/get-started/page.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,78
+apps/marketing/app/page.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,82
+apps/marketing/components/inquiry-form.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,431
+apps/marketing/components/marketing/visual-sections.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,223
+apps/marketing/components/pages/account-review-insight-page.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,54
+apps/marketing/components/pages/pricing-page.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,145
+apps/marketing/components/pages/technical-escalation-insight-page.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,52
+apps/marketing/components/site-header.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,488
+apps/marketing/components/workbench/workbench-view-explorer.tsx,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,870
+apps/marketing/lib/marketing-canon-guard.test.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,167
+apps/marketing/lib/milestone-1-stress-challenge.test.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,420
+apps/marketing/lib/milestone-2-adversarial-verification.test.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,301
+apps/marketing/lib/product-paths.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,183
+apps/marketing/lib/release-environment.test.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,49
+apps/marketing/lib/route-content.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,563
+apps/marketing/lib/runtime-url-bindings.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,82
+apps/marketing/lib/site-links.test.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,68
+apps/marketing/lib/site-structure.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,147
+apps/marketing/lib/vercel-services-routing.test.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,83
+apps/marketing/middleware.test.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,294
+apps/marketing/proxy.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,188
+apps/marketing/tests/release-regressions.spec.ts,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,185
+apps/marketing/wrangler.jsonc,EDIT-apex-keeps-links,all,apex marketing: replace door logic with outbound links,106
+scripts/audit-domain-estate.mjs,EDIT-platform,shared,estate audit,172
+scripts/circleci/frontend-smoke-contract.mjs,EDIT-platform,shared,release smoke checks solution doors,41
+scripts/release/frontend-routes.mjs,EDIT-platform,shared,release route admission for doors,229
+services/gateway/wrangler.toml,EDIT-platform,shared,PUBLIC_FORM_ORIGINS / ALLOWED_ORIGINS list solution hosts,916
+services/one-access/src/index.ts,EDIT-platform,shared,department->host map drift,388
+vercel.json,EDIT-platform,shared,host rules for doors + seven hosts,206
+packages/workbench-config/src/projection-registry/work/account-success.ts,MOVE-projection-manifest,account-success,,441
+packages/workbench-config/src/projection-registry/work/businessops.ts,MOVE-projection-manifest,operations,,128
+packages/workbench-config/src/projection-registry/work/content.ts,MOVE-projection-manifest,content,,68
+packages/workbench-config/src/projection-registry/work/finance.ts,MOVE-projection-manifest,finance,,185
+packages/workbench-config/src/projection-registry/work/founder.ts,MOVE-projection-manifest,founderops,,181
+packages/workbench-config/src/projection-registry/work/founderops.ts,MOVE-projection-manifest,founderops,,181
+packages/workbench-config/src/projection-registry/work/humanresources.ts,MOVE-projection-manifest,humanresources,,68
+packages/workbench-config/src/projection-registry/work/legal.ts,MOVE-projection-manifest,legal,,101
+packages/workbench-config/src/projection-registry/work/marketing.ts,MOVE-projection-manifest,marketing,,185
+packages/workbench-config/src/projection-registry/work/operations.ts,MOVE-projection-manifest,operations,,137
+packages/workbench-config/src/projection-registry/work/ops.ts,MOVE-projection-manifest,ops,,234
+packages/workbench-config/src/projection-registry/work/personal.ts,MOVE-projection-manifest,personal,,68
+packages/workbench-config/src/projection-registry/work/productengineering.ts,MOVE-projection-manifest,productengineering,,111
+packages/workbench-config/src/projection-registry/work/revops.ts,MOVE-projection-manifest,revops,,128
+packages/workbench-config/src/projection-registry/work/sales.ts,MOVE-projection-manifest,sales,,203
+packages/workbench-config/src/projection-registry/work/service.ts,MOVE-projection-manifest,service,,68
+packages/workbench-config/src/projection-registry/work/support.ts,MOVE-projection-manifest,support,,140
+packages/workbench-config/src/projection-registry/work/technical-account-success.ts,MOVE-projection-manifest,technical-account-success,,243
+packages/workbench-config/src/workbook-view-catalog.test.ts,MOVE-solution-content,shared,test follows its module,45
+packages/workbench-config/src/workbook-view-catalog.ts,MOVE-solution-content,all,domain workbook view catalog,525
+apps/marketing/app/solutions/[slug]/page.tsx,MOVE-solution-door,all,marketing door/lens content,64
+apps/marketing/app/solutions/account-success/page.tsx,MOVE-solution-door,all,marketing door/lens content,33
+apps/marketing/app/solutions/finance/page.tsx,MOVE-solution-door,all,marketing door/lens content,32
+apps/marketing/app/solutions/operations/page.tsx,MOVE-solution-door,all,marketing door/lens content,32
+apps/marketing/app/solutions/page.tsx,MOVE-solution-door,all,marketing door/lens content,21
+apps/marketing/app/solutions/sales/page.tsx,MOVE-solution-door,all,marketing door/lens content,32
+apps/marketing/app/solutions/technical-account-success/page.tsx,MOVE-solution-door,all,marketing door/lens content,32
+apps/marketing/components/domain-door.tsx,MOVE-solution-door,all,marketing door/lens content,324
+apps/marketing/components/lens-auth-door.tsx,MOVE-solution-door,all,marketing door/lens content,115
+apps/marketing/components/pages/solutions-overview-page.tsx,MOVE-solution-door,all,marketing door/lens content,74
+apps/marketing/components/solution-interest-form.tsx,MOVE-solution-door,all,marketing door/lens content,40
+apps/marketing/components/solution-workbench-preview.tsx,MOVE-solution-door,all,marketing door/lens content,37
+apps/marketing/lib/demo-capture-manifest.test.ts,MOVE-solution-door,all,marketing door/lens content,165
+apps/marketing/lib/demo-capture-manifest.ts,MOVE-solution-door,all,marketing door/lens content,636
+apps/marketing/lib/domain-door-content.ts,MOVE-solution-door,all,marketing door/lens content,609
+apps/marketing/lib/launch-solutions.test.ts,MOVE-solution-door,all,marketing door/lens content,57
+apps/marketing/lib/launch-solutions.ts,MOVE-solution-door,all,marketing door/lens content,261
+apps/marketing/lib/launch-workbench-captures.ts,MOVE-solution-door,all,marketing door/lens content,64
+apps/marketing/lib/m3-subdomain-auth-adversarial.test.ts,MOVE-solution-door,all,marketing door/lens content,418
+apps/marketing/lib/milestone-3-subdomain-routing-challenge.test.ts,MOVE-solution-door,all,marketing door/lens content,480
+apps/marketing/lib/solution-availability.ts,MOVE-solution-door,all,marketing door/lens content,4
+apps/marketing/lib/solution-domain-views.test.ts,MOVE-solution-door,all,marketing door/lens content,145
+apps/marketing/lib/solution-domain-views.ts,MOVE-solution-door,all,marketing door/lens content,294
+apps/marketing/lib/solution-taxonomy.ts,MOVE-solution-door,all,marketing door/lens content,260
+apps/marketing/lib/solutions-and-resources.ts,MOVE-solution-door,all,marketing door/lens content,320
+apps/marketing/lib/workbench-capture-review.ts,MOVE-solution-door,all,marketing door/lens content,69
+apps/marketing/lib/workbench-source-views.ts,MOVE-solution-door,all,marketing door/lens content,1705
+apps/marketing/lib/workspace-lenses.ts,MOVE-solution-door,all,marketing door/lens content,235
+apps/marketing/tests/solutions-domain-doors.spec.ts,MOVE-solution-door,all,marketing door/lens content,131
+packages/workbenches/src/account-success/capabilities.ts,MOVE-solution-manifest,account-success,,57
+packages/workbenches/src/account-success/context.ts,MOVE-solution-manifest,account-success,,70
+packages/workbenches/src/account-success/entities.ts,MOVE-solution-manifest,account-success,,54
+packages/workbenches/src/account-success/index.ts,MOVE-solution-manifest,account-success,,32
+packages/workbenches/src/account-success/kpis.ts,MOVE-solution-manifest,account-success,,52
+packages/workbenches/src/account-success/manifest.ts,MOVE-solution-manifest,account-success,,12
+packages/workbenches/src/account-success/signals.ts,MOVE-solution-manifest,account-success,,42
+packages/workbenches/src/account-success/views.ts,MOVE-solution-manifest,account-success,,334
+packages/workbenches/src/cs/capabilities.ts,MOVE-solution-manifest,account-success,,19
+packages/workbenches/src/cs/context.ts,MOVE-solution-manifest,account-success,,32
+packages/workbenches/src/cs/entities.ts,MOVE-solution-manifest,account-success,,18
+packages/workbenches/src/cs/index.ts,MOVE-solution-manifest,account-success,,32
+packages/workbenches/src/cs/kpis.ts,MOVE-solution-manifest,account-success,,28
+packages/workbenches/src/cs/manifest.ts,MOVE-solution-manifest,account-success,,11
+packages/workbenches/src/cs/signals.ts,MOVE-solution-manifest,account-success,,20
+packages/workbenches/src/cs/views.ts,MOVE-solution-manifest,account-success,,202
+packages/workbenches/src/engineering/capabilities.ts,MOVE-solution-manifest,productengineering,,34
+packages/workbenches/src/engineering/context.ts,MOVE-solution-manifest,productengineering,,52
+packages/workbenches/src/engineering/entities.ts,MOVE-solution-manifest,productengineering,,68
+packages/workbenches/src/engineering/index.ts,MOVE-solution-manifest,productengineering,,32
+packages/workbenches/src/engineering/kpis.ts,MOVE-solution-manifest,productengineering,,42
+packages/workbenches/src/engineering/manifest.ts,MOVE-solution-manifest,productengineering,,12
+packages/workbenches/src/engineering/signals.ts,MOVE-solution-manifest,productengineering,,27
+packages/workbenches/src/engineering/views.ts,MOVE-solution-manifest,productengineering,,169
+packages/workbenches/src/finance/capabilities.ts,MOVE-solution-manifest,finance,,35
+packages/workbenches/src/finance/context.ts,MOVE-solution-manifest,finance,,52
+packages/workbenches/src/finance/entities.ts,MOVE-solution-manifest,finance,,41
+packages/workbenches/src/finance/index.ts,MOVE-solution-manifest,finance,,32
+packages/workbenches/src/finance/kpis.ts,MOVE-solution-manifest,finance,,35
+packages/workbenches/src/finance/manifest.ts,MOVE-solution-manifest,finance,,12
+packages/workbenches/src/finance/signals.ts,MOVE-solution-manifest,finance,,28
+packages/workbenches/src/finance/views.ts,MOVE-solution-manifest,finance,,147
+packages/workbenches/src/founder/capabilities.ts,MOVE-solution-manifest,founderops,,26
+packages/workbenches/src/founder/context.ts,MOVE-solution-manifest,founderops,,28
+packages/workbenches/src/founder/entities.ts,MOVE-solution-manifest,founderops,,44
+packages/workbenches/src/founder/index.ts,MOVE-solution-manifest,founderops,,32
+packages/workbenches/src/founder/kpis.ts,MOVE-solution-manifest,founderops,,34
+packages/workbenches/src/founder/manifest.ts,MOVE-solution-manifest,founderops,,12
+packages/workbenches/src/founder/signals.ts,MOVE-solution-manifest,founderops,,20
+packages/workbenches/src/founder/views.ts,MOVE-solution-manifest,founderops,,125
+packages/workbenches/src/marketing/capabilities.ts,MOVE-solution-manifest,marketing,,41
+packages/workbenches/src/marketing/context.ts,MOVE-solution-manifest,marketing,,57
+packages/workbenches/src/marketing/entities.ts,MOVE-solution-manifest,marketing,,51
+packages/workbenches/src/marketing/index.ts,MOVE-solution-manifest,marketing,,32
+packages/workbenches/src/marketing/kpis.ts,MOVE-solution-manifest,marketing,,40
+packages/workbenches/src/marketing/manifest.ts,MOVE-solution-manifest,marketing,,11
+packages/workbenches/src/marketing/signals.ts,MOVE-solution-manifest,marketing,,26
+packages/workbenches/src/marketing/views.ts,MOVE-solution-manifest,marketing,,147
+packages/workbenches/src/operations/capabilities.ts,MOVE-solution-manifest,operations,,19
+packages/workbenches/src/operations/context.ts,MOVE-solution-manifest,operations,,33
+packages/workbenches/src/operations/entities.ts,MOVE-solution-manifest,operations,,39
+packages/workbenches/src/operations/index.ts,MOVE-solution-manifest,operations,,32
+packages/workbenches/src/operations/kpis.ts,MOVE-solution-manifest,operations,,26
+packages/workbenches/src/operations/manifest.ts,MOVE-solution-manifest,operations,,12
+packages/workbenches/src/operations/signals.ts,MOVE-solution-manifest,operations,,19
+packages/workbenches/src/operations/views.ts,MOVE-solution-manifest,operations,,191
+packages/workbenches/src/ops/capabilities.ts,MOVE-solution-manifest,ops,,35
+packages/workbenches/src/ops/context.ts,MOVE-solution-manifest,ops,,65
+packages/workbenches/src/ops/entities.ts,MOVE-solution-manifest,ops,,72
+packages/workbenches/src/ops/index.ts,MOVE-solution-manifest,ops,,32
+packages/workbenches/src/ops/kpis.ts,MOVE-solution-manifest,ops,,35
+packages/workbenches/src/ops/manifest.ts,MOVE-solution-manifest,ops,,12
+packages/workbenches/src/ops/signals.ts,MOVE-solution-manifest,ops,,35
+packages/workbenches/src/ops/views.ts,MOVE-solution-manifest,ops,,191
+packages/workbenches/src/revops/capabilities.ts,MOVE-solution-manifest,revops,,35
+packages/workbenches/src/revops/context.ts,MOVE-solution-manifest,revops,,52
+packages/workbenches/src/revops/entities.ts,MOVE-solution-manifest,revops,,28
+packages/workbenches/src/revops/index.ts,MOVE-solution-manifest,revops,,32
+packages/workbenches/src/revops/kpis.ts,MOVE-solution-manifest,revops,,35
+packages/workbenches/src/revops/manifest.ts,MOVE-solution-manifest,revops,,12
+packages/workbenches/src/revops/signals.ts,MOVE-solution-manifest,revops,,27
+packages/workbenches/src/revops/views.ts,MOVE-solution-manifest,revops,,158
+packages/workbenches/src/sales/capabilities.ts,MOVE-solution-manifest,sales,,81
+packages/workbenches/src/sales/context.ts,MOVE-solution-manifest,sales,,102
+packages/workbenches/src/sales/entities.ts,MOVE-solution-manifest,sales,,118
+packages/workbenches/src/sales/index.ts,MOVE-solution-manifest,sales,,32
+packages/workbenches/src/sales/kpis.ts,MOVE-solution-manifest,sales,,52
+packages/workbenches/src/sales/manifest.ts,MOVE-solution-manifest,sales,,11
+packages/workbenches/src/sales/signals.ts,MOVE-solution-manifest,sales,,50
+packages/workbenches/src/sales/views.ts,MOVE-solution-manifest,sales,,136
+packages/workbenches/src/support/capabilities.ts,MOVE-solution-manifest,support,,42
+packages/workbenches/src/support/context.ts,MOVE-solution-manifest,support,,58
+packages/workbenches/src/support/entities.ts,MOVE-solution-manifest,support,,30
+packages/workbenches/src/support/index.ts,MOVE-solution-manifest,support,,32
+packages/workbenches/src/support/kpis.ts,MOVE-solution-manifest,support,,43
+packages/workbenches/src/support/manifest.ts,MOVE-solution-manifest,support,,12
+packages/workbenches/src/support/signals.ts,MOVE-solution-manifest,support,,28
+packages/workbenches/src/support/views.ts,MOVE-solution-manifest,support,,92
+packages/workbenches/src/technical-account-success/capabilities.ts,MOVE-solution-manifest,technical-account-success,,26
+packages/workbenches/src/technical-account-success/context.ts,MOVE-solution-manifest,technical-account-success,,33
+packages/workbenches/src/technical-account-success/entities.ts,MOVE-solution-manifest,technical-account-success,,27
+packages/workbenches/src/technical-account-success/index.ts,MOVE-solution-manifest,technical-account-success,,36
+packages/workbenches/src/technical-account-success/kpis.ts,MOVE-solution-manifest,technical-account-success,,28
+packages/workbenches/src/technical-account-success/manifest.ts,MOVE-solution-manifest,technical-account-success,,12
+packages/workbenches/src/technical-account-success/signals.ts,MOVE-solution-manifest,technical-account-success,,20
+packages/workbenches/src/technical-account-success/views.ts,MOVE-solution-manifest,technical-account-success,,125
+packages/workbenches/package.json,MOVE-solution-manifest-sdk,shared,,21
+packages/workbenches/src/index.ts,MOVE-solution-manifest-sdk,shared,package root/types,191
+packages/workbenches/src/types.ts,MOVE-solution-manifest-sdk,shared,package root/types,150
+packages/workbenches/tsconfig.json,MOVE-solution-manifest-sdk,shared,,11
+scripts/audit-l1-runtime-parity.mjs,MOVE-tooling,shared,,166
+scripts/capture-account-success-demo.mjs,MOVE-tooling,shared,,57
+scripts/reconcile-workbench-renderers.mjs,MOVE-tooling,shared,,256
+scripts/sync-domain-views-ssot.mjs,MOVE-tooling,shared,generates web domain-view loaders,230
+scripts/sync-l1-views-ssot.mjs,MOVE-tooling,shared,generates l1 loaders,79
+apps/web/components/domain-views/account-success/account-health-adapter.tsx,MOVE-workbench-ui,account-success,,230
+apps/web/components/domain-views/account-success/account-master-adapter.tsx,MOVE-workbench-ui,account-success,,231
+apps/web/components/domain-views/account-success/account-team-adapter.tsx,MOVE-workbench-ui,account-success,,170
+apps/web/components/domain-views/account-success/accounts-adapter.tsx,MOVE-workbench-ui,account-success,,146
+apps/web/components/domain-views/account-success/accounts-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/at-risk-adapter.tsx,MOVE-workbench-ui,account-success,,186
+apps/web/components/domain-views/account-success/business-context-adapter.tsx,MOVE-workbench-ui,account-success,,241
+apps/web/components/domain-views/account-success/calendar-adapter.tsx,MOVE-workbench-ui,account-success,,279
+apps/web/components/domain-views/account-success/company-growth-adapter.tsx,MOVE-workbench-ui,account-success,,178
+apps/web/components/domain-views/account-success/contacts-adapter.tsx,MOVE-workbench-ui,account-success,,154
+apps/web/components/domain-views/account-success/contacts-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/cs-account-detail-adapter.tsx,MOVE-workbench-ui,account-success,,172
+apps/web/components/domain-views/account-success/cs-accounts-hub-adapter.tsx,MOVE-workbench-ui,account-success,,229
+apps/web/components/domain-views/account-success/cs-today-adapter.tsx,MOVE-workbench-ui,account-success,,451
+apps/web/components/domain-views/account-success/csm-calendar.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/csm-data.ts,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/csm-intelligence-data.ts,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/csm-projection-data.ts,MOVE-workbench-ui,account-success,,66
+apps/web/components/domain-views/account-success/dashboard-adapter.tsx,MOVE-workbench-ui,account-success,,229
+apps/web/components/domain-views/account-success/dashboard.tsx,MOVE-workbench-ui,account-success,,623
+apps/web/components/domain-views/account-success/documents-adapter.tsx,MOVE-workbench-ui,account-success,,152
+apps/web/components/domain-views/account-success/documents-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/engagement-log-adapter.tsx,MOVE-workbench-ui,account-success,,224
+apps/web/components/domain-views/account-success/executive-dashboard-wired.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/fabric-admin-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/health-gauge.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/index.ts,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/initiatives-adapter.tsx,MOVE-workbench-ui,account-success,,289
+apps/web/components/domain-views/account-success/insights-adapter.tsx,MOVE-workbench-ui,account-success,,181
+apps/web/components/domain-views/account-success/intelligence-center-adapter.tsx,MOVE-workbench-ui,account-success,,424
+apps/web/components/domain-views/account-success/intelligence-overlay.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/kanban-board.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/meetings-adapter.tsx,MOVE-workbench-ui,account-success,,223
+apps/web/components/domain-views/account-success/meetings-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/people-team-adapter.tsx,MOVE-workbench-ui,account-success,,187
+apps/web/components/domain-views/account-success/projects-adapter.tsx,MOVE-workbench-ui,account-success,,204
+apps/web/components/domain-views/account-success/projects-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/renewals-adapter.tsx,MOVE-workbench-ui,account-success,,164
+apps/web/components/domain-views/account-success/renewals-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/risk-matrix-adapter.tsx,MOVE-workbench-ui,account-success,,272
+apps/web/components/domain-views/account-success/risk-matrix-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/risk-register-adapter.tsx,MOVE-workbench-ui,account-success,,226
+apps/web/components/domain-views/account-success/settings-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/shared.tsx,MOVE-workbench-ui,account-success,,174
+apps/web/components/domain-views/account-success/stakeholder-outcomes-adapter.tsx,MOVE-workbench-ui,account-success,,208
+apps/web/components/domain-views/account-success/strategic-account-success-adapter.tsx,MOVE-workbench-ui,account-success,,342
+apps/web/components/domain-views/account-success/strategic-objectives-adapter.tsx,MOVE-workbench-ui,account-success,,296
+apps/web/components/domain-views/account-success/success-plans-adapter.tsx,MOVE-workbench-ui,account-success,,201
+apps/web/components/domain-views/account-success/success-projection-utils.ts,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/task-manager-adapter.tsx,MOVE-workbench-ui,account-success,,184
+apps/web/components/domain-views/account-success/tasks-adapter.tsx,MOVE-workbench-ui,account-success,,182
+apps/web/components/domain-views/account-success/tasks-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/value-streams-adapter.tsx,MOVE-workbench-ui,account-success,,283
+apps/web/components/domain-views/account-success/views/account-360-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/account-health-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/account-master-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/account-team-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/api-portfolio-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/at-risk-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/business-context-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/capabilities-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/company-growth-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/cs-account-detail-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/cs-accounts-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/cs-contacts-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/cs-decision-log-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/cs-meetings-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/cs-today-view.test.tsx,MOVE-workbench-ui,account-success,,85
+apps/web/components/domain-views/account-success/views/cs-today-view.tsx,MOVE-workbench-ui,account-success,,427
+apps/web/components/domain-views/account-success/views/csm-accounts-hub.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/engagement-log-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/initiatives-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/insights-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/intelligence-center.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/people-team-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/platform-health-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/product-client-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/product-views.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/risk-register-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/stakeholder-outcomes-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/strategic-account-success.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/strategic-objectives-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/success-plans-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/task-manager-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/tasks-cards-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/account-success/views/value-streams-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/domain-views/bizops/BIZOPS_FIELDS.md,MOVE-workbench-ui,operations,,445
+apps/web/components/domain-views/bizops/accounts-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/analytics-view.tsx,MOVE-workbench-ui,operations,,368
+apps/web/components/domain-views/bizops/bizops-data.ts,MOVE-workbench-ui,operations,,357
+apps/web/components/domain-views/bizops/bizops-views.tsx,MOVE-workbench-ui,operations,,11
+apps/web/components/domain-views/bizops/calendar-view.tsx,MOVE-workbench-ui,operations,,336
+apps/web/components/domain-views/bizops/clients-view.tsx,MOVE-workbench-ui,operations,,171
+apps/web/components/domain-views/bizops/connector-catalog-web.ts,MOVE-workbench-ui,operations,,586
+apps/web/components/domain-views/bizops/crm-view.tsx,MOVE-workbench-ui,operations,,274
+apps/web/components/domain-views/bizops/dashboard.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/documents-view.tsx,MOVE-workbench-ui,operations,,422
+apps/web/components/domain-views/bizops/integrations-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/metrics-view.tsx,MOVE-workbench-ui,operations,,227
+apps/web/components/domain-views/bizops/ops-command-center-view.tsx,MOVE-workbench-ui,operations,,149
+apps/web/components/domain-views/bizops/sales-hub-view.tsx,MOVE-workbench-ui,operations,,183
+apps/web/components/domain-views/bizops/strategic-hub-view.tsx,MOVE-workbench-ui,operations,,279
+apps/web/components/domain-views/bizops/tasks-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/bizops-today-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/business-intelligence-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/ceo-view.tsx,MOVE-workbench-ui,operations,,113
+apps/web/components/domain-views/bizops/views/cio-cto-view.tsx,MOVE-workbench-ui,operations,,163
+apps/web/components/domain-views/bizops/views/cockpit-view.tsx,MOVE-workbench-ui,operations,,278
+apps/web/components/domain-views/bizops/views/coo-view.tsx,MOVE-workbench-ui,operations,,148
+apps/web/components/domain-views/bizops/views/data-sources-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/founder-ops-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/governance-view.tsx,MOVE-workbench-ui,operations,,4
+apps/web/components/domain-views/bizops/views/human-resources-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/index.ts,MOVE-workbench-ui,operations,,10
+apps/web/components/domain-views/bizops/views/integrations-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/iq-hub-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/knowledge-management-view.tsx,MOVE-workbench-ui,operations,,442
+apps/web/components/domain-views/bizops/views/legal-compliance-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/metrics-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/operations-center-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/partnerships-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/product-views.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/strategic-hub-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/views/strategy-leadership-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/bizops/workflow-canvas-view.tsx,MOVE-workbench-ui,operations,,1275
+apps/web/components/domain-views/bizops/workflows-view.tsx,MOVE-workbench-ui,operations,,1
+apps/web/components/domain-views/content/articles-adapter.tsx,MOVE-workbench-ui,content,,154
+apps/web/components/domain-views/content/dashboard-adapter.tsx,MOVE-workbench-ui,content,,142
+apps/web/components/domain-views/content/shared.tsx,MOVE-workbench-ui,content,,174
+apps/web/components/domain-views/finance/banking-adapter.tsx,MOVE-workbench-ui,finance,,144
+apps/web/components/domain-views/finance/budgets-adapter.tsx,MOVE-workbench-ui,finance,,145
+apps/web/components/domain-views/finance/compliance-adapter.tsx,MOVE-workbench-ui,finance,,153
+apps/web/components/domain-views/finance/dashboard-adapter.tsx,MOVE-workbench-ui,finance,,148
+apps/web/components/domain-views/finance/dashboard.tsx,MOVE-workbench-ui,finance,,240
+apps/web/components/domain-views/finance/expenses-adapter.tsx,MOVE-workbench-ui,finance,,146
+apps/web/components/domain-views/finance/expenses-view.tsx,MOVE-workbench-ui,finance,,7
+apps/web/components/domain-views/finance/finance-views.tsx,MOVE-workbench-ui,finance,,724
+apps/web/components/domain-views/finance/forecasting-adapter.tsx,MOVE-workbench-ui,finance,,136
+apps/web/components/domain-views/finance/invoice-approvals-adapter.tsx,MOVE-workbench-ui,finance,,154
+apps/web/components/domain-views/finance/invoice-approvals-view.tsx,MOVE-workbench-ui,finance,,201
+apps/web/components/domain-views/finance/invoices-adapter.tsx,MOVE-workbench-ui,finance,,144
+apps/web/components/domain-views/finance/payroll-adapter.tsx,MOVE-workbench-ui,finance,,140
+apps/web/components/domain-views/finance/reports-adapter.tsx,MOVE-workbench-ui,finance,,130
+apps/web/components/domain-views/finance/revenue-adapter.tsx,MOVE-workbench-ui,finance,,129
+apps/web/components/domain-views/finance/revenue-view.tsx,MOVE-workbench-ui,finance,,7
+apps/web/components/domain-views/finance/shared.tsx,MOVE-workbench-ui,finance,,174
+apps/web/components/domain-views/finance/tax-adapter.tsx,MOVE-workbench-ui,finance,,152
+apps/web/components/domain-views/finance/views/banking-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/budgets-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/compliance-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/dashboard-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/expenses-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/forecasting-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/investments-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/invoice-approvals-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/invoices-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/payroll-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/reports-view.tsx,MOVE-workbench-ui,finance,,1
+apps/web/components/domain-views/finance/views/revenue-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/finance/views/subscriptions-view.tsx,MOVE-workbench-ui,finance,,1
+apps/web/components/domain-views/finance/views/tax-view.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/domain-views/founder/command-center-adapter.tsx,MOVE-workbench-ui,founderops,,145
+apps/web/components/domain-views/founder/metrics-adapter.tsx,MOVE-workbench-ui,founderops,,131
+apps/web/components/domain-views/founder/shared.tsx,MOVE-workbench-ui,founderops,,174
+apps/web/components/domain-views/founder/strategic-hub-adapter.tsx,MOVE-workbench-ui,founderops,,102
+apps/web/components/domain-views/founder/strategic-priorities-adapter.tsx,MOVE-workbench-ui,founderops,,125
+apps/web/components/domain-views/founder/strategy-leadership-adapter.tsx,MOVE-workbench-ui,founderops,,130
+apps/web/components/domain-views/humanresources/dashboard-adapter.tsx,MOVE-workbench-ui,humanresources,,138
+apps/web/components/domain-views/humanresources/employees-adapter.tsx,MOVE-workbench-ui,humanresources,,136
+apps/web/components/domain-views/humanresources/positions-adapter.tsx,MOVE-workbench-ui,humanresources,,143
+apps/web/components/domain-views/humanresources/shared.tsx,MOVE-workbench-ui,humanresources,,174
+apps/web/components/domain-views/legal/compliance-adapter.tsx,MOVE-workbench-ui,legal,,139
+apps/web/components/domain-views/legal/contracts-adapter.tsx,MOVE-workbench-ui,legal,,143
+apps/web/components/domain-views/legal/dashboard-adapter.tsx,MOVE-workbench-ui,legal,,143
+apps/web/components/domain-views/legal/regulatory-adapter.tsx,MOVE-workbench-ui,legal,,137
+apps/web/components/domain-views/legal/shared.tsx,MOVE-workbench-ui,legal,,174
+apps/web/components/domain-views/marketing/analytics-adapter.tsx,MOVE-workbench-ui,marketing,,143
+apps/web/components/domain-views/marketing/attribution-adapter.tsx,MOVE-workbench-ui,marketing,,150
+apps/web/components/domain-views/marketing/attribution-view.tsx,MOVE-workbench-ui,marketing,,225
+apps/web/components/domain-views/marketing/campaigns-adapter.tsx,MOVE-workbench-ui,marketing,,182
+apps/web/components/domain-views/marketing/campaigns-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/domain-views/marketing/content-adapter.tsx,MOVE-workbench-ui,marketing,,159
+apps/web/components/domain-views/marketing/dashboard-adapter.tsx,MOVE-workbench-ui,marketing,,135
+apps/web/components/domain-views/marketing/dashboard.tsx,MOVE-workbench-ui,marketing,,246
+apps/web/components/domain-views/marketing/email-studio-adapter.tsx,MOVE-workbench-ui,marketing,,150
+apps/web/components/domain-views/marketing/email-studio-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/domain-views/marketing/forms-adapter.tsx,MOVE-workbench-ui,marketing,,147
+apps/web/components/domain-views/marketing/forms-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/domain-views/marketing/leads-adapter.tsx,MOVE-workbench-ui,marketing,,145
+apps/web/components/domain-views/marketing/marketing-views.tsx,MOVE-workbench-ui,marketing,,652
+apps/web/components/domain-views/marketing/shared.tsx,MOVE-workbench-ui,marketing,,174
+apps/web/components/domain-views/marketing/social-adapter.tsx,MOVE-workbench-ui,marketing,,166
+apps/web/components/domain-views/marketing/social-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/domain-views/marketing/views/analytics-view.tsx,MOVE-workbench-ui,marketing,,5
+apps/web/components/domain-views/marketing/views/attribution-view.tsx,MOVE-workbench-ui,marketing,,5
+apps/web/components/domain-views/marketing/views/audiences-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/views/blog-view.tsx,MOVE-workbench-ui,marketing,,5
+apps/web/components/domain-views/marketing/views/campaigns-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/views/content-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/views/dashboard-view.tsx,MOVE-workbench-ui,marketing,,5
+apps/web/components/domain-views/marketing/views/email-studio-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/views/email-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/views/forms-view.tsx,MOVE-workbench-ui,marketing,,5
+apps/web/components/domain-views/marketing/views/launches-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/views/leads-view.tsx,MOVE-workbench-ui,marketing,,9
+apps/web/components/domain-views/marketing/views/marketing-calendar-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/views/social-view.tsx,MOVE-workbench-ui,marketing,,5
+apps/web/components/domain-views/marketing/views/website-view.tsx,MOVE-workbench-ui,marketing,,1
+apps/web/components/domain-views/marketing/website-adapter.tsx,MOVE-workbench-ui,marketing,,169
+apps/web/components/domain-views/operations/dashboard-adapter.tsx,MOVE-workbench-ui,operations,,119
+apps/web/components/domain-views/operations/projects-adapter.tsx,MOVE-workbench-ui,operations,,134
+apps/web/components/domain-views/operations/resources-adapter.tsx,MOVE-workbench-ui,operations,,129
+apps/web/components/domain-views/operations/schedule-adapter.tsx,MOVE-workbench-ui,operations,,139
+apps/web/components/domain-views/operations/shared.tsx,MOVE-workbench-ui,operations,,174
+apps/web/components/domain-views/operations/sla-adapter.tsx,MOVE-workbench-ui,operations,,121
+apps/web/components/domain-views/ops/access-adapter.tsx,MOVE-workbench-ui,ops,,132
+apps/web/components/domain-views/ops/analytics-adapter.tsx,MOVE-workbench-ui,ops,,127
+apps/web/components/domain-views/ops/audits-adapter.tsx,MOVE-workbench-ui,ops,,127
+apps/web/components/domain-views/ops/certificates-adapter.tsx,MOVE-workbench-ui,ops,,128
+apps/web/components/domain-views/ops/dashboard-adapter.tsx,MOVE-workbench-ui,ops,,124
+apps/web/components/domain-views/ops/data-flow-adapter.tsx,MOVE-workbench-ui,ops,,105
+apps/web/components/domain-views/ops/devices-adapter.tsx,MOVE-workbench-ui,ops,,119
+apps/web/components/domain-views/ops/incidents-adapter.tsx,MOVE-workbench-ui,ops,,132
+apps/web/components/domain-views/ops/licenses-adapter.tsx,MOVE-workbench-ui,ops,,137
+apps/web/components/domain-views/ops/network-adapter.tsx,MOVE-workbench-ui,ops,,119
+apps/web/components/domain-views/ops/requests-adapter.tsx,MOVE-workbench-ui,ops,,133
+apps/web/components/domain-views/ops/security-adapter.tsx,MOVE-workbench-ui,ops,,135
+apps/web/components/domain-views/ops/shared.tsx,MOVE-workbench-ui,ops,,174
+apps/web/components/domain-views/ops/software-adapter.tsx,MOVE-workbench-ui,ops,,123
+apps/web/components/domain-views/ops/systems-adapter.tsx,MOVE-workbench-ui,ops,,122
+apps/web/components/domain-views/ops/vendors-adapter.tsx,MOVE-workbench-ui,ops,,127
+apps/web/components/domain-views/personal/bookmarks-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/dashboard-adapter.tsx,MOVE-workbench-ui,personal,,143
+apps/web/components/domain-views/personal/dashboard.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/founder-decisions-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/founder-projects-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/founder-today-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/hub-home-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/hub-today-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/knowledge-hub-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/personal-views.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/product-views.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/shared.tsx,MOVE-workbench-ui,personal,,174
+apps/web/components/domain-views/personal/tasks-adapter.tsx,MOVE-workbench-ui,personal,,142
+apps/web/components/domain-views/personal/views/brainstorming-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/views/home-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/views/insights-view.tsx,MOVE-workbench-ui,personal,,4
+apps/web/components/domain-views/personal/views/profile-view.tsx,MOVE-workbench-ui,personal,,229
+apps/web/components/domain-views/personal/views/today-view.tsx,MOVE-workbench-ui,personal,,1
+apps/web/components/domain-views/personal/whats-new-view.tsx,MOVE-workbench-ui,personal,,210
+apps/web/components/domain-views/product-engineering/analytics-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/domain-views/product-engineering/bugs-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/domain-views/product-engineering/dashboard.tsx,MOVE-workbench-ui,productengineering,,229
+apps/web/components/domain-views/product-engineering/fabric-admin-view.tsx,MOVE-workbench-ui,productengineering,,66
+apps/web/components/domain-views/product-engineering/features-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/domain-views/product-engineering/feedback-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/domain-views/product-engineering/incident-queue-view.tsx,MOVE-workbench-ui,productengineering,,1
+apps/web/components/domain-views/product-engineering/product-views.tsx,MOVE-workbench-ui,productengineering,,959
+apps/web/components/domain-views/product-engineering/releases-view.tsx,MOVE-workbench-ui,productengineering,,354
+apps/web/components/domain-views/product-engineering/roadmap-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/domain-views/product-engineering/settings-view.tsx,MOVE-workbench-ui,productengineering,,68
+apps/web/components/domain-views/product-engineering/sprints-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/domain-views/product-engineering/tasks-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/domain-views/product-engineering/views/analytics-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/architecture-view.tsx,MOVE-workbench-ui,productengineering,,453
+apps/web/components/domain-views/product-engineering/views/bugs-view.tsx,MOVE-workbench-ui,productengineering,,9
+apps/web/components/domain-views/product-engineering/views/code-reviews-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/dashboard-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/data-flow-view.tsx,MOVE-workbench-ui,productengineering,,469
+apps/web/components/domain-views/product-engineering/views/deployments-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/fabric-admin-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/features-view.tsx,MOVE-workbench-ui,productengineering,,0
+apps/web/components/domain-views/product-engineering/views/feedback-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/incident-queue-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/projects-view.tsx,MOVE-workbench-ui,productengineering,,1
+apps/web/components/domain-views/product-engineering/views/releases-view.tsx,MOVE-workbench-ui,productengineering,,4
+apps/web/components/domain-views/product-engineering/views/roadmap-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/settings-view.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/domain-views/product-engineering/views/sprints-view.tsx,MOVE-workbench-ui,productengineering,,9
+apps/web/components/domain-views/product-engineering/views/tasks-view.tsx,MOVE-workbench-ui,productengineering,,1
+apps/web/components/domain-views/productengineering/code-reviews-adapter.tsx,MOVE-workbench-ui,productengineering,,143
+apps/web/components/domain-views/productengineering/dashboard-adapter.tsx,MOVE-workbench-ui,productengineering,,122
+apps/web/components/domain-views/productengineering/deployments-adapter.tsx,MOVE-workbench-ui,productengineering,,143
+apps/web/components/domain-views/productengineering/features-adapter.tsx,MOVE-workbench-ui,productengineering,,137
+apps/web/components/domain-views/productengineering/roadmap-adapter.tsx,MOVE-workbench-ui,productengineering,,148
+apps/web/components/domain-views/productengineering/shared.tsx,MOVE-workbench-ui,productengineering,,174
+apps/web/components/domain-views/productengineering/sprints-adapter.tsx,MOVE-workbench-ui,productengineering,,156
+apps/web/components/domain-views/revops/analytics-adapter.tsx,MOVE-workbench-ui,revops,,112
+apps/web/components/domain-views/revops/dashboard-adapter.tsx,MOVE-workbench-ui,revops,,151
+apps/web/components/domain-views/revops/dashboard.tsx,MOVE-workbench-ui,revops,,316
+apps/web/components/domain-views/revops/decision-log-view.tsx,MOVE-workbench-ui,revops,,1
+apps/web/components/domain-views/revops/forecast-adapter.tsx,MOVE-workbench-ui,revops,,136
+apps/web/components/domain-views/revops/health-adapter.tsx,MOVE-workbench-ui,revops,,143
+apps/web/components/domain-views/revops/pending-review-view.tsx,MOVE-workbench-ui,revops,,1
+apps/web/components/domain-views/revops/pipeline-adapter.tsx,MOVE-workbench-ui,revops,,146
+apps/web/components/domain-views/revops/quota-adapter.tsx,MOVE-workbench-ui,revops,,132
+apps/web/components/domain-views/revops/revops-data.ts,MOVE-workbench-ui,revops,,207
+apps/web/components/domain-views/revops/revops-views.tsx,MOVE-workbench-ui,revops,,821
+apps/web/components/domain-views/revops/shared.tsx,MOVE-workbench-ui,revops,,174
+apps/web/components/domain-views/revops/territories-adapter.tsx,MOVE-workbench-ui,revops,,132
+apps/web/components/domain-views/revops/views/capacity-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/revops/views/commissions-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/revops/views/dashboard-view.tsx,MOVE-workbench-ui,revops,,2
+apps/web/components/domain-views/revops/views/deals-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/revops/views/decision-log-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/revops/views/forecasting-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/revops/views/pending-review-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/revops/views/pipeline-view.tsx,MOVE-workbench-ui,revops,,9
+apps/web/components/domain-views/revops/views/quotas-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/revops/views/territories-view.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/domain-views/sales/accounts-adapter.tsx,MOVE-workbench-ui,sales,,150
+apps/web/components/domain-views/sales/activities-adapter.tsx,MOVE-workbench-ui,sales,,168
+apps/web/components/domain-views/sales/analytics-adapter.tsx,MOVE-workbench-ui,sales,,151
+apps/web/components/domain-views/sales/client-detail-adapter.tsx,MOVE-workbench-ui,sales,,187
+apps/web/components/domain-views/sales/clients-adapter.tsx,MOVE-workbench-ui,sales,,167
+apps/web/components/domain-views/sales/contacts-adapter.tsx,MOVE-workbench-ui,sales,,167
+apps/web/components/domain-views/sales/dashboard-adapter.tsx,MOVE-workbench-ui,sales,,146
+apps/web/components/domain-views/sales/deals-adapter.tsx,MOVE-workbench-ui,sales,,162
+apps/web/components/domain-views/sales/pipeline-adapter.tsx,MOVE-workbench-ui,sales,,389
+apps/web/components/domain-views/sales/sequences-adapter.tsx,MOVE-workbench-ui,sales,,172
+apps/web/components/domain-views/sales/shared.tsx,MOVE-workbench-ui,sales,,154
+apps/web/components/domain-views/service/analytics-view.tsx,MOVE-workbench-ui,service,,112
+apps/web/components/domain-views/service/customers-view.tsx,MOVE-workbench-ui,service,,86
+apps/web/components/domain-views/service/dashboard.tsx,MOVE-workbench-ui,service,,232
+apps/web/components/domain-views/service/fabric-admin-view.tsx,MOVE-workbench-ui,service,,287
+apps/web/components/domain-views/service/knowledge-view.tsx,MOVE-workbench-ui,service,,82
+apps/web/components/domain-views/service/satisfaction-view.tsx,MOVE-workbench-ui,service,,90
+apps/web/components/domain-views/service/service-views.tsx,MOVE-workbench-ui,service,,735
+apps/web/components/domain-views/service/sla-dashboard-view.tsx,MOVE-workbench-ui,service,,1
+apps/web/components/domain-views/service/tickets-view.tsx,MOVE-workbench-ui,service,,150
+apps/web/components/domain-views/service/views/analytics-view.tsx,MOVE-workbench-ui,service,,5
+apps/web/components/domain-views/service/views/customers-view.tsx,MOVE-workbench-ui,service,,5
+apps/web/components/domain-views/service/views/dashboard-view.tsx,MOVE-workbench-ui,service,,5
+apps/web/components/domain-views/service/views/escalations-view.tsx,MOVE-workbench-ui,service,,1
+apps/web/components/domain-views/service/views/fabric-admin-view.tsx,MOVE-workbench-ui,service,,5
+apps/web/components/domain-views/service/views/knowledge-view.tsx,MOVE-workbench-ui,service,,1
+apps/web/components/domain-views/service/views/satisfaction-view.tsx,MOVE-workbench-ui,service,,5
+apps/web/components/domain-views/service/views/sessions-view.tsx,MOVE-workbench-ui,service,,1
+apps/web/components/domain-views/service/views/sla-dashboard-view.tsx,MOVE-workbench-ui,service,,5
+apps/web/components/domain-views/service/views/tickets-view.tsx,MOVE-workbench-ui,service,,0
+apps/web/components/domain-views/support/analytics-adapter.tsx,MOVE-workbench-ui,support,,124
+apps/web/components/domain-views/support/customers-adapter.tsx,MOVE-workbench-ui,support,,137
+apps/web/components/domain-views/support/dashboard-adapter.tsx,MOVE-workbench-ui,support,,143
+apps/web/components/domain-views/support/knowledge-adapter.tsx,MOVE-workbench-ui,support,,121
+apps/web/components/domain-views/support/satisfaction-adapter.tsx,MOVE-workbench-ui,support,,148
+apps/web/components/domain-views/support/shared.tsx,MOVE-workbench-ui,support,,174
+apps/web/components/domain-views/support/sla-tracker-adapter.tsx,MOVE-workbench-ui,support,,124
+apps/web/components/domain-views/support/tickets-adapter.tsx,MOVE-workbench-ui,support,,147
+apps/web/components/domain-views/technical-account-success/accounts-adapter.tsx,MOVE-workbench-ui,technical-account-success,,127
+apps/web/components/domain-views/technical-account-success/dashboard-adapter.tsx,MOVE-workbench-ui,technical-account-success,,131
+apps/web/components/domain-views/technical-account-success/shared.tsx,MOVE-workbench-ui,technical-account-success,,174
+apps/web/components/domain-views/technical-account-success/tasks-adapter.tsx,MOVE-workbench-ui,technical-account-success,,126
+apps/web/components/l1/account-success/accounts-view.tsx,MOVE-workbench-ui,account-success,,691
+apps/web/components/l1/account-success/contacts-view.tsx,MOVE-workbench-ui,account-success,,363
+apps/web/components/l1/account-success/csm-calendar.tsx,MOVE-workbench-ui,account-success,,331
+apps/web/components/l1/account-success/csm-data.ts,MOVE-workbench-ui,account-success,,206
+apps/web/components/l1/account-success/csm-intelligence-data.ts,MOVE-workbench-ui,account-success,,455
+apps/web/components/l1/account-success/dashboard.test.tsx,MOVE-workbench-ui,account-success,,87
+apps/web/components/l1/account-success/dashboard.tsx,MOVE-workbench-ui,account-success,,5
+apps/web/components/l1/account-success/documents-view.tsx,MOVE-workbench-ui,account-success,,256
+apps/web/components/l1/account-success/executive-dashboard-wired.tsx,MOVE-workbench-ui,account-success,,611
+apps/web/components/l1/account-success/fabric-admin-view.tsx,MOVE-workbench-ui,account-success,,259
+apps/web/components/l1/account-success/health-gauge.tsx,MOVE-workbench-ui,account-success,,150
+apps/web/components/l1/account-success/index.ts,MOVE-workbench-ui,account-success,,19
+apps/web/components/l1/account-success/intelligence-overlay.tsx,MOVE-workbench-ui,account-success,,1032
+apps/web/components/l1/account-success/kanban-board.tsx,MOVE-workbench-ui,account-success,,199
+apps/web/components/l1/account-success/meetings-view.tsx,MOVE-workbench-ui,account-success,,314
+apps/web/components/l1/account-success/projects-view.tsx,MOVE-workbench-ui,account-success,,260
+apps/web/components/l1/account-success/renewals-view.tsx,MOVE-workbench-ui,account-success,,267
+apps/web/components/l1/account-success/risk-matrix-view.tsx,MOVE-workbench-ui,account-success,,266
+apps/web/components/l1/account-success/settings-view.tsx,MOVE-workbench-ui,account-success,,254
+apps/web/components/l1/account-success/success-projection-utils.ts,MOVE-workbench-ui,account-success,,223
+apps/web/components/l1/account-success/tasks-view.tsx,MOVE-workbench-ui,account-success,,340
+apps/web/components/l1/account-success/views/account-360-view.test.tsx,MOVE-workbench-ui,account-success,,115
+apps/web/components/l1/account-success/views/account-360-view.tsx,MOVE-workbench-ui,account-success,,80
+apps/web/components/l1/account-success/views/account-health-view.tsx,MOVE-workbench-ui,account-success,,467
+apps/web/components/l1/account-success/views/account-master-view.tsx,MOVE-workbench-ui,account-success,,370
+apps/web/components/l1/account-success/views/account-team-view.tsx,MOVE-workbench-ui,account-success,,281
+apps/web/components/l1/account-success/views/api-portfolio-view.tsx,MOVE-workbench-ui,account-success,,346
+apps/web/components/l1/account-success/views/at-risk-view.tsx,MOVE-workbench-ui,account-success,,588
+apps/web/components/l1/account-success/views/business-context-view.tsx,MOVE-workbench-ui,account-success,,195
+apps/web/components/l1/account-success/views/capabilities-view.tsx,MOVE-workbench-ui,account-success,,284
+apps/web/components/l1/account-success/views/company-growth-view.tsx,MOVE-workbench-ui,account-success,,1305
+apps/web/components/l1/account-success/views/cs-account-detail-view.tsx,MOVE-workbench-ui,account-success,,0
+apps/web/components/l1/account-success/views/cs-accounts-view.tsx,MOVE-workbench-ui,account-success,,318
+apps/web/components/l1/account-success/views/cs-contacts-view.tsx,MOVE-workbench-ui,account-success,,0
+apps/web/components/l1/account-success/views/cs-decision-log-view.tsx,MOVE-workbench-ui,account-success,,77
+apps/web/components/l1/account-success/views/cs-meetings-view.tsx,MOVE-workbench-ui,account-success,,0
+apps/web/components/l1/account-success/views/cs-today-view.tsx,MOVE-workbench-ui,account-success,,3
+apps/web/components/l1/account-success/views/csm-accounts-hub.tsx,MOVE-workbench-ui,account-success,,210
+apps/web/components/l1/account-success/views/engagement-log-view.tsx,MOVE-workbench-ui,account-success,,231
+apps/web/components/l1/account-success/views/initiatives-view.tsx,MOVE-workbench-ui,account-success,,300
+apps/web/components/l1/account-success/views/insights-view.tsx,MOVE-workbench-ui,account-success,,226
+apps/web/components/l1/account-success/views/intelligence-center.tsx,MOVE-workbench-ui,account-success,,231
+apps/web/components/l1/account-success/views/people-team-view.tsx,MOVE-workbench-ui,account-success,,207
+apps/web/components/l1/account-success/views/platform-health-view.tsx,MOVE-workbench-ui,account-success,,239
+apps/web/components/l1/account-success/views/product-client-view.tsx,MOVE-workbench-ui,account-success,,1008
+apps/web/components/l1/account-success/views/product-views.tsx,MOVE-workbench-ui,account-success,,66
+apps/web/components/l1/account-success/views/risk-register-view.tsx,MOVE-workbench-ui,account-success,,222
+apps/web/components/l1/account-success/views/stakeholder-outcomes-view.tsx,MOVE-workbench-ui,account-success,,176
+apps/web/components/l1/account-success/views/strategic-account-success.tsx,MOVE-workbench-ui,account-success,,208
+apps/web/components/l1/account-success/views/strategic-objectives-view.tsx,MOVE-workbench-ui,account-success,,291
+apps/web/components/l1/account-success/views/success-plans-view.tsx,MOVE-workbench-ui,account-success,,235
+apps/web/components/l1/account-success/views/task-manager-view.tsx,MOVE-workbench-ui,account-success,,239
+apps/web/components/l1/account-success/views/tasks-cards-view.tsx,MOVE-workbench-ui,account-success,,475
+apps/web/components/l1/account-success/views/value-streams-view.tsx,MOVE-workbench-ui,account-success,,273
+apps/web/components/l1/bizops/BIZOPS_FIELDS.md,MOVE-workbench-ui,operations,,445
+apps/web/components/l1/bizops/accounts-view.tsx,MOVE-workbench-ui,operations,,353
+apps/web/components/l1/bizops/analytics-view.tsx,MOVE-workbench-ui,operations,,366
+apps/web/components/l1/bizops/bizops-data.ts,MOVE-workbench-ui,operations,,357
+apps/web/components/l1/bizops/bizops-views.tsx,MOVE-workbench-ui,operations,,11
+apps/web/components/l1/bizops/calendar-view.tsx,MOVE-workbench-ui,operations,,334
+apps/web/components/l1/bizops/clients-view.tsx,MOVE-workbench-ui,operations,,169
+apps/web/components/l1/bizops/connector-catalog-web.ts,MOVE-workbench-ui,operations,,569
+apps/web/components/l1/bizops/crm-view.tsx,MOVE-workbench-ui,operations,,272
+apps/web/components/l1/bizops/dashboard.tsx,MOVE-workbench-ui,operations,,581
+apps/web/components/l1/bizops/documents-view.tsx,MOVE-workbench-ui,operations,,420
+apps/web/components/l1/bizops/integrations-view.tsx,MOVE-workbench-ui,operations,,1549
+apps/web/components/l1/bizops/metrics-view.tsx,MOVE-workbench-ui,operations,,225
+apps/web/components/l1/bizops/ops-command-center-view.tsx,MOVE-workbench-ui,operations,,149
+apps/web/components/l1/bizops/sales-hub-view.tsx,MOVE-workbench-ui,operations,,181
+apps/web/components/l1/bizops/strategic-hub-view.tsx,MOVE-workbench-ui,operations,,277
+apps/web/components/l1/bizops/tasks-view.tsx,MOVE-workbench-ui,operations,,433
+apps/web/components/l1/bizops/views/bizops-today-view.tsx,MOVE-workbench-ui,operations,,288
+apps/web/components/l1/bizops/views/business-intelligence-view.tsx,MOVE-workbench-ui,operations,,431
+apps/web/components/l1/bizops/views/ceo-view.tsx,MOVE-workbench-ui,operations,,113
+apps/web/components/l1/bizops/views/cio-cto-view.tsx,MOVE-workbench-ui,operations,,163
+apps/web/components/l1/bizops/views/cockpit-view.tsx,MOVE-workbench-ui,operations,,5
+apps/web/components/l1/bizops/views/coo-view.tsx,MOVE-workbench-ui,operations,,148
+apps/web/components/l1/bizops/views/data-sources-view.tsx,MOVE-workbench-ui,operations,,264
+apps/web/components/l1/bizops/views/founder-ops-view.tsx,MOVE-workbench-ui,operations,,848
+apps/web/components/l1/bizops/views/governance-view.tsx,MOVE-workbench-ui,operations,,236
+apps/web/components/l1/bizops/views/human-resources-view.tsx,MOVE-workbench-ui,operations,,469
+apps/web/components/l1/bizops/views/index.ts,MOVE-workbench-ui,operations,,10
+apps/web/components/l1/bizops/views/integrations-view.tsx,MOVE-workbench-ui,operations,,267
+apps/web/components/l1/bizops/views/iq-hub-view.tsx,MOVE-workbench-ui,operations,,332
+apps/web/components/l1/bizops/views/knowledge-management-view.tsx,MOVE-workbench-ui,operations,,440
+apps/web/components/l1/bizops/views/legal-compliance-view.tsx,MOVE-workbench-ui,operations,,472
+apps/web/components/l1/bizops/views/metrics-view.tsx,MOVE-workbench-ui,operations,,317
+apps/web/components/l1/bizops/views/operations-center-view.tsx,MOVE-workbench-ui,operations,,463
+apps/web/components/l1/bizops/views/partnerships-view.tsx,MOVE-workbench-ui,operations,,419
+apps/web/components/l1/bizops/views/product-views.tsx,MOVE-workbench-ui,operations,,71
+apps/web/components/l1/bizops/views/strategic-hub-view.tsx,MOVE-workbench-ui,operations,,769
+apps/web/components/l1/bizops/views/strategy-leadership-view.tsx,MOVE-workbench-ui,operations,,480
+apps/web/components/l1/bizops/workflow-canvas-view.tsx,MOVE-workbench-ui,operations,,1273
+apps/web/components/l1/bizops/workflows-view.tsx,MOVE-workbench-ui,operations,,455
+apps/web/components/l1/content/content-data.ts,MOVE-workbench-ui,content,,127
+apps/web/components/l1/content/content-views.tsx,MOVE-workbench-ui,content,,192
+apps/web/components/l1/content/content-workbench.tsx,MOVE-workbench-ui,content,,212
+apps/web/components/l1/content/index.ts,MOVE-workbench-ui,content,,8
+apps/web/components/l1/finance/dashboard.tsx,MOVE-workbench-ui,finance,,5
+apps/web/components/l1/finance/expenses-view.tsx,MOVE-workbench-ui,finance,,7
+apps/web/components/l1/finance/finance-views.tsx,MOVE-workbench-ui,finance,,722
+apps/web/components/l1/finance/invoice-approvals-view.tsx,MOVE-workbench-ui,finance,,199
+apps/web/components/l1/finance/revenue-view.tsx,MOVE-workbench-ui,finance,,7
+apps/web/components/l1/finance/views/banking-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/budgets-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/compliance-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/dashboard-view.tsx,MOVE-workbench-ui,finance,,3
+apps/web/components/l1/finance/views/expenses-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/forecasting-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/investments-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/invoice-approvals-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/invoices-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/payroll-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/revenue-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/finance/views/subscriptions-view.tsx,MOVE-workbench-ui,finance,,85
+apps/web/components/l1/finance/views/tax-view.tsx,MOVE-workbench-ui,finance,,29
+apps/web/components/l1/founderops/founderops-data.ts,MOVE-workbench-ui,founderops,,179
+apps/web/components/l1/founderops/founderops-workbench.test.tsx,MOVE-workbench-ui,founderops,,308
+apps/web/components/l1/founderops/founderops-workbench.tsx,MOVE-workbench-ui,founderops,,1220
+apps/web/components/l1/founderops/index.ts,MOVE-workbench-ui,founderops,,7
+apps/web/components/l1/humanresources/hr-data.ts,MOVE-workbench-ui,humanresources,,136
+apps/web/components/l1/humanresources/hr-workbench.tsx,MOVE-workbench-ui,humanresources,,221
+apps/web/components/l1/humanresources/index.ts,MOVE-workbench-ui,humanresources,,7
+apps/web/components/l1/legal/index.ts,MOVE-workbench-ui,legal,,7
+apps/web/components/l1/legal/legal-data.ts,MOVE-workbench-ui,legal,,141
+apps/web/components/l1/legal/legal-workbench.tsx,MOVE-workbench-ui,legal,,238
+apps/web/components/l1/marketing/attribution-view.tsx,MOVE-workbench-ui,marketing,,223
+apps/web/components/l1/marketing/campaigns-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/l1/marketing/dashboard.tsx,MOVE-workbench-ui,marketing,,5
+apps/web/components/l1/marketing/email-studio-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/l1/marketing/forms-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/l1/marketing/marketing-views.tsx,MOVE-workbench-ui,marketing,,650
+apps/web/components/l1/marketing/social-view.tsx,MOVE-workbench-ui,marketing,,8
+apps/web/components/l1/marketing/views/analytics-view.tsx,MOVE-workbench-ui,marketing,,29
+apps/web/components/l1/marketing/views/attribution-view.tsx,MOVE-workbench-ui,marketing,,29
+apps/web/components/l1/marketing/views/blog-view.tsx,MOVE-workbench-ui,marketing,,29
+apps/web/components/l1/marketing/views/campaigns-view.tsx,MOVE-workbench-ui,marketing,,326
+apps/web/components/l1/marketing/views/content-view.tsx,MOVE-workbench-ui,marketing,,303
+apps/web/components/l1/marketing/views/dashboard-view.tsx,MOVE-workbench-ui,marketing,,3
+apps/web/components/l1/marketing/views/email-view.tsx,MOVE-workbench-ui,marketing,,194
+apps/web/components/l1/marketing/views/forms-view.tsx,MOVE-workbench-ui,marketing,,29
+apps/web/components/l1/marketing/views/leads-view.tsx,MOVE-workbench-ui,marketing,,9
+apps/web/components/l1/marketing/views/marketing-calendar-view.tsx,MOVE-workbench-ui,marketing,,91
+apps/web/components/l1/marketing/views/social-view.tsx,MOVE-workbench-ui,marketing,,29
+apps/web/components/l1/marketing/views/website-view.tsx,MOVE-workbench-ui,marketing,,538
+apps/web/components/l1/ops/index.ts,MOVE-workbench-ui,ops,,7
+apps/web/components/l1/ops/ops-data.ts,MOVE-workbench-ui,ops,,135
+apps/web/components/l1/ops/ops-workbench.tsx,MOVE-workbench-ui,ops,,234
+apps/web/components/l1/personal/bookmarks-view.tsx,MOVE-workbench-ui,personal,,119
+apps/web/components/l1/personal/dashboard.tsx,MOVE-workbench-ui,personal,,369
+apps/web/components/l1/personal/founder-decisions-view.tsx,MOVE-workbench-ui,personal,,75
+apps/web/components/l1/personal/founder-projects-view.tsx,MOVE-workbench-ui,personal,,108
+apps/web/components/l1/personal/founder-today-view.tsx,MOVE-workbench-ui,personal,,121
+apps/web/components/l1/personal/hub-home-view.tsx,MOVE-workbench-ui,personal,,327
+apps/web/components/l1/personal/hub-today-view.tsx,MOVE-workbench-ui,personal,,403
+apps/web/components/l1/personal/knowledge-hub-view.tsx,MOVE-workbench-ui,personal,,16
+apps/web/components/l1/personal/personal-views.tsx,MOVE-workbench-ui,personal,,386
+apps/web/components/l1/personal/product-views.tsx,MOVE-workbench-ui,personal,,51
+apps/web/components/l1/personal/views/brainstorming-view.tsx,MOVE-workbench-ui,personal,,423
+apps/web/components/l1/personal/views/home-view.tsx,MOVE-workbench-ui,personal,,492
+apps/web/components/l1/personal/views/insights-view.tsx,MOVE-workbench-ui,personal,,43
+apps/web/components/l1/personal/views/profile-view.tsx,MOVE-workbench-ui,personal,,217
+apps/web/components/l1/personal/views/today-view.tsx,MOVE-workbench-ui,personal,,403
+apps/web/components/l1/personal/whats-new-view.tsx,MOVE-workbench-ui,personal,,208
+apps/web/components/l1/product-engineering/analytics-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/l1/product-engineering/bugs-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/l1/product-engineering/dashboard.tsx,MOVE-workbench-ui,productengineering,,5
+apps/web/components/l1/product-engineering/fabric-admin-view.tsx,MOVE-workbench-ui,productengineering,,66
+apps/web/components/l1/product-engineering/features-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/l1/product-engineering/feedback-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/l1/product-engineering/incident-queue-view.tsx,MOVE-workbench-ui,productengineering,,150
+apps/web/components/l1/product-engineering/product-views.tsx,MOVE-workbench-ui,productengineering,,957
+apps/web/components/l1/product-engineering/releases-view.tsx,MOVE-workbench-ui,productengineering,,352
+apps/web/components/l1/product-engineering/roadmap-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/l1/product-engineering/settings-view.tsx,MOVE-workbench-ui,productengineering,,68
+apps/web/components/l1/product-engineering/sprints-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/l1/product-engineering/tasks-view.tsx,MOVE-workbench-ui,productengineering,,7
+apps/web/components/l1/product-engineering/views/analytics-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/architecture-view.tsx,MOVE-workbench-ui,productengineering,,422
+apps/web/components/l1/product-engineering/views/bugs-view.tsx,MOVE-workbench-ui,productengineering,,9
+apps/web/components/l1/product-engineering/views/code-reviews-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/dashboard-view.tsx,MOVE-workbench-ui,productengineering,,3
+apps/web/components/l1/product-engineering/views/data-flow-view.tsx,MOVE-workbench-ui,productengineering,,444
+apps/web/components/l1/product-engineering/views/deployments-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/fabric-admin-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/features-view.tsx,MOVE-workbench-ui,productengineering,,259
+apps/web/components/l1/product-engineering/views/feedback-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/incident-queue-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/projects-view.tsx,MOVE-workbench-ui,productengineering,,345
+apps/web/components/l1/product-engineering/views/releases-view.tsx,MOVE-workbench-ui,productengineering,,99
+apps/web/components/l1/product-engineering/views/roadmap-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/settings-view.tsx,MOVE-workbench-ui,productengineering,,29
+apps/web/components/l1/product-engineering/views/sprints-view.tsx,MOVE-workbench-ui,productengineering,,9
+apps/web/components/l1/product-engineering/views/tasks-view.tsx,MOVE-workbench-ui,productengineering,,309
+apps/web/components/l1/revops/dashboard.tsx,MOVE-workbench-ui,revops,,5
+apps/web/components/l1/revops/decision-log-view.tsx,MOVE-workbench-ui,revops,,76
+apps/web/components/l1/revops/pending-review-view.tsx,MOVE-workbench-ui,revops,,105
+apps/web/components/l1/revops/revops-data.ts,MOVE-workbench-ui,revops,,207
+apps/web/components/l1/revops/revops-views.tsx,MOVE-workbench-ui,revops,,819
+apps/web/components/l1/revops/views/capacity-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/revops/views/commissions-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/revops/views/dashboard-view.tsx,MOVE-workbench-ui,revops,,3
+apps/web/components/l1/revops/views/deals-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/revops/views/decision-log-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/revops/views/forecasting-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/revops/views/pending-review-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/revops/views/pipeline-view.tsx,MOVE-workbench-ui,revops,,9
+apps/web/components/l1/revops/views/quotas-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/revops/views/territories-view.tsx,MOVE-workbench-ui,revops,,29
+apps/web/components/l1/sales/account-plans.tsx,MOVE-workbench-ui,sales,,29
+apps/web/components/l1/sales/business-context.tsx,MOVE-workbench-ui,sales,,29
+apps/web/components/l1/sales/index.ts,MOVE-workbench-ui,sales,,7
+apps/web/components/l1/sales/leads-view.test.tsx,MOVE-workbench-ui,sales,,63
+apps/web/components/l1/sales/leads-view.tsx,MOVE-workbench-ui,sales,,48
+apps/web/components/l1/sales/meetings.tsx,MOVE-workbench-ui,sales,,29
+apps/web/components/l1/sales/risks.tsx,MOVE-workbench-ui,sales,,29
+apps/web/components/l1/sales/stakeholders.tsx,MOVE-workbench-ui,sales,,29
+apps/web/components/l1/sales/territory.tsx,MOVE-workbench-ui,sales,,29
+apps/web/components/l1/service/analytics-view.tsx,MOVE-workbench-ui,service,,112
+apps/web/components/l1/service/customers-view.tsx,MOVE-workbench-ui,service,,84
+apps/web/components/l1/service/dashboard.tsx,MOVE-workbench-ui,service,,5
+apps/web/components/l1/service/fabric-admin-view.tsx,MOVE-workbench-ui,service,,285
+apps/web/components/l1/service/knowledge-view.tsx,MOVE-workbench-ui,service,,80
+apps/web/components/l1/service/satisfaction-view.tsx,MOVE-workbench-ui,service,,90
+apps/web/components/l1/service/service-views.tsx,MOVE-workbench-ui,service,,733
+apps/web/components/l1/service/sla-dashboard-view.tsx,MOVE-workbench-ui,service,,90
+apps/web/components/l1/service/tickets-view.tsx,MOVE-workbench-ui,service,,148
+apps/web/components/l1/service/views/analytics-view.tsx,MOVE-workbench-ui,service,,29
+apps/web/components/l1/service/views/customers-view.tsx,MOVE-workbench-ui,service,,29
+apps/web/components/l1/service/views/dashboard-view.tsx,MOVE-workbench-ui,service,,3
+apps/web/components/l1/service/views/escalations-view.tsx,MOVE-workbench-ui,service,,97
+apps/web/components/l1/service/views/fabric-admin-view.tsx,MOVE-workbench-ui,service,,29
+apps/web/components/l1/service/views/knowledge-view.tsx,MOVE-workbench-ui,service,,751
+apps/web/components/l1/service/views/satisfaction-view.tsx,MOVE-workbench-ui,service,,29
+apps/web/components/l1/service/views/sessions-view.tsx,MOVE-workbench-ui,service,,362
+apps/web/components/l1/service/views/sla-dashboard-view.tsx,MOVE-workbench-ui,service,,29
+apps/web/components/l1/service/views/tickets-view.tsx,MOVE-workbench-ui,service,,210
+apps/web/components/l1/support/index.ts,MOVE-workbench-ui,support,,7
+apps/web/components/l1/support/support-data.ts,MOVE-workbench-ui,support,,211
+apps/web/components/l1/support/support-workbench.tsx,MOVE-workbench-ui,support,,336
+apps/web/components/l1/technical-account-success/index.ts,MOVE-workbench-ui,technical-account-success,,12
+apps/web/components/l1/technical-account-success/tac-data.ts,MOVE-workbench-ui,technical-account-success,,129
+apps/web/components/l1/technical-account-success/tac-views.tsx,MOVE-workbench-ui,technical-account-success,,246
+apps/web/components/l1/technical-account-success/tac-workbench.tsx,MOVE-workbench-ui,technical-account-success,,216
+apps/web/components/views/account-success/views/cs-account-detail-view.tsx,MOVE-workbench-ui,account-success,,8
+apps/web/components/views/account-success/views/cs-accounts-view.tsx,MOVE-workbench-ui,account-success,,1
+apps/web/components/views/account-success/views/cs-contacts-view.tsx,MOVE-workbench-ui,account-success,,8
+apps/web/components/views/account-success/views/cs-meetings-view.tsx,MOVE-workbench-ui,account-success,,8
+apps/web/components/views/engineering/views/bugs-view.tsx,MOVE-workbench-ui,productengineering,,154
+apps/web/components/views/marketing/views/leads-view.tsx,MOVE-workbench-ui,marketing,,167
+apps/web/components/views/support/views/analytics-view.tsx,MOVE-workbench-ui,support,,220
+apps/web/components/views/support/views/customers-view.tsx,MOVE-workbench-ui,support,,243
+apps/web/components/views/support/views/dashboard-view.tsx,MOVE-workbench-ui,support,,220
+apps/web/components/views/support/views/fabric-admin-view.tsx,MOVE-workbench-ui,support,,245
+apps/web/components/views/support/views/knowledge-view.tsx,MOVE-workbench-ui,support,,830
+apps/web/components/views/support/views/satisfaction-view.tsx,MOVE-workbench-ui,support,,245
+apps/web/components/views/support/views/sessions-view.tsx,MOVE-workbench-ui,support,,379
+apps/web/components/views/support/views/sla-dashboard-view.tsx,MOVE-workbench-ui,support,,220
+apps/web/components/views/support/views/tickets-view.tsx,MOVE-workbench-ui,support,,211
+apps/web/components/workbench/account-success-workbench.tsx,MOVE-workbench-ui,account-success,legacy workbench,47
+apps/web/components/workbench/bizops-workbench.tsx,MOVE-workbench-ui,operations,legacy workbench,47
+apps/web/components/workbench/engineering-workbench.tsx,MOVE-workbench-ui,productengineering,legacy workbench,47
+apps/web/components/workbench/finance-workbench.tsx,MOVE-workbench-ui,finance,legacy workbench,47
+apps/web/components/workbench/marketing-workbench.tsx,MOVE-workbench-ui,marketing,legacy workbench,47
+apps/web/components/workbench/revops-workbench.tsx,MOVE-workbench-ui,revops,legacy workbench,47
+apps/web/components/workbench/sales-workbench.tsx,MOVE-workbench-ui,sales,legacy workbench,47
+apps/web/components/workbenches/personal-activity-workbench.tsx,MOVE-workbench-ui,personal,legacy workbench,216
+apps/web/components/workspace/founder-dashboard.tsx,MOVE-workbench-ui,founderops,legacy workbench,71
+apps/web/lib/projection-registry/work/account-success.ts,MOVE-workbench-ui,account-success,,2
+apps/web/lib/projection-registry/work/businessops.ts,MOVE-workbench-ui,operations,,2
+apps/web/lib/projection-registry/work/content.ts,MOVE-workbench-ui,content,,2
+apps/web/lib/projection-registry/work/engineering.ts,MOVE-workbench-ui,productengineering,,204
+apps/web/lib/projection-registry/work/finance.ts,MOVE-workbench-ui,finance,,2
+apps/web/lib/projection-registry/work/founder.ts,MOVE-workbench-ui,founderops,,2
+apps/web/lib/projection-registry/work/founderops.ts,MOVE-workbench-ui,founderops,,2
+apps/web/lib/projection-registry/work/humanresources.ts,MOVE-workbench-ui,humanresources,,2
+apps/web/lib/projection-registry/work/legal.ts,MOVE-workbench-ui,legal,,2
+apps/web/lib/projection-registry/work/marketing.ts,MOVE-workbench-ui,marketing,,2
+apps/web/lib/projection-registry/work/operations.ts,MOVE-workbench-ui,operations,,2
+apps/web/lib/projection-registry/work/ops.ts,MOVE-workbench-ui,ops,,2
+apps/web/lib/projection-registry/work/personal.ts,MOVE-workbench-ui,personal,,2
+apps/web/lib/projection-registry/work/productengineering.ts,MOVE-workbench-ui,productengineering,,2
+apps/web/lib/projection-registry/work/revops.ts,MOVE-workbench-ui,revops,,2
+apps/web/lib/projection-registry/work/sales.ts,MOVE-workbench-ui,sales,,2
+apps/web/lib/projection-registry/work/service.ts,MOVE-workbench-ui,service,,2
+apps/web/lib/projection-registry/work/support.ts,MOVE-workbench-ui,support,,2
+apps/web/lib/projection-registry/work/technical-account-success.ts,MOVE-workbench-ui,technical-account-success,,2
+packages/domain-shells/account-success-shell-redesigned.tsx,RETIRE-orphan,mixed,"no package.json, no importers",505
+packages/domain-shells/account-success-shell-v0.tsx,RETIRE-orphan,mixed,"no package.json, no importers",388
+packages/domain-shells/account-success-shell.tsx,RETIRE-orphan,mixed,"no package.json, no importers",374
+packages/domain-shells/components/theme-switcher.tsx,RETIRE-orphan,mixed,"no package.json, no importers",75
+packages/domain-shells/hooks/index.ts,RETIRE-orphan,mixed,"no package.json, no importers",27
+packages/domain-shells/hooks/use-workbench-integration.ts,RETIRE-orphan,mixed,"no package.json, no importers",400
+packages/domain-shells/index.ts,RETIRE-orphan,mixed,"no package.json, no importers",56
+packages/domain-shells/intelligence-overlay-enhanced.tsx,RETIRE-orphan,mixed,"no package.json, no importers",361
+packages/domain-shells/utils/branding.ts,RETIRE-orphan,mixed,"no package.json, no importers",214
+packages/domain-shells/workbenches/components/cross-domain-context.tsx,RETIRE-orphan,mixed,"no package.json, no importers",179
+packages/domain-shells/workbenches/components/data-gap-prompt.tsx,RETIRE-orphan,mixed,"no package.json, no importers",129
+packages/domain-shells/workbenches/components/spine-card.tsx,RETIRE-orphan,mixed,"no package.json, no importers",134
+packages/domain-shells/workbenches/foundation/metric-engine.test.ts,RETIRE-orphan,mixed,"no package.json, no importers",107
+packages/domain-shells/workbenches/foundation/metric-engine.ts,RETIRE-orphan,mixed,"no package.json, no importers",289
+packages/domain-shells/workbenches/foundation/metrics-definitions.ts,RETIRE-orphan,mixed,"no package.json, no importers",350
+packages/domain-shells/workbenches/foundation/org-context.ts,RETIRE-orphan,mixed,"no package.json, no importers",420
+packages/domain-shells/workbenches/foundation/safe-expression.test.ts,RETIRE-orphan,mixed,"no package.json, no importers",95
+packages/domain-shells/workbenches/foundation/safe-expression.ts,RETIRE-orphan,mixed,"no package.json, no importers",183
+packages/domain-shells/workbenches/foundation/spine-types.ts,RETIRE-orphan,mixed,"no package.json, no importers",204
+packages/domain-shells/workbenches/index.ts,RETIRE-orphan,mixed,"no package.json, no importers",55
+packages/domain-shells/workbenches/sales-revops-workbench.tsx,RETIRE-orphan,mixed,"no package.json, no importers",310
+packages/workbench-config/src/domain-access.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,85
+packages/workbench-config/src/domain-access.ts,SPLIT-platform-vs-solution,shared,keep policy; replace solution-derived MANAGED_DOMAIN_CATALOG with platform-owned ID list,233
+packages/workbench-config/src/domain-catalog.ts,SPLIT-platform-vs-solution,shared,keep surface routing; landing copy to solutions,713
+packages/workbench-config/src/domain-estate.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,154
+packages/workbench-config/src/domain-estate.ts,SPLIT-platform-vs-solution,shared,keep labels/ids allowlist; titles/notes to solutions,408
+packages/workbench-config/src/domain-pricing-contract.adversarial.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,585
+packages/workbench-config/src/domain-shell-ia.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,67
+packages/workbench-config/src/domain-shell-ia.ts,SPLIT-platform-vs-solution,shared,keep SHARED_SHELL_NAV; DOMAIN_SHELL_WORK_MENUS to solutions,962
+packages/workbench-config/src/domain-workbenches.ts,SPLIT-platform-vs-solution,shared,keep common hosts; per-domain workbench rows to solutions,248
+packages/workbench-config/src/m2-challenger-stress.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,487
+packages/workbench-config/src/roles.ts,SPLIT-platform-vs-solution,shared,keep PLATFORM_MODULES; per-domain role configs to solutions,549
+packages/workbench-config/src/runtime-ownership.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,43
+packages/workbench-config/src/solution-entry-contract.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,166
+packages/workbench-config/src/solution-entry-contract.ts,SPLIT-platform-vs-solution,shared,keep id->operational projection map; copy to solutions,256
+packages/workbench-config/src/work-packages.test.ts,SPLIT-platform-vs-solution,shared,test follows its module,176
+packages/workbench-config/src/work-packages.ts,SPLIT-platform-vs-solution,shared,keep composeWorkMenu; per-domain packages to solutions,345
+packages/workbench-config/src/agent-activation-policy.ts,STAY-platform-authority,shared,routing/authority/shell runtime,96
+packages/workbench-config/src/canonical/projections.ts,STAY-platform-authority,shared,routing/authority/shell runtime,251
+packages/workbench-config/src/domain-pricing-contract.test.ts,STAY-platform-authority,shared,test follows its module,224
+packages/workbench-config/src/domain-pricing-contract.ts,STAY-platform-authority,shared,routing/authority/shell runtime,319
+packages/workbench-config/src/domain-resolution.test.ts,STAY-platform-authority,shared,test follows its module,153
+packages/workbench-config/src/domain-resolution.ts,STAY-platform-authority,shared,routing/authority/shell runtime,177
+packages/workbench-config/src/entry-hosts.ts,STAY-platform-authority,shared,routing/authority/shell runtime,218
+packages/workbench-config/src/generated/navigation.ts,STAY-platform-authority,shared,routing/authority/shell runtime,2076
+packages/workbench-config/src/generated/roles.ts,STAY-platform-authority,shared,routing/authority/shell runtime,669
+packages/workbench-config/src/hosts.ts,STAY-platform-authority,shared,routing/authority/shell runtime,99
+packages/workbench-config/src/index.ts,STAY-platform-authority,shared,routing/authority/shell runtime,363
+packages/workbench-config/src/navigation.test.ts,STAY-platform-authority,shared,test follows its module,132
+packages/workbench-config/src/navigation.ts,STAY-platform-authority,shared,routing/authority/shell runtime,19
+packages/workbench-config/src/platform-surfaces.ts,STAY-platform-authority,shared,routing/authority/shell runtime,65
+packages/workbench-config/src/product-routes.test.ts,STAY-platform-authority,shared,test follows its module,69
+packages/workbench-config/src/product-routes.ts,STAY-platform-authority,shared,routing/authority/shell runtime,405
+packages/workbench-config/src/projection-profile.ts,STAY-platform-authority,shared,routing/authority/shell runtime,71
+packages/workbench-config/src/projection-registry/complete-manifest.ts,STAY-platform-authority,shared,routing/authority/shell runtime,69
+packages/workbench-config/src/projection-registry/donor-catalog.ts,STAY-platform-authority,shared,routing/authority/shell runtime,808
+packages/workbench-config/src/projection-registry/hosts.ts,STAY-platform-authority,shared,routing/authority/shell runtime,99
+packages/workbench-config/src/projection-registry/registry.ts,STAY-platform-authority,shared,routing/authority/shell runtime,195
+packages/workbench-config/src/projection-registry/types.ts,STAY-platform-authority,shared,routing/authority/shell runtime,175
+packages/workbench-config/src/projection-registry/workbook-runtime-views.ts,STAY-platform-authority,shared,routing/authority/shell runtime,119
+packages/workbench-config/src/sidebar-nav.test.ts,STAY-platform-authority,shared,test follows its module,81
+packages/workbench-config/src/sidebar-nav.ts,STAY-platform-authority,shared,routing/authority/shell runtime,268
+packages/workbench-config/src/template-action-capabilities.test.ts,STAY-platform-authority,shared,test follows its module,23
+packages/workbench-config/src/template-action-capabilities.ts,STAY-platform-authority,shared,routing/authority/shell runtime,40
+packages/workbench-config/src/types.ts,STAY-platform-authority,shared,routing/authority/shell runtime,647
+packages/workbench-config/src/vercel-entry.test.ts,STAY-platform-authority,shared,test follows its module,38
+packages/workbench-config/src/vercel-entry.ts,STAY-platform-authority,shared,routing/authority/shell runtime,96
+packages/workbench-config/src/work-profile.test.ts,STAY-platform-authority,shared,test follows its module,29
+packages/workbench-config/src/work-profile.ts,STAY-platform-authority,shared,routing/authority/shell runtime,112
+packages/workbench-config/src/workbench-shell.test.ts,STAY-platform-authority,shared,test follows its module,130
+packages/workbench-config/src/workbench-shell.ts,STAY-platform-authority,shared,routing/authority/shell runtime,207
+apps/web/components/domain-views/dashboard-measurements.ts,STAY-workbench-runtime,shared,,39
+apps/web/components/domain-views/dashboard-recovery.test.tsx,STAY-workbench-runtime,shared,,149
+apps/web/components/domain-views/domain-view-adapter.tsx,STAY-workbench-runtime,shared,,1942
+apps/web/components/domain-views/domain-view-display-names.ts,STAY-workbench-runtime,shared,,127
+apps/web/components/domain-views/domain-view-spine-bridge.test.ts,STAY-workbench-runtime,shared,,23
+apps/web/components/domain-views/domain-view-spine-bridge.ts,STAY-workbench-runtime,shared,,46
+apps/web/components/domain-views/domain-view-ssot-loaders.generated.tsx,STAY-workbench-runtime,shared,,194
+apps/web/components/domain-views/domain-views-catalog.ts,STAY-workbench-runtime,shared,,164
+apps/web/components/domain-views/domain-views-ssot.test.ts,STAY-workbench-runtime,shared,,109
+apps/web/components/domain-views/domain-views-ssot.ts,STAY-workbench-runtime,shared,,228
+apps/web/components/domain-views/registry.ts,STAY-workbench-runtime,shared,,10
+apps/web/components/domain-views/shared-views/knowledge-hub.tsx,STAY-workbench-runtime,shared,,55
+apps/web/components/domain-views/shared-views/product-view.tsx,STAY-workbench-runtime,shared,,64
+apps/web/components/domain-views/shared-views/readiness-bar.tsx,STAY-workbench-runtime,shared,,44
+apps/web/components/domain-views/spine-projection.ts,STAY-workbench-runtime,shared,,65
+apps/web/components/domain-views/view-export-bindings.json,STAY-workbench-runtime,shared,,165
+apps/web/components/domain-views/workbench/active-context-provider.tsx,STAY-workbench-runtime,shared,,20
+apps/web/components/domain-views/workbench/entity-kanban.tsx,STAY-workbench-runtime,shared,,1
+apps/web/components/domain-views/workbench/entity-list.tsx,STAY-workbench-runtime,shared,,1
+apps/web/components/domain-views/workbench/twin-placement.tsx,STAY-workbench-runtime,shared,,9
+apps/web/components/l1/README.md,STAY-workbench-runtime,shared,,36
+apps/web/components/l1/domain-aliases.ts,STAY-workbench-runtime,shared,,76
+apps/web/components/l1/domain-route-manifest.ts,STAY-workbench-runtime,shared,,292
+apps/web/components/l1/domain-types.ts,STAY-workbench-runtime,shared,,228
+apps/web/components/l1/domain-view-registry.tsx,STAY-workbench-runtime,shared,,1534
+apps/web/components/l1/domain-view-runtime-index.ts,STAY-workbench-runtime,shared,,771
+apps/web/components/l1/domain-view-runtime-registry.test.ts,STAY-workbench-runtime,shared,,115
+apps/web/components/l1/domain-view-runtime-registry.tsx,STAY-workbench-runtime,shared,,796
+apps/web/components/l1/domain-view-runtime-resolver-stress.test.ts,STAY-workbench-runtime,shared,,324
+apps/web/components/l1/l1-domain-views-ssot.ts,STAY-workbench-runtime,shared,,2
+apps/web/components/l1/m1-challenger-domain-views.test.ts,STAY-workbench-runtime,shared,,445
+apps/web/components/l1/milestone-m1-canonical-parity.test.ts,STAY-workbench-runtime,shared,,156
+apps/web/components/l1/production-fixture-guard.test.tsx,STAY-workbench-runtime,shared,,136
+apps/web/components/l1/shared/domain-view-presets.ts,STAY-workbench-runtime,shared,,186
+apps/web/components/l1/shared/editable-domain-view.test.tsx,STAY-workbench-runtime,shared,,1170
+apps/web/components/l1/shared/editable-domain-view.tsx,STAY-workbench-runtime,shared,,1624
+apps/web/components/l1/shared/m3-challenger-blank-workspace.test.tsx,STAY-workbench-runtime,shared,,739
+apps/web/components/l1/shared/operational-kpi-values.test.ts,STAY-workbench-runtime,shared,,65
+apps/web/components/l1/shared/operational-kpi-values.ts,STAY-workbench-runtime,shared,,47
+apps/web/components/l1/spine-projection.ts,STAY-workbench-runtime,shared,,153
+apps/web/components/l1/views/knowledge-hub.tsx,STAY-workbench-runtime,shared,,55
+apps/web/components/l1/views/product-view.tsx,STAY-workbench-runtime,shared,,64
+apps/web/components/l1/workbench/active-context-provider.tsx,STAY-workbench-runtime,shared,,20
+apps/web/components/l1/workbench/entity-kanban.tsx,STAY-workbench-runtime,shared,,73
+apps/web/components/l1/workbench/entity-list.tsx,STAY-workbench-runtime,shared,,77
+apps/web/components/l1/workbench/twin-placement.tsx,STAY-workbench-runtime,shared,,13
+apps/web/components/views/admin-dashboard-view.test.tsx,STAY-workbench-runtime,shared,,35
+apps/web/components/views/admin-dashboard-view.tsx,STAY-workbench-runtime,shared,,85
+apps/web/components/views/agent-runtime-view.tsx,STAY-workbench-runtime,shared,,154
+apps/web/components/views/architecture-view.tsx,STAY-workbench-runtime,shared,,453
+apps/web/components/views/brainstorming-view.tsx,STAY-workbench-runtime,shared,,310
+apps/web/components/views/campaigns-view.tsx,STAY-workbench-runtime,shared,,341
+apps/web/components/views/client-detail-view.tsx,STAY-workbench-runtime,shared,,855
+apps/web/components/views/clients-view.tsx,STAY-workbench-runtime,shared,,461
+apps/web/components/views/command-center-view.tsx,STAY-workbench-runtime,shared,,127
+apps/web/components/views/connected-ecosystem-view.tsx,STAY-workbench-runtime,shared,,1
+apps/web/components/views/connector-lookup-state.test.tsx,STAY-workbench-runtime,shared,,87
+apps/web/components/views/connector-marketplace.tsx,STAY-workbench-runtime,shared,,1670
+apps/web/components/views/content-library-view.tsx,STAY-workbench-runtime,shared,,319
+apps/web/components/views/customer-zero-view.tsx,STAY-workbench-runtime,shared,,339
+apps/web/components/views/data-flow-view.tsx,STAY-workbench-runtime,shared,,469
+apps/web/components/views/data-sources-view.tsx,STAY-workbench-runtime,shared,,280
+apps/web/components/views/deals-view.tsx,STAY-workbench-runtime,shared,,279
+apps/web/components/views/evidence-view.tsx,STAY-workbench-runtime,shared,,113
+apps/web/components/views/home-ia-surface.tsx,STAY-workbench-runtime,shared,,10
+apps/web/components/views/home-ia-view.test.tsx,STAY-workbench-runtime,shared,,145
+apps/web/components/views/home-ia-view.tsx,STAY-workbench-runtime,shared,,865
+apps/web/components/views/integrations-view.tsx,STAY-workbench-runtime,shared,,68
+apps/web/components/views/knowledge-view.tsx,STAY-workbench-runtime,shared,,828
+apps/web/components/views/leads-view.tsx,STAY-workbench-runtime,shared,,324
+apps/web/components/views/metrics-view.tsx,STAY-workbench-runtime,shared,,371
+apps/web/components/views/our-business-view.tsx,STAY-workbench-runtime,shared,,122
+apps/web/components/views/pipeline-view.tsx,STAY-workbench-runtime,shared,,213
+apps/web/components/views/products-view.tsx,STAY-workbench-runtime,shared,,282
+apps/web/components/views/projects-view.tsx,STAY-workbench-runtime,shared,,365
+apps/web/components/views/sales-hub-view.tsx,STAY-workbench-runtime,shared,,651
+apps/web/components/views/services-view.tsx,STAY-workbench-runtime,shared,,211
+apps/web/components/views/sessions-view.tsx,STAY-workbench-runtime,shared,,379
+apps/web/components/views/settings-view.tsx,STAY-workbench-runtime,shared,,833
+apps/web/components/views/strategic-hub-view.tsx,STAY-workbench-runtime,shared,,762
+apps/web/components/views/tasks-view.tsx,STAY-workbench-runtime,shared,,357
+apps/web/components/views/website-manager-view.tsx,STAY-workbench-runtime,shared,,633
+apps/web/components/views/workspace-view.tsx,STAY-workbench-runtime,shared,,371

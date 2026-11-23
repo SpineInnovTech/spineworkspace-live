@@ -54,7 +54,7 @@ it("forwards verified credentials and expected workspace and returns private sco
   expect(fetch).toHaveBeenCalledWith(
     "https://gateway.example.com/api/v1/mcp-inventory",
     expect.objectContaining({
-      redirect: "error",
+      redirect: "manual",
       cache: "no-store",
       headers: expect.objectContaining({
         authorization: "Bearer fixture-session",

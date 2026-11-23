@@ -55,7 +55,7 @@ export function consoleEnvironment(): ConsoleEnvironment {
   return process.env.VERCEL_ENV === "production" ? "production" : "development";
 }
 
-function resolvePlatformOwner(profile: UserProfile, tenantId: string): boolean {
+export function resolvePlatformOwner(profile: UserProfile, tenantId: string): boolean {
   return profile === "admin" && ownerTenants().has(tenantId);
 }
 

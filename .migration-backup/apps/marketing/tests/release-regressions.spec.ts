@@ -114,7 +114,7 @@ test("generic entry offers Account Success signup and fifteen explicit waitlists
 
 test("platform navigation has one usable link per destination", async ({ page }) => {
   await page.goto("/");
-  const region = page.getByRole("region", { name: "Parts of the workspace" });
+  const region = page.getByRole("navigation", { name: "Parts of the workspace" });
   await expect(region.getByRole("link")).toHaveCount(5);
   for (const name of ["Fabric", "Workbench", "Twin", "Runtime", "Spine Network"]) {
     const link = region.getByRole("link", { name, exact: true });

@@ -48,7 +48,7 @@ const CANONICAL_PROD = {
   knowledge: "spineworkspace-knowledge",
   loader: "spineworkspace-loader",
   "marketplace-installation": "spineworkspace-marketplace-installation",
-  "mcp-connector": "mcp-connector-prod",
+  "mcp-connector": "spineworkspace-mcp-connector",
   "mcp-pool": "spineworkspace-mcp-pool",
   pipeline: "spineworkspace-pipeline",
   "schema-ai": "spineworkspace-schema-ai",

@@ -220,37 +220,17 @@ id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 [env.prod.ai]
 binding = "AI"
 
-[[env.prod.durable_objects.bindings]]
-name = "TWIN_AGENT"
-class_name = "TwinAgent"
-
-[[env.prod.durable_objects.bindings]]
-name = "DISCOVERY_AGENT"
-class_name = "DiscoveryAgent"
-
-[[env.prod.durable_objects.bindings]]
-name = "SCHEMA_AGENT"
-class_name = "SchemaAgent"
-
-[[env.prod.durable_objects.bindings]]
-name = "TRIAGE_AGENT"
-class_name = "TriageAgent"
-
-[[env.prod.durable_objects.bindings]]
-name = "COWORKER_AGENT"
-class_name = "CollaborationLogAgent"
-
-[[env.prod.durable_objects.bindings]]
-name = "ADAPTIVE_AUTOTUNER_AGENT"
-class_name = "AdaptiveAutotunerAgent"
-
-[[env.prod.durable_objects.bindings]]
-name = "CONFIGURATION_AGENT"
-class_name = "ConfigurationAgent"
-
-[[env.prod.durable_objects.bindings]]
-name = "TENANT_BRAIN"
-class_name = "TenantBrainDO"
+[env.prod.durable_objects]
+bindings = [
+  { name = "TWIN_AGENT", class_name = "TwinAgent" },
+  { name = "DISCOVERY_AGENT", class_name = "DiscoveryAgent" },
+  { name = "SCHEMA_AGENT", class_name = "SchemaAgent" },
+  { name = "TRIAGE_AGENT", class_name = "TriageAgent" },
+  { name = "COWORKER_AGENT", class_name = "CollaborationLogAgent" },
+  { name = "ADAPTIVE_AUTOTUNER_AGENT", class_name = "AdaptiveAutotunerAgent" },
+  { name = "CONFIGURATION_AGENT", class_name = "ConfigurationAgent" },
+  { name = "TENANT_BRAIN", class_name = "TenantBrainDO" }
+]
 
 # Service bindings — names match gateway prod ring (spineworkspace-*).
 [[env.prod.services]]

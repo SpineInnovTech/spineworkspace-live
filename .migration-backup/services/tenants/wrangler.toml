@@ -59,6 +59,7 @@ kv_namespaces = []
 services = []
 
 [env.production.vars]
+ENVIRONMENT = "production"
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 
 [[env.production.d1_databases]]

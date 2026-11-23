@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Banner, PlatformBadge } from "@spineworkspace/design-system";
+import { Banner, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import type { OperatorActor } from "@/lib/operator/authority";
 import { OPERATOR_ROLE_LABELS } from "@/lib/operator/roles";
 import type { SupportAccessState } from "@/lib/operator/support-access";

@@ -11,6 +11,14 @@
 ## Current — 2026-11-13
 
 - Platform console ownership continues on `cursor/pixel-perfect-platform-df70`. Workspace scope, projection provenance, and Estate Hub recorded counts use the 16px console card. Verdict remains PARTIALLY COMPLETE. No authenticated browser pass. No deploy.
+## 2026-11-13 — Local MCP development
+
+- Gateway workbench transport: `/api/v1/mcp` and `/api/v1/mcp/sse` forward to the existing connector after the app session is verified.
+- Bridge aliases: `SPINE_GATEWAY_URL`, `SPINE_AUTH_TOKEN`. Public MCP host unchanged.
+- Handoff: `2026-11-13/session-local-mcp-development-cursor-handoff.md`.
+- Not deployed. `@spineworkspace/mcp-bridge` is private.
+
+## 2026-10-09 (remaining gaps)
 
 ## Now
 

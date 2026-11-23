@@ -97,7 +97,7 @@ it("sends only current session authority and expected workspace to the published
         "x-expected-workspace-id": "workspace",
       },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
     })
   );
 });

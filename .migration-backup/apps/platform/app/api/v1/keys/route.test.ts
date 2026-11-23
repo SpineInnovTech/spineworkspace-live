@@ -113,7 +113,7 @@ it("forwards verified session and exact current workspace, never caller authorit
     "x-tenant-id": "tenant-a",
     "x-expected-workspace-id": "workspace-a",
   });
-  expect(options.redirect).toBe("error");
+  expect(options.redirect).toBe("manual");
 });
 it("returns secret only for verified issuance; list/detail are strict metadata responses", async () => {
   forward.mockResolvedValueOnce(

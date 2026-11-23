@@ -1,0 +1,124 @@
+{
+  "schema": "spineworkspace/production-release-receipt/v1",
+  "status": "SUCCESS",
+  "sourceCommitSha": "23eecc909748cac3d533100368d788e0e9fc4922",
+  "mode": "release",
+  "runner": "Claude Code cloud session; founder-approved direct release (GitHub Actions and CircleCI unavailable)",
+  "releaseOrder": [
+    "spine",
+    "govern",
+    "signals",
+    "continuity",
+    "mcp-connector",
+    "loader",
+    "connector-sync",
+    "knowledge",
+    "iw-agent-runtime",
+    "hermes",
+    "workflow",
+    "mcp-pool",
+    "mcp-gateway"
+  ],
+  "serviceDeployments": [
+    {
+      "service": "spine",
+      "worker": "spineworkspace-spine",
+      "previousVersionId": "ce5986c5-9f74-4060-a3b5-e908adca99fc",
+      "deployedVersionId": "675ad55f-f4a4-4bd3-9ff7-0d1828f9de90"
+    },
+    {
+      "service": "govern",
+      "worker": "spineworkspace-govern",
+      "previousVersionId": "4efea572-ba38-4511-9736-4a550101456d",
+      "deployedVersionId": "894639fc-34d6-46a8-94f6-c2ffcf1a61e1"
+    },
+    {
+      "service": "signals",
+      "worker": "spineworkspace-signals",
+      "previousVersionId": "513a1852-7634-49a1-9710-71d9eedf9b63",
+      "deployedVersionId": "cd34f5be-dcf3-4c53-a9f7-5b01ec65b68a"
+    },
+    {
+      "service": "continuity",
+      "worker": "spineworkspace-continuity",
+      "previousVersionId": "321b825a-f0ba-4395-a848-dbef398cf0ef",
+      "deployedVersionId": "2d9365ae-bd93-45d3-8e56-f40f9db7b005"
+    },
+    {
+      "service": "mcp-connector",
+      "worker": "spineworkspace-mcp-connector",
+      "previousVersionId": "5c04755a-4a4f-49cd-a689-f9ca98d1923e",
+      "deployedVersionId": "b92568d5-c332-4955-a487-8b37d598b71c"
+    },
+    {
+      "service": "loader",
+      "worker": "spineworkspace-loader",
+      "previousVersionId": "69b5101f-3ef2-40ae-9086-07edd3a05f51",
+      "deployedVersionId": "44a9bd09-97a6-4722-b019-3831f392826d"
+    },
+    {
+      "service": "connector-sync",
+      "worker": "spineworkspace-connector-sync",
+      "previousVersionId": "96211a60-35f3-4b38-b797-c6259603f3e6",
+      "deployedVersionId": "04885fc2-2569-49e3-8f32-86b0ba837d17"
+    },
+    {
+      "service": "knowledge",
+      "worker": "spineworkspace-knowledge",
+      "previousVersionId": "cd088b29-e8d4-4d59-80db-03fd7812ac33",
+      "deployedVersionId": "d0f3fd83-369b-440f-bf2d-1eb000c1be62"
+    },
+    {
+      "service": "iw-agent-runtime",
+      "worker": "spineworkspace-agent-runtime",
+      "previousVersionId": "85bdcf25-914e-4937-8dd3-303e22d420c9",
+      "deployedVersionId": "82ca534a-ec1c-4683-956e-daa9378b4764"
+    },
+    {
+      "service": "hermes",
+      "worker": "spineworkspace-hermes",
+      "previousVersionId": "6db0cfc6-5365-43cd-9b8b-bf96cf7dbba9",
+      "deployedVersionId": "68352a6d-979b-4823-8c03-f8c2bdc27e2a"
+    },
+    {
+      "service": "workflow",
+      "worker": "spineworkspace-workflow",
+      "previousVersionId": "4e109ec2-ef06-468f-962b-60e15c5f78e2",
+      "deployedVersionId": "56f22631-b272-4c7d-ad12-e8db412379c6"
+    },
+    {
+      "service": "mcp-pool",
+      "worker": "spineworkspace-mcp-pool",
+      "previousVersionId": "2917eb5e-54b9-4670-8dfb-4aa7995e1f28",
+      "deployedVersionId": "1228a75f-bc12-4a07-920c-a97b33e6ee7c"
+    },
+    {
+      "service": "mcp-gateway",
+      "worker": "spineworkspace-mcp-gateway",
+      "previousVersionId": "f3c21605-b177-4066-aedf-45d3ca516347",
+      "deployedVersionId": "19c5f4be-401a-463a-856f-ed498b3476d3"
+    }
+  ],
+  "postReleaseVerification": {
+    "gatewayHealth": "PASS",
+    "mcpConnectorEndpoint": "PASS",
+    "mcpGatewayHealth": "PASS",
+    "frontendSmokeWeb": "PASS",
+    "frontendSmokePlatform": "PASS"
+  },
+  "rollbackReference": {
+    "spine": "ce5986c5-9f74-4060-a3b5-e908adca99fc",
+    "govern": "4efea572-ba38-4511-9736-4a550101456d",
+    "signals": "513a1852-7634-49a1-9710-71d9eedf9b63",
+    "continuity": "321b825a-f0ba-4395-a848-dbef398cf0ef",
+    "mcp-connector": "5c04755a-4a4f-49cd-a689-f9ca98d1923e",
+    "loader": "69b5101f-3ef2-40ae-9086-07edd3a05f51",
+    "connector-sync": "96211a60-35f3-4b38-b797-c6259603f3e6",
+    "knowledge": "cd088b29-e8d4-4d59-80db-03fd7812ac33",
+    "iw-agent-runtime": "85bdcf25-914e-4937-8dd3-303e22d420c9",
+    "hermes": "6db0cfc6-5365-43cd-9b8b-bf96cf7dbba9",
+    "workflow": "4e109ec2-ef06-468f-962b-60e15c5f78e2",
+    "mcp-pool": "2917eb5e-54b9-4670-8dfb-4aa7995e1f28",
+    "mcp-gateway": "f3c21605-b177-4066-aedf-45d3ca516347"
+  }
+}

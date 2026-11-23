@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { configurationPayloadSchema } from "@spineworkspace/contracts";
-import { Banner, Button, Input, Label, Panel, Textarea } from "@spineworkspace/design-system";
+import { Banner, Button, Input, Label, Panel, Textarea } from "@spineworkspace/design-system/primitives";
 import { ConsoleSelect } from "@/components/console/console-fields";
 import type { BoardScope } from "@/lib/board-scope";
 import { BoardApiError, saveDraft, type ConfigVersion } from "@/lib/board-client";

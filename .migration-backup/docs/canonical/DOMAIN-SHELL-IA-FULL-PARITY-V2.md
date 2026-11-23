@@ -4,6 +4,13 @@
 **Machine source of truth:** `packages/workbench-config/src/domain-shell-ia.ts` (`DOMAIN_SHELL_IA_VERSION = domain-shell-ia.v2-full-parity`)
 **Tests:** `packages/workbench-config/src/domain-shell-ia.test.ts`
 
+> **Reconciliation note (2026-11-15):** The 13 shell ids below are implementation identities. The
+> founder's 13 *business domains* map onto them many-to-many — see
+> [`45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md`](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md) §2 (decision D-01).
+> Every view of this lock is enumerated with its wiring status in
+> [`43-WORKBENCH-MASTER-REGISTRY.md`](43-WORKBENCH-MASTER-REGISTRY.md). The "Twin agents" column counts
+> domain coordinator agents working under the one Twin; their "… Twin" labels are gap G-48.
+
 ## Locked rules
 
 1. **Blank-first:** Every domain `Dashboard`, My Work / My Team / My Organization view, and Canvas starts clean (no demo rows, fabricated metrics, or synthetic accounts).

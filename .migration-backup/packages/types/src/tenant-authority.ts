@@ -472,9 +472,11 @@ export interface ContinuityAccessDecision {
 // ---------------------------------------------------------------------------
 
 export type MembershipAuditAction =
+  | "invitation.created"
   | "invitation.accepted"
   | "invitation.rejected"
   | "membership.removed"
+  | "membership.recovery_invited"
   | "consent.recorded"
   | "consent.revoked"
   | "continuity.decided"

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Banner } from "@spineworkspace/design-system";
+import { usePathname } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+import { Banner, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import type { NavGroup } from "@/lib/navigation-catalog";
-import { withTwinHomeShortcut } from "@/lib/console-navigation";
+import { activeConsoleGroup, matchesConsoleRoute, withTwinHomeShortcut } from "@/lib/console-navigation";
 import { BoardScopeProvider } from "@/lib/board-scope-context";
 import { ConsoleSidebar } from "./console-sidebar";
 import { ConsoleHeader } from "./console-header";
@@ -26,7 +28,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
   groups: NavGroup[];
   controlGroup: NavGroup | null;
   surface: "console" | "control";
-  session?: { ownerOrigin: string | null; loginUrl: string | null };
+  session?: { authUrl: string | null };
   children: ReactNode;
 }) {
   const [twinOpen, setTwinOpen] = useState(false);
@@ -46,21 +48,25 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
     return () => document.removeEventListener("keydown", dismiss);
   }, [sidebarOpen]);
 
+  // Layout of the scratch-built Figma Make shell: a full-width shell bar, the navigation
+  // below it, and a context bar above the page. The page scrolls inside <main>.
   return (
     <BoardScopeProvider scope={viewer}>
-    <div className="flex h-dvh overflow-hidden bg-background text-foreground">
-      <a href="#console-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:p-3">Skip to content</a>
-      {sidebarOpen ? <button type="button" className="fixed inset-0 z-30 bg-black/30 md:hidden" aria-label="Dismiss navigation" onClick={closeSidebar} /> : null}
-      <ConsoleSidebar viewer={viewer} groups={navigation} controlGroup={controlGroup} surface={surface}
-        isOpen={sidebarOpen} collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} onClose={closeSidebar} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <ConsoleHeader viewer={viewer} groups={navigation} controlGroup={controlGroup} surface={surface}
-          navigationOpen={sidebarOpen} twinOpen={twinOpen} onMenuClick={() => setSidebarOpen((value) => !value)} onTwinClick={() => setTwinOpen((value) => !value)} />
-        {session && <PlatformSessionRenewal scope={{ userId: viewer.userId, tenantId: viewer.tenantId, workspaceId: viewer.workspaceId }}
-          ownerOrigin={session.ownerOrigin} loginUrl={session.loginUrl} />}
-        <div className="flex min-h-0 flex-1">
-          <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto bg-muted/40">{children}</main>
-          {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
+    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+      <a href="#console-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[60] focus:rounded focus:bg-background focus:p-3">Skip to content</a>
+      <ConsoleHeader viewer={viewer} groups={navigation} controlGroup={controlGroup} surface={surface}
+        navigationOpen={sidebarOpen} twinOpen={twinOpen} onMenuClick={() => setSidebarOpen((value) => !value)} onTwinClick={() => setTwinOpen((value) => !value)} />
+      <div className="relative flex min-h-0 flex-1">
+        {sidebarOpen ? <button type="button" className="fixed inset-x-0 bottom-0 top-12 z-40 bg-foreground/20 backdrop-blur-sm md:hidden" aria-label="Dismiss navigation" onClick={closeSidebar} /> : null}
+        <ConsoleSidebar viewer={viewer} groups={navigation} controlGroup={controlGroup} surface={surface}
+          isOpen={sidebarOpen} collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} onClose={closeSidebar} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <ConsoleContextBar groups={navigation} controlGroup={controlGroup} surface={surface} environment={viewer.environment} />
+          {session && <PlatformSessionRenewal authUrl={session.authUrl} />}
+          <div className="flex min-h-0 flex-1">
+            <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+            {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
+          </div>
         </div>
       </div>
     </div>
@@ -68,6 +74,43 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
   );
 }
 
-export function ControlBoundaryNotice() {
-  return <Banner variant="policy" title="Platform Control Board" className="mx-4 mt-4 lg:mx-6">Operator boundary. This surface is authorized server-side for a platform-owner principal and grants no access to customer business data.</Banner>;
+/** Where the viewer is, from the same server-filtered navigation, and which environment answers. */
+export function ConsoleContextBar({ groups, controlGroup, surface, environment }: {
+  groups: NavGroup[];
+  controlGroup: NavGroup | null;
+  surface: "console" | "control";
+  environment: ViewerFacts["environment"];
+}) {
+  const pathname = usePathname() ?? "/";
+  const pool = surface === "control" && controlGroup ? [controlGroup] : groups;
+  const groupId = activeConsoleGroup(pathname, pool);
+  const group = pool.find((entry) => entry.id === groupId) ?? null;
+  const page = group?.destinations
+    .filter((destination) => matchesConsoleRoute(pathname, destination.route))
+    .sort((a, b) => b.route.length - a.route.length)[0] ?? null;
+  const area = surface === "control" ? "Legacy Control Board" : "Platform";
+  const production = environment === "production";
+  return (
+    <div className="relative z-10 flex min-h-12 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 shadow-sm backdrop-blur-md">
+      <nav aria-label="Current location" className="min-w-0">
+        <ol className="flex min-w-0 items-center gap-2 text-xs">
+          <li className="truncate text-muted-foreground">{group && surface === "console" ? group.label : area}</li>
+          {page ? <>
+            <li aria-hidden="true"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
+            <li aria-current="page" className="truncate font-semibold">{page.label}</li>
+          </> : null}
+        </ol>
+      </nav>
+      <div className="ml-auto flex items-center gap-2">
+        <PlatformBadge variant={production ? "success" : "warning"} className="capitalize">
+          <span className={`size-1.5 rounded-full ${production ? "bg-success" : "bg-warning"}`} aria-hidden="true" />
+          {environment}
+        </PlatformBadge>
+      </div>
+    </div>
+  );
+}
+
+export function ControlBoundaryNotice({ consoleUrl }: { consoleUrl?: string | null }) {
+  return <Banner variant="policy" title="Legacy Platform Control Board" className="mx-4 mt-4 lg:mx-6">This compatibility surface retains existing operator functions and grants no access to customer business data.{consoleUrl ? <> <a href={consoleUrl} referrerPolicy="no-referrer" rel="noreferrer" className="underline">Open Platform Console</a> for the dedicated operations application.</> : null}</Banner>;
 }

@@ -43,7 +43,7 @@ import {
   Button,
   LogoPrimaryInline,
   PlatformBadge,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole } from "@/lib/navigation-catalog";
 import { workspaceLoginHref } from "@/lib/runtime-url-bindings";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";

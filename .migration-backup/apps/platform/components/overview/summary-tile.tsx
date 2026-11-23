@@ -7,7 +7,7 @@ import {
   StatusDot,
   type OperationalState,
   type StatusTone,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 /**
  * One stamped tile. The value renders only for `ok` / `stale`; every other

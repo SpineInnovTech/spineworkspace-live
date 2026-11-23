@@ -111,7 +111,7 @@ export async function loadWorkspaceApprovalPlan(planId: string, scope: ApprovalR
           "x-tenant-id": scope.tenantId,
           "x-workspace-id": scope.workspaceId,
         },
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(8_000),
       })
     );

@@ -1,6 +1,6 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import Link from "next/link";
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsolePage } from "@/components/console/module-page";
 import { PlatformEnvironmentPicker } from "@/components/platform/platform-environment-picker";
 import { loadPlatformUrlBindingsSnapshot } from "@/lib/server/platform-url-bindings";

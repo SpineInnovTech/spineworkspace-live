@@ -37,7 +37,7 @@ describe("Platform workspace discovery", () => {
     expect(fetcher).toHaveBeenCalledWith("https://gateway.fixture/api/v1/workspace/discovery", expect.objectContaining({
       headers: { authorization: "Bearer fixture-session", "x-tenant-id": "tenant" },
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
     }));
   });
 

@@ -41,8 +41,8 @@ export interface PlatformConnectorProvision {
  * Every reusable connector implementation is registered at Platform scope.
  * Sampling a connector for a test never changes this complete inventory.
  */
-export const PLATFORM_CONNECTOR_PROVISION: readonly PlatformConnectorProvision[] =
-  CONNECTOR_CATALOG.map((connector) => ({
+export const PLATFORM_CONNECTOR_PROVISION: readonly PlatformConnectorProvision[] = [
+  ...CONNECTOR_CATALOG.map((connector): PlatformConnectorProvision => ({
     resourceId: `connector:${connector.id}`,
     connectorId: connector.id,
     name: connector.name,
@@ -53,7 +53,16 @@ export const PLATFORM_CONNECTOR_PROVISION: readonly PlatformConnectorProvision[]
         ? "managed"
         : "host_managed",
     supportedBindingSubjects: ["user", "organization"],
-  }));
+  })),
+  {
+    resourceId: "connector:iw-spine-network",
+    connectorId: "iw-spine-network",
+    name: "Spine Network MCP",
+    implementationScope: "platform",
+    provisioningPlane: "managed",
+    supportedBindingSubjects: ["user", "organization"],
+  },
+];
 
 function testSeedIndex(seed: string, length: number): number {
   if (!seed.trim()) throw new Error("connector_test_seed_required");
@@ -109,6 +118,9 @@ export const ACCELERATOR_CATALOG: AcceleratorCatalogEntry[] = [
   { id: "hr", name: "HR Accelerator", required_connector_ids: [] },
 ];
 
+/** Published Spine Network MCP address. Local dev may override it with SPINE_NETWORK_MCP_URL. */
+export const SPINE_NETWORK_MCP_ENDPOINT = "https://mcp.spineworkspace.com/mcp";
+
 export interface McpServerEntry {
   id: string;
   name: string;
@@ -126,13 +138,14 @@ export interface McpToolEntry {
   required_connector_ids: string[];
 }
 
-/** Public MCP entries. Backend MCP services never appear in the Product catalog. */
+/** Public MCP entries. Spine Network MCP is the one published connector in the product marketplace. */
 export const MCP_SERVERS: McpServerEntry[] = [
   {
     id: "iw-spine-network",
     name: "Spine Network MCP",
     description:
       "One Spine Workspace MCP connection with 29 governed public semantic tools; cross-host capabilities follow runtime certification.",
+    endpoint: SPINE_NETWORK_MCP_ENDPOINT,
   },
 ];
 

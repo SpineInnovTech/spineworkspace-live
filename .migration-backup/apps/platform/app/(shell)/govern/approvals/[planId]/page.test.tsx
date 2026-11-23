@@ -34,7 +34,7 @@ vi.mock("@/components/console/module-page", () => ({
 vi.mock("@/components/shell/session-recovery", () => ({
   SessionRecovery: () => createElement("p", null, "Verify your session to continue"),
 }));
-vi.mock("@spineworkspace/design-system", () => {
+vi.mock("@spineworkspace/design-system/primitives", () => {
   const panel = ({ title, children }: { title?: string; children: ReactNode }) =>
     createElement("section", null, title, children);
   return {

@@ -11,7 +11,7 @@ import {
   CoreTableRow,
   consoleFieldLabelClass,
   Panel,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 import {
   parseDeveloperConsoleSnapshot,
   type DeveloperConsoleSnapshot,

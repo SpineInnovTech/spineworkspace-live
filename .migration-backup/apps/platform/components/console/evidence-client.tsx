@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import useSWR from "swr";
-import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system/primitives";
 import { consoleRecordClass } from "./console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";

@@ -270,3 +270,72 @@ To prevent architectural drift and superficial claims, implementation of the Thr
 2. **Workbench Adaptation Proof:** Verified multi-role projection assembly (Founder vs CSM vs Engineer) dynamically driven by Role × Department without duplicate database writes.
 3. **Twin Adaptation Proof:** Verified 10-step autonomous coordination where Twin schedules sub-agents, awaits human approval, verifies Hermes execution receipts, and commits reconciled state to Spine Fabric.
 4. **Boundary Verification:** Continuous strict compliance with repository architecture rules R1 through R24.
+
+---
+
+## 9. Auto-Tuning control contract (reconciled 2026-11-15 — PROPOSED, decision D-06)
+
+**Added by:** [ADR-2026-11-15-02](adr/ADR-2026-11-15-02-canonical-documentation-reconciliation.md) (PROPOSED).
+**Lineage:** archive `02_ADAPTIVE_WORKBENCH_AND_AUTO_TUNING_SPEC.md` (freeze 2026-07-27) and the
+Adaptive Workbench Auto-Tuner discussions (record S-05). **Authority:** subordinate to
+[ADR-2026-11-13-02](adr/ADR-2026-11-13-02-learning-fabric.md): Spine decides what is true, Governance what
+is allowed, the Capability Fabric what can be done; adaptive models learn what is likely useful. Auto-Tuning
+is a **consumer of the Learning Fabric**, not a separate control plane and not a fifth authority.
+
+### 9.1 Two tuners, one loop
+
+| Tuner | Tunes | Writes to | Never touches |
+| --- | --- | --- | --- |
+| **UI Auto-Tuner** (Adaptive Workbench) | Attention ordering, view order and defaults, navigation order, shortcuts, filters, field order, density, collapsed panels, notification ranking, capability surfacing, Twin brief timing | Versioned tuning profile → Configuration Fabric tenant-view lane (user, role or tenant scope) | Authorization, mandatory views, canonical data, governance thresholds |
+| **Runtime Auto-Tuner** (Adaptive Spine / runtime) | Context relevance, retrieval, projection computation and invalidation priority, prefetch and hydration order, cache TTL within bounds, connector hydration priority, capability-route ranking, low-risk model routing, retry backoff within limits | Runtime tuning adapter consumed by Projection Engine, OmniRoute and Capability Resolver *after* their own laws | Canonical identity, provenance, schema, execution policy for consequential actions |
+
+The Need Queue (what the user is likely to need next) is a ranked projection input, not a store of truth.
+
+### 9.2 Tuning state machine
+
+```text
+OBSERVED → CANDIDATE → EVALUATED → POLICY_CHECKED → PROPOSED | AUTO_APPROVED
+→ DEPLOYED_TO_COHORT → MEASURED → ACCEPTED | ROLLED_BACK → LEARNED
+```
+
+Every change is a `TuningChange` record: id, tenant, workspace, optional user; domain
+(`WORKBENCH` | `PROJECTION` | `RUNTIME` | `ROUTING`); target; scope (`USER` | `ROLE` | `DEPARTMENT` |
+`TENANT` | `PLATFORM`); previous and candidate version; diff; evidence signals with refs; expected
+outcome; `riskClass` (`LOW` | `MEDIUM` | `HIGH` | `STRUCTURAL`); `approvalMode` (`AUTO` | `USER` | `ADMIN` |
+`GOVERNANCE`); rollout cohort and observation window; metrics; rollback ref; status.
+
+### 9.3 Approval thresholds
+
+| Risk / mode | Examples |
+| --- | --- |
+| `LOW` / `AUTO` (visible in "What changed", reversible) | Remember a default view; reorder fields in a personal view; prefetch a repeatedly opened projection; tune cache TTL in bounds; rank non-consequential alerts; surface a frequent capability; collapse low-value optional panels; lower-latency model for non-consequential summarize/classify; retry backoff in approved limits |
+| `MEDIUM` / `USER` | Add or remove a visible optional Work view; change default grouping; change notification delivery; promote a personal pattern to a role view suggestion; enable a Twin shortcut or recurring suggestion; change density across devices |
+| `HIGH` / `ADMIN` or `GOVERNANCE` | Department-wide projection policy; capability authority or approval thresholds; new execution provider; memory retention or promotion policy; connector scopes; shared layouts that change required fields; model policy for sensitive data; sync conflict strategy |
+| **Prohibited** | Deleting mandatory Base Spine fields or entities; changing identity or provenance semantics; granting permissions or super-roles; lowering governance thresholds without approval; direct Twin writes to canonical truth; disabling audit, traceability or verification; bypassing the Projection Engine; silently changing Organizational Memory; hiding required approvals or compliance controls; removing a mandatory view; structural migrations outside the release process |
+
+### 9.4 Measurement and evaluation
+
+Constrained multi-objective score — context-reconstruction reduction, task completion, verified capability
+success, relevance, acceptance, reliability — minus cognitive disruption, cost growth, latency, governance
+risk and rollback probability. No objective overrides governance or data ownership. Training signals are
+limited to the verified signal path and exclude the sources listed in `EXCLUDED_TRAINING_SOURCES`
+(`packages/types/src/learning-fabric.ts`).
+
+Required telemetry: time to first useful Workbench; time to optimized state; manual setup actions;
+recommendation acceptance and override rates; rollback rate; task/capability completion delta; projection
+latency delta; retrieval quality delta; model cost and latency delta; stale-context rate; navigation
+entropy; alert actionability; data coverage; sync conflict rate; governance exceptions.
+
+### 9.5 Progression and initial scope
+
+State 0 Activation → 1 Initial operational state → 2 Contextual refinement → 3 Behavioural refinement →
+4 Continuous optimization. Customer Zero scope: default view selection; field order and density; capability
+surfacing; notification ranking; prefetch and cache policy; connector hydration priority; low-risk model
+routing; Twin brief timing; reversible personal layout; recommendation-only mode for shared and structural
+changes.
+
+### 9.6 Status
+
+Learning Fabric contracts: Verified (contract). `TuningChange` store, evaluator, policy gate, rollout
+manager and "What changed" / rollback UI: **Missing** (gap G-54). `apps/platform` `/adaptation` shows
+runtime adaptation state only.

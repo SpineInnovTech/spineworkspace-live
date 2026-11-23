@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@spineworkspace/design-system";
+} from "@spineworkspace/design-system/primitives";
 
 import type { DiscoveryState } from "@/lib/hooks/use-discovery";
 import type { WorkspaceDiscoveryProjection } from "@/lib/api-client";

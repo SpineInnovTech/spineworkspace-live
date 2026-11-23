@@ -1,16 +1,17 @@
 {
   "name": "@spineworkspace/design-system",
   "version": "1.0.0",
-  "description": "SpineWorkspace design system — UI primitives, shell components, and shared hooks. One visual system. Multiple product surfaces. One interaction grammar.",
+  "description": "SpineWorkspace design system \u2014 UI primitives, shell components, and shared hooks. One visual system. Multiple product surfaces. One interaction grammar.",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SpineInnovTech/design-system.git"
+    "url": "https://github.com/SpineInnovTech/spineworkspace-live.git",
+    "directory": "packages/design-system"
   },
-  "homepage": "https://github.com/SpineInnovTech/design-system#readme",
+  "homepage": "https://github.com/SpineInnovTech/spineworkspace-live/tree/main/packages/design-system",
   "exports": {
     ".": {
       "import": "./src/index.ts",
@@ -48,6 +49,14 @@
     "./twin/invocation": {
       "import": "./src/twin/invocation.tsx",
       "types": "./src/twin/invocation.tsx"
+    },
+    "./primitives": {
+      "import": "./src/primitives.ts",
+      "types": "./src/primitives.ts"
+    },
+    "./legacy": {
+      "import": "./src/legacy.ts",
+      "types": "./src/legacy.ts"
     }
   },
   "scripts": {

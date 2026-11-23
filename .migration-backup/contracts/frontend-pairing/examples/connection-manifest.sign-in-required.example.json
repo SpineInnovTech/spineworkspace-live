@@ -1,0 +1,100 @@
+{
+  "manifestVersion": "spineworkspace-frontend-connection-manifest.v1",
+  "pairing": {
+    "profile": "spineworkspace-frontend-pairing.v1",
+    "state": "sign_in_required",
+    "correlationId": "fixture-0000-0000",
+    "at": "2026-11-16T00:00:00.000Z",
+    "composedBy": "frontend-server",
+    "steps": [
+      {
+        "id": "beacon",
+        "status": "ok",
+        "httpStatus": 200
+      },
+      {
+        "id": "ack",
+        "status": "ok",
+        "httpStatus": 200
+      },
+      {
+        "id": "one-auth",
+        "status": "blocked",
+        "httpStatus": null,
+        "detail": "No One Auth session on this host."
+      },
+      {
+        "id": "one-access",
+        "status": "skipped",
+        "httpStatus": null
+      },
+      {
+        "id": "connection-manifest",
+        "status": "skipped",
+        "httpStatus": null
+      }
+    ]
+  },
+  "frontend": {
+    "id": "fixture-workbench",
+    "version": "0.0.0",
+    "host": "preview.example.invalid",
+    "tool": "lovable",
+    "contractLock": {
+      "profile": "spineworkspace-frontend-pairing.v1",
+      "profileVersion": "1.1.0",
+      "profileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "contractVersion": "spineworkspace-platform-contract.v2",
+      "source": "SpineInnovTech/spineworkspace-live:contracts/frontend-pairing/pairing-profile.v1.json"
+    }
+  },
+  "platform": {
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "catalogVersion": "spineworkspace-platform-catalog.v1",
+    "contractVersion": "spineworkspace-platform-contract.v2",
+    "apiVersion": "v1",
+    "operationCount": 57,
+    "audiences": ["public", "workbench", "host", "external-assistant", "provider", "ops"],
+    "events": [
+      "execution.package.state_changed",
+      "execution.outcome.verified",
+      "capability.plan.state_changed",
+      "workbench.stream"
+    ],
+    "mcpTools": ["spine_network", "workbench_mcp_pool"],
+    "directServiceAccess": "disabled",
+    "missingRequiredOperations": []
+  },
+  "identity": null,
+  "access": null,
+  "sections": {
+    "gateway": {
+      "status": "available",
+      "operations": [
+        {
+          "operationId": "session_actor",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "stability": "stable",
+          "served": true
+        }
+      ]
+    },
+    "capabilities": {
+      "status": "blocked",
+      "operations": []
+    },
+    "projections": {
+      "status": "blocked",
+      "operations": []
+    },
+    "twin": {
+      "status": "blocked",
+      "operations": []
+    },
+    "governance": {
+      "status": "blocked",
+      "operations": []
+    }
+  }
+}

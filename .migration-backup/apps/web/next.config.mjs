@@ -1,22 +1,6 @@
 /** @type {import('next').NextConfig} */
 const vercelServices = process.env.SPINE_VERCEL_SERVICES === "1" || process.env.VERCEL === "1";
 const nextConfig = {
-  ...(process.env.REPL_ID
-    ? {
-        allowedDevOrigins: [
-          "127.0.0.1",
-          "localhost",
-          ...(process.env.REPLIT_DEV_DOMAIN
-            ? [process.env.REPLIT_DEV_DOMAIN]
-            : []),
-          ...(process.env.REPLIT_DOMAINS
-            ? process.env.REPLIT_DOMAINS.split(",")
-                .map((domain) => domain.trim())
-                .filter(Boolean)
-            : []),
-        ],
-      }
-    : {}),
   ...(vercelServices ? { assetPrefix: "/_web" } : {}),
   env: {
     NEXT_PUBLIC_SPINE_VERCEL_PREVIEW: vercelServices && process.env.VERCEL_ENV !== "production" ? "1" : "0",
@@ -41,7 +25,6 @@ const nextConfig = {
   transpilePackages: [
     "@spineworkspace/design-system",
     "@spineworkspace/workbench-config",
-    "@spineworkspace/workbenches",
     "@spineworkspace/context-contracts",
     "@spineworkspace/contracts",
     "@spineworkspace/projection-engine",

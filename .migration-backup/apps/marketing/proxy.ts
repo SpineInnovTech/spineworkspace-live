@@ -11,7 +11,7 @@ import { companyRedirectFor, isApexProductPath, retiredRouteRedirect } from "./l
 import { subdomainWorkspaceUrl } from "./lib/runtime-url-bindings";
 import {
   AUTH_ORIGIN,
-  LENS_HOST_LABELS,
+  isDoorHostLabel,
   lensSignInUrl,
   lensSignUpUrl,
   lensPostAuthNextPath,
@@ -134,7 +134,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (LENS_HOST_LABELS.has(subdomain)) {
+  // Lens doors and solution composition hosts (ADR-2026-11-16-06) are public doors.
+  if (isDoorHostLabel(subdomain)) {
     if (action === "login") {
       return NextResponse.redirect(new URL(lensSignInUrl(subdomain, requestedNext), SPINE_WORKSPACE_APP), 302);
     }

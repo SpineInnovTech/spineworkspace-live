@@ -2640,11 +2640,38 @@ export default {
         const body = (await request.json().catch(() => ({}))) as {
           source_signal_id?: string;
           work_id?: string;
+          execution_id?: string;
+          outcome_refs?: unknown;
           receipt_hash?: string;
           tenant_id?: string;
         };
 
         const neonSql = await createCanonicalSql(env);
+
+        // Promotion Law: with an execution, the work itself is completed here, and only once
+        // Hermes' reconciled outcome for that execution has been promoted (continuity run).
+        let completion: string | undefined;
+        if (body?.work_id && body?.execution_id) {
+          const { completeWorkFromPromotedOutcome } = await import("./canonical/work-completion");
+          const outcomeRefs = Array.isArray(body.outcome_refs)
+            ? body.outcome_refs.filter((ref): ref is string => typeof ref === "string").slice(0, 50)
+            : [];
+          const done = await completeWorkFromPromotedOutcome(neonSql as any, env.CACHE_DB, {
+            tenantId,
+            workId: body.work_id,
+            executionId: body.execution_id,
+            outcomeRefs,
+          });
+          if (done.status === "not_promoted")
+            return json({ error: "outcome_not_promoted", work_id: body.work_id }, { status: 409 });
+          if (done.status === "not_found")
+            return json({ error: "work_not_found", work_id: body.work_id }, { status: 404 });
+          if (done.status === "superseded")
+            return json({ error: "work_revision_superseded", work_id: body.work_id }, { status: 409 });
+          if (done.status === "failed")
+            return json({ error: "work_completion_unconfirmed", work_id: body.work_id }, { status: 503 });
+          completion = done.status;
+        }
 
         let signalId = body?.source_signal_id;
         if (!signalId && body?.work_id) {
@@ -2659,6 +2686,8 @@ export default {
         }
 
         if (!signalId) {
+          // A completed work item with no KPI signal link has no chain to advance.
+          if (completion) return json({ success: true, work_id: body.work_id, completion });
           return json({ error: "source_signal_id or valid work_id required" }, { status: 400 });
         }
 
@@ -2705,6 +2734,7 @@ export default {
           success: true,
           source_signal_id: signalId,
           ...(body?.work_id ? { work_id: body.work_id } : {}),
+          ...(completion ? { completion } : {}),
           chain_state: "verified",
         });
       } catch (err: any) {

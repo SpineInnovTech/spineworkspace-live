@@ -1,0 +1,160 @@
+{
+  "manifestVersion": "spineworkspace-frontend-environment.v1",
+  "recorded": "2026-11-16",
+  "experience": "Human Workbench and AI Workbench (Twin)",
+  "tool": "lovable",
+  "project": {
+    "id": "fff269a2-7c11-4bab-8c37-c8f1586f5e49",
+    "name": "Business Intelligence",
+    "workspaceId": "Mf4ZDHnsDeSxhqOEWm6y",
+    "editorUrl": "https://lovable.dev/projects/fff269a2-7c11-4bab-8c37-c8f1586f5e49",
+    "stack": "TanStack Start, TypeScript, Tailwind, shadcn/ui"
+  },
+  "repository": {
+    "github": "NirmalPrinceJ/Business_Intelligence",
+    "branch": "main",
+    "commit": "4e3545d578098e5ca20211ebc89737849151b569",
+    "note": "Linked by push time, not by commit search. The repository is in a personal account; move it under SpineInnovTech before production."
+  },
+  "environments": {
+    "development": {
+      "host": "id-preview--fff269a2-7c11-4bab-8c37-c8f1586f5e49.lovable.app",
+      "use": "Lovable preview and drafts",
+      "oneAuthSessionReachable": false
+    },
+    "staging": {
+      "host": "not designated",
+      "use": "A restricted-audience published host under spineworkspace.com is needed so the One Auth session reaches it. Requires approval."
+    },
+    "production": {
+      "currentHost": "business-cockpit.spineworkspace.com",
+      "lovableHost": "start-bloom-now.lovable.app",
+      "targetHost": "app.spineworkspace.com",
+      "targetStatus": "Not approved. app.spineworkspace.com is served by Worker spineworkspace-web."
+    }
+  },
+  "platform": {
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "platformContract": "spineworkspace-platform-contract.v2",
+    "pairingProfile": "spineworkspace-frontend-pairing.v1",
+    "identityHandoff": "one-auth-session",
+    "oneAuthLogin": "https://app.spineworkspace.com/login?next=<path>",
+    "browserCallsGateway": false,
+    "corsOriginNeeded": "none while every Gateway call goes through the frontend's server"
+  },
+  "variables": [
+    {
+      "name": "IW_GATEWAY_URL",
+      "scope": "server",
+      "secret": false,
+      "required": false,
+      "default": "https://gateway.spineworkspace.com",
+      "presence": "unverified",
+      "purpose": "Gateway origin for the same-origin proxy and the pairing module."
+    },
+    {
+      "name": "ONE_AUTH_SESSION_COOKIES",
+      "scope": "server",
+      "secret": false,
+      "required": false,
+      "default": "iw_session",
+      "presence": "introduced by the pairing proof",
+      "purpose": "Names of the One Auth session cookies the server may read."
+    },
+    {
+      "name": "VITE_IW_API_BASE_URL",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "presence": "unverified",
+      "purpose": "Overrides the SDK base path. Leave unset."
+    },
+    {
+      "name": "VITE_USE_MOCK_PROJECTIONS",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "presence": "unverified",
+      "purpose": "Forces sample projections. Must be unset or false on any paired host."
+    },
+    {
+      "name": "SUPABASE_URL",
+      "scope": "server",
+      "secret": false,
+      "required": true,
+      "managedBy": "Lovable Cloud",
+      "presence": "managed",
+      "purpose": "Legacy local store. See localDataStores."
+    },
+    {
+      "name": "SUPABASE_PUBLISHABLE_KEY",
+      "scope": "server",
+      "secret": false,
+      "required": true,
+      "managedBy": "Lovable Cloud",
+      "presence": "managed",
+      "purpose": "Legacy local store."
+    },
+    {
+      "name": "SUPABASE_SERVICE_ROLE_KEY",
+      "scope": "server",
+      "secret": true,
+      "required": true,
+      "managedBy": "Lovable Cloud",
+      "presence": "managed",
+      "purpose": "Legacy local store, admin client."
+    },
+    {
+      "name": "VITE_SUPABASE_URL",
+      "scope": "public",
+      "secret": false,
+      "required": true,
+      "managedBy": "Lovable Cloud",
+      "presence": "committed .env",
+      "purpose": "Legacy local sign-in."
+    },
+    {
+      "name": "VITE_SUPABASE_PUBLISHABLE_KEY",
+      "scope": "public",
+      "secret": false,
+      "required": true,
+      "managedBy": "Lovable Cloud",
+      "presence": "committed .env",
+      "purpose": "Legacy local sign-in."
+    },
+    {
+      "name": "LOVABLE_CRON_SECRET",
+      "scope": "server",
+      "secret": true,
+      "required": false,
+      "managedBy": "Lovable Cloud",
+      "presence": "unverified",
+      "purpose": "Authenticates scheduled calls."
+    },
+    {
+      "name": "LOVABLE_CRON_SECRET_PREVIOUS",
+      "scope": "server",
+      "secret": true,
+      "required": false,
+      "managedBy": "Lovable Cloud",
+      "presence": "unverified",
+      "purpose": "Rotation overlap."
+    }
+  ],
+  "localDataStores": {
+    "lovableCloudDatabase": "enabled",
+    "disposition": "Preserved. Inventory, then migrate or retire after readback verification. No new platform-owned data may be added.",
+    "knownLocalAuthority": [
+      "Sign-in uses Lovable Cloud accounts.",
+      "The SDK forwards the Lovable Cloud session token to the Gateway, which does not accept it.",
+      "The SDK falls back to sample projections when the Gateway refuses a call.",
+      "The SDK calls paths the platform contract does not publish.",
+      "An in-project MCP server is exposed at /mcp."
+    ]
+  },
+  "monitoring": "Not configured.",
+  "rollback": {
+    "frontend": "Reject the Lovable draft, or restore the last Lovable edit before the change. The published site is untouched until a publish is approved.",
+    "data": "None required. The proof writes no data."
+  }
+}

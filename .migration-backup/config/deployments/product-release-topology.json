@@ -10,13 +10,6 @@
       "entrypoints": ["https://spineworkspace.com", "https://www.spineworkspace.com"]
     },
     {
-      "id": "corporate-marketing",
-      "owner": "apps/marketing",
-      "artifactTargets": ["marketing"],
-      "entrypoints": ["https://spineinnovtech.spineworkspace.com", "https://spineinnovtech.com"],
-      "routeEvidence": "declared_not_verified"
-    },
-    {
       "id": "platform-console",
       "owner": "apps/platform",
       "artifactTargets": ["platform", "gateway"],
@@ -32,7 +25,7 @@
       "id": "twin-workbench",
       "owner": "apps/web",
       "artifactTargets": ["web", "gateway", "iw-agent-runtime"],
-      "entrypoints": ["https://app.spineworkspace.com/twin"]
+      "entrypoints": ["https://app.spineworkspace.com/workspace/twin"]
     },
     {
       "id": "domain-workbenches",
@@ -59,16 +52,24 @@
       "entrypoints": ["https://mcp.spineworkspace.com/mcp"]
     }
   ],
+  "externalSurfaces": [
+    {
+      "id": "corporate-marketing",
+      "repository": "SpineInnovTech/spinemarketing",
+      "deployment": "Cloudflare Worker spineinnovtech-marketing (custom domains spineinnovtech.com and www.spineinnovtech.com; spineinnovtech.spineworkspace.com redirects to the apex)",
+      "entrypoints": [
+        "https://spineinnovtech.com",
+        "https://www.spineinnovtech.com",
+        "https://spineinnovtech.spineworkspace.com"
+      ],
+      "evidence": "docs/evidence/2026-11-16/production-launch-discovery.md"
+    }
+  ],
   "knownGaps": [
     {
       "id": "platform-control-board",
       "owner": "apps/platform-console",
       "reason": "No registered production release target or verified hostname."
-    },
-    {
-      "id": "corporate-domain-route",
-      "owner": "apps/marketing",
-      "reason": "Corporate host behavior is implemented and tested, but the production Worker route is not declared in apps/marketing/wrangler.jsonc."
     }
   ]
 }

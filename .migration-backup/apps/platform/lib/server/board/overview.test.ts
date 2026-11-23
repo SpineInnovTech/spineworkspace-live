@@ -73,7 +73,7 @@ describe("Overview authoritative workspace approval count", () => {
     expect(url).toBe("https://gateway.fixture.invalid/api/v1/govern/approvals");
     expect(new Headers(init?.headers).get("authorization")).toBe("Bearer fixture-session");
     expect(new Headers(init?.headers).get("x-expected-workspace-id")).toBe(actor.workspaceId);
-    expect(init).toMatchObject({ cache: "no-store", redirect: "error" });
+    expect(init).toMatchObject({ cache: "no-store", redirect: "manual" });
   });
 
   it("preserves verified bearer sessions without a cookie", async () => {

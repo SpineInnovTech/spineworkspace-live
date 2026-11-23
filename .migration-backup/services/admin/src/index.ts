@@ -299,13 +299,26 @@ app.use("/v1/*", async (c, next) => {
 });
 
 // Health & Status
-app.get("/", (c) =>
-  c.json({
+// admin.<base> has no UI of its own. A person who opens it in a browser goes to
+// the operator Console for the same deployment; API clients keep the JSON
+// status. The target comes from a fixed allowlist of SpineWorkspace bases.
+const ADMIN_HOST = /^admin\.((?:test\.)?spineworkspace\.com)$/;
+
+function operatorConsoleUrl(requestUrl: string, accept: string | undefined): string | null {
+  if (!accept || !accept.includes("text/html")) return null;
+  const match = ADMIN_HOST.exec(new URL(requestUrl).hostname);
+  return match ? `https://platform.${match[1]}/control` : null;
+}
+
+app.get("/", (c) => {
+  const consoleUrl = operatorConsoleUrl(c.req.url, c.req.header("accept"));
+  if (consoleUrl) return c.redirect(consoleUrl, 302);
+  return c.json({
     service: "Admin Service",
     version: "v1.0",
     status: "operational",
-  })
-);
+  });
+});
 
 app.get("/health", async (c) => {
   const services = {

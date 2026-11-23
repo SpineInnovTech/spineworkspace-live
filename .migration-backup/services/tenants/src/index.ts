@@ -15,6 +15,7 @@ import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
 import { correlationIdFrom, resolveAuthority, writeMembershipAudit } from "./authority";
 import { handleInvitationEntry } from "./invitation-entry";
+import { handleMembershipRecovery } from "./membership-recovery";
 import { handleAccessGrants } from "./access-grants";
 import { handleApiKeyManagement, handleApiKeyRead } from "./api-keys";
 import { registryReviews } from "./registry-review";
@@ -28,6 +29,12 @@ import { readBoundedTenantBody, resolveBoundTenantAuthority } from "./tenant-rou
 import type { ContinuityAccessRequest } from "@spineworkspace/types";
 
 const app = new Hono<{ Bindings: Env }>();
+
+/** Hex SHA-256, for evidence that must identify a secret without storing it. */
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 /** Roles that may change tenant membership. Resolved from the membership row. */
 const MEMBERSHIP_ADMIN_ROLES = new Set(["owner", "admin"]);
@@ -584,18 +591,69 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
     const userId = crypto.randomUUID();
+    const membershipId = `mem:${tenantId}:${userId}`;
     const now = new Date().toISOString();
     const metadata = JSON.stringify({
       invitation_token: invitationToken,
       invitation_expires_at: expiresAt.toISOString(),
     });
 
-    await c.env.DB.prepare(
-      `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'invited', ?, ?, ?)`
-    )
-      .bind(`mem:${tenantId}:${userId}`, tenantId, userId, email, displayName, role, metadata, now, now)
-      .run();
+    // The invited membership and its audit record are one unit: both rows are written in one
+    // batch (the audit only when the membership row was written), then read back together.
+    // The audit carries a hash of the token, never the token itself.
+    const auditId = `aud_${crypto.randomUUID()}`;
+    const tokenHash = await sha256Hex(invitationToken);
+    const writes = await c.env.DB.batch([
+      c.env.DB.prepare(
+        `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'invited', ?, ?, ?)`
+      ).bind(membershipId, tenantId, userId, email, displayName, role, metadata, now, now),
+      c.env.DB.prepare(
+        `INSERT INTO membership_audit
+           (id, tenant_id, principal_id, actor_id, action, subject_id, decision, reason,
+            policy_version, correlation_id, evidence_json, created_at)
+         SELECT ?, ?, ?, ?, 'invitation.created', ?, 'allowed', NULL, ?, ?, ?, ? WHERE changes() = 1`
+      ).bind(
+        auditId,
+        tenantId,
+        authority.principalId,
+        authority.principalId,
+        membershipId,
+        authority.policyVersion,
+        correlationIdFrom(c.req.raw),
+        JSON.stringify({
+          email: String(email).trim().toLowerCase(),
+          role,
+          expiresAt: expiresAt.toISOString(),
+          tokenHash,
+        }),
+        now
+      ),
+    ]);
+    const written =
+      writes.length === 2 &&
+      writes.every((write) => write.success === true) &&
+      writes[0].meta.changes === 1 &&
+      writes[1].meta.changes === 1;
+    const confirmed =
+      written &&
+      (await c.env.DB.prepare(
+        `SELECT u.id FROM tenant_users u JOIN membership_audit a
+           ON a.subject_id = u.id AND a.tenant_id = u.tenant_id
+         WHERE u.id = ? AND u.tenant_id = ? AND u.status = 'invited'
+           AND a.id = ? AND a.action = 'invitation.created' AND a.actor_id = ?`
+      )
+        .bind(membershipId, tenantId, auditId, authority.principalId)
+        .first());
+    if (!confirmed) {
+      return c.json(
+        {
+          error: "invitation_unconfirmed",
+          message: "The invitation could not be confirmed. Check the member list before retrying.",
+        },
+        503
+      );
+    }
 
     return c.json(
       {
@@ -627,6 +685,15 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
  */
 app.all("/v1/invitations/accept", (c) => handleInvitationEntry(c.req.raw, c.env));
 app.all("/v1/invitations/preview", (c) => handleInvitationEntry(c.req.raw, c.env));
+
+/**
+ * POST /v1/recovery/memberships
+ *
+ * One-time recovery for tenants whose owners can no longer sign in. Authorized by an approval
+ * signed offline (MEMBERSHIP_RECOVERY_PUBLIC_KEY; unset: 404) and the caller's own verified
+ * One Auth credential. Creates invited memberships only; activation is the ordinary accept.
+ */
+app.all("/v1/recovery/memberships", (c) => handleMembershipRecovery(c.req.raw, c.env));
 
 /**
  * GET /v1/memberships

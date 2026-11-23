@@ -1,4 +1,4 @@
-import { consoleFieldLabelClass } from "@spineworkspace/design-system";
+import { consoleFieldLabelClass } from "@spineworkspace/design-system/primitives";
 
 /** Shared definition list for operational facts. Values are supplied by the caller. */
 export function RuntimeFacts({ items }: { items: { label: string; value: string }[] }) {

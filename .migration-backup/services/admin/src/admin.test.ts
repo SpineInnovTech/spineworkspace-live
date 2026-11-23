@@ -56,6 +56,37 @@ describe("Admin Service", () => {
       expect(body.service).toContain("Admin");
       expect(body.status).toBe("operational");
     });
+
+    it.each([
+      ["https://admin.spineworkspace.com/", "https://platform.spineworkspace.com/control"],
+      ["https://admin.test.spineworkspace.com/", "https://platform.test.spineworkspace.com/control"],
+    ])("sends browser navigation on %s to the operator Console", async (url, consoleUrl) => {
+      const res = await app.request(url, { headers: { accept: "text/html,application/xhtml+xml" } }, env());
+
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe(consoleUrl);
+    });
+
+    it("keeps the JSON status for API clients on the admin host", async () => {
+      const res = await app.request(
+        "https://admin.spineworkspace.com/",
+        { headers: { accept: "application/json" } },
+        env(),
+      );
+
+      expect(res.status).toBe(200);
+      expect(((await res.json()) as any).status).toBe("operational");
+    });
+
+    it("does not redirect browsers on hosts outside the allowlist", async () => {
+      const res = await app.request(
+        "https://admin.spineworkspace.com.evil.example/",
+        { headers: { accept: "text/html" } },
+        env(),
+      );
+
+      expect(res.status).toBe(200);
+    });
   });
 
   // ─── Auth middleware ────────────────────────────────────

@@ -6,7 +6,7 @@ owner: SpineWorkspace
 product: SpineWorkspace
 version: 0.1.0
 effective_date: 2026-09-04
-last_reviewed: 2026-11-13
+last_reviewed: 2026-11-15
 implementation_status: target-vocabulary
 ---
 
@@ -140,3 +140,24 @@ and [ADR-2026-11-13-05](adr/ADR-2026-11-13-05-role-and-cross-domain-projection.m
 | Direct agent canonical writes; provider success as final truth; blank manually-built workspace as onboarding; MCP as the core data plane | All prohibited — see the twenty canonical laws.                                                         |
 | "Operational truth" / "source of record" as **Spine column or pitch labels**                                                             | **Shared Business Context** — see [`docs/canon/SHARED-BUSINESS-CONTEXT-DIAGRAM.md`](../canon/SHARED-BUSINESS-CONTEXT-DIAGRAM.md). Never pitch Spine as the company brain or CRM replacement. |
 | "Coworker" as a retired concept                                                                                                          | **Restored** as a distinct concept by ADR-2026-09-04-03 (contextual companion; not a second authority). |
+
+## Reconciliation terms (2026-11-15)
+
+Added with [ADR-2026-11-15-02](adr/ADR-2026-11-15-02-canonical-documentation-reconciliation.md) (PROPOSED).
+Terms marked _proposed_ are not frozen until that ADR and the named decision are accepted.
+
+| Term | Meaning |
+| --- | --- |
+| **Spine Intelligence Platform** | The headless, independently consumable business-context, integration, capability, continuity and governed-execution platform behind the Gateway. SpineWorkspace is its first-party consumer. |
+| **Platform Console** | `apps/platform`: customer and authorized-administrator interface for Platform capabilities (ADR-2026-11-13-04). `apps/platform-console` is not a publication target. |
+| **Agentic Home** | The existing Twin Home at `/intelligence/twin` in `apps/platform` (ADR-2026-11-13-01). |
+| **Developer Studio** _(proposed, D-05)_ | Governed configuration, composition, testing, preview and release-preparation capability entered from Agentic Home. Not a separate application. See [`46-`](46-DEVELOPER-STUDIO-AND-AGENTIC-HOME.md). |
+| **Business domain** _(proposed, D-01)_ | One of the 13 organizational areas (Executive & Strategy … Platform & Administration). Distinct from **domain shell**. |
+| **Domain shell** | An implementation identity in `CANONICAL_DOMAIN_SHELL_IDS` with its Work menus, canvases and coordinator agents. |
+| **Role level** _(proposed)_ | L1 individual contributor … L7 enterprise leadership; a projection input, never a permission ([`45-` §3.1](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md)). |
+| **Super-role** _(proposed, D-04)_ | A governed composition of role projection contracts across domains. A request, never a grant; approvals accumulate, denials win ([`45-` §5](45-DOMAIN-ROLE-AND-SUPER-ROLE-REGISTRY.md)). |
+| **Domain coordinator** | A Spine Agent that coordinates a domain's agents under the one Twin. Replaces the "`<Domain>` Twin" labels found in code (G-48). |
+| **Twin operating view** | The AI Workbench as seen by the signed-in user's Twin. Whether it may be labelled "Twin Workbench" in UI is decision **D-02**; until then the retirement above stands. |
+| **Auto-Tuning** _(proposed, D-06)_ | UI and runtime tuning proposals produced from Learning Fabric signals, governed by risk class and approval mode ([`35-` §9](35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md)). Not an authority. |
+| **Mandatory operating view** | A view that is never removed by projection, tuning or entitlement; it renders `setup-required`, `unavailable`, `empty` or `locked` instead ([`44-` §A.6](44-HUMAN-AND-AI-WORKBENCH-SPECIFICATION.md)). |
+| **Memory doctrine (extended form)** | "Triage classifies. Governance decides. The Pipeline promotes. Spine owns organizational memory. Twin consumes governed results." Equivalent to "Triage classifies. Governance authorizes. Governed Writers commit." — the Pipeline is the governed writer for promotion. |

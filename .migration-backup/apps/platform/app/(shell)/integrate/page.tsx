@@ -1,6 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { IntegrationManager } from "@/components/integration-manager/integration-manager";
+import { OrganizationInstallations } from "@/components/integration-manager/organization-installations";
 import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
@@ -18,8 +19,11 @@ export default async function IntegrationManagerPage({
     typeof query.provider === "string" && /^[a-z0-9_-]{1,64}$/i.test(query.provider)
       ? query.provider
       : "";
+  const app = typeof query.app === "string" && /^[a-z0-9_]{1,64}$/.test(query.app) ? query.app : "";
   const initialView =
-    query.view === "connections" || query.view === "activity" ? query.view : "browse";
+    query.view === "connections" || query.view === "activity" || query.view === "apps"
+      ? query.view
+      : "browse";
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
 
@@ -30,14 +34,20 @@ export default async function IntegrationManagerPage({
       title="Integrations"
       description="Connect your tools, review access, and follow your data into Spine."
     >
-      <IntegrationManager
-        key={scope}
-        scope={scope}
-        initialProvider={provider}
-        initialView={initialView}
-        canInspectSync={viewer.profile === "admin"}
-        canConnect={viewer.profile !== "guest"}
-      />
+      <div className="flex flex-col gap-4">
+        <IntegrationManager
+          key={scope}
+          scope={scope}
+          initialProvider={provider}
+          initialView={initialView}
+          initialApp={app}
+          canInspectSync={viewer.profile === "admin"}
+          canConnect={viewer.profile !== "guest"}
+        />
+        {viewer.profile !== "guest" ? (
+          <OrganizationInstallations key={`organization:${scope}`} scope={scope} canAdminister={viewer.profile === "admin"} />
+        ) : null}
+      </div>
     </ConsolePage>
   );
 }

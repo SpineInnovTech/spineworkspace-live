@@ -117,6 +117,8 @@ export async function publishFrontend(target, environment, dryRun = "true", deps
       throw new Error("Expected TEST account credentials");
     await run("node", ["scripts/circleci/frontend-smoke.mjs", "--preflight"]);
   }
+  // Shared packages such as contracts and sdk publish an uncommitted dist/; build them first.
+  await run("pnpm", ["exec", "turbo", "run", "build", `--filter=@spineworkspace/${target}^...`]);
   await run("pnpm", ["--filter", `@spineworkspace/${target}`, "run", `build:cf:${environment}`]);
   const artifact = join(root, `apps/${target}/.open-next`);
   if (

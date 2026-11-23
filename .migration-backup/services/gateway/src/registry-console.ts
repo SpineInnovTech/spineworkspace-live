@@ -104,7 +104,7 @@ async function ownerRequest(
         "x-tenant-id": scope.tenantId,
         "content-type": "application/json",
       },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(12_000),
     })
   );
@@ -159,7 +159,7 @@ export async function collectRegistrySnapshot(
         "x-tenant-id": scope.tenantId,
         "x-workspace-id": scope.workspaceId,
       },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     })
   );
@@ -187,7 +187,7 @@ export async function collectRegistrySnapshot(
             "x-tenant-id": scope.tenantId,
             "x-workspace-id": scope.workspaceId,
           },
-          redirect: "error",
+          redirect: "manual",
           signal: AbortSignal.timeout(10_000),
         })
       );

@@ -23,9 +23,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
   "env": {
     "test": {
       "name": "spineworkspace-marketing-test",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
       "workers_dev": false,
       "preview_urls": false,
       // Dedicated staging hostname — marketing.test.spineworkspace.com is the
@@ -46,9 +48,12 @@
     },
     "prod": {
       "name": "spineworkspace-marketing",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
       "workers_dev": false,
       "preview_urls": false,
-      // Apex + www + all 13 canonical domain doors + compatibility lens aliases.
+      // Apex + www + all 13 canonical domain doors + compatibility lens aliases + the four
+      // solution composition hosts that are not doors themselves (ADR-2026-11-16-06).
+      // Custom domains create the proxied DNS record, the edge certificate and the route.
       "routes": [
         { "pattern": "spineworkspace.com", "custom_domain": true },
         { "pattern": "www.spineworkspace.com", "custom_domain": true },
@@ -67,7 +72,11 @@
         { "pattern": "founderops.spineworkspace.com", "custom_domain": true },
         { "pattern": "businessops.spineworkspace.com", "custom_domain": true },
         { "pattern": "ops.spineworkspace.com", "custom_domain": true },
-        { "pattern": "personal.spineworkspace.com", "custom_domain": true }
+        { "pattern": "personal.spineworkspace.com", "custom_domain": true },
+        { "pattern": "executive.spineworkspace.com", "custom_domain": true },
+        { "pattern": "success.spineworkspace.com", "custom_domain": true },
+        { "pattern": "product.spineworkspace.com", "custom_domain": true },
+        { "pattern": "operations.spineworkspace.com", "custom_domain": true }
       ],
       "vars": {
         "ENVIRONMENT": "production",
