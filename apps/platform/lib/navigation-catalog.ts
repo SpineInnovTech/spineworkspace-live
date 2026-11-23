@@ -685,9 +685,13 @@ export const CONTROL_NAV_GROUP: NavGroup = {
   ],
 };
 
-export function isDestinationVisible(dest: NavDestination, profile: string): boolean {
+export function isDestinationVisible(dest: NavDestination, profile: string, surface?: string): boolean {
   if (dest.roles.length === 0) return true;
-  return dest.roles.includes(profile as PlatformRole);
+  // Role-based visibility (primary gate)
+  const roleMatch = dest.roles.includes(profile as PlatformRole);
+  // Surface ownership check (secondary gate — surface must match or be undefined)
+  const surfaceMatch = surface === undefined || dest.surface === surface;
+  return roleMatch && surfaceMatch;
 }
 
 export function visibleGroupsForRole(groups: NavGroup[], profile: string): NavGroup[] {
@@ -695,6 +699,20 @@ export function visibleGroupsForRole(groups: NavGroup[], profile: string): NavGr
     .map((g) => ({
       ...g,
       destinations: g.destinations.filter((d) => isDestinationVisible(d, profile)),
+    }))
+    .filter((g) => g.destinations.length > 0);
+}
+
+/** Filter navigation groups visible for a given surface and profile. */
+export function visibleGroupsForSurface(
+  groups: NavGroup[],
+  profile: string,
+  surface: "customer-platform" | "platform-administration" | "internal-control" | "human-workbench" | "twin-workbench"
+): NavGroup[] {
+  return groups
+    .map((g) => ({
+      ...g,
+      destinations: g.destinations.filter((d) => isDestinationVisible(d, profile, g.surface)),
     }))
     .filter((g) => g.destinations.length > 0);
 }

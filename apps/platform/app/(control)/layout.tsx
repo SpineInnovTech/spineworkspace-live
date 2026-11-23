@@ -30,6 +30,7 @@ export default async function ControlLayout({ children }: { children: React.Reac
     platformOwner: true,
     environment: viewer.environment,
     via: viewer.via,
+  surface: "customer-platform",
   };
 
   return (

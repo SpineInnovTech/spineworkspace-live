@@ -30,12 +30,14 @@ const groups: NavGroup[] = [
     label: "Integrate",
     route: "/integrate",
     icon: "plug",
+    surface: "customer-platform",
     defaultOpen: true,
     destinations: [
       {
         id: "integration-manager",
         label: "Integration Manager",
         route: "/integrate",
+        surface: "customer-platform",
         roles: [],
         binding: "bound",
       },
@@ -66,6 +68,7 @@ const viewer = {
   platformOwner: false,
   environment: "development" as const,
   via: "session" as const,
+  surface: "customer-platform" as const,
 };
 
 function renderSidebar(overrides: Partial<Parameters<typeof ConsoleSidebar>[0]> = {}) {
@@ -119,7 +122,7 @@ it("shows icon-only groups when collapsed", async () => {
 
 it("links to the independently authorized operator Console without forwarding customer scope", async () => {
   await act(async () => {
-    root.render(<ConsoleSidebar viewer={{ userId: "fixture-user", tenantId: "fixture-tenant", workspaceId: "fixture-workspace", profile: "admin", platformOwner: true, environment: "development", via: "session" }} groups={groups} controlGroup={operatorConsoleNavigation("https://operations.example.com")} surface="console" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} />);
+    root.render(<ConsoleSidebar viewer={{ userId: "fixture-user", tenantId: "fixture-tenant", workspaceId: "fixture-workspace", profile: "admin", platformOwner: true, environment: "development" as const, via: "session" as const, surface: "customer-platform" as const }} groups={groups} controlGroup={operatorConsoleNavigation("https://operations.example.com")} surface="console" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} />);
   });
   const entry = container.querySelector('a[href="https://operations.example.com/overview"]');
   expect(entry?.textContent).toContain("Platform Console");
