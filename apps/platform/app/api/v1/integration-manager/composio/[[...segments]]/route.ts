@@ -77,10 +77,10 @@ async function dispatch(request: Request, context: Context) {
     (segments.length !== 0 &&
       (segments.length !== 2 ||
         !slug.test(segments[0]) ||
-        !["status", "authorize", "disable"].includes(segments[1])))
+        !["status", "authorize", "disable", "revoke"].includes(segments[1])))
   )
     return reply({ error: "Not found." }, 404);
-  if (mutation !== (segments[1] === "authorize" || segments[1] === "disable"))
+  if (mutation !== (segments[1] === "authorize" || segments[1] === "disable" || segments[1] === "revoke"))
     return reply({ error: "Method not allowed." }, 405);
   let body: Record<string, unknown> | undefined;
   if (mutation) {
@@ -133,7 +133,9 @@ async function dispatch(request: Request, context: Context) {
     return reply(
       {
         error:
-          response.status === 409
+          segments[1] === "revoke" && response.status === 502
+            ? "The app's access could not be confirmed as removed. Try again; nothing was marked removed."
+            : response.status === 409
             ? "This app is not connectable right now, or its settings changed. Refresh before continuing."
             : response.status === 503
               ? "Composio connections are not configured on this platform yet."
@@ -161,6 +163,10 @@ async function dispatch(request: Request, context: Context) {
   }
   const selected = account(data.account);
   if (segments[1] === "disable") return selected ? reply({ account: selected }) : invalid();
+  if (segments[1] === "revoke")
+    return selected && data.state === "revoked" && typeof data.revoked === "number"
+      ? reply({ state: "revoked", account: selected })
+      : invalid();
   if (typeof data.state !== "string" || !accountStates.has(data.state)) return invalid();
   return reply({ state: data.state, ...(selected ? { account: selected } : {}) });
 }

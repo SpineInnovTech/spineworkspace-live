@@ -27,6 +27,8 @@ function fixture() {
   let accounts: unknown[] = [];
   let onLink = () => {};
   const linkBodies: unknown[] = [];
+  const deletes: string[] = [];
+  const keepAfterDelete = new Set<string>();
   const fetcher = vi.fn(async (input: string | Request, init?: RequestInit) => {
     expect(init?.redirect).toBe("manual");
     expect(new Headers(init?.headers).get("x-api-key")).toBe("ak_composio_test");
@@ -41,6 +43,13 @@ function fixture() {
       // Newest-first, one page of 20, like the live API.
       const filtered = (accounts as { status: string }[]).filter((item) => !statuses || item.status === statuses);
       return Response.json({ items: filtered.slice(0, 20) });
+    }
+    const deleting = /^\/api\/v3\.1\/connected_accounts\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
+    if (deleting && init?.method === "DELETE") {
+      deletes.push(deleting[1]);
+      if (!keepAfterDelete.has(deleting[1]))
+        accounts = (accounts as { id: string }[]).filter((item) => item.id !== deleting[1]);
+      return Response.json({ success: true });
     }
     if (url.pathname === "/api/v3.1/connected_accounts/link") {
       linkBodies.push(JSON.parse(String(init?.body)));
@@ -61,6 +70,8 @@ function fixture() {
   return {
     fetcher,
     linkBodies,
+    deletes,
+    keepAfterDelete,
     setConfigs: (next: typeof configs) => (configs = next),
     setAccounts: (next: unknown[]) => (accounts = next),
     onLink: (fn: () => void) => (onLink = fn),
@@ -153,6 +164,56 @@ describe("Composio managed broker", () => {
       { id: "ca_old", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } },
     ]);
     expect(await state()).toBe("authorized");
+  });
+
+  it("revokes every account the person holds for the toolkit and confirms none stays active", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([
+      { id: "ca_active", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } },
+      { id: "ca_expired", status: "EXPIRED", toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } },
+      // A grant made under a replaced auth config is revoked too.
+      { id: "ca_oldconfig", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_retired" } },
+    ]);
+    const response = await send("revoke", { providerId: "github", environment: "development", user, version: 3, configurationVersion });
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(body).toEqual({ state: "not_connected", revoked: 3, configurationVersion });
+    expect(f.deletes.sort()).toEqual(["ca_active", "ca_expired", "ca_oldconfig"]);
+    expect(JSON.stringify(body)).not.toContain("ca_");
+    const state = (await (await send("status", { providerId: "github", environment: "development", user, version: 3, configurationVersion })).json()) as { state: string };
+    expect(state.state).toBe("not_connected");
+  });
+
+  it("still revokes after the auth config was replaced, and is a no-op with nothing to revoke", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setConfigs([{ id: "ac_github9", status: "ENABLED", auth_scheme: "OAUTH2", toolkit: { slug: "github" } }]);
+    f.setAccounts([{ id: "ca_1", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } }]);
+    const revoked = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
+    expect(revoked.status).toBe(200);
+    expect(f.deletes).toEqual(["ca_1"]);
+    const empty = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
+    expect(((await empty.json()) as { revoked: number }).revoked).toBe(0);
+  });
+
+  it("reports an unconfirmed revocation when an active account survives deletion", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([{ id: "ca_sticky", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } }]);
+    f.keepAfterDelete.add("ca_sticky");
+    const response = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "revocation_unconfirmed" });
+  });
+
+  it("refuses to put an unexpected account id into a deletion path", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([{ id: "../auth_configs/ac_github1", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" } }]);
+    const response = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
+    expect(response.status).toBe(502);
+    expect(f.deletes).toEqual([]);
   });
 
   it("validates inputs and hides broker failures behind one error code", async () => {

@@ -113,7 +113,8 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
     setPending(account.providerId);
     setNotice(null);
     try {
-      await request(scope, `/${account.providerId}/disable`, { version: account.version });
+      // Revoke removes the grant at Composio, confirmed by readback, before Spine retires it.
+      await request(scope, `/${account.providerId}/revoke`, { version: account.version });
       await accounts.mutate();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "The connection could not be removed.");

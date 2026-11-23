@@ -61,7 +61,7 @@ export type ConnectionState = "authorized" | "not_connected" | "reauthorization_
 
 export async function composio(
   env: ComposioEnv,
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "DELETE",
   path: string,
   body?: unknown,
   timeoutMs = 8_000
@@ -168,4 +168,46 @@ export async function createConnectLink(
   if (new URL(result.redirect_url).protocol !== "https:") throw new Error("invalid_broker_session");
   if (!(Date.parse(result.expires_at) > Date.now())) throw new Error("invalid_broker_session");
   return { redirectUrl: result.redirect_url, expiresAt: new Date(Date.parse(result.expires_at)).toISOString() };
+}
+
+/** Composio connected-account ids are opaque nanoids; anything else never reaches a URL path. */
+const accountId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+
+/**
+ * Revoke every connected account this pseudonymous person holds for one toolkit, then confirm
+ * with an independent readback that none is still active. Accounts of a replaced auth config
+ * are revoked too: a configuration change must never strand a live grant. Throws
+ * `revocation_unconfirmed` when an active account remains after deletion.
+ */
+export async function revokeConnections(
+  env: ComposioEnv,
+  input: { user: string; toolkit: string }
+): Promise<{ revoked: number }> {
+  const list = async (statuses?: string) => {
+    const query = new URLSearchParams({
+      user_ids: input.user,
+      toolkit_slugs: input.toolkit,
+      limit: "100",
+      ...(statuses ? { statuses } : {}),
+    });
+    return accounts
+      .parse(await composio(env, "GET", `/connected_accounts?${query}`))
+      .items.filter((item) => !item.toolkit || item.toolkit.slug === input.toolkit);
+  };
+  const deleted = new Set<string>();
+  // A page holds at most 100 accounts; a person rarely has more than a few per toolkit.
+  for (let round = 0; round < 3; round += 1) {
+    const pending = (await list()).filter((item) => !deleted.has(item.id));
+    if (pending.length === 0) break;
+    for (const item of pending) {
+      const id = accountId.parse(item.id);
+      await composio(env, "DELETE", `/connected_accounts/${id}`);
+      deleted.add(id);
+    }
+  }
+  const stillActive = (await list("ACTIVE")).some(
+    (item) => item.status === "ACTIVE" && item.is_disabled !== true
+  );
+  if (stillActive) throw new Error("revocation_unconfirmed");
+  return { revoked: deleted.size };
 }

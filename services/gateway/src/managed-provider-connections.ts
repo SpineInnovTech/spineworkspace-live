@@ -285,13 +285,48 @@ export async function routeManagedProviders(
     }
 
     const match = new RegExp(
-      `^${basePath}/([a-z0-9_-]{1,64})/(authorize|status|disable)$`
+      `^${basePath}/([a-z0-9_-]{1,64})/(authorize|status|disable|revoke)$`
     ).exec(url.pathname);
     if (!match) return failure("not_found", 404);
     const [, id, action] = match;
     if (!eligible(plane, id)) return failure("provider_not_supported", 409);
     if (request.method !== (action === "status" ? "GET" : "POST"))
       return failure("method_not_allowed", 405);
+    if (action === "revoke") {
+      // Revocation removes the provider grant at the broker first and confirms it by readback;
+      // only then is the intent retired. A failure therefore never leaves a live credential
+      // behind an intent that already reads as disabled.
+      if (plane !== "composio") return failure("revocation_not_supported", 409);
+      const body = await input(
+        request,
+        z.object({ version: z.number().int().positive() }).strict()
+      );
+      if (!body) return failure("invalid_request", 400);
+      const row = await read(id);
+      if (!row) return failure("connection_intent_not_found", 404);
+      if (row.version !== body.version) return failure("connection_intent_changed", 409);
+      const response = await broker(config, "revoke", ownerBody(row), plane);
+      if (!response.ok) {
+        const refusal: unknown = await response.json().catch(() => null);
+        const unconfirmed =
+          !!refusal && typeof refusal === "object" && "error" in refusal && refusal.error === "revocation_unconfirmed";
+        return failure(unconfirmed ? "revocation_unconfirmed" : "personal_provider_unavailable", 502);
+      }
+      const result = z
+        .object({ state: z.literal("not_connected"), revoked: z.number().int().min(0), configurationVersion: revision })
+        .safeParse(await response.json());
+      if (!result.success || result.data.configurationVersion !== row.configuration_version)
+        return failure("personal_provider_unavailable", 502);
+      const retired = await db
+        .prepare(
+          `UPDATE managed_connection_intents SET enabled = 0, version = version + 1, updated_at = ?
+        WHERE ${OWNER} AND environment = ? AND provider_key = ? AND version = ? RETURNING *`
+        )
+        .bind(new Date().toISOString(), ...owner, environment, `${plane}:${id}`, row.version)
+        .first<Intent>();
+      if (!retired) return failure("connection_intent_changed", 409);
+      return json({ state: "revoked", revoked: result.data.revoked, account: account(retired, "disabled") });
+    }
     if (action === "disable") {
       const body = await input(
         request,
