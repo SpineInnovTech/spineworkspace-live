@@ -11,6 +11,7 @@ export function withTwinHomeShortcut(groups: readonly NavGroup[]): NavGroup[] {
   const homeIndex = result.findIndex((group) => group.id === "home");
   result.splice(homeIndex + 1, 0, {
     surface: "customer-platform",
+    module: "twin-ai-home",
     id: "twin-home", label: "Twin Home", route: TWIN_HOME_ROUTE,
     icon: "sparkles", defaultOpen: false,
     destinations: [{ ...twin, label: "Twin Home", description: "Objectives, your Twin runs and continuity" }],

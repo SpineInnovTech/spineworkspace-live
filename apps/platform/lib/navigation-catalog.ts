@@ -1,19 +1,24 @@
-/** Console information architecture — five navigational surfaces plus the Control Board.
-
- * Verb-led, matching enterprise control-plane references. Visibility is decided
- * server-side from the viewer's profile (`lib/server/viewer.ts`) and the result
- * is passed to the shell as data; the client never filters by role.
-
+/** Console information architecture — five navigational surfaces (internal authorization
+ * classification) plus the Control Board.
+ *
+ * The five surfaces are INTERNAL authorization boundaries, NOT the application topology.
+ * Application topology: two products — Workspace (business work) and Platform
+ * (configuration/control). Platform contains eight modules.
+ *
+ * `surface` = internal authorization boundary:
+ *   `customer-platform` | `platform-administration` | `internal-control` |
+ *   `human-workbench` | `twin-workbench`
+ *
+ * `module` = Platform module (eight modules):
+ *   `integration-manager` | `configuration-manager` | `mcp-marketplace` |
+ *   `connector-marketplace` | `twin-ai-home` | `memory-business-context` |
+ *   `organization-admin` | `governance-operations`
+ *
  * `binding` records the module's current data state so the UI and the
  * definition-of-done can be audited: `bound` (owner contract wired in source;
  * deployment and live acceptance are separate), `contract` (needs an
  * authorized read contract — named in `contractName`), `unsupported` (no
  * backend capability exists yet).
-
- * Surface values: `customer-platform` | `platform-administration` |
- * `internal-control` | `human-workbench` | `twin-workbench`.
- * Group names stay SpineWorkspace ownership. Vercel is the console's
- * interaction quality bar (ADR-2026-11-13-04), not a rename to Team or Project.
  */
 import type { UserProfile } from "./env";
 
@@ -27,8 +32,10 @@ export interface NavDestination {
   route: string;
   /** Empty = visible to every authenticated profile. */
   roles: PlatformRole[];
-  /** Surface this destination belongs to. */
+  /** Surface this destination belongs to (internal authorization boundary). */
   surface: "customer-platform" | "platform-administration" | "internal-control" | "human-workbench" | "twin-workbench";
+  /** Platform module this destination belongs to (eight modules). */
+  module: "integration-manager" | "configuration-manager" | "mcp-marketplace" | "connector-marketplace" | "twin-ai-home" | "memory-business-context" | "organization-admin" | "governance-operations" | "shared";
   description?: string;
   binding: Binding;
   /** Name of the contract that would bind this module, when `binding !== "bound"`. */
@@ -42,8 +49,10 @@ export interface NavGroup {
   icon: string;
   destinations: NavDestination[];
   defaultOpen: boolean;
-  /** Surface this navigation group belongs to. */
+  /** Surface this navigation group belongs to (internal authorization boundary). */
   surface: "customer-platform" | "platform-administration" | "internal-control" | "human-workbench" | "twin-workbench";
+  /** Primary Platform module this group belongs to (eight modules). */
+  module: "integration-manager" | "configuration-manager" | "mcp-marketplace" | "connector-marketplace" | "twin-ai-home" | "memory-business-context" | "organization-admin" | "governance-operations" | "shared";
 }
 
 const MANAGE: PlatformRole[] = ["admin", "operator", "integrator"];
@@ -57,6 +66,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "home",
     defaultOpen: true,
     surface: "customer-platform",
+    module: "shared",
     destinations: [
       {
         id: "overview",
@@ -64,6 +74,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/",
         roles: [],
         surface: "customer-platform",
+        module: "shared",
         binding: "bound",
         description: "Exceptions, readiness, recent activity",
       },
@@ -73,6 +84,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/account",
         roles: [],
         surface: "customer-platform",
+        module: "shared",
         binding: "bound",
         description: "Your workspace access, memberships and session",
       },
@@ -82,6 +94,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/readiness",
         roles: [],
         surface: "customer-platform",
+        module: "shared",
         binding: "bound",
         description: "Workspace discovery and activation checklist",
       },
@@ -91,6 +104,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/activity",
         roles: [],
         surface: "customer-platform",
+        module: "shared",
         binding: "bound",
         description: "Your recorded decisions and execution outcomes",
       },
@@ -103,6 +117,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "plug",
     defaultOpen: false,
     surface: "customer-platform",
+    module: "integration-manager",
     destinations: [
       {
         id: "integration-manager",
@@ -110,6 +125,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/integrate",
         roles: [],
         surface: "customer-platform",
+        module: "integration-manager",
         binding: "bound",
         description: "Host connections, direct connections, ConnectionBindings, and workspace grants",
       },
@@ -119,6 +135,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/integrate/marketplace",
         roles: [],
         surface: "customer-platform",
+        module: "connector-marketplace",
         binding: "bound",
         description: "Browse and connect providers",
       },
@@ -128,6 +145,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/integrate/hosts",
         roles: [],
         surface: "customer-platform",
+        module: "integration-manager",
         binding: "bound",
         description: "Configured hosts and owner-reported connections",
       },
@@ -137,6 +155,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/integrate/activate",
         roles: [],
         surface: "customer-platform",
+        module: "integration-manager",
         binding: "bound",
         description: "Runtime activation runs, checkpoints, and verification",
       },
@@ -149,6 +168,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "sliders",
     defaultOpen: false,
     surface: "customer-platform",
+    module: "configuration-manager",
     destinations: [
       {
         id: "environment",
@@ -156,6 +176,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configure",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description: "Workspace drafts, compiled artifacts, and runtime observations",
       },
@@ -165,6 +186,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configuration",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description: "Versioned workspace settings and activation evidence",
       },
@@ -174,6 +196,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configure/discovery",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description: "Gateway navigation and capability findings",
       },
@@ -183,6 +206,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configure/schemas",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description: "Canonical object definitions and the scoped workspace schema",
       },
@@ -192,6 +216,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configure/mappings",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description:
           "Registered provider object classifications; workspace field activation is separate",
@@ -202,6 +227,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configure/routes",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description: "Published API route contracts and access requirements",
       },
@@ -211,6 +237,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configure/policies",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description: "Compiled policy definitions, separate from execution authority",
       },
@@ -220,6 +247,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/configure/versions",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description: "Bundled artifact and effective deployment values",
       },
@@ -229,6 +257,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/platform/configuration-fabric",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "configuration-manager",
         binding: "bound",
         description:
           "Compiled configuration for the selected lane. These screens show layers, definitions, and check results. They do not edit the configuration.",
@@ -242,6 +271,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "sparkles",
     defaultOpen: false,
     surface: "customer-platform",
+    module: "twin-ai-home",
     destinations: [
       {
         id: "twin",
@@ -249,6 +279,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/intelligence/twin",
         roles: [],
         surface: "customer-platform",
+        module: "twin-ai-home",
         binding: "bound",
         description: "Select business records, explore objectives, and resume Work",
       },
@@ -258,6 +289,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/intelligence/twin/agents",
         roles: ["admin"],
         surface: "customer-platform",
+        module: "twin-ai-home",
         binding: "bound",
         description: "Enroll workspace reasoning helpers with scoped permissions",
       },
@@ -267,6 +299,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/intelligence/domains",
         roles: [],
         surface: "customer-platform",
+        module: "twin-ai-home",
         binding: "bound",
         description: "Review and manage current membership access by domain",
       },
@@ -276,6 +309,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/intelligence/models",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "twin-ai-home",
         binding: "bound",
         description: "Published model capabilities",
       },
@@ -285,6 +319,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/intelligence/routing",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "twin-ai-home",
         binding: "bound",
         description: "Control admitted model routes for this workspace",
       },
@@ -294,6 +329,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/intelligence/playground",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "twin-ai-home",
         binding: "bound",
         description: "Review prompt and context preflight without model execution",
       },
@@ -306,6 +342,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "boxes",
     defaultOpen: false,
     surface: "customer-platform",
+    module: "shared",
     destinations: [
       {
         id: "capability-manager",
@@ -313,6 +350,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/capabilities",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "shared",
         binding: "contract",
         contractName: "capability-fabric.list",
       },
@@ -322,6 +360,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/capabilities/mcp-pool",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "mcp-marketplace",
         binding: "bound",
         description: "MCP runtimes, tools, capability mappings, and binding eligibility. Provider connections stay in Integration Manager.",
       },
@@ -331,6 +370,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/capabilities/mcp-marketplace",
         roles: [],
         surface: "customer-platform",
+        module: "mcp-marketplace",
         binding: "bound",
       },
       {
@@ -339,6 +379,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/capabilities/network",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "mcp-marketplace",
         binding: "contract",
         contractName: "network.publications",
       },
@@ -348,6 +389,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/capabilities/assets",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "shared",
         binding: "contract",
         contractName: "capability-fabric.assets",
       },
@@ -360,6 +402,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "database",
     defaultOpen: false,
     surface: "customer-platform",
+    module: "memory-business-context",
     destinations: [
       {
         id: "fabric",
@@ -367,6 +410,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/context",
         roles: [],
         surface: "customer-platform",
+        module: "memory-business-context",
         binding: "contract",
         contractName: "spine.entities",
       },
@@ -376,6 +420,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/context/knowledge",
         roles: [],
         surface: "customer-platform",
+        module: "memory-business-context",
         binding: "bound",
         description: "Search authorized documents and evidence",
       },
@@ -385,6 +430,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/context/memory-providers",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "memory-business-context",
         binding: "bound",
         description: "Configure scoped memory recall and capture",
       },
@@ -394,6 +440,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/context/continuity",
         roles: [],
         surface: "customer-platform",
+        module: "memory-business-context",
         binding: "bound",
         description: "Continuity runs and checkpoints",
       },
@@ -403,6 +450,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/context/graph",
         roles: [],
         surface: "customer-platform",
+        module: "memory-business-context",
         binding: "bound",
         description: "Explore admitted entities, relationships and provenance",
       },
@@ -415,6 +463,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "git-branch",
     defaultOpen: false,
     surface: "customer-platform",
+    module: "governance-operations",
     destinations: [
       {
         id: "pipelines-home",
@@ -422,6 +471,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/pipelines",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "governance-operations",
         binding: "bound",
         description: "Observed normalization stages and workspace intake state",
       },
@@ -431,6 +481,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/pipelines/runs",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "governance-operations",
         binding: "bound",
         description: "Recorded stage attempts and bounded run evidence",
       },
@@ -440,6 +491,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/pipelines/workflows",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "governance-operations",
         binding: "bound",
         description: "Pause or resume workspace intake with verified readback",
       },
@@ -449,6 +501,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/pipelines/reconciliation",
         roles: MANAGE,
         surface: "customer-platform",
+        module: "governance-operations",
         binding: "bound",
         description: "Visibility only — not pipeline health",
       },
@@ -461,6 +514,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "shield",
     defaultOpen: false,
     surface: "platform-administration",
+    module: "governance-operations",
     destinations: [
       {
         id: "approvals",
@@ -468,6 +522,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/govern/approvals",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Plans awaiting approval in the current workspace",
       },
@@ -477,6 +532,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/govern/policies",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Review and update tenant governance policy with an audit reason",
       },
@@ -486,6 +542,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/govern/executions",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Saved execution receipts and verification outcomes",
       },
@@ -495,6 +552,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/govern/audit",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Recorded decisions, execution events and policy changes",
       },
@@ -504,6 +562,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/govern/traces",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Correlate recorded plans, decisions and receipts",
       },
@@ -513,6 +572,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/govern/observability",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Outcomes in the current bounded workflow evidence",
       },
@@ -525,6 +585,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "code",
     defaultOpen: false,
     surface: "platform-administration",
+    module: "governance-operations",
     destinations: [
       {
         id: "api-reference",
@@ -532,6 +593,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/developers",
         roles: [],
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Gateway API, SDK methods, access and readback contracts",
       },
@@ -541,6 +603,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/developers/keys",
         roles: ["admin", "integrator"],
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Issue expiring scoped read keys, review usage and revoke access",
       },
@@ -550,6 +613,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/developers/playground",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Run approved read checks against published Platform APIs",
       },
@@ -559,6 +623,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/developers/webhooks",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Register receivers and review durable delivery attempts",
       },
@@ -568,6 +633,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/developers/logs",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Saved Console API checks with status and timing",
       },
@@ -577,6 +643,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/developers/usage",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "governance-operations",
         binding: "bound",
         description: "Observed Console API check usage",
       },
@@ -589,6 +656,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     icon: "settings",
     defaultOpen: false,
     surface: "platform-administration",
+    module: "organization-admin",
     destinations: [
       {
         id: "organizations",
@@ -596,6 +664,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/admin/organizations",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "organization-admin",
         binding: "bound",
       },
       {
@@ -604,6 +673,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/admin/members",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "organization-admin",
         binding: "bound",
       },
       {
@@ -612,9 +682,10 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         route: "/admin/security",
         roles: ADMIN,
         surface: "platform-administration",
+        module: "organization-admin",
         binding: "bound",
       },
-      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound", surface: "platform-administration" },
+      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound", surface: "platform-administration", module: "organization-admin" },
     ],
   },
 ];
@@ -627,8 +698,9 @@ export const CONTROL_NAV_GROUP: NavGroup = {
   icon: "terminal",
   defaultOpen: true,
   surface: "internal-control",
+  module: "shared",
   destinations: [
-    { id: "fleet", label: "Fleet", route: "/control/fleet", roles: [], binding: "bound", surface: "internal-control" },
+    { id: "fleet", label: "Fleet", route: "/control/fleet", roles: [], binding: "bound", surface: "internal-control", module: "shared" },
     {
       id: "tenants",
       label: "Tenants",
@@ -636,6 +708,7 @@ export const CONTROL_NAV_GROUP: NavGroup = {
       roles: [],
       binding: "bound",
       surface: "internal-control",
+      module: "shared",
       description: "Inspect organizations and audit display-name changes",
     },
     {
@@ -645,6 +718,7 @@ export const CONTROL_NAV_GROUP: NavGroup = {
       roles: [],
       binding: "bound",
       surface: "internal-control",
+      module: "shared",
       description: "Review exact release records without publishing",
     },
     {
@@ -654,6 +728,7 @@ export const CONTROL_NAV_GROUP: NavGroup = {
       roles: [],
       binding: "bound",
       surface: "internal-control",
+      module: "shared",
       description: "Inspect source provenance and record exact registry reviews",
     },
     {
@@ -663,6 +738,7 @@ export const CONTROL_NAV_GROUP: NavGroup = {
       roles: [],
       binding: "bound",
       surface: "internal-control",
+      module: "shared",
       description: "Record, acknowledge and resolve operator incidents",
     },
     {
@@ -672,6 +748,7 @@ export const CONTROL_NAV_GROUP: NavGroup = {
       roles: [],
       binding: "bound",
       surface: "internal-control",
+      module: "shared",
     },
     {
       id: "control-access",
@@ -680,6 +757,7 @@ export const CONTROL_NAV_GROUP: NavGroup = {
       roles: [],
       binding: "bound",
       surface: "internal-control",
+      module: "shared",
       description: "Current operator authority and immutable operator events",
     },
   ],
