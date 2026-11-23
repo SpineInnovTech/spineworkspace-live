@@ -31,6 +31,7 @@ const groups: NavGroup[] = [
     route: "/integrate",
     icon: "plug",
     surface: "customer-platform",
+    module: "integration-manager",
     defaultOpen: true,
     destinations: [
       {
@@ -38,6 +39,7 @@ const groups: NavGroup[] = [
         label: "Integration Manager",
         route: "/integrate",
         surface: "customer-platform",
+        module: "integration-manager",
         roles: [],
         binding: "bound",
       },

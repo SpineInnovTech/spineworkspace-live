@@ -20,6 +20,6 @@ export function operatorConsoleNavigation(value: string | undefined): NavGroup |
   const route = operatorConsoleUrl(value);
   return route ? {
     id: 'platform-console', label: 'Platform Console', route,
-    icon: 'terminal', defaultOpen: false, destinations: [], surface: "internal-control",
+    icon: 'terminal', defaultOpen: false, destinations: [], surface: "internal-control", module: "shared",
   } : null;
 }
