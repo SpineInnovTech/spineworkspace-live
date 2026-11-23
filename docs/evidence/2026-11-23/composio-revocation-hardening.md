@@ -40,17 +40,26 @@ Connector tests (`composio-managed.test.ts`, `composio-sync.test.ts`): native re
 
 ## #841: connection-revocation-evidence v1 (run 2026-11-23 on `claude/optimistic-gauss-mkqi7e`, #840 merged in)
 
-The stored record is mapped to the versioned contract and served as `evidence` on the revoke answer and as `revocation` on the registry row for the version it describes. Provider stage: native REVOKED for every credentialed account is `broker_reported` (Composio's report); some accounts is `partial`; all unsupported is `unsupported`; only fallback jobs is `requested`; otherwise `unconfirmed`. `verified` is never produced, because no independent provider readback exists.
+The stored record is mapped to the versioned contract and served as `evidence` on the revoke answer and as `revocation` on the registry row for the version it describes. Counts cover the whole removal: accounts earlier attempts deleted (carried forward by #840) plus what the latest attempt saw. The provider stage maps as follows:
+
+- `broker_reported`: native REVOKED for every credentialed account of the whole removal, with every attempt accounted for. This is Composio's report.
+- `partial`: some accounts reported.
+- `unsupported`: every account unsupported, with every attempt accounted for.
+- `requested`: only fallback jobs.
+- `unconfirmed`: anything else.
+
+`verified` is never produced, because no independent provider readback exists. An unreadable stored record yields no evidence and never breaks the registry.
 
 | Check | Result |
 | --- | --- |
 | `packages/contracts` tsc | clean |
-| `packages/contracts` vitest | 18 files, 145 passed (16 invariant tests) |
+| `packages/contracts` vitest | 18 files, 148 passed (19 invariant tests) |
 | `services/gateway` tsc | clean |
-| `services/gateway` vitest | 1759 passed, 5 skipped, 11 todo (registry evidence 5 new, revoke answer evidence 1 new) |
-| `services/connector` vitest | 127 passed |
-| `apps/platform` tsc / vitest | clean / 927 passed |
-| architecture (strict), evidence, governed wiring, deployment policy, owner-schema manifest | pass |
+| `services/gateway` vitest | 1764 passed, 5 skipped, 11 todo (registry evidence incl. whole-removal and unreadable-record cases, revoke answer evidence) |
+| `services/connector` tsc / vitest | clean / 128 passed |
+| `apps/platform` tsc / vitest | clean / 930 passed |
+| release scripts (owner schema, managed connections schema, release plan) | 119 pass |
+| architecture (strict), evidence, governed wiring, deployment policy, Workers redirect mode | pass |
 
 ## Unproven
 

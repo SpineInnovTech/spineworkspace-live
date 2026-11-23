@@ -6,6 +6,8 @@ type Overrides = {
   broker?: Partial<ConnectionRevocationEvidence["broker"]>;
   provider?: Partial<ConnectionRevocationEvidence["provider"]>;
   completedAt?: string | null;
+  attempts?: number;
+  unaccountedAttempts?: number;
 };
 
 /** What #840 can prove today: closed, disconnected by readback, Composio-reported provider revocation. */
@@ -20,6 +22,8 @@ function evidence(overrides: Overrides = {}): ConnectionRevocationEvidence {
     correlationId: "corr-1",
     startedAt: "2026-11-23T06:00:00.000Z",
     completedAt: overrides.completedAt === undefined ? "2026-11-23T06:00:02.000Z" : overrides.completedAt,
+    attempts: overrides.attempts ?? 1,
+    unaccountedAttempts: overrides.unaccountedAttempts ?? 0,
     spine: { execution: "disabled", changedAt: "2026-11-23T06:00:00.000Z", ...overrides.spine },
     broker: {
       name: "composio",
@@ -98,6 +102,10 @@ describe("connection-revocation-evidence v1 invariants", () => {
     [{ provider: { ...none, state: "requested" as const, source: "composio_revoke_job" as const, failed: 2, jobsRequested: 0 } }, "requested_without_job"],
     [{ provider: { ...none, state: "unsupported" as const, unsupported: 1, failed: 1 } }, "unsupported_without_every_account"],
     [{ provider: { verifiedAt: "2026-11-23T07:00:00.000Z" } }, "verification_time_without_verification"],
+    [{ attempts: 1, unaccountedAttempts: 2 }, "attempts_disagree"],
+    // An attempt whose work is unknown may have deleted an account without revoking it.
+    [{ attempts: 2, unaccountedAttempts: 1 }, "whole_removal_not_accounted_for"],
+    [{ attempts: 2, unaccountedAttempts: 1, provider: { ...none, state: "unsupported" as const, unsupported: 2 } }, "whole_removal_not_accounted_for"],
   ] as const)("rejects evidence that claims more than it proves (%#: %s)", (overrides, rule) => {
     expect(revocationEvidenceViolation(evidence(overrides as Overrides))).toBe(rule);
   });

@@ -62,6 +62,17 @@ export interface ConnectionRevocationEvidence {
   readonly startedAt: string;
   /** Null while pending, or when a claim expired without an answer. */
   readonly completedAt: string | null;
+  /** Attempts of this removal since the connection was last enabled, this one included. */
+  readonly attempts: number;
+  /**
+   * Attempts whose work is unknown (timed out or answered invalidly). They may have deleted an
+   * account without revoking it, so the whole removal cannot be `broker_reported` or `unsupported`.
+   */
+  readonly unaccountedAttempts: number;
+  /**
+   * Broker and provider counts cover the whole removal (accounts earlier attempts deleted plus
+   * what this attempt saw); `broker.state`, `remaining` and the readback are this attempt's.
+   */
   readonly spine: {
     readonly execution: SpineExecutionState;
     readonly changedAt: string;
@@ -104,6 +115,9 @@ export interface ConnectionRevocationEvidence {
 /** Invariants a producer must hold and a consumer must check; returns the violated rule or null. */
 export function revocationEvidenceViolation(evidence: ConnectionRevocationEvidence): string | null {
   const { spine, broker, provider } = evidence;
+  if (!(evidence.attempts >= 1) || evidence.unaccountedAttempts > evidence.attempts) return "attempts_disagree";
+  if ((provider.state === "broker_reported" || provider.state === "unsupported") && evidence.unaccountedAttempts > 0)
+    return "whole_removal_not_accounted_for";
   const settled =
     provider.reportedRevoked + provider.unsupported + provider.notRevokable + provider.failed + provider.incomplete;
   if (settled !== provider.accountsWithCredentials) return "provider_counts_disagree";

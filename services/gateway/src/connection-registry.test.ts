@@ -166,6 +166,7 @@ describe("durable revocation evidence on registry rows", () => {
     provider: {
       accountsWithCredentials,
       outcomes: { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0, ...outcomes },
+      deletedByOutcome: { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0, ...outcomes },
       jobsRequested: accountsWithCredentials,
       tokensRevoked: outcomes.revoked ? ["access_token", "refresh_token"] : [],
       reportedAt: outcomes.revoked ? "2026-11-23T06:00:01.000Z" : null,
@@ -179,11 +180,11 @@ describe("durable revocation evidence on registry rows", () => {
     raw.prepare("UPDATE managed_connection_intents SET enabled = 0, version = 2 WHERE id = 'int-composio-1'").run();
     return raw;
   }
-  const insert = (raw: DatabaseSync, values: { id: string; intent: string; version: number; owner?: string; state: string; report: unknown; failure?: string | null; expires?: string; completed?: string | null }) =>
+  const insert = (raw: DatabaseSync, values: { id: string; intent: string; version: number; owner?: string; state: string; report: unknown; failure?: string | null; expires?: string; completed?: string | null; prior?: unknown }) =>
     raw.prepare(`INSERT INTO managed_connection_revocations (id, intent_id, intent_version, tenant_id, workspace_id, owner_actor_id, state, report,
         started_at, expires_at, completed_at, updated_at) VALUES (?, ?, ?, 'tenant-a', 'ws-a', ?, ?, ?, '2026-11-23T06:00:00.000Z', ?, ?, '2026-11-23T06:00:02.000Z')`)
       .run(values.id, values.intent, values.version, values.owner ?? "user-1", values.state,
-        JSON.stringify({ correlationId: `corr-${values.id}`, report: values.report, failure: values.failure ?? null }),
+        JSON.stringify({ correlationId: `corr-${values.id}`, report: values.report, failure: values.failure ?? null, prior: values.prior ?? null }),
         values.expires ?? "2026-11-23T06:02:00.000Z", values.completed === undefined ? "2026-11-23T06:00:02.000Z" : values.completed);
   const composio = async (raw: DatabaseSync, actorId = "user-1") =>
     (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId })).connections.find((c) => c.id === "managed_intent:int-composio-1");
@@ -244,6 +245,40 @@ describe("durable revocation evidence on registry rows", () => {
     const legacy = (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" })).connections.find((c) => c.id.endsWith("legacy-revoked"));
     expect(legacy?.status).toBe("revoked");
     expect(legacy?.revocation).toBeUndefined();
+  });
+
+  it("counts the whole removal: an earlier unrevoked deletion keeps a retry from reading as broker_reported", async () => {
+    const raw = withRevocations();
+    const none = { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0 };
+    insert(raw, {
+      id: "rev-2", intent: "int-composio-1", version: 2, state: "revoked",
+      report: report({ already_revoked: 1 }, 1, { tokensRevoked: [], reportedAt: null }),
+      prior: { attempts: 1, unaccounted: 0, deletedByOutcome: { ...none, failed: 1 }, jobsRequested: 1, tokensRevoked: ["access_token"], reportedAt: "2026-11-23T05:59:00.000Z" },
+    });
+    expect((await composio(raw))?.revocation).toMatchObject({
+      attempts: 2,
+      unaccountedAttempts: 0,
+      broker: { state: "disconnected", accountsFound: 2, accountsDeleted: 2 },
+      provider: { state: "partial", accountsWithCredentials: 2, reportedRevoked: 1, failed: 1, jobsRequested: 2, tokensRevoked: ["access_token"] },
+    });
+  });
+
+  it("never reads as broker_reported while an earlier attempt's work is unknown", async () => {
+    const raw = withRevocations();
+    const none = { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0 };
+    insert(raw, {
+      id: "rev-2", intent: "int-composio-1", version: 2, state: "revoked", report: report({ revoked: 1 }, 1),
+      prior: { attempts: 1, unaccounted: 1, deletedByOutcome: none, jobsRequested: 0, tokensRevoked: [], reportedAt: null },
+    });
+    expect((await composio(raw))?.revocation).toMatchObject({ attempts: 2, unaccountedAttempts: 1, provider: { state: "unconfirmed" } });
+  });
+
+  it("attaches nothing for an unreadable stored record and still lists the connection", async () => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "revoked", report: { state: "not_connected" } });
+    const row = await composio(raw);
+    expect(row).toBeDefined();
+    expect(row?.revocation).toBeUndefined();
   });
 
   it("lists connections without evidence when the revocation record cannot be read", async () => {
