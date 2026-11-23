@@ -9,6 +9,7 @@ import {
   currentRevocation,
   effectiveState,
   finishRevocation,
+  revocationEvidence,
   revocationReport,
   revocationView,
   type RevocationRecord,
@@ -372,8 +373,10 @@ export async function routeManagedProviders(
       // The claim was lost (its window ended and a newer revocation took over): report nothing.
       if (!finished) return failure("revocation_superseded", 409);
       const revocation = revocationView(finished);
-      if (!confirmed) return json({ error: "revocation_unconfirmed", revocation }, 502);
-      return json({ state: "revoked", account: account(closed, "disabled", "revoked"), revocation });
+      // Versioned, count-only evidence (connection-revocation-evidence v1), as the registry serves it.
+      const evidence = revocationEvidence(finished, "gateway_revoke");
+      if (!confirmed) return json({ error: "revocation_unconfirmed", revocation, evidence }, 502);
+      return json({ state: "revoked", account: account(closed, "disabled", "revoked"), revocation, evidence });
     }
     if (action === "disable") {
       const body = await input(

@@ -486,6 +486,34 @@ describe("Composio managed plane", () => {
     expect(f.calls.length).toBe(calls);
   });
 
+  it("answers with versioned evidence: Composio-reported, never independently verified", async () => {
+    const f = fixture();
+    await connect(f);
+    const { id, version } = f.intent();
+    const ok = (await (await revoke(f, version)).json()) as { evidence: Record<string, unknown> };
+    expect(ok.evidence).toMatchObject({
+      contract: "connection-revocation-evidence",
+      contractVersion: 1,
+      connectionId: `managed_intent:${id}`,
+      intentVersion: version + 1,
+      spine: { execution: "disabled" },
+      broker: { name: "composio", state: "disconnected", verifiedBy: "readback", remaining: 0 },
+      provider: { state: "broker_reported", source: "composio_native_revoke", reportedRevoked: 1, verifiedAt: null },
+      verification: { source: "gateway_revoke" },
+    });
+    expect(JSON.stringify(ok.evidence)).not.toMatch(/tenant-a|person-a|ca_|rj_/);
+    // An unconfirmed run still answers with evidence, and it says so.
+    f.setRevokeReply(() =>
+      Response.json({
+        ...confirmedReport({ state: "unconfirmed", broker: { remaining: 1 } }),
+        configurationVersion: f.composioVersion,
+      })
+    );
+    const failed = (await (await revoke(f, version + 1)).json()) as { error: string; evidence: Record<string, unknown> };
+    expect(failed.error).toBe("revocation_unconfirmed");
+    expect(failed.evidence).toMatchObject({ broker: { state: "unconfirmed", remaining: 1 }, spine: { execution: "disabled" } });
+  });
+
   it("refuses revocation for a stale version, a missing intent, another person and the Nango plane", async () => {
     const f = fixture();
     await connect(f);

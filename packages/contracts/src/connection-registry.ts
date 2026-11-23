@@ -11,6 +11,8 @@
  * organization). Roles are never stored on a connection: every use is
  * authorized against the caller's current membership.
  */
+import type { ConnectionRevocationEvidence } from "./connection-revocation";
+
 export const CONNECTION_REGISTRY_PATH = "/api/v1/connections";
 
 export type ConnectionOwnershipMode = "platform_managed" | "host_managed";
@@ -54,6 +56,11 @@ export interface SpineConnection {
   readonly lastVerifiedAt: string | null;
   readonly version: number | null;
   readonly updatedAt: string;
+  /**
+   * Durable revocation evidence for this connection's current version (connection-revocation-evidence
+   * v1, proposed). Absent means not reported: a disabled row proves only that Spine access is disabled.
+   */
+  readonly revocation?: ConnectionRevocationEvidence;
 }
 
 export interface ConnectionRegistryResponse {

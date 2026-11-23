@@ -1,4 +1,4 @@
-# Composio revocation hardening (SpineInnovTech/spineworkspace-live#840)
+# Composio revocation hardening (SpineInnovTech/spineworkspace-live#840, #841)
 
 Development evidence only. No deployment, database change, secret or release approval.
 
@@ -54,6 +54,29 @@ Account listing during revocation requested `limit=100` without a cursor. Every 
 Controlled concurrency tests (Gateway, `managed-provider-composio.test.ts`): revoke vs Connect, disable, second revoke, a Connect Link being issued, broker timeout then reconciliation, broker failure, malformed and inconsistent reports, partial completion then retry, idempotent retry, stale version, other person, Nango plane.
 
 Connector tests (`composio-managed.test.ts`, `composio-sync.test.ts`): native revoke order, supported, unsupported (400), not revokable (409), failed (500), already REVOKED, empty `revoked_tokens`, wrong account id, wrong status, malformed body, deletion failure, already deleted (404), surviving account, unreadable readback, late account mid-run, open Connect Link, idempotent rerun, unsafe account id; no proxy dispatch after revocation begins, re-resolution after a version change.
+
+## #841: connection-revocation-evidence v1 (run 2026-11-23 on `claude/optimistic-gauss-mkqi7e`, #840 merged in)
+
+The stored record is mapped to the versioned contract and served as `evidence` on the revoke answer and as `revocation` on the registry row for the version it describes. Counts cover the whole removal: accounts earlier attempts deleted (carried forward by #840) plus what the latest attempt saw. The provider stage maps as follows:
+
+- `broker_reported`: native REVOKED for every credentialed account of the whole removal, with every attempt accounted for. This is Composio's report.
+- `partial`: some accounts reported.
+- `unsupported`: every account unsupported, with every attempt accounted for.
+- `requested`: only fallback jobs.
+- `unconfirmed`: anything else.
+
+`verified` is never produced, because no independent provider readback exists. An unreadable stored record yields no evidence and never breaks the registry.
+
+| Check | Result |
+| --- | --- |
+| `packages/contracts` tsc | clean |
+| `packages/contracts` vitest | 18 files, 148 passed (19 invariant tests) |
+| `services/gateway` tsc | clean |
+| `services/gateway` vitest | 1764 passed, 5 skipped, 11 todo (registry evidence incl. whole-removal and unreadable-record cases, revoke answer evidence) |
+| `services/connector` tsc / vitest | clean / 128 passed |
+| `apps/platform` tsc / vitest | clean / 930 passed |
+| release scripts (owner schema, managed connections schema, release plan) | 119 pass |
+| architecture (strict), evidence, governed wiring, deployment policy, Workers redirect mode | pass |
 
 ## Unproven
 

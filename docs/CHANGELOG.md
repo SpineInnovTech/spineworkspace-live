@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-23 — Connection revocation evidence v1, durable and served by the registry
+
+- `packages/contracts` now defines `connection-revocation-evidence` v1 (`connection-revocation.ts`) with three separate stages. Spine execution is `enabled`, `revocation_pending` or `disabled`. The broker is `connected`, `disconnected` or `unconfirmed`. The provider outcome is `requested`, `broker_reported`, `verified`, `partial`, `unsupported` or `unconfirmed`, with sources `composio_native_revoke`, `composio_revoke_job`, `provider_readback` and `none`. It carries exact timestamps, connection and intent identity, intent version, revocation id, correlation id, `attempts` and `unaccountedAttempts`. Broker and provider counts cover the whole removal across retries (from #840's carried-forward record), so a retry never forgets an account an earlier attempt deleted without a revocation report. `revocationEvidenceViolation()` enforces the invariants: a Composio native REVOKED answer is `broker_reported`, never `verified`; `verified` needs an independent provider readback; `broker_reported` and `unsupported` need every attempt accounted for.
+- The Gateway maps each stored `managed_connection_revocations` record (#840) to this contract. It returns the record as `evidence` on the revoke answer and as `revocation` on the connection registry row for the intent version it describes, so it survives frontend reloads. Evidence is never attached for an older version, another person, or from a generic `status`/`verification` readback. If the record cannot be read, or one stored record is unreadable, nothing is attached for it and the registry still lists the connection; consumers show "not reported". The Gateway refuses to emit evidence that breaks the contract's invariants.
+- Platform Spine (`SpineInnovTech/platform-spine-4b48d588#1`) validates and presents this evidence.
+- Proof: contracts tsc clean, 148 passed; gateway tsc clean, 1764 passed; connector tsc clean, 128 passed; platform tsc clean, 930 passed; release scripts 119 pass; architecture, evidence, governed-wiring, deployment-policy and redirect-mode gates pass.
+- Unproven: no live Composio run; migration 044 is not applied anywhere, so production serves no evidence yet.
+- Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
+- Boundary: no deployment, schema change, secret or release approval.
+- Evidence: docs/evidence/2026-11-23/composio-revocation-hardening.md
+
 ## 2026-11-23 — Composio removal closes Spine first, revokes natively, and never reopens on failure
 
 - Revocation now starts at Spine's authorization boundary. One D1 batch inserts a `pending` revocation claim (`managed_connection_revocations`, migration 044), disables the intent and moves its version before Composio is called. Connect, re-authorization, disable and a second revocation are refused while the claim holds. The outcome is recorded in the same write that releases the claim. This fixes the race CodeRabbit Verify reproduced on #840: a blocked Connect moved the version, so a revocation that Composio had confirmed ended `connection_intent_changed` with the intent still enabled.
