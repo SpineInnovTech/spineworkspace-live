@@ -255,7 +255,8 @@ async function revokeAtProvider(
       reply.data.connected_account.status !== "REVOKED" ||
       reply.data.revoked_tokens.length === 0
     )
-      return { outcome: "incomplete", tokens: reply.success ? reply.data.revoked_tokens : [] };
+      // Token names from an answer that is not evidence are not reported either.
+      return { outcome: "incomplete", tokens: [] };
     return { outcome: "revoked", tokens: reply.data.revoked_tokens };
   } catch (error) {
     const status = httpStatus(error);

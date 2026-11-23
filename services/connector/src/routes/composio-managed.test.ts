@@ -298,6 +298,8 @@ describe("Composio managed broker", () => {
     expect(body.provider.outcomes.incomplete).toBe(1);
     expect(body.provider.outcomes.revoked).toBe(0);
     expect(body.provider.reportedAt).toBeNull();
+    // Token names from a non-evidential answer are not reported as revoked.
+    expect(body.provider.tokensRevoked).toEqual([]);
   });
 
   it("counts an account Composio already shows REVOKED without calling revoke again", async () => {
