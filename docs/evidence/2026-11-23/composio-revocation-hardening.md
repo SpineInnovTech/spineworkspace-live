@@ -1,4 +1,4 @@
-# Composio revocation hardening (SpineInnovTech/spineworkspace-live#840)
+# Composio revocation hardening (SpineInnovTech/spineworkspace-live#840, #841)
 
 Development evidence only. No deployment, database change, secret or release approval.
 
@@ -32,6 +32,20 @@ Composio's native revoke is documented as best-effort; its answer is Composio-re
 Controlled concurrency tests (Gateway, `managed-provider-composio.test.ts`): revoke vs Connect, disable, second revoke, a Connect Link being issued, broker timeout then reconciliation, broker failure, malformed and inconsistent reports, partial completion then retry, idempotent retry, stale version, other person, Nango plane.
 
 Connector tests (`composio-managed.test.ts`, `composio-sync.test.ts`): native revoke order, supported, unsupported (400), not revokable (409), failed (500), already REVOKED, empty `revoked_tokens`, wrong account id, wrong status, malformed body, deletion failure, already deleted (404), surviving account, unreadable readback, late account mid-run, open Connect Link, idempotent rerun, unsafe account id; no proxy dispatch after revocation begins, re-resolution after a version change.
+
+## #841: connection-revocation-evidence v1 (run 2026-11-23 on `claude/optimistic-gauss-mkqi7e`, #840 merged in)
+
+The stored record is mapped to the versioned contract and served as `evidence` on the revoke answer and as `revocation` on the registry row for the version it describes. Provider stage: native REVOKED for every credentialed account is `broker_reported` (Composio's report); some accounts is `partial`; all unsupported is `unsupported`; only fallback jobs is `requested`; otherwise `unconfirmed`. `verified` is never produced, because no independent provider readback exists.
+
+| Check | Result |
+| --- | --- |
+| `packages/contracts` tsc | clean |
+| `packages/contracts` vitest | 18 files, 145 passed (16 invariant tests) |
+| `services/gateway` tsc | clean |
+| `services/gateway` vitest | 1759 passed, 5 skipped, 11 todo (registry evidence 5 new, revoke answer evidence 1 new) |
+| `services/connector` vitest | 127 passed |
+| `apps/platform` tsc / vitest | clean / 927 passed |
+| architecture (strict), evidence, governed wiring, deployment policy, owner-schema manifest | pass |
 
 ## Unproven
 

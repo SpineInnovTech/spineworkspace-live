@@ -158,3 +158,98 @@ describe("unified connection registry", () => {
     expect(ok.headers.get("cache-control")).toBe("private, no-store");
   });
 });
+
+describe("durable revocation evidence on registry rows", () => {
+  const report = (outcomes: Record<string, number>, accountsWithCredentials: number, extra: Record<string, unknown> = {}) => ({
+    state: "not_connected",
+    broker: { accountsFound: accountsWithCredentials, accountsDeleted: accountsWithCredentials, remaining: 0, verifiedAt: "2026-11-23T06:00:02.000Z" },
+    provider: {
+      accountsWithCredentials,
+      outcomes: { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0, ...outcomes },
+      jobsRequested: accountsWithCredentials,
+      tokensRevoked: outcomes.revoked ? ["access_token", "refresh_token"] : [],
+      reportedAt: outcomes.revoked ? "2026-11-23T06:00:01.000Z" : null,
+      ...extra,
+    },
+  });
+  function withRevocations() {
+    const { raw } = seeded();
+    migrate(raw, ["044_managed_connection_revocations.sql"]);
+    // The revocation closed the Composio intent: disabled, version moved to 2.
+    raw.prepare("UPDATE managed_connection_intents SET enabled = 0, version = 2 WHERE id = 'int-composio-1'").run();
+    return raw;
+  }
+  const insert = (raw: DatabaseSync, values: { id: string; intent: string; version: number; owner?: string; state: string; report: unknown; failure?: string | null; expires?: string; completed?: string | null }) =>
+    raw.prepare(`INSERT INTO managed_connection_revocations (id, intent_id, intent_version, tenant_id, workspace_id, owner_actor_id, state, report,
+        started_at, expires_at, completed_at, updated_at) VALUES (?, ?, ?, 'tenant-a', 'ws-a', ?, ?, ?, '2026-11-23T06:00:00.000Z', ?, ?, '2026-11-23T06:00:02.000Z')`)
+      .run(values.id, values.intent, values.version, values.owner ?? "user-1", values.state,
+        JSON.stringify({ correlationId: `corr-${values.id}`, report: values.report, failure: values.failure ?? null }),
+        values.expires ?? "2026-11-23T06:02:00.000Z", values.completed === undefined ? "2026-11-23T06:00:02.000Z" : values.completed);
+  const composio = async (raw: DatabaseSync, actorId = "user-1") =>
+    (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId })).connections.find((c) => c.id === "managed_intent:int-composio-1");
+
+  it("serves Composio-reported provider revocation as broker_reported, never verified", async () => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "revoked", report: report({ revoked: 1 }, 1) });
+    const row = await composio(raw);
+    expect(row?.status).toBe("disabled");
+    expect(row?.revocation).toMatchObject({
+      contract: "connection-revocation-evidence",
+      contractVersion: 1,
+      connectionId: "managed_intent:int-composio-1",
+      intentVersion: 2,
+      revocationId: "rev-1",
+      correlationId: "corr-rev-1",
+      spine: { execution: "disabled" },
+      broker: { state: "disconnected", verifiedBy: "readback", remaining: 0 },
+      provider: { state: "broker_reported", source: "composio_native_revoke", reportedRevoked: 1, verifiedAt: null },
+      verification: { source: "gateway_revocation_record" },
+    });
+  });
+
+  it.each([
+    [report({ revoked: 1, failed: 1 }, 2), "partial", "composio_native_revoke"],
+    [report({ unsupported: 1 }, 1), "unsupported", "composio_native_revoke"],
+    [report({ failed: 1 }, 1), "requested", "composio_revoke_job"],
+    [report({ failed: 1 }, 1, { jobsRequested: 0 }), "unconfirmed", "none"],
+  ])("maps each provider outcome honestly (%#)", async (value, state, source) => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "revoked", report: value });
+    expect((await composio(raw))?.revocation?.provider).toMatchObject({ state, source });
+  });
+
+  it("shows a running revocation as revocation_pending, and an expired one as closed but unconfirmed", async () => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "pending", report: null, expires: "2999-01-01T00:00:00.000Z", completed: null });
+    expect((await composio(raw))?.revocation).toMatchObject({
+      spine: { execution: "revocation_pending" },
+      broker: { state: "unconfirmed", verifiedBy: "none" },
+      provider: { state: "unconfirmed" },
+      completedAt: null,
+    });
+    raw.prepare("UPDATE managed_connection_revocations SET expires_at = '2000-01-01T00:00:00.000Z'").run();
+    expect((await composio(raw))?.revocation).toMatchObject({ spine: { execution: "disabled" }, broker: { state: "unconfirmed" }, completedAt: null });
+  });
+
+  it("does not attach evidence for an older version, another person, or a generic readback", async () => {
+    const raw = withRevocations();
+    // A revocation of version 2, after which the person reconnected (version 3, enabled).
+    insert(raw, { id: "rev-old", intent: "int-composio-1", version: 2, state: "revoked", report: report({ revoked: 1 }, 1) });
+    raw.prepare("UPDATE managed_connection_intents SET enabled = 1, version = 3 WHERE id = 'int-composio-1'").run();
+    expect((await composio(raw))?.revocation).toBeUndefined();
+    // Another person's view never carries this person's evidence.
+    const all = (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-2" })).connections;
+    expect(all.some((c) => c.revocation)).toBe(false);
+    // A revoked tenant connection with a readback is not revocation evidence.
+    const legacy = (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" })).connections.find((c) => c.id.endsWith("legacy-revoked"));
+    expect(legacy?.status).toBe("revoked");
+    expect(legacy?.revocation).toBeUndefined();
+  });
+
+  it("lists connections without evidence when the revocation record cannot be read", async () => {
+    const { raw } = seeded();
+    const row = (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" })).connections.find((c) => c.id === "managed_intent:int-composio-1");
+    expect(row).toBeDefined();
+    expect(row?.revocation).toBeUndefined();
+  });
+});

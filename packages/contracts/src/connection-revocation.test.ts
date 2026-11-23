@@ -1,38 +1,104 @@
 import { describe, expect, it } from "vitest";
 import { revocationEvidenceViolation, type ConnectionRevocationEvidence } from "./connection-revocation";
 
-function evidence(provider: Partial<ConnectionRevocationEvidence["provider"]> = {}, broker: Partial<ConnectionRevocationEvidence["broker"]> = {}): ConnectionRevocationEvidence {
+type Overrides = {
+  spine?: Partial<ConnectionRevocationEvidence["spine"]>;
+  broker?: Partial<ConnectionRevocationEvidence["broker"]>;
+  provider?: Partial<ConnectionRevocationEvidence["provider"]>;
+  completedAt?: string | null;
+};
+
+/** What #840 can prove today: closed, disconnected by readback, Composio-reported provider revocation. */
+function evidence(overrides: Overrides = {}): ConnectionRevocationEvidence {
   return {
     contract: "connection-revocation-evidence",
     contractVersion: 1,
     connectionId: "managed_intent:intent-1",
-    correlationId: "revoke-ref",
-    spine: { executionAuthorization: "disabled", intentVersion: 4, changedAt: "2026-11-23T06:00:00.000Z" },
-    broker: { name: "composio", accountState: "disconnected", accountsRevoked: 2, verifiedBy: "readback", verifiedAt: "2026-11-23T05:59:59.000Z", ...broker },
-    provider: { state: "requested", jobsRequested: 2, jobsConfirmed: 0, source: "composio_revoke_job", verifiedAt: null, ...provider },
-    verification: { source: "gateway_revoke", at: "2026-11-23T06:00:00.000Z" },
+    intentId: "intent-1",
+    intentVersion: 4,
+    revocationId: "rev-1",
+    correlationId: "corr-1",
+    startedAt: "2026-11-23T06:00:00.000Z",
+    completedAt: overrides.completedAt === undefined ? "2026-11-23T06:00:02.000Z" : overrides.completedAt,
+    spine: { execution: "disabled", changedAt: "2026-11-23T06:00:00.000Z", ...overrides.spine },
+    broker: {
+      name: "composio",
+      state: "disconnected",
+      accountsFound: 2,
+      accountsDeleted: 2,
+      remaining: 0,
+      verifiedBy: "readback",
+      verifiedAt: "2026-11-23T06:00:02.000Z",
+      ...overrides.broker,
+    },
+    provider: {
+      state: "broker_reported",
+      source: "composio_native_revoke",
+      accountsWithCredentials: 2,
+      reportedRevoked: 2,
+      unsupported: 0,
+      notRevokable: 0,
+      failed: 0,
+      incomplete: 0,
+      jobsRequested: 2,
+      tokensRevoked: ["access_token", "refresh_token"],
+      reportedAt: "2026-11-23T06:00:01.000Z",
+      verifiedAt: null,
+      ...overrides.provider,
+    },
+    verification: { source: "gateway_revocation_record", at: "2026-11-23T06:00:02.000Z" },
   };
 }
 
+const none = { reportedRevoked: 0, tokensRevoked: [], reportedAt: null };
+
 describe("connection-revocation-evidence v1 invariants", () => {
-  it("accepts what spineworkspace-live#840 can prove today: disconnected by readback, provider revocation requested", () => {
+  it("accepts every stage the Gateway can record", () => {
     expect(revocationEvidenceViolation(evidence())).toBeNull();
+    // Removing access from Spine: closed, nothing confirmed yet.
+    expect(
+      revocationEvidenceViolation(
+        evidence({
+          completedAt: null,
+          spine: { execution: "revocation_pending" },
+          broker: { state: "unconfirmed", accountsFound: 0, accountsDeleted: 0, remaining: null, verifiedBy: "none", verifiedAt: null },
+          provider: { ...none, state: "unconfirmed", source: "none", accountsWithCredentials: 0, jobsRequested: 0 },
+        })
+      )
+    ).toBeNull();
+    expect(revocationEvidenceViolation(evidence({ provider: { state: "partial", reportedRevoked: 1, failed: 1 } }))).toBeNull();
+    expect(
+      revocationEvidenceViolation(evidence({ provider: { ...none, state: "requested", source: "composio_revoke_job", failed: 2 } }))
+    ).toBeNull();
+    expect(revocationEvidenceViolation(evidence({ provider: { ...none, state: "unsupported", unsupported: 2 } }))).toBeNull();
+    expect(
+      revocationEvidenceViolation(evidence({ provider: { ...none, state: "unconfirmed", source: "none", incomplete: 2, jobsRequested: 0 } }))
+    ).toBeNull();
+    expect(
+      revocationEvidenceViolation(
+        evidence({ provider: { state: "verified", source: "provider_readback", verifiedAt: "2026-11-23T07:00:00.000Z" } })
+      )
+    ).toBeNull();
   });
-  it("accepts verified, partial, unsupported and unconfirmed only with their evidence", () => {
-    expect(revocationEvidenceViolation(evidence({ state: "verified", jobsConfirmed: 2, verifiedAt: "2026-11-23T06:10:00.000Z" }))).toBeNull();
-    expect(revocationEvidenceViolation(evidence({ state: "partial", jobsConfirmed: 1 }))).toBeNull();
-    expect(revocationEvidenceViolation(evidence({ state: "unsupported", jobsRequested: 0, source: "none" }))).toBeNull();
-    expect(revocationEvidenceViolation(evidence({ state: "unconfirmed", jobsRequested: 0 }))).toBeNull();
-  });
+
   it.each([
-    [evidence({}, { verifiedBy: "none" }), "disconnection_without_readback"],
-    [evidence({}, { verifiedAt: null }), "readback_without_time"],
-    [evidence({ jobsConfirmed: 3 }), "more_jobs_confirmed_than_requested"],
-    [evidence({ jobsRequested: 0 }), "requested_without_job"],
-    [evidence({ state: "partial", jobsConfirmed: 2 }), "partial_without_some_confirmed"],
-    [evidence({ state: "verified", jobsConfirmed: 2 }), "verified_without_source"],
-    [evidence({ state: "verified", jobsConfirmed: 1, verifiedAt: "2026-11-23T06:10:00.000Z" }), "verified_with_unconfirmed_jobs"],
-  ] as const)("rejects evidence that claims more than it proves (%#: %s)", (value, rule) => {
-    expect(revocationEvidenceViolation(value)).toBe(rule);
+    [{ provider: { reportedRevoked: 1 } }, "provider_counts_disagree"],
+    [{ broker: { accountsDeleted: 3 } }, "more_deleted_than_found"],
+    [{ provider: { jobsRequested: 3 } }, "more_jobs_than_deletions"],
+    [{ broker: { remaining: 1 } }, "disconnection_without_readback"],
+    [{ broker: { verifiedBy: "none" as const, verifiedAt: null } }, "disconnection_without_readback"],
+    [{ completedAt: "2026-11-23T06:00:02.000Z", spine: { execution: "revocation_pending" as const } }, "pending_but_completed"],
+    [{ spine: { execution: "enabled" as const } }, "completed_without_disabling"],
+    [{ provider: { ...none, state: "unconfirmed" as const, failed: 2, tokensRevoked: ["access_token"] } }, "tokens_without_report"],
+    [{ provider: { source: "composio_revoke_job" as const } }, "broker_reported_without_native_source"],
+    [{ provider: { state: "broker_reported" as const, reportedRevoked: 1, failed: 1 } }, "broker_reported_without_every_account"],
+    [{ provider: { state: "partial" as const } }, "partial_without_some_reported"],
+    // A Composio-reported revocation is not independent verification.
+    [{ provider: { state: "verified" as const } }, "verified_without_provider_readback"],
+    [{ provider: { ...none, state: "requested" as const, source: "composio_revoke_job" as const, failed: 2, jobsRequested: 0 } }, "requested_without_job"],
+    [{ provider: { ...none, state: "unsupported" as const, unsupported: 1, failed: 1 } }, "unsupported_without_every_account"],
+    [{ provider: { verifiedAt: "2026-11-23T07:00:00.000Z" } }, "verification_time_without_verification"],
+  ] as const)("rejects evidence that claims more than it proves (%#: %s)", (overrides, rule) => {
+    expect(revocationEvidenceViolation(evidence(overrides as Overrides))).toBe(rule);
   });
 });

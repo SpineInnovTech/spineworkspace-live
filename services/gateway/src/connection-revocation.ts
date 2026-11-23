@@ -12,6 +12,14 @@
  * reopens automatically, and re-authorization stays blocked until a retry confirms removal.
  * Only counts and token type names are stored: no credentials, account ids or job ids.
  */
+import {
+  CONNECTION_REVOCATION_EVIDENCE_CONTRACT,
+  CONNECTION_REVOCATION_EVIDENCE_VERSION,
+  revocationEvidenceViolation,
+  type ConnectionRevocationEvidence,
+  type ProviderEvidenceSource,
+  type ProviderRevocationState,
+} from "@spineworkspace/contracts";
 import { z } from "zod";
 
 /** Longer than the Connector's 20-second budget: a claim never expires under a running broker call. */
@@ -244,4 +252,79 @@ export function revocationView(row: RevocationRow, now = Date.now()) {
     report: record.report,
     failure: record.failure ?? (effectiveState(row, now) === "incomplete" && row.state === "pending" ? "timeout" : null),
   };
+}
+
+/**
+ * connection-revocation-evidence v1 for one stored revocation (see packages/contracts). The
+ * provider stage keeps Composio's own report apart from independent verification: a native
+ * REVOKED answer is `broker_reported`, a revoke job is `requested`, and `verified` is never
+ * produced here because no independent provider readback exists yet. Returns null (and the
+ * caller reports nothing) if the mapping would break the contract's invariants.
+ */
+export function revocationEvidence(
+  row: RevocationRow,
+  source: "gateway_revoke" | "gateway_revocation_record",
+  now = Date.now()
+): ConnectionRevocationEvidence | null {
+  const record = parseRecord(row);
+  const state = effectiveState(row, now);
+  const report = record.report;
+  const outcomes = report?.provider.outcomes;
+  const credentialed = report?.provider.accountsWithCredentials ?? 0;
+  const reported = outcomes ? outcomes.revoked + outcomes.already_revoked : 0;
+  const unsupported = outcomes?.unsupported ?? 0;
+  const jobs = report?.provider.jobsRequested ?? 0;
+  let provider: ProviderRevocationState = "unconfirmed",
+    providerSource: ProviderEvidenceSource = "none";
+  if (report && credentialed > 0 && reported === credentialed) {
+    provider = "broker_reported";
+    providerSource = "composio_native_revoke";
+  } else if (report && reported > 0) {
+    provider = "partial";
+    providerSource = "composio_native_revoke";
+  } else if (report && credentialed > 0 && unsupported === credentialed) {
+    provider = "unsupported";
+    providerSource = "composio_native_revoke";
+  } else if (report && jobs > 0) {
+    provider = "requested";
+    providerSource = "composio_revoke_job";
+  }
+  const disconnected = report?.state === "not_connected";
+  const evidence: ConnectionRevocationEvidence = {
+    contract: CONNECTION_REVOCATION_EVIDENCE_CONTRACT,
+    contractVersion: CONNECTION_REVOCATION_EVIDENCE_VERSION,
+    connectionId: `managed_intent:${row.intent_id}`,
+    intentId: row.intent_id,
+    intentVersion: row.intent_version,
+    revocationId: row.id,
+    correlationId: record.correlationId,
+    startedAt: row.started_at,
+    completedAt: row.completed_at,
+    spine: { execution: state === "pending" ? "revocation_pending" : "disabled", changedAt: row.started_at },
+    broker: {
+      name: "composio",
+      state: disconnected ? "disconnected" : "unconfirmed",
+      accountsFound: report?.broker.accountsFound ?? 0,
+      accountsDeleted: report?.broker.accountsDeleted ?? 0,
+      remaining: report ? report.broker.remaining : null,
+      verifiedBy: report?.broker.verifiedAt ? "readback" : "none",
+      verifiedAt: report?.broker.verifiedAt ?? null,
+    },
+    provider: {
+      state: provider,
+      source: providerSource,
+      accountsWithCredentials: credentialed,
+      reportedRevoked: reported,
+      unsupported,
+      notRevokable: outcomes?.not_revokable ?? 0,
+      failed: outcomes?.failed ?? 0,
+      incomplete: outcomes?.incomplete ?? 0,
+      jobsRequested: jobs,
+      tokensRevoked: report?.provider.tokensRevoked ?? [],
+      reportedAt: report?.provider.reportedAt ?? null,
+      verifiedAt: null,
+    },
+    verification: { source, at: row.updated_at },
+  };
+  return revocationEvidenceViolation(evidence) === null ? evidence : null;
 }
