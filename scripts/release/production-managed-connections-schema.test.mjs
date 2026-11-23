@@ -27,6 +27,10 @@ for (const migration of [
   });
 }
 
+test("the managed connection revocation migration selects only its Gateway publication", () => {
+  assert.deepEqual(selectTargets(["sql-migrations/d1/044_managed_connection_revocations.sql"]), ["gateway"]);
+});
+
 for (const migration of [
   "042_mcp_server_instances.sql",
   "043_mcp_resource_prompt_discovery.sql",

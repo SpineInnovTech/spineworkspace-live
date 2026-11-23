@@ -24,15 +24,11 @@ function fixture() {
       "utf8"
     )
   );
-  raw.exec(
-    readFileSync(
-      new NodeURL(
-        "../../../sql-migrations/d1/038_managed_connection_authorizations.sql",
-        import.meta.url
-      ),
-      "utf8"
-    )
-  );
+  for (const file of [
+    "038_managed_connection_authorizations.sql",
+    "044_managed_connection_revocations.sql",
+  ])
+    raw.exec(readFileSync(new NodeURL(`../../../sql-migrations/d1/${file}`, import.meta.url), "utf8"));
   const db = {
     prepare(query: string) {
       return {

@@ -57,6 +57,7 @@ function scopes(value: string | null): string[] | null {
 
 /** Which broker holds a per-user intent's credential, from its configuration version. */
 export function intentBroker(providerKey: string, configurationVersion: string): Exclude<ConnectionBroker, "host"> {
+  if (providerKey.startsWith("composio:") || configurationVersion.startsWith("composio-personal-v1:")) return "composio";
   if (providerKey.startsWith("nango:") || configurationVersion.includes("nango")) return "nango";
   if (configurationVersion === "notion-mcp-v1") return "vercel_connect";
   return "legacy";
