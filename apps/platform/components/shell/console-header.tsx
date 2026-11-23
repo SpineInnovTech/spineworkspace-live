@@ -24,7 +24,12 @@ export function ConsoleHeader({
   viewer: ViewerFacts;
   groups: NavGroup[];
   controlGroup: NavGroup | null;
-  surface: "console" | "control";
+  surface:
+    | "customer-platform"
+    | "platform-administration"
+    | "internal-control"
+    | "human-workbench"
+    | "twin-workbench";
   navigationOpen: boolean;
   twinOpen: boolean;
   onMenuClick: () => void;
@@ -100,8 +105,8 @@ export function ConsoleHeader({
       </button>
 
       <Link
-        href={surface === "control" ? "/control" : "/"}
-        aria-label={surface === "control" ? "Legacy Platform Control Board home" : "Spine Intelligence Platform home"}
+        href={surface === "internal-control" ? "/control" : "/"}
+        aria-label={surface === "internal-control" ? "Legacy Platform Control Board home" : "Spine Intelligence Platform home"}
         className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-white" aria-hidden="true">
@@ -110,11 +115,11 @@ export function ConsoleHeader({
         <span className="text-sm font-semibold tracking-tight">SpineWorkspace</span>
         <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />
         <span className="hidden truncate text-xs text-white/70 sm:block">
-          {surface === "control" ? "Legacy Control Board" : "Intelligence Platform"}
+          {surface === "internal-control" ? "Legacy Control Board" : "Intelligence Platform"}
         </span>
       </Link>
 
-      {surface === "control" ? (
+      {surface === "internal-control" ? (
         <PlatformBadge variant="primary" className="hidden lg:inline-flex">Control Board</PlatformBadge>
       ) : null}
 
@@ -155,7 +160,7 @@ export function ConsoleHeader({
         <Link href="/activity" aria-label="Activity" title="Activity" className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}>
           <Activity className="size-4" />
         </Link>
-        {surface === "console" ? (
+        {surface === "customer-platform" ? (
           <button
             type="button"
             onClick={onTwinClick}
@@ -207,7 +212,7 @@ export function ConsoleHeader({
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">via One Access session</p>
               </div>
-              {surface === "console" ? <Link
+              {surface === "customer-platform" ? <Link
                 href="/account"
                 onClick={() => setUserMenuOpen(false)}
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
