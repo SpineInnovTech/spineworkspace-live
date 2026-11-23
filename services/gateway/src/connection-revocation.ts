@@ -80,6 +80,7 @@ export const revocationReport = z
       fail("state disagrees with the readback");
     if ((provider.outcomes.revoked > 0) !== (provider.reportedAt !== null)) fail("report time without a report");
     if (provider.outcomes.revoked > 0 && provider.tokensRevoked.length === 0) fail("revoked without tokens");
+    if (provider.outcomes.revoked === 0 && provider.tokensRevoked.length > 0) fail("tokens without a revoke");
   });
 export type RevocationReport = z.infer<typeof revocationReport>;
 
