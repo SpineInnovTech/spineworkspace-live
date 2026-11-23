@@ -173,16 +173,27 @@ export async function createConnectLink(
 /** Composio connected-account ids are opaque nanoids; anything else never reaches a URL path. */
 const accountId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 
+const deletion = z.object({
+  success: z.literal(true),
+  revoke_job_id: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+});
+
 /**
  * Revoke every connected account this pseudonymous person holds for one toolkit, then confirm
  * with an independent readback that none is still active. Accounts of a replaced auth config
- * are revoked too: a configuration change must never strand a live grant. Throws
- * `revocation_unconfirmed` when an active account remains after deletion.
+ * are revoked too: a configuration change must never strand a live grant.
+ *
+ * Each account is deleted with `revoke_on_delete=true`, which also starts Composio's background
+ * job that revokes the upstream provider credentials (the deletion alone leaves them valid). A
+ * deletion that does not return a revoke job counts as unconfirmed. Composio offers no API to
+ * read the job's outcome yet, so upstream revocation is reported as requested, with its job ids,
+ * never as confirmed. Throws `revocation_unconfirmed` when a deletion starts no revoke job or an
+ * active account remains afterwards.
  */
 export async function revokeConnections(
   env: ComposioEnv,
   input: { user: string; toolkit: string }
-): Promise<{ revoked: number }> {
+): Promise<{ revoked: number; revokeJobIds: string[] }> {
   const list = async (statuses?: string) => {
     const query = new URLSearchParams({
       user_ids: input.user,
@@ -195,19 +206,24 @@ export async function revokeConnections(
       .items.filter((item) => !item.toolkit || item.toolkit.slug === input.toolkit);
   };
   const deleted = new Set<string>();
+  const revokeJobIds: string[] = [];
   // A page holds at most 100 accounts; a person rarely has more than a few per toolkit.
   for (let round = 0; round < 3; round += 1) {
     const pending = (await list()).filter((item) => !deleted.has(item.id));
     if (pending.length === 0) break;
     for (const item of pending) {
       const id = accountId.parse(item.id);
-      await composio(env, "DELETE", `/connected_accounts/${id}`);
+      const result = deletion.safeParse(
+        await composio(env, "DELETE", `/connected_accounts/${id}?revoke_on_delete=true`)
+      );
+      if (!result.success) throw new Error("revocation_unconfirmed");
       deleted.add(id);
+      revokeJobIds.push(result.data.revoke_job_id);
     }
   }
   const stillActive = (await list("ACTIVE")).some(
     (item) => item.status === "ACTIVE" && item.is_disabled !== true
   );
   if (stillActive) throw new Error("revocation_unconfirmed");
-  return { revoked: deleted.size };
+  return { revoked: deleted.size, revokeJobIds };
 }

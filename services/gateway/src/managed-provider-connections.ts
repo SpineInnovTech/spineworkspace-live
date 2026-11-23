@@ -1,7 +1,9 @@
 import {
   authorizationInProgress,
   claimConnectionAuthorization,
+  claimConnectionRevocation,
   confirmConnectionAuthorization,
+  releaseConnectionRevocation,
 } from "./connection-authorization-lease";
 import { z } from "zod";
 import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
@@ -305,17 +307,38 @@ export async function routeManagedProviders(
       const row = await read(id);
       if (!row) return failure("connection_intent_not_found", 404);
       if (row.version !== body.version) return failure("connection_intent_changed", 409);
+      // While this claim holds, no Connect authorization can be issued for the intent, so the
+      // broker's deletion by person and toolkit cannot remove a grant made after it started.
+      const claim = await claimConnectionRevocation(db, {
+        id: row.id,
+        tenantId: actor.tenantId,
+        workspaceId: actor.workspaceId,
+        actorId: actor.actorId,
+      });
+      if (!claim) return failure("revocation_in_progress", 409);
+      // A timeout leaves the claim to expire: the Connector may still be deleting.
       const response = await broker(config, "revoke", ownerBody(row), plane);
+      const reply: unknown = await response.json().catch(() => null);
+      await releaseConnectionRevocation(db, row.id, claim);
       if (!response.ok) {
-        const refusal: unknown = await response.json().catch(() => null);
         const unconfirmed =
-          !!refusal && typeof refusal === "object" && "error" in refusal && refusal.error === "revocation_unconfirmed";
+          !!reply && typeof reply === "object" && "error" in reply && reply.error === "revocation_unconfirmed";
         return failure(unconfirmed ? "revocation_unconfirmed" : "personal_provider_unavailable", 502);
       }
       const result = z
-        .object({ state: z.literal("not_connected"), revoked: z.number().int().min(0), configurationVersion: revision })
-        .safeParse(await response.json());
-      if (!result.success || result.data.configurationVersion !== row.configuration_version)
+        .object({
+          state: z.literal("not_connected"),
+          revoked: z.number().int().min(0),
+          upstreamRevocation: z.literal("requested"),
+          revokeJobIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)).max(300),
+          configurationVersion: revision,
+        })
+        .safeParse(reply);
+      if (
+        !result.success ||
+        result.data.configurationVersion !== row.configuration_version ||
+        result.data.revokeJobIds.length !== result.data.revoked
+      )
         return failure("personal_provider_unavailable", 502);
       const retired = await db
         .prepare(
@@ -325,7 +348,14 @@ export async function routeManagedProviders(
         .bind(new Date().toISOString(), ...owner, environment, `${plane}:${id}`, row.version)
         .first<Intent>();
       if (!retired) return failure("connection_intent_changed", 409);
-      return json({ state: "revoked", revoked: result.data.revoked, account: account(retired, "disabled") });
+      // "revoked" means Composio holds no usable account for this person and app any more;
+      // revocation at the provider itself was requested as background jobs, not yet confirmed.
+      return json({
+        state: "revoked",
+        revoked: result.data.revoked,
+        upstreamRevocation: { state: "requested", jobIds: result.data.revokeJobIds },
+        account: account(retired, "disabled"),
+      });
     }
     if (action === "disable") {
       const body = await input(

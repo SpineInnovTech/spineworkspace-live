@@ -163,10 +163,13 @@ async function dispatch(request: Request, context: Context) {
   }
   const selected = account(data.account);
   if (segments[1] === "disable") return selected ? reply({ account: selected }) : invalid();
-  if (segments[1] === "revoke")
-    return selected && data.state === "revoked" && typeof data.revoked === "number"
-      ? reply({ state: "revoked", account: selected })
+  if (segments[1] === "revoke") {
+    const upstream = record(data.upstreamRevocation);
+    return selected && data.state === "revoked" && typeof data.revoked === "number" && upstream?.state === "requested"
+      ? // Provider-side revocation runs as broker background jobs; the browser learns only that.
+        reply({ state: "revoked", upstreamRevocation: "requested", account: selected })
       : invalid();
+  }
   if (typeof data.state !== "string" || !accountStates.has(data.state)) return invalid();
   return reply({ state: data.state, ...(selected ? { account: selected } : {}) });
 }

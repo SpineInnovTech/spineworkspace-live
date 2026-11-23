@@ -85,8 +85,18 @@ app.post("/internal/composio/managed/:action", async (c) => {
     if (action === "revoke") {
       // Revocation does not depend on the current auth config: a grant made under a replaced
       // configuration must still be removable. The person and toolkit bound the deletion.
-      const { revoked } = await revokeConnections(c.env, { user: owner.user, toolkit: owner.providerId });
-      return c.json({ state: "not_connected", revoked, configurationVersion: owner.configurationVersion });
+      const { revoked, revokeJobIds } = await revokeConnections(c.env, {
+        user: owner.user,
+        toolkit: owner.providerId,
+      });
+      // Upstream provider revocation runs as Composio background jobs: requested, not confirmed.
+      return c.json({
+        state: "not_connected",
+        revoked,
+        upstreamRevocation: "requested",
+        revokeJobIds,
+        configurationVersion: owner.configurationVersion,
+      });
     }
     const before = await current(c.env, owner.providerId, owner.environment);
     if (!before || before.version !== owner.configurationVersion)

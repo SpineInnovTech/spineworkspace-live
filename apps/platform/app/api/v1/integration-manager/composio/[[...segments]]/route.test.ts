@@ -30,7 +30,9 @@ beforeEach(() => {
   getGatewaySessionCredential.mockResolvedValue("verified-session");
   gatewayBase.mockReturnValue("https://gateway.test");
   vi.stubGlobal("fetch", upstream);
-  upstream.mockResolvedValue(Response.json({ state: "revoked", revoked: 1, account: retired }));
+  upstream.mockResolvedValue(
+    Response.json({ state: "revoked", revoked: 1, upstreamRevocation: { state: "requested", jobIds: ["rj_1"] }, account: retired })
+  );
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -42,8 +44,10 @@ it("forwards revoke with the session and only the version, and returns the retir
   expect(init.method).toBe("POST");
   expect(new Headers(init.headers).get("authorization")).toBe("Bearer verified-session");
   expect(JSON.parse(String(init.body))).toEqual({ version: 3 });
-  const body = (await response.json()) as { state: string; account: Record<string, unknown> };
+  const body = (await response.json()) as { state: string; upstreamRevocation: string; account: Record<string, unknown> };
   expect(body.state).toBe("revoked");
+  expect(body.upstreamRevocation).toBe("requested");
+  expect(JSON.stringify(body)).not.toContain("rj_1");
   expect(body.account).toEqual({
     id: retired.id, providerId: "slack", version: 4, enabled: false, updatedAt: retired.updatedAt, state: "disabled",
   });

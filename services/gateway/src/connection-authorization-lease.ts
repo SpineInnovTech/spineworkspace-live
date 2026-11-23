@@ -13,6 +13,62 @@ export interface ConnectionAuthorizationLease {
 // Nango documents Connect sessions as valid for 30 minutes. Preserve a five-minute
 // margin after uncertain issuance; never immediately mint another token after a lost acknowledgement.
 export const UNKNOWN_AUTHORIZATION_WINDOW_MS = 35 * 60_000;
+/**
+ * A revocation claim is a row for the intent at version 0, which no real intent version uses
+ * (versions start at 1). While it is unexpired, no Connect authorization can be issued for the
+ * intent at any version, so a revocation in flight can never delete a grant made after it
+ * started. It outlives a Gateway timeout on purpose: the Connector may still be deleting.
+ */
+export const REVOCATION_CLAIM_VERSION = 0;
+export const REVOCATION_WINDOW_MS = 2 * 60_000;
+export async function claimConnectionRevocation(
+  db: Pick<D1Database, "prepare">,
+  owner: Omit<ConnectionAuthorizationOwner, "version">,
+  now = Date.now()
+): Promise<string | null> {
+  const timestamp = new Date(now).toISOString(),
+    expiresAt = new Date(now + REVOCATION_WINDOW_MS).toISOString(),
+    claimId = crypto.randomUUID();
+  const row = await db
+    .prepare(
+      `INSERT INTO managed_connection_authorizations
+ (intent_id,intent_version,tenant_id,workspace_id,owner_actor_id,claim_id,state,expires_at,created_at,updated_at)
+ SELECT ?,${REVOCATION_CLAIM_VERSION},?,?,?,?,'issuing',?,?,? WHERE EXISTS(SELECT 1 FROM managed_connection_intents WHERE id=? AND tenant_id=? AND workspace_id=? AND owner_actor_id=?)
+ ON CONFLICT(intent_id,intent_version) DO UPDATE SET claim_id=excluded.claim_id,expires_at=excluded.expires_at,updated_at=excluded.updated_at
+ WHERE managed_connection_authorizations.expires_at<=excluded.updated_at AND managed_connection_authorizations.tenant_id=excluded.tenant_id AND managed_connection_authorizations.workspace_id=excluded.workspace_id AND managed_connection_authorizations.owner_actor_id=excluded.owner_actor_id
+ RETURNING claim_id`
+    )
+    .bind(
+      owner.id,
+      owner.tenantId,
+      owner.workspaceId,
+      owner.actorId,
+      claimId,
+      expiresAt,
+      timestamp,
+      timestamp,
+      owner.id,
+      owner.tenantId,
+      owner.workspaceId,
+      owner.actorId
+    )
+    .first<{ claim_id: string }>();
+  return row?.claim_id ?? null;
+}
+/** Ends a revocation claim once the Connector has answered. */
+export async function releaseConnectionRevocation(
+  db: Pick<D1Database, "prepare">,
+  intentId: string,
+  claimId: string,
+  now = Date.now()
+): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE managed_connection_authorizations SET expires_at=?,updated_at=? WHERE intent_id=? AND intent_version=${REVOCATION_CLAIM_VERSION} AND claim_id=?`
+    )
+    .bind(new Date(now).toISOString(), new Date(now).toISOString(), intentId, claimId)
+    .run();
+}
 export async function claimConnectionAuthorization(
   db: Pick<D1Database, "prepare">,
   owner: ConnectionAuthorizationOwner,
@@ -26,6 +82,7 @@ export async function claimConnectionAuthorization(
       `INSERT INTO managed_connection_authorizations
  (intent_id,intent_version,tenant_id,workspace_id,owner_actor_id,claim_id,state,expires_at,created_at,updated_at)
  SELECT ?,?,?,?,?,?,'issuing',?,?,? WHERE EXISTS(SELECT 1 FROM managed_connection_intents WHERE id=? AND version=? AND tenant_id=? AND workspace_id=? AND owner_actor_id=? AND enabled=1)
+ AND NOT EXISTS(SELECT 1 FROM managed_connection_authorizations r WHERE r.intent_id=? AND r.intent_version=${REVOCATION_CLAIM_VERSION} AND r.expires_at>?)
  ON CONFLICT(intent_id,intent_version) DO UPDATE SET claim_id=excluded.claim_id,state='issuing',expires_at=excluded.expires_at,updated_at=excluded.updated_at
  WHERE managed_connection_authorizations.expires_at<=excluded.updated_at AND managed_connection_authorizations.tenant_id=excluded.tenant_id AND managed_connection_authorizations.workspace_id=excluded.workspace_id AND managed_connection_authorizations.owner_actor_id=excluded.owner_actor_id
  RETURNING claim_id,expires_at`
@@ -44,7 +101,9 @@ export async function claimConnectionAuthorization(
       owner.version,
       owner.tenantId,
       owner.workspaceId,
-      owner.actorId
+      owner.actorId,
+      owner.id,
+      timestamp
     )
     .first<{ claim_id: string; expires_at: string }>();
   return row ? { claimId: row.claim_id, retryAt: row.expires_at } : null;

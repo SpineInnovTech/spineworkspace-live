@@ -66,7 +66,7 @@ function fixture() {
         if (action === "revoke")
           return revokeReply
             ? revokeReply()
-            : Response.json({ state: "not_connected", revoked: 1, configurationVersion: version });
+            : Response.json({ state: "not_connected", revoked: 1, upstreamRevocation: "requested", revokeJobIds: ["rj_1"], configurationVersion: version });
         return Response.json({ state: "authorized", configurationVersion: version });
       },
     },
@@ -163,9 +163,10 @@ describe("Composio managed plane", () => {
     const before = f.raw.prepare("SELECT enabled, version FROM managed_connection_intents").get() as { enabled: number; version: number };
     const response = await f.call("composio", "/github/revoke", { method: "POST", body: { version: before.version } });
     expect(response.status).toBe(200);
-    const body = (await response.json()) as { state: string; revoked: number; account: { state: string } };
+    const body = (await response.json()) as { state: string; revoked: number; upstreamRevocation: unknown; account: { state: string } };
     expect(body.state).toBe("revoked");
     expect(body.revoked).toBe(1);
+    expect(body.upstreamRevocation).toEqual({ state: "requested", jobIds: ["rj_1"] });
     expect(body.account.state).toBe("disabled");
     expect(f.raw.prepare("SELECT enabled, version FROM managed_connection_intents").get()).toEqual({ enabled: 0, version: before.version + 1 });
     const revoke = f.calls.find((c) => c.path === "/internal/composio/managed/revoke")!;
@@ -182,6 +183,29 @@ describe("Composio managed plane", () => {
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "revocation_unconfirmed" });
     expect(f.raw.prepare("SELECT enabled, version FROM managed_connection_intents").get()).toEqual(before);
+  });
+
+  it("blocks a new Connect authorization while a revocation is in flight", async () => {
+    const f = fixture();
+    await f.call("composio", "/github/authorize", { method: "POST", body: {} });
+    const { version } = f.raw.prepare("SELECT version FROM managed_connection_intents").get() as { version: number };
+    // A completed revocation releases its claim, so Connect works again afterwards.
+    expect((await f.call("composio", "/github/revoke", { method: "POST", body: { version } })).status).toBe(200);
+    expect((await f.call("composio", "/github/authorize", { method: "POST", body: {} })).status).toBe(200);
+    // A revocation claim still held (as while the broker is deleting) blocks Connect at any
+    // intent version, and a second revocation. Other issuance windows are expired here so only
+    // the revocation claim can be what refuses.
+    f.raw.prepare(
+      "INSERT OR REPLACE INTO managed_connection_authorizations (intent_id,intent_version,tenant_id,workspace_id,owner_actor_id,claim_id,state,expires_at,created_at,updated_at) SELECT id,0,tenant_id,workspace_id,owner_actor_id,'held','issuing','2099-01-01T00:00:00.000Z','x','x' FROM managed_connection_intents"
+    ).run();
+    f.raw.prepare("UPDATE managed_connection_authorizations SET expires_at='2000-01-01T00:00:00.000Z' WHERE intent_version<>0").run();
+    const blocked = await f.call("composio", "/github/authorize", { method: "POST", body: {} });
+    expect(blocked.status).toBe(409);
+    expect(((await blocked.json()) as { error: string }).error).toBe("connection_authorization_in_progress");
+    const current = f.raw.prepare("SELECT version FROM managed_connection_intents").get() as { version: number };
+    const second = await f.call("composio", "/github/revoke", { method: "POST", body: { version: current.version } });
+    expect(second.status).toBe(409);
+    expect(await second.json()).toEqual({ error: "revocation_in_progress" });
   });
 
   it("refuses revocation for a stale version, a missing intent, a non-member and the Nango plane", async () => {

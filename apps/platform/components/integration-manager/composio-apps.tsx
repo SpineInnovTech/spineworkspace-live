@@ -116,6 +116,7 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
       // Revoke removes the grant at Composio, confirmed by readback, before Spine retires it.
       await request(scope, `/${account.providerId}/revoke`, { version: account.version });
       await accounts.mutate();
+      setNotice("Removed. Spine can no longer use this app, and its access is being revoked at the provider.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "The connection could not be removed.");
     } finally {

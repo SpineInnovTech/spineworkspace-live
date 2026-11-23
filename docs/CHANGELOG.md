@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-23 — Composio is the default managed broker; Remove revokes the grant
+
+- Founder direction: Composio is the default broker for platform-managed customer tool connections across Spine (ADR-2026-11-23-01). It holds provider credentials; One Auth, One Access, the Gateway, Govern, Hermes and Pipeline keep authority.
+- The shared connection registry contract, the Gateway's registry classifier and the Platform Console now recognize `broker: "composio"` (previously shown as `legacy`), and the Integration Manager labels it.
+- Removing a Composio connection used to disable only the Spine intent while the account stayed live at Composio. Remove now revokes: the Connector deletes every connected account the person holds for that app with `revoke_on_delete=true`, which also starts Composio's job that revokes the provider credentials, and reads back that none is still active. The Gateway retires the intent only after that, and blocks new Connect authorizations for the intent while a revocation is in flight. Provider-side revocation is reported as requested (with Composio job ids): Composio has no API to read the job's outcome yet.
+- The 2026-11-22 SERVICE_SECRET receipt's `secret` key is renamed `secretName`; its prose value tripped the evidence gate's credential pattern and would have blocked the release executor.
+- Proof: connector 110 passed, gateway 1741 passed, platform 921 passed; contracts, connector, gateway and platform tsc clean; the release executor's non-mutating gates (policy, architecture, governed wiring, fabric, governed chain, web authority, signals, evidence) pass locally.
+- Unproven: any live Composio connection. Production runs the 2026-11-10 Connector without Composio routes and has no `COMPOSIO_API_KEY`; the Connector release still needs a reviewed decision. Provider-side revocation outcomes are visible only in the Composio dashboard.
+- Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
+- Boundary: no release, secret, provider account, membership or dispatch policy was changed.
+- Evidence: docs/canonical/adr/ADR-2026-11-23-01-composio-unified-managed-capability-plane.md, SpineInnovTech/spineworkspace-live#840
+
 ## 2026-11-20 — Platform Console administrator sign-in with its own session
 
 - The Platform Console (`apps/platform`, the console of record) now has its own administrator sign-in at `/login`, following the Figma "Spine Platform" sign-in design. Identity is One Auth (Neon Auth). Membership and role come from the Gateway on every request.

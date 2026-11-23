@@ -42,6 +42,7 @@ beforeEach(() => {
     if (url.endsWith("/revoke"))
       return Response.json({
         state: "revoked",
+        upstreamRevocation: "requested",
         account: { id: "11111111-1111-4111-8111-111111111111", providerId: "github", version: 2, enabled: false, updatedAt: "2026-11-23T00:00:00Z", state: "disabled" },
       });
     return Response.json({
@@ -104,4 +105,5 @@ it("removes a connection by revoking its grant, not only hiding it in Spine", as
   expect(revoke).toMatchObject({ url: "/api/v1/integration-manager/composio/github/revoke", method: "POST", scope: "scope-a" });
   expect(JSON.parse(revoke!.body!)).toEqual({ version: 1 });
   expect(calls.some((call) => call.url.endsWith("/disable"))).toBe(false);
+  expect(container.textContent).toContain("being revoked at the provider");
 });
