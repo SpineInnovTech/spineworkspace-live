@@ -7,10 +7,10 @@ The imported repository is a historical snapshot, not proof of the latest accept
 
 The attached documentation archive contains a July 27, 2026 update pack plus older July–September product and architecture documents, with duplicate “(1)” revisions. The pack itself says its update pack and mapping workbook supersede older materials within that snapshot, then versioned contracts/ADRs and fresh code/runtime evidence take precedence over frozen architecture and older specs. These are useful historical context, not current implementation proof; the repository snapshot includes later November ADRs and the user has supplied a newer target plan.
 
-The supplied target makes the in-repository Workbench the single Human/Twin application. An older accepted frontend decision in the imported documentation instead leaves commercial workbenches outside that application and defers its eventual scope. This is a real difference in intended product boundaries; do not silently adopt the older arrangement or claim the documents already agree.
+The user explicitly identified `SpineInnovTech/spineworkspace-live` main as the canonical source for Replit imports, resolving the older remote-identity ambiguity. Its November 23, 2026 README defines the repository as the Spine Intelligence Platform and says the Workbench and public site are being extracted; that statement is direction, not proof extraction is complete. The apps remain present in that source snapshot.
 
-Repository identity also differs between the supplied plan and imported naming rules. Do not infer which remote or organization is canonical from an old document alone.
+Older product documents still disagree about whether commercial workbenches belong inside the shared Human/Twin application. Do not silently treat those documents as aligned or use them to rebuild surfaces already owned elsewhere.
 
-**Why:** Different generations of architecture material coexist, and choosing the wrong one could rebuild already-owned surfaces or migrate from the wrong source.
+**Why:** The user adopted a Figma → GitHub → Replit pipeline, while architecture documents and repository boundaries have changed over time.
 
-**How to apply:** Treat the user's supplied target as direction, but reconcile it with the latest canonical source before structural migration. Verify referenced inventory documents and decisions actually exist. Explicitly label source review as source review—not live deployment validation, integration proof, or completion of the broader plan.
+**How to apply:** Treat current GitHub main as the code source and Figma Make as an approved UI reference. Reconcile structural changes against the latest main and preserve Workbench/public-site surfaces until their canonical destination is confirmed. Label source and test evidence accurately; do not imply live deployment validation or integration proof.
