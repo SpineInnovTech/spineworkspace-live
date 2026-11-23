@@ -1,24 +1,24 @@
 {
   "manifestVersion": "spineworkspace-frontend-environment.v1",
-  "recorded": "2026-11-16",
+  "recorded": "2026-11-23",
   "experience": "Human Workbench and AI Workbench (Twin)",
   "tool": "lovable",
   "project": {
-    "id": "fff269a2-7c11-4bab-8c37-c8f1586f5e49",
-    "name": "Business Intelligence",
+    "id": "7961e42c-9b6e-465a-aaa1-e798fdba1f14",
+    "name": "SpineWorkspace — Workspace",
     "workspaceId": "Mf4ZDHnsDeSxhqOEWm6y",
-    "editorUrl": "https://lovable.dev/projects/fff269a2-7c11-4bab-8c37-c8f1586f5e49",
+    "editorUrl": "https://lovable.dev/projects/7961e42c-9b6e-465a-aaa1-e798fdba1f14",
     "stack": "TanStack Start, TypeScript, Tailwind, shadcn/ui"
   },
   "repository": {
-    "github": "NirmalPrinceJ/Business_Intelligence",
+    "github": "NirmalPrinceJ/account-success",
     "branch": "main",
-    "commit": "4e3545d578098e5ca20211ebc89737849151b569",
-    "note": "Linked by push time, not by commit search. The repository is in a personal account; move it under SpineInnovTech before production."
+    "commit": "b52ca874",
+    "note": "Account Success Workbench implementation. Linked by push time; confirm live Lovable-to-GitHub pairing before production."
   },
   "environments": {
     "development": {
-      "host": "id-preview--fff269a2-7c11-4bab-8c37-c8f1586f5e49.lovable.app",
+      "host": "id-preview--7961e42c-9b6e-465a-aaa1-e798fdba1f14.lovable.app",
       "use": "Lovable preview and drafts",
       "oneAuthSessionReachable": false
     },
