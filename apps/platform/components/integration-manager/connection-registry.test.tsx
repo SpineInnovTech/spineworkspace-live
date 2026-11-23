@@ -74,6 +74,26 @@ it("shows Spine-managed and host-managed connections with how each status is kno
   expect(rows[1]).toContain("Not verified");
 });
 
+it("shows a Composio connection as the user's own Spine-managed grant, with its status and how it is known", async () => {
+  const composio: ConsoleConnection = {
+    id: "managed_intent:int-composio-1", source: "managed_intent", ownershipMode: "platform_managed", subject: "user",
+    broker: "composio", providerKey: "composio:slack", grantedScopes: null, status: "pending", verification: "runtime",
+    lastVerifiedAt: null, updatedAt: "2026-11-23T08:00:00.000Z", yours: true,
+  };
+  registry = { connections: [composio, { ...composio, id: "managed_intent:int-composio-2", yours: false, status: "active" }], sources: { ...available } };
+  await render();
+  const rows = Array.from(container.querySelectorAll("tbody tr")).map((row) => row.textContent ?? "");
+  expect(rows[0]).toContain("composio:slack");
+  expect(rows[0]).toContain("Spine-managed");
+  expect(rows[0]).toContain("Composio");
+  expect(rows[0]).not.toContain("Legacy");
+  expect(rows[0]).toContain("Yours");
+  expect(rows[1]).toContain("A member's");
+  expect(rows[0]).toContain("Pending");
+  expect(rows[1]).toContain("Active");
+  expect(rows[0]).toContain("Checked when used");
+});
+
 it("says the list may be incomplete when a source cannot be read, instead of showing it as empty", async () => {
   registry = { connections: [], sources: { ...available, tenant_connection: "unavailable" } };
   await render();

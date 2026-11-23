@@ -50,6 +50,7 @@ const OWNERSHIP: Record<ConsoleConnection["ownershipMode"], string> = {
 };
 
 const BROKER: Record<ConsoleConnection["broker"], string> = {
+  composio: "Composio",
   vercel_connect: "Vercel Connect",
   nango: "Nango",
   host: "Customer host",
