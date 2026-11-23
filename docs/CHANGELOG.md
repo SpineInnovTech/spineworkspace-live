@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-23 — Proposed contract: stage-by-stage connection revocation evidence (v1)
+
+- Adds `connection-revocation-evidence` v1 to `packages/contracts` (`connection-revocation.ts`) and an optional `SpineConnection.revocation`. It separates the three things a removal touches, because different systems confirm them: Spine execution authorization, the Composio connected account (delete + readback) and the provider credential (Composio revoke jobs or a provider readback). Provider revocation is `requested`, `verified`, `partial`, `unsupported` or `unconfirmed`; only `verified` is confirmation. Counts only: no Composio account or job ids.
+- Why: the #840 revoke answer can prove "disconnected from Composio" and "provider revocation requested", but nothing survives a reload, and the registry's `status: "disabled"` cannot tell a plain disable from a confirmed revocation. Platform Spine (`SpineInnovTech/platform-spine-4b48d588`, branch `claude/optimistic-gauss-mkqi7e`) already validates and presents this contract when present, and falls back to the #840 answer and the registry, labelled as such, when it is not.
+- Proof: focused strict `tsc` on `connection-revocation.ts` and `connection-registry.ts` clean; `packages/contracts` `tsc -p` shows the same 107 errors before and after, all from dependencies not installed in this checkout; `connection-revocation.test.ts` 9/9 (invariants), run with vitest from the Platform Spine toolchain.
+- Unproven: no producer. The Gateway does not emit `evidence` on the revoke answer or `revocation` on registry rows, and nothing persists revocation evidence in D1 yet. That needs a reviewed backend change (owner: the #840 revocation path).
+- Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
+- Boundary: types and a pure invariant check only; no Gateway, Connector, D1, secret, membership or release change.
+- Evidence: packages/contracts/src/connection-revocation.test.ts, SpineInnovTech/spineworkspace-live#840
+
 ## 2026-11-23 — Composio is the default managed broker; Remove revokes the grant
 
 - Founder direction: Composio is the default broker for platform-managed customer tool connections across Spine (ADR-2026-11-23-01). It holds provider credentials; One Auth, One Access, the Gateway, Govern, Hermes and Pipeline keep authority.

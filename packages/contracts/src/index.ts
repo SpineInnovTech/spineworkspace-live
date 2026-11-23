@@ -148,6 +148,8 @@ export * from "./organization-installations";
 
 // One connection identity across ownership modes (platform- and host-managed).
 export * from "./connection-registry";
+// Stage-by-stage revocation evidence (Spine access, broker account, provider credential).
+export * from "./connection-revocation";
 
 // Spine compounding loop (context → propose → HITL → execute → reconcile)
 export * from "./spine/compounding-loop";
