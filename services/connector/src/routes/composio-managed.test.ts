@@ -38,6 +38,9 @@ function fixture() {
   let beforeDelete: (id: string) => void = () => {};
   let listFailsAfter = Number.POSITIVE_INFINITY;
   let lists = 0;
+  // Optional override of one page: given the cursor and the default page, return another answer.
+  let pageHook: ((cursor: string | null, page: { items: unknown[]; next_cursor: string | null }) => Response | null) | null = null;
+  const events: string[] = [];
   const fetcher = vi.fn(async (input: string | Request, init?: RequestInit) => {
     expect(init?.redirect).toBe("manual");
     expect(new Headers(init?.headers).get("x-api-key")).toBe("ak_composio_test");
@@ -49,11 +52,19 @@ function fixture() {
     if (url.pathname === "/api/v3.1/connected_accounts") {
       expect(url.searchParams.get("user_ids")).toBe(user);
       lists += 1;
+      const cursor = url.searchParams.get("cursor");
+      events.push(`list:${cursor ?? "first"}`);
       if (lists > listFailsAfter) return new Response("unavailable", { status: 503 });
       const statuses = url.searchParams.get("statuses");
-      // Newest-first, one page of 20, like the live API.
+      // Newest-first and cursor-paginated by `limit`, like the live API.
       const filtered = (accounts as { status: string }[]).filter((item) => !statuses || item.status === statuses);
-      return Response.json({ items: filtered.slice(0, 20) });
+      const limit = Number(url.searchParams.get("limit") ?? 20);
+      const offset = cursor ? Number(cursor.slice(1)) : 0;
+      const page = {
+        items: filtered.slice(offset, offset + limit),
+        next_cursor: offset + limit < filtered.length ? `c${offset + limit}` : null,
+      };
+      return pageHook?.(cursor, page) ?? Response.json(page);
     }
     const native = /^\/api\/v3\.1\/connected_accounts\/([A-Za-z0-9_-]+)\/revoke$/.exec(url.pathname);
     if (native && init?.method === "POST") {
@@ -67,6 +78,7 @@ function fixture() {
     }
     const deleting = /^\/api\/v3\.1\/connected_accounts\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
     if (deleting && init?.method === "DELETE") {
+      events.push(`delete:${deleting[1]}`);
       beforeDelete(deleting[1]);
       const failure = failDelete.get(deleting[1]);
       if (failure) return new Response("failed", { status: failure });
@@ -104,6 +116,8 @@ function fixture() {
     nativeReply,
     beforeDelete: (fn: (id: string) => void) => (beforeDelete = fn),
     failListsAfter: (count: number) => (listFailsAfter = count),
+    pageHook: (hook: typeof pageHook) => (pageHook = hook),
+    events,
     accounts: () => accounts as { id: string; status: string }[],
     setConfigs: (next: typeof configs) => (configs = next),
     setAccounts: (next: unknown[]) => (accounts = next),
@@ -338,6 +352,110 @@ describe("Composio managed broker", () => {
     const retry = await revokeNow(configurationVersion);
     expect(retry.body.provider.outcomes).toMatchObject({ already_revoked: 1, failed: 0 });
     expect((retry.body.provider as unknown as { deletedByOutcome: Record<string, number> }).deletedByOutcome).toMatchObject({ already_revoked: 1 });
+  });
+
+  describe("every page of accounts, or no claim of removal", () => {
+    // The Codex P2 on #840: 100 undeletable FAILED accounts used to hide an ACTIVE account on
+    // page 2, and the readback (first page only, FAILED excluded) reported not_connected.
+    const crowded = (active: Record<string, unknown> = {}) => [
+      ...Array.from({ length: 100 }, (_, index) => account(`ca_failed${index}`, "FAILED")),
+      account("ca_hidden", "ACTIVE", active),
+    ];
+    const undeletable = (f: ReturnType<typeof fixture>) => {
+      for (let index = 0; index < 100; index += 1) f.failDelete.set(`ca_failed${index}`, 500);
+    };
+
+    it("revokes and deletes an ACTIVE account beyond the first 100", async () => {
+      const f = fixture();
+      const configurationVersion = await revision();
+      f.setAccounts(crowded());
+      undeletable(f);
+      const { body } = await revokeNow(configurationVersion);
+      expect(f.nativeCalls).toEqual(["ca_hidden"]);
+      expect(f.deletes).toEqual(["ca_hidden"]);
+      expect(body.broker).toMatchObject({ accountsFound: 101, accountsDeleted: 1, remaining: 0 });
+      // Only FAILED accounts, which never held a grant, are left.
+      expect(body.state).toBe("not_connected");
+    });
+
+    it("reports an ACTIVE account beyond the first page that survives as remaining", async () => {
+      const f = fixture();
+      const configurationVersion = await revision();
+      f.setAccounts(crowded());
+      undeletable(f);
+      f.failDelete.set("ca_hidden", 500);
+      const { body } = await revokeNow(configurationVersion);
+      expect(body.state).toBe("unconfirmed");
+      expect(body.broker.remaining).toBe(1);
+    });
+
+    it("lists every page before deleting anything", async () => {
+      const f = fixture();
+      const configurationVersion = await revision();
+      f.setAccounts(Array.from({ length: 150 }, (_, index) => account(`ca_${index}`, "ACTIVE")));
+      await revokeNow(configurationVersion);
+      const firstDelete = f.events.findIndex((event) => event.startsWith("delete:"));
+      expect(f.events.slice(0, firstDelete)).toEqual(["list:first", "list:c100"]);
+      expect(f.deletes).toHaveLength(150);
+    });
+
+    it.each([
+      ["a repeated cursor", (cursor: string | null, page: { items: unknown[] }) => Response.json({ ...page, next_cursor: cursor ?? "c100" })],
+      ["a malformed page", (cursor: string | null) => (cursor ? Response.json({ items: "nope" }) : null)],
+      ["a malformed cursor", (cursor: string | null, page: { items: unknown[] }) => (cursor ? null : Response.json({ ...page, next_cursor: "not a\ncursor" }))],
+      ["an oversized cursor", (cursor: string | null, page: { items: unknown[] }) => (cursor ? null : Response.json({ ...page, next_cursor: "c".repeat(513) }))],
+      ["a non-string cursor", (cursor: string | null, page: { items: unknown[] }) => (cursor ? null : Response.json({ ...page, next_cursor: 100 }))],
+      ["a page that times out", (cursor: string | null) => (cursor ? new Response("timeout", { status: 504 }) : null)],
+      ["more pages than the bound", (cursor: string | null, page: { items: unknown[] }) => Response.json({ ...page, next_cursor: `c${Number((cursor ?? "c0").slice(1)) + 1}` })],
+    ])("never reports removal after %s", async (_label, hook) => {
+      const f = fixture();
+      const configurationVersion = await revision();
+      // Undeletable accounts keep a second page in place for every traversal, the readback included.
+      f.setAccounts(Array.from({ length: 120 }, (_, index) => account(`ca_${index}`, "FAILED")));
+      for (let index = 0; index < 120; index += 1) f.failDelete.set(`ca_${index}`, 500);
+      f.pageHook(hook as Parameters<typeof f.pageHook>[0]);
+      const { status, body } = await revokeNow(configurationVersion);
+      expect(status).toBe(200);
+      expect(body.state).toBe("unconfirmed");
+      expect(body.broker).toMatchObject({ remaining: null, verifiedAt: null });
+    });
+
+    it("can confirm removal once a later complete readback finds nothing left", async () => {
+      // Page 2 fails during the first round; the deletions then shrink the list to one page, so
+      // the next round and the readback are complete and show nothing left.
+      const f = fixture();
+      const configurationVersion = await revision();
+      f.setAccounts(Array.from({ length: 120 }, (_, index) => account(`ca_${index}`, "ACTIVE")));
+      f.pageHook((cursor) => (cursor ? new Response("down", { status: 503 }) : null));
+      const { body } = await revokeNow(configurationVersion);
+      expect(f.deletes).toHaveLength(120);
+      expect(body).toMatchObject({ state: "not_connected", broker: { accountsFound: 120, accountsDeleted: 120, remaining: 0 } });
+    });
+
+    it("stops a traversal at the bound instead of following cursors forever", async () => {
+      const f = fixture();
+      const configurationVersion = await revision();
+      f.setAccounts([account("ca_1", "FAILED")]);
+      f.pageHook((cursor, page) => Response.json({ ...page, next_cursor: `c${Number((cursor ?? "c0").slice(1)) + 1}` }));
+      await revokeNow(configurationVersion);
+      // Three rounds and one readback, each stopped at 20 pages.
+      expect(f.events.filter((event) => event.startsWith("list:")).length).toBeLessThanOrEqual(4 * 20);
+    });
+
+    it("an incomplete readback after a complete cleanup is still unconfirmed", async () => {
+      const f = fixture();
+      const configurationVersion = await revision();
+      f.setAccounts([account("ca_1", "ACTIVE")]);
+      // The rounds list one page each; the readback's first page is then answered with a cursor
+      // that leads to a failing page.
+      f.pageHook((cursor, page) => {
+        if (f.deletes.length === 0) return null;
+        return cursor ? new Response("down", { status: 503 }) : Response.json({ ...page, next_cursor: "c100" });
+      });
+      const { body } = await revokeNow(configurationVersion);
+      expect(f.deletes).toEqual(["ca_1"]);
+      expect(body).toMatchObject({ state: "unconfirmed", broker: { accountsDeleted: 1, remaining: null, verifiedAt: null } });
+    });
   });
 
   it("reports a deletion failure as unconfirmed, with the partial work it did", async () => {

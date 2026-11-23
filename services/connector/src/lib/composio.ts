@@ -33,19 +33,68 @@ const authConfigs = z.object({
     )
     .max(1000),
 });
-const accounts = z.object({
-  items: z
-    .array(
-      z.object({
-        id: z.string(),
-        status: z.string(),
-        is_disabled: z.boolean().optional(),
-        toolkit: z.object({ slug: z.string() }).optional(),
-        auth_config: z.object({ id: z.string() }).optional(),
-      })
-    )
-    .max(100),
+const accountItem = z.object({
+  id: z.string(),
+  status: z.string(),
+  is_disabled: z.boolean().optional(),
+  toolkit: z.object({ slug: z.string() }).optional(),
+  auth_config: z.object({ id: z.string() }).optional(),
 });
+const accounts = z.object({ items: z.array(accountItem).max(100) });
+type AccountItem = z.infer<typeof accountItem>;
+
+/** `GET /connected_accounts` is cursor-paginated: `cursor` in, `next_cursor` out (Composio v3.1). */
+const ACCOUNT_PAGE_SIZE = 100;
+/** A bound on one traversal: more pages than this is reported as an incomplete listing. */
+export const MAX_ACCOUNT_PAGES = 20;
+const accountPage = z.object({
+  items: z.array(accountItem).max(ACCOUNT_PAGE_SIZE),
+  next_cursor: z.string().nullable().optional(),
+});
+/**
+ * Composio's cursor is opaque. It travels only as an encoded query parameter, so validation
+ * rejects what cannot be a cursor (empty, whitespace, control characters, oversized) without
+ * guessing its alphabet: a too-strict pattern would make a real removal unconfirmable forever.
+ */
+const pageCursor = z.string().regex(/^[\x21-\x7E]{1,512}$/);
+
+/**
+ * Every connected account this person holds for one toolkit, page by page. `complete` is true
+ * only when the last page said there was no next page. A failed, malformed or timed-out page, a
+ * malformed or repeated cursor, or more than MAX_ACCOUNT_PAGES pages ends the traversal with
+ * `complete: false` and the accounts read so far.
+ */
+export async function listEveryAccount(
+  env: ComposioEnv,
+  input: { user: string; toolkit: string }
+): Promise<{ items: AccountItem[]; complete: boolean }> {
+  const items: AccountItem[] = [];
+  const cursors = new Set<string>();
+  let cursor: string | null = null;
+  for (let page = 0; page < MAX_ACCOUNT_PAGES; page += 1) {
+    const query = new URLSearchParams({
+      user_ids: input.user,
+      toolkit_slugs: input.toolkit,
+      limit: String(ACCOUNT_PAGE_SIZE),
+      ...(cursor ? { cursor } : {}),
+    });
+    let body: unknown;
+    try {
+      body = await composio(env, "GET", `/connected_accounts?${query}`);
+    } catch {
+      return { items, complete: false };
+    }
+    const parsed = accountPage.safeParse(body);
+    if (!parsed.success) return { items, complete: false };
+    items.push(...parsed.data.items.filter((item: AccountItem) => !item.toolkit || item.toolkit.slug === input.toolkit));
+    const next = parsed.data.next_cursor ?? null;
+    if (next === null || next === "") return { items, complete: true };
+    if (!pageCursor.safeParse(next).success || cursors.has(next)) return { items, complete: false };
+    cursors.add(next);
+    cursor = next;
+  }
+  return { items, complete: false };
+}
 const link = z.object({
   redirect_url: z.string().url(),
   expires_at: z.string(),
@@ -290,16 +339,6 @@ export async function revokeConnections(
   input: { user: string; toolkit: string },
   now: () => Date = () => new Date()
 ): Promise<RevocationReport> {
-  const list = async () => {
-    const query = new URLSearchParams({
-      user_ids: input.user,
-      toolkit_slugs: input.toolkit,
-      limit: "100",
-    });
-    return accounts
-      .parse(await composio(env, "GET", `/connected_accounts?${query}`))
-      .items.filter((item) => !item.toolkit || item.toolkit.slug === input.toolkit);
-  };
   const empty = (): Record<NativeRevocation, number> => ({
     revoked: 0,
     already_revoked: 0,
@@ -316,19 +355,15 @@ export async function revokeConnections(
   let accountsDeleted = 0,
     accountsWithCredentials = 0,
     jobsRequested = 0,
-    reportedAt: string | null = null,
-    listFailed = false;
-  // A page holds at most 100 accounts; a person rarely has more than a few per toolkit. Later
-  // rounds catch accounts that appeared while earlier ones were being removed.
+    reportedAt: string | null = null;
+  // Each round first lists every page, then mutates: deleting while paging would shift the
+  // pages under the cursor. Later rounds catch accounts that appeared during earlier ones. A
+  // partial listing still has its accounts revoked (that only reduces exposure), but only the
+  // final, complete readback below can report the person disconnected.
   for (let round = 0; round < 3; round += 1) {
-    let pending: Awaited<ReturnType<typeof list>>;
-    try {
-      pending = (await list()).filter((item) => !seen.has(item.id));
-    } catch {
-      listFailed = true;
-      break;
-    }
-    if (pending.length === 0) break;
+    const snapshot = await listEveryAccount(env, input);
+    const pending = snapshot.items.filter((item) => !seen.has(item.id));
+    if (pending.length === 0 && snapshot.complete) break;
     for (const item of pending) {
       seen.add(item.id);
       const id = accountId.safeParse(item.id);
@@ -367,16 +402,14 @@ export async function revokeConnections(
       }
     }
   }
+  // A fresh readback of every page decides the result; an incomplete one is never "removed".
   let remaining: number | null = null,
     verifiedAt: string | null = null;
-  if (!listFailed) {
-    try {
-      // A disabled account still holds its credentials and can be re-enabled: it remains too.
-      remaining = (await list()).filter((item) => REMAINING.has(item.status)).length;
-      verifiedAt = now().toISOString();
-    } catch {
-      remaining = null;
-    }
+  const readback = await listEveryAccount(env, input);
+  if (readback.complete) {
+    // A disabled account still holds its credentials and can be re-enabled: it remains too.
+    remaining = readback.items.filter((item) => REMAINING.has(item.status)).length;
+    verifiedAt = now().toISOString();
   }
   return {
     state: remaining === 0 ? "not_connected" : "unconfirmed",
