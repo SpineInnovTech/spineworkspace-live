@@ -9,6 +9,18 @@
 - Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
 - Boundary: types and a pure invariant check only; no Gateway, Connector, D1, secret, membership or release change.
 - Evidence: packages/contracts/src/connection-revocation.test.ts, SpineInnovTech/spineworkspace-live#840
+## 2026-11-23 — Composio removal closes Spine first, revokes natively, and never reopens on failure
+
+- Revocation now starts at Spine's authorization boundary. One D1 batch inserts a `pending` revocation claim (`managed_connection_revocations`, migration 044), disables the intent and moves its version before Composio is called. Connect, re-authorization, disable and a second revocation are refused while the claim holds. The outcome is recorded in the same write that releases the claim. This fixes the race CodeRabbit Verify reproduced on #840: a blocked Connect moved the version, so a revocation that Composio had confirmed ended `connection_intent_changed` with the intent still enabled.
+- A failure, a timeout or an unconfirmed readback leaves the intent disabled and records `incomplete` with a count-only report. Re-authorization stays blocked until a retry confirms removal; a timed-out claim expires after two minutes and the next retry reconciles.
+- `composio-sync` reads Spine's authorization from D1 before every proxy dispatch. Only the Composio account lookup is cached, and only for the exact intent version, configuration and owner, so no cached binding outlives a revocation.
+- The Connector calls Composio's native `POST /connected_accounts/{id}/revoke` before deleting each account that may hold credentials. A 200 counts only when it names that account, `REVOKED` and at least one token; 400, 409, 500 and malformed answers are recorded as such. `DELETE ?revoke_on_delete=true` remains the best-effort fallback, and its job id is never treated as completion. Open Connect Links (INITIATED accounts) are deleted so they cannot complete into a new grant.
+- The Gateway answers `{ state: "revoked", account, revocation }`, a count-only record with no account or job ids. The Platform Console tells the person whether Composio reported the provider access revoked or that they should remove it at the provider.
+- Proof: connector tsc clean, 127 passed; gateway tsc clean, 1750 passed; platform tsc clean, 927 passed; release script tests (owner schema 17, managed connections 24, release plan 78) and the architecture, deployment, governed-wiring, URL-literal, redirect-mode, evidence and mock-array gates pass.
+- Unproven: live Composio behaviour (production has no Composio Connector routes or key), and migration 044 is not applied anywhere.
+- Trace: SPINE-SEC, SPINE-ECO, SPINE-UI
+- Boundary: no deployment, D1 or PostgreSQL change, secret or release approval.
+- Evidence: docs/evidence/2026-11-23/composio-revocation-hardening.md
 
 ## 2026-11-23 — Composio is the default managed broker; Remove revokes the grant
 

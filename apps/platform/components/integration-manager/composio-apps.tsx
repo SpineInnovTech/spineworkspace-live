@@ -113,10 +113,16 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
     setPending(account.providerId);
     setNotice(null);
     try {
-      // Revoke removes the grant at Composio, confirmed by readback, before Spine retires it.
-      await request(scope, `/${account.providerId}/revoke`, { version: account.version });
+      // Spine closes first, then Composio revokes at the provider and removes the account.
+      const result = (await request(scope, `/${account.providerId}/revoke`, { version: account.version })) as {
+        provider?: string;
+      } | null;
       await accounts.mutate();
-      setNotice("Removed. Spine can no longer use this app, and its access is being revoked at the provider.");
+      setNotice(
+        result?.provider === "reported_by_composio"
+          ? "Removed. Spine can no longer use this app, Composio no longer holds it, and Composio reports the provider access revoked."
+          : "Removed from Spine and Composio. Revocation at the provider is not confirmed: remove the app's access in its own security settings to be sure."
+      );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "The connection could not be removed.");
     } finally {

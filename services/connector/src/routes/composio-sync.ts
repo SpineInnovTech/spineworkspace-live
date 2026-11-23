@@ -132,7 +132,7 @@ export async function pseudonymousUser(
     .slice(0, 40)}`;
 }
 
-const CURRENT_RECORD = `SELECT owner_actor_id, configuration_version FROM managed_connection_intents
+const CURRENT_RECORD = `SELECT owner_actor_id, configuration_version, version FROM managed_connection_intents
   WHERE id = ? AND tenant_id = ? AND workspace_id = ? AND provider_key = ? AND environment = ? AND enabled = 1
   AND EXISTS (SELECT 1 FROM tenant_users m WHERE m.tenant_id = managed_connection_intents.tenant_id
     AND (m.principal_id = managed_connection_intents.owner_actor_id OR
@@ -141,20 +141,37 @@ const CURRENT_RECORD = `SELECT owner_actor_id, configuration_version FROM manage
   AND EXISTS (SELECT 1 FROM workspaces w WHERE w.id = managed_connection_intents.workspace_id
     AND w.tenant_id = managed_connection_intents.tenant_id)`;
 
+/**
+ * Only the Composio-side lookup (which account, which mode) is cached, and only for the exact
+ * intent version, configuration and owner it was resolved for. Spine's authorization is read
+ * from D1 on every dispatch, so a revocation, which disables the intent and moves its version
+ * in one write, stops the very next proxy request (no cached binding outlives it).
+ */
+/** Exported for tests: the authorization query run before every dispatch. */
+export const CURRENT_RECORD_FOR_TEST = CURRENT_RECORD;
 const PROXY_CACHE_MS = 60_000;
-const proxyCache = new Map<string, { expires: number; value: Resolved }>();
+const proxyCache = new Map<
+  string,
+  { expires: number; intentVersion: number | null; configurationVersion: string | null; owner: string; value: Resolved }
+>();
 /** Test hook: forget cached proxy bindings. */
 export function resetComposioSyncCache() {
   proxyCache.clear();
 }
 
-async function resolve(env: Env, scope: Scope, includeToken: boolean): Promise<Resolved> {
+interface CurrentRecord {
+  owner_actor_id: string;
+  configuration_version: string | null;
+  version: number | null;
+}
+
+/** Spine's current authorization for this exact connection; refuses unless it is enabled now. */
+async function currentRecord(env: Env, scope: Scope): Promise<CurrentRecord> {
   const environment = env.MANAGED_CONNECTION_ENVIRONMENT;
   if (!env.COMPOSIO_API_KEY?.trim() || !environment || !env.EDGE_DB)
     throw new Refusal(503, "composio_sync_unavailable");
   const toolkit = SYNC_TOOLKIT[scope.provider];
   if (!toolkit) throw new Refusal(400, "unsupported_provider");
-
   const row = await env.EDGE_DB.prepare(CURRENT_RECORD)
     .bind(
       scope.connectionId.slice("composio:".length),
@@ -163,8 +180,20 @@ async function resolve(env: Env, scope: Scope, includeToken: boolean): Promise<R
       `composio:${toolkit}`,
       environment
     )
-    .first<{ owner_actor_id: string; configuration_version: string | null }>();
+    .first<CurrentRecord>();
   if (!row?.owner_actor_id) throw new Refusal(403, "sync_binding_denied");
+  return row;
+}
+
+async function resolve(
+  env: Env,
+  scope: Scope,
+  includeToken: boolean,
+  known?: CurrentRecord
+): Promise<Resolved> {
+  const row = known ?? (await currentRecord(env, scope));
+  const environment = env.MANAGED_CONNECTION_ENVIRONMENT!;
+  const toolkit = SYNC_TOOLKIT[scope.provider]!;
 
   const config = (await toolkitConfigs(env, [toolkit])).get(toolkit);
   if (!config) throw new Refusal(409, "not_configured");
@@ -241,11 +270,32 @@ app.post("/internal/composio/sync/proxy", async (c) => {
       scope.connectionId,
       scope.provider,
     ]);
+    // Fail closed: re-read Spine's authorization before every dispatch, cached or not.
+    let row: CurrentRecord;
+    try {
+      row = await currentRecord(c.env, scope);
+    } catch (error) {
+      proxyCache.delete(key);
+      throw error;
+    }
     const cached = proxyCache.get(key);
-    let resolved = cached && cached.expires > Date.now() ? cached.value : null;
+    let resolved =
+      cached &&
+      cached.expires > Date.now() &&
+      cached.intentVersion === (row.version ?? null) &&
+      cached.configurationVersion === row.configuration_version &&
+      cached.owner === row.owner_actor_id
+        ? cached.value
+        : null;
     if (!resolved) {
-      resolved = await resolve(c.env, scope, false);
-      proxyCache.set(key, { expires: Date.now() + PROXY_CACHE_MS, value: resolved });
+      resolved = await resolve(c.env, scope, false, row);
+      proxyCache.set(key, {
+        expires: Date.now() + PROXY_CACHE_MS,
+        intentVersion: row.version ?? null,
+        configurationVersion: row.configuration_version,
+        owner: row.owner_actor_id,
+        value: resolved,
+      });
     }
     if (resolved.mode !== "proxy") throw new Refusal(409, "proxy_not_supported");
 
