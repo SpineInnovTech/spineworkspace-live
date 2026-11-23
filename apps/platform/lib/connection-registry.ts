@@ -38,7 +38,7 @@ export interface ConsoleConnectionRegistry {
 
 const MODES = new Set<ConnectionOwnershipMode>(["platform_managed", "host_managed"]);
 const SUBJECTS = new Set<ConnectionSubject>(["user", "organization"]);
-const BROKERS = new Set<ConnectionBroker>(["vercel_connect", "nango", "host", "legacy"]);
+const BROKERS = new Set<ConnectionBroker>(["composio", "vercel_connect", "nango", "host", "legacy"]);
 const STATUSES = new Set<ConnectionRegistryStatus>(["pending", "active", "degraded", "disabled", "revoked"]);
 const VERIFICATIONS = new Set<ConnectionVerification>(["readback", "runtime", "none"]);
 const SOURCES = new Set<string>(CONNECTION_SOURCES);
