@@ -411,6 +411,35 @@ describe("Composio managed plane", () => {
     });
   });
 
+  it("keeps Spine closed when the Connector could not list every page of accounts", async () => {
+    const f = fixture();
+    await connect(f);
+    const before = f.intent();
+    // The Connector revoked and deleted what it could list, but a page failed: no readback.
+    const incompleteListing = confirmedReport({
+      state: "unconfirmed",
+      broker: { accountsFound: 100, accountsDeleted: 1, remaining: null, verifiedAt: null },
+      provider: {
+        accountsWithCredentials: 1,
+        outcomes: { ...NONE, revoked: 1, not_applicable: 99 },
+        deletedByOutcome: { ...NONE, revoked: 1 },
+      },
+    });
+    f.setRevokeReply(() => Response.json({ ...incompleteListing, configurationVersion: f.composioVersion }));
+    const response = await revoke(f, before.version);
+    expect(response.status).toBe(502);
+    const body = (await response.json()) as { error: string; revocation: { state: string; report: { broker: unknown } } };
+    expect(body.error).toBe("revocation_unconfirmed");
+    expect(body.revocation.state).toBe("incomplete");
+    expect(body.revocation.report.broker).toMatchObject({ remaining: null, verifiedAt: null });
+    // Spine access stays disabled, nothing can reconnect, and a retry is the way out.
+    expect(f.intent()).toEqual({ ...before, enabled: 0, version: before.version + 1 });
+    expect(await errorOf(await connect(f))).toBe("revocation_incomplete");
+    f.setRevokeReply(null);
+    expect((await revoke(f, before.version + 1)).status).toBe(200);
+    expect(f.intent()).toMatchObject({ enabled: 0 });
+  });
+
   it("counts an attempt whose work is unknown, and keeps counting it on later retries", async () => {
     const f = fixture();
     await connect(f);
