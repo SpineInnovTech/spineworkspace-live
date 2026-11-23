@@ -22,6 +22,7 @@ const accountStates = new Set([
   "unavailable",
   "configuration_required",
 ]);
+const revocationStates = new Set(["pending", "incomplete", "revoked"]);
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -43,7 +44,8 @@ function account(value: unknown) {
     typeof item.updatedAt !== "string" ||
     !Number.isFinite(Date.parse(item.updatedAt)) ||
     typeof item.state !== "string" ||
-    !accountStates.has(item.state)
+    !accountStates.has(item.state) ||
+    !(item.revocation === undefined || item.revocation === null || revocationStates.has(String(item.revocation)))
   )
     return null;
   return {
@@ -53,6 +55,7 @@ function account(value: unknown) {
     enabled: item.enabled,
     updatedAt: item.updatedAt,
     state: item.state,
+    revocation: (item.revocation ?? null) as string | null,
   };
 }
 type Context = { params: Promise<{ segments?: string[] }> };
@@ -184,26 +187,28 @@ async function dispatch(request: Request, context: Context) {
   if (segments[1] === "revoke") {
     const revocation = record(data.revocation);
     const report = record(revocation?.report);
-    const provider = record(report?.provider);
-    const outcomes = record(provider?.outcomes);
+    // The whole removal across retries: an account an earlier attempt deleted without a
+    // revocation report keeps the provider outcome unconfirmed.
+    const whole = record(revocation?.lifecycle);
     const counted = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null);
-    const credentialed = counted(provider?.accountsWithCredentials);
-    const reported = [counted(outcomes?.revoked), counted(outcomes?.already_revoked)];
+    const credentialed = counted(whole?.accountsWithCredentials);
+    const reported = counted(whole?.reportedRevoked);
+    const unaccounted = counted(whole?.unaccountedAttempts);
     if (
       !selected ||
       data.state !== "revoked" ||
       revocation?.state !== "revoked" ||
       record(report?.broker)?.remaining !== 0 ||
       credentialed === null ||
-      reported.some((value) => value === null)
+      reported === null ||
+      unaccounted === null
     )
       return invalid();
-    const reportedCount = (reported[0] ?? 0) + (reported[1] ?? 0);
     // Composio's own report, never independent provider verification. Counts only reach the browser.
     return reply({
       state: "revoked",
       account: selected,
-      provider: credentialed > 0 && reportedCount === credentialed ? "reported_by_composio" : "not_confirmed",
+      provider: unaccounted === 0 && credentialed > 0 && reported === credentialed ? "reported_by_composio" : "not_confirmed",
     });
   }
   if (typeof data.state !== "string" || !accountStates.has(data.state)) return invalid();

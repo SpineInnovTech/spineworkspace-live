@@ -322,6 +322,24 @@ describe("Composio managed broker", () => {
     expect(f.nativeCalls).toEqual(["ca_1"]);
   });
 
+  it("counts which outcomes were deleted, so an unrevoked deleted account is never forgotten", async () => {
+    // Codex P2 on #840: A's native revoke fails but A is deleted; B is revoked but not deleted.
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_a", "ACTIVE"), account("ca_b", "ACTIVE")]);
+    f.nativeReply.set("ca_a", () => new Response("no", { status: 500 }));
+    f.failDelete.set("ca_b", 500);
+    const { body } = await revokeNow(configurationVersion);
+    expect(body.state).toBe("unconfirmed");
+    expect(body.provider.outcomes).toMatchObject({ failed: 1, revoked: 1 });
+    expect((body.provider as unknown as { deletedByOutcome: Record<string, number> }).deletedByOutcome).toMatchObject({ failed: 1, revoked: 0 });
+    // The retry sees only B, already REVOKED; A's unrevoked deletion is only in the first report.
+    f.failDelete.delete("ca_b");
+    const retry = await revokeNow(configurationVersion);
+    expect(retry.body.provider.outcomes).toMatchObject({ already_revoked: 1, failed: 0 });
+    expect((retry.body.provider as unknown as { deletedByOutcome: Record<string, number> }).deletedByOutcome).toMatchObject({ already_revoked: 1 });
+  });
+
   it("reports a deletion failure as unconfirmed, with the partial work it did", async () => {
     const f = fixture();
     const configurationVersion = await revision();

@@ -98,6 +98,27 @@ it("refuses a non-HTTPS link and filters by search", async () => {
   authorizeReply = { redirectUrl: "https://connect.composio.dev/link/lt_1", expiresAt: "2099-01-01T00:00:00Z" };
 });
 
+it("offers to retry an unfinished removal, and reads the list again after a failed one", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    const headers = new Headers(init?.headers);
+    calls.push({ url, method: init?.method ?? "GET", scope: headers.get(BOARD_SCOPE_HEADER), body: init?.body as string | undefined });
+    if (url.endsWith("/revoke"))
+      return Response.json({ error: "Spine can no longer use this app, but its removal at Composio was not confirmed. Try again to finish removing it." }, { status: 502 });
+    return Response.json({
+      accounts: [
+        { id: "11111111-1111-4111-8111-111111111111", providerId: "github", version: 3, enabled: false, updatedAt: "2026-11-23T00:00:00Z", state: "disabled", revocation: "incomplete" },
+      ],
+    });
+  }));
+  await render();
+  const listsBefore = calls.filter((call) => call.method === "GET" && call.url.endsWith("/composio")).length;
+  await act(async () => button("Retry removal").click());
+  const revoke = calls.find((call) => call.url.endsWith("/revoke"));
+  expect(JSON.parse(revoke!.body!)).toEqual({ version: 3 });
+  expect(container.textContent).toContain("was not confirmed");
+  expect(calls.filter((call) => call.method === "GET" && call.url.endsWith("/composio")).length).toBeGreaterThan(listsBefore);
+});
+
 it("removes a connection by revoking its grant, not only hiding it in Spine", async () => {
   await render();
   await act(async () => button("Remove").click());

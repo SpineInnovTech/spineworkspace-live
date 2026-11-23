@@ -13,6 +13,7 @@ import {
   revocationReport,
   revocationView,
   type RevocationRecord,
+  type RevocationState,
 } from "./connection-revocation";
 import { z } from "zod";
 import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
@@ -173,7 +174,7 @@ async function authorized(db: D1Database, actor: ManagedConnectionAuthority): Pr
   return Boolean(row);
 }
 
-function account(row: Intent, state: string) {
+function account(row: Intent, state: string, revocation: RevocationState | null = null) {
   const plane: ManagedPlane = row.provider_key.startsWith("composio:") ? "composio" : "nango";
   const id = keyId(row.provider_key);
   return {
@@ -188,6 +189,8 @@ function account(row: Intent, state: string) {
     updatedAt: row.updated_at,
     connectionScope: "personal",
     authorizationOnly: true,
+    // A disabled Composio intent's removal: running, unfinished (retry it) or confirmed.
+    revocation,
   };
 }
 
@@ -245,7 +248,10 @@ export async function routeManagedProviders(
       );
       const readAccount = async (row: Intent) => {
         const id = keyId(row.provider_key);
-        if (!row.enabled) return account(row, "disabled");
+        if (!row.enabled) {
+          const revocation = plane === "composio" ? await currentRevocation(db, row) : null;
+          return account(row, "disabled", revocation ? effectiveState(revocation) : null);
+        }
         const current = configurations.find((item) => item.id === id);
         if (
           !current?.configurationVersion ||
@@ -360,6 +366,7 @@ export async function routeManagedProviders(
         correlationId,
         report: report?.success ? report.data : null,
         failure: !response.ok ? "broker_unavailable" : report?.success ? null : "invalid_reply",
+        prior: begun.prior,
       };
       const confirmed = record.report?.state === "not_connected";
       const finished = await finishRevocation(db, begun.revocationId, confirmed ? "revoked" : "incomplete", record);
@@ -369,7 +376,7 @@ export async function routeManagedProviders(
       // Versioned, count-only evidence (connection-revocation-evidence v1), as the registry serves it.
       const evidence = revocationEvidence(finished, "gateway_revoke");
       if (!confirmed) return json({ error: "revocation_unconfirmed", revocation, evidence }, 502);
-      return json({ state: "revoked", account: account(closed, "disabled"), revocation, evidence });
+      return json({ state: "revoked", account: account(closed, "disabled", "revoked"), revocation, evidence });
     }
     if (action === "disable") {
       const body = await input(

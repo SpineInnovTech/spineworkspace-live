@@ -24,7 +24,21 @@ const report = (outcomes: Record<string, number> = { revoked: 1 }, accountsWithC
     reportedAt: "2026-11-23T00:00:00.000Z",
   },
 });
-const revocation = (value = report()) => ({ id: "rev-1", state: "revoked", intentVersion: 4, correlationId: "corr-1", startedAt: "2026-11-23T00:00:00.000Z", completedAt: "2026-11-23T00:00:01.000Z", report: value, failure: null });
+const lifecycleOf = (value: ReturnType<typeof report>, extra: Record<string, number> = {}) => {
+  const o = value.provider.outcomes;
+  return {
+    attempts: 1,
+    unaccountedAttempts: 0,
+    outcomes: o,
+    accountsWithCredentials: o.revoked + o.already_revoked + o.incomplete + o.unsupported + o.not_revokable + o.failed,
+    reportedRevoked: o.revoked + o.already_revoked,
+    ...extra,
+  };
+};
+const revocation = (value = report(), lifecycle: Record<string, unknown> = lifecycleOf(value)) => ({
+  id: "rev-1", state: "revoked", intentVersion: 4, correlationId: "corr-1", startedAt: "2026-11-23T00:00:00.000Z",
+  completedAt: "2026-11-23T00:00:01.000Z", report: value, failure: null, lifecycle,
+});
 const upstream = vi.fn();
 function revoke(body: unknown = { version: 3 }) {
   return POST(
@@ -60,7 +74,7 @@ it("forwards revoke with the session and only the version, and returns the retir
   expect(body.provider).toBe("reported_by_composio");
   expect(JSON.stringify(body)).not.toMatch(/corr-1|rev-1|access_token/);
   expect(body.account).toEqual({
-    id: retired.id, providerId: "slack", version: 4, enabled: false, updatedAt: retired.updatedAt, state: "disabled",
+    id: retired.id, providerId: "slack", version: 4, enabled: false, updatedAt: retired.updatedAt, state: "disabled", revocation: null,
   });
   expect(JSON.stringify(body)).not.toContain("tenant");
 });
@@ -71,6 +85,16 @@ it.each([
   [{ not_applicable: 1 }, 0],
 ])("does not claim provider revocation when Composio reported %o", async (outcomes, credentialed) => {
   upstream.mockResolvedValue(Response.json({ state: "revoked", account: retired, revocation: revocation(report(outcomes, credentialed)) }));
+  expect(((await (await revoke()).json()) as { provider: string }).provider).toBe("not_confirmed");
+});
+
+it.each([
+  // A retry reported every account it saw, but an earlier attempt deleted one without a report.
+  ["an unrevoked deletion carried from an earlier attempt", { attempts: 2, accountsWithCredentials: 2, reportedRevoked: 1 }],
+  // An earlier attempt timed out: what it did is unknown.
+  ["an earlier attempt whose work is unknown", { attempts: 2, unaccountedAttempts: 1 }],
+])("uses the whole removal, not only the last attempt: %s", async (_label, extra) => {
+  upstream.mockResolvedValue(Response.json({ state: "revoked", account: retired, revocation: revocation(report(), lifecycleOf(report(), extra)) }));
   expect(((await (await revoke()).json()) as { provider: string }).provider).toBe("not_confirmed");
 });
 
@@ -92,6 +116,9 @@ it("refuses extra fields and a revoke answer without a retired account", async (
   expect((await revoke({ version: 3, force: true })).status).toBe(400);
   expect(upstream).not.toHaveBeenCalled();
   upstream.mockResolvedValue(Response.json({ state: "revoked", revoked: 1 }));
+  expect((await revoke()).status).toBe(502);
+  // A revoked answer without the whole-removal counts is not accepted.
+  upstream.mockResolvedValue(Response.json({ state: "revoked", account: retired, revocation: { ...revocation(), lifecycle: undefined } }));
   expect((await revoke()).status).toBe(502);
   // A revoked answer whose readback did not find zero remaining accounts is not accepted.
   upstream.mockResolvedValue(Response.json({ state: "revoked", account: retired, revocation: revocation({ ...report(), broker: { ...report().broker, remaining: 1 } }) }));

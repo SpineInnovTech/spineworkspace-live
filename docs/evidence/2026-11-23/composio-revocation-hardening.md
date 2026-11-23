@@ -14,16 +14,21 @@ Development evidence only. No deployment, database change, secret or release app
 
 Composio's native revoke is documented as best-effort; its answer is Composio-reported evidence, not independent provider verification.
 
+## Review follow-up (Codex on 437e35f5)
+
+- **Retry after an unfinished removal.** The Gateway's Composio account list now carries each disabled app's removal state (`pending`, `incomplete`, `revoked`). The Platform Console reads the list again after a failed removal and offers "Retry removal" for an unfinished one, so a transient broker failure no longer leaves the person unable to finish removal or reconnect.
+- **Provider outcome across retries.** Each Connector run reports, per outcome, the accounts it deleted (`deletedByOutcome`). Those accounts never reappear at Composio. When a retry begins, the Gateway folds the previous attempt into `prior` (attempts, attempts whose work is unknown, deleted outcomes). The answer's `lifecycle` counts the whole removal. If an earlier attempt deleted an account without a revocation report (or did unknown work), the removal can no longer be shown as "Composio reports the provider access revoked", even when the retry alone would be.
+
 ## Proof (run 2026-11-23 on this branch)
 
 | Check | Result |
 | --- | --- |
 | `services/connector` tsc | clean |
-| `services/connector` vitest | 127 passed (baseline 110) |
+| `services/connector` vitest | 128 passed (baseline 110) |
 | `services/gateway` tsc | clean |
-| `services/gateway` vitest | 1750 passed, 5 skipped, 11 todo (baseline 1741) |
+| `services/gateway` vitest | 1752 passed, 5 skipped, 11 todo (baseline 1741) |
 | `apps/platform` tsc | clean (after building `@spineworkspace/sdk`, which the checkout lacked) |
-| `apps/platform` vitest | 137 files, 927 passed (one suite first failed only because `@spineworkspace/sdk` was unbuilt; 5/5 after the build) |
+| `apps/platform` vitest | 137 files, 930 passed |
 | `scripts/release/production-owner-schema.test.mjs` | 17 pass |
 | `scripts/release/production-managed-connections-schema.test.mjs` | 24 pass |
 | `scripts/release/circleci-release-plan.test.mjs` | 78 pass |

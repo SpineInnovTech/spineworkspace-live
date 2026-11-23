@@ -226,6 +226,12 @@ export interface RevocationReport {
   provider: {
     accountsWithCredentials: number;
     outcomes: Record<NativeRevocation, number>;
+    /**
+     * Of `outcomes`, the accounts this run deleted. They are gone from Composio, so a retry can
+     * never see them again: the Gateway carries these forward so an unrevoked, deleted account
+     * keeps the removal's provider outcome unconfirmed across retries.
+     */
+    deletedByOutcome: Record<NativeRevocation, number>;
     /** Accounts deleted with `revoke_on_delete=true` whose deletion returned a revoke job. */
     jobsRequested: number;
     /** Token types Composio reported revoked, e.g. access_token, refresh_token. */
@@ -294,7 +300,7 @@ export async function revokeConnections(
       .parse(await composio(env, "GET", `/connected_accounts?${query}`))
       .items.filter((item) => !item.toolkit || item.toolkit.slug === input.toolkit);
   };
-  const outcomes: Record<NativeRevocation, number> = {
+  const empty = (): Record<NativeRevocation, number> => ({
     revoked: 0,
     already_revoked: 0,
     incomplete: 0,
@@ -302,7 +308,9 @@ export async function revokeConnections(
     not_revokable: 0,
     failed: 0,
     not_applicable: 0,
-  };
+  });
+  const outcomes = empty();
+  const deletedByOutcome = empty();
   const seen = new Set<string>();
   const tokens = new Set<string>();
   let accountsDeleted = 0,
@@ -326,29 +334,36 @@ export async function revokeConnections(
       const id = accountId.safeParse(item.id);
       // An unexpected id never reaches a URL path; the readback then reports it as remaining.
       if (!id.success) continue;
+      let outcome: NativeRevocation;
       if (item.status === "REVOKED") {
         accountsWithCredentials += 1;
-        outcomes.already_revoked += 1;
+        outcome = "already_revoked";
       } else if (CREDENTIALED.has(item.status)) {
         accountsWithCredentials += 1;
         const native = await revokeAtProvider(env, id.data);
-        outcomes[native.outcome] += 1;
+        outcome = native.outcome;
         native.tokens.forEach((token) => tokens.add(token));
         if (native.outcome === "revoked") reportedAt = now().toISOString();
       } else {
-        outcomes.not_applicable += 1;
+        outcome = "not_applicable";
       }
+      outcomes[outcome] += 1;
+      let deleted = false;
       try {
         const removed = deletion.safeParse(
           await composio(env, "DELETE", `/connected_accounts/${id.data}?revoke_on_delete=true`)
         );
         if (removed.success) {
-          accountsDeleted += 1;
+          deleted = true;
           if (removed.data.revoke_job_id) jobsRequested += 1;
         }
       } catch (error) {
         // Already gone is removed; any other failure is left for the readback to report.
-        if (httpStatus(error) === 404) accountsDeleted += 1;
+        if (httpStatus(error) === 404) deleted = true;
+      }
+      if (deleted) {
+        accountsDeleted += 1;
+        deletedByOutcome[outcome] += 1;
       }
     }
   }
@@ -369,6 +384,7 @@ export async function revokeConnections(
     provider: {
       accountsWithCredentials,
       outcomes,
+      deletedByOutcome,
       jobsRequested,
       tokensRevoked: [...tokens].sort(),
       reportedAt,
