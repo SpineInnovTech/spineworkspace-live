@@ -273,6 +273,26 @@ describe("durable revocation evidence on registry rows", () => {
     expect((await composio(raw))?.revocation).toMatchObject({ attempts: 2, unaccountedAttempts: 1, provider: { state: "unconfirmed" } });
   });
 
+  it("never attaches evidence for a version newer than the row it was listed with", async () => {
+    // Codex on #841: a removal can start between the intent read and the revocation read.
+    const raw = withRevocations();
+    raw.prepare("UPDATE managed_connection_intents SET enabled = 1, version = 2 WHERE id = 'int-composio-1'").run();
+    const racing = {
+      prepare(sql: string) {
+        if (sql.includes("FROM managed_connection_revocations r")) {
+          // The removal begins now: the intent moves to version 3 with a pending claim for it.
+          raw.prepare("UPDATE managed_connection_intents SET enabled = 0, version = 3 WHERE id = 'int-composio-1'").run();
+          insert(raw, { id: "rev-new", intent: "int-composio-1", version: 3, state: "pending", report: null, expires: "2999-01-01T00:00:00.000Z", completed: null });
+        }
+        return d1(raw).prepare(sql);
+      },
+    } as unknown as D1Database;
+    const row = (await listConnections(racing, { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" })).connections.find((c) => c.id === "managed_intent:int-composio-1");
+    // The row is the version-2 snapshot; the version-3 evidence does not describe it.
+    expect(row).toMatchObject({ version: 2, status: "pending" });
+    expect(row?.revocation).toBeUndefined();
+  });
+
   it("attaches nothing for an unreadable stored record and still lists the connection", async () => {
     const raw = withRevocations();
     insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "revoked", report: { state: "not_connected" } });

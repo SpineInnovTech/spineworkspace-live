@@ -168,7 +168,11 @@ export async function listConnections(db: Database, scope: ConnectionRegistrySco
         WHERE i.tenant_id = ? AND i.workspace_id = ? AND i.owner_actor_id = ?
         ORDER BY r.started_at DESC, r.id DESC`).bind(...workspace, scope.actorId).all<RevocationRow>());
     for (const [index, intent] of ownIntents.entries()) {
-      const row = (revocations?.results ?? []).find((item) => `managed_intent:${item.intent_id}` === intent.id);
+      // The two reads are separate: a removal that starts between them moves the intent version,
+      // so evidence attaches only when it describes the exact version this row was read at.
+      const row = (revocations?.results ?? []).find(
+        (item) => `managed_intent:${item.intent_id}` === intent.id && item.intent_version === intent.version
+      );
       const evidence = row ? revocationEvidence(row, "gateway_revocation_record") : null;
       if (evidence) ownIntents[index] = { ...intent, revocation: evidence };
     }
