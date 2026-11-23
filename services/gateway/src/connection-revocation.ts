@@ -54,6 +54,7 @@ export const revocationReport = z
       .object({
         accountsWithCredentials: count,
         outcomes,
+        deletedByOutcome: outcomes,
         jobsRequested: count,
         tokensRevoked: z.array(z.string().regex(/^[a-z][a-z0-9_]{0,39}$/)).max(10),
         reportedAt: instant.nullable(),
@@ -75,6 +76,9 @@ export const revocationReport = z
     if (credentialed !== provider.accountsWithCredentials) fail("outcomes disagree with credentialed accounts");
     if (credentialed + provider.outcomes.not_applicable > broker.accountsFound) fail("more outcomes than accounts");
     if (provider.jobsRequested > broker.accountsDeleted) fail("more revoke jobs than deletions");
+    const deleted = Object.entries(provider.deletedByOutcome) as [keyof typeof provider.outcomes, number][];
+    if (deleted.some(([key, value]) => value > provider.outcomes[key])) fail("more deleted than counted");
+    if (deleted.reduce((sum, [, value]) => sum + value, 0) !== broker.accountsDeleted) fail("deletions disagree");
     // Disconnected needs a readback that found nothing left; anything else is unconfirmed.
     if ((report.state === "not_connected") !== (broker.remaining === 0 && broker.verifiedAt !== null))
       fail("state disagrees with the readback");
@@ -84,11 +88,101 @@ export const revocationReport = z
   });
 export type RevocationReport = z.infer<typeof revocationReport>;
 
-/** What is stored for one revocation: the report, or why there is none. */
+export type Outcomes = RevocationReport["provider"]["outcomes"];
+const NO_OUTCOMES: Outcomes = {
+  revoked: 0,
+  already_revoked: 0,
+  incomplete: 0,
+  unsupported: 0,
+  not_revokable: 0,
+  failed: 0,
+  not_applicable: 0,
+};
+const addOutcomes = (a: Outcomes, b: Outcomes): Outcomes =>
+  Object.fromEntries(
+    Object.keys(NO_OUTCOMES).map((key) => [key, a[key as keyof Outcomes] + b[key as keyof Outcomes]])
+  ) as Outcomes;
+
+/**
+ * Earlier attempts of the same removal (since the intent was last enabled). Accounts they deleted
+ * are gone from Composio and a retry cannot see them again, so their outcomes are carried here;
+ * an attempt whose work is unknown (timeout, invalid reply) is counted as unaccounted.
+ */
+export interface PriorAttempts {
+  attempts: number;
+  unaccounted: number;
+  deletedByOutcome: Outcomes;
+  jobsRequested: number;
+  tokensRevoked: string[];
+  reportedAt: string | null;
+}
+const NO_PRIOR: PriorAttempts = {
+  attempts: 0,
+  unaccounted: 0,
+  deletedByOutcome: NO_OUTCOMES,
+  jobsRequested: 0,
+  tokensRevoked: [],
+  reportedAt: null,
+};
+const sum = (outcomes: Outcomes) => Object.values(outcomes).reduce((total, value) => total + value, 0);
+const later = (a: string | null, b: string | null) => (!a ? b : !b ? a : Date.parse(a) >= Date.parse(b) ? a : b);
+
+/** What is stored for one revocation: the report, or why there is none, and what came before. */
 export interface RevocationRecord {
   correlationId: string;
   report: RevocationReport | null;
   failure: RevocationFailure | null;
+  prior?: PriorAttempts | null;
+}
+
+/** An attempt without a report whose Connector may still have done work. */
+const unknownWork = (record: RevocationRecord, stillPending: boolean) =>
+  record.report === null && (stillPending || record.failure !== "broker_unavailable");
+
+/** Folds one finished (or abandoned) attempt into the removal's prior attempts. */
+export function foldPrior(row: RevocationRow): PriorAttempts {
+  const record = parseRecord(row);
+  const prior = { ...NO_PRIOR, ...record.prior };
+  const provider = record.report?.provider;
+  return {
+    attempts: prior.attempts + 1,
+    unaccounted: prior.unaccounted + (unknownWork(record, row.state === "pending") ? 1 : 0),
+    deletedByOutcome: provider ? addOutcomes(prior.deletedByOutcome, provider.deletedByOutcome) : prior.deletedByOutcome,
+    jobsRequested: prior.jobsRequested + (provider?.jobsRequested ?? 0),
+    tokensRevoked: [...new Set([...prior.tokensRevoked, ...(provider?.tokensRevoked ?? [])])].sort(),
+    reportedAt: later(prior.reportedAt, provider?.reportedAt ?? null),
+  };
+}
+
+/**
+ * The whole removal's provider outcomes: accounts earlier attempts deleted plus everything this
+ * attempt saw. No account is counted twice: an account is either deleted (and never seen again)
+ * or still present (and counted by the next attempt).
+ */
+export function lifecycle(record: RevocationRecord, stillPending: boolean) {
+  const prior = { ...NO_PRIOR, ...record.prior };
+  const report = record.report;
+  const outcomes = addOutcomes(prior.deletedByOutcome, report?.provider.outcomes ?? NO_OUTCOMES);
+  const deletedBefore = sum(prior.deletedByOutcome);
+  return {
+    attempts: prior.attempts + 1,
+    unaccountedAttempts: prior.unaccounted + (unknownWork(record, stillPending) ? 1 : 0),
+    // Accounts deleted earlier never reappear; everything else is in this attempt's counts.
+    accountsFound: deletedBefore + (report?.broker.accountsFound ?? 0),
+    accountsDeleted: deletedBefore + (report?.broker.accountsDeleted ?? 0),
+    jobsRequested: prior.jobsRequested + (report?.provider.jobsRequested ?? 0),
+    tokensRevoked: [...new Set([...prior.tokensRevoked, ...(report?.provider.tokensRevoked ?? [])])].sort(),
+    reportedAt: later(prior.reportedAt, report?.provider.reportedAt ?? null),
+    outcomes,
+    accountsWithCredentials:
+      outcomes.revoked +
+      outcomes.already_revoked +
+      outcomes.incomplete +
+      outcomes.unsupported +
+      outcomes.not_revokable +
+      outcomes.failed,
+    reportedRevoked: outcomes.revoked + outcomes.already_revoked,
+  };
 }
 
 export interface RevocationRow {
@@ -106,7 +200,12 @@ export interface RevocationRow {
 export function parseRecord(row: Pick<RevocationRow, "report">): RevocationRecord {
   const value = JSON.parse(row.report) as RevocationRecord;
   const report = value.report === null ? null : revocationReport.parse(value.report);
-  return { correlationId: String(value.correlationId), report, failure: value.failure ?? null };
+  return {
+    correlationId: String(value.correlationId),
+    report,
+    failure: value.failure ?? null,
+    prior: value.prior ?? null,
+  };
 }
 
 /** A pending claim whose window ran out never completed: it reads as incomplete. */
@@ -157,12 +256,25 @@ export async function beginRevocation<Intent>(
   authority: string,
   correlationId: string,
   now = Date.now()
-): Promise<{ intent: Intent; revocationId: string; expiresAt: string } | { refused: "revocation_in_progress" | "connection_intent_changed" }> {
+): Promise<
+  | { intent: Intent; revocationId: string; expiresAt: string; prior: PriorAttempts | null }
+  | { refused: "revocation_in_progress" | "connection_intent_changed" }
+> {
   const at = new Date(now).toISOString(),
     expiresAt = new Date(now + REVOCATION_WINDOW_MS).toISOString(),
     revocationId = crypto.randomUUID();
-  const stale: RevocationRecord = { correlationId, report: null, failure: "timeout" };
-  const pending: RevocationRecord = { correlationId, report: null, failure: null };
+  // The previous attempt of this removal, if any, is the record for the version being closed.
+  const previous = await db
+    .prepare("SELECT * FROM managed_connection_revocations WHERE intent_id = ? AND intent_version = ?")
+    .bind(owner.intentId, owner.version)
+    .first<RevocationRow>();
+  const prior = previous ? foldPrior(previous) : null;
+  // A stale claim keeps its own correlation id and prior attempts; only its outcome is unknown.
+  const stale: RevocationRecord =
+    previous?.state === "pending"
+      ? { ...parseRecord(previous), report: null, failure: "timeout" }
+      : { correlationId, report: null, failure: "timeout", prior: null };
+  const pending: RevocationRecord = { correlationId, report: null, failure: null, prior };
   const results = await db.batch([
     // A claim whose window ran out never completed (its Worker stopped or timed out).
     db
@@ -205,7 +317,7 @@ export async function beginRevocation<Intent>(
       .bind(at, owner.intentId, owner.version, revocationId),
   ]);
   const intent = (results[2]?.results as Intent[] | undefined)?.[0];
-  if (intent) return { intent, revocationId, expiresAt };
+  if (intent) return { intent, revocationId, expiresAt, prior };
   const running = await db
     .prepare("SELECT 1 AS running FROM managed_connection_revocations WHERE intent_id = ? AND state = 'pending' AND expires_at > ?")
     .bind(owner.intentId, at)
@@ -243,5 +355,7 @@ export function revocationView(row: RevocationRow, now = Date.now()) {
     completedAt: row.completed_at,
     report: record.report,
     failure: record.failure ?? (effectiveState(row, now) === "incomplete" && row.state === "pending" ? "timeout" : null),
+    // The whole removal across retries: what earlier attempts deleted counts too.
+    lifecycle: lifecycle(record, row.state === "pending"),
   };
 }

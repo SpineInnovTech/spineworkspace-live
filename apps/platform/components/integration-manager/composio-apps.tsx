@@ -29,6 +29,8 @@ export interface ComposioAccount {
     | "disabled"
     | "unavailable"
     | "configuration_required";
+  /** A disabled app's removal: running, unfinished (retry it) or confirmed by the platform. */
+  revocation?: "pending" | "incomplete" | "revoked" | null;
 }
 const STATE: Record<ComposioAccount["state"], { label: string; tone: "success" | "warning" | "danger" | "neutral" }> = {
   authorized: { label: "Connected", tone: "success" },
@@ -125,6 +127,9 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "The connection could not be removed.");
+      // The platform may already have closed Spine and moved the version: read it again so the
+      // next attempt uses the current version and an unfinished removal can be retried.
+      await accounts.mutate();
     } finally {
       setPending(null);
     }
@@ -178,10 +183,13 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
                       Sign in
                     </Button>
                   ) : null}
-                  {account.enabled ? (
+                  {account.enabled || account.revocation === "incomplete" ? (
                     <Button size="sm" variant="ghost" disabled={!!pending} onClick={() => remove(account)}>
-                      Remove
+                      {account.enabled ? "Remove" : "Retry removal"}
                     </Button>
+                  ) : null}
+                  {account.revocation === "pending" ? (
+                    <span className="text-xs text-muted-foreground">Removal running</span>
                   ) : null}
                 </div>
               </li>

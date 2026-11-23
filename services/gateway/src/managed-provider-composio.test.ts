@@ -135,14 +135,17 @@ function fixture() {
   };
 }
 
+const NONE = { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0 };
 /** The Connector's report for a confirmed removal: one account, natively revoked, deleted. */
 function confirmedReport(overrides: { state?: string; broker?: Record<string, unknown>; provider?: Record<string, unknown> } = {}) {
+  const outcomes = { ...NONE, revoked: 1 };
   return {
     state: overrides.state ?? "not_connected",
     broker: { accountsFound: 1, accountsDeleted: 1, remaining: 0, verifiedAt: "2026-11-23T06:00:00.000Z", ...overrides.broker },
     provider: {
       accountsWithCredentials: 1,
-      outcomes: { revoked: 1, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0 },
+      outcomes,
+      deletedByOutcome: outcomes,
       jobsRequested: 1,
       tokensRevoked: ["access_token", "refresh_token"],
       reportedAt: "2026-11-23T06:00:00.000Z",
@@ -363,12 +366,14 @@ describe("Composio managed plane", () => {
     const f = fixture();
     await connect(f);
     const before = f.intent();
+    // A was deleted although its native revoke failed; B was revoked but its deletion failed.
     const partial = confirmedReport({
       state: "unconfirmed",
       broker: { accountsFound: 2, accountsDeleted: 1, remaining: 1 },
       provider: {
         accountsWithCredentials: 2,
-        outcomes: { revoked: 1, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 1, not_applicable: 0 },
+        outcomes: { ...NONE, revoked: 1, failed: 1 },
+        deletedByOutcome: { ...NONE, failed: 1 },
       },
     });
     f.setRevokeReply(() => Response.json({ ...partial, configurationVersion: f.composioVersion }));
@@ -376,10 +381,63 @@ describe("Composio managed plane", () => {
     expect(first.status).toBe(502);
     const stored = JSON.parse(f.revocations()[0]!.report) as { report: unknown; failure: unknown };
     expect(stored).toMatchObject({ report: partial, failure: null });
-    f.setRevokeReply(null);
-    expect((await revoke(f, before.version + 1)).status).toBe(200);
+    // The retry sees only B, already REVOKED, and deletes it.
+    f.setRevokeReply(() =>
+      Response.json({
+        ...confirmedReport({
+          provider: {
+            outcomes: { ...NONE, already_revoked: 1 },
+            deletedByOutcome: { ...NONE, already_revoked: 1 },
+            tokensRevoked: [],
+            reportedAt: null,
+          },
+        }),
+        configurationVersion: f.composioVersion,
+      })
+    );
+    const retried = await revoke(f, before.version + 1);
+    expect(retried.status).toBe(200);
     expect(f.revocations().map((r) => r.state)).toEqual(["incomplete", "revoked"]);
     expect(f.intent()).toMatchObject({ enabled: 0, version: before.version + 2 });
+    // Codex P2 on #840: A's deletion without a revocation report is carried forward, so the
+    // whole removal is not "every account reported revoked" although the retry alone would be.
+    const body = (await retried.json()) as { revocation: { lifecycle: Record<string, unknown> } };
+    expect(body.revocation.lifecycle).toMatchObject({
+      attempts: 2,
+      unaccountedAttempts: 0,
+      accountsWithCredentials: 2,
+      reportedRevoked: 1,
+      outcomes: expect.objectContaining({ failed: 1, already_revoked: 1 }),
+    });
+  });
+
+  it("counts an attempt whose work is unknown, and keeps counting it on later retries", async () => {
+    const f = fixture();
+    await connect(f);
+    const before = f.intent();
+    f.setRevokeReply(() => {
+      throw new DOMException("The operation timed out.", "TimeoutError");
+    });
+    expect((await revoke(f, before.version)).status).toBe(504);
+    f.raw.prepare("UPDATE managed_connection_revocations SET expires_at = '2000-01-01T00:00:00.000Z'").run();
+    f.setRevokeReply(null);
+    const retried = (await (await revoke(f, before.version + 1)).json()) as { revocation: { lifecycle: Record<string, unknown> } };
+    expect(retried.revocation.lifecycle).toMatchObject({ attempts: 2, unaccountedAttempts: 1, reportedRevoked: 1 });
+  });
+
+  it("shows each disabled Composio account's removal state, so an unfinished one can be retried", async () => {
+    const f = fixture();
+    await connect(f);
+    const before = f.intent();
+    const states = async () =>
+      ((await (await f.call("composio")).json()) as { accounts: { state: string; revocation: string | null }[] }).accounts.map((a) => [a.state, a.revocation]);
+    expect(await states()).toEqual([["authorized", null]]);
+    f.setRevokeReply(() => Response.json({ error: "personal_provider_unavailable" }, { status: 502 }));
+    await revoke(f, before.version);
+    expect(await states()).toEqual([["disabled", "incomplete"]]);
+    f.setRevokeReply(null);
+    await revoke(f, before.version + 1);
+    expect(await states()).toEqual([["disabled", "revoked"]]);
   });
 
   it("is idempotent once revoked: a retry at the current version re-checks the broker", async () => {
