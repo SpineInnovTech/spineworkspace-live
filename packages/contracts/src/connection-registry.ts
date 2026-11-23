@@ -2,8 +2,8 @@
  * Unified connection registry: one connection identity across every class.
  *
  * Two ownership modes (who owns the provider connection and its credentials):
- * - `platform_managed`: Spine runs the authorization; a broker (Vercel Connect,
- *   or Nango for legacy paths) holds the credential.
+ * - `platform_managed`: Spine runs the authorization; a broker (Composio by default, Vercel Connect for retained organization
+ *   installations, or Nango for legacy paths) holds the credential.
  * - `host_managed`: the customer's host or MCP server owns the provider
  *   connection; Spine holds only a delegation reference.
  *
@@ -15,7 +15,7 @@ export const CONNECTION_REGISTRY_PATH = "/api/v1/connections";
 
 export type ConnectionOwnershipMode = "platform_managed" | "host_managed";
 export type ConnectionSubject = "user" | "organization";
-export type ConnectionBroker = "vercel_connect" | "nango" | "host" | "legacy";
+export type ConnectionBroker = "composio" | "vercel_connect" | "nango" | "host" | "legacy";
 export type ConnectionRegistryStatus = "pending" | "active" | "degraded" | "disabled" | "revoked";
 /** How `status` is known: a durable readback, a live check at use, or not at all. */
 export type ConnectionVerification = "readback" | "runtime" | "none";
