@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../index";
 import { configurationVersion } from "../lib/composio";
-import { pseudonymousUser, resetComposioSyncCache } from "./composio-sync";
+import { CURRENT_RECORD_FOR_TEST, pseudonymousUser, resetComposioSyncCache } from "./composio-sync";
 
 const ENVIRONMENT = "development";
 const scope = {
@@ -12,7 +12,7 @@ const scope = {
 };
 
 interface Fixture {
-  record: { owner_actor_id: string; configuration_version: string | null } | null;
+  record: { owner_actor_id: string; configuration_version: string | null; version?: number } | null;
   accounts: Record<string, unknown>[];
   account: Record<string, unknown>;
   proxyAnswer: Record<string, unknown>;
@@ -72,6 +72,7 @@ beforeEach(async () => {
     record: {
       owner_actor_id: "person-1",
       configuration_version: await versionFor("hubspot", "ac_hubspot1"),
+      version: 3,
     },
     accounts: [
       {
@@ -212,6 +213,57 @@ describe("composio sync proxy", () => {
       method: "POST",
       body: { limit: 1 },
       parameters: [{ name: "content-type", value: "application/json", type: "header" }],
+    });
+  });
+
+  describe("a cached binding never outlives Spine's authorization", () => {
+    const proxied = () => composioCalls.filter((item) => item.path === "/tools/execute/proxy").length;
+    const lookups = () => composioCalls.filter((item) => item.path.startsWith("/connected_accounts")).length;
+
+    it("reuses the Composio lookup only while the same intent version stays enabled", async () => {
+      expect((await send("proxy", { ...scope, request })).status).toBe(200);
+      const first = lookups();
+      expect((await send("proxy", { ...scope, request })).status).toBe(200);
+      // Cached: no new account lookup, but Spine's record was read again for the second dispatch.
+      expect(lookups()).toBe(first);
+      expect(binds.length).toBe(2);
+      expect(proxied()).toBe(2);
+    });
+
+    it("refuses the next dispatch once revocation begins, even with a fresh cached binding", async () => {
+      expect((await send("proxy", { ...scope, request })).status).toBe(200);
+      // Revocation began: the Gateway's single write disabled the intent, so D1 no longer
+      // returns it as the caller's current enabled record.
+      fixture.record = null;
+      const refused = await send("proxy", { ...scope, request });
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toEqual({ error: "sync_binding_denied" });
+      expect(proxied()).toBe(1);
+      // And the binding is gone: restoring a row with a new version resolves from scratch.
+      fixture.record = { owner_actor_id: "person-1", configuration_version: await versionFor("hubspot", "ac_hubspot1"), version: 5 };
+      const before = lookups();
+      expect((await send("proxy", { ...scope, request })).status).toBe(200);
+      expect(lookups()).toBeGreaterThan(before);
+    });
+
+    it("re-resolves when the intent version moved, even if a new enabled record exists", async () => {
+      expect((await send("proxy", { ...scope, request })).status).toBe(200);
+      const before = lookups();
+      fixture.record = { ...fixture.record!, version: 4 };
+      fixture.accounts = [];
+      const answer = await send("proxy", { ...scope, request });
+      // The cached account from version 3 is not reused for version 4.
+      expect(answer.status).toBe(409);
+      expect(await answer.json()).toEqual({ error: "not_connected" });
+      expect(lookups()).toBeGreaterThan(before);
+      expect(proxied()).toBe(1);
+    });
+
+    it("only an enabled record authorizes: the per-dispatch query requires enabled = 1", () => {
+      // The Gateway's revocation write sets enabled = 0 in the same statement that moves the
+      // version, so this predicate is what closes execution the moment revocation begins.
+      expect(CURRENT_RECORD_FOR_TEST).toMatch(/enabled = 1/);
+      expect(CURRENT_RECORD_FOR_TEST).toMatch(/SELECT owner_actor_id, configuration_version, version /);
     });
   });
 

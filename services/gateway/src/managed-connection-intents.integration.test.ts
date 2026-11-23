@@ -50,6 +50,12 @@ async function fixture() {
       "utf8"
     )
   );
+  raw.exec(
+    readFileSync(
+      new NodeURL("../../../sql-migrations/d1/044_managed_connection_revocations.sql", import.meta.url),
+      "utf8"
+    )
+  );
   const db = {
     prepare(sql: string) {
       return {

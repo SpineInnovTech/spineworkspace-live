@@ -1,0 +1,40 @@
+# Composio revocation hardening (SpineInnovTech/spineworkspace-live#840)
+
+Development evidence only. No deployment, database change, secret or release approval.
+
+## What changed
+
+| Stage | Before | After |
+| --- | --- | --- |
+| Spine execution | Disabled only after Composio confirmed deletion; a concurrent Connect could move the intent version first, so a confirmed deletion ended in `connection_intent_changed` with the intent still enabled (CodeRabbit Verify on #840). | One D1 batch inserts a `pending` revocation claim, sets `enabled = 0` and moves the version **before** any broker call. Connect, re-authorization, disable and a second revocation are refused while it holds. Failure, timeout or an unconfirmed readback leave the intent disabled; re-authorization stays blocked until a retry confirms removal. |
+| Proxy dispatch | `composio-sync` cached the resolved account for 60 s after one `enabled = 1` check. | Spine's authorization (`enabled = 1`, version, configuration, owner) is read from D1 before every proxy dispatch; only the Composio lookup is cached, and only for that exact version. |
+| Provider revocation | `DELETE ?revoke_on_delete=true` only; a background job id was reported as "requested". | Native `POST /api/v3.1/connected_accounts/{id}/revoke` first for every account that may hold credentials; the 200 answer counts only when it names that account, `REVOKED` and at least one token. 400, 409, 500 and malformed answers are recorded as unsupported, not revokable, failed and incomplete. Deletion with `revoke_on_delete=true` remains the fallback; its job id is counted, never treated as completion. |
+| Late Connect Links | Not covered. | INITIATED accounts (open links) are deleted; later rounds catch accounts that appear mid-run; a link being issued when revocation begins is refused by the post-issue check and never handed out. |
+| Evidence | Response only, job ids to the Gateway. | `managed_connection_revocations` (migration 044, hash-pinned in the owner-schema manifest) stores state and a count-only report. |
+
+Composio's native revoke is documented as best-effort; its answer is Composio-reported evidence, not independent provider verification.
+
+## Proof (run 2026-11-23 on this branch)
+
+| Check | Result |
+| --- | --- |
+| `services/connector` tsc | clean |
+| `services/connector` vitest | 127 passed (baseline 110) |
+| `services/gateway` tsc | clean |
+| `services/gateway` vitest | 1750 passed, 5 skipped, 11 todo (baseline 1741) |
+| `apps/platform` tsc | clean (after building `@spineworkspace/sdk`, which the checkout lacked) |
+| `apps/platform` vitest | 137 files, 927 passed (one suite first failed only because `@spineworkspace/sdk` was unbuilt; 5/5 after the build) |
+| `scripts/release/production-owner-schema.test.mjs` | 17 pass |
+| `scripts/release/production-managed-connections-schema.test.mjs` | 24 pass |
+| `scripts/release/circleci-release-plan.test.mjs` | 78 pass |
+| architecture (strict), deployment policy/ownership, governed wiring, governed URL literals, Workers redirect mode, evidence, no production mock arrays | pass |
+
+Controlled concurrency tests (Gateway, `managed-provider-composio.test.ts`): revoke vs Connect, disable, second revoke, a Connect Link being issued, broker timeout then reconciliation, broker failure, malformed and inconsistent reports, partial completion then retry, idempotent retry, stale version, other person, Nango plane.
+
+Connector tests (`composio-managed.test.ts`, `composio-sync.test.ts`): native revoke order, supported, unsupported (400), not revokable (409), failed (500), already REVOKED, empty `revoked_tokens`, wrong account id, wrong status, malformed body, deletion failure, already deleted (404), surviving account, unreadable readback, late account mid-run, open Connect Link, idempotent rerun, unsafe account id; no proxy dispatch after revocation begins, re-resolution after a version change.
+
+## Unproven
+
+- Live Composio behaviour: production runs the 2026-11-10 Connector without Composio routes and has no `COMPOSIO_API_KEY`.
+- Migration 044 is not applied anywhere; code that writes or reads it fails closed until the reviewed schema publication runs.
+- A token handed to the loader in token mode before revocation began lives for one sync page in memory; provider-side revocation is what ends it.

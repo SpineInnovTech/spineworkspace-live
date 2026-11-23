@@ -13,6 +13,18 @@ const retired = {
   id: "11111111-1111-4111-8111-111111111111", providerId: "slack", broker: "composio", version: 4, enabled: false,
   updatedAt: "2026-11-23T00:00:00.000Z", state: "disabled", tenantId: "tenant", configurationVersion: `composio-personal-v1:${"c".repeat(64)}`,
 };
+const report = (outcomes: Record<string, number> = { revoked: 1 }, accountsWithCredentials = 1) => ({
+  state: "not_connected",
+  broker: { accountsFound: 1, accountsDeleted: 1, remaining: 0, verifiedAt: "2026-11-23T00:00:00.000Z" },
+  provider: {
+    accountsWithCredentials,
+    outcomes: { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0, ...outcomes },
+    jobsRequested: 1,
+    tokensRevoked: ["access_token"],
+    reportedAt: "2026-11-23T00:00:00.000Z",
+  },
+});
+const revocation = (value = report()) => ({ id: "rev-1", state: "revoked", intentVersion: 4, correlationId: "corr-1", startedAt: "2026-11-23T00:00:00.000Z", completedAt: "2026-11-23T00:00:01.000Z", report: value, failure: null });
 const upstream = vi.fn();
 function revoke(body: unknown = { version: 3 }) {
   return POST(
@@ -30,9 +42,7 @@ beforeEach(() => {
   getGatewaySessionCredential.mockResolvedValue("verified-session");
   gatewayBase.mockReturnValue("https://gateway.test");
   vi.stubGlobal("fetch", upstream);
-  upstream.mockResolvedValue(
-    Response.json({ state: "revoked", revoked: 1, upstreamRevocation: { state: "requested", jobIds: ["rj_1"] }, account: retired })
-  );
+  upstream.mockResolvedValue(Response.json({ state: "revoked", account: retired, revocation: revocation() }));
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -44,26 +54,46 @@ it("forwards revoke with the session and only the version, and returns the retir
   expect(init.method).toBe("POST");
   expect(new Headers(init.headers).get("authorization")).toBe("Bearer verified-session");
   expect(JSON.parse(String(init.body))).toEqual({ version: 3 });
-  const body = (await response.json()) as { state: string; upstreamRevocation: string; account: Record<string, unknown> };
+  const body = (await response.json()) as { state: string; provider: string; account: Record<string, unknown> };
   expect(body.state).toBe("revoked");
-  expect(body.upstreamRevocation).toBe("requested");
-  expect(JSON.stringify(body)).not.toContain("rj_1");
+  // Composio's report, never called independent verification; counts and ids stay server-side.
+  expect(body.provider).toBe("reported_by_composio");
+  expect(JSON.stringify(body)).not.toMatch(/corr-1|rev-1|access_token/);
   expect(body.account).toEqual({
     id: retired.id, providerId: "slack", version: 4, enabled: false, updatedAt: retired.updatedAt, state: "disabled",
   });
   expect(JSON.stringify(body)).not.toContain("tenant");
 });
 
-it("says nothing was removed when the broker cannot confirm the revocation", async () => {
-  upstream.mockResolvedValue(Response.json({ error: "revocation_unconfirmed" }, { status: 502 }));
+it.each([
+  [{ unsupported: 1 }, 1],
+  [{ revoked: 1, failed: 1 }, 2],
+  [{ not_applicable: 1 }, 0],
+])("does not claim provider revocation when Composio reported %o", async (outcomes, credentialed) => {
+  upstream.mockResolvedValue(Response.json({ state: "revoked", account: retired, revocation: revocation(report(outcomes, credentialed)) }));
+  expect(((await (await revoke()).json()) as { provider: string }).provider).toBe("not_confirmed");
+});
+
+it.each([
+  [502, "revocation_unconfirmed", "removal at Composio was not confirmed"],
+  [504, "revocation_pending", "still running"],
+  [409, "revocation_in_progress", "already running"],
+  [409, "revocation_incomplete", "did not finish"],
+])("explains a %s %s without claiming nothing changed", async (status, error, text) => {
+  upstream.mockResolvedValue(Response.json({ error }, { status }));
   const response = await revoke();
-  expect(response.status).toBe(502);
-  expect(((await response.json()) as { error: string }).error).toContain("nothing was marked removed");
+  expect(response.status).toBe(status);
+  const message = ((await response.json()) as { error: string }).error;
+  expect(message).toContain(text);
+  expect(message).not.toContain("nothing was marked removed");
 });
 
 it("refuses extra fields and a revoke answer without a retired account", async () => {
   expect((await revoke({ version: 3, force: true })).status).toBe(400);
   expect(upstream).not.toHaveBeenCalled();
   upstream.mockResolvedValue(Response.json({ state: "revoked", revoked: 1 }));
+  expect((await revoke()).status).toBe(502);
+  // A revoked answer whose readback did not find zero remaining accounts is not accepted.
+  upstream.mockResolvedValue(Response.json({ state: "revoked", account: retired, revocation: revocation({ ...report(), broker: { ...report().broker, remaining: 1 } }) }));
   expect((await revoke()).status).toBe(502);
 });

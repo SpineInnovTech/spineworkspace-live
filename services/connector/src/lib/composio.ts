@@ -173,57 +173,204 @@ export async function createConnectLink(
 /** Composio connected-account ids are opaque nanoids; anything else never reaches a URL path. */
 const accountId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 
+/** `POST /connected_accounts/{id}/revoke` 200 body (Composio v3.1, best-effort upstream revocation). */
+const nativeRevocation = z.object({
+  revoked_tokens: z.array(z.string().regex(/^[a-z][a-z0-9_]{0,39}$/)).max(10),
+  connected_account: z.object({ id: z.string(), status: z.string() }).passthrough(),
+});
 const deletion = z.object({
   success: z.literal(true),
-  revoke_job_id: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+  revoke_job_id: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/).optional(),
 });
 
+/** Statuses whose account may hold provider credentials, so revocation at the provider applies. */
+const CREDENTIALED = new Set(["ACTIVE", "INACTIVE", "EXPIRED"]);
 /**
- * Revoke every connected account this pseudonymous person holds for one toolkit, then confirm
- * with an independent readback that none is still active. Accounts of a replaced auth config
- * are revoked too: a configuration change must never strand a live grant.
+ * Statuses that mean the account is still at Composio: it grants use, can still become a grant
+ * (an open Connect Link completes), or was revoked but not deleted. Only FAILED, which never
+ * held a grant, may remain after a removal.
+ */
+const REMAINING = new Set(["ACTIVE", "INACTIVE", "EXPIRED", "INITIATED", "INITIALIZING", "REVOKED"]);
+
+/**
+ * One account's outcome at the provider, as Composio reported it:
+ * - revoked: native revoke answered REVOKED for this account and named the revoked tokens;
+ * - already_revoked: the account was REVOKED before this run;
+ * - incomplete: native revoke answered 200 but without REVOKED, this account or any token;
+ * - unsupported: the toolkit has no programmatic revocation (HTTP 400);
+ * - not_revokable: the account is not in a revokable state (HTTP 409);
+ * - failed: every upstream dispatch failed, or the call itself failed;
+ * - not_applicable: the account held no credentials (an unfinished Connect Link).
+ * None of these is independent provider verification: Composio reports it.
+ */
+export type NativeRevocation =
+  | "revoked"
+  | "already_revoked"
+  | "incomplete"
+  | "unsupported"
+  | "not_revokable"
+  | "failed"
+  | "not_applicable";
+
+/** Non-secret result of one revocation run: counts and token type names only, no account ids. */
+export interface RevocationReport {
+  /** "not_connected" only when the final readback found no account left for the person and app. */
+  state: "not_connected" | "unconfirmed";
+  broker: {
+    accountsFound: number;
+    accountsDeleted: number;
+    /** Accounts the final readback still found at Composio; null when the readback failed. */
+    remaining: number | null;
+    verifiedAt: string | null;
+  };
+  provider: {
+    accountsWithCredentials: number;
+    outcomes: Record<NativeRevocation, number>;
+    /** Accounts deleted with `revoke_on_delete=true` whose deletion returned a revoke job. */
+    jobsRequested: number;
+    /** Token types Composio reported revoked, e.g. access_token, refresh_token. */
+    tokensRevoked: string[];
+    /** When Composio last answered a native revoke with REVOKED. */
+    reportedAt: string | null;
+  };
+}
+
+const httpStatus = (error: unknown) => {
+  const match = error instanceof Error ? /^metadata_http_(\d{3})$/.exec(error.message) : null;
+  return match ? Number(match[1]) : null;
+};
+
+async function revokeAtProvider(
+  env: ComposioEnv,
+  id: string
+): Promise<{ outcome: NativeRevocation; tokens: string[] }> {
+  try {
+    const reply = nativeRevocation.safeParse(
+      await composio(env, "POST", `/connected_accounts/${id}/revoke`)
+    );
+    // Evidence must name this account, the REVOKED status and at least one revoked token.
+    if (
+      !reply.success ||
+      reply.data.connected_account.id !== id ||
+      reply.data.connected_account.status !== "REVOKED" ||
+      reply.data.revoked_tokens.length === 0
+    )
+      return { outcome: "incomplete", tokens: reply.success ? reply.data.revoked_tokens : [] };
+    return { outcome: "revoked", tokens: reply.data.revoked_tokens };
+  } catch (error) {
+    const status = httpStatus(error);
+    if (status === 400) return { outcome: "unsupported", tokens: [] };
+    if (status === 409) return { outcome: "not_revokable", tokens: [] };
+    return { outcome: "failed", tokens: [] };
+  }
+}
+
+/**
+ * Revoke and remove every connected account this pseudonymous person holds for one toolkit,
+ * then read back what is left. Accounts of a replaced auth config are included: a configuration
+ * change must never strand a live grant. Unfinished Connect Links (INITIATED accounts) are
+ * deleted too, so a link issued before removal cannot complete into a new grant.
  *
- * Each account is deleted with `revoke_on_delete=true`, which also starts Composio's background
- * job that revokes the upstream provider credentials (the deletion alone leaves them valid). A
- * deletion that does not return a revoke job counts as unconfirmed. Composio offers no API to
- * read the job's outcome yet, so upstream revocation is reported as requested, with its job ids,
- * never as confirmed. Throws `revocation_unconfirmed` when a deletion starts no revoke job or an
- * active account remains afterwards.
+ * For each account that may hold credentials, Composio's native revoke
+ * (`POST /connected_accounts/{id}/revoke`) runs first; its answer is Composio-reported
+ * evidence, not independent provider verification. The account is then deleted with
+ * `revoke_on_delete=true`, Composio's best-effort background fallback; a revoke job id proves
+ * only that a job was started. Nothing here throws once work has started: the report records
+ * partial completion so the Gateway can keep Spine closed and a retry can finish the job.
  */
 export async function revokeConnections(
   env: ComposioEnv,
-  input: { user: string; toolkit: string }
-): Promise<{ revoked: number; revokeJobIds: string[] }> {
-  const list = async (statuses?: string) => {
+  input: { user: string; toolkit: string },
+  now: () => Date = () => new Date()
+): Promise<RevocationReport> {
+  const list = async () => {
     const query = new URLSearchParams({
       user_ids: input.user,
       toolkit_slugs: input.toolkit,
       limit: "100",
-      ...(statuses ? { statuses } : {}),
     });
     return accounts
       .parse(await composio(env, "GET", `/connected_accounts?${query}`))
       .items.filter((item) => !item.toolkit || item.toolkit.slug === input.toolkit);
   };
-  const deleted = new Set<string>();
-  const revokeJobIds: string[] = [];
-  // A page holds at most 100 accounts; a person rarely has more than a few per toolkit.
+  const outcomes: Record<NativeRevocation, number> = {
+    revoked: 0,
+    already_revoked: 0,
+    incomplete: 0,
+    unsupported: 0,
+    not_revokable: 0,
+    failed: 0,
+    not_applicable: 0,
+  };
+  const seen = new Set<string>();
+  const tokens = new Set<string>();
+  let accountsDeleted = 0,
+    accountsWithCredentials = 0,
+    jobsRequested = 0,
+    reportedAt: string | null = null,
+    listFailed = false;
+  // A page holds at most 100 accounts; a person rarely has more than a few per toolkit. Later
+  // rounds catch accounts that appeared while earlier ones were being removed.
   for (let round = 0; round < 3; round += 1) {
-    const pending = (await list()).filter((item) => !deleted.has(item.id));
+    let pending: Awaited<ReturnType<typeof list>>;
+    try {
+      pending = (await list()).filter((item) => !seen.has(item.id));
+    } catch {
+      listFailed = true;
+      break;
+    }
     if (pending.length === 0) break;
     for (const item of pending) {
-      const id = accountId.parse(item.id);
-      const result = deletion.safeParse(
-        await composio(env, "DELETE", `/connected_accounts/${id}?revoke_on_delete=true`)
-      );
-      if (!result.success) throw new Error("revocation_unconfirmed");
-      deleted.add(id);
-      revokeJobIds.push(result.data.revoke_job_id);
+      seen.add(item.id);
+      const id = accountId.safeParse(item.id);
+      // An unexpected id never reaches a URL path; the readback then reports it as remaining.
+      if (!id.success) continue;
+      if (item.status === "REVOKED") {
+        accountsWithCredentials += 1;
+        outcomes.already_revoked += 1;
+      } else if (CREDENTIALED.has(item.status)) {
+        accountsWithCredentials += 1;
+        const native = await revokeAtProvider(env, id.data);
+        outcomes[native.outcome] += 1;
+        native.tokens.forEach((token) => tokens.add(token));
+        if (native.outcome === "revoked") reportedAt = now().toISOString();
+      } else {
+        outcomes.not_applicable += 1;
+      }
+      try {
+        const removed = deletion.safeParse(
+          await composio(env, "DELETE", `/connected_accounts/${id.data}?revoke_on_delete=true`)
+        );
+        if (removed.success) {
+          accountsDeleted += 1;
+          if (removed.data.revoke_job_id) jobsRequested += 1;
+        }
+      } catch (error) {
+        // Already gone is removed; any other failure is left for the readback to report.
+        if (httpStatus(error) === 404) accountsDeleted += 1;
+      }
     }
   }
-  const stillActive = (await list("ACTIVE")).some(
-    (item) => item.status === "ACTIVE" && item.is_disabled !== true
-  );
-  if (stillActive) throw new Error("revocation_unconfirmed");
-  return { revoked: deleted.size, revokeJobIds };
+  let remaining: number | null = null,
+    verifiedAt: string | null = null;
+  if (!listFailed) {
+    try {
+      // A disabled account still holds its credentials and can be re-enabled: it remains too.
+      remaining = (await list()).filter((item) => REMAINING.has(item.status)).length;
+      verifiedAt = now().toISOString();
+    } catch {
+      remaining = null;
+    }
+  }
+  return {
+    state: remaining === 0 ? "not_connected" : "unconfirmed",
+    broker: { accountsFound: seen.size, accountsDeleted, remaining, verifiedAt },
+    provider: {
+      accountsWithCredentials,
+      outcomes,
+      jobsRequested,
+      tokensRevoked: [...tokens].sort(),
+      reportedAt,
+    },
+  };
 }

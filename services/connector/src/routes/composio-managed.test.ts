@@ -31,6 +31,13 @@ function fixture() {
   const revokeFlags: (string | null)[] = [];
   const keepAfterDelete = new Set<string>();
   const noRevokeJob = new Set<string>();
+  const failDelete = new Map<string, number>();
+  const nativeCalls: string[] = [];
+  // Per-account native revoke behaviour; default: Composio reports both tokens revoked.
+  const nativeReply = new Map<string, () => Response>();
+  let beforeDelete: (id: string) => void = () => {};
+  let listFailsAfter = Number.POSITIVE_INFINITY;
+  let lists = 0;
   const fetcher = vi.fn(async (input: string | Request, init?: RequestInit) => {
     expect(init?.redirect).toBe("manual");
     expect(new Headers(init?.headers).get("x-api-key")).toBe("ak_composio_test");
@@ -41,13 +48,28 @@ function fixture() {
     }
     if (url.pathname === "/api/v3.1/connected_accounts") {
       expect(url.searchParams.get("user_ids")).toBe(user);
+      lists += 1;
+      if (lists > listFailsAfter) return new Response("unavailable", { status: 503 });
       const statuses = url.searchParams.get("statuses");
       // Newest-first, one page of 20, like the live API.
       const filtered = (accounts as { status: string }[]).filter((item) => !statuses || item.status === statuses);
       return Response.json({ items: filtered.slice(0, 20) });
     }
+    const native = /^\/api\/v3\.1\/connected_accounts\/([A-Za-z0-9_-]+)\/revoke$/.exec(url.pathname);
+    if (native && init?.method === "POST") {
+      nativeCalls.push(native[1]);
+      const custom = nativeReply.get(native[1]);
+      if (custom) return custom();
+      accounts = (accounts as { id: string; status: string }[]).map((item) =>
+        item.id === native[1] ? { ...item, status: "REVOKED" } : item
+      );
+      return Response.json({ revoked_tokens: ["access_token", "refresh_token"], connected_account: { id: native[1], status: "REVOKED" } });
+    }
     const deleting = /^\/api\/v3\.1\/connected_accounts\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
     if (deleting && init?.method === "DELETE") {
+      beforeDelete(deleting[1]);
+      const failure = failDelete.get(deleting[1]);
+      if (failure) return new Response("failed", { status: failure });
       deletes.push(deleting[1]);
       revokeFlags.push(url.searchParams.get("revoke_on_delete"));
       if (!keepAfterDelete.has(deleting[1]))
@@ -77,6 +99,12 @@ function fixture() {
     revokeFlags,
     keepAfterDelete,
     noRevokeJob,
+    failDelete,
+    nativeCalls,
+    nativeReply,
+    beforeDelete: (fn: (id: string) => void) => (beforeDelete = fn),
+    failListsAfter: (count: number) => (listFailsAfter = count),
+    accounts: () => accounts as { id: string; status: string }[],
     setConfigs: (next: typeof configs) => (configs = next),
     setAccounts: (next: unknown[]) => (accounts = next),
     onLink: (fn: () => void) => (onLink = fn),
@@ -171,67 +199,192 @@ describe("Composio managed broker", () => {
     expect(await state()).toBe("authorized");
   });
 
-  it("revokes every account the person holds for the toolkit and confirms none stays active", async () => {
+  const revokeInput = async (configurationVersion: string) => ({ providerId: "github", environment: "development", user, version: 3, configurationVersion });
+  const account = (id: string, status: string, extra: Record<string, unknown> = {}) => ({ id, status, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" }, ...extra });
+  type Report = {
+    state: string;
+    broker: { accountsFound: number; accountsDeleted: number; remaining: number | null; verifiedAt: string | null };
+    provider: { accountsWithCredentials: number; outcomes: Record<string, number>; jobsRequested: number; tokensRevoked: string[]; reportedAt: string | null };
+    configurationVersion: string;
+  };
+  const revokeNow = async (configurationVersion: string) => {
+    const response = await send("revoke", await revokeInput(configurationVersion));
+    return { status: response.status, body: (await response.json()) as Report };
+  };
+
+  it("revokes at the provider first, then deletes every account, and confirms none is left", async () => {
     const f = fixture();
     const configurationVersion = await revision();
     f.setAccounts([
-      { id: "ca_active", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } },
-      { id: "ca_expired", status: "EXPIRED", toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } },
+      account("ca_active", "ACTIVE", { is_disabled: false }),
+      account("ca_expired", "EXPIRED"),
       // A grant made under a replaced auth config is revoked too.
-      { id: "ca_oldconfig", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_retired" } },
+      account("ca_oldconfig", "ACTIVE", { auth_config: { id: "ac_retired" } }),
     ]);
-    const response = await send("revoke", { providerId: "github", environment: "development", user, version: 3, configurationVersion });
-    expect(response.status).toBe(200);
-    const body = (await response.json()) as Record<string, unknown>;
-    expect(body).toMatchObject({ state: "not_connected", revoked: 3, upstreamRevocation: "requested", configurationVersion });
-    expect((body.revokeJobIds as string[]).sort()).toEqual(["rj_ca_active", "rj_ca_expired", "rj_ca_oldconfig"]);
-    expect(f.deletes.sort()).toEqual(["ca_active", "ca_expired", "ca_oldconfig"]);
-    // Every deletion asks Composio to revoke the upstream provider credentials too.
+    const order: string[] = [];
+    f.beforeDelete((id) => order.push(`delete:${id}:native=${f.nativeCalls.includes(id)}`));
+    const { status, body } = await revokeNow(configurationVersion);
+    expect(status).toBe(200);
+    expect(body.state).toBe("not_connected");
+    expect(body.configurationVersion).toBe(configurationVersion);
+    expect(body.broker).toMatchObject({ accountsFound: 3, accountsDeleted: 3, remaining: 0 });
+    expect(Date.parse(body.broker.verifiedAt!)).not.toBeNaN();
+    expect(body.provider).toMatchObject({ accountsWithCredentials: 3, jobsRequested: 3, tokensRevoked: ["access_token", "refresh_token"] });
+    expect(body.provider.outcomes.revoked).toBe(3);
+    expect(Date.parse(body.provider.reportedAt!)).not.toBeNaN();
+    // Native revoke precedes each deletion; every deletion still asks for Composio's fallback job.
+    expect(order.every((entry) => entry.endsWith("native=true"))).toBe(true);
     expect(f.revokeFlags).toEqual(["true", "true", "true"]);
-    expect(JSON.stringify({ ...body, revokeJobIds: [] })).not.toContain("ca_");
-    const state = (await (await send("status", { providerId: "github", environment: "development", user, version: 3, configurationVersion })).json()) as { state: string };
-    expect(state.state).toBe("not_connected");
+    // Counts and token type names only: no account or job ids cross back.
+    expect(JSON.stringify(body)).not.toMatch(/ca_|rj_/);
   });
 
-  it("still revokes after the auth config was replaced, and is a no-op with nothing to revoke", async () => {
+  it("deletes an unfinished Connect Link without a provider revoke, so it can never complete", async () => {
     const f = fixture();
     const configurationVersion = await revision();
-    f.setConfigs([{ id: "ac_github9", status: "ENABLED", auth_scheme: "OAUTH2", toolkit: { slug: "github" } }]);
-    f.setAccounts([{ id: "ca_1", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } }]);
-    const revoked = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
-    expect(revoked.status).toBe(200);
-    expect(f.deletes).toEqual(["ca_1"]);
-    const empty = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
-    expect(((await empty.json()) as { revoked: number }).revoked).toBe(0);
+    f.setAccounts([account("ca_link", "INITIATED")]);
+    const { body } = await revokeNow(configurationVersion);
+    expect(f.nativeCalls).toEqual([]);
+    expect(f.deletes).toEqual(["ca_link"]);
+    expect(body.state).toBe("not_connected");
+    expect(body.provider).toMatchObject({ accountsWithCredentials: 0, outcomes: expect.objectContaining({ not_applicable: 1 }) });
   });
 
-  it("reports an unconfirmed revocation when an active account survives deletion", async () => {
+  it("catches an account that appears while removal runs, such as a late Connect Link", async () => {
     const f = fixture();
     const configurationVersion = await revision();
-    f.setAccounts([{ id: "ca_sticky", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } }]);
+    f.setAccounts([account("ca_first", "ACTIVE")]);
+    // The person completes an older Connect Link while the first account is being deleted.
+    f.beforeDelete((id) => {
+      if (id === "ca_first") f.setAccounts([...f.accounts(), account("ca_late", "ACTIVE")]);
+    });
+    const { body } = await revokeNow(configurationVersion);
+    expect(f.nativeCalls).toEqual(["ca_first", "ca_late"]);
+    expect(f.deletes).toEqual(["ca_first", "ca_late"]);
+    expect(body).toMatchObject({ state: "not_connected", broker: { accountsFound: 2, accountsDeleted: 2, remaining: 0 } });
+  });
+
+  it.each([
+    ["unsupported", 400],
+    ["not_revokable", 409],
+    ["failed", 500],
+  ] as const)("records a native revoke answered %s, and still removes the account", async (outcome, httpStatus) => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_1", "ACTIVE")]);
+    f.nativeReply.set("ca_1", () => new Response("no", { status: httpStatus }));
+    const { status, body } = await revokeNow(configurationVersion);
+    expect(status).toBe(200);
+    expect(body.state).toBe("not_connected");
+    expect(body.provider.outcomes[outcome]).toBe(1);
+    expect(body.provider.outcomes.revoked).toBe(0);
+    expect(body.provider.tokensRevoked).toEqual([]);
+    expect(body.provider.reportedAt).toBeNull();
+    // Composio's background fallback was still requested on deletion.
+    expect(body.provider.jobsRequested).toBe(1);
+  });
+
+  it.each([
+    ["an empty revoked_tokens list", { revoked_tokens: [], connected_account: { id: "ca_1", status: "REVOKED" } }],
+    ["another account's id", { revoked_tokens: ["access_token"], connected_account: { id: "ca_other", status: "REVOKED" } }],
+    ["a status other than REVOKED", { revoked_tokens: ["access_token"], connected_account: { id: "ca_1", status: "ACTIVE" } }],
+    ["a malformed body", { ok: true }],
+  ])("treats a 200 native revoke with %s as incomplete, not revoked", async (_label, reply) => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_1", "ACTIVE")]);
+    f.nativeReply.set("ca_1", () => Response.json(reply));
+    const { body } = await revokeNow(configurationVersion);
+    expect(body.provider.outcomes.incomplete).toBe(1);
+    expect(body.provider.outcomes.revoked).toBe(0);
+    expect(body.provider.reportedAt).toBeNull();
+  });
+
+  it("counts an account Composio already shows REVOKED without calling revoke again", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_done", "REVOKED")]);
+    const { body } = await revokeNow(configurationVersion);
+    expect(f.nativeCalls).toEqual([]);
+    expect(f.deletes).toEqual(["ca_done"]);
+    expect(body.provider).toMatchObject({ accountsWithCredentials: 1, outcomes: expect.objectContaining({ already_revoked: 1 }) });
+  });
+
+  it("is idempotent: a second run with nothing left reports nothing to do", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_1", "ACTIVE")]);
+    await revokeNow(configurationVersion);
+    const { body } = await revokeNow(configurationVersion);
+    expect(body).toMatchObject({ state: "not_connected", broker: { accountsFound: 0, accountsDeleted: 0, remaining: 0 }, provider: { accountsWithCredentials: 0 } });
+    expect(f.nativeCalls).toEqual(["ca_1"]);
+  });
+
+  it("reports a deletion failure as unconfirmed, with the partial work it did", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_ok", "ACTIVE"), account("ca_stuck", "ACTIVE")]);
+    f.failDelete.set("ca_stuck", 500);
+    const { status, body } = await revokeNow(configurationVersion);
+    expect(status).toBe(200);
+    expect(body.state).toBe("unconfirmed");
+    expect(body.broker).toMatchObject({ accountsFound: 2, accountsDeleted: 1, remaining: 1 });
+    expect(body.provider.outcomes.revoked).toBe(2);
+  });
+
+  it("treats an account that is already gone at deletion as removed", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_gone", "ACTIVE")]);
+    f.failDelete.set("ca_gone", 404);
+    f.beforeDelete(() => f.setAccounts([]));
+    const { body } = await revokeNow(configurationVersion);
+    expect(body).toMatchObject({ state: "not_connected", broker: { accountsDeleted: 1, remaining: 0 } });
+  });
+
+  it("reports an active account that survives deletion as remaining", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_sticky", "ACTIVE")]);
     f.keepAfterDelete.add("ca_sticky");
-    const response = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
-    expect(response.status).toBe(502);
-    expect(await response.json()).toEqual({ error: "revocation_unconfirmed" });
+    // The native revoke marks it REVOKED; make it come back ACTIVE to model a surviving grant.
+    f.nativeReply.set("ca_sticky", () => Response.json({ revoked_tokens: ["access_token"], connected_account: { id: "ca_sticky", status: "REVOKED" } }));
+    const { body } = await revokeNow(configurationVersion);
+    expect(body.state).toBe("unconfirmed");
+    expect(body.broker.remaining).toBe(1);
   });
 
-  it("treats a deletion that starts no upstream revoke job as unconfirmed", async () => {
+  it("reports an unreadable final readback as unconfirmed, never as disconnected", async () => {
     const f = fixture();
     const configurationVersion = await revision();
-    f.setAccounts([{ id: "ca_nojob", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" }, auth_config: { id: "ac_github1" } }]);
-    f.noRevokeJob.add("ca_nojob");
-    const response = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
-    expect(response.status).toBe(502);
-    expect(await response.json()).toEqual({ error: "revocation_unconfirmed" });
+    f.setAccounts([account("ca_1", "ACTIVE")]);
+    // Round 1 and round 2 lists succeed; the final readback fails.
+    f.failListsAfter(2);
+    const { body } = await revokeNow(configurationVersion);
+    expect(body.state).toBe("unconfirmed");
+    expect(body.broker).toMatchObject({ accountsDeleted: 1, remaining: null, verifiedAt: null });
   });
 
-  it("refuses to put an unexpected account id into a deletion path", async () => {
+  it("does not report Composio's job ids as provider evidence when deletion returns none", async () => {
+    const f = fixture();
+    const configurationVersion = await revision();
+    f.setAccounts([account("ca_nojob", "ACTIVE")]);
+    f.noRevokeJob.add("ca_nojob");
+    f.nativeReply.set("ca_nojob", () => new Response("no", { status: 400 }));
+    const { body } = await revokeNow(configurationVersion);
+    expect(body.state).toBe("not_connected");
+    expect(body.provider).toMatchObject({ jobsRequested: 0, outcomes: expect.objectContaining({ unsupported: 1 }) });
+  });
+
+  it("refuses to put an unexpected account id into a URL path and reports it as remaining", async () => {
     const f = fixture();
     const configurationVersion = await revision();
     f.setAccounts([{ id: "../auth_configs/ac_github1", status: "ACTIVE", is_disabled: false, toolkit: { slug: "github" } }]);
-    const response = await send("revoke", { providerId: "github", environment: "development", user, version: 1, configurationVersion });
-    expect(response.status).toBe(502);
+    const { status, body } = await revokeNow(configurationVersion);
+    expect(status).toBe(200);
     expect(f.deletes).toEqual([]);
+    expect(f.nativeCalls).toEqual([]);
+    expect(body).toMatchObject({ state: "unconfirmed", broker: { remaining: 1 } });
   });
 
   it("validates inputs and hides broker failures behind one error code", async () => {

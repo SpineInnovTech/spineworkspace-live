@@ -129,13 +129,31 @@ async function dispatch(request: Request, context: Context) {
       signal: AbortSignal.timeout(30_000),
     }
   );
+  if (!response.ok && segments[1] === "revoke") {
+    // Spine access closes before Composio is called, so every revoke failure after that point
+    // still leaves the app unusable by Spine; only the broker stage is unconfirmed.
+    const code = record(await response.json().catch(() => null))?.error;
+    const message =
+      code === "revocation_unconfirmed"
+        ? "Spine can no longer use this app, but its removal at Composio was not confirmed. Try again to finish removing it."
+        : code === "revocation_pending" || response.status === 504
+          ? "Spine can no longer use this app. Removal at Composio is still running; check again in two minutes."
+          : code === "revocation_in_progress"
+            ? "A removal for this app is already running. Check again in two minutes."
+            : code === "revocation_incomplete"
+              ? "A previous removal did not finish. Try removing the app again."
+              : response.status === 409
+                ? "This app changed since the page loaded. Refresh before continuing."
+                : response.status === 503
+                  ? "Composio connections are not configured on this platform yet."
+                  : "The removal could not be confirmed. Refresh to see the app's current state.";
+    return reply({ error: message }, [401, 403, 409, 503, 504].includes(response.status) ? response.status : 502);
+  }
   if (!response.ok)
     return reply(
       {
         error:
-          segments[1] === "revoke" && response.status === 502
-            ? "The app's access could not be confirmed as removed. Try again; nothing was marked removed."
-            : response.status === 409
+          response.status === 409
             ? "This app is not connectable right now, or its settings changed. Refresh before continuing."
             : response.status === 503
               ? "Composio connections are not configured on this platform yet."
@@ -164,11 +182,29 @@ async function dispatch(request: Request, context: Context) {
   const selected = account(data.account);
   if (segments[1] === "disable") return selected ? reply({ account: selected }) : invalid();
   if (segments[1] === "revoke") {
-    const upstream = record(data.upstreamRevocation);
-    return selected && data.state === "revoked" && typeof data.revoked === "number" && upstream?.state === "requested"
-      ? // Provider-side revocation runs as broker background jobs; the browser learns only that.
-        reply({ state: "revoked", upstreamRevocation: "requested", account: selected })
-      : invalid();
+    const revocation = record(data.revocation);
+    const report = record(revocation?.report);
+    const provider = record(report?.provider);
+    const outcomes = record(provider?.outcomes);
+    const counted = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null);
+    const credentialed = counted(provider?.accountsWithCredentials);
+    const reported = [counted(outcomes?.revoked), counted(outcomes?.already_revoked)];
+    if (
+      !selected ||
+      data.state !== "revoked" ||
+      revocation?.state !== "revoked" ||
+      record(report?.broker)?.remaining !== 0 ||
+      credentialed === null ||
+      reported.some((value) => value === null)
+    )
+      return invalid();
+    const reportedCount = (reported[0] ?? 0) + (reported[1] ?? 0);
+    // Composio's own report, never independent provider verification. Counts only reach the browser.
+    return reply({
+      state: "revoked",
+      account: selected,
+      provider: credentialed > 0 && reportedCount === credentialed ? "reported_by_composio" : "not_confirmed",
+    });
   }
   if (typeof data.state !== "string" || !accountStates.has(data.state)) return invalid();
   return reply({ state: data.state, ...(selected ? { account: selected } : {}) });

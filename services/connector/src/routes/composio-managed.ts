@@ -85,18 +85,13 @@ app.post("/internal/composio/managed/:action", async (c) => {
     if (action === "revoke") {
       // Revocation does not depend on the current auth config: a grant made under a replaced
       // configuration must still be removable. The person and toolkit bound the deletion.
-      const { revoked, revokeJobIds } = await revokeConnections(c.env, {
+      // The report is returned even when the readback leaves the removal unconfirmed, so the
+      // Gateway can record partial completion; it carries counts only, never account ids.
+      const report = await revokeConnections(c.env, {
         user: owner.user,
         toolkit: owner.providerId,
       });
-      // Upstream provider revocation runs as Composio background jobs: requested, not confirmed.
-      return c.json({
-        state: "not_connected",
-        revoked,
-        upstreamRevocation: "requested",
-        revokeJobIds,
-        configurationVersion: owner.configurationVersion,
-      });
+      return c.json({ ...report, configurationVersion: owner.configurationVersion });
     }
     const before = await current(c.env, owner.providerId, owner.environment);
     if (!before || before.version !== owner.configurationVersion)
@@ -128,7 +123,7 @@ app.post("/internal/composio/managed/:action", async (c) => {
     const reason =
       error instanceof z.ZodError
         ? "metadata_shape"
-        : error instanceof Error && /^(metadata_http_\d{3}|revocation_unconfirmed)$/.test(error.message)
+        : error instanceof Error && /^metadata_http_\d{3}$/.test(error.message)
           ? error.message
           : "broker_request_failed";
     console.error(
@@ -140,10 +135,7 @@ app.post("/internal/composio/managed/:action", async (c) => {
       })
     );
     // Neither broker errors nor credentials/account identifiers cross this boundary.
-    return c.json(
-      { error: reason === "revocation_unconfirmed" ? "revocation_unconfirmed" : "personal_provider_unavailable" },
-      502
-    );
+    return c.json({ error: "personal_provider_unavailable" }, 502);
   }
 });
 
