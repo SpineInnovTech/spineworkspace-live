@@ -17,6 +17,7 @@ const viewer: ViewerFacts = {
   platformOwner: false,
   environment: "development",
   via: "session",
+  surface: "customer-platform",
 };
 
 const run: IntelligenceRunRecord = {

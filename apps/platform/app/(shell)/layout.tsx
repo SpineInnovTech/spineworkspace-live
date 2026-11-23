@@ -19,6 +19,18 @@ export default async function ShellLayout({ children }: { children: React.ReactN
     return <SignInGate loginUrl={process.env.ONE_ACCESS_LOGIN_URL ?? null} />;
   }
 
+  // Determine the canonical surface from the viewer's profile and tenant context.
+  let surface: "customer-platform" | "platform-administration" | "internal-control" | "human-workbench" | "twin-workbench" =
+    "customer-platform";
+  if (viewer.platformOwner) surface = "internal-control";
+  else if (
+    viewer.profile?.toLowerCase().includes("admin") ||
+    viewer.profile?.toLowerCase().includes("platform")
+  )
+    surface = "platform-administration";
+  // Human Workbench surface is determined by role and domain grants;
+  // default to customer-platform for authenticated non-operator users.
+
   const facts: ViewerFacts = {
     userId: viewer.userId,
     tenantId: viewer.tenantId,
@@ -27,6 +39,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
     platformOwner: viewer.platformOwner,
     environment: viewer.environment,
     via: viewer.via,
+    surface,
   };
 
   return (

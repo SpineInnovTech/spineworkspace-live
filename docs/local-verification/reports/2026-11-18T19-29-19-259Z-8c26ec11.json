@@ -1,0 +1,183 @@
+{
+  "runId": "2026-11-18T19-29-19-259Z-8c26ec11",
+  "sourceSha": "8c26ec1191a1f130c66c7be367d091b6a9525ad7",
+  "generatedAt": "2026-11-18T19:29:30.626Z",
+  "mode": "fast",
+  "toolchain": {
+    "node": "26.12.1",
+    "ciNode": "22.x",
+    "nodeParity": "minimum-only"
+  },
+  "totals": {
+    "pass": 11,
+    "failed": 0,
+    "warnings": 2
+  },
+  "results": [
+    {
+      "stage": "toolchain",
+      "name": "node-version",
+      "blocking": true,
+      "status": "pass",
+      "detail": "node 26.12.1 (CI uses 22.x)"
+    },
+    {
+      "stage": "toolchain",
+      "name": "pnpm-version",
+      "blocking": true,
+      "status": "pass",
+      "detail": "pnpm 10.4.1 vs packageManager 10.4.1"
+    },
+    {
+      "stage": "install",
+      "name": "node_modules",
+      "blocking": true,
+      "status": "pass",
+      "detail": "present"
+    },
+    {
+      "stage": "env",
+      "name": "env-file",
+      "blocking": false,
+      "status": "fail",
+      "detail": "no .env.development.local (frontend-only checks still run)"
+    },
+    {
+      "stage": "env",
+      "name": "required-variable-names",
+      "blocking": false,
+      "status": "fail",
+      "detail": "missing: NEXT_PUBLIC_NEON_AUTH_URL, DATABASE_URL"
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:deployment-policy",
+      "command": "pnpm run check:deployment-policy",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 856,
+      "tail": [
+        "- vercel-git-platform is declared from docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md; its live vercel settings are not verified.",
+        "- cloudflare-workers-builds is retired in source; confirm on cloudflare that its connections are disconnected.",
+        "- mintlify is declared from apps/docs/docs.json; its live mintlify settings are not verified.",
+        "- lovable-cloud is declared from docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md; its live lovable settings are not verified.",
+        "- spinemarketing-guarded-production is declared from docs/evidence/2026-11-16/production-launch-discovery.md; its live cloudflare settings are not verified.",
+        "- web is deployed to production on cloudflare, vercel; keep custom-domain ownership with one platform.",
+        "- marketing is deployed to production on cloudflare, vercel; keep custom-domain ownership with one platform.",
+        "- platform is deployed to production on cloudflare, vercel; keep custom-domain ownership with one platform."
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:external-hosting",
+      "command": "pnpm run check:external-hosting",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 287,
+      "tail": [
+        "> spineworkspace@1.0.0 check:external-hosting /workspace/hermes/home/Github/spineworkspace-live",
+        "> node scripts/check-external-hosting-bindings.mjs",
+        "External hosting binding policy passed: Git deploys the root Vercel project from dev and main only; Netlify stays disconnected."
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:governed-url-literals",
+      "command": "pnpm run check:governed-url-literals",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 306,
+      "tail": [
+        "> spineworkspace@1.0.0 check:governed-url-literals /workspace/hermes/home/Github/spineworkspace-live",
+        "> node scripts/check-governed-url-literals.mjs",
+        "check-governed-url-literals — OK"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:infrastructure-config-fabric",
+      "command": "pnpm run check:infrastructure-config-fabric",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 384,
+      "tail": [
+        "> spineworkspace@1.0.0 check:infrastructure-config-fabric /workspace/hermes/home/Github/spineworkspace-live",
+        "> node scripts/check-infrastructure-config-fabric.mjs",
+        "check-infrastructure-config-fabric — OK"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "fabric:check",
+      "command": "pnpm run fabric:check",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 6960,
+      "tail": [
+        "check-developer-entry-points-alignment — OK",
+        "> @spineworkspace/config-fabric@0.1.0 test /workspace/hermes/home/Github/spineworkspace-live/packages/config-fabric",
+        "> vitest run",
+        " RUN  v4.1.11 /workspace/hermes/home/Github/spineworkspace-live/packages/config-fabric",
+        " Test Files  7 passed (7)",
+        "      Tests  43 passed (43)",
+        "   Start at  19:29:26",
+        "   Duration  1.73s (transform 2.08s, setup 0ms, import 2.65s, tests 432ms, environment 0ms)"
+      ]
+    },
+    {
+      "stage": "static-gates",
+      "name": "check:architecture",
+      "command": "pnpm run check:architecture",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2216,
+      "tail": [
+        "✅ Rule R27: spinenetworkMCP parameterized contract & zero bare mcp-gateway.spineworkspace.com runner",
+        "✅ Rule R28: MCP Pool convergence (29 ratified semantic tools) & dynamic tenant binding (ADR-2026-10-08-02)",
+        "✅ Rule R29: 13-Domain Product Site nav, domain-contextual pricing & domain-driven onboarding (zero role-picker)",
+        "✅ Rule R30: 13-Domain Workbench single ia-app-shell & native domain view bindings",
+        "✅ Rule R31: Cross-Host Development Agent Continuity Plane & first-class host adapter registrations",
+        "✅ Rule R25: Product apps and the platform are coupled only as the boundary ledger records",
+        "════════════════════════════════════════════════════════════",
+        "✅ All architecture boundaries pass."
+      ]
+    },
+    {
+      "stage": "contract-parity",
+      "name": "api-service-contract-parity",
+      "command": "node scripts/local-verify/parity-check.mjs",
+      "blocking": true,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 83,
+      "tail": [
+        "    {",
+        "      \"severity\": \"note\",",
+        "      \"check\": \"binding-mesh-coverage\",",
+        "      \"file\": \"services/gateway/wrangler.toml\",",
+        "      \"detail\": \"binding INTEGRATION_MANAGEMENT_MCP documented unmeshed\"",
+        "    }",
+        "  ]",
+        "}"
+      ]
+    },
+    {
+      "stage": "contract-parity",
+      "name": "contract-inventory",
+      "command": "node scripts/local-verify/contract-inventory.mjs",
+      "blocking": false,
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 48,
+      "tail": [
+        "contract inventory: 11 services, 25 gateway bindings, 16 unmeshed"
+      ]
+    }
+  ]
+}
