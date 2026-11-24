@@ -1,5 +1,44 @@
 # Changelog
 
+## 2026-11-23 — Connection revocation evidence v1, durable and served by the registry
+
+- `packages/contracts` now defines `connection-revocation-evidence` v1 (`connection-revocation.ts`) with three separate stages. Spine execution is `enabled`, `revocation_pending` or `disabled`. The broker is `connected`, `disconnected` or `unconfirmed`. The provider outcome is `requested`, `broker_reported`, `verified`, `partial`, `unsupported` or `unconfirmed`, with sources `composio_native_revoke`, `composio_revoke_job`, `provider_readback` and `none`. It carries exact timestamps, connection and intent identity, intent version, revocation id, correlation id, `attempts` and `unaccountedAttempts`. Broker and provider counts cover the whole removal across retries (from #840's carried-forward record), so a retry never forgets an account an earlier attempt deleted without a revocation report. `revocationEvidenceViolation()` enforces the invariants: a Composio native REVOKED answer is `broker_reported`, never `verified`; `verified` needs an independent provider readback; `broker_reported` and `unsupported` need every attempt accounted for.
+- The Gateway maps each stored `managed_connection_revocations` record (#840) to this contract. It returns the record as `evidence` on the revoke answer and as `revocation` on the connection registry row for the intent version it describes, so it survives frontend reloads. Evidence is never attached for an older version, another person, or from a generic `status`/`verification` readback. If the record cannot be read, or one stored record is unreadable, nothing is attached for it and the registry still lists the connection; consumers show "not reported". The Gateway refuses to emit evidence that breaks the contract's invariants.
+- Platform Spine (`SpineInnovTech/platform-spine-4b48d588#1`) validates and presents this evidence.
+- Follow-up (Codex on #841): the registry reads intents and revocation records separately, so a removal starting between the two reads could attach evidence for a newer version to the older row. Evidence now attaches only when its intent version equals the version the row was read at.
+- Proof: contracts tsc clean, 148 passed; gateway tsc clean, 1764 passed; connector tsc clean, 128 passed; platform tsc clean, 930 passed; release scripts 119 pass; architecture, evidence, governed-wiring, deployment-policy and redirect-mode gates pass.
+- Unproven: no live Composio run; migration 044 is not applied anywhere, so production serves no evidence yet.
+- Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
+- Boundary: no deployment, schema change, secret or release approval.
+- Evidence: docs/evidence/2026-11-23/composio-revocation-hardening.md
+
+## 2026-11-23 — Composio removal closes Spine first, revokes natively, and never reopens on failure
+
+- Revocation now starts at Spine's authorization boundary. One D1 batch inserts a `pending` revocation claim (`managed_connection_revocations`, migration 044), disables the intent and moves its version before Composio is called. Connect, re-authorization, disable and a second revocation are refused while the claim holds. The outcome is recorded in the same write that releases the claim. This fixes the race CodeRabbit Verify reproduced on #840: a blocked Connect moved the version, so a revocation that Composio had confirmed ended `connection_intent_changed` with the intent still enabled.
+- A failure, a timeout or an unconfirmed readback leaves the intent disabled and records `incomplete` with a count-only report. Re-authorization stays blocked until a retry confirms removal; a timed-out claim expires after two minutes and the next retry reconciles.
+- `composio-sync` reads Spine's authorization from D1 before every proxy dispatch. Only the Composio account lookup is cached, and only for the exact intent version, configuration and owner, so no cached binding outlives a revocation.
+- The Connector calls Composio's native `POST /connected_accounts/{id}/revoke` before deleting each account that may hold credentials. A 200 counts only when it names that account, `REVOKED` and at least one token; 400, 409, 500 and malformed answers are recorded as such. `DELETE ?revoke_on_delete=true` remains the best-effort fallback, and its job id is never treated as completion. Open Connect Links (INITIATED accounts) are deleted so they cannot complete into a new grant.
+- The Gateway answers `{ state: "revoked", account, revocation }`, a count-only record with no account or job ids. The Platform Console tells the person whether Composio reported the provider access revoked or that they should remove it at the provider.
+- Review follow-up (Codex on 437e35f5): the Composio account list carries each disabled app's removal state, and the Console offers "Retry removal" and reads the list again after a failed removal. Each Connector run reports which outcomes it deleted. A retry folds earlier attempts in, so an account deleted without a revocation report, or an attempt whose work is unknown, keeps the whole removal from reading as "Composio reports the provider access revoked".
+- Pagination (Codex on 5733784d): revocation lists every page of Composio accounts through `cursor`/`next_cursor` (bounded at 20 pages) before mutating, and a fresh fully paginated readback decides the result. Any incomplete traversal reports `unconfirmed`, never `not_connected`. Before this, 100 undeletable FAILED accounts could hide a live ACTIVE account on page 2.
+- Proof: connector tsc clean, 141 passed; gateway tsc clean, 1753 passed; platform tsc clean, 930 passed; release script tests (owner schema 17, managed connections 24, release plan 78) and the architecture, deployment, governed-wiring, URL-literal, redirect-mode, evidence and mock-array gates pass.
+- Unproven: live Composio behaviour (production has no Composio Connector routes or key), and migration 044 is not applied anywhere.
+- Trace: SPINE-SEC, SPINE-ECO, SPINE-UI
+- Boundary: no deployment, D1 or PostgreSQL change, secret or release approval.
+- Evidence: docs/evidence/2026-11-23/composio-revocation-hardening.md
+
+## 2026-11-23 — Composio is the default managed broker; Remove revokes the grant
+
+- Founder direction: Composio is the default broker for platform-managed customer tool connections across Spine (ADR-2026-11-23-01). It holds provider credentials; One Auth, One Access, the Gateway, Govern, Hermes and Pipeline keep authority.
+- The shared connection registry contract, the Gateway's registry classifier and the Platform Console now recognize `broker: "composio"` (previously shown as `legacy`), and the Integration Manager labels it.
+- Removing a Composio connection used to disable only the Spine intent while the account stayed live at Composio. Remove now revokes: the Connector deletes every connected account the person holds for that app with `revoke_on_delete=true`, which also starts Composio's job that revokes the provider credentials, and reads back that none is still active. The Gateway retires the intent only after that, and blocks new Connect authorizations for the intent while a revocation is in flight. Provider-side revocation is reported as requested (with Composio job ids): Composio has no API to read the job's outcome yet.
+- The 2026-11-22 SERVICE_SECRET receipt's `secret` key is renamed `secretName`; its prose value tripped the evidence gate's credential pattern and would have blocked the release executor.
+- Proof: connector 110 passed, gateway 1741 passed, platform 921 passed; contracts, connector, gateway and platform tsc clean; the release executor's non-mutating gates (policy, architecture, governed wiring, fabric, governed chain, web authority, signals, evidence) pass locally.
+- Unproven: any live Composio connection. Production runs the 2026-11-10 Connector without Composio routes and has no `COMPOSIO_API_KEY`; the Connector release still needs a reviewed decision. Provider-side revocation outcomes are visible only in the Composio dashboard.
+- Trace: SPINE-ECO, SPINE-SEC, SPINE-UI
+- Boundary: no release, secret, provider account, membership or dispatch policy was changed.
+- Evidence: docs/canonical/adr/ADR-2026-11-23-01-composio-unified-managed-capability-plane.md, SpineInnovTech/spineworkspace-live#840
+
 ## 2026-11-20 — Platform Console administrator sign-in with its own session
 
 - The Platform Console (`apps/platform`, the console of record) now has its own administrator sign-in at `/login`, following the Figma "Spine Platform" sign-in design. Identity is One Auth (Neon Auth). Membership and role come from the Gateway on every request.

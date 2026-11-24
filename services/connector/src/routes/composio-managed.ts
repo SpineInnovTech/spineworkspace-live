@@ -15,6 +15,7 @@ import {
   configurationVersion,
   connectionState,
   createConnectLink,
+  revokeConnections,
   toolkitConfigs,
 } from "../lib/composio";
 import type { Env } from "../types";
@@ -48,7 +49,7 @@ app.post("/internal/composio/managed/:action", async (c) => {
   }
   if (c.req.header("x-iw-gateway-auth") !== secret) return c.json({ error: "forbidden" }, 403);
   const action = c.req.param("action");
-  if (!["catalog", "authorize", "status"].includes(action))
+  if (!["catalog", "authorize", "status", "revoke"].includes(action))
     return c.json({ error: "not_found" }, 404);
   if (Number(c.req.header("content-length") || 0) > 16384)
     return c.json({ error: "invalid_request" }, 400);
@@ -81,6 +82,17 @@ app.post("/internal/composio/managed/:action", async (c) => {
     }
 
     const owner = input.data;
+    if (action === "revoke") {
+      // Revocation does not depend on the current auth config: a grant made under a replaced
+      // configuration must still be removable. The person and toolkit bound the deletion.
+      // The report is returned even when the readback leaves the removal unconfirmed, so the
+      // Gateway can record partial completion; it carries counts only, never account ids.
+      const report = await revokeConnections(c.env, {
+        user: owner.user,
+        toolkit: owner.providerId,
+      });
+      return c.json({ ...report, configurationVersion: owner.configurationVersion });
+    }
     const before = await current(c.env, owner.providerId, owner.environment);
     if (!before || before.version !== owner.configurationVersion)
       return c.json({ error: "configuration_changed" }, 409);

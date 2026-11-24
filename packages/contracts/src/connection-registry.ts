@@ -2,8 +2,8 @@
  * Unified connection registry: one connection identity across every class.
  *
  * Two ownership modes (who owns the provider connection and its credentials):
- * - `platform_managed`: Spine runs the authorization; a broker (Vercel Connect,
- *   or Nango for legacy paths) holds the credential.
+ * - `platform_managed`: Spine runs the authorization; a broker (Composio by default, Vercel Connect for retained organization
+ *   installations, or Nango for legacy paths) holds the credential.
  * - `host_managed`: the customer's host or MCP server owns the provider
  *   connection; Spine holds only a delegation reference.
  *
@@ -11,11 +11,13 @@
  * organization). Roles are never stored on a connection: every use is
  * authorized against the caller's current membership.
  */
+import type { ConnectionRevocationEvidence } from "./connection-revocation";
+
 export const CONNECTION_REGISTRY_PATH = "/api/v1/connections";
 
 export type ConnectionOwnershipMode = "platform_managed" | "host_managed";
 export type ConnectionSubject = "user" | "organization";
-export type ConnectionBroker = "vercel_connect" | "nango" | "host" | "legacy";
+export type ConnectionBroker = "composio" | "vercel_connect" | "nango" | "host" | "legacy";
 export type ConnectionRegistryStatus = "pending" | "active" | "degraded" | "disabled" | "revoked";
 /** How `status` is known: a durable readback, a live check at use, or not at all. */
 export type ConnectionVerification = "readback" | "runtime" | "none";
@@ -54,6 +56,11 @@ export interface SpineConnection {
   readonly lastVerifiedAt: string | null;
   readonly version: number | null;
   readonly updatedAt: string;
+  /**
+   * Durable revocation evidence for this connection's current version (connection-revocation-evidence
+   * v1, proposed). Absent means not reported: a disabled row proves only that Spine access is disabled.
+   */
+  readonly revocation?: ConnectionRevocationEvidence;
 }
 
 export interface ConnectionRegistryResponse {

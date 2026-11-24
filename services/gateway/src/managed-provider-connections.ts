@@ -3,6 +3,18 @@ import {
   claimConnectionAuthorization,
   confirmConnectionAuthorization,
 } from "./connection-authorization-lease";
+import {
+  NO_OPEN_REVOCATION,
+  beginRevocation,
+  currentRevocation,
+  effectiveState,
+  finishRevocation,
+  revocationEvidence,
+  revocationReport,
+  revocationView,
+  type RevocationRecord,
+  type RevocationState,
+} from "./connection-revocation";
 import { z } from "zod";
 import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
 import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
@@ -162,7 +174,7 @@ async function authorized(db: D1Database, actor: ManagedConnectionAuthority): Pr
   return Boolean(row);
 }
 
-function account(row: Intent, state: string) {
+function account(row: Intent, state: string, revocation: RevocationState | null = null) {
   const plane: ManagedPlane = row.provider_key.startsWith("composio:") ? "composio" : "nango";
   const id = keyId(row.provider_key);
   return {
@@ -177,6 +189,8 @@ function account(row: Intent, state: string) {
     updatedAt: row.updated_at,
     connectionScope: "personal",
     authorizationOnly: true,
+    // A disabled Composio intent's removal: running, unfinished (retry it) or confirmed.
+    revocation,
   };
 }
 
@@ -234,7 +248,10 @@ export async function routeManagedProviders(
       );
       const readAccount = async (row: Intent) => {
         const id = keyId(row.provider_key);
-        if (!row.enabled) return account(row, "disabled");
+        if (!row.enabled) {
+          const revocation = plane === "composio" ? await currentRevocation(db, row) : null;
+          return account(row, "disabled", revocation ? effectiveState(revocation) : null);
+        }
         const current = configurations.find((item) => item.id === id);
         if (
           !current?.configurationVersion ||
@@ -285,23 +302,100 @@ export async function routeManagedProviders(
     }
 
     const match = new RegExp(
-      `^${basePath}/([a-z0-9_-]{1,64})/(authorize|status|disable)$`
+      `^${basePath}/([a-z0-9_-]{1,64})/(authorize|status|disable|revoke)$`
     ).exec(url.pathname);
     if (!match) return failure("not_found", 404);
     const [, id, action] = match;
     if (!eligible(plane, id)) return failure("provider_not_supported", 409);
     if (request.method !== (action === "status" ? "GET" : "POST"))
       return failure("method_not_allowed", 405);
+    if (action === "revoke") {
+      // Spine's own authorization closes first: one D1 batch takes the revocation claim,
+      // disables the intent and moves its version, so no dispatch, Connect or re-authorization
+      // can run while Composio is revoking. Only then is the broker called, and its outcome is
+      // recorded in the same write that releases the claim. Execution never reopens on failure.
+      if (plane !== "composio") return failure("revocation_not_supported", 409);
+      const body = await input(
+        request,
+        z.object({ version: z.number().int().positive() }).strict()
+      );
+      if (!body) return failure("invalid_request", 400);
+      const row = await read(id);
+      if (!row) return failure("connection_intent_not_found", 404);
+      if (row.version !== body.version) return failure("connection_intent_changed", 409);
+      const header = request.headers.get("x-correlation-id") ?? "";
+      const correlationId = /^[A-Za-z0-9_.:-]{8,128}$/.test(header) ? header : crypto.randomUUID();
+      const begun = await beginRevocation<Intent>(
+        db,
+        {
+          intentId: row.id,
+          tenantId: actor.tenantId,
+          workspaceId: actor.workspaceId,
+          actorId: actor.actorId,
+          environment,
+          providerKey: `${plane}:${id}`,
+          version: row.version,
+        },
+        CURRENT_AUTHORITY,
+        correlationId
+      );
+      if ("refused" in begun) return failure(begun.refused, 409);
+      const closed = begun.intent;
+      let response: Response;
+      try {
+        response = await broker(config, "revoke", ownerBody(row), plane);
+      } catch {
+        // No answer: the Connector may still be revoking. The claim stays until its window ends,
+        // Spine stays closed, and a retry after that reconciles.
+        return json({ error: "revocation_pending", retryAt: begun.expiresAt }, 504);
+      }
+      const reply: unknown = await response.json().catch(() => null);
+      const parsed = response.ok
+        ? z
+            .object({ configurationVersion: revision })
+            .passthrough()
+            .safeParse(reply)
+        : null;
+      const report =
+        parsed?.success && parsed.data.configurationVersion === row.configuration_version
+          ? revocationReport.safeParse(
+              Object.fromEntries(Object.entries(parsed.data).filter(([key]) => key !== "configurationVersion"))
+            )
+          : null;
+      const record: RevocationRecord = {
+        correlationId,
+        report: report?.success ? report.data : null,
+        failure: !response.ok ? "broker_unavailable" : report?.success ? null : "invalid_reply",
+        prior: begun.prior,
+      };
+      const confirmed = record.report?.state === "not_connected";
+      const finished = await finishRevocation(db, begun.revocationId, confirmed ? "revoked" : "incomplete", record);
+      // The claim was lost (its window ended and a newer revocation took over): report nothing.
+      if (!finished) return failure("revocation_superseded", 409);
+      const revocation = revocationView(finished);
+      // Versioned, count-only evidence (connection-revocation-evidence v1), as the registry serves it.
+      const evidence = revocationEvidence(finished, "gateway_revoke");
+      if (!confirmed) return json({ error: "revocation_unconfirmed", revocation, evidence }, 502);
+      return json({ state: "revoked", account: account(closed, "disabled", "revoked"), revocation, evidence });
+    }
     if (action === "disable") {
       const body = await input(
         request,
         z.object({ version: z.number().int().positive() }).strict()
       );
       if (!body) return failure("invalid_request", 400);
+      const existing = await read(id);
+      const revocation = existing ? await currentRevocation(db, existing) : null;
+      if (revocation && effectiveState(revocation) === "pending") return failure("revocation_in_progress", 409);
+      // Already closed by a revocation of this version: disabling again changes nothing.
+      if (existing && revocation && existing.version === body.version && !existing.enabled)
+        return json({ account: account(existing, "disabled") });
       const updated = await db
         .prepare(
           `UPDATE managed_connection_intents SET enabled = 0, version = version + 1, updated_at = ?
-        WHERE ${OWNER} AND environment = ? AND provider_key = ? AND version = ? AND ${CURRENT_AUTHORITY} RETURNING *`
+        WHERE ${OWNER} AND environment = ? AND provider_key = ? AND version = ? AND ${CURRENT_AUTHORITY}
+        AND NOT EXISTS (SELECT 1 FROM managed_connection_revocations r WHERE r.intent_id = managed_connection_intents.id AND r.state = 'pending')
+        RETURNING *`
         )
         .bind(new Date().toISOString(), ...owner, environment, `${plane}:${id}`, body.version)
         .first<Intent>();
@@ -332,7 +426,7 @@ export async function routeManagedProviders(
         ON CONFLICT(tenant_id, workspace_id, owner_actor_id, provider_key, environment) DO UPDATE SET
           configuration_version = excluded.configuration_version, enabled = 1,
           version = managed_connection_intents.version + CASE WHEN managed_connection_intents.enabled=0 OR managed_connection_intents.configuration_version!=excluded.configuration_version THEN 1 ELSE 0 END, updated_at = excluded.updated_at
-          WHERE ${CURRENT_AUTHORITY} RETURNING *`
+          WHERE ${CURRENT_AUTHORITY} AND ${NO_OPEN_REVOCATION} RETURNING *`
         )
         .bind(
           crypto.randomUUID(),
@@ -349,7 +443,14 @@ export async function routeManagedProviders(
           actor.tenantId
         )
         .first<Intent>();
-      if (!row) return failure("managed_connection_store_unavailable", 503);
+      if (!row) {
+        // Refused without any change: a revocation is running or did not finish for this version.
+        const existing = await read(id);
+        const revocation = existing ? await currentRevocation(db, existing) : null;
+        if (revocation)
+          return failure(effectiveState(revocation) === "pending" ? "revocation_in_progress" : "revocation_incomplete", 409);
+        return failure("managed_connection_store_unavailable", 503);
+      }
     }
     if (!row) return json({ state: "not_connected" });
     if (!row.enabled) return json({ account: account(row, "disabled"), state: "disabled" });

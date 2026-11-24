@@ -22,6 +22,7 @@ const accountStates = new Set([
   "unavailable",
   "configuration_required",
 ]);
+const revocationStates = new Set(["pending", "incomplete", "revoked"]);
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -43,7 +44,8 @@ function account(value: unknown) {
     typeof item.updatedAt !== "string" ||
     !Number.isFinite(Date.parse(item.updatedAt)) ||
     typeof item.state !== "string" ||
-    !accountStates.has(item.state)
+    !accountStates.has(item.state) ||
+    !(item.revocation === undefined || item.revocation === null || revocationStates.has(String(item.revocation)))
   )
     return null;
   return {
@@ -53,6 +55,7 @@ function account(value: unknown) {
     enabled: item.enabled,
     updatedAt: item.updatedAt,
     state: item.state,
+    revocation: (item.revocation ?? null) as string | null,
   };
 }
 type Context = { params: Promise<{ segments?: string[] }> };
@@ -77,10 +80,10 @@ async function dispatch(request: Request, context: Context) {
     (segments.length !== 0 &&
       (segments.length !== 2 ||
         !slug.test(segments[0]) ||
-        !["status", "authorize", "disable"].includes(segments[1])))
+        !["status", "authorize", "disable", "revoke"].includes(segments[1])))
   )
     return reply({ error: "Not found." }, 404);
-  if (mutation !== (segments[1] === "authorize" || segments[1] === "disable"))
+  if (mutation !== (segments[1] === "authorize" || segments[1] === "disable" || segments[1] === "revoke"))
     return reply({ error: "Method not allowed." }, 405);
   let body: Record<string, unknown> | undefined;
   if (mutation) {
@@ -129,6 +132,26 @@ async function dispatch(request: Request, context: Context) {
       signal: AbortSignal.timeout(30_000),
     }
   );
+  if (!response.ok && segments[1] === "revoke") {
+    // Spine access closes before Composio is called, so every revoke failure after that point
+    // still leaves the app unusable by Spine; only the broker stage is unconfirmed.
+    const code = record(await response.json().catch(() => null))?.error;
+    const message =
+      code === "revocation_unconfirmed"
+        ? "Spine can no longer use this app, but its removal at Composio was not confirmed. Try again to finish removing it."
+        : code === "revocation_pending" || response.status === 504
+          ? "Spine can no longer use this app. Removal at Composio is still running; check again in two minutes."
+          : code === "revocation_in_progress"
+            ? "A removal for this app is already running. Check again in two minutes."
+            : code === "revocation_incomplete"
+              ? "A previous removal did not finish. Try removing the app again."
+              : response.status === 409
+                ? "This app changed since the page loaded. Refresh before continuing."
+                : response.status === 503
+                  ? "Composio connections are not configured on this platform yet."
+                  : "The removal could not be confirmed. Refresh to see the app's current state.";
+    return reply({ error: message }, [401, 403, 409, 503, 504].includes(response.status) ? response.status : 502);
+  }
   if (!response.ok)
     return reply(
       {
@@ -161,6 +184,33 @@ async function dispatch(request: Request, context: Context) {
   }
   const selected = account(data.account);
   if (segments[1] === "disable") return selected ? reply({ account: selected }) : invalid();
+  if (segments[1] === "revoke") {
+    const revocation = record(data.revocation);
+    const report = record(revocation?.report);
+    // The whole removal across retries: an account an earlier attempt deleted without a
+    // revocation report keeps the provider outcome unconfirmed.
+    const whole = record(revocation?.lifecycle);
+    const counted = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null);
+    const credentialed = counted(whole?.accountsWithCredentials);
+    const reported = counted(whole?.reportedRevoked);
+    const unaccounted = counted(whole?.unaccountedAttempts);
+    if (
+      !selected ||
+      data.state !== "revoked" ||
+      revocation?.state !== "revoked" ||
+      record(report?.broker)?.remaining !== 0 ||
+      credentialed === null ||
+      reported === null ||
+      unaccounted === null
+    )
+      return invalid();
+    // Composio's own report, never independent provider verification. Counts only reach the browser.
+    return reply({
+      state: "revoked",
+      account: selected,
+      provider: unaccounted === 0 && credentialed > 0 && reported === credentialed ? "reported_by_composio" : "not_confirmed",
+    });
+  }
   if (typeof data.state !== "string" || !accountStates.has(data.state)) return invalid();
   return reply({ state: data.state, ...(selected ? { account: selected } : {}) });
 }

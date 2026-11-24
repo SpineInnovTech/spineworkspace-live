@@ -29,6 +29,8 @@ export interface ComposioAccount {
     | "disabled"
     | "unavailable"
     | "configuration_required";
+  /** A disabled app's removal: running, unfinished (retry it) or confirmed by the platform. */
+  revocation?: "pending" | "incomplete" | "revoked" | null;
 }
 const STATE: Record<ComposioAccount["state"], { label: string; tone: "success" | "warning" | "danger" | "neutral" }> = {
   authorized: { label: "Connected", tone: "success" },
@@ -113,10 +115,21 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
     setPending(account.providerId);
     setNotice(null);
     try {
-      await request(scope, `/${account.providerId}/disable`, { version: account.version });
+      // Spine closes first, then Composio revokes at the provider and removes the account.
+      const result = (await request(scope, `/${account.providerId}/revoke`, { version: account.version })) as {
+        provider?: string;
+      } | null;
       await accounts.mutate();
+      setNotice(
+        result?.provider === "reported_by_composio"
+          ? "Removed. Spine can no longer use this app, Composio no longer holds it, and Composio reports the provider access revoked."
+          : "Removed from Spine and Composio. Revocation at the provider is not confirmed: remove the app's access in its own security settings to be sure."
+      );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "The connection could not be removed.");
+      // The platform may already have closed Spine and moved the version: read it again so the
+      // next attempt uses the current version and an unfinished removal can be retried.
+      await accounts.mutate();
     } finally {
       setPending(null);
     }
@@ -170,10 +183,13 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
                       Sign in
                     </Button>
                   ) : null}
-                  {account.enabled ? (
+                  {account.enabled || account.revocation === "incomplete" ? (
                     <Button size="sm" variant="ghost" disabled={!!pending} onClick={() => remove(account)}>
-                      Remove
+                      {account.enabled ? "Remove" : "Retry removal"}
                     </Button>
+                  ) : null}
+                  {account.revocation === "pending" ? (
+                    <span className="text-xs text-muted-foreground">Removal running</span>
                   ) : null}
                 </div>
               </li>

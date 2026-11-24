@@ -46,6 +46,7 @@ function seeded() {
   intent.run("int-notion-1", "tenant-a", "ws-a", "user-1", "notion", "notion-mcp-v1", 1, T, T);
   intent.run("int-hubspot-1", "tenant-a", "ws-a", "user-1", "hubspot", "hubspot-nango-personal-v1", 1, T, T);
   intent.run("int-notion-2", "tenant-a", "ws-a", "user-2", "notion", "notion-mcp-v1", 1, T, T);
+  intent.run("int-composio-1", "tenant-a", "ws-a", "user-1", "composio:slack", `composio-personal-v1:${"a".repeat(64)}`, 1, T, T);
   const connection = raw.prepare(`INSERT INTO tenant_connections (id, tenant_id, workspace_id, connector_id, connection_type, provider,
       granted_scopes, status, owner_actor_id, authorization_status, last_checked_at, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -75,7 +76,7 @@ describe("unified connection registry", () => {
     expect(sources).toEqual({ organization_installation: "available", managed_intent: "available", tenant_connection: "available", mcp_server: "available" });
     const view = byId(connections);
     expect(Object.keys(view).sort()).toEqual([
-      "managed_intent:int-hubspot-1", "managed_intent:int-notion-1", "mcp_server:srv-1", "mcp_server:srv-2",
+      "managed_intent:int-composio-1", "managed_intent:int-hubspot-1", "managed_intent:int-notion-1", "mcp_server:srv-1", "mcp_server:srv-2",
       "organization_installation:inst-a", "tenant_connection:host-1", "tenant_connection:legacy-revoked",
       "tenant_connection:nango:github:tenant-a",
     ]);
@@ -86,6 +87,10 @@ describe("unified connection registry", () => {
     });
     expect(view["managed_intent:int-notion-1"]).toMatchObject({
       ownershipMode: "platform_managed", subject: "user", broker: "vercel_connect", status: "pending", verification: "runtime",
+    });
+    expect(view["managed_intent:int-composio-1"]).toMatchObject({
+      ownershipMode: "platform_managed", subject: "user", broker: "composio", status: "pending",
+      verification: "runtime", credentialReference: { broker: "composio" },
     });
     // The personal company grant is evidence for the owner's HubSpot intent, not a second connection.
     expect(view["managed_intent:int-hubspot-1"]).toMatchObject({
@@ -106,6 +111,7 @@ describe("unified connection registry", () => {
     const forUser2 = byId((await listConnections(db, { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-2" })).connections);
     expect(forUser2["managed_intent:int-notion-2"]).toBeDefined();
     expect(forUser2["managed_intent:int-notion-1"]).toBeUndefined();
+    expect(forUser2["managed_intent:int-composio-1"]).toBeUndefined();
     expect(forUser2["managed_intent:int-hubspot-1"]).toBeUndefined();
     expect(forUser2["tenant_connection:host-1"]).toBeUndefined();
     // user-2's grant has no visible intent to attach to, so it stays a user-owned row for user-2 only.
@@ -140,6 +146,8 @@ describe("unified connection registry", () => {
     expect(intentBroker("notion", "notion-mcp-v1")).toBe("vercel_connect");
     expect(intentBroker("hubspot", "hubspot-nango-personal-v1")).toBe("nango");
     expect(intentBroker("nango:salesforce", "nango-personal-v1:abc")).toBe("nango");
+    expect(intentBroker("composio:slack", `composio-personal-v1:${"a".repeat(64)}`)).toBe("composio");
+    expect(intentBroker("slack", `composio-personal-v1:${"a".repeat(64)}`)).toBe("composio");
     expect(intentBroker("other", "other-v1")).toBe("legacy");
     const scope = { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" };
     expect((await routeConnectionRegistry(new Request("https://gateway.test/api/v1/connections", { method: "POST" }), {} as D1Database, scope)).status).toBe(405);
@@ -148,5 +156,155 @@ describe("unified connection registry", () => {
     const ok = await routeConnectionRegistry(new Request("https://gateway.test/api/v1/connections"), db, scope);
     expect(ok.status).toBe(200);
     expect(ok.headers.get("cache-control")).toBe("private, no-store");
+  });
+});
+
+describe("durable revocation evidence on registry rows", () => {
+  const report = (outcomes: Record<string, number>, accountsWithCredentials: number, extra: Record<string, unknown> = {}) => ({
+    state: "not_connected",
+    broker: { accountsFound: accountsWithCredentials, accountsDeleted: accountsWithCredentials, remaining: 0, verifiedAt: "2026-11-23T06:00:02.000Z" },
+    provider: {
+      accountsWithCredentials,
+      outcomes: { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0, ...outcomes },
+      deletedByOutcome: { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0, ...outcomes },
+      jobsRequested: accountsWithCredentials,
+      tokensRevoked: outcomes.revoked ? ["access_token", "refresh_token"] : [],
+      reportedAt: outcomes.revoked ? "2026-11-23T06:00:01.000Z" : null,
+      ...extra,
+    },
+  });
+  function withRevocations() {
+    const { raw } = seeded();
+    migrate(raw, ["044_managed_connection_revocations.sql"]);
+    // The revocation closed the Composio intent: disabled, version moved to 2.
+    raw.prepare("UPDATE managed_connection_intents SET enabled = 0, version = 2 WHERE id = 'int-composio-1'").run();
+    return raw;
+  }
+  const insert = (raw: DatabaseSync, values: { id: string; intent: string; version: number; owner?: string; state: string; report: unknown; failure?: string | null; expires?: string; completed?: string | null; prior?: unknown }) =>
+    raw.prepare(`INSERT INTO managed_connection_revocations (id, intent_id, intent_version, tenant_id, workspace_id, owner_actor_id, state, report,
+        started_at, expires_at, completed_at, updated_at) VALUES (?, ?, ?, 'tenant-a', 'ws-a', ?, ?, ?, '2026-11-23T06:00:00.000Z', ?, ?, '2026-11-23T06:00:02.000Z')`)
+      .run(values.id, values.intent, values.version, values.owner ?? "user-1", values.state,
+        JSON.stringify({ correlationId: `corr-${values.id}`, report: values.report, failure: values.failure ?? null, prior: values.prior ?? null }),
+        values.expires ?? "2026-11-23T06:02:00.000Z", values.completed === undefined ? "2026-11-23T06:00:02.000Z" : values.completed);
+  const composio = async (raw: DatabaseSync, actorId = "user-1") =>
+    (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId })).connections.find((c) => c.id === "managed_intent:int-composio-1");
+
+  it("serves Composio-reported provider revocation as broker_reported, never verified", async () => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "revoked", report: report({ revoked: 1 }, 1) });
+    const row = await composio(raw);
+    expect(row?.status).toBe("disabled");
+    expect(row?.revocation).toMatchObject({
+      contract: "connection-revocation-evidence",
+      contractVersion: 1,
+      connectionId: "managed_intent:int-composio-1",
+      intentVersion: 2,
+      revocationId: "rev-1",
+      correlationId: "corr-rev-1",
+      spine: { execution: "disabled" },
+      broker: { state: "disconnected", verifiedBy: "readback", remaining: 0 },
+      provider: { state: "broker_reported", source: "composio_native_revoke", reportedRevoked: 1, verifiedAt: null },
+      verification: { source: "gateway_revocation_record" },
+    });
+  });
+
+  it.each([
+    [report({ revoked: 1, failed: 1 }, 2), "partial", "composio_native_revoke"],
+    [report({ unsupported: 1 }, 1), "unsupported", "composio_native_revoke"],
+    [report({ failed: 1 }, 1), "requested", "composio_revoke_job"],
+    [report({ failed: 1 }, 1, { jobsRequested: 0 }), "unconfirmed", "none"],
+  ])("maps each provider outcome honestly (%#)", async (value, state, source) => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "revoked", report: value });
+    expect((await composio(raw))?.revocation?.provider).toMatchObject({ state, source });
+  });
+
+  it("shows a running revocation as revocation_pending, and an expired one as closed but unconfirmed", async () => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "pending", report: null, expires: "2999-01-01T00:00:00.000Z", completed: null });
+    expect((await composio(raw))?.revocation).toMatchObject({
+      spine: { execution: "revocation_pending" },
+      broker: { state: "unconfirmed", verifiedBy: "none" },
+      provider: { state: "unconfirmed" },
+      completedAt: null,
+    });
+    raw.prepare("UPDATE managed_connection_revocations SET expires_at = '2000-01-01T00:00:00.000Z'").run();
+    expect((await composio(raw))?.revocation).toMatchObject({ spine: { execution: "disabled" }, broker: { state: "unconfirmed" }, completedAt: null });
+  });
+
+  it("does not attach evidence for an older version, another person, or a generic readback", async () => {
+    const raw = withRevocations();
+    // A revocation of version 2, after which the person reconnected (version 3, enabled).
+    insert(raw, { id: "rev-old", intent: "int-composio-1", version: 2, state: "revoked", report: report({ revoked: 1 }, 1) });
+    raw.prepare("UPDATE managed_connection_intents SET enabled = 1, version = 3 WHERE id = 'int-composio-1'").run();
+    expect((await composio(raw))?.revocation).toBeUndefined();
+    // Another person's view never carries this person's evidence.
+    const all = (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-2" })).connections;
+    expect(all.some((c) => c.revocation)).toBe(false);
+    // A revoked tenant connection with a readback is not revocation evidence.
+    const legacy = (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" })).connections.find((c) => c.id.endsWith("legacy-revoked"));
+    expect(legacy?.status).toBe("revoked");
+    expect(legacy?.revocation).toBeUndefined();
+  });
+
+  it("counts the whole removal: an earlier unrevoked deletion keeps a retry from reading as broker_reported", async () => {
+    const raw = withRevocations();
+    const none = { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0 };
+    insert(raw, {
+      id: "rev-2", intent: "int-composio-1", version: 2, state: "revoked",
+      report: report({ already_revoked: 1 }, 1, { tokensRevoked: [], reportedAt: null }),
+      prior: { attempts: 1, unaccounted: 0, deletedByOutcome: { ...none, failed: 1 }, jobsRequested: 1, tokensRevoked: ["access_token"], reportedAt: "2026-11-23T05:59:00.000Z" },
+    });
+    expect((await composio(raw))?.revocation).toMatchObject({
+      attempts: 2,
+      unaccountedAttempts: 0,
+      broker: { state: "disconnected", accountsFound: 2, accountsDeleted: 2 },
+      provider: { state: "partial", accountsWithCredentials: 2, reportedRevoked: 1, failed: 1, jobsRequested: 2, tokensRevoked: ["access_token"] },
+    });
+  });
+
+  it("never reads as broker_reported while an earlier attempt's work is unknown", async () => {
+    const raw = withRevocations();
+    const none = { revoked: 0, already_revoked: 0, incomplete: 0, unsupported: 0, not_revokable: 0, failed: 0, not_applicable: 0 };
+    insert(raw, {
+      id: "rev-2", intent: "int-composio-1", version: 2, state: "revoked", report: report({ revoked: 1 }, 1),
+      prior: { attempts: 1, unaccounted: 1, deletedByOutcome: none, jobsRequested: 0, tokensRevoked: [], reportedAt: null },
+    });
+    expect((await composio(raw))?.revocation).toMatchObject({ attempts: 2, unaccountedAttempts: 1, provider: { state: "unconfirmed" } });
+  });
+
+  it("never attaches evidence for a version newer than the row it was listed with", async () => {
+    // Codex on #841: a removal can start between the intent read and the revocation read.
+    const raw = withRevocations();
+    raw.prepare("UPDATE managed_connection_intents SET enabled = 1, version = 2 WHERE id = 'int-composio-1'").run();
+    const racing = {
+      prepare(sql: string) {
+        if (sql.includes("FROM managed_connection_revocations r")) {
+          // The removal begins now: the intent moves to version 3 with a pending claim for it.
+          raw.prepare("UPDATE managed_connection_intents SET enabled = 0, version = 3 WHERE id = 'int-composio-1'").run();
+          insert(raw, { id: "rev-new", intent: "int-composio-1", version: 3, state: "pending", report: null, expires: "2999-01-01T00:00:00.000Z", completed: null });
+        }
+        return d1(raw).prepare(sql);
+      },
+    } as unknown as D1Database;
+    const row = (await listConnections(racing, { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" })).connections.find((c) => c.id === "managed_intent:int-composio-1");
+    // The row is the version-2 snapshot; the version-3 evidence does not describe it.
+    expect(row).toMatchObject({ version: 2, status: "pending" });
+    expect(row?.revocation).toBeUndefined();
+  });
+
+  it("attaches nothing for an unreadable stored record and still lists the connection", async () => {
+    const raw = withRevocations();
+    insert(raw, { id: "rev-1", intent: "int-composio-1", version: 2, state: "revoked", report: { state: "not_connected" } });
+    const row = await composio(raw);
+    expect(row).toBeDefined();
+    expect(row?.revocation).toBeUndefined();
+  });
+
+  it("lists connections without evidence when the revocation record cannot be read", async () => {
+    const { raw } = seeded();
+    const row = (await listConnections(d1(raw), { tenantId: "tenant-a", workspaceId: "ws-a", actorId: "user-1" })).connections.find((c) => c.id === "managed_intent:int-composio-1");
+    expect(row).toBeDefined();
+    expect(row?.revocation).toBeUndefined();
   });
 });

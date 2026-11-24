@@ -17,6 +17,8 @@ import type {
   SpineConnection,
 } from "@spineworkspace/contracts";
 
+import { revocationEvidence, type RevocationRow } from "./connection-revocation";
+
 export interface ConnectionRegistryScope {
   readonly tenantId: string;
   readonly workspaceId: string;
@@ -57,6 +59,7 @@ function scopes(value: string | null): string[] | null {
 
 /** Which broker holds a per-user intent's credential, from its configuration version. */
 export function intentBroker(providerKey: string, configurationVersion: string): Exclude<ConnectionBroker, "host"> {
+  if (providerKey.startsWith("composio:") || configurationVersion.startsWith("composio-personal-v1:")) return "composio";
   if (providerKey.startsWith("nango:") || configurationVersion.includes("nango")) return "nango";
   if (configurationVersion === "notion-mcp-v1") return "vercel_connect";
   return "legacy";
@@ -156,6 +159,24 @@ export async function listConnections(db: Database, scope: ConnectionRegistrySco
       WHERE tenant_id = ? AND workspace_id = ? AND owner_actor_id = ?`).bind(...workspace, scope.actorId).all<IntentRow>());
   const ownIntents = (intents?.results ?? []).map(intentConnection);
   if (!intents) sources.managed_intent = "unavailable";
+  // Durable revocation evidence (connection-revocation-evidence v1), only for the intent version
+  // it describes. If it cannot be read, nothing is attached: consumers show "not reported".
+  if (ownIntents.length) {
+    const revocations = await read(() => db.prepare(`SELECT r.* FROM managed_connection_revocations r
+        JOIN managed_connection_intents i ON i.id = r.intent_id AND i.version = r.intent_version
+          AND i.tenant_id = r.tenant_id AND i.workspace_id = r.workspace_id AND i.owner_actor_id = r.owner_actor_id
+        WHERE i.tenant_id = ? AND i.workspace_id = ? AND i.owner_actor_id = ?
+        ORDER BY r.started_at DESC, r.id DESC`).bind(...workspace, scope.actorId).all<RevocationRow>());
+    for (const [index, intent] of ownIntents.entries()) {
+      // The two reads are separate: a removal that starts between them moves the intent version,
+      // so evidence attaches only when it describes the exact version this row was read at.
+      const row = (revocations?.results ?? []).find(
+        (item) => `managed_intent:${item.intent_id}` === intent.id && item.intent_version === intent.version
+      );
+      const evidence = row ? revocationEvidence(row, "gateway_revocation_record") : null;
+      if (evidence) ownIntents[index] = { ...intent, revocation: evidence };
+    }
+  }
 
   const tenantRows = await read(() => db.prepare(`SELECT id, tenant_id, workspace_id, connector_id, connection_type, provider,
         granted_scopes, status, owner_actor_id, authorization_status, last_checked_at, updated_at
