@@ -4,6 +4,13 @@
 
 import type { Context, Next } from "hono";
 import { verifyAuth } from "../handlers/tools";
+import {
+  clerkMcpChallenge,
+  mcpResourceForPath,
+  verifyClerkMcpOAuth,
+  type ClerkMcpActor,
+  type ClerkMcpEnv,
+} from "./clerk-mcp-auth";
 import type { StructuredLog as Log } from "./logging";
 import {
   isProtectedMcpPath,
@@ -13,7 +20,7 @@ import {
   wwwAuthenticateChallenge,
 } from "./oauth-constants";
 
-export type OAuthMiddlewareBindings = {
+export type OAuthMiddlewareBindings = ClerkMcpEnv & {
   ENVIRONMENT?: string;
   MCP_OAUTH_REQUIRED?: string;
   OAUTH_RESOURCE?: string;
@@ -36,10 +43,57 @@ export function isOAuthRequired(env: OAuthMiddlewareBindings): boolean {
 }
 
 export async function oauthResourceMiddleware(
-  c: Context<{ Bindings: OAuthMiddlewareBindings; Variables: { log: Log } }>,
+  c: Context<{ Bindings: OAuthMiddlewareBindings; Variables: { log: Log; clerkOAuthActor?: ClerkMcpActor } }>,
   next: Next
 ) {
   const path = c.req.path;
+
+  // The public MCP boundary uses only Clerk OAuth access tokens. Preserve the
+  // existing Gateway service-binding trust path, but never trust cf-worker,
+  // X-MCP-Key, tenant/role headers or legacy JWTs from the public Internet.
+  if (path === "/mcp" || (path === "/" && c.req.method === "POST")) {
+    const secretRaw = c.env.GATEWAY_CONNECTOR_AUTH_SECRET as unknown;
+    const secret = typeof secretRaw === "string"
+      ? secretRaw
+      : secretRaw && typeof (secretRaw as { get?: unknown }).get === "function"
+        ? await (secretRaw as { get(): Promise<string> }).get()
+        : "";
+    const trustedGateway = c.req.header("cf-worker") === "spineworkspace-gateway" &&
+      Boolean(secret) && c.req.header("x-iw-gateway-auth") === secret;
+    if (trustedGateway) return next();
+
+    const resource = mcpResourceForPath(path, c.env);
+    const header = c.req.header("Authorization") || "";
+    const match = /^Bearer ([^\\s]+)$/i.exec(header);
+    const token = match?.[1] || "";
+    const challenge = clerkMcpChallenge(resource, Boolean(header || c.req.header("X-MCP-Key")));
+    if (!token) {
+      return c.json({ error: "unauthorized", message: "Clerk OAuth access token required" }, 401, {
+        "WWW-Authenticate": challenge,
+        "Cache-Control": "no-store",
+        "Access-Control-Expose-Headers": "WWW-Authenticate",
+      });
+    }
+
+    const verified = await verifyClerkMcpOAuth(token, c.env, resource, c.req.header("x-tenant-id"));
+    if (verified.kind === "unavailable") {
+      return c.json({ error: "server_error", message: "Clerk OAuth verification unavailable" }, 503, {
+        "Cache-Control": "no-store",
+        "Retry-After": "30",
+      });
+    }
+    if (verified.kind !== "authenticated") {
+      return c.json({ error: "invalid_token", message: "Invalid Clerk OAuth access token" }, 401, {
+        "WWW-Authenticate": challenge,
+        "Cache-Control": "no-store",
+        "Access-Control-Expose-Headers": "WWW-Authenticate",
+      });
+    }
+
+    c.set("clerkOAuthActor", verified.actor);
+    return next();
+  }
+
   if (!isProtectedMcpPath(path) || isPublicOAuthPath(path)) {
     return next();
   }
