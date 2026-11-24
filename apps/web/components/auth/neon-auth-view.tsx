@@ -11,6 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
 
+/** Social OAuth providers enabled on the active Neon Auth authority. */
+export const SOCIAL_LOGIN_PROVIDERS = ["google"] as const;
+export type SocialLoginProvider = (typeof SOCIAL_LOGIN_PROVIDERS)[number];
+
 export type SignupStage = "details" | "verify" | "workspace";
 
 type NeonAuthClient = NonNullable<ReturnType<typeof getNeonAuthClient>>;
@@ -255,7 +259,14 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
       {error ? <p ref={errorMessage} tabIndex={-1} role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
       {stage === "details" ? (
-        <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void signUp(event)}>
+        <div className="space-y-4">
+          <NeonSocialLoginButtons client={client} next={next} returnPath="/signup" disabled={pending} />
+          <div className="relative flex items-center py-1 text-xs uppercase text-muted-foreground">
+            <span className="grow border-t border-border" />
+            <span className="px-3">or continue with email</span>
+            <span className="grow border-t border-border" />
+          </div>
+          <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void signUp(event)}>
           <label className="block text-sm font-medium">Name
             <Input className={fieldClass} autoComplete="name" required disabled={pending} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
           </label>
@@ -270,7 +281,8 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
           <Button type="submit" disabled={pending} className={primaryClass}>
             {pending ? "Creating account…" : "Create account"}
           </Button>
-        </form>
+          </form>
+        </div>
       ) : null}
       {stage === "verify" ? (
         <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void verify(event)}>
@@ -297,6 +309,83 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
           onClick={() => { setPending(true); setError(null); void openWorkspace().catch(() => setError("Your workspace is unavailable. Try again.")).finally(() => setPending(false)); }}>
           {pending ? "Opening workspace…" : "Open workspace"}
         </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function buildSocialCallbackUrl(path: "/login" | "/signup", next?: string): string {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const target = new URL(path, origin || "https://app.spineworkspace.com");
+  if (next) target.searchParams.set("next", next);
+  return origin ? target.toString() : target.pathname + target.search;
+}
+
+function NeonSocialLoginButtons({
+  client,
+  next,
+  returnPath = "/login",
+  disabled = false,
+}: {
+  client: NeonAuthClient;
+  next?: string;
+  returnPath?: "/login" | "/signup";
+  disabled?: boolean;
+}) {
+  const [socialPending, setSocialPending] = useState<SocialLoginProvider | null>(null);
+  const [socialError, setSocialError] = useState<string | null>(null);
+
+  async function startSocial(provider: SocialLoginProvider) {
+    if (disabled || socialPending) return;
+    setSocialPending(provider);
+    setSocialError(null);
+    try {
+      const signInSocial = (
+        client.auth as unknown as {
+          signIn?: {
+            social?: (input: {
+              provider: SocialLoginProvider;
+              callbackURL: string;
+            }) => Promise<{ data?: { url?: string } | null; error?: { message?: string } | null }>;
+          };
+        }
+      )?.signIn?.social;
+      if (typeof signInSocial !== "function") {
+        setSocialError("Social sign-in is unavailable right now.");
+        setSocialPending(null);
+        return;
+      }
+      const callbackURL = buildSocialCallbackUrl(returnPath, next);
+      const res = await signInSocial({ provider, callbackURL });
+      if (res?.error) {
+        setSocialError("Google sign-in could not be started. Try again or use email.");
+        setSocialPending(null);
+        return;
+      }
+      if (res?.data?.url && typeof window !== "undefined") {
+        window.location.assign(res.data.url);
+      }
+    } catch {
+      setSocialError("Google sign-in could not be started. Try again or use email.");
+      setSocialPending(null);
+    }
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={disabled || socialPending !== null}
+        className="min-h-12 w-full justify-center gap-2 text-sm font-semibold"
+        onClick={() => void startSocial("google")}
+      >
+        {socialPending === "google" ? "Redirecting to Google…" : "Continue with Google"}
+      </Button>
+      {socialError ? (
+        <p role="alert" className="text-xs text-destructive">
+          {socialError}
+        </p>
       ) : null}
     </div>
   );
@@ -414,17 +503,50 @@ function NeonEmailCodeSignIn({ client, next, onUsePassword }: {
 export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; mode: "sign-in" | "sign-up"; onStageChange?: (stage: SignupStage) => void }) {
   const router = useRouter();
   const [emailCode, setEmailCode] = useState(false);
+  const autoSocialStarted = useRef(false);
   const client = getNeonAuthClient();
+
+  useEffect(() => {
+    if (!client || autoSocialStarted.current || typeof window === "undefined") return;
+    const requestedProvider = new URLSearchParams(window.location.search).get("provider");
+    if (requestedProvider !== "google") return;
+    const signInSocial = (
+      client.auth as unknown as {
+        signIn?: {
+          social?: (input: {
+            provider: SocialLoginProvider;
+            callbackURL: string;
+          }) => Promise<unknown>;
+        };
+      }
+    )?.signIn?.social;
+    if (typeof signInSocial !== "function") return;
+    autoSocialStarted.current = true;
+    const callbackURL = buildSocialCallbackUrl(mode === "sign-up" ? "/signup" : "/login", next);
+    void signInSocial({ provider: "google", callbackURL });
+  }, [client, mode, next]);
+
   if (!neonAuthConfigured() || !client) {
     return <Unavailable title={mode === "sign-up" ? "Sign-up is temporarily unavailable" : "Sign-in is temporarily unavailable"} />;
   }
-  if (mode === "sign-up") return <div data-auth-provider="neon"><NeonEmailSignUp client={client} next={next} onStageChange={onStageChange} /></div>;
+  const socialCallbackUrl = buildSocialCallbackUrl(mode === "sign-up" ? "/signup" : "/login", next);
+  if (mode === "sign-up") {
+    return (
+      <div data-auth-provider="neon">
+        <NeonEmailSignUp client={client} next={next} onStageChange={onStageChange} />
+        <SessionBridge next={next} />
+      </div>
+    );
+  }
   if (emailCode) return <div data-auth-provider="neon"><NeonEmailCodeSignIn client={client} next={next} onUsePassword={() => setEmailCode(false)} /></div>;
   return (
     <div data-auth-provider="neon">
       <NeonAuthUIProvider
         authClient={client.auth}
         emailVerification={{ otp: true }}
+        social={{ providers: [...SOCIAL_LOGIN_PROVIDERS] }}
+        baseURL={typeof window === "undefined" ? "" : window.location.origin}
+        redirectTo={socialCallbackUrl}
         navigate={(href) => {
           const url = new URL(href, window.location.origin);
           if (url.origin !== window.location.origin) return;
@@ -437,12 +559,18 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
           router.push(url.pathname + url.search + url.hash);
         }}
       >
-        <AuthView path={mode} localization={{ SIGN_IN_ACTION: "Sign in" }} classNames={{
-          base: "w-full border-0 bg-transparent p-0 shadow-none",
-          header: "hidden",
-          content: "p-0",
-          footer: "hidden",
-        }} />
+        <AuthView
+          path={mode}
+          callbackURL={socialCallbackUrl}
+          redirectTo={next || "/workspace"}
+          localization={{ SIGN_IN_ACTION: "Sign in" }}
+          classNames={{
+            base: "w-full border-0 bg-transparent p-0 shadow-none",
+            header: "hidden",
+            content: "p-0",
+            footer: "hidden",
+          }}
+        />
         <SessionBridge next={next} />
       </NeonAuthUIProvider>
       <div className="mt-5 border-t border-border pt-5">
