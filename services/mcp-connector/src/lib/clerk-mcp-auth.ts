@@ -129,7 +129,8 @@ export async function verifyClerkMcpOAuth(
     const scopes = Array.isArray(rawScopes)
       ? rawScopes.filter((value): value is string => typeof value === "string" && value.length > 0)
       : typeof rawScopes === "string" ? rawScopes.split(/\s+/).filter(Boolean) : [];
-    if (!scopes.length) return { kind: "invalid" };
+    // The private Gateway alone mints the reserved internal capability scope.
+    if (!scopes.length || scopes.includes("internal")) return { kind: "invalid" };
 
     return {
       kind: "authenticated",
