@@ -20,6 +20,8 @@ export interface ChatgptConnectorUrlBindings {
   AUTH_ORIGIN?: string;
   OAUTH_RESOURCE?: string;
   OAUTH_ISSUER?: string;
+  MCP_RESOURCE_URL?: string;
+  CLERK_OAUTH_ISSUER?: string;
 }
 
 export function chatgptConnectionMode(marketplaceStatus?: string | null): ChatgptConnectionMode {
@@ -51,13 +53,27 @@ export function chatgptConnectorDescriptor(
 ) {
   const connection = chatgptConnectionMode(input.marketplaceStatus);
   const mcp = boundOrigin(input.bindings?.MCP_GATEWAY_URL, input.bindings?.OAUTH_RESOURCE);
-  const auth = boundOrigin(input.bindings?.AUTH_ORIGIN, input.bindings?.OAUTH_ISSUER);
-
-  const mcpUrl = mcp ? `${mcp}/mcp` : null;
+  // The explicit Clerk resource URI is authoritative for public ChatGPT
+  // connections. Legacy Gateway/auth aliases remain for older deployments.
+  const resourceBinding = input.bindings?.MCP_RESOURCE_URL?.trim();
+  let exactResource: string | null = null;
+  if (resourceBinding) {
+    try {
+      const url = new URL(resourceBinding);
+      if (url.protocol === "https:" && !url.username && !url.password &&
+          !url.search && !url.hash && url.pathname === "/mcp") {
+        exactResource = url.toString();
+      }
+    } catch { /* Fail closed on malformed configured endpoint. */ }
+  }
+  const auth = input.bindings?.CLERK_OAUTH_ISSUER
+    ? origin(input.bindings.CLERK_OAUTH_ISSUER)
+    : boundOrigin(input.bindings?.AUTH_ORIGIN, input.bindings?.OAUTH_ISSUER);
+  const mcpUrl = resourceBinding ? exactResource : mcp ? `${mcp}/mcp` : null;
 
   const unconfigured = [
-    ...(mcp ? [] : ["MCP_GATEWAY_URL"]),
-    ...(auth ? [] : ["AUTH_ORIGIN"]),
+    ...(mcpUrl ? [] : ["MCP_RESOURCE_URL"]),
+    ...(auth ? [] : ["CLERK_OAUTH_ISSUER"]),
   ];
 
   return {
