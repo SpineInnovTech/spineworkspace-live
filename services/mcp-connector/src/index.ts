@@ -28,7 +28,6 @@ import { handleMcpRequest } from "./mcp-transport";
 import { ActiveContextEventSchema, getActiveContext, upsertActiveContext } from "./active-context";
 import {
   authorizationServerMetadata,
-  protectedResourceMetadata,
   jwksDocument,
   handleAuthorizeConfirm,
   handleOAuthAuthorize,
@@ -50,7 +49,6 @@ import { chatgptConnectorDescriptor } from "./chatgpt-connector";
 import { claudeDesktopConnectorDescriptor } from "./claude-desktop-connector";
 import {
   mcpEndpointProtectedResourceMetadataUrl,
-  mcpEndpointResource,
   resolveOAuthIssuer,
   resolveOAuthResource,
   wwwAuthenticateChallenge,
