@@ -1,7 +1,14 @@
+import { generateKeyPairSync, sign as cryptoSign } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  DEFAULT_CLERK_API_URL,
   DEFAULT_CLERK_AUTHORIZED_PARTIES,
+  DEFAULT_CLERK_ISSUER,
+  DEFAULT_CLERK_JWKS_URL,
+  DEFAULT_CLERK_JWT_PUBLIC_KEY,
+  DEFAULT_CLERK_PUBLISHABLE_KEY,
   resolveClerkAuthorizedParties,
+  verifyClerkJwtSignature,
   verifyClerkToken,
 } from "./clerk-auth";
 import { resolveIdentityPrincipal } from "./identity-principal";
@@ -68,6 +75,45 @@ describe("Unified Clerk One Auth adapter & principal resolution", () => {
       tenantId: "org_spine_1",
       roles: ["org:admin"],
       surface: "spineworkspace-web",
+    });
+  });
+
+  it("exposes production clerk.spineworkspace.com constants and verifies RS256 JWTs locally", async () => {
+    expect(DEFAULT_CLERK_ISSUER).toBe("https://clerk.spineworkspace.com");
+    expect(DEFAULT_CLERK_API_URL).toBe("https://api.clerk.com");
+    expect(DEFAULT_CLERK_JWKS_URL).toBe("https://clerk.spineworkspace.com/.well-known/jwks.json");
+    expect(DEFAULT_CLERK_PUBLISHABLE_KEY).toBe("pk_live_Y2xlcmsuc3BpbmV3b3Jrc3BhY2UuY29tJA");
+    expect(DEFAULT_CLERK_JWT_PUBLIC_KEY).toContain("-----BEGIN PUBLIC KEY-----");
+    expect(DEFAULT_CLERK_AUTHORIZED_PARTIES).toContain("https://clerk.spineworkspace.com");
+
+    const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const spkiPem = publicKey.export({ type: "spki", format: "pem" }).toString();
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const payload = Buffer.from(
+      JSON.stringify({
+        iss: DEFAULT_CLERK_ISSUER,
+        sub: "user_rs256_1",
+        sid: "sess_rs256_1",
+        azp: "https://platform.spineworkspace.com",
+        org_id: "org_live_1",
+        org_role: "org:owner",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      })
+    ).toString("base64url");
+    const sig = cryptoSign("RSA-SHA256", Buffer.from(`${header}.${payload}`), privateKey).toString("base64url");
+    const signedJwt = `${header}.${payload}.${sig}`;
+
+    const verified = await verifyClerkJwtSignature(signedJwt, spkiPem);
+    expect(verified?.sub).toBe("user_rs256_1");
+
+    const principal = await resolveIdentityPrincipal(signedJwt, {
+      CLERK_JWT_KEY: spkiPem,
+      CLERK_ISSUER: DEFAULT_CLERK_ISSUER,
+    });
+    expect(principal).toMatchObject({
+      userId: "user_rs256_1",
+      tenantId: "org_live_1",
+      roles: ["org:owner"],
     });
   });
 });

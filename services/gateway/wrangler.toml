@@ -392,6 +392,10 @@ PUBLIC_FORM_ORIGINS = "http://localhost:3000,https://marketing-site.test.spinewo
 # branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
 # Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+CLERK_ISSUER = "https://clerk.spineworkspace.com"
+CLERK_API_URL = "https://api.clerk.com"
+CLERK_JWKS_URL = "https://clerk.spineworkspace.com/.well-known/jwks.json"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuc3BpbmV3b3Jrc3BhY2UuY29tJA"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
@@ -666,6 +670,10 @@ PUBLIC_FORM_ORIGINS = "https://spineworkspace.com,https://www.spineworkspace.com
 # branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
 # Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+CLERK_ISSUER = "https://clerk.spineworkspace.com"
+CLERK_API_URL = "https://api.clerk.com"
+CLERK_JWKS_URL = "https://clerk.spineworkspace.com/.well-known/jwks.json"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuc3BpbmV3b3Jrc3BhY2UuY29tJA"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"

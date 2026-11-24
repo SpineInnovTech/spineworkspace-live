@@ -6,6 +6,8 @@
 import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
 
 import {
+  DEFAULT_CLERK_API_URL,
+  DEFAULT_CLERK_ISSUER,
   resolveClerkAuthorizedParties,
   verifyClerkToken,
 } from "./clerk-auth";
@@ -20,6 +22,10 @@ export type IdentitySessionEnv = {
   NEON_AUTH_BASE_URL?: string;
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
   CLERK_AUTHORIZED_PARTIES?: string;
+  CLERK_ISSUER?: string;
+  CLERK_API_URL?: string;
+  CLERK_JWKS_URL?: string;
+  CLERK_JWT_KEY?: string | { get(): Promise<string> };
   LOVABLE_CLOUD_AUTH_ISSUER?: string;
 };
 
@@ -62,9 +68,26 @@ export async function resolveIdentityPrincipal(
   }
 
   const clerkSecret = await readSecretValue(env.CLERK_SECRET_KEY);
-  if (clerkSecret) {
+  const clerkJwtKey = await readSecretValue(env.CLERK_JWT_KEY);
+  const isDefaultClerkIssuerJwt =
+    bearerToken.split(".").length === 3 &&
+    (() => {
+      try {
+        const seg = bearerToken.split(".")[1]!;
+        const padded = seg.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(seg.length / 4) * 4, "=");
+        const claims = JSON.parse(atob(padded)) as { iss?: string };
+        return claims.iss?.replace(/\/+$/, "") === (env.CLERK_ISSUER || DEFAULT_CLERK_ISSUER).replace(/\/+$/, "");
+      } catch {
+        return false;
+      }
+    })();
+
+  if (clerkSecret || clerkJwtKey || isDefaultClerkIssuerJwt) {
     const clerk = await verifyClerkToken(bearerToken, clerkSecret, {
       authorizedParties: resolveClerkAuthorizedParties(env.CLERK_AUTHORIZED_PARTIES),
+      jwtKey: clerkJwtKey,
+      apiUrl: env.CLERK_API_URL || DEFAULT_CLERK_API_URL,
+      issuer: env.CLERK_ISSUER || DEFAULT_CLERK_ISSUER,
     });
     if (clerk) {
       return mapDescopePrincipal(

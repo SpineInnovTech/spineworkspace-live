@@ -384,6 +384,13 @@ export interface Env {
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
   /** Clerk secret key for server-side session validation. */
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
+  /** Clerk JWT verification SPKI public key, issuer, JWKS URL, API URL, and authorized parties. */
+  CLERK_JWT_KEY?: string | { get(): Promise<string> };
+  CLERK_ISSUER?: string;
+  CLERK_API_URL?: string;
+  CLERK_JWKS_URL?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
   /** Hyperdrive pool to the Neon Business Context Spine (TCP Postgres). */
   HYPERDRIVE?: Hyperdrive;
   CANONICAL_REGISTRATION_TARGET?: string;
