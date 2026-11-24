@@ -494,7 +494,6 @@ app.post("/oauth/revoke", async (c) => {
 
 // Root endpoint — GET returns server info, POST handles MCP protocol
 app.get("/", (c) => {
-  const url = new URL(c.req.url);
   const resource = mcpResourceForPath("/mcp", c.env);
   const issuer = c.env.CLERK_OAUTH_ISSUER || "https://clerk.spineworkspace.com";
   return c.json({
@@ -567,7 +566,6 @@ app.get("/connectors/claude-desktop", async (c) => {
 
 // MCP server configuration endpoint
 app.get("/config/mcp-server", (c) => {
-  const url = new URL(c.req.url);
   const resource = mcpResourceForPath("/mcp", c.env);
   return c.json({
     mcp_server: {
