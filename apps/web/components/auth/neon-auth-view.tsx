@@ -25,18 +25,39 @@ class TenantSelectionRequired extends Error {
 }
 
 async function establishWorkspaceSession(next?: string, requestedTenantId?: string): Promise<string> {
-  // The SDK's cached session token can be opaque. The JWT plugin returns the
-  // signed credential that the platform session exchange verifies.
-  const authUrl = neonAuthPublicUrl();
-  if (!authUrl) throw new Error("identity_url_unavailable");
-  const jwtResponse = await fetch(`${authUrl}/token`, {
-    method: "GET",
-    credentials: "include",
-    cache: "no-store",
-  });
-  if (!jwtResponse.ok) throw new Error("identity_token_unavailable");
-  const jwtBody = (await jwtResponse.json().catch(() => null)) as { token?: string } | null;
-  const token = jwtBody?.token;
+  // Prefer a signed 3-part JWT from the active client session (`set-auth-jwt`),
+  // then fall back to the Neon Auth `/token` endpoint (with bearer token when
+  // available so cross-origin third-party cookie restrictions do not block it).
+  const client = getNeonAuthClient();
+  let token: string | undefined;
+  let opaqueToken: string | undefined;
+
+  if (client?.auth) {
+    const sessionRes = (await client.auth.getSession?.({}).catch(() => null)) as {
+      data?: { session?: { token?: string } | null } | null;
+    } | null;
+    const sessionToken = sessionRes?.data?.session?.token?.trim();
+    if (sessionToken && sessionToken.split(".").length === 3) {
+      token = sessionToken;
+    } else if (sessionToken) {
+      opaqueToken = sessionToken;
+    }
+  }
+
+  if (!token) {
+    const authUrl = neonAuthPublicUrl();
+    if (!authUrl) throw new Error("identity_url_unavailable");
+    const jwtResponse = await fetch(`${authUrl}/token`, {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+      ...(opaqueToken ? { headers: { Authorization: `Bearer ${opaqueToken}` } } : {}),
+    });
+    if (!jwtResponse.ok) throw new Error("identity_token_unavailable");
+    const jwtBody = (await jwtResponse.json().catch(() => null)) as { token?: string } | null;
+    token = jwtBody?.token;
+  }
+
   if (!token || token.split(".").length !== 3) throw new Error("identity_token_unavailable");
   const response = await withSessionMutation(() => fetch("/api/auth/session", {
     method: "POST",
@@ -529,7 +550,7 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
   if (!neonAuthConfigured() || !client) {
     return <Unavailable title={mode === "sign-up" ? "Sign-up is temporarily unavailable" : "Sign-in is temporarily unavailable"} />;
   }
-  const socialCallbackUrl = buildSocialCallbackUrl(mode === "sign-up" ? "/signup" : "/login", next);
+  const socialCallbackPath = `${mode === "sign-up" ? "/signup" : "/login"}${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   if (mode === "sign-up") {
     return (
       <div data-auth-provider="neon">
@@ -546,7 +567,7 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
         emailVerification={{ otp: true }}
         social={{ providers: [...SOCIAL_LOGIN_PROVIDERS] }}
         baseURL={typeof window === "undefined" ? "" : window.location.origin}
-        redirectTo={socialCallbackUrl}
+        redirectTo={socialCallbackPath}
         navigate={(href) => {
           const url = new URL(href, window.location.origin);
           if (url.origin !== window.location.origin) return;
@@ -561,7 +582,7 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
       >
         <AuthView
           path={mode}
-          callbackURL={socialCallbackUrl}
+          callbackURL={socialCallbackPath}
           redirectTo={next || "/workspace"}
           localization={{ SIGN_IN_ACTION: "Sign in" }}
           classNames={{

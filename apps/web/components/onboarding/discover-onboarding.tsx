@@ -471,6 +471,12 @@ export function DiscoverOnboarding({
               Open workbench <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           ) : null}
+          <a
+            href={`/onboarding/connect?next=${encodeURIComponent(destination || safeWorkspacePath(nextPath) || "/workspace/my-work")}`}
+            className="mt-4 block text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Open full onboarding & integrations setup
+          </a>
         </section>
       </div>
     </main>
