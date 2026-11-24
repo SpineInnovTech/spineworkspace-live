@@ -64,6 +64,9 @@ CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 # OAuth issuer is the shared auth server; resource is the MCP endpoint.
 OAUTH_ISSUER = "https://auth.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
+# Clerk owns OAuth for public /mcp; the original OAUTH_* values remain for private legacy flows.
+CLERK_OAUTH_ISSUER = "https://clerk.spineworkspace.com"
+MCP_RESOURCE_URL = "https://mcp.dev.spineworkspace.com/mcp"
 MCP_OAUTH_REQUIRED = "true"
 # The public OAuth/DCR flow stays off until browser identity is bound to an
 # active tenant membership. Gateway-authenticated product traffic is unaffected.
@@ -270,6 +273,8 @@ ENVIRONMENT = "test"
 CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.test.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.test.spineworkspace.com"
+CLERK_OAUTH_ISSUER = "https://clerk.spineworkspace.com"
+MCP_RESOURCE_URL = "https://mcp.test.spineworkspace.com/mcp"
 MCP_OAUTH_REQUIRED = "true"
 # Keep public authorization disabled until Clerk organization membership is
 # verified by the Gateway and bound server-side to the consent transaction.
