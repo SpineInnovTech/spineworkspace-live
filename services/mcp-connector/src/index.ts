@@ -568,13 +568,13 @@ app.get("/connectors/claude-desktop", async (c) => {
 // MCP server configuration endpoint
 app.get("/config/mcp-server", (c) => {
   const url = new URL(c.req.url);
-  const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
+  const resource = mcpResourceForPath("/mcp", c.env);
   return c.json({
     mcp_server: {
       protocol: "mcp-2025-03-26",
       discovery: "standard",
       auth: "oauth2",
-      oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
+      oauth_protected_resource: clerkProtectedResourceMetadataUrl(resource),
       providers: ["claude", "chatgpt", "perplexity", "cursor"],
       chatgpt: chatgptConnectorDescriptor({ bindings: c.env }),
       claude_desktop: claudeDesktopConnectorDescriptor({ bindings: c.env }),
