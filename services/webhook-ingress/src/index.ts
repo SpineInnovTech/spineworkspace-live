@@ -31,8 +31,18 @@ import {
   type IngressEnv,
   type IngressRuntime,
 } from "./ingress-runtime";
+import {
+  handleCanonicalSyncStatus,
+  handleCanonicalSyncWebhook,
+  handleSyncRunnerClaim,
+  handleSyncRunnerComplete,
+  processCanonicalSyncQueueMessage,
+  type CanonicalSyncEnv,
+  type CanonicalSyncJob,
+  type RepoSyncQueue,
+} from "./canonical-repo-sync";
 
-interface Env extends IngressEnv {
+interface Env extends IngressEnv, CanonicalSyncEnv {
   BFF: Fetcher;
   CONNECTOR: Fetcher;
   FOLDER_WATCHER?: Fetcher;
@@ -45,6 +55,12 @@ interface Env extends IngressEnv {
   SALESFORCE_WEBHOOK_SECRET?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   GITHUB_WEBHOOK_SECRET?: string;
+  GITHUB_SYNC_WEBHOOK_SECRET?: string;
+  GITHUB_APP_ID?: string;
+  GITHUB_APP_PRIVATE_KEY?: string;
+  SYNC_RUNNER_URL?: string;
+  SYNC_RUNNER_HMAC_SECRET?: string;
+  REPO_SYNC_QUEUE?: RepoSyncQueue;
   SLACK_SIGNING_SECRET?: string;
   NANGO_WEBHOOK_SECRET?: string;
 }
@@ -1065,4 +1081,24 @@ app.get("/config/:provider", async (c) => {
   return c.json({ provider, tenantId, ...config });
 });
 
-export default app;
+app.post("/webhooks/github/canonical-sync", (c) => handleCanonicalSyncWebhook(c));
+app.get("/internal/sync/status", (c) => handleCanonicalSyncStatus(c));
+app.post("/internal/sync/runner/claim", (c) => handleSyncRunnerClaim(c));
+app.post("/internal/sync/runner/complete", (c) => handleSyncRunnerComplete(c));
+
+export { app };
+
+export default {
+  fetch: app.fetch.bind(app),
+  request: app.request.bind(app),
+  async queue(batch: MessageBatch<CanonicalSyncJob>, env: Env): Promise<void> {
+    for (const msg of batch.messages) {
+      try {
+        await processCanonicalSyncQueueMessage(msg.body, env);
+        msg.ack();
+      } catch {
+        msg.retry();
+      }
+    }
+  },
+};

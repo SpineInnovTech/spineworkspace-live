@@ -18,11 +18,13 @@
  */
 
 export interface AuthEnv {
-  /** Opt-in bearer secret. When unset, the guard is disabled. */
+  /** Bearer secret. Required in test/production (fails closed with missing_config). */
   MCP_POOL_API_KEY?: string;
+  /** Runtime environment name. */
+  ENVIRONMENT?: string;
 }
 
-export type AuthResult = "disabled" | "ok" | "missing_token" | "invalid_token";
+export type AuthResult = "disabled" | "missing_config" | "ok" | "missing_token" | "invalid_token";
 
 /**
  * Constant-time string comparison. The length check leaks length (standard and
@@ -51,12 +53,17 @@ export function extractBearer(header: string | null | undefined): string | null 
 /**
  * Evaluate the API-key guard for a request.
  *
- * Returns "disabled" when no key is configured (opt-in: allow), "ok" when the
- * presented bearer matches, or a specific failure reason otherwise.
+ * In "test" or "production", fails closed with "missing_config" when no key is
+ * configured. In local/development environments, returns "disabled" when unset.
  */
 export function checkApiKey(env: AuthEnv, authHeader: string | null | undefined): AuthResult {
-  const configured = env.MCP_POOL_API_KEY;
-  if (!configured) return "disabled";
+  const configured = env.MCP_POOL_API_KEY?.trim();
+  if (!configured) {
+    if (env.ENVIRONMENT === "production" || env.ENVIRONMENT === "test") {
+      return "missing_config";
+    }
+    return "disabled";
+  }
   const token = extractBearer(authHeader);
   if (!token) return "missing_token";
   return timingSafeEqual(token, configured) ? "ok" : "invalid_token";

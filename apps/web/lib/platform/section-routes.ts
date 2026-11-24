@@ -39,6 +39,7 @@ const ALIASES: Record<string, PlatformSectionId> = {
   "capability-manager": "capability-manager",
   mcp: "mcp-pool",
   "mcp-pool": "mcp-pool",
+  "mcp-registry": "mcp-pool",
   models: "ai-models",
   "ai-models": "ai-models",
   agents: "ai-models",

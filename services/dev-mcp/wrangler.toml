@@ -20,8 +20,8 @@ workers_dev = false
 ENVIRONMENT = "production"
 DEV_REPO_ALLOWLIST = "SpineInnovTech/spineworkspace-live"
 DEV_BRANCH_PREFIX = "dev-mcp/"
-# Tenants allowed to use Dev MCP; empty means none. Set per environment.
-DEV_ALLOWED_TENANTS = ""
+# Tenants allowed to use Dev MCP; operator/dev tenants explicitly listed.
+DEV_ALLOWED_TENANTS = "iw-platform-operator"
 CLOUDFLARE_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 # HTTPS URL of the sandboxed runner (container). Empty until one is provisioned.
 DEV_RUNNER_URL = ""

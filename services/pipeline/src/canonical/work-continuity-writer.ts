@@ -351,7 +351,16 @@ export class DecisionCanonicalWriter {
           ${now}, ${now}, ${JSON.stringify(decision.metadata ?? {})}, ${intent?.revision ?? 0}, ${intent?.id ?? null}
         )
         ON CONFLICT (decision_id) DO UPDATE SET
+          title = EXCLUDED.title,
+          question = EXCLUDED.question,
+          decision = EXCLUDED.decision,
+          rationale = EXCLUDED.rationale,
+          decided_by = EXCLUDED.decided_by,
+          authority_basis = EXCLUDED.authority_basis,
+          decided_at = EXCLUDED.decided_at,
+          work_id = COALESCE(EXCLUDED.work_id, spine.decision_records.work_id),
           status = EXCLUDED.status,
+          metadata = EXCLUDED.metadata,
           updated_at = EXCLUDED.updated_at,
           write_revision = EXCLUDED.write_revision,
           write_intent_id = EXCLUDED.write_intent_id

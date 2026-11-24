@@ -41,6 +41,9 @@ CREATE INDEX IF NOT EXISTS idx_managed_connection_revocations_actor
 ALTER TABLE spine.managed_connection_revocations ENABLE ROW LEVEL SECURITY;
 
 -- Policy: tenant isolation
+DROP POLICY IF EXISTS managed_connection_revocations_tenant_isolation
+  ON spine.managed_connection_revocations;
+
 CREATE POLICY managed_connection_revocations_tenant_isolation
   ON spine.managed_connection_revocations
   USING (tenant_id = current_setting('app.current_tenant_id')::uuid);

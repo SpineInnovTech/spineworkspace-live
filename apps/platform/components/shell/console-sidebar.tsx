@@ -28,7 +28,7 @@ const marker = "shadow-[inset_3px_0_0_var(--iw-primary)]";
  */
 export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, collapsed, onToggleCollapsed, onClose }: {
   viewer: ViewerFacts; groups: NavGroup[]; controlGroup: NavGroup | null;
-  surface: "console" | "control"; isOpen: boolean; collapsed: boolean;
+  surface: ViewerFacts["surface"]; isOpen: boolean; collapsed: boolean;
   onToggleCollapsed: () => void; onClose: () => void;
 }) {
   const pathname = usePathname() ?? "/";
@@ -36,7 +36,8 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
   const [productOpen, setProductOpen] = useState(false);
   // The overlay on small screens always shows labels.
   const compact = collapsed && !isOpen;
-  const activeGroup = surface === "console" ? activeConsoleGroup(pathname, groups) : null;
+  const isControl = surface === "internal-control";
+  const activeGroup = !isControl ? activeConsoleGroup(pathname, groups) : null;
   const isOpenGroup = (group: NavGroup) => manual[group.id] ?? (activeGroup === group.id || group.defaultOpen);
   const isDestinationActive = (group: NavGroup, route: string) => matchesConsoleRoute(pathname, route) && !group.destinations.some((other) => other.route.length > route.length && matchesConsoleRoute(pathname, other.route));
   const scope = platformScopeLabel(viewer.tenantId, viewer.workspaceId);
@@ -69,15 +70,15 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
             className="flex w-full items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 text-left hover:border-border hover:bg-muted/50">
             <AppWindow className="size-4 shrink-0 text-link" aria-hidden="true" />
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold">{surface === "control" ? "Legacy Control Board" : "Platform"}</span>
+              <span className="block text-xs font-semibold">{isControl ? "Legacy Control Board" : "Platform"}</span>
               <span className="block text-[11px] text-muted-foreground">Product switcher</span>
             </span>
             <ChevronDown className={`size-3.5 shrink-0 text-muted-foreground ${productOpen ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
           {productOpen ? (
             <ul id="console-products" className="space-y-0.5 rounded-sm border border-border bg-card p-1.5 shadow-sm">
-              <li><Link href="/" onClick={onClose} className={`${item} ${surface === "console" ? selected : idle}`}>
-                <Boxes className="size-3.5" aria-hidden="true" />Platform{surface === "console" ? <Check className="ml-auto size-3.5" aria-hidden="true" /> : null}
+              <li><Link href="/" onClick={onClose} className={`${item} ${!isControl ? selected : idle}`}>
+                <Boxes className="size-3.5" aria-hidden="true" />Platform{!isControl ? <Check className="ml-auto size-3.5" aria-hidden="true" /> : null}
               </Link></li>
               {workbenchUrl ? <li><a href={workbenchUrl} referrerPolicy="no-referrer" rel="noreferrer" className={`${item} ${idle}`}>
                 <Users className="size-3.5" aria-hidden="true" />Human Workbench
@@ -87,7 +88,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
               </a></li> : null}
             </ul>
           ) : null}
-          {surface === "console" ? (
+          {!isControl ? (
             <Link href="/account" onClick={onClose} title={PLATFORM_SCOPE_TOOLTIP} aria-label={`Scope ${scope}, ${viewer.environment}`}
               className="flex w-full items-center gap-2 rounded-sm border border-border bg-background px-3 py-2 shadow-xs hover:bg-accent">
               <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -137,7 +138,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
             </button>
             {open ? <ul id={`nav-group-${group.id}`} className="space-y-0.5">
               {group.destinations.map((destination) => {
-                const current = surface === "console" && isDestinationActive(group, destination.route);
+                const current = !isControl && isDestinationActive(group, destination.route);
                 const ItemIcon = destinationIcon(destination.id, group.icon);
                 return <li key={destination.id}>
                   <Link href={destination.route} title={destination.description} onClick={onClose} aria-current={current ? "page" : undefined} className={`${item} ${current ? `${selected} ${marker}` : idle}`}>
@@ -160,11 +161,11 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
         </section> : null}
 
         {legacyControl ? <section className="mt-4 border-t border-border pt-3">
-          <Link href={legacyControl.route} onClick={onClose} title={surface === "control" ? "Legacy operator routes" : "Open the separately authorized Platform Console"} aria-label={compact ? legacyControl.label : undefined}
-            className={`${item} ${compact ? "justify-center px-0" : ""} ${surface === "control" ? selected : idle}`}>
+          <Link href={legacyControl.route} onClick={onClose} title={isControl ? "Legacy operator routes" : "Open the separately authorized Platform Console"} aria-label={compact ? legacyControl.label : undefined}
+            className={`${item} ${compact ? "justify-center px-0" : ""} ${isControl ? selected : idle}`}>
             <TerminalSquare className="size-4 shrink-0" aria-hidden="true" />{compact ? null : <span className="min-w-0 flex-1 truncate">{legacyControl.label}</span>}
           </Link>
-          {surface === "control" && !compact ? <ul className="mt-1 space-y-0.5">{legacyControl.destinations.map((destination) => {
+          {isControl && !compact ? <ul className="mt-1 space-y-0.5">{legacyControl.destinations.map((destination) => {
             const current = isDestinationActive(legacyControl, destination.route);
             return <li key={destination.id}><Link href={destination.route} onClick={onClose} aria-current={current ? "page" : undefined} className={`${item} pl-9 ${current ? `${selected} ${marker}` : idle}`}>{destination.label}</Link></li>;
           })}</ul> : null}
@@ -175,7 +176,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
         {compact ? <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-link" title={viewer.userId}>
           <span aria-hidden="true">{initials}</span><span className="sr-only">{viewer.userId}</span>
         </span> : <>
-          {surface === "console" ? (
+          {!isControl ? (
             <Link href="/account" onClick={onClose} className="flex w-full items-center gap-2 rounded-sm px-2 py-2 hover:bg-accent">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-link" aria-hidden="true">{initials}</span>
               <span className="min-w-0 flex-1">

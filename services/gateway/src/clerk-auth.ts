@@ -1,10 +1,7 @@
 /**
- * @deprecated Clerk authentication adapter is DEPRECATED. Neon Auth is the
- * product login authority (ADR-2026-11-03-01); Descope is scoped to
- * host-credential exchange only, not login. Retained temporarily as an
- * archived compatibility stub. Do not use for new endpoints or routing.
- * Canonical session verification in Gateway is Neon Auth principal handling
- * (`auth.ts`) plus `@spineworkspace/types`.
+ * Clerk authentication adapter (common One Auth across auth/app/platform/cs/gateway).
+ * Gateway session verification uses this module alongside Neon Auth so any
+ * `.spineworkspace.com` surface can authenticate with Clerk `__session` or `iw_session`.
  *
  * Frontend/vis-ui ownership: browser session acquisition is handled elsewhere.
  * This module owns server-side session validation and principal mapping only.
@@ -12,6 +9,27 @@
  * Clerk JWT verification uses the JWKS endpoint:
  * https://spineworkspace.com/clerk/.well-known/jwks.json
  */
+
+export const DEFAULT_CLERK_AUTHORIZED_PARTIES = [
+  "https://auth.spineworkspace.com",
+  "https://app.spineworkspace.com",
+  "https://platform.spineworkspace.com",
+  "https://cs.spineworkspace.com",
+  "https://gateway.spineworkspace.com",
+  "https://mcp.spineworkspace.com",
+  "https://spine.spineworkspace.com",
+] as const;
+
+export function resolveClerkAuthorizedParties(raw?: string): string[] {
+  const parties = new Set<string>(DEFAULT_CLERK_AUTHORIZED_PARTIES);
+  if (raw) {
+    for (const part of raw.split(",")) {
+      const normalized = part.trim().replace(/\/+$/, "");
+      if (normalized) parties.add(normalized);
+    }
+  }
+  return [...parties];
+}
 
 
 export type Surface = "spineworkspace-web" | "spineworkspace-api" | "iw-mcp";
@@ -112,21 +130,24 @@ export function classifyTenantFromClerk(_email?: string, _customerZeroDomain?: s
  */
 export async function verifyClerkToken(
   token: string,
-  clerkSecretKey: string
+  clerkSecretKey: string,
+  options?: { authorizedParties?: readonly string[] }
 ): Promise<ClerkPrincipal | null> {
   try {
-    // Clerk provides a session verification endpoint
-    // POST https://api.clerk.com/v1/sessions/:session_id/verify
-    // But for JWT verification, we use the JWKS endpoint
-
-    // For now, we'll use Clerk's backend API to verify the session
-    // This is more reliable than JWT verification for server-side
-
     // Extract session ID from JWT (Clerk puts it in the 'sid' claim)
     const payload = decodeJwtPayload(token);
     if (!payload?.sid) {
       console.error("[Clerk Auth] No session ID in token");
       return null;
+    }
+
+    if (typeof payload.azp === "string" && /^https?:\/\//i.test(payload.azp)) {
+      const allowed = options?.authorizedParties ?? DEFAULT_CLERK_AUTHORIZED_PARTIES;
+      const normalizedAzp = payload.azp.trim().replace(/\/+$/, "");
+      if (!allowed.includes(normalizedAzp)) {
+        console.error("[Clerk Auth] Unauthorized party (azp):", normalizedAzp);
+        return null;
+      }
     }
 
     // Verify session with Clerk API

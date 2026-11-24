@@ -452,7 +452,7 @@ export function MCPConnectionHub() {
               className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"
               aria-hidden="true"
             />
-            MCP Pool — Live
+            MCP Registry — Live
           </div>
           <h1 className="text-3xl font-bold text-foreground text-balance">
             Connect any AI to your Spine
@@ -549,7 +549,7 @@ export function MCPConnectionHub() {
           <h2 className="font-semibold text-foreground mb-2">Why one connection works</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             The AI runtime never touches your source systems. When Claude calls{" "}
-            <code className="font-mono text-primary text-xs">spine.query</code>, the MCP Pool routes
+            <code className="font-mono text-primary text-xs">spine.query</code>, the MCP Registry routes
             through the SpineWorkspace Gateway → Integration Manager → Fortress Spine. The data
             returned is canonical — de-duplicated, governed, and provenance-tracked regardless of
             whether it originated from HubSpot, Salesforce, a CSV, or any other connector. The AI

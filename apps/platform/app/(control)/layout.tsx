@@ -30,7 +30,7 @@ export default async function ControlLayout({ children }: { children: React.Reac
     platformOwner: true,
     environment: viewer.environment,
     via: viewer.via,
-  surface: "customer-platform",
+    surface: "internal-control",
   };
 
   return (
@@ -39,7 +39,7 @@ export default async function ControlLayout({ children }: { children: React.Reac
       viewer={facts}
       groups={[]}
       controlGroup={CONTROL_NAV_GROUP}
-      surface="control"
+      surface="internal-control"
       session={{ authUrl: consoleAuthUrl() }}
     >
       <ControlBoundaryNotice consoleUrl={operatorConsoleUrl(process.env.PLATFORM_CONSOLE_URL)} />

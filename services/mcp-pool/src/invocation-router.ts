@@ -12,6 +12,11 @@ import type {
   CapabilityResolution,
   InvocationErrorCode,
 } from "./types";
+import {
+  isConsequentialCapability,
+  verifyEffectiveInvocation,
+  type EffectiveAuthorizationEnvelope,
+} from "./effective-auth";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -35,7 +40,8 @@ export class InvocationRouter {
 
   async invoke(
     request: InvocationRequest,
-    bindingResolver: (bindingName: string) => Fetcher | undefined
+    bindingResolver: (bindingName: string) => Fetcher | undefined,
+    options: { requireGovernedWrites?: boolean; poolApiKey?: string; serviceSecret?: string } = {}
   ): Promise<InvocationResult> {
     const start = performance.now();
     const correlationId = correlationIdFor(request);
@@ -51,6 +57,42 @@ export class InvocationRouter {
           status: "error",
           code: governanceErrorCode(resolutionOrError.error),
           error: resolutionOrError.error,
+          correlationId,
+          durationMs: durationSince(start),
+        };
+      }
+
+      const effectiveEnvelope = request.context.effectiveAuthorization as
+        | EffectiveAuthorizationEnvelope
+        | undefined;
+      if (effectiveEnvelope) {
+        const effectiveDecision = verifyEffectiveInvocation(effectiveEnvelope, request.context);
+        if (!effectiveDecision.allowed) {
+          return {
+            status: "error",
+            code: effectiveDecision.code,
+            error: effectiveDecision.error,
+            correlationId,
+            durationMs: durationSince(start),
+          };
+        }
+      } else if (
+        options.requireGovernedWrites &&
+        isConsequentialCapability(request.capability) &&
+        !(
+          typeof request.context.executionPlanId === "string" &&
+          request.context.executionPlanId.trim().length > 0
+        ) &&
+        !(
+          typeof request.context.workId === "string" &&
+          request.context.workId.trim().length > 0
+        ) &&
+        request.context.tenantId.trim() !== "iw-platform-operator"
+      ) {
+        return {
+          status: "error",
+          code: "governance_denied",
+          error: "governed_execution_plan_or_effective_authorization_required",
           correlationId,
           durationMs: durationSince(start),
         };
@@ -75,13 +117,19 @@ export class InvocationRouter {
       const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
       try {
+        const downstreamHeaders: Record<string, string> = {
+          "Content-Type": "application/json",
+          "x-correlation-id": correlationId,
+          "x-tenant-id": request.context.tenantId,
+          "x-user-id": request.context.userId,
+          ...(request.context.workspaceId ? { "x-workspace-id": String(request.context.workspaceId) } : {}),
+          ...(options.poolApiKey ? { Authorization: `Bearer ${options.poolApiKey}` } : {}),
+          ...(options.serviceSecret ? { "x-service-secret": options.serviceSecret } : {}),
+        };
         const response = await target.fetch(
           new Request("http://mcp/invoke", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-correlation-id": correlationId,
-            },
+            headers: downstreamHeaders,
             body: JSON.stringify({
               capability: request.capability,
               version: request.version,

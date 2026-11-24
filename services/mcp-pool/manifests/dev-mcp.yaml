@@ -41,3 +41,18 @@ capabilities:
   - name: dev.manifest.prepare
     version: 1.0.0
     description: Prepare deployment manifests, verification gates, and rollback plans
+  - name: dev.agent.discover
+    version: 1.0.0
+    description: Discover available development agents and free-model routing capabilities
+  - name: dev.agent.delegate
+    version: 1.0.0
+    description: Delegate bounded coding tasks on isolated dev branches to the sandboxed runner
+  - name: dev.task.status
+    version: 1.0.0
+    description: Inspect status of delegated Dev MCP tasks
+  - name: dev.task.result
+    version: 1.0.0
+    description: Retrieve scrubbed results and check output for delegated Dev MCP tasks
+  - name: dev.contract.evidence
+    version: 1.0.0
+    description: Collect contract digests and verification evidence from allowlisted files

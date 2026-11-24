@@ -2187,7 +2187,12 @@
         "dev.lovable.inspect",
         "dev.deploy.inspect",
         "dev.design.inspect",
-        "dev.manifest.prepare"
+        "dev.manifest.prepare",
+        "dev.agent.discover",
+        "dev.agent.delegate",
+        "dev.task.status",
+        "dev.task.result",
+        "dev.contract.evidence"
       ],
       "binding_key": "spineworkspace-dev-mcp",
       "known_aliases": [

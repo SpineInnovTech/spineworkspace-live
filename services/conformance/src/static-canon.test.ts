@@ -509,6 +509,8 @@ describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical depende
           "packages/contracts/src/infrastructure/model-gateway.ts",
           "packages/contracts/src/infrastructure/index.ts",
           "packages/cloudflare-adapters/",
+          // Isolated engineering-plane dev adapter bootstrap (iw-platform-operator only).
+          "services/dev-mcp/",
         ],
       }
     );

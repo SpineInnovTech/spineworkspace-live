@@ -1,16 +1,13 @@
 /**
  * Platform session seam (server-side).
  *
- * `iw_session` is the canonical platform session cookie. It carries the
- * Neon Auth session JWT. The browser never authors tenant, user, role, or
- * organization: the Gateway resolves the principal from this credential.
- *
- * `DS` remains a legacy cookie name accepted by readers. New sign-in writes
- * `iw_session` only.
+ * `iw_session` is the canonical platform session cookie, alongside Clerk `__session`
+ * and legacy `DS` during session handoff. The browser never authors tenant, user,
+ * role, or organization: the Gateway resolves the principal from this credential.
  */
 
 export const PLATFORM_SESSION_COOKIE = "iw_session";
-const SESSION_COOKIE_CANDIDATES = [PLATFORM_SESSION_COOKIE, "DS"] as const;
+const SESSION_COOKIE_CANDIDATES = [PLATFORM_SESSION_COOKIE, "DS", "__session"] as const;
 
 /** Read a single cookie value out of a raw `Cookie` header. */
 export function readCookieValue(

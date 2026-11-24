@@ -28,9 +28,9 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
     description: "Authorized semantic capability routes from connected-ecosystem evidence; plans use Govern.",
   },
   "mcp-pool": {
-    title: "MCP Pool",
+    title: "MCP Registry",
     description:
-      "MCP servers, tools, capability mappings, runtime health, and binding eligibility. This page does not connect providers.",
+      "Canonical MCP registry entries, servers, tools, capability mappings, runtime health, and binding eligibility. This page does not connect providers.",
   },
   "ai-models": {
     title: "AI Models",

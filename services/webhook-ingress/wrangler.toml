@@ -43,6 +43,11 @@ database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
+# Canonical one-way Git synchronization queue
+[[queues.producers]]
+queue = "canonical-repo-sync"
+binding = "REPO_SYNC_QUEUE"
+
 [vars]
 ENVIRONMENT = "dev"
 INGRESS_PUBLIC_BASE_URL = "https://ingress.dev.spineworkspace.com"
@@ -83,6 +88,10 @@ database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 queue = "pipeline-process-test"
 binding = "PIPELINE_QUEUE"
 
+[[env.test.queues.producers]]
+queue = "canonical-repo-sync-test"
+binding = "REPO_SYNC_QUEUE"
+
 [env.prod]
 name = "spineworkspace-webhook-ingress"
 
@@ -113,6 +122,10 @@ database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 [[env.prod.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "canonical-repo-sync"
+binding = "REPO_SYNC_QUEUE"
 
 [dev]
 inspector_port = 9259
