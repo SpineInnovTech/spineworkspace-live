@@ -174,6 +174,33 @@ describe("Clerk auth and existing governed MCP dispatch", () => {
     expect((await request(env, "opaque-session-token")).status).toBe(401);
   });
 
+  it("never admits the Gateway-only internal scope from a Clerk OAuth grant", async () => {
+    authenticateRequest.mockResolvedValue({
+      isAuthenticated: true,
+      toAuth: () => ({
+        tokenType: "oauth_token", userId: "clerk-user",
+        clientId: "clerk-client", scopes: ["continuity:read", "internal"],
+      }),
+    });
+    const { env } = environment();
+    expect((await request(env, token())).status).toBe(401);
+  });
+
+  it("keeps ChatGPT's advertised MCP resource and issuer aligned", async () => {
+    const { chatgptConnectorDescriptor } = await import("./chatgpt-connector");
+    const { env } = environment();
+    const descriptor = chatgptConnectorDescriptor({
+      bindings: {
+        MCP_RESOURCE_URL: env.MCP_RESOURCE_URL,
+        CLERK_OAUTH_ISSUER: env.CLERK_OAUTH_ISSUER,
+        MCP_GATEWAY_URL: "https://gateway.spineworkspace.com",
+        AUTH_ORIGIN: "https://auth.spineworkspace.com",
+      },
+    });
+    expect(descriptor.mcp_url).toBe(resource);
+    expect(descriptor.authorization_server).toBe(issuer);
+  });
+
   it("rejects opaque tokens that fail resource-aware Clerk introspection", async () => {
     authenticateRequest.mockResolvedValue({ isAuthenticated: false });
     const { env } = environment();
