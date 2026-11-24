@@ -3,6 +3,7 @@ import hostAdapters from "../../../config/hosts/host-adapters.json";
 import { resolveIdentityPrincipal } from "./identity-principal";
 import {
   CONNECTED_LOVABLE_PROJECT,
+  CONNECTED_LOVABLE_PROJECTS,
   clearLovableCloudJwksCache,
   isRegisteredLoginHost,
   resolveLovableCloudPrincipal,
@@ -33,9 +34,17 @@ function db(row: unknown) {
 
 describe("connected Lovable project", () => {
   it("records the project the platform connects to", () => {
-    const lovable = (hostAdapters.adapters as Array<{ id: string; project_id?: string }>).find((adapter) => adapter.id === "lovable");
+    const lovable = (hostAdapters.adapters as Array<{ id: string; project_id?: string; project_ids?: string[] }>).find((adapter) => adapter.id === "lovable");
     expect(lovable?.project_id).toBe(CONNECTED_LOVABLE_PROJECT.id);
     expect(CONNECTED_LOVABLE_PROJECT.editorUrl).toBe(`https://lovable.dev/projects/${CONNECTED_LOVABLE_PROJECT.id}`);
+    expect(CONNECTED_LOVABLE_PROJECTS.accountSuccess.id).toBe("7961e42c-9b6e-465a-aaa1-e798fdba1f14");
+    expect(CONNECTED_LOVABLE_PROJECTS.accountSuccess.editorUrl).toBe("https://lovable.dev/projects/7961e42c-9b6e-465a-aaa1-e798fdba1f14");
+    expect(CONNECTED_LOVABLE_PROJECTS.platformConsole.id).toBe("801cd4e6-d812-43c6-809c-4a0bbb6bc210");
+    expect(CONNECTED_LOVABLE_PROJECTS.platformConsole.editorUrl).toBe("https://lovable.dev/projects/801cd4e6-d812-43c6-809c-4a0bbb6bc210");
+    expect(lovable?.project_ids).toEqual([
+      CONNECTED_LOVABLE_PROJECTS.accountSuccess.id,
+      CONNECTED_LOVABLE_PROJECTS.platformConsole.id,
+    ]);
   });
 });
 

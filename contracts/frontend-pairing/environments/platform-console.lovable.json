@@ -4,22 +4,19 @@
   "experience": "Platform Console",
   "tool": "lovable",
   "project": {
-    "id": "d407f1ea-703d-4efc-b2c2-0994d27cb1c6",
-    "name": "Platform Spine",
+    "id": "801cd4e6-d812-43c6-809c-4a0bbb6bc210",
+    "name": "Platform Spine (archive-to-app-bridge-85)",
     "workspaceId": "Mf4ZDHnsDeSxhqOEWm6y",
-    "editorUrl": "https://lovable.dev/projects/d407f1ea-703d-4efc-b2c2-0994d27cb1c6",
+    "editorUrl": "https://lovable.dev/projects/801cd4e6-d812-43c6-809c-4a0bbb6bc210",
     "stack": "TanStack Start, TypeScript, Tailwind, shadcn/ui, Drizzle"
   },
   "repository": {
-    "github": "SpineInnovTech/platform-spine-4b48d588",
-    "mirror": "NirmalPrinceJ/platform-spine",
-    "branch": "main",
-    "commit": "3fc31113988f6e19e3fb54ecd274139f94ccbfe0",
-    "note": "Two repositories hold this commit. Keep one before production."
+    "github": "NirmalPrinceJ/archive-to-app-bridge-85",
+    "branch": "main"
   },
   "environments": {
     "development": {
-      "host": "id-preview--d407f1ea-703d-4efc-b2c2-0994d27cb1c6.lovable.app",
+      "host": "id-preview--801cd4e6-d812-43c6-809c-4a0bbb6bc210.lovable.app",
       "use": "Lovable preview and drafts",
       "oneAuthSessionReachable": false
     },
@@ -28,10 +25,10 @@
       "use": "A restricted-audience published host under spineworkspace.com. Requires approval."
     },
     "production": {
-      "currentHost": "platform.spineinnovtech.com",
+      "currentHost": "platform.spineworkspace.com",
+      "lovableHost": "archive-to-app-bridge-85.lovable.app",
       "targetHost": "platform.spineworkspace.com",
-      "targetStatus": "Not approved. platform.spineworkspace.com is served by Worker spineworkspace-platform.",
-      "note": "The current host is outside spineworkspace.com, so the One Auth session cookie does not reach it."
+      "targetStatus": "Active. Paired with One Auth and canonical Gateway."
     }
   },
   "platform": {
@@ -55,8 +52,8 @@
       "scope": "server",
       "secret": false,
       "required": false,
-      "default": "iw_session,DS",
-      "presence": "used by the predecessor project; unverified here",
+      "default": "iw_session,DS,__session",
+      "presence": "used by One Auth middleware and gateway",
       "purpose": "Names of the One Auth session cookies the server may read."
     },
     {
