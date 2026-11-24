@@ -27,10 +27,10 @@
       "use": "A restricted-audience published host under spineworkspace.com is needed so the One Auth session reaches it. Requires approval."
     },
     "production": {
-      "currentHost": "business-cockpit.spineworkspace.com",
-      "lovableHost": "start-bloom-now.lovable.app",
-      "targetHost": "app.spineworkspace.com",
-      "targetStatus": "Not approved. app.spineworkspace.com is served by Worker spineworkspace-web."
+      "currentHost": "cs.spineworkspace.com",
+      "lovableHost": "account-success.lovable.app",
+      "targetHost": "cs.spineworkspace.com",
+      "targetStatus": "Active. Paired with One Auth and canonical Gateway."
     }
   },
   "platform": {
@@ -57,7 +57,7 @@
       "scope": "server",
       "secret": false,
       "required": false,
-      "default": "iw_session",
+      "default": "iw_session,DS,__session",
       "presence": "introduced by the pairing proof",
       "purpose": "Names of the One Auth session cookies the server may read."
     },

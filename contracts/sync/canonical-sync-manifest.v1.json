@@ -9,6 +9,8 @@
   "consumers": {
     "archive-to-app-bridge-85": {
       "repository": "NirmalPrinceJ/archive-to-app-bridge-85",
+      "lovableProjectId": "801cd4e6-d812-43c6-809c-4a0bbb6bc210",
+      "lovableEditorUrl": "https://lovable.dev/projects/801cd4e6-d812-43c6-809c-4a0bbb6bc210",
       "defaultBranch": "main",
       "deliveryMode": "pr_then_lovable_git_sync",
       "lockFile": "spine-contract.lock.json",
@@ -17,6 +19,8 @@
     },
     "account-success": {
       "repository": "NirmalPrinceJ/account-success",
+      "lovableProjectId": "7961e42c-9b6e-465a-aaa1-e798fdba1f14",
+      "lovableEditorUrl": "https://lovable.dev/projects/7961e42c-9b6e-465a-aaa1-e798fdba1f14",
       "defaultBranch": "main",
       "deliveryMode": "pr_then_application_release",
       "lockFile": "spine-contract.lock.json",
