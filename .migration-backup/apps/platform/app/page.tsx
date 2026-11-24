@@ -48,7 +48,7 @@ export default function PublicPlatformPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link className={styles.brand} href="/" aria-label="SpineWorkspace home">
-          <LogoMark size="sm" aria-label="SpineWorkspace" />
+          <LogoMark src={`${process.env.NEXT_BASE_PATH || ""}/logo-primary.svg`} size="sm" aria-label="SpineWorkspace" />
           <span>SpineWorkspace</span>
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
@@ -254,7 +254,7 @@ export default function PublicPlatformPage() {
 
       <footer className={styles.footer}>
         <Link className={styles.footerBrand} href="/" aria-label="SpineWorkspace home">
-          <LogoMark size="sm" aria-label="SpineWorkspace" />
+          <LogoMark src={`${process.env.NEXT_BASE_PATH || ""}/logo-primary.svg`} size="sm" aria-label="SpineWorkspace" />
           <span>SpineWorkspace</span>
         </Link>
         <span className={styles.footerNote}>A shared governance and context layer for work.</span>
