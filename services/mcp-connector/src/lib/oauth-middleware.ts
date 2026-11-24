@@ -51,7 +51,7 @@ export async function oauthResourceMiddleware(
   // The public MCP boundary uses only Clerk OAuth access tokens. Preserve the
   // existing Gateway service-binding trust path, but never trust cf-worker,
   // X-MCP-Key, tenant/role headers or legacy JWTs from the public Internet.
-  if (path === "/mcp" || (path === "/" && c.req.method === "POST")) {
+  if (path === "/mcp" || path.startsWith("/mcp/") || (path === "/" && c.req.method === "POST")) {
     const secretRaw = c.env.GATEWAY_CONNECTOR_AUTH_SECRET as unknown;
     const secret = typeof secretRaw === "string"
       ? secretRaw
