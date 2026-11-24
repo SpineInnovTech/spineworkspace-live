@@ -1,6 +1,9 @@
 "use client";
 
-import { Panel, Badge, Tabs, TabsList, TabsTrigger, TabsContent } from "@spineworkspace/design-system/primitives";
+import { useMemo, useState } from "react";
+import { Panel, Badge } from "@spineworkspace/design-system/primitives";
+
+export type EvidenceVerification = "mock-validated" | "production-verified";
 
 export interface EvidenceItem {
   id: string;
@@ -8,76 +11,82 @@ export interface EvidenceItem {
   type: string;
   timestamp: string;
   summary: string;
-  verified: "mock-validated" | "production-verified";
+  verified: EvidenceVerification;
   contractName?: string;
 }
 
 export interface EvidenceRailProps {
   evidence: EvidenceItem[];
   title?: string;
-  filter?: "all" | "mock-validated" | "production-verified";
 }
 
-export function EvidenceRail({ evidence, title = "Evidence Rail", filter = "all" }: EvidenceRailProps) {
-  const filtered = filter === "all"
-    ? evidence
-    : evidence.filter(e => e.verified === filter);
+/** Evidence rail distinguishing mock-validated vs production-verified reads. */
+export function EvidenceRail({ evidence, title = "Evidence rail" }: EvidenceRailProps) {
+  const [filter, setFilter] = useState<"all" | EvidenceVerification>("all");
+  const filtered = useMemo(
+    () => (filter === "all" ? evidence : evidence.filter((item) => item.verified === filter)),
+    [evidence, filter]
+  );
+  const mockCount = evidence.filter((item) => item.verified === "mock-validated").length;
+  const prodCount = evidence.filter((item) => item.verified === "production-verified").length;
 
   return (
-    <Panel title={title} description={`${filtered.length} evidence items ${filter !== "all" ? `(${filter})` : ""}`}>
-      <div className="space-y-2">
-        <div className="flex gap-2 mb-4">
-          <button
-            className={`px-3 py-1 rounded text-sm ${filter === "all" ? "bg-primary text-primary-foreground" : "bg-gray-100"}`}
-            onClick={() => {}}
-          >
-            All ({evidence.length})
-          </button>
-          <button
-            className={`px-3 py-1 rounded text-sm ${filter === "mock-validated" ? "bg-primary text-primary-foreground" : "bg-gray-100"}`}
-            onClick={() => {}}
-          >
-            Mock-Validated ({evidence.filter(e => e.verified === "mock-validated").length})
-          </button>
-          <button
-            className={`px-3 py-1 rounded text-sm ${filter === "production-verified" ? "bg-primary text-primary-foreground" : "bg-gray-100"}`}
-            onClick={() => {}}
-          >
-            Production-Verified ({evidence.filter(e => e.verified === "production-verified").length})
-          </button>
+    <Panel title={title} description={`${filtered.length} of ${evidence.length} items shown`}>
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <FilterChip active={filter === "all"} onClick={() => setFilter("all")} label={`All (${evidence.length})`} />
+          <FilterChip
+            active={filter === "mock-validated"}
+            onClick={() => setFilter("mock-validated")}
+            label={`Mock-validated (${mockCount})`}
+          />
+          <FilterChip
+            active={filter === "production-verified"}
+            onClick={() => setFilter("production-verified")}
+            label={`Production-verified (${prodCount})`}
+          />
         </div>
 
-        <div className="space-y-2">
-          {filtered.map((item, i) => (
-            <div key={i} className="flex items-start gap-4 p-3 border rounded-lg">
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <span className={`px-2 py-1 rounded text-xs ${
-                  item.verified === "mock-validated"
-                    ? "bg-blue-100 text-blue-800"
-                    : "bg-green-100 text-green-800"
-                }`}>
-                  {item.verified === "mock-validated" ? "Mock" : "Prod"}
-                </span>
-                {item.contractName && (
-                  <Badge variant="outline" className="text-xs">{item.contractName}</Badge>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs">{item.source}</Badge>
-                  <Badge variant="outline" className="text-xs">{item.type}</Badge>
+        {filtered.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
+            No evidence items for this filter.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {filtered.map((item) => (
+              <div key={item.id} className="flex flex-wrap items-start gap-3 rounded-lg border border-border p-3">
+                <Badge variant={item.verified === "production-verified" ? "success" : "info"}>
+                  {item.verified === "production-verified" ? "Prod" : "Mock"}
+                </Badge>
+                {item.contractName ? <Badge variant="outline">{item.contractName}</Badge> : null}
+                <Badge variant="neutral">{item.source}</Badge>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium break-words">{item.summary}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.type} · {item.timestamp}
+                  </p>
                 </div>
-                <p className="text-sm mt-1">{item.summary}</p>
-                <p className="text-xs text-muted-foreground mt-1">{item.timestamp}</p>
               </div>
             ))}
-          {filtered.length === 0 && (
-            <p className="text-muted-foreground text-center py-8">
-              No evidence items {filter !== "all" ? `(${filter})` : ""}
-            </p>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </Panel>
+  );
+}
+
+function FilterChip({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={
+        active
+          ? "rounded-md bg-primary px-3 py-1 text-sm text-primary-foreground"
+          : "rounded-md bg-muted px-3 py-1 text-sm text-foreground"
+      }
+    >
+      {label}
+    </button>
   );
 }

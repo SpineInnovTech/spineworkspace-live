@@ -1,6 +1,6 @@
 "use client";
 
-import { Panel, Badge, Progress } from "@spineworkspace/design-system/primitives";
+import { Panel, Badge, Progress, HealthBadge } from "@spineworkspace/design-system/primitives";
 
 export interface AccountHealthShape {
   overall: number;
@@ -11,58 +11,64 @@ export interface AccountHealthShape {
   thresholds: { critical: number; warning: number; healthy: number };
 }
 
+function trendMark(trend: AccountHealthShape["trend"]): string {
+  if (trend === "up") return "↑";
+  if (trend === "down") return "↓";
+  return "→";
+}
+
+function healthStatus(score: number): "healthy" | "degraded" | "unknown" {
+  if (score >= 80) return "healthy";
+  if (score >= 60) return "degraded";
+  return "unknown";
+}
+
+/** Health card for Account Success — pure presentational; data comes from the caller. */
 export function AccountHealthCard({ health }: { health: AccountHealthShape }) {
-  const getStatusColor = (score: number) => {
-    if (score >= 80) return "bg-green-100 text-green-800";
-    if (score >= 60) return "bg-yellow-100 text-yellow-800";
-    return "bg-red-100 text-red-800";
-  };
-
-  const getTrendIcon = (trend: "up" | "down" | "stable") => {
-    if (trend === "up") return "↑";
-    if (trend === "down") return "↓";
-    return "→";
-  };
-
   return (
-    <Panel title="Account Health" description={`${health.overall}/100 ${getTrendIcon(health.trend)}`}>
+    <Panel
+      title="Account health"
+      description={`${health.overall}/100 ${trendMark(health.trend)} · adoption ${health.adoption}%`}
+    >
       <div className="space-y-4">
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <p className="text-sm text-muted-foreground">Overall Score</p>
-            <p className={`text-3xl font-bold ${getStatusColor(health.overall)}`}>
-              {health.overall}/100
+            <p className="text-sm text-muted-foreground">Overall score</p>
+            <p className="text-3xl font-semibold tabular-nums">{health.overall}/100</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Product adoption</p>
+            <p className="text-3xl font-semibold tabular-nums">{health.adoption}%</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Feature usage</p>
+            <p className="text-3xl font-semibold tabular-nums">
+              {health.featureUsage.used}/{health.featureUsage.total}
             </p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">Product Adoption</p>
-            <p className="text-3xl font-bold">{health.adoption}%</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">Feature Usage</p>
-            <p className="text-3xl font-bold">{health.featureUsage.used}/{health.featureUsage.total}</p>
           </div>
         </div>
 
-        <Progress value={health.overall} max={100} className="h-3" />
+        <Progress value={health.overall} aria-label="Overall health score" />
 
-        <div className="grid grid-cols-2 gap-4 text-sm">
+        <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <div>
-            <p className="text-muted-foreground">Last Activity</p>
+            <p className="text-muted-foreground">Last activity</p>
             <p>{health.lastActivity}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Thresholds</p>
-            <p>Critical: {health.thresholds.critical} | Warning: {health.thresholds.warning} | Healthy: {health.thresholds.healthy}+</p>
+            <p>
+              Critical ≤{health.thresholds.critical} · Warning ≤{health.thresholds.warning} · Healthy ≥
+              {health.thresholds.healthy}
+            </p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Badge variant={health.overall >= 80 ? "primary" : health.overall >= 60 ? "secondary" : "destructive"}>
-            {health.overall >= 80 ? "Healthy" : health.overall >= 60 ? "At Risk" : "Critical"}
-          </Badge>
-          <Badge variant="outline">Trend: {health.trend}</Badge>
+          <HealthBadge status={healthStatus(health.overall)} />
+          <Badge variant="info">Trend {health.trend}</Badge>
         </div>
       </div>
-    );
+    </Panel>
+  );
 }

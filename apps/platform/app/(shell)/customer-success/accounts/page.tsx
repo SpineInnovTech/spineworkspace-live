@@ -1,43 +1,55 @@
+import Link from "next/link";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { getViewer } from "@/lib/server/viewer";
-import { Panel, Banner } from "@spineworkspace/design-system/primitives";
-import Link from "next/link";
+import { Banner, Panel, Badge } from "@spineworkspace/design-system/primitives";
+import { listMockAccounts } from "@/lib/workbench/account-success-fixtures";
+import { UnifiedLauncher } from "@/components/workbench-framework";
 
 export const dynamic = "force-dynamic";
 
-export default function AccountSuccessPage() {
+export default async function AccountSuccessPage() {
+  const viewer = await getViewer();
+  if (!viewer) return <SessionRecovery />;
+
+  const accounts = listMockAccounts();
+
   return (
     <ConsolePage
       route="/customer-success/accounts"
       title="Account Success"
       description="Account 360, health scores, adoption, renewals, risks"
     >
-      <Banner variant="info" title="Account Success Workbench — Contract Pending">
-        This workbench requires the <code>account-360</code> read contract. Currently showing mock structure.
-        Connect to authenticated Gateway when contract is published.
-      </Banner>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Link href="/customer-success/accounts/ACC-001">
-          <Panel title="Account 360 (ACC-001)" description="Acme Corporation — Enterprise" className="h-full hover:border-primary transition-colors cursor-pointer">
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Entity360 projection with relationships</p>
-              <p className="text-sm text-muted-foreground">Health score: 87/100 ↑</p>
-              <p className="text-sm text-muted-foreground">Adoption: 78% (Enterprise tier)</p>
-              <p className="text-sm text-muted-foreground">Renewal: 2025-Q3 — $180K ARR</p>
-            </div>
-          </Panel>
-        </Link>
-        <Link href="/customer-success/accounts/ACC-002">
-          <Panel title="Account 360 (ACC-002)" description="Globex Industries — Mid-Market" className="h-full hover:border-primary transition-colors cursor-pointer">
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Entity360 projection with relationships</p>
-              <p className="text-sm text-muted-foreground">Health score: 62/100 ⚠️</p>
-              <p className="text-sm text-muted-foreground">Adoption: 45% (Growth tier)</p>
-              <p className="text-sm text-muted-foreground">Renewal: 2025-Q1 — $42K ARR</p>
-            </div>
-          </Panel>
-        </Link>
+      <div className="space-y-4">
+        <Banner variant="info" title="Account Success Workbench — contract pending">
+          Requires the <code>account-360</code> read contract. List and detail use mock-validated fixtures until
+          the Gateway contract is published. Authenticated shell/session remains production path.
+        </Banner>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {accounts.map((account) => (
+            <Link key={account.id} href={`/customer-success/accounts/${account.id}`} className="block">
+              <Panel
+                title={`${account.name} (${account.id})`}
+                description={`${account.tier} · ${account.arr}`}
+                className="h-full cursor-pointer transition-colors hover:border-primary"
+              >
+                <div className="space-y-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Badge variant="info">Health {account.health.overall}/100</Badge>
+                    <Badge variant="neutral">Adoption {account.health.adoption}%</Badge>
+                    <Badge variant="outline">Renewal {account.renewal}</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Entity360 · evidence rail · Twin proposals on shared Account ID
+                  </p>
+                </div>
+              </Panel>
+            </Link>
+          ))}
+        </div>
+
+        <UnifiedLauncher profile={viewer.profile} surface="customer-platform" />
       </div>
     </ConsolePage>
   );
