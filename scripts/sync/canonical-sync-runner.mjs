@@ -231,7 +231,7 @@ function operationsModule(contract, commit, sourceRepo) {
     path: op.path,
     audience: op.audience,
     stability: op.stability,
-    parameterlessRead: readable(op),
+    parameterlessRead: Boolean(readable(op)),
     successSchema: readable(op)
       ? String(op.response.success.schema).replace(/^#\/(?:components\/)?schemas\//, "")
       : null,
