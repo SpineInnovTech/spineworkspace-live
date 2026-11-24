@@ -651,7 +651,7 @@ ENABLE_SIGNALS = "true"
 # CORS allowlist — frontend origins that may call the gateway cross-origin.
 # Without this, the gateway sends no Access-Control-Allow-Origin, so the
 # browser blocks even 401 responses as a NetworkError (e.g. "Unable to Load Connectors").
-ALLOWED_ORIGINS = "https://platform.spineworkspace.com,https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
+ALLOWED_ORIGINS = "https://platform.spineworkspace.com,https://app.spineworkspace.com,https://cs.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
 
 # PUBLIC_FORM_ORIGINS (PROD) — the marketing website's real production hosts
 # ONLY (apex + www, per apps/marketing/wrangler.jsonc env.prod routes). These
