@@ -72,8 +72,8 @@ export function chatgptConnectorDescriptor(
   const mcpUrl = resourceBinding ? exactResource : mcp ? `${mcp}/mcp` : null;
 
   const unconfigured = [
-    ...(mcpUrl ? [] : ["MCP_RESOURCE_URL"]),
-    ...(auth ? [] : ["CLERK_OAUTH_ISSUER"]),
+    ...(mcpUrl ? [] : [resourceBinding ? "MCP_RESOURCE_URL" : "MCP_GATEWAY_URL"]),
+    ...(auth ? [] : [input.bindings?.CLERK_OAUTH_ISSUER ? "CLERK_OAUTH_ISSUER" : "AUTH_ORIGIN"]),
   ];
 
   return {
