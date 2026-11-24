@@ -3,3 +3,12 @@
 
 # No need to store the pnpm store twice.
 .local
+
+# The publish build installs production dependencies itself; don't copy local
+# installs from the main workspace or the imported source snapshot.
+**/node_modules/
+**/.pnpm-store/
+
+# Exclude development build caches that can otherwise inflate the image.
+**/.next/
+**/.cache/
