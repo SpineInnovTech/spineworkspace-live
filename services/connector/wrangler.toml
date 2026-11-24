@@ -63,7 +63,6 @@ head_sampling_rate = 0.1
 # secret_name = "TOKEN_ENCRYPTION_KEY"
 
 
-
 # --- Queue Producers ---
 
 # From loader: data → pipeline
@@ -262,13 +261,13 @@ name = "spineworkspace-connector"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.prod.vars]
-ENVIRONMENT = "production"
 MANAGED_CONNECTION_ENVIRONMENT = "production"
 # Composio per-user connections (ADR-2026-11-15-01). COMPOSIO_API_KEY is a Worker secret.
 COMPOSIO_CALLBACK_URL = "https://platform.spineworkspace.com/integrate?view=apps"
 NANGO_BASE_URL = "https://api.nango.dev"
 # NANGO_SECRET_KEY and GATEWAY_CONNECTOR_AUTH_SECRET are vault-backed secret_text bindings.
 # Personal HubSpot intake remains disabled until its production data authority is verified.
+ENVIRONMENT = "production"
 
 [[env.prod.d1_databases]]
 binding = "EDGE_DB"
@@ -336,42 +335,6 @@ service = "spineworkspace-integration-management-mcp"
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
 service = "spineworkspace-connector-sync"
-
-
-# [[env.prod.secrets_store_secrets]]
-# binding = "NANGO_SECRET_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "NANGO_SECRET_KEY"
-
-# [[env.prod.secrets_store_secrets]]
-# binding = "NANGO_WEBHOOK_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "NANGO_WEBHOOK_SECRET"
-
-# [[env.prod.secrets_store_secrets]]
-# binding = "FORTRESS_DATABASE_URL"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "FORTRESS_DATABASE_URL"
-
-# [[env.prod.secrets_store_secrets]]
-# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
-
-# [[env.prod.secrets_store_secrets]]
-# binding = "DATABASE_URL"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DATABASE_URL"
-
-# [[env.prod.secrets_store_secrets]]
-# binding = "TOKEN_ENCRYPTION_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "TOKEN_ENCRYPTION_KEY"
-
-# [[env.prod.secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
 
 [dev]
 inspector_port = 9245
