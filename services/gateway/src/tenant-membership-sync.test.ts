@@ -110,7 +110,15 @@ describe.skipIf(!DatabaseSync)("ensureVerifiedTenantMembership", () => {
       { DB: db },
       { tenantId: "tenant-c", principalId: "user-p", email: "p@example.com", roles: [] }
     );
-    expect(owner.ok && member.ok && viewer.ok).toBe(true);
+    const clerkOwner = await ensureVerifiedTenantMembership(
+      { DB: db },
+      { tenantId: "tenant-d", principalId: "user-p", email: "p@example.com", roles: ["org:owner"] }
+    );
+    const clerkAdmin = await ensureVerifiedTenantMembership(
+      { DB: db },
+      { tenantId: "tenant-e", principalId: "user-p", email: "p@example.com", roles: ["org:admin"] }
+    );
+    expect(owner.ok && member.ok && viewer.ok && clerkOwner.ok && clerkAdmin.ok).toBe(true);
     const rows = raw
       .prepare("SELECT tenant_id, role FROM tenant_users WHERE principal_id = ? ORDER BY tenant_id")
       .all("user-p") as Array<{ tenant_id: string; role: string }>;
@@ -118,6 +126,8 @@ describe.skipIf(!DatabaseSync)("ensureVerifiedTenantMembership", () => {
       { tenant_id: "tenant-a", role: "owner" },
       { tenant_id: "tenant-b", role: "member" },
       { tenant_id: "tenant-c", role: "member" },
+      { tenant_id: "tenant-d", role: "owner" },
+      { tenant_id: "tenant-e", role: "admin" },
     ]);
   });
 

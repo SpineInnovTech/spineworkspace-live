@@ -1,9 +1,8 @@
-import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv } from "@spineworkspace/types";
 import { readMcpCommand } from "@spineworkspace/contracts";
-type Env = {
+import { resolveVerifiedEntryClaims, type IdentitySessionEnv } from "./identity-principal";
+type Env = IdentitySessionEnv & {
   TENANTS?: Pick<Fetcher, "fetch">;
-  NEON_AUTH_URL?: string;
-  NEON_AUTH_BASE_URL?: string;
 };
 /** Exact pre-membership exception. Only an issuer-verified user with verified email reaches the invitation owner. */
 export async function handleInvitationEntry(request: Request, env: Env): Promise<Response> {
@@ -17,11 +16,11 @@ export async function handleInvitationEntry(request: Request, env: Env): Promise
   if (!match || url.search) return reply({ error: "not_found" }, 404);
   if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1],
-    base = neonAuthBaseUrlFromEnv(env);
-  if (!base || !env.TENANTS) return reply({ error: "invitation_service_unavailable" }, 503);
+    hasIdentityAuthority = Boolean(neonAuthBaseUrlFromEnv(env) || env.CLERK_SECRET_KEY || env.CLERK_JWT_KEY);
+  if (!hasIdentityAuthority || !env.TENANTS) return reply({ error: "invitation_service_unavailable" }, 503);
   if (!bearer) return reply({ error: "unauthenticated" }, 401);
   try {
-    const claims = await verifyNeonAuthJwt(bearer, base);
+    const claims = await resolveVerifiedEntryClaims(bearer, env);
     if (!claims?.sub) return reply({ error: "unauthenticated" }, 401);
     if (!claims.email || claims.emailVerified !== true)
       return reply({ error: "verified_email_required" }, 403);
