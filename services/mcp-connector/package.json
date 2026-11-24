@@ -15,6 +15,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@clerk/backend": "^3.31.0",
     "@spineworkspace/connector-utils": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.0",
