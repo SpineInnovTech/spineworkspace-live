@@ -40,9 +40,12 @@ describe("MCP Pool API-key guard — unit", () => {
     expect(extractBearer(undefined)).toBeNull();
   });
 
-  it("checkApiKey is disabled when no key is configured", () => {
+  it("checkApiKey is disabled in dev/unset env when no key is configured, and fails closed in test/production", () => {
     expect(checkApiKey({}, undefined)).toBe("disabled");
     expect(checkApiKey({ MCP_POOL_API_KEY: "" }, "Bearer whatever")).toBe("disabled");
+    expect(checkApiKey({ ENVIRONMENT: "development" }, undefined)).toBe("disabled");
+    expect(checkApiKey({ ENVIRONMENT: "test" }, undefined)).toBe("missing_config");
+    expect(checkApiKey({ ENVIRONMENT: "production" }, "Bearer whatever")).toBe("missing_config");
   });
 
   it("checkApiKey enforces the token when a key is configured", () => {
@@ -117,11 +120,46 @@ describe("MCP Pool API-key guard — routes", () => {
     expect(response.status).not.toBe(403);
   });
 
-  it("keeps read-only /health open even when a key is configured", async () => {
+  it("keeps read-only /health open even when a key is configured without leaking capabilities", async () => {
     const response = await app.request("/health", undefined, {
       ...baseEnv,
       MCP_POOL_API_KEY: "s3cret",
     });
     expect(response.status).toBe(200);
+    const payload = (await response.json()) as {
+      success: boolean;
+      data?: { services?: Array<{ capabilities?: string[]; capabilityCount?: number }> };
+    };
+    expect(payload.success).toBe(true);
+    for (const svc of payload.data?.services ?? []) {
+      expect(svc.capabilities).toBeUndefined();
+      expect(typeof svc.capabilityCount).toBe("number");
+    }
+  });
+
+  it("fails closed with 503 on /invoke, /capabilities, and /registry in production/test without MCP_POOL_API_KEY", async () => {
+    for (const envName of ["test", "production"] as const) {
+      const noKeyEnv = { ...baseEnv, ENVIRONMENT: envName };
+      const invokeRes = await app.request(
+        "/invoke",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: invokeBody,
+        },
+        noKeyEnv
+      );
+      expect(invokeRes.status).toBe(503);
+      expect(await invokeRes.json()).toMatchObject({
+        success: false,
+        error: "mcp_pool_api_key_unconfigured",
+      });
+
+      const capRes = await app.request("/capabilities", undefined, noKeyEnv);
+      expect(capRes.status).toBe(503);
+
+      const regRes = await app.request("/registry", undefined, noKeyEnv);
+      expect(regRes.status).toBe(503);
+    }
   });
 });

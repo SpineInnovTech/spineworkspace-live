@@ -38,9 +38,13 @@ import {
   type CanonicalKPIRecord,
   type CanonicalSignalRecord,
 } from "./canonical/kpi-signal-writer";
-import { ContinuityRunCanonicalWriter } from "./canonical/work-continuity-writer";
+import {
+  ContinuityRunCanonicalWriter,
+  DecisionCanonicalWriter,
+} from "./canonical/work-continuity-writer";
 import type {
   CanonicalContinuityRun,
+  CanonicalDecisionRecord,
   CanonicalWorkRecord,
 } from "./canonical/work-continuity-writer";
 import type { ContinuityRunStage } from "@spineworkspace/spine-schema";
@@ -2534,8 +2538,8 @@ export default {
         const body = (await request.json()) as {
           work?: CanonicalWorkRecord;
           source_signal_id?: string;
-        };
-        const work = body?.work;
+        } & Partial<CanonicalWorkRecord>;
+        const work = body?.work ?? (body?.work_id && body?.work_type ? (body as CanonicalWorkRecord) : undefined);
         if (!work || !work.work_id || !work.work_type) {
           return json({ error: "work with work_id and work_type required" }, { status: 400 });
         }
@@ -2584,6 +2588,62 @@ export default {
           work_id: result.work.record_id,
           chain_linked: result.chainLinked,
           source_signal_id: result.sourceSignalId,
+        });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    // ── CANONICAL DECISION RECORD WRITE (pg-110 single-writer fence) ──
+    if (url.pathname === "/v1/spine/decision" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+      if (!hasCanonicalDatabase(env)) {
+        return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
+      }
+
+      try {
+        const body = (await request.json()) as {
+          decision?: CanonicalDecisionRecord;
+        } & Partial<CanonicalDecisionRecord>;
+        const record: CanonicalDecisionRecord | undefined =
+          body?.decision && typeof body.decision === "object"
+            ? body.decision
+            : body?.decision_id
+              ? (body as CanonicalDecisionRecord)
+              : undefined;
+
+        if (!record || !record.decision_id || !record.decision) {
+          return json(
+            { error: "decision with decision_id and decision required" },
+            { status: 400 }
+          );
+        }
+
+        // Enforce tenant isolation — the header is authoritative.
+        record.tenant_id = tenantId;
+        record.title = record.title || "decision";
+        record.question = record.question || "";
+        record.rationale = record.rationale || "";
+        record.decided_by = record.decided_by || "governance";
+        record.decided_at = record.decided_at || new Date().toISOString();
+
+        const neonSql = await createCanonicalSql(env);
+        const writer = new DecisionCanonicalWriter(neonSql as any, env.CACHE_DB);
+        const result = await writer.write(record);
+
+        if (!result.success) {
+          return json({ success: false, error: result.error }, { status: 500 });
+        }
+
+        return json({
+          success: true,
+          record_type: result.record_type,
+          record_id: result.record_id,
+          decision_id: result.record_id,
+          neon_written: result.neon_written,
+          retry_persisted: result.retry_persisted,
+          superseded: result.superseded,
         });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });

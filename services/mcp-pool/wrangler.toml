@@ -48,6 +48,14 @@ service = "spineworkspace-spine"
 binding = "CONTINUITY"
 service = "spineworkspace-continuity"
 
+[[services]]
+binding = "DEPLOYMENT"
+service = "spineworkspace-deployment-mcp"
+
+[[services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
+
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
@@ -77,6 +85,14 @@ service = "spineworkspace-spine"
 [[env.dev.services]]
 binding = "CONTINUITY"
 service = "continuity"
+
+[[env.dev.services]]
+binding = "DEPLOYMENT"
+service = "spineworkspace-deployment-mcp"
+
+[[env.dev.services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
 
 # ── Customer Zero (test) profile ──
 # The canonical deploy script (scripts/release/deploy-platform.sh) maps
@@ -113,6 +129,14 @@ service = "spineworkspace-spine-test"
 binding = "CONTINUITY"
 service = "continuity-test"
 
+[[env.test.services]]
+binding = "DEPLOYMENT"
+service = "spineworkspace-deployment-mcp"
+
+[[env.test.services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
+
 [env.prod]
 name = "spineworkspace-mcp-pool"
 vars = { ENVIRONMENT = "production" }
@@ -140,3 +164,11 @@ service = "spineworkspace-spine"
 [[env.prod.services]]
 binding = "CONTINUITY"
 service = "spineworkspace-continuity"
+
+[[env.prod.services]]
+binding = "DEPLOYMENT"
+service = "spineworkspace-deployment-mcp"
+
+[[env.prod.services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"

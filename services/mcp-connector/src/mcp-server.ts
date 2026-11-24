@@ -63,6 +63,10 @@ import {
   discoverConnectors,
 } from "./handlers/discovery-tools";
 import { hasToolScope, filterToolsByScope } from "./lib/oauth-scopes";
+import {
+  enforceTenantRegistryToolAccess,
+  filterToolsByTenantRegistryPolicy,
+} from "./lib/tenant-registry-policy";
 import { requireContextEnvelope, ContextEnvelopeError } from "./context-envelope";
 
 // ---------------------------------------------------------------------------
@@ -623,6 +627,9 @@ export interface McpActor {
   user_id: string;
   roles: string[];
   scope?: string; // OAuth scopes from the access token
+  workspace_id?: string;
+  client_id?: string;
+  host_adapter?: string;
 }
 
 export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Server {
@@ -639,8 +646,9 @@ export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Serve
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    // Filter tool list based on actor's OAuth scopes
-    const visibleTools = filterToolsByScope(MCP_TOOL_DEFINITIONS, actor.scope);
+    // Filter tool list based on actor's OAuth scopes and tenant registry policy
+    const scopeFiltered = filterToolsByScope(MCP_TOOL_DEFINITIONS, actor.scope);
+    const visibleTools = await filterToolsByTenantRegistryPolicy(env.DB, actor, scopeFiltered);
     return { tools: visibleTools };
   });
 
@@ -719,6 +727,31 @@ export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Serve
     }
 
     try {
+      const policyDecision = await enforceTenantRegistryToolAccess(
+        env.DB,
+        actor,
+        name,
+        toolArgs
+      );
+      if (!policyDecision.allowed) {
+        log.warn("MCP tool rejected by tenant registry policy", {
+          tool: name,
+          code: policyDecision.code,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                error: policyDecision.code || "tenant_registry_policy_denied",
+                code: policyDecision.code || "tenant_registry_policy_denied",
+                message: policyDecision.reason || "Tool blocked by tenant MCP registry policy",
+              }),
+            },
+          ],
+          isError: true,
+        };
+      }
       const result = await dispatchTool(name, toolArgs, env, log);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],

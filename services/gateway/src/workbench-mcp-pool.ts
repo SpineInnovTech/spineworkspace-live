@@ -5,6 +5,7 @@
 
 import type {
   WorkbenchMcpPoolEvidence,
+  WorkbenchMcpRegistryEntrySummary,
   SpineNetworkMcpConfigSummary,
 } from "@spineworkspace/contracts";
 import { SPINE_NETWORK_RATIFIED_TOOLS } from "@spineworkspace/contracts";
@@ -31,12 +32,16 @@ function json(body: unknown, status = 200): Response {
 
 async function fetchPoolJson(
   env: WorkbenchMcpPoolEnv,
-  path: string
+  path: string,
+  scope?: WorkbenchMcpPoolScope
 ): Promise<Record<string, unknown> | null> {
   if (!env.MCP_POOL) return null;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (env.MCP_POOL_API_KEY) {
     headers.Authorization = `Bearer ${env.MCP_POOL_API_KEY}`;
+  }
+  if (scope?.tenantId) {
+    headers["x-tenant-id"] = scope.tenantId;
   }
   try {
     const res = await env.MCP_POOL.fetch(`https://mcp-pool.internal${path}`, { headers });
@@ -53,8 +58,8 @@ export async function resolveWorkbenchMcpPoolEvidence(
 ): Promise<WorkbenchMcpPoolEvidence> {
   if (!scope?.tenantId) throw new Error("mcp_pool_scope_required");
   const [healthPayload, capabilitiesPayload] = await Promise.all([
-    fetchPoolJson(env, "/health"),
-    fetchPoolJson(env, "/capabilities"),
+    fetchPoolJson(env, "/health", scope),
+    fetchPoolJson(env, "/capabilities", scope),
   ]);
 
   if (!healthPayload || !capabilitiesPayload) throw new Error("mcp_pool_read_failed");
@@ -70,6 +75,7 @@ export async function resolveWorkbenchMcpPoolEvidence(
         services?: Array<
           { id?: string; name?: string; healthy?: boolean } | Record<string, unknown>
         >;
+        entries?: WorkbenchMcpRegistryEntrySummary[];
       }
     | undefined;
 
@@ -125,12 +131,16 @@ export async function resolveWorkbenchMcpPoolEvidence(
       }
     : undefined;
 
+  const registryEntries = Array.isArray(capData?.entries) ? capData.entries : undefined;
+
   return {
     version: "workbench-mcp-pool-evidence.v1",
+    controlPlane: "mcp-registry",
     generatedAt: new Date().toISOString(),
     poolHealthy: Boolean(poolHealthy),
     services,
     capabilities,
+    ...(registryEntries ? { registryEntries } : {}),
     spineNetworkMcp,
     ratifiedTools: SPINE_NETWORK_RATIFIED_TOOLS,
     // Pool health is not evidence of an authenticated host installation.

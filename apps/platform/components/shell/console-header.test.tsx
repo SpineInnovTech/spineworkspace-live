@@ -64,7 +64,7 @@ it("renders the enterprise shell bar with the Platform identity and no scope con
         viewer={viewer}
         groups={[]}
         controlGroup={null}
-        surface="console"
+        surface="customer-platform"
         navigationOpen={false}
         twinOpen={false}
         onMenuClick={() => undefined}
@@ -124,7 +124,7 @@ const groups: NavGroup[] = [
 ];
 
 it("keeps customer account navigation out of the legacy operator header", () => {
-  act(() => root.render(<ConsoleHeader viewer={viewer} groups={[]} controlGroup={null} surface="control" navigationOpen={false} twinOpen={false} onMenuClick={() => undefined} onTwinClick={() => undefined} />));
+  act(() => root.render(<ConsoleHeader viewer={viewer} groups={[]} controlGroup={null} surface="internal-control" navigationOpen={false} twinOpen={false} onMenuClick={() => undefined} onTwinClick={() => undefined} />));
   expect(host.querySelector("a[href='/account']")).toBeNull();
   act(() => host.querySelector<HTMLButtonElement>("button[aria-label='Account menu']")!.click());
   expect(host.querySelector("a[href='/account']")).toBeNull();
@@ -138,7 +138,7 @@ function renderHeader() {
         viewer={viewer}
         groups={groups}
         controlGroup={null}
-        surface="console"
+        surface="customer-platform"
         navigationOpen={false}
         twinOpen={false}
         onMenuClick={() => undefined}

@@ -47,7 +47,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
       viewer={facts}
       groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, viewer.profile)}
       controlGroup={viewer.platformOwner ? operatorConsoleNavigation(process.env.PLATFORM_CONSOLE_URL) : null}
-      surface="console"
+      surface={surface}
       session={{ authUrl: consoleAuthUrl() }}
     >
       {children}

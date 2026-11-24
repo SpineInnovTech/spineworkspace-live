@@ -161,6 +161,7 @@ import { handleContextGraphGateway } from "./context-graph";
 import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
+import { handleMcpRegistryManagement } from "./mcp-pool-management";
 import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
 import { handlePersonalActivation } from "./personal-activation";
@@ -231,12 +232,15 @@ export interface Env {
   SPINE?: Fetcher;
   MCP_POOL?: Fetcher;
   /**
-   * Opt-in shared secret for the MCP Pool's bearer guard. When set, the
-   * /api/v1/mcp-pool proxy forwards `Authorization: Bearer <key>` to the Pool;
-   * when unset, no header is sent and the Pool's guard (if active) would 401.
+   * Opt-in shared secret for the MCP Pool / Registry bearer guard.
    * Provisioned via `wrangler secret put MCP_POOL_API_KEY`.
    */
   MCP_POOL_API_KEY?: string;
+  /** Isolated engineering Dev MCP worker (`services/dev-mcp`). */
+  DEV_MCP?: Fetcher;
+  DEV_MCP_INGRESS_SECRET?: string;
+  PLATFORM_OPERATOR_TENANT_ID?: string;
+  DEV_ALLOWED_TENANTS?: string;
   /**
    * MarketplaceInstallation state machine. Owns the governed onboarding
    * sequence for every entry channel:
@@ -518,7 +522,6 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/loader", "CONNECTOR"],
   ["/api/v1/pipeline", "PIPELINE"],
   ["/api/v1/spine", "SPINE"],
-  ["/api/v1/mcp-pool", "MCP_POOL"],
   ["/api/v1/intelligence", "INTELLIGENCE"],
   ["/api/v1/cognitive/spine", "PIPELINE"],
   ["/api/v1/cognitive/entity360", "PIPELINE"],
@@ -888,13 +891,6 @@ async function routeRequest(
       if (target === "HERMES") {
         const secret = await resolveSecretString(env.SERVICE_SECRET);
         if (secret) reqHeaders.set("x-service-secret", secret);
-      }
-      // Opt-in MCP Pool bearer forwarding: the Pool's API-key guard is dormant
-      // unless MCP_POOL_API_KEY is provisioned on it, and this header is only
-      // sent when the same secret is provisioned here. Never forward the pool
-      // secret to any other target.
-      if (target === "MCP_POOL" && env.MCP_POOL_API_KEY) {
-        reqHeaders.set("Authorization", `Bearer ${env.MCP_POOL_API_KEY}`);
       }
       const traceCtx = resolveMultiTenantTraceContext({
         headers: reqHeaders,
@@ -3698,6 +3694,31 @@ const handler = {
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
       }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
       return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (
+      path === "/api/v1/mcp-registry" ||
+      path.startsWith("/api/v1/mcp-registry/") ||
+      path === "/api/v1/mcp-pool" ||
+      path.startsWith("/api/v1/mcp-pool/") ||
+      path === "/api/v1/dev-mcp" ||
+      path.startsWith("/api/v1/dev-mcp/")
+    ) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleMcpRegistryManagement(
+        request,
+        {
+          tenantId,
+          workspaceId,
+          actorId: user.id,
+          membershipRole: profile?.role || "member",
+          productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+          hostAdapter: resolvedHostAdapter ?? null,
+        },
+        env
+      );
+      if (result) return withAllowlistedCors(result, request, allowedOrigins);
     }
 
     if (path === "/api/v1/mcp-inventory" || path.startsWith("/api/v1/mcp-inventory/")) {

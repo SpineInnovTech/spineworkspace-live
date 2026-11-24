@@ -6,6 +6,16 @@
  * and invoke internal capabilities.
  */
 
+export type McpCapabilityPlane = "operational" | "cognitive" | "development";
+
+export type McpTrustClassification =
+  | "first_party"
+  | "verified_publisher"
+  | "community"
+  | "unverified";
+
+export type McpBindingSubject = "platform" | "organization" | "user";
+
 export interface CapabilityDeclaration {
   /** Fully-qualified name (for example, "provider.connections.list"). */
   name: string;
@@ -14,7 +24,7 @@ export interface CapabilityDeclaration {
   description?: string;
   inputSchema?: Record<string, unknown>;
   outputSchema?: Record<string, unknown>;
-  plane?: "operational" | "cognitive";
+  plane?: McpCapabilityPlane;
   /** If true, capability may be shared across tenants in the same org. */
   crossTenant?: boolean;
   /** If true, capability may be invoked by machine clients. */
@@ -47,9 +57,34 @@ export interface PoolEntry {
   targetBinding: string;
   status: PoolEntryStatus;
   registeredAt: string;
-  /** Empty arrays mean all authenticated tenants/users. */
+  /** Empty arrays mean all authenticated tenants/users/workspaces/roles. */
   allowedTenants: string[];
   allowedUsers: string[];
+  allowedWorkspaces?: string[];
+  allowedRoles?: string[];
+  plane?: McpCapabilityPlane;
+  revoked?: boolean;
+  revokedAt?: string;
+  revocationReason?: string;
+  trust?: McpTrustClassification;
+  supportedBindingSubjects?: McpBindingSubject[];
+}
+
+export type McpRegistryRecord = PoolEntry;
+
+export interface McpRegistryEntrySummary {
+  version: "mcp-registry-entry.v1";
+  resourceId: string;
+  serverKey: string;
+  serverName: string;
+  releaseVersion: string;
+  trust: McpTrustClassification;
+  supportedBindingSubjects: McpBindingSubject[];
+  registrationStatus: "published" | "revoked";
+  plane: McpCapabilityPlane;
+  declaredCapabilities: string[];
+  allowedTenants: string[];
+  status: PoolEntryStatusKind;
 }
 
 export interface CapabilityQuery {
@@ -68,8 +103,10 @@ export interface InvocationContext {
   tenantId: string;
   /** Authenticated user ID, supplied by the trusted ingress. */
   userId: string;
+  workspaceId?: string;
+  roles?: string[];
   correlationId?: string;
-  plane?: "operational" | "cognitive";
+  plane?: McpCapabilityPlane;
   targetTenantId?: string;
   isMachineClient?: boolean;
   /** Additional trusted context propagated through the internal chain. */
@@ -108,7 +145,8 @@ export interface PoolHealthEntry {
   version: string;
   status: PoolEntryStatusKind;
   lastChecked: string | null;
-  capabilities: string[];
+  capabilityCount?: number;
+  capabilities?: string[];
 }
 
 export interface PoolHealthSummary {

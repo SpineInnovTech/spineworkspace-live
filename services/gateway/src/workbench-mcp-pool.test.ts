@@ -35,15 +35,20 @@ describe("workbench MCP pool evidence", () => {
     expect((await routeWorkbenchMcpPoolRequest(request(), { MCP_POOL: pool() }))?.status).toBe(403);
   });
   it("reports observed capabilities without inventing connected hosts or an endpoint", async () => {
-    const response = await routeWorkbenchMcpPoolRequest(request(), { MCP_POOL: pool() }, scope);
+    const mockPool = pool();
+    const response = await routeWorkbenchMcpPoolRequest(request(), { MCP_POOL: mockPool }, scope);
     expect(response?.status).toBe(200);
     const body = await response?.json();
     expect(body).toMatchObject({
+      controlPlane: "mcp-registry",
       poolHealthy: true,
       discoveredEnvironments: [],
       capabilities: [{ capability: "crm.account.read" }],
     });
     expect(body).not.toHaveProperty("spineNetworkMcp");
+    expect((mockPool.fetch as ReturnType<typeof vi.fn>).mock.calls[0]?.[1]).toMatchObject({
+      headers: expect.objectContaining({ "x-tenant-id": "tenant-fixture" }),
+    });
   });
   it("uses configured endpoint and verified scope only", async () => {
     const response = await routeWorkbenchMcpPoolRequest(

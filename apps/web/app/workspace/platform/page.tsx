@@ -54,7 +54,7 @@ const PLATFORM_TABS: Array<{
   { id: "connector-marketplace", label: "Connector Marketplace", category: "Connected Ecosystem", icon: Globe },
   { id: "activation-hub", label: "Activation Hub & Host Discovery", category: "Connected Ecosystem", icon: Zap },
   { id: "capability-manager", label: "Capability Manager & Tool Registry", category: "Capability & AI Infrastructure", icon: Layers3 },
-  { id: "mcp-pool", label: "MCP Pool", category: "Capability & AI Infrastructure", icon: Database },
+  { id: "mcp-pool", label: "MCP Registry", category: "Capability & AI Infrastructure", icon: Database },
   { id: "ai-models", label: "AI Models & Agent Registry", category: "Capability & AI Infrastructure", icon: Radio },
   { id: "knowledge", label: "Knowledge & Context Assembly", category: "Spine Intelligence", icon: BookOpen },
   { id: "memory-continuity", label: "Memory & Continuity", category: "Spine Intelligence", icon: History },

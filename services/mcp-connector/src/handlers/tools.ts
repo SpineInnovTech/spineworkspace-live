@@ -13,6 +13,7 @@ import { getTraceId } from "../lib/logging";
 import { buildOrSyncDoc } from "../../../../packages/coda-pack/template";
 import { DescopeMcpAdapter, type ResultEmitter } from "../providers/descope";
 import { resolveAccessMembership } from "../lib/access-membership";
+import { enforceTenantRegistryToolAccess } from "../lib/tenant-registry-policy";
 
 export type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -1312,7 +1313,7 @@ export async function verifyAuth(
   scopeHeader?: string | null,
   internalGatewayAssertion?: string | null,
   hostAdapterHeader?: string | null
-): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string; host_adapter?: string } | null> {
+): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string; host_adapter?: string; client_id?: string } | null> {
   // A public caller can forge a `cf-worker` header. Identity headers become
   // trustworthy only when Gateway includes the private shared assertion.
   // The binding is a Secrets Store object ({get()}), not a raw string.
@@ -1479,6 +1480,10 @@ export async function verifyAuth(
               : typeof (result.payload as any).hostAdapter === "string"
                 ? (result.payload as any).hostAdapter.trim()
                 : "") || undefined,
+          client_id:
+            typeof result.payload.client_id === "string" && result.payload.client_id.trim()
+              ? result.payload.client_id.trim()
+              : undefined,
         };
       } else {
         log.warn("SpineWorkspace OAuth token verification failed", { error: result.error });
@@ -3142,6 +3147,32 @@ export async function invokeHandler(c: Context) {
         error: {
           code: "FORBIDDEN" as ErrorCode,
           message: "Insufficient permissions",
+        },
+        meta: {
+          server_time: new Date().toISOString(),
+          trace_id: traceId,
+        },
+      },
+      403
+    );
+  }
+
+  // Enforce tenant MCP registry pool, activation, and tool-level policies
+  const policyDecision = await enforceTenantRegistryToolAccess(
+    env.DB,
+    auth,
+    request.tool.name,
+    request.tool.arguments
+  );
+  if (!policyDecision.allowed) {
+    return c.json(
+      {
+        request_id: request.request_id,
+        status: "error",
+        tool: { name: request.tool.name },
+        error: {
+          code: "FORBIDDEN" as ErrorCode,
+          message: policyDecision.reason || "Blocked by tenant MCP registry policy",
         },
         meta: {
           server_time: new Date().toISOString(),

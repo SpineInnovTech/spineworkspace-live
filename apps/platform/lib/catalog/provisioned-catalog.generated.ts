@@ -53,7 +53,7 @@ export interface ProvisionedAppRoute {
 export const PROVISIONED_CATALOG_SOURCES = {
   "mcpRegistry": {
     "path": "config/capabilities/mcp-global.json",
-    "sha256": "c9c7bdab9066d482cfe1caaffbbe9cc07676523c1b9b295c0f08bb236323a1ec"
+    "sha256": "018fa2dba1519af28c79f6584dd7497758595418252bb8c286184c2ceb86d0db"
   },
   "hosts": {
     "path": "config/hosts/host-adapters.json",
@@ -61,7 +61,7 @@ export const PROVISIONED_CATALOG_SOURCES = {
   },
   "capabilities": {
     "path": "config/capabilities/capability-registry.json",
-    "sha256": "08d454117ef20f2c4217a4602a2f5739e1bafedbbd14ed6450a0b4cf4ab1d4bb"
+    "sha256": "1afe53c14f46f2080f3f97c5d83ac941880e7511d4247532b83681110f53ded4"
   },
   "composio": {
     "path": "config/providers/composio-provisioning.json",
@@ -98,7 +98,7 @@ export const PROVISIONED_MCP_SERVERS: readonly ProvisionedMcpServer[] = [
   {"id":"customer-io","name":"Customer Io","bindingKey":"customer-io","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/customer.svg","transport":"http","ownerPlane":"spine-capability","state":"configured","activation":"on_demand","global":false,"discoverable":true,"capabilities":["messaging.campaign.manage","messaging.customer.manage"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","opencode","windsurf"]},
   {"id":"deepwiki","name":"Deepwiki","bindingKey":"deepwiki","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/deepwiki.svg","transport":"http","ownerPlane":"engineering","state":"available","activation":"always","global":true,"discoverable":true,"capabilities":[],"connectedHosts":["claude-code","claude-desktop","codex","cursor","devin","opencode","windsurf"]},
   {"id":"descope","name":"Descope","bindingKey":"descope","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/descope.svg","transport":"http","ownerPlane":"spine-capability","state":"disabled","activation":"dormant","global":false,"discoverable":false,"capabilities":["identity.project.manage","identity.user.manage"],"connectedHosts":["claude-code","codex","cursor","windsurf"]},
-  {"id":"dev-mcp","name":"Dev MCP","bindingKey":"spineworkspace-dev-mcp","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/spineworkspace.svg","transport":"http","ownerPlane":"engineering","state":"available","activation":"always","global":false,"discoverable":true,"capabilities":["dev.checks.run","dev.code.edit","dev.code.read","dev.deploy.inspect","dev.design.inspect","dev.git.action","dev.lovable.inspect","dev.manifest.prepare","dev.model.free_infer","dev.repo.discover"],"connectedHosts":["claude-code","cursor","devin","lovable","opencode","windsurf"]},
+  {"id":"dev-mcp","name":"Dev MCP","bindingKey":"spineworkspace-dev-mcp","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/spineworkspace.svg","transport":"http","ownerPlane":"engineering","state":"registered","activation":"on_demand","global":false,"discoverable":true,"capabilities":["dev.agent.delegate","dev.agent.discover","dev.checks.run","dev.code.edit","dev.code.read","dev.contract.evidence","dev.deploy.inspect","dev.design.inspect","dev.git.action","dev.lovable.inspect","dev.manifest.prepare","dev.model.free_infer","dev.repo.discover","dev.task.result","dev.task.status"],"connectedHosts":[]},
   {"id":"devin","name":"Devin","bindingKey":"devin","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/devin.svg","transport":"http","ownerPlane":"engineering","state":"available","activation":"always","global":true,"discoverable":true,"capabilities":["engineering.devin.delegate"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","devin","opencode"]},
   {"id":"exa-code","name":"Exa Code","bindingKey":"exa-code","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/exa.svg","transport":"http","ownerPlane":"workflow","state":"configured","activation":"on_demand","global":false,"discoverable":true,"capabilities":["context.code.search"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","opencode","windsurf"]},
   {"id":"fetch","name":"Fetch","bindingKey":"fetch","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/fetch.svg","transport":"stdio","ownerPlane":"workflow","state":"configured","activation":"on_demand","global":false,"discoverable":true,"capabilities":["internal.http.fetch"],"connectedHosts":["claude-code","claude-desktop","codex","cursor","opencode","windsurf"]},
@@ -165,14 +165,13 @@ export const PROVISIONED_MCP_SERVERS: readonly ProvisionedMcpServer[] = [
 ];
 
 export const PROVISIONED_HOSTS: readonly ProvisionedHost[] = [
-  {"id":"cursor","name":"Cursor","kind":"ai-agent","family":"cursor","logo":"https://logos.composio.dev/api/cursor","speaksMcp":true,"skills":true,"plugins":true,"agents":false,"mcpServers":78},
+  {"id":"cursor","name":"Cursor","kind":"ai-agent","family":"cursor","logo":"https://logos.composio.dev/api/cursor","speaksMcp":true,"skills":true,"plugins":true,"agents":false,"mcpServers":77},
   {"id":"codex","name":"Codex","kind":"ai-agent","family":"codex","logo":"https://logos.composio.dev/api/openai","speaksMcp":true,"skills":false,"plugins":false,"agents":false,"mcpServers":73},
-  {"id":"claude-code","name":"Claude Code","kind":"ai-agent","family":"claude","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/claude.svg","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":62},
-  {"id":"windsurf","name":"Windsurf","kind":"ai-agent","family":"windsurf","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/windsurf.svg","speaksMcp":true,"skills":false,"plugins":false,"agents":false,"mcpServers":62},
-  {"id":"opencode","name":"OpenCode","kind":"ai-agent","family":"opencode","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/opencode.svg","speaksMcp":true,"skills":true,"plugins":false,"agents":true,"mcpServers":60},
+  {"id":"claude-code","name":"Claude Code","kind":"ai-agent","family":"claude","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/claude.svg","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":61},
+  {"id":"windsurf","name":"Windsurf","kind":"ai-agent","family":"windsurf","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/windsurf.svg","speaksMcp":true,"skills":false,"plugins":false,"agents":false,"mcpServers":61},
+  {"id":"opencode","name":"OpenCode","kind":"ai-agent","family":"opencode","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/opencode.svg","speaksMcp":true,"skills":true,"plugins":false,"agents":true,"mcpServers":59},
   {"id":"claude-desktop","name":"Claude Desktop","kind":"ai-agent","family":"claude","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/claude.svg","speaksMcp":true,"skills":false,"plugins":false,"agents":false,"mcpServers":45},
-  {"id":"devin","name":"Devin","kind":"ai-agent","family":"devin","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/devin.svg","speaksMcp":true,"skills":true,"plugins":true,"agents":false,"mcpServers":9},
-  {"id":"lovable","name":"Lovable","kind":"ai-host","family":"lovable","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/lovable.svg","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":1},
+  {"id":"devin","name":"Devin","kind":"ai-agent","family":"devin","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/devin.svg","speaksMcp":true,"skills":true,"plugins":true,"agents":false,"mcpServers":8},
   {"id":"zed","name":"Zed","kind":"editor","family":"zed","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/zedindustries.svg","speaksMcp":true,"skills":false,"plugins":false,"agents":false,"mcpServers":1},
   {"id":"kiro","name":"AWS Kiro","kind":"ai-agent","family":"kiro","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/kiro.svg","speaksMcp":true,"skills":true,"plugins":false,"agents":false,"mcpServers":0},
   {"id":"gh-cli","name":"GitHub CLI","kind":"cli","family":"gh-cli","logo":"https://logos.composio.dev/api/github","speaksMcp":false,"skills":false,"plugins":false,"agents":false,"mcpServers":0},
@@ -181,6 +180,7 @@ export const PROVISIONED_HOSTS: readonly ProvisionedHost[] = [
   {"id":"google-gemini","name":"Google Gemini & Antigravity","kind":"ai-host","family":"gemini","logo":"https://logos.composio.dev/api/gemini","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":0},
   {"id":"grok","name":"Grok","kind":"ai-host","family":"grok","logo":"https://logos.composio.dev/api/grok","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":0},
   {"id":"jules","name":"Jules","kind":"ai-agent","family":"jules","logo":"https://logos.composio.dev/api/gemini","speaksMcp":true,"skills":true,"plugins":false,"agents":false,"mcpServers":0},
+  {"id":"lovable","name":"Lovable","kind":"ai-host","family":"lovable","logo":"https://cdn.jsdelivr.net/npm/simple-icons@15.22.0/icons/lovable.svg","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":0},
   {"id":"openai-chatgpt","name":"OpenAI ChatGPT & Deep Research","kind":"ai-host","family":"chatgpt","logo":"https://logos.composio.dev/api/openai","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":0},
   {"id":"perplexity","name":"Perplexity","kind":"ai-host","family":"perplexity","logo":"https://logos.composio.dev/api/perplexityai","speaksMcp":true,"skills":true,"plugins":true,"agents":true,"mcpServers":0},
 ];
@@ -246,6 +246,21 @@ export const PROVISIONED_CAPABILITIES: readonly ProvisionedCapability[] = [
   {"id":"design.code_connect","domain":"design","name":"design · code connect","effect":"write","risk":"medium","approval":true,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"figma"}]},
   {"id":"design.generate","domain":"design","name":"design · generate","effect":"write","risk":"medium","approval":true,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"figma"}]},
   {"id":"design.read","domain":"design","name":"design · read","effect":"read","risk":"read","approval":false,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"figma"}]},
+  {"id":"dev.agent.delegate","domain":"dev","name":"dev · agent · delegate","effect":"write","risk":"write","approval":true,"keywords":["agent","delegate","dev"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.agent.discover","domain":"dev","name":"dev · agent · discover","effect":"read","risk":"read","approval":false,"keywords":["agent","discover","dev"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.checks.run","domain":"dev","name":"dev · checks · run","effect":"read","risk":"read","approval":false,"keywords":["checks","test","lint"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.code.edit","domain":"dev","name":"dev · code · edit","effect":"write","risk":"medium","approval":true,"keywords":["code","edit","write"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.code.read","domain":"dev","name":"dev · code · read","effect":"read","risk":"read","approval":false,"keywords":["code","read","file"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.contract.evidence","domain":"dev","name":"dev · contract · evidence","effect":"read","risk":"read","approval":false,"keywords":["contract","evidence","dev"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.deploy.inspect","domain":"dev","name":"dev · deploy · inspect","effect":"read","risk":"read","approval":false,"keywords":["deploy","inspect","release"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.design.inspect","domain":"dev","name":"dev · design · inspect","effect":"read","risk":"read","approval":false,"keywords":["design","inspect","ui"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.git.action","domain":"dev","name":"dev · git · action","effect":"write","risk":"medium","approval":true,"keywords":["git","commit","branch"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.lovable.inspect","domain":"dev","name":"dev · lovable · inspect","effect":"read","risk":"read","approval":false,"keywords":["lovable","inspect","workbench"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.manifest.prepare","domain":"dev","name":"dev · manifest · prepare","effect":"read","risk":"read","approval":false,"keywords":["manifest","prepare","config"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.model.free_infer","domain":"dev","name":"dev · model · free_infer","effect":"read","risk":"read","approval":false,"keywords":["model","free","inference"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.repo.discover","domain":"dev","name":"dev · repo · discover","effect":"read","risk":"read","approval":false,"keywords":["repository","discover","workspace"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.task.result","domain":"dev","name":"dev · task · result","effect":"read","risk":"read","approval":false,"keywords":["task","result","dev"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
+  {"id":"dev.task.status","domain":"dev","name":"dev · task · status","effect":"read","risk":"read","approval":false,"keywords":["task","status","dev"],"routes":[{"kind":"mcp_pool","source":"host","integration":"dev-mcp"}]},
   {"id":"docs.cloudflare.search","domain":"docs","name":"Search Cloudflare Documentation","effect":"read","risk":"low","approval":false,"keywords":["docs","cloudflare","documentation","api","reference"],"routes":[{"kind":"mcp_pool","source":"host","integration":"cloudflare-docs"}]},
   {"id":"docs.file.read","domain":"docs","name":"docs · file · read","effect":"read","risk":"read","approval":false,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"google-drive"}]},
   {"id":"docs.file.search","domain":"docs","name":"docs · file · search","effect":"read","risk":"read","approval":false,"keywords":[],"routes":[{"kind":"mcp_pool","source":"host","integration":"google-drive"}]},

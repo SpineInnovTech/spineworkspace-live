@@ -200,6 +200,10 @@ service = "spineworkspace-webhook-ingress"
 binding = "MCP_POOL"
 service = "spineworkspace-mcp-pool"
 
+[[services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
+
 # MarketplaceInstallation state machine. Owns the governed onboarding sequence
 # for every entry channel (connected-tool OAuth, MCP workbench, plugin host).
 # consent_required is a governance gate; only this service enforces it.
@@ -875,6 +879,10 @@ service = "spineworkspace-folder-watcher"
 [[env.prod.services]]
 binding = "MCP_POOL"
 service = "spineworkspace-mcp-pool"
+
+[[env.prod.services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
 
 [[env.prod.services]]
 binding = "CONTEXT_FETCH"

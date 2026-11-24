@@ -75,7 +75,7 @@ const viewer = {
 
 function renderSidebar(overrides: Partial<Parameters<typeof ConsoleSidebar>[0]> = {}) {
   return act(async () => {
-    root.render(<ConsoleSidebar viewer={viewer} groups={groups} controlGroup={null} surface="console" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} {...overrides} />);
+    root.render(<ConsoleSidebar viewer={viewer} groups={groups} controlGroup={null} surface="customer-platform" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} {...overrides} />);
   });
 }
 
@@ -124,7 +124,7 @@ it("shows icon-only groups when collapsed", async () => {
 
 it("links to the independently authorized operator Console without forwarding customer scope", async () => {
   await act(async () => {
-    root.render(<ConsoleSidebar viewer={{ userId: "fixture-user", tenantId: "fixture-tenant", workspaceId: "fixture-workspace", profile: "admin", platformOwner: true, environment: "development" as const, via: "session" as const, surface: "customer-platform" as const }} groups={groups} controlGroup={operatorConsoleNavigation("https://operations.example.com")} surface="console" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} />);
+    root.render(<ConsoleSidebar viewer={{ userId: "fixture-user", tenantId: "fixture-tenant", workspaceId: "fixture-workspace", profile: "admin", platformOwner: true, environment: "development" as const, via: "session" as const, surface: "customer-platform" as const }} groups={groups} controlGroup={operatorConsoleNavigation("https://operations.example.com")} surface="customer-platform" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} />);
   });
   const entry = container.querySelector('a[href="https://operations.example.com/overview"]');
   expect(entry?.textContent).toContain("Platform Console");

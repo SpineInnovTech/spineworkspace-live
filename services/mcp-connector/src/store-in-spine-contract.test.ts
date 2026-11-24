@@ -34,7 +34,7 @@ async function discover(overrides: Partial<ContinuityBridgeActor> = {}) {
   const send = vi.fn(async (_message: unknown) => {});
   const run = vi.fn(async () => ({ success: true }));
   const bind = vi.fn(() => ({ run }));
-  const prepare = vi.fn(() => ({ bind }));
+  const prepare = vi.fn((_sql: string) => ({ bind }));
   const server = createContinuityBridgeServer(actor, {
     PIPELINE_QUEUE: { send }, DB: { prepare },
   } as any, { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as any);
@@ -62,7 +62,7 @@ afterEach(async () => {
 describe("store_in_spine discovered MCP response contract", () => {
   for (const host_adapter of [undefined, "chatgpt"]) {
     it(`accepts the full observation-only queued receipt with ${host_adapter ?? "no verified host"}`, async () => {
-      const { client, tools, actor, send, prepare } = await discover({ host_adapter });
+      const { client, tools, actor, send, prepare, run } = await discover({ host_adapter });
       expect(tools.some(tool => tool.name === "store_in_spine")).toBe(true);
       expect(tools.some(tool => tool.name === "approve_action")).toBe(false);
       const response = await client.callTool({ name: "store_in_spine", arguments: observation });
@@ -80,7 +80,8 @@ describe("store_in_spine discovered MCP response contract", () => {
         payload: { flow_type: "C", observation: observation.observation, evidence_refs: observation.evidence_refs },
         metadata: { actor_id: actor.user_id, workspace_id: actor.workspace_id, source_plane: "host" },
       });
-      expect(prepare).not.toHaveBeenCalled();
+      expect(run).not.toHaveBeenCalled();
+      expect(prepare.mock.calls.filter(([sql]) => /^\s*(INSERT|UPDATE|DELETE)\b/i.test(String(sql)))).toEqual([]);
     });
   }
 
@@ -114,21 +115,23 @@ describe("store_in_spine discovered MCP response contract", () => {
   });
 
   it("continues to reject ordinary proposals under the observation-only grant", async () => {
-    const { client, send, prepare } = await discover();
+    const { client, send, prepare, run } = await discover();
     const response = await client.callTool({
       name: "store_in_spine", arguments: { content_type: "insight", title: "Fixture", body: "Not a host observation." },
     });
     expect(response.isError).toBe(true);
     expect(send).not.toHaveBeenCalled();
-    expect(prepare).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+    expect(prepare.mock.calls.filter(([sql]) => /^\s*(INSERT|UPDATE|DELETE)\b/i.test(String(sql)))).toEqual([]);
   });
 
   it("continues to reject host observations without a verified workspace", async () => {
-    const { client, send, prepare } = await discover({ workspace_id: undefined });
+    const { client, send, prepare, run } = await discover({ workspace_id: undefined });
     const response = await client.callTool({ name: "store_in_spine", arguments: observation });
     expect(response.isError).toBe(true);
     expect(response.content).toEqual([{ type: "text", text: JSON.stringify({ error: "verified_workspace_required" }) }]);
     expect(send).not.toHaveBeenCalled();
-    expect(prepare).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+    expect(prepare.mock.calls.filter(([sql]) => /^\s*(INSERT|UPDATE|DELETE)\b/i.test(String(sql)))).toEqual([]);
   });
 });
