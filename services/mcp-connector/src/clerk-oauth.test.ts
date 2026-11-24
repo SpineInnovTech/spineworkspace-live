@@ -24,7 +24,7 @@ const issuerMetadata = issuer + "/.well-known/oauth-authorization-server";
 
 function token(claims: Record<string, unknown> = {}) {
   const json = (value: unknown) =>
-    Buffer.from(JSON.stringify(value)).toString("base64url");
+    btoa(JSON.stringify(value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return [
     json({ alg: "RS256", typ: "at+jwt" }),
     json({
