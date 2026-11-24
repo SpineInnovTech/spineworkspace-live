@@ -37,7 +37,7 @@ export function mcpResourceForPath(path: string, env: ClerkMcpEnv): string {
     throw new Error("MCP_RESOURCE_URL must be an absolute HTTPS URL with exact /mcp path");
   }
   if (path === "/") return resource.origin;
-  if (path === "/mcp") return resource.toString();
+  if (path === "/mcp" || path.startsWith("/mcp/")) return resource.toString();
   throw new Error("Unexpected MCP resource path");
 }
 
