@@ -73,6 +73,7 @@ export interface VerifiedPrincipal {
 export interface ClerkPrincipal {
   sub: string; // Clerk user ID
   email?: string;
+  emailVerified?: boolean;
   name?: string;
   org_id?: string; // Clerk organization ID
   org_role?: string; // Clerk organization role
@@ -268,6 +269,7 @@ export async function verifyClerkToken(
     if (!userId) return null;
 
     let email = typeof verifiedClaims?.email === "string" ? verifiedClaims.email : undefined;
+    let emailVerified = verifiedClaims?.email_verified === true;
     let name = typeof verifiedClaims?.name === "string" ? verifiedClaims.name : undefined;
     let orgId = claimOrgId;
     let orgRole = claimOrgRole;
@@ -276,7 +278,7 @@ export async function verifyClerkToken(
         ? (verifiedClaims.public_metadata as Record<string, unknown>)
         : undefined;
 
-    if (clerkSecretKey) {
+    if (clerkSecretKey && (!verifiedClaims || !email || !orgId)) {
       const userResponse = await fetch(`${apiBase}/v1/users/${userId}`, {
         headers: {
           Authorization: `Bearer ${clerkSecretKey}`,
@@ -285,7 +287,9 @@ export async function verifyClerkToken(
 
       if (userResponse.ok) {
         const user = (await userResponse.json()) as any;
-        email = user.email_addresses?.[0]?.email_address ?? email;
+        const primaryEmail = user.email_addresses?.[0];
+        email = primaryEmail?.email_address ?? email;
+        emailVerified = emailVerified || primaryEmail?.verification?.status === "verified";
         name = `${user.first_name || ""} ${user.last_name || ""}`.trim() || name;
         metadata = user.public_metadata ?? metadata;
 
@@ -301,8 +305,8 @@ export async function verifyClerkToken(
         if (orgResponse.ok) {
           const orgs = (await orgResponse.json()) as any;
           if (orgs.data && orgs.data.length > 0) {
-            orgId = orgs.data[0].organization.id;
-            orgRole = orgs.data[0].role;
+            orgId = orgId ?? orgs.data[0].organization.id;
+            orgRole = orgRole ?? orgs.data[0].role;
           }
         }
       } else if (!verifiedClaims) {
@@ -314,6 +318,7 @@ export async function verifyClerkToken(
     return {
       sub: userId,
       email,
+      emailVerified,
       name,
       org_id: orgId,
       org_role: orgRole,

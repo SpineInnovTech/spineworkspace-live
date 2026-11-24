@@ -46,8 +46,8 @@ export type MembershipSyncResult =
     };
 
 function roleFromClaims(roles?: readonly string[]): "owner" | "admin" | "member" {
-  if (roles?.includes("owner")) return "owner";
-  if (roles?.includes("admin")) return "admin";
+  if (roles?.some((r) => r === "owner" || r === "org:owner")) return "owner";
+  if (roles?.some((r) => r === "admin" || r === "org:admin")) return "admin";
   return "member";
 }
 

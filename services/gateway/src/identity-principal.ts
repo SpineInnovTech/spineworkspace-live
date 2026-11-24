@@ -42,6 +42,44 @@ async function readSecretValue(
   }
 }
 
+function tokenMatchesDefaultClerkIssuer(token: string, clerkIssuer?: string): boolean {
+  if (token.split(".").length !== 3) return false;
+  try {
+    const seg = token.split(".")[1]!;
+    const padded = seg.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(seg.length / 4) * 4, "=");
+    const claims = JSON.parse(atob(padded)) as { iss?: string };
+    return claims.iss?.replace(/\/+$/, "") === (clerkIssuer || DEFAULT_CLERK_ISSUER).replace(/\/+$/, "");
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve pre-membership identity claims (Neon Auth or Clerk) including email verification status. */
+export async function resolveVerifiedEntryClaims(
+  bearerToken: string,
+  env: IdentitySessionEnv,
+): Promise<{ sub: string; email?: string; emailVerified?: boolean } | null> {
+  const baseUrl = neonAuthBaseUrlFromEnv(env);
+  if (baseUrl) {
+    const claims = await verifyNeonAuthJwt(bearerToken, baseUrl);
+    if (claims) return claims;
+  }
+  const clerkSecret = await readSecretValue(env.CLERK_SECRET_KEY);
+  const clerkJwtKey = await readSecretValue(env.CLERK_JWT_KEY);
+  if (clerkSecret || clerkJwtKey || tokenMatchesDefaultClerkIssuer(bearerToken, env.CLERK_ISSUER)) {
+    const clerk = await verifyClerkToken(bearerToken, clerkSecret, {
+      authorizedParties: resolveClerkAuthorizedParties(env.CLERK_AUTHORIZED_PARTIES),
+      jwtKey: clerkJwtKey,
+      apiUrl: env.CLERK_API_URL || DEFAULT_CLERK_API_URL,
+      issuer: env.CLERK_ISSUER || DEFAULT_CLERK_ISSUER,
+    });
+    if (clerk) {
+      return { sub: clerk.sub, email: clerk.email, emailVerified: clerk.emailVerified === true };
+    }
+  }
+  return null;
+}
+
 /** Resolve a bearer session to a verified principal. */
 export async function resolveIdentityPrincipal(
   bearerToken: string,
@@ -69,20 +107,7 @@ export async function resolveIdentityPrincipal(
 
   const clerkSecret = await readSecretValue(env.CLERK_SECRET_KEY);
   const clerkJwtKey = await readSecretValue(env.CLERK_JWT_KEY);
-  const isDefaultClerkIssuerJwt =
-    bearerToken.split(".").length === 3 &&
-    (() => {
-      try {
-        const seg = bearerToken.split(".")[1]!;
-        const padded = seg.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(seg.length / 4) * 4, "=");
-        const claims = JSON.parse(atob(padded)) as { iss?: string };
-        return claims.iss?.replace(/\/+$/, "") === (env.CLERK_ISSUER || DEFAULT_CLERK_ISSUER).replace(/\/+$/, "");
-      } catch {
-        return false;
-      }
-    })();
-
-  if (clerkSecret || clerkJwtKey || isDefaultClerkIssuerJwt) {
+  if (clerkSecret || clerkJwtKey || tokenMatchesDefaultClerkIssuer(bearerToken, env.CLERK_ISSUER)) {
     const clerk = await verifyClerkToken(bearerToken, clerkSecret, {
       authorizedParties: resolveClerkAuthorizedParties(env.CLERK_AUTHORIZED_PARTIES),
       jwtKey: clerkJwtKey,
