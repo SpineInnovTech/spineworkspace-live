@@ -39,6 +39,13 @@ import {
   type OAuthAuthServerEnv,
 } from "./lib/oauth-auth-server";
 import { oauthResourceMiddleware } from "./lib/oauth-middleware";
+import {
+  clerkProtectedResourceMetadata,
+  clerkProtectedResourceMetadataUrl,
+  mcpResourceForPath,
+  type ClerkMcpActor,
+  type ClerkMcpEnv,
+} from "./lib/clerk-mcp-auth";
 import { chatgptConnectorDescriptor } from "./chatgpt-connector";
 import { claudeDesktopConnectorDescriptor } from "./claude-desktop-connector";
 import {
@@ -49,7 +56,7 @@ import {
   wwwAuthenticateChallenge,
 } from "./lib/oauth-constants";
 
-type Bindings = OAuthAuthServerEnv & {
+type Bindings = OAuthAuthServerEnv & ClerkMcpEnv & {
   KB_BUCKET?: string;
   GCS_PROJECT_ID?: string;
   FIRESTORE_PROJECT_ID?: string;
@@ -89,6 +96,7 @@ type Bindings = OAuthAuthServerEnv & {
 type Variables = {
   requestId: string;
   log: ReturnType<typeof structuredLog>;
+  clerkOAuthActor?: ClerkMcpActor;
 };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -128,7 +136,17 @@ async function isTrustedGatewayRequest(c: any): Promise<boolean> {
 
 async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActor | null> {
   const { verifyAuth } = await import("./handlers/tools");
-  const auth = await verifyAuth(
+  // Public Clerk OAuth is verified in oauthResourceMiddleware. Private
+  // Gateway service bindings still retain their existing verifyAuth path.
+  const clerkActor = c.get("clerkOAuthActor") as ClerkMcpActor | undefined;
+  const auth = clerkActor ? {
+    user_id: clerkActor.user_id,
+    tenant_id: clerkActor.tenantHint || "",
+    roles: [] as string[],
+    scope: clerkActor.scope,
+    client_id: clerkActor.client_id,
+    host_adapter: undefined as string | undefined,
+  } : await verifyAuth(
     c.req.header("Authorization") || null,
     c.req.header("X-MCP-Key") || null,
     c.req.header("cf-worker") !== undefined,
@@ -161,7 +179,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
   // Recheck membership even for Gateway-forwarded OAuth: a signed token may
   // outlive membership. The private channel authenticates headers, not consent.
   const membership = await resolveAccessMembership(c.env.DB, {
-    subject: auth.user_id, requestedTenant: auth.tenant_id,
+    subject: auth.user_id, requestedTenant: auth.tenant_id || undefined,
   });
   if (!membership) return null;
   roles = auth.roles.includes("host") ? ["host"]
@@ -172,14 +190,14 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
       const requestedWorkspace = trusted ? c.req.header("x-workspace-id") : undefined;
       const rows = requestedWorkspace
         ? await c.env.DB.prepare("SELECT id FROM workspaces WHERE tenant_id = ? AND id = ?")
-            .bind(auth.tenant_id, requestedWorkspace).all()
+            .bind(membership.tenant_id, requestedWorkspace).all()
         : await c.env.DB.prepare("SELECT id FROM workspaces WHERE tenant_id = ? ORDER BY created_at, id LIMIT 2")
-            .bind(auth.tenant_id).all();
+            .bind(membership.tenant_id).all();
       if (rows.results?.length === 1) workspaceId = rows.results[0].id;
     } catch { /* Reads may proceed; governed writes require a resolved workspace. */ }
   }
   return {
-    tenant_id: auth.tenant_id, user_id: auth.user_id, roles,
+    tenant_id: membership.tenant_id, user_id: membership.user_id, roles,
     organization_id: trusted ? c.req.header("x-organization-id") || undefined : undefined,
     client_id: (trusted ? c.req.header("x-client-id") || undefined : undefined) || auth.client_id || undefined,
     account_id: trusted ? c.req.header("x-account-id") || undefined : undefined,
@@ -259,17 +277,16 @@ app.use("/invoke", async (c, next) => {
 // ============================================================================
 
 app.get("/.well-known/oauth-protected-resource", (c) => {
-  const url = new URL(c.req.url);
-  return c.json(protectedResourceMetadata(url, c.env), 200, {
+  return c.json(clerkProtectedResourceMetadata(mcpResourceForPath("/", c.env), c.env), 200, {
     "Access-Control-Allow-Origin": "*",
+    "Cache-Control": "public, max-age=300",
   });
 });
 
 app.get("/.well-known/oauth-protected-resource/mcp", (c) => {
-  const url = new URL(c.req.url);
-  const metadata = protectedResourceMetadata(url, c.env);
-  return c.json({ ...metadata, resource: mcpEndpointResource(metadata.resource) }, 200, {
+  return c.json(clerkProtectedResourceMetadata(mcpResourceForPath("/mcp", c.env), c.env), 200, {
     "Access-Control-Allow-Origin": "*",
+    "Cache-Control": "public, max-age=300",
   });
 });
 
@@ -480,8 +497,8 @@ app.post("/oauth/revoke", async (c) => {
 // Root endpoint — GET returns server info, POST handles MCP protocol
 app.get("/", (c) => {
   const url = new URL(c.req.url);
-  const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
-  const issuer = resolveOAuthIssuer(url.hostname, c.env.OAUTH_ISSUER);
+  const resource = mcpResourceForPath("/mcp", c.env);
+  const issuer = c.env.CLERK_OAUTH_ISSUER || "https://clerk.spineworkspace.com";
   return c.json({
     name: "IW-Spine-Network MCP",
     version: "1.0.0",
@@ -490,11 +507,11 @@ app.get("/", (c) => {
     protocol: "mcp-2025-03-26",
     auth: "oauth2",
     oauth: {
-      protected_resource: `${resource}/.well-known/oauth-protected-resource`,
-      authorization_server: `${issuer}/.well-known/oauth-authorization-server`,
+      protected_resource: clerkProtectedResourceMetadataUrl(resource),
+      authorization_server: new URL("/.well-known/oauth-authorization-server", issuer).toString(),
     },
     endpoints: {
-      mcp: "/",
+      mcp: "/mcp",
       active_context: "/v1/continuity-bridge/active-context",
       resolve: "/v1/continuity-bridge/resolve",
       health: "/health",
@@ -1468,7 +1485,7 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
   return handleMcpRequest(c.req.raw, server);
 }
 
-// Mount MCP at root (POST /) — clients use https://mcp.spineworkspace.com (OAuth issuer: https://auth.spineworkspace.com)
+// Preserve the legacy POST / transport alias; public callers now use Clerk OAuth.
 app.post("/", handleMcpEndpoint);
 
 // SSE Transport — for clients that don't support HTTP Streamable (e.g., Notion)
