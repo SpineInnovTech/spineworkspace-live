@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Bot, Globe, ShieldCheck } from "lucide-react";
 import type { SupportedHostType } from "@spineworkspace/contracts";
 
+import Link from "next/link";
 import { ConnectHostDrawer, HostLogo } from "@/components/platform/connect-host-drawer";
+import { ProviderAuthorizationPanel } from "@/components/connections/provider-authorization-panel";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
 import {
   HOST_CONNECTION_STAGES,
@@ -64,6 +66,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
   const [hostLinkOpened, setHostLinkOpened] = useState(false);
   const [activationMessage, setActivationMessage] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
+  const [showProviders, setShowProviders] = useState(false);
   const ecosystem = useConnectedEcosystem();
   const estate = !ecosystem.loading && !ecosystem.error ? ecosystem.data?.estate : undefined;
   const anyVerified = hasAnyVerifiedHostBinding(estate);
@@ -278,6 +281,33 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
           {activationMessage}
         </p>
       ) : null}
+
+      <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Direct SaaS & Workspace App Connections</h3>
+            <p className="text-xs text-muted-foreground">
+              Authorize HubSpot, Salesforce, Slack, Google Workspace, Notion, or Jira directly in this onboarding flow.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowProviders((open) => !open)}
+              className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
+            >
+              {showProviders ? "Hide workspace apps" : "Browse & authorize workspace apps"}
+            </button>
+            <Link
+              href="/workspace/setup#setup-connection"
+              className="text-xs text-primary underline underline-offset-4"
+            >
+              Workspace Setup
+            </Link>
+          </div>
+        </div>
+        {showProviders ? <ProviderAuthorizationPanel browseCatalog /> : null}
+      </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         {!anyVerified ? (

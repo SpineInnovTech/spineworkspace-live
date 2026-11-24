@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type { WorkProfile } from "@spineworkspace/workbench-config";
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
+import { ProviderAuthorizationPanel } from "@/components/connections/provider-authorization-panel";
 import { WorkspaceInitialData } from "./workspace-initial-data";
 import { resolveDomainLabel } from "./discover-onboarding";
 
@@ -57,6 +58,7 @@ export function WorkspaceSetup({
   const [industry, setIndustry] = useState(workProfile.industry ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [showInlineProviders, setShowInlineProviders] = useState(false);
   const savingRef = useRef(false);
   const sequence = useRef(0);
   const lifecycle = useRef<AbortController | null>(null);
@@ -181,6 +183,10 @@ export function WorkspaceSetup({
   const estate = ecosystem.data?.estate;
   const observed = !ecosystem.loading && !ecosystem.error && Boolean(estate);
   const verified = observed && estate?.bindings.some((binding) => binding.status === "verified");
+  const connectedProviderCount = observed ? (estate?.providers?.length ?? 0) : 0;
+  const verifiedBindingCount = observed
+    ? (estate?.bindings.filter((binding) => binding.status === "verified").length ?? 0)
+    : 0;
   return (
     <div
       className="workspace-setup-surface mx-auto w-full max-w-4xl space-y-6 p-5 sm:p-8"
@@ -376,6 +382,19 @@ export function WorkspaceSetup({
           >
             Check connection
           </button>
+          <button
+            type="button"
+            onClick={() => setShowInlineProviders((open) => !open)}
+            className="min-h-11 rounded-lg border px-4 text-sm font-medium"
+          >
+            {showInlineProviders ? "Hide provider authorization" : "Authorize SaaS providers inline"}
+          </button>
+          <Link
+            href={`/onboarding/connect?next=${encodeURIComponent(nextPath)}`}
+            className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-medium"
+          >
+            Guided host & app onboarding
+          </Link>
         </div>
         <p role="status" className="text-sm">
           {ecosystem.loading
@@ -386,6 +405,23 @@ export function WorkspaceSetup({
                 ? "A connection is verified. Check your first data before relying on dashboard metrics."
                 : "No verified connection has been reported yet."}
         </p>
+        {observed ? (
+          <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
+            Observed estate: {connectedProviderCount} provider{connectedProviderCount === 1 ? "" : "s"}, {verifiedBindingCount} verified host binding{verifiedBindingCount === 1 ? "" : "s"}.{" "}
+            <Link href="/platform/connector-marketplace" className="text-primary underline underline-offset-4">
+              In-app Connector Marketplace
+            </Link>{" "}
+            ·{" "}
+            <Link href="/platform/integration-manager" className="text-primary underline underline-offset-4">
+              In-app Integration Manager
+            </Link>
+          </div>
+        ) : null}
+        {showInlineProviders ? (
+          <div className="rounded-xl border border-border bg-background p-4">
+            <ProviderAuthorizationPanel browseCatalog />
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <Link
             href="/auth/platform?target=integrations"
