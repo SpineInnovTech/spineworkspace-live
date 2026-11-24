@@ -5,7 +5,7 @@ release and the exact operations that still need founder approval.
 
 ## Candidate
 
-- `main` `4a779aee` plus PR SpineInnovTech/spineworkspace-live#840 (`581d3e6d`), once reviewed and merged.
+- `main` `09500227` (includes #840, #841, #842, merged 2026-11-23).
 - Local runs of the release executor's non-mutating gates (`scripts/release/circleci-production.sh`)
   on the PR head: deployment policy test and check, release script tests, `check:architecture`,
   tenants and owner-schema tests, governed wiring test and check, `fabric:check`,
@@ -56,9 +56,10 @@ empty. The D1 part of the preflight needs the Cloudflare API, which this session
 
 ## Approval boundary (each needs explicit founder approval)
 
-1. CircleCI pipeline on `main`: `schema_prerequisites=true`, `schema_targets=pipeline`, then
-   approve `approve-schema-prerequisites` after the preflight job. Take a Neon restore branch from
-   `br-empty-dream-aw2o2h90` first.
+1. CircleCI pipeline on `main`: `schema_prerequisites=true`, `schema_targets=pipeline,gateway`,
+   then approve `approve-schema-prerequisites` after the preflight job. Take a Neon restore branch
+   from `br-empty-dream-aw2o2h90` first. `gateway` is needed since #840 added D1 owner migration
+   `d1-044-managed-connection-revocations` (spine-cache); the release fails closed without it.
 2. CircleCI pipeline on `main`: `release_mode=release`, `dry_run=false`, `confirm_production=true`,
    `release_services=pipeline,context-fetch,tenants,gateway,web,marketing,platform`,
    `release_candidate_evidence=<merged main SHA, this record, CI gate>`; approve `approve-production`.
