@@ -57,7 +57,7 @@ export async function handleMcpRequest(request: Request, server: Server): Promis
     await server.connect(transport);
     return await transport.handleRequest(admittedRequest);
   } finally {
-    await transport.close();
+    // Protocol.close closes its attached transport; do this only once.
     await server.close();
   }
 }
