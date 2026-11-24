@@ -21,6 +21,13 @@ export interface ViewerFacts {
   platformOwner: boolean;
   environment: "development" | "production";
   via: "session";
+  /** Canonical navigational surface ownership. */
+  surface:
+    | "customer-platform"
+    | "platform-administration"
+    | "internal-control"
+    | "human-workbench"
+    | "twin-workbench";
 }
 
 export function ConsoleShell({ viewer, groups, controlGroup, surface, session, children }: {

@@ -1,17 +1,17 @@
 {
-  "runId": "2026-11-02T16-42-13-035Z-85dbf4ca",
-  "sourceSha": "85dbf4ca6d265f0c7d8fd6fa23d473519f3bbb67",
-  "generatedAt": "2026-11-02T16:42:29.653Z",
+  "runId": "2026-11-18T19-29-19-259Z-8c26ec11",
+  "sourceSha": "8c26ec1191a1f130c66c7be367d091b6a9525ad7",
+  "generatedAt": "2026-11-18T19:29:30.626Z",
   "mode": "fast",
   "toolchain": {
-    "node": "24.16.0",
+    "node": "26.12.1",
     "ciNode": "22.x",
     "nodeParity": "minimum-only"
   },
   "totals": {
-    "pass": 13,
+    "pass": 11,
     "failed": 0,
-    "warnings": 0
+    "warnings": 2
   },
   "results": [
     {
@@ -19,7 +19,7 @@
       "name": "node-version",
       "blocking": true,
       "status": "pass",
-      "detail": "node 24.16.0 (CI uses 22.x)"
+      "detail": "node 26.12.1 (CI uses 22.x)"
     },
     {
       "stage": "toolchain",
@@ -39,15 +39,15 @@
       "stage": "env",
       "name": "env-file",
       "blocking": false,
-      "status": "pass",
-      "detail": ".env.development.local present"
+      "status": "fail",
+      "detail": "no .env.development.local (frontend-only checks still run)"
     },
     {
       "stage": "env",
       "name": "required-variable-names",
       "blocking": false,
-      "status": "pass",
-      "detail": "1 required names present"
+      "status": "fail",
+      "detail": "missing: NEXT_PUBLIC_NEON_AUTH_URL, DATABASE_URL"
     },
     {
       "stage": "static-gates",
@@ -56,11 +56,16 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 531,
+      "durationMs": 856,
       "tail": [
-        "> spineworkspace@1.0.0 check:deployment-policy /vercel/share/v0-project",
-        "> node scripts/check-deployment-policy.mjs",
-        "Deployment policy passed: no publishing workflow runs on push."
+        "- vercel-git-platform is declared from docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md; its live vercel settings are not verified.",
+        "- cloudflare-workers-builds is retired in source; confirm on cloudflare that its connections are disconnected.",
+        "- mintlify is declared from apps/docs/docs.json; its live mintlify settings are not verified.",
+        "- lovable-cloud is declared from docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md; its live lovable settings are not verified.",
+        "- spinemarketing-guarded-production is declared from docs/evidence/2026-11-16/production-launch-discovery.md; its live cloudflare settings are not verified.",
+        "- web is deployed to production on cloudflare, vercel; keep custom-domain ownership with one platform.",
+        "- marketing is deployed to production on cloudflare, vercel; keep custom-domain ownership with one platform.",
+        "- platform is deployed to production on cloudflare, vercel; keep custom-domain ownership with one platform."
       ]
     },
     {
@@ -70,11 +75,11 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 509,
+      "durationMs": 287,
       "tail": [
-        "> spineworkspace@1.0.0 check:external-hosting /vercel/share/v0-project",
+        "> spineworkspace@1.0.0 check:external-hosting /workspace/hermes/home/Github/spineworkspace-live",
         "> node scripts/check-external-hosting-bindings.mjs",
-        "External hosting binding policy passed: no Netlify/Vercel deploy hooks in repo."
+        "External hosting binding policy passed: Git deploys the root Vercel project from dev and main only; Netlify stays disconnected."
       ]
     },
     {
@@ -84,9 +89,9 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 498,
+      "durationMs": 306,
       "tail": [
-        "> spineworkspace@1.0.0 check:governed-url-literals /vercel/share/v0-project",
+        "> spineworkspace@1.0.0 check:governed-url-literals /workspace/hermes/home/Github/spineworkspace-live",
         "> node scripts/check-governed-url-literals.mjs",
         "check-governed-url-literals — OK"
       ]
@@ -98,9 +103,9 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 713,
+      "durationMs": 384,
       "tail": [
-        "> spineworkspace@1.0.0 check:infrastructure-config-fabric /vercel/share/v0-project",
+        "> spineworkspace@1.0.0 check:infrastructure-config-fabric /workspace/hermes/home/Github/spineworkspace-live",
         "> node scripts/check-infrastructure-config-fabric.mjs",
         "check-infrastructure-config-fabric — OK"
       ]
@@ -112,10 +117,16 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 9401,
+      "durationMs": 6960,
       "tail": [
-        "(node:1488) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
-        "(Use `node --trace-deprecation ...` to show where the warning was created)"
+        "check-developer-entry-points-alignment — OK",
+        "> @spineworkspace/config-fabric@0.1.0 test /workspace/hermes/home/Github/spineworkspace-live/packages/config-fabric",
+        "> vitest run",
+        " RUN  v4.1.11 /workspace/hermes/home/Github/spineworkspace-live/packages/config-fabric",
+        " Test Files  7 passed (7)",
+        "      Tests  43 passed (43)",
+        "   Start at  19:29:26",
+        "   Duration  1.73s (transform 2.08s, setup 0ms, import 2.65s, tests 432ms, environment 0ms)"
       ]
     },
     {
@@ -125,14 +136,14 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 4253,
+      "durationMs": 2216,
       "tail": [
-        "✅ Rule R24: Orchestration avoids provider-named identity/secret resolvers",
         "✅ Rule R27: spinenetworkMCP parameterized contract & zero bare mcp-gateway.spineworkspace.com runner",
         "✅ Rule R28: MCP Pool convergence (29 ratified semantic tools) & dynamic tenant binding (ADR-2026-10-08-02)",
         "✅ Rule R29: 13-Domain Product Site nav, domain-contextual pricing & domain-driven onboarding (zero role-picker)",
         "✅ Rule R30: 13-Domain Workbench single ia-app-shell & native domain view bindings",
         "✅ Rule R31: Cross-Host Development Agent Continuity Plane & first-class host adapter registrations",
+        "✅ Rule R25: Product apps and the platform are coupled only as the boundary ledger records",
         "════════════════════════════════════════════════════════════",
         "✅ All architecture boundaries pass."
       ]
@@ -144,7 +155,7 @@
       "blocking": true,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 170,
+      "durationMs": 83,
       "tail": [
         "    {",
         "      \"severity\": \"note\",",
@@ -163,7 +174,7 @@
       "blocking": false,
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 71,
+      "durationMs": 48,
       "tail": [
         "contract inventory: 11 services, 25 gateway bindings, 16 unmeshed"
       ]

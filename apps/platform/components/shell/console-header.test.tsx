@@ -40,6 +40,7 @@ const viewer: ViewerFacts = {
   platformOwner: false,
   environment: "development",
   via: "session",
+  surface: "customer-platform",
 };
 
 let root: Root;
@@ -96,24 +97,28 @@ it("opens page search when the navigation asks for it", () => {
 
 const groups: NavGroup[] = [
   {
+    surface: "customer-platform",
+    module: "governance-operations",
     id: "govern",
     label: "Govern",
     route: "/govern",
     icon: "shield",
     defaultOpen: true,
     destinations: [
-      { id: "approvals", label: "Approvals", route: "/govern/approvals", roles: [], binding: "bound" },
-      { id: "audit", label: "Audit Log", route: "/govern/audit", roles: [], binding: "bound" },
+      { id: "approvals", label: "Approvals", route: "/govern/approvals", surface: "customer-platform", module: "governance-operations", roles: [], binding: "bound" },
+      { id: "audit", label: "Audit Log", route: "/govern/audit", surface: "customer-platform", module: "governance-operations", roles: [], binding: "bound" },
     ],
   },
   {
     id: "integrate",
+    surface: "customer-platform",
+    module: "integration-manager",
     label: "Integrate",
     route: "/integrate",
     icon: "plug",
     defaultOpen: false,
     destinations: [
-      { id: "connections", label: "Connections", route: "/integrate", roles: [], binding: "bound" },
+      { id: "connections", label: "Connections", route: "/integrate", surface: "customer-platform", module: "integration-manager", roles: [], binding: "bound" },
     ],
   },
 ];

@@ -4,10 +4,10 @@
     "test": {
       "environment": "test",
       "provenance": {
-        "codeSha": "f8abeb6c4e226d1b003bddc56e0f754d9a351eb0",
-        "envConfigSha": "2d3bccb26bfdc5c1bf5b763f3d5f92f2efe2f486aa0148925c76a288be1ead42",
+        "codeSha": "8c26ec1191a1f130c66c7be367d091b6a9525ad7",
+        "envConfigSha": "2fb850dccbd6d1e9034cf337ba4124b25ac78574cc97a3e04ce6f9f0fd95c751",
         "hostDiscoverySha": "3a929b50ec35b68c9828845535e9023ec1c67294101c230914017d82f5e9cdff",
-        "effectiveConfigSha": "7c9915bf3608187bc8211288a2f3610b89e1f7fbeac8059a615f7a947e91b2a6",
+        "effectiveConfigSha": "71b2a1f0e813e20feb5c90635ab3b34480bd5aa49fd3c363bcfecbef08d7c3a1",
         "compilerVersion": "fabric-0.2.0",
         "environment": "test",
         "layers": [
@@ -25,6 +25,7 @@
           "config/fabric/manifests:Policy/host-default",
           "config/fabric/manifests:Route/gateway-api",
           "config/fabric/manifests:Service/gateway",
+          "config/fabric/manifests:Service/marketplace-installation",
           "config/fabric/manifests:Service/web",
           "config/fabric/views:org.acme",
           "config/fabric/views:user.analyst",
@@ -69,6 +70,11 @@
           {
             "kind": "Service",
             "id": "gateway",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Service",
+            "id": "marketplace-installation",
             "version": "1.0.0"
           },
           {
@@ -132,6 +138,12 @@
         {
           "kind": "Service",
           "id": "gateway",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Service",
+          "id": "marketplace-installation",
           "version": "1.0.0",
           "owner": "platform"
         },
@@ -303,7 +315,7 @@
       },
       "capabilityParity": {
         "result": "PASS",
-        "registryPath": "/vercel/share/v0-project/config/capabilities/capability-registry.json",
+        "registryPath": "/workspace/hermes/home/Github/spineworkspace-live/config/capabilities/capability-registry.json",
         "rows": [
           {
             "capabilityId": "crm.account.read",
@@ -318,10 +330,10 @@
     "prod": {
       "environment": "prod",
       "provenance": {
-        "codeSha": "f8abeb6c4e226d1b003bddc56e0f754d9a351eb0",
-        "envConfigSha": "2406a735370cc7267437b389ba6a7889fe38807a9f416bfb962d34f980b0aa76",
+        "codeSha": "8c26ec1191a1f130c66c7be367d091b6a9525ad7",
+        "envConfigSha": "fda8af711197b97a497e0df0404c7e015baecd285a94c509490863243edcd5f9",
         "hostDiscoverySha": "3a929b50ec35b68c9828845535e9023ec1c67294101c230914017d82f5e9cdff",
-        "effectiveConfigSha": "17932c664b64b98fff19eb089e7264a46c44b41ae1f5248918377ebe9d77c41c",
+        "effectiveConfigSha": "4b40ffa4368792c9bca27a9b72de83ac8aed77a2bfd91fb8b29183bf3346706f",
         "compilerVersion": "fabric-0.2.0",
         "environment": "prod",
         "layers": [
@@ -339,6 +351,7 @@
           "config/fabric/manifests:Policy/host-default",
           "config/fabric/manifests:Route/gateway-api",
           "config/fabric/manifests:Service/gateway",
+          "config/fabric/manifests:Service/marketplace-installation",
           "config/fabric/manifests:Service/web",
           "config/fabric/views:org.acme",
           "config/fabric/views:user.analyst",
@@ -383,6 +396,11 @@
           {
             "kind": "Service",
             "id": "gateway",
+            "version": "1.0.0"
+          },
+          {
+            "kind": "Service",
+            "id": "marketplace-installation",
             "version": "1.0.0"
           },
           {
@@ -446,6 +464,12 @@
         {
           "kind": "Service",
           "id": "gateway",
+          "version": "1.0.0",
+          "owner": "platform"
+        },
+        {
+          "kind": "Service",
+          "id": "marketplace-installation",
           "version": "1.0.0",
           "owner": "platform"
         },
@@ -560,7 +584,7 @@
       },
       "capabilityParity": {
         "result": "PASS",
-        "registryPath": "/vercel/share/v0-project/config/capabilities/capability-registry.json",
+        "registryPath": "/workspace/hermes/home/Github/spineworkspace-live/config/capabilities/capability-registry.json",
         "rows": [
           {
             "capabilityId": "crm.account.read",
