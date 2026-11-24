@@ -9,6 +9,7 @@ const nextConfig = {
   // Additive: does not affect Vercel/other deploy targets.
   output: "standalone",
   experimental: {
+    agentUpgrade: "security",
     optimizePackageImports: [
       "lucide-react",
       "recharts",
