@@ -64,7 +64,7 @@ export async function oauthResourceMiddleware(
 
     const resource = mcpResourceForPath(path, c.env);
     const header = c.req.header("Authorization") || "";
-    const match = /^Bearer ([^\\s]+)$/i.exec(header);
+    const match = /^Bearer ([^\s]+)$/i.exec(header);
     const token = match?.[1] || "";
     const challenge = clerkMcpChallenge(resource, Boolean(header || c.req.header("X-MCP-Key")));
     if (!token) {
