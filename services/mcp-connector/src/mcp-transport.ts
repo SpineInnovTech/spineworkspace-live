@@ -8,6 +8,7 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { JsonAdmissionError, jsonAdmissionError, readBoundedJsonObject } from "./json-admission";
+import { JSONRPCMessageSchema } from "@modelcontextprotocol/sdk/types.js";
 
 export async function handleMcpRequest(request: Request, server: Server): Promise<Response> {
   const transport = new WebStandardStreamableHTTPServerTransport({
@@ -22,6 +23,9 @@ export async function handleMcpRequest(request: Request, server: Server): Promis
     let payload: Record<string, unknown>;
     try {
       payload = await readBoundedJsonObject(request);
+      if (!JSONRPCMessageSchema.safeParse(payload).success) {
+        throw new JsonAdmissionError("invalid_request", "Send a valid JSON-RPC 2.0 message.", 400);
+      }
     } catch (error) {
       const issue = jsonAdmissionError(error);
       return new Response(
