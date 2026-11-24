@@ -18,6 +18,10 @@ function legacyPlatformRedirects() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  basePath: process.env.NEXT_BASE_PATH || "",
+  experimental: {
+    agentUpgrade: "security",
+  },
   async redirects() {
     return legacyPlatformRedirects().map(([source, destination]) => ({
       source,
