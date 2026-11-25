@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25 — Platform Home rail: honest queue and overview errors
+
+- `govern-client` parses BFF errors into `denied` / `unavailable` instead of unchecked JSON casts.
+- S026 right rail hides stale overview health after a failed SWR revalidation; removes fabricated usage progress bar.
+- Proof: `pnpm exec vitest run lib/govern-client.test.ts` — 3/3 pass
+- Trace: SPINE-UI
+
 ## 2026-11-25 — Mock gateway Platform Console upstreams
 
 - Local mock Gateway (`:8786`) now serves `GET /api/v1/govern/approvals` and `GET /api/v1/marketplace/connections` for Console Board/Govern readbacks when `IW_GATEWAY_URL` points at the mock.

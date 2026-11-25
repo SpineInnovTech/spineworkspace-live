@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   Banner,
   Button,
-  Progress,
   StatusPill,
   consoleFieldLabelClass,
   type StatusTone,
@@ -28,21 +27,26 @@ function summaryById(summaries: BoardSummary[] | undefined, id: string): BoardSu
 /** Inspector rail for S026 — gateway-backed approvals and overview, fixture alerts labeled. */
 export function PlatformHomeRightRail({ className = "" }: { className?: string }) {
   const scopeKey = useBoardScope();
-  const { data: overview, isLoading: overviewLoading } = useBoardOverview(scopeKey);
-  const { data: queue, isLoading: queueLoading } = useApprovalQueue(scopeKey);
+  const { data: overview, error: overviewError, isLoading: overviewLoading } = useBoardOverview(scopeKey);
+  const { data: queue, error: queueError, isLoading: queueLoading } = useApprovalQueue(scopeKey);
+
+  const overviewTrusted = Boolean(overview) && !overviewError;
+  const queueTrusted = Boolean(queue) && !queueError;
 
   const workspaceApprovals =
-    queue?.state === "ready"
+    queueTrusted && queue?.state === "ready"
       ? queue.approvals.filter((row): row is WorkspaceApproval => row.kind === "workspace")
       : [];
 
-  const healthRows = [
-    summaryById(overview?.summaries, "connections"),
-    summaryById(overview?.summaries, "capabilities"),
-    summaryById(overview?.summaries, "readiness"),
-  ].filter((row): row is BoardSummary => Boolean(row));
+  const healthRows = overviewTrusted
+    ? [
+        summaryById(overview?.summaries, "connections"),
+        summaryById(overview?.summaries, "capabilities"),
+        summaryById(overview?.summaries, "readiness"),
+      ].filter((row): row is BoardSummary => Boolean(row))
+    : [];
 
-  const usageSummary = summaryById(overview?.summaries, "usage");
+  const usageSummary = overviewTrusted ? summaryById(overview?.summaries, "usage") : undefined;
 
   return (
     <aside
@@ -62,17 +66,22 @@ export function PlatformHomeRightRail({ className = "" }: { className?: string }
           {queueLoading && !queue ? (
             <p className="text-sm text-muted-foreground">Loading approval queue…</p>
           ) : null}
-          {queue?.state === "denied" ? (
+          {queueError ? (
+            <Banner variant="warning" title="Queue refresh failed">
+              The approval queue could not be reloaded. Values below may be stale until you refresh the page.
+            </Banner>
+          ) : null}
+          {queueTrusted && queue?.state === "denied" ? (
             <Banner variant="warning" title="Cannot read queue">
               Your session cannot read workspace approvals. Open Govern with an admin profile.
             </Banner>
           ) : null}
-          {queue?.state === "unbound" || queue?.state === "unavailable" ? (
+          {queueTrusted && (queue?.state === "unbound" || queue?.state === "unavailable") ? (
             <Banner variant="warning" title="Queue unavailable">
               Govern could not be reached. Check Gateway wiring, then refresh.
             </Banner>
           ) : null}
-          {queue?.state === "ready" && workspaceApprovals.length === 0 ? (
+          {queueTrusted && queue?.state === "ready" && workspaceApprovals.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No unexpired plans are waiting for review in this workspace.
             </p>
@@ -95,7 +104,7 @@ export function PlatformHomeRightRail({ className = "" }: { className?: string }
               ))}
             </ul>
           ) : null}
-          {queue?.state === "ready" && queue.truncated ? (
+          {queueTrusted && queue?.state === "ready" && queue.truncated ? (
             <p className="mt-2 text-xs text-muted-foreground">More than three plans are pending.</p>
           ) : null}
         </section>
@@ -106,6 +115,11 @@ export function PlatformHomeRightRail({ className = "" }: { className?: string }
           </h2>
           {overviewLoading && !overview ? (
             <p className="text-sm text-muted-foreground">Loading overview…</p>
+          ) : null}
+          {overviewError ? (
+            <Banner variant="warning" title="Overview refresh failed">
+              Workspace health could not be reloaded. Summaries below are hidden until a successful read.
+            </Banner>
           ) : null}
           {healthRows.length > 0 ? (
             <ul className="space-y-2 text-sm">
@@ -124,20 +138,22 @@ export function PlatformHomeRightRail({ className = "" }: { className?: string }
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : overviewError || overviewLoading || overviewTrusted ? null : (
             <Banner title="Overview not loaded">
               Reload the page to verify workspace scope before reading health summaries.
             </Banner>
           )}
-          <div className="mt-3 space-y-1">
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span className={consoleFieldLabelClass}>Usage meters</span>
-              <span className="font-mono tabular-nums">{usageSummary?.value ?? "—"}</span>
+          {overviewTrusted ? (
+            <div className="mt-3 space-y-1">
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span className={consoleFieldLabelClass}>Usage meters</span>
+                <span className="font-mono tabular-nums">{usageSummary?.value ?? "—"}</span>
+              </div>
+              {usageSummary?.detail ? (
+                <p className="text-xs text-muted-foreground">{usageSummary.detail}</p>
+              ) : null}
             </div>
-            {usageSummary?.state === "ready" || usageSummary?.state === "empty" ? (
-              <Progress value={usageSummary.state === "empty" ? 0 : 45} aria-label="Usage snapshot" className="h-2" />
-            ) : null}
-          </div>
+          ) : null}
         </section>
 
         <section aria-labelledby="ph-alerts">
