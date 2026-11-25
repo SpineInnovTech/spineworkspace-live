@@ -1,17 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Progress } from "@spineworkspace/design-system/primitives";
-import { approvalQueue, governanceAlerts, platformHealth, quickStart } from "./platform-home-fixture";
+import {
+  Banner,
+  Button,
+  Progress,
+  StatusPill,
+  consoleFieldLabelClass,
+  type StatusTone,
+} from "@spineworkspace/design-system/primitives";
+import { useBoardOverview, type BoardSummary } from "@/lib/board-client";
+import { useBoardScope } from "@/lib/board-scope-context";
+import { useApprovalQueue, type WorkspaceApproval } from "@/lib/govern-client";
+import { stateLabel, stateTone } from "@/components/board/board-states";
+import { governanceAlerts, quickStart } from "./platform-home-fixture";
 
-const riskClass = {
-  high: "bg-destructive/15 text-destructive",
-  medium: "bg-warning/15 text-warning",
-} as const;
+function riskTone(risk: string): StatusTone {
+  if (risk === "high" || risk === "critical") return "danger";
+  if (risk === "medium") return "warning";
+  return "neutral";
+}
 
-/** Inspector rail for S026 — approvals, health, alerts, quick actions. */
+function summaryById(summaries: BoardSummary[] | undefined, id: string): BoardSummary | undefined {
+  return summaries?.find((row) => row.id === id);
+}
+
+/** Inspector rail for S026 — gateway-backed approvals and overview, fixture alerts labeled. */
 export function PlatformHomeRightRail({ className = "" }: { className?: string }) {
-  const modelBudget = platformHealth.find((row) => row.budget)?.budget ?? "0";
+  const scopeKey = useBoardScope();
+  const { data: overview, isLoading: overviewLoading } = useBoardOverview(scopeKey);
+  const { data: queue, isLoading: queueLoading } = useApprovalQueue(scopeKey);
+
+  const workspaceApprovals =
+    queue?.state === "ready"
+      ? queue.approvals.filter((row): row is WorkspaceApproval => row.kind === "workspace")
+      : [];
+
+  const healthRows = [
+    summaryById(overview?.summaries, "connections"),
+    summaryById(overview?.summaries, "capabilities"),
+    summaryById(overview?.summaries, "readiness"),
+  ].filter((row): row is BoardSummary => Boolean(row));
+
+  const usageSummary = summaryById(overview?.summaries, "usage");
 
   return (
     <aside
@@ -20,60 +51,99 @@ export function PlatformHomeRightRail({ className = "" }: { className?: string }
     >
       <div className="sticky top-0 flex max-h-[calc(100dvh-3rem)] flex-col gap-4 overflow-y-auto p-4">
         <section aria-labelledby="ph-approvals">
-          <h2 id="ph-approvals" className="mb-2 text-sm font-semibold text-foreground">
-            Awaiting your approval
-          </h2>
-          <ul className="space-y-3">
-            {approvalQueue.map((item) => (
-              <li key={item.id} className="rounded-lg border border-border bg-background p-3">
-                <span
-                  className={`mb-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${riskClass[item.risk]}`}
-                >
-                  {item.risk === "high" ? "High risk" : "Medium"}
-                </span>
-                <p className="text-sm leading-snug text-foreground">{item.title}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="default">
-                    Approve
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 id="ph-approvals" className="text-sm font-semibold text-foreground">
+              Awaiting your approval
+            </h2>
+            <Button asChild variant="link" className="h-auto px-0 text-xs">
+              <Link href="/govern/approvals">View all</Link>
+            </Button>
+          </div>
+          {queueLoading && !queue ? (
+            <p className="text-sm text-muted-foreground">Loading approval queue…</p>
+          ) : null}
+          {queue?.state === "denied" ? (
+            <Banner variant="warning" title="Cannot read queue">
+              Your session cannot read workspace approvals. Open Govern with an admin profile.
+            </Banner>
+          ) : null}
+          {queue?.state === "unbound" || queue?.state === "unavailable" ? (
+            <Banner variant="warning" title="Queue unavailable">
+              Govern could not be reached. Check Gateway wiring, then refresh.
+            </Banner>
+          ) : null}
+          {queue?.state === "ready" && workspaceApprovals.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No unexpired plans are waiting for review in this workspace.
+            </p>
+          ) : null}
+          {workspaceApprovals.length > 0 ? (
+            <ul className="space-y-3">
+              {workspaceApprovals.slice(0, 3).map((item) => (
+                <li key={item.planId} className="rounded-lg border border-border bg-background p-3">
+                  <StatusPill tone={riskTone(item.risk)} className="mb-2">
+                    {item.risk} risk
+                  </StatusPill>
+                  <p className="text-sm leading-snug text-foreground">{item.capabilityId}</p>
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">{item.planId}</p>
+                  <Button asChild size="sm" variant="outline" className="mt-3 w-full">
+                    <Link href={`/govern/approvals/${encodeURIComponent(item.planId)}`} prefetch={false}>
+                      Review and decide
+                    </Link>
                   </Button>
-                  <Button type="button" size="sm" variant="outline">
-                    Review context
-                  </Button>
-                  <Button type="button" size="sm" variant="ghost">
-                    Deny
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {queue?.state === "ready" && queue.truncated ? (
+            <p className="mt-2 text-xs text-muted-foreground">More than three plans are pending.</p>
+          ) : null}
         </section>
 
         <section aria-labelledby="ph-health">
           <h2 id="ph-health" className="mb-2 text-sm font-semibold text-foreground">
             Platform health
           </h2>
-          <ul className="space-y-2 text-sm">
-            {platformHealth.map((row) => (
-              <li key={row.name} className="flex flex-col gap-0.5 border-b border-border pb-2 last:border-0">
-                <span className="font-medium text-foreground">{row.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {row.uptime} uptime · {row.latency}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {overviewLoading && !overview ? (
+            <p className="text-sm text-muted-foreground">Loading overview…</p>
+          ) : null}
+          {healthRows.length > 0 ? (
+            <ul className="space-y-2 text-sm">
+              {healthRows.map((row) => (
+                <li key={row.id} className="flex flex-col gap-1 border-b border-border pb-2 last:border-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-foreground">{row.label}</span>
+                    <StatusPill tone={stateTone(row.state)}>{stateLabel(row.state)}</StatusPill>
+                  </div>
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {row.value || "—"}
+                  </span>
+                  <Button asChild variant="link" className="h-auto self-start px-0 text-xs">
+                    <Link href={row.drilldown.href}>{row.drilldown.label}</Link>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Banner title="Overview not loaded">
+              Reload the page to verify workspace scope before reading health summaries.
+            </Banner>
+          )}
           <div className="mt-3 space-y-1">
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>Model token budget</span>
-              <span>{modelBudget}</span>
+              <span className={consoleFieldLabelClass}>Usage meters</span>
+              <span className="font-mono tabular-nums">{usageSummary?.value ?? "—"}</span>
             </div>
-            <Progress value={68} aria-label="Model token budget used" className="h-2" />
+            {usageSummary?.state === "ready" || usageSummary?.state === "empty" ? (
+              <Progress value={usageSummary.state === "empty" ? 0 : 45} aria-label="Usage snapshot" className="h-2" />
+            ) : null}
           </div>
         </section>
 
         <section aria-labelledby="ph-alerts">
           <h2 id="ph-alerts" className="mb-2 text-sm font-semibold text-foreground">
             Governance alerts
+            <span className="ml-1 text-xs font-normal text-muted-foreground">(layout samples)</span>
           </h2>
           <ul className="space-y-2 text-sm">
             {governanceAlerts.map((alert) => (
@@ -89,6 +159,9 @@ export function PlatformHomeRightRail({ className = "" }: { className?: string }
               </li>
             ))}
           </ul>
+          <Button asChild variant="link" className="mt-2 h-auto px-0 text-sm">
+            <Link href="/govern">Open Govern console</Link>
+          </Button>
         </section>
 
         <section

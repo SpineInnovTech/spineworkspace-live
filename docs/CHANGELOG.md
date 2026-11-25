@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-25 — Platform Home inspector rail wired to Govern and Board overview
+
+- Added `GET /api/v1/govern/approvals` so the Console can read the workspace approval queue with board scope headers, matching the existing Govern approvals page authority.
+- S026 **Platform Home** right rail now loads live approval previews (review links to `/govern/approvals/[planId]`, no inline Approve/Deny), and health rows from the Board overview summaries (connections, runtime layers, workspace metadata).
+- Proof: `pnpm exec vitest run app/api/v1/govern/approvals/route.test.ts components/platform-home/platform-home-greeting.test.ts` — 5 passed. `pnpm exec tsc --noEmit` in `apps/platform` — clean.
+- Boundary: `apps/platform` BFF and presentation only; Govern decision UI remains on approval review routes. Fixture metrics in the main column and labeled sample governance alerts are unchanged.
+- Trace: SPINE-UI, SPINE-GOV
+- Evidence: docs/evidence/2026-11-25/platform-home-govern-wiring.md
+
 ## 2026-11-25 — Platform Home (S026) and 400-screen catalog browser
 
 - Wired the Platform overview route to a React **Platform Home** screen aligned with artifact **platform__s026__platform-home**, using canonical `--iw-*` tokens (no ad hoc hex except labeled fixture sample metrics).
