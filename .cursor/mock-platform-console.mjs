@@ -115,6 +115,74 @@ export function mockPlatformApprovalQueue(identity, headers) {
   };
 }
 
+function buildConnectionFixtures(identity, scopeTenant, scopeWorkspace) {
+  const owner = { actorId: identity.user?.id ?? "principal-demo", kind: "host" };
+  const baseFacts = (states) => ({
+    connected: { state: states.connected, reason: "mock", evidence: { source: "mock-gateway", observedAt: "2026-11-20T12:00:00.000Z" } },
+    executable: { state: states.executable, reason: "mock", evidence: { source: "mock-gateway", observedAt: "2026-11-20T12:00:00.000Z" } },
+    ingestible: { state: states.ingestible, reason: "mock", evidence: { source: "mock-gateway", observedAt: "2026-11-20T12:00:00.000Z" } },
+    persistent: { state: states.persistent, reason: "mock", evidence: { source: "mock-gateway", observedAt: "2026-11-20T12:00:00.000Z" } },
+  });
+  return [
+    {
+      connectionId: "cnn_mock_hubspot",
+      tenantId: scopeTenant,
+      workspaceId: scopeWorkspace,
+      displayName: "HubSpot (mock)",
+      provider: "hubspot",
+      authorizationStatus: "active",
+      health: "healthy",
+      kind: "oauth",
+      transport: "nango",
+      custody: "host",
+      capabilityVersion: "v1",
+      updatedAt: "2026-11-20T12:00:00.000Z",
+      owner,
+      authority: { kind: "host", confirmedAt: "2026-11-20T12:00:00.000Z" },
+      provenance: { source: "discovery", discoveredAt: "2026-11-19T12:00:00.000Z" },
+      requestedScopes: ["crm.objects.companies.read"],
+      grantedScopes: ["crm.objects.companies.read"],
+      grants: [],
+      consumers: [],
+      capabilityRoutes: [],
+      facts: baseFacts({
+        connected: "yes",
+        executable: "yes",
+        ingestible: "yes",
+        persistent: "yes",
+      }),
+    },
+    {
+      connectionId: "cnn_mock_slack",
+      tenantId: scopeTenant,
+      workspaceId: scopeWorkspace,
+      displayName: "Slack (mock)",
+      provider: "slack",
+      authorizationStatus: "pending",
+      health: "degraded",
+      kind: "oauth",
+      transport: "nango",
+      custody: "host",
+      capabilityVersion: "v1",
+      updatedAt: "2026-11-21T08:30:00.000Z",
+      owner,
+      authority: { kind: "host" },
+      provenance: { source: "discovery", discoveredAt: "2026-11-21T08:00:00.000Z" },
+      requestedScopes: [],
+      grantedScopes: [],
+      grants: [],
+      consumers: [],
+      capabilityRoutes: [],
+      facts: baseFacts({
+        connected: "no",
+        executable: "no",
+        ingestible: "no",
+        persistent: "no",
+      }),
+    },
+  ];
+}
+
 export function mockPlatformConnections(identity, headers) {
   if (!identity?.tenant_id || !identity.workspace_id) {
     return { ok: false, status: 401, body: { error: "authentication_required" } };
@@ -129,40 +197,27 @@ export function mockPlatformConnections(identity, headers) {
     ok: true,
     status: 200,
     body: {
-      data: [
-        {
-          connectionId: "cnn_mock_hubspot",
-          tenantId: scopeTenant,
-          workspaceId: scopeWorkspace,
-          displayName: "HubSpot (mock)",
-          provider: "hubspot",
-          authorizationStatus: "active",
-          owner: { actorId: identity.user?.id ?? "principal-demo", kind: "host" },
-          facts: {
-            connected: { state: "yes" },
-            executable: { state: "yes" },
-            ingestible: { state: "yes" },
-            persistent: { state: "yes" },
-          },
-        },
-        {
-          connectionId: "cnn_mock_slack",
-          tenantId: scopeTenant,
-          workspaceId: scopeWorkspace,
-          displayName: "Slack (mock)",
-          provider: "slack",
-          authorizationStatus: "pending",
-          owner: { actorId: identity.user?.id ?? "principal-demo", kind: "host" },
-          facts: {
-            connected: { state: "no" },
-            executable: { state: "no" },
-            ingestible: { state: "no" },
-            persistent: { state: "no" },
-          },
-        },
-      ],
+      data: buildConnectionFixtures(identity, scopeTenant, scopeWorkspace),
       fixture: true,
       label: "mock-gateway — marketplace connections samples",
+    },
+  };
+}
+
+export function mockPlatformConnectionDetail(identity, headers, connectionId) {
+  const list = mockPlatformConnections(identity, headers);
+  if (!list.ok) return list;
+  const match = list.body.data.find((item) => item.connectionId === connectionId);
+  if (!match) {
+    return { ok: false, status: 404, body: { error: "connection_not_found" } };
+  }
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      data: match,
+      fixture: true,
+      label: "mock-gateway — marketplace connection detail sample",
     },
   };
 }
@@ -200,6 +255,16 @@ export function handlePlatformConsoleRoute(input) {
     const result = mockPlatformConnections(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
+  }
+
+  {
+    const connectionPath = /^\/api\/v1\/marketplace\/connections\/([^/]+)$/.exec(pathname);
+    if (connectionPath && method === "GET") {
+      const connectionId = decodeURIComponent(connectionPath[1]);
+      const result = mockPlatformConnectionDetail(identity, headers, connectionId);
+      if (!result.ok) return { handled: true, status: result.status, body: result.body };
+      return { handled: true, status: result.status, body: result.body };
+    }
   }
 
   return { handled: false };

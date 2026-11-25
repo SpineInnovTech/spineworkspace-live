@@ -19,14 +19,12 @@ function dash(state: BoardSurfaceState): string {
   return state === "ready" || state === "partial" || state === "empty" ? "" : "—";
 }
 
-/** Counts connections the marketplace owner reports as authorized or connected. */
-export function connectionSummaryValue(surface: BoardSurface): string {
-  if (surface.state !== "ready" && surface.state !== "empty") return "";
-  const connected = surface.rows.filter(
-    (row) => row.cells.authorization === "active" || row.cells.connected === "yes"
-  ).length;
-  return `${connected} of ${surface.rows.length}`;
-}
+import {
+  connectionSummaryValue,
+  countConnectionsNeedingAttention,
+} from "@/lib/connection-summary";
+
+export { connectionSummaryValue, countConnectionsNeedingAttention };
 
 async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
   const asOf = new Date().toISOString();

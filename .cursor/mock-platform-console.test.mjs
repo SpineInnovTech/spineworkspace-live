@@ -77,6 +77,20 @@ test("router serves GET govern approval by plan id", () => {
   assert.equal(hit.body.review.capabilityId, "email.send");
 });
 
+test("connection detail returns one scoped marketplace record", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/marketplace/connections/cnn_mock_hubspot",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.data.connectionId, "cnn_mock_hubspot");
+  assert.equal(hit.body.fixture, true);
+});
+
 test("approval review is 404 for unknown plan id", () => {
   const hit = handlePlatformConsoleRoute({
     pathname: "/api/v1/govern/approvals/xpl_unknown",

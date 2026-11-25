@@ -1,11 +1,12 @@
 # Changelog
 
-## 2026-11-25 — Connections overview KPI + mock chain; S233 approval detail layout
+## 2026-11-25 — Integration Manager KPI + detail rail; connection mock chain
 
+- **My connections**: KPI strip, master–detail layout (registry table + `ConnectionDetailRail`), `?connection=` deep link; shared `lib/connection-summary.ts` with Home overview.
+- Mock gateway: `GET /api/v1/marketplace/connections/{id}` for integrate rail (fixture-shaped detail).
 - Board overview **Connections** summary counts `authorization` / `connected` cells (was wrong `status` key → `0 of N` on mock).
-- Vitest: `overview-connections.test.ts`, `gateway-mock-connections-chain.test.ts` lock mock marketplace list → surface rows.
 - S233 / approval detail: capability as page title, two-column layout with sticky decision rail, risk badge emphasis.
-- Proof: `pnpm exec vitest run lib/server/board/overview-connections.test.ts lib/server/board/gateway-mock-connections-chain.test.ts` — 3/3 pass
+- Proof: `pnpm exec vitest run lib/connection-summary.test.ts lib/server/board/overview-connections.test.ts lib/server/board/gateway-mock-connections-chain.test.ts lib/server/board/gateway-mock-connection-detail-chain.test.ts` — pass; `node --test .cursor/mock-platform-console.test.mjs` — 8/8 pass; `pnpm exec tsc --noEmit` — clean
 - Boundary: Browser D/V still blocked on One Auth session; production marketplace not proven.
 - Trace: SPINE-ECO, SPINE-UI, SPINE-GOV
 - Evidence: `docs/evidence/2026-11-25/platform-console-connections-mock-chain.md`
