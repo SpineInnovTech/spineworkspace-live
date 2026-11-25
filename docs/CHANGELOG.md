@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-25 — Platform Home KPI strip: no stale (live) labels after overview errors
+
+- S026 KPI strip ignores cached Board overview rows when `useBoardOverview` reports an error, matching the right-rail stale-data guard.
+- Proof: `pnpm exec vitest run components/platform-home/platform-home-metrics.test.ts` — 5/5 pass
+- Trace: SPINE-UI
+
 ## 2026-11-25 — Mock gateway Govern approval review projection
 
 - Local mock Gateway adds `GET /api/v1/govern/approvals/{planId}` (`mode: review_only`) for fixture plans `xpl_mock_console_1` / `xpl_mock_console_2`, closing Customer Zero demo step 4 against `:8786`.

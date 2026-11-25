@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergePlatformHomeMetrics } from "./platform-home-metrics";
+import { mergePlatformHomeMetrics, trustedBoardSummariesForKpis } from "./platform-home-metrics";
 import type { BoardSummary } from "@/lib/board-client";
 
 const baseSummary = (
@@ -15,6 +15,18 @@ const baseSummary = (
   detail: "detail text",
   drilldown: { href: "/", label: "Open" },
   source: "fixture",
+});
+
+describe("trustedBoardSummariesForKpis", () => {
+  const rows = [baseSummary("pending-decisions", "3")];
+
+  it("drops summaries when overview hook reports an error", () => {
+    expect(trustedBoardSummariesForKpis(rows, new Error("refresh failed"))).toBeUndefined();
+  });
+
+  it("passes summaries through when there is no error", () => {
+    expect(trustedBoardSummariesForKpis(rows, undefined)).toBe(rows);
+  });
 });
 
 describe("mergePlatformHomeMetrics", () => {

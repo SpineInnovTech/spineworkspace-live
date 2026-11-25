@@ -23,6 +23,18 @@ function readableDelta(summary: BoardSummary): string {
   return short;
 }
 
+/**
+ * Gate for live KPI overrides. After a failed SWR revalidation, stale summaries must not
+ * be merged or labeled "(live)".
+ */
+export function trustedBoardSummariesForKpis(
+  summaries: BoardSummary[] | undefined,
+  overviewError: unknown
+): BoardSummary[] | undefined {
+  if (overviewError) return undefined;
+  return summaries;
+}
+
 /** Fixture KPIs with selective live overrides from Board overview (dash means keep fixture). */
 export function mergePlatformHomeMetrics(
   summaries: BoardSummary[] | undefined
