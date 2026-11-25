@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25 — Universal Console acceptance checklist + catalog browser proof
+
+- Evidence: `platform-console-universal-acceptance.md` — admin-tenant-agnostic L checklist vs wiring matrix.
+- Playwright: screen catalog `?q=S233` deep link (6th journey step).
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 6/6 pass
+- Trace: SPINE-UI, SPINE-OPS
+
 ## 2026-11-25 — Console universal framing + S233 glance row
 
 - Rename Customer Zero–scoped proof names → universal local demo (`platform-console-local-demo-path.md`, `15-platform-console-local-proofs.ui.ts`); fixture JWT is loopback-only, tenant-agnostic.

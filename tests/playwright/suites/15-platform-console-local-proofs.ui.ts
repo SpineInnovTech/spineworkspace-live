@@ -48,6 +48,14 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("healthy", { exact: true })).toBeVisible({ timeout: 25_000 });
   });
 
+  test("Screen catalog honors q= deep link from Govern chrome", async ({ page }) => {
+    await page.goto("/screens?q=S233", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Screen catalog" })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText(/S233\s+Approval Detail/i)).toBeVisible({ timeout: 15_000 });
+  });
+
   test("Integration Manager connections show KPI strip and registry", async ({ page }) => {
     await page.goto("/integrate?view=connections", { waitUntil: "domcontentloaded" });
     await expect(page.getByText(/My connections|Connection registry/i).first()).toBeVisible({

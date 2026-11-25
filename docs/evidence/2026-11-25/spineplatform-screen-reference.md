@@ -29,4 +29,4 @@ Extracted at agent reference path: `/agent/repos/spineplatform-ref/SpinePlatform
 
 - `Proof: n/a — design reference mapping; no runtime change from this doc alone`
 - `Trace: SPINE-UI`
-- Browser D/V: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 5/5 pass (`15-platform-console-local-proofs.ui.ts`, fixture session + mock gateway)
+- Browser D/V: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 6/6 pass (`15-platform-console-local-proofs.ui.ts`, fixture session + mock gateway)

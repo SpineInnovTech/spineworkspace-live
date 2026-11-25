@@ -13,7 +13,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 3 | Approval queue | Home rail + `/govern/approvals` | `GET /api/v1/govern/approvals` → Gateway Govern |
 | 4 | Approval review | `/govern/approvals/[planId]` | Existing BFF + `ApprovalDecision` |
 | 5 | Integration Manager | `/integrate` | Connection registry (L) |
-| 6 | Screen catalog | `/screens` | Static registry (progressive porting) |
+| 6 | Screen catalog | `/screens`, `/screens?q=` | Static registry + deep links from Govern/Integrate |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -36,7 +36,7 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (L-level, fixture session + mock gateway)
 
-`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**5/5** pass on loopback).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**6/6** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md).
 
 Aggregate local proof:
 
