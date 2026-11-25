@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25 — Repository boundary ledger: workbench-client-wrapper (R25)
+
+- Record existing `apps/web/components/workbench/workbench-client-wrapper.tsx` → `@spineworkspace/context-contracts` coupling in `repository-boundary-ledger.txt` (ledger regenerated to canonical sort).
+- Proof: `pnpm run test:repository-boundary` — 8/8 pass; `pnpm run check:architecture` — clean
+- Boundary: documents pre-existing workbench coupling; no runtime behavior change.
+- Trace: SPINE-SEC
+
 ## 2026-11-25 — Platform Console fixture session + Playwright Customer Zero D/V (L)
 
 - Local-only HS256 fixture JWT for Console browser proofs (`local-console-fixture.ts`, `mint-platform-console-fixture-jwt.mjs`); session route accepts loopback fixture posts when `PLATFORM_CONSOLE_LOCAL_FIXTURE=1`.
