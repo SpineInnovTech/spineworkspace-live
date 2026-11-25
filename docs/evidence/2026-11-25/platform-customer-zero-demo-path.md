@@ -36,6 +36,7 @@ The mock gateway now serves Platform Console upstream reads:
 | Gateway path | Purpose |
 | --- | --- | --- |
 | `GET /api/v1/govern/approvals` | Workspace approval queue (fixture plans, scope-checked) |
+| `GET /api/v1/govern/approvals/{planId}` | Review-only plan projection (`mode: review_only`) for queue fixtures |
 | `GET /api/v1/marketplace/connections` | Integration Manager connection registry samples |
 
 ```bash
@@ -44,7 +45,17 @@ bash .cursor/cloud-agent-start.sh
 # Terminal: bash .cursor/cloud-agent-platform-dev.sh  → http://localhost:3002
 ```
 
-Sign in with a credential the mock accepts (for example `customer-zero-local` through the Console login flow when `IW_GATEWAY_URL=http://127.0.0.1:8786`). Home KPI `(live)` and the inspector rail should show **2** pending plans and **1 of 2** connections when Board overview resolves.
+Sign in with a credential the mock accepts (for example `customer-zero-local` through the Console login flow when `IW_GATEWAY_URL=http://127.0.0.1:8786`). Home KPI `(live)` and the inspector rail should show **2** pending plans and **1 of 2** connections when Board overview resolves. Step 4 can use **`/govern/approvals/xpl_mock_console_1`** or **`xpl_mock_console_2`** against the mock Gateway review projection.
+
+Gateway-only smoke (no Console session):
+
+```bash
+bash .cursor/cloud-agent-start.sh
+curl -sS -H "authorization: Bearer customer-zero-local" \
+  -H "x-tenant-id: tenant-demo" \
+  -H "x-expected-workspace-id: workspace-tenant-demo" \
+  http://127.0.0.1:8786/api/v1/govern/approvals/xpl_mock_console_1 | head -c 400
+```
 
 Production D/V still requires deployed Gateway + Govern bindings — not substituted by mock fixtures.
 

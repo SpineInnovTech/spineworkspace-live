@@ -22,6 +22,31 @@ const APPROVAL_FIXTURES = [
   },
 ];
 
+/** Stable review projections — SHA-256 hex placeholders, not production plan hashes. */
+const APPROVAL_REVIEW_BY_PLAN = {
+  xpl_mock_console_1: {
+    planHash: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    toolCapabilityId: "hubspot.crm.account.update",
+    reversibility: "compensatable",
+    createdAt: "2026-11-20T12:00:00.000Z",
+    effects: [
+      {
+        operation: "update",
+        targetType: "account",
+        targetId: "acct_mock_1001",
+        description: "Update account segment from mock queue fixture (labeled sample).",
+      },
+    ],
+  },
+  xpl_mock_console_2: {
+    planHash: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    toolCapabilityId: "resend.email.send",
+    reversibility: "irreversible",
+    createdAt: "2026-11-21T08:30:00.000Z",
+    effects: [{ operation: "send", targetType: "email", description: "Send workspace notification email (mock sample)." }],
+  },
+};
+
 function assertAdmin(identity) {
   if (!identity?.tenant_id || !identity.workspace_id) return { ok: false, status: 401, body: { error: "authentication_required" } };
   const role = String(identity.user?.role ?? "").toLowerCase();
@@ -38,6 +63,38 @@ function scopeHeaders(headers, identity) {
     return { ok: false, status: 403, body: { error: "scope_mismatch" } };
   }
   return { ok: true, tenantId, workspaceId };
+}
+
+export function mockPlatformApprovalReview(identity, headers, planId) {
+  const auth = assertAdmin(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const queueItem = APPROVAL_FIXTURES.find((item) => item.planId === planId);
+  const review = APPROVAL_REVIEW_BY_PLAN[planId];
+  if (!queueItem || !review) {
+    return { ok: false, status: 404, body: { error: "approval_not_found" } };
+  }
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      mode: "review_only",
+      scope: { tenantId: scope.tenantId, workspaceId: scope.workspaceId },
+      review: {
+        planId,
+        planHash: review.planHash,
+        capabilityId: queueItem.capabilityId,
+        toolCapabilityId: review.toolCapabilityId,
+        risk: queueItem.risk,
+        reversibility: review.reversibility,
+        createdAt: review.createdAt,
+        effects: review.effects,
+      },
+      fixture: true,
+      label: "mock-gateway — workspace approval review sample",
+    },
+  };
 }
 
 export function mockPlatformApprovalQueue(identity, headers) {
@@ -127,6 +184,16 @@ export function handlePlatformConsoleRoute(input) {
     const result = mockPlatformApprovalQueue(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
+  }
+
+  {
+    const reviewPath = /^\/api\/v1\/govern\/approvals\/([^/]+)$/.exec(pathname);
+    if (reviewPath && method === "GET") {
+      const planId = decodeURIComponent(reviewPath[1]);
+      const result = mockPlatformApprovalReview(identity, headers, planId);
+      if (!result.ok) return { handled: true, status: result.status, body: result.body };
+      return { handled: true, status: result.status, body: result.body };
+    }
   }
 
   if (pathname === "/api/v1/marketplace/connections" && method === "GET") {

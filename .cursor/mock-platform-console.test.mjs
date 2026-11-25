@@ -5,6 +5,7 @@ import { fixtureIdentity } from "./mock-workspace-identity.mjs";
 import {
   handlePlatformConsoleRoute,
   mockPlatformApprovalQueue,
+  mockPlatformApprovalReview,
   mockPlatformConnections,
 } from "./mock-platform-console.mjs";
 
@@ -53,4 +54,36 @@ test("router rejects approval queue query strings like production gateway", () =
     search: "?debug=1",
   });
   assert.equal(hit.status, 400);
+});
+
+test("approval review returns review_only projection for queued plan ids", () => {
+  const result = mockPlatformApprovalReview(identity, headers, "xpl_mock_console_1");
+  assert.equal(result.ok, true);
+  assert.equal(result.body.mode, "review_only");
+  assert.equal(result.body.review.planId, "xpl_mock_console_1");
+  assert.match(result.body.review.planHash, /^[a-f0-9]{64}$/);
+});
+
+test("router serves GET govern approval by plan id", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/govern/approvals/xpl_mock_console_2",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.review.capabilityId, "email.send");
+});
+
+test("approval review is 404 for unknown plan id", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/govern/approvals/xpl_unknown",
+    method: "GET",
+    headers,
+    identity,
+    search: "",
+  });
+  assert.equal(hit.status, 404);
 });

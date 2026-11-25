@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-25 — Mock gateway Govern approval review projection
+
+- Local mock Gateway adds `GET /api/v1/govern/approvals/{planId}` (`mode: review_only`) for fixture plans `xpl_mock_console_1` / `xpl_mock_console_2`, closing Customer Zero demo step 4 against `:8786`.
+- Proof: `node --test .cursor/mock-platform-console.test.mjs` — 7/7 pass; live curl smoke on restarted mock gateway — `review_only` envelope returned.
+- Boundary: Fixture labels only; Console BFF + browser sign-in still required for full UI readback (D/V open).
+- Trace: SPINE-UI, SPINE-GOV
+- Evidence: docs/evidence/2026-11-25/platform-customer-zero-demo-path.md
+
 ## 2026-11-25 — Platform Home rail: honest queue and overview errors
 
 - `govern-client` parses BFF errors into `denied` / `unavailable` instead of unchecked JSON casts.
