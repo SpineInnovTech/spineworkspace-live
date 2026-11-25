@@ -5,8 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Banner,
   Button,
-  KPI,
-  KPIGrid,
   Panel,
   PlatformBadge,
   Progress,
@@ -28,11 +26,11 @@ import {
   executionBars,
   flowLatencyNote,
   governedFlow,
-  summaryMetrics,
   twinActivity,
   type HealthTone,
 } from "./platform-home-fixture";
 import { greetingForHour } from "./platform-home-greeting";
+import { PlatformHomeKpiStrip } from "./platform-home-kpi-strip";
 import { PlatformHomeRightRail } from "./platform-home-right-rail";
 
 const TIME_RANGES = ["24h", "14d", "30d"] as const;
@@ -155,18 +153,7 @@ export function PlatformHomeScreen({
           </div>
         </Panel>
 
-        <KPIGrid className="lg:grid-cols-2 xl:grid-cols-5">
-          {summaryMetrics.map((metric) => (
-            <KPI
-              key={metric.id}
-              label={metric.label}
-              value={metric.value}
-              delta={metric.delta}
-              tone={metric.tone}
-              hint={metric.hint}
-            />
-          ))}
-        </KPIGrid>
+        <PlatformHomeKpiStrip className="lg:grid-cols-2 xl:grid-cols-5" />
 
         <Panel title="Governed execution flow">
           <div className="space-y-3 p-4">

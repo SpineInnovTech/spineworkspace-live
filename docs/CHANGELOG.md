@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25 — Platform Home KPIs merge live Board overview
+
+- S026 KPI strip now overrides **Pending approvals** and **Connected systems** when `/api/v1/board/overview` returns readable summaries (`(live)` label); other metrics stay fixtures.
+- Evidence: `docs/evidence/2026-11-25/platform-customer-zero-demo-path.md`
+- Proof: `pnpm exec vitest run components/platform-home/platform-home-metrics.test.ts` — 3 passed.
+- Trace: SPINE-UI, SPINE-PROJ
+
 ## 2026-11-25 — Platform Home inspector rail wired to Govern and Board overview
 
 - Added `GET /api/v1/govern/approvals` so the Console can read the workspace approval queue with board scope headers, matching the existing Govern approvals page authority.

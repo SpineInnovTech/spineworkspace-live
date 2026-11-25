@@ -16,6 +16,10 @@
 - `pnpm exec vitest run app/api/v1/govern/approvals/route.test.ts components/platform-home/platform-home-greeting.test.ts` — 5/5 pass.
 - `pnpm exec tsc --noEmit` — clean in `apps/platform`.
 
+## Related
+
+- Customer Zero demo path: `platform-customer-zero-demo-path.md` (same date).
+
 ## Not proven here
 
 - Authenticated browser session against a live Gateway with real pending plans.
