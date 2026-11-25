@@ -26,3 +26,4 @@ await mustNot404("/api/v1/knowledge/search?q=renewal&limit=5", "knowledge/search
 await mustNot404("/api/v1/continuity-console", "continuity-console");
 await mustNot404("/api/v1/onboarding/schema", "onboarding/schema");
 await mustNot404("/api/v1/mcp-inventory", "mcp-inventory");
+await mustNot404("/api/v1/developers", "developers");

@@ -17,6 +17,7 @@ import {
   mockPlatformContinuityConsole,
   mockPlatformOnboardingSchema,
   mockPlatformMcpInventory,
+  mockPlatformDeveloperConsole,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -170,6 +171,16 @@ test("workspace discovery envelope is tenant-scoped for platform adapter", () =>
   assert.equal(result.body.workspaceId, identity.workspace_id);
   assert.equal(result.body.data.capabilities.length, 2);
   assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("developer console returns an empty labeled usage snapshot", () => {
+  const result = mockPlatformDeveloperConsole(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.coverage, "console_api_checks");
+  assert.equal(result.body.scope.workspaceId, identity.workspace_id);
+  assert.equal(result.body.usage.requests, 0);
+  assert.equal(result.body.webhookRuntime.available, false);
+  assert.equal(result.body.operations[0].label, "Session actor (mock)");
 });
 
 test("mcp inventory returns a labeled discovered server", () => {

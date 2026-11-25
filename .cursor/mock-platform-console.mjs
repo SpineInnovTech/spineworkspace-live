@@ -502,6 +502,47 @@ function assertWorkspaceSession(identity) {
   return { ok: true };
 }
 
+export function mockPlatformDeveloperConsole(identity, headers) {
+  const auth = assertAdmin(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      scope: { tenantId: identity.tenant_id, workspaceId: identity.workspace_id },
+      coverage: "console_api_checks",
+      asOf: "2026-11-25T12:00:00.000Z",
+      operations: [
+        {
+          operationId: "session_actor",
+          label: "Session actor (mock)",
+          method: "GET",
+          path: "/api/v1/auth/session",
+        },
+      ],
+      requests: [],
+      usage: {
+        since: "2026-11-24T12:00:00.000Z",
+        requests: 0,
+        completed: 0,
+        errors: 0,
+        averageDurationMs: null,
+      },
+      webhookRuntime: {
+        available: false,
+        allowedOrigins: [],
+        eventTypes: ["developer.check.completed"],
+      },
+      webhooks: [],
+      deliveries: [],
+      fixture: true,
+      label: "mock-gateway — developer console sample",
+    },
+  };
+}
+
 export function mockPlatformMcpInventory(identity, headers) {
   const auth = assertWorkspaceSession(identity);
   if (!auth.ok) return auth;
@@ -883,6 +924,13 @@ export function handlePlatformConsoleRoute(input) {
   if (pathname === "/api/v1/continuity-console" && method === "GET") {
     if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
     const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/developers" && method === "GET") {
+    if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+    const result = mockPlatformDeveloperConsole(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
   }

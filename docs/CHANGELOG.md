@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Developer usage mock chain (`/developers/usage`)
+
+The local mock gateway serves `GET /api/v1/developers` so Developer usage can show an empty check period and an unavailable delivery runtime. No API check is run and no webhook is registered.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 25/25 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-developer-console-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Developer usage"` — 1/1 pass
+
+Boundary: mock read only. Check execution and webhook registration stay unproven.
+Trace: SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-developer-console-mock-chain.md`
+
 ## 2026-11-25 — MCP inventory mock chain (`/capabilities/mcp-pool`)
 
 The local mock gateway serves `GET /api/v1/mcp-inventory` so the MCP pool can list a labeled discovered server. Discovery stays unconfigured, and the execution state stays unavailable. No server is activated.

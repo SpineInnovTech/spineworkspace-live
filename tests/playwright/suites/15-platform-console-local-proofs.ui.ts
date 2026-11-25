@@ -108,6 +108,14 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Developer usage shows the mock empty check period", async ({ page }) => {
+    await page.goto("/developers/usage", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Observed check usage" })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText("No Console API checks were recorded in this period.")).toBeVisible();
+  });
+
   test("MCP pool lists the mock discovered server", async ({ page }) => {
     await page.goto("/capabilities/mcp-pool", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Northwind MCP (mock)" })).toBeVisible({
