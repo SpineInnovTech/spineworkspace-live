@@ -23,7 +23,7 @@ const webServer = [
   {
     command: "bash ../../.cursor/cloud-agent-start.sh",
     url: "http://127.0.0.1:8786/health",
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
     timeout: 60 * 1000,
     env: fixtureEnv,
   },
