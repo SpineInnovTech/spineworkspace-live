@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Input, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import type { ScreenRegistryEntry } from "@/lib/spine-screen-catalog/types";
+import { isImplementedConsoleRoute } from "@/lib/spine-screen-catalog/implemented-routes";
 import registry from "@/lib/spine-screen-catalog/screen-registry.json";
 
 const entries = registry as ScreenRegistryEntry[];
@@ -82,16 +83,14 @@ export function ScreenCatalogBrowser() {
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <PlatformBadge tone="neutral">{row.application}</PlatformBadge>
                 <span className="font-mono">{row.template_id}</span>
-                {row.route === "/" ? (
-                  <Link href="/" className="text-link hover:underline">
+                {isImplementedConsoleRoute(row.route) ? (
+                  <Link href={row.route} className="text-link hover:underline">
                     Open live
                   </Link>
-                ) : row.route.startsWith("/platform/screens/") ? (
-                  <span title="Fixture route — implement or open HTML reference">{row.route}</span>
                 ) : (
-                  <Link href={row.route} className="text-link hover:underline">
+                  <span className="font-mono" title="Catalog reference — no console page yet">
                     {row.route}
-                  </Link>
+                  </span>
                 )}
               </div>
             </li>

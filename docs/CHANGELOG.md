@@ -4,7 +4,8 @@
 
 - Wired the Platform overview route to a React **Platform Home** screen aligned with artifact **platform__s026__platform-home**, using canonical `--iw-*` tokens (no ad hoc hex except labeled fixture sample metrics).
 - Added an in-app browser at `/screens` over the copied 400-screen registry and design-tokens snapshot for progressive porting.
-- Proof: `pnpm exec vitest run components/platform-home/platform-home-greeting.test.ts` — 2 passed. `pnpm exec tsc --noEmit` in `apps/platform` — clean.
+- Proof: `pnpm exec vitest run components/platform-home/platform-home-greeting.test.ts` — 3 passed. `pnpm exec tsc --noEmit` in `apps/platform` — clean.
+- Fix (Vercel Agent Review): greeting hydrates after mount; catalog links only for routes in `IMPLEMENTED_CONSOLE_ROUTES`.
 - Unproven: no authenticated browser session against a live Gateway; live `OverviewCenter` still depends on runtime wiring.
 - Trace: SPINE-UI
 - Boundary: `apps/platform` presentation only. Does not change connector registry (slice 2), auth, or deployment.

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Banner,
   Button,
@@ -32,6 +32,7 @@ import {
   twinActivity,
   type HealthTone,
 } from "./platform-home-fixture";
+import { greetingForHour } from "./platform-home-greeting";
 import { PlatformHomeRightRail } from "./platform-home-right-rail";
 
 const TIME_RANGES = ["24h", "14d", "30d"] as const;
@@ -46,12 +47,6 @@ function healthLabel(health: HealthTone): string {
   if (health === "healthy") return "Healthy";
   if (health === "degraded") return "Degraded";
   return "Syncing";
-}
-
-function greetingForHour(hour: number): string {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
 }
 
 export type PlatformHomeScreenProps = {
@@ -75,7 +70,11 @@ export function PlatformHomeScreen({
   showLiveOverview = true,
 }: PlatformHomeScreenProps) {
   const [range, setRange] = useState<(typeof TIME_RANGES)[number]>("24h");
-  const greeting = useMemo(() => greetingForHour(new Date().getHours()), []);
+  /** Stable on server; time-of-day updates after mount to avoid hydration mismatch. */
+  const [greeting, setGreeting] = useState("Hello");
+  useEffect(() => {
+    setGreeting(greetingForHour(new Date().getHours()));
+  }, []);
 
   return (
     <div className="flex min-h-full flex-col xl:flex-row">
