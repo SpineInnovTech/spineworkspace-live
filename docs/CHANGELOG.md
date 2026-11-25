@@ -5,7 +5,7 @@
 - The Platform Board navigation and header now keep a visible focus ring on the product switcher, group toggles, search, collapse, and account links.
 - Decorative navigation icons are hidden from assistive tech. An unbound destination says “Binding not verified” in the link text instead of only on a dot.
 - Page search closes from a button, and the dialog is marked modal.
-- Width and chevron motion stop when the person prefers reduced motion.
+- Width and chevron motion stop when the person prefers reduced motion. The desktop width rule is `md:motion-reduce:transition-none`, because a plain `motion-reduce` utility is overridden by `md:transition-[width]`.
 - Proof: `pnpm exec vitest run --config vitest.config.mts components/shell/console-sidebar.test.tsx components/shell/console-header.test.tsx` — 11 passed.
 - Unproven: the signed-in console was not opened in a browser. The shell renders only after a verified Gateway session.
 - Trace: SPINE-UI

@@ -92,6 +92,7 @@ it("follows the Figma Make navigation: header, product, scope, search, groups", 
   await renderSidebar();
   const aside = container.querySelector("aside#console-navigation");
   expect(aside?.className).toContain("bg-card");
+  expect(aside?.className).toContain("md:motion-reduce:transition-none");
   expect(container.textContent).toContain("Navigation");
   expect(container.textContent).toContain("Platform");
   expect(container.textContent).toContain("Product switcher");

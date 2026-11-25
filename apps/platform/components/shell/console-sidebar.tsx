@@ -51,7 +51,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
     <aside
       id="console-navigation"
       aria-label="Primary navigation"
-      className={`${isOpen ? "fixed bottom-0 left-0 top-12 z-50 flex w-72 max-w-[calc(100vw-44px)] shadow-xl" : "hidden"} min-h-0 flex-col border-r border-border bg-card md:static md:z-auto md:flex md:max-w-none md:shrink-0 md:shadow-sm md:transition-[width] motion-reduce:transition-none ${compact ? "md:w-16" : "md:w-64"}`}
+      className={`${isOpen ? "fixed bottom-0 left-0 top-12 z-50 flex w-72 max-w-[calc(100vw-44px)] shadow-xl" : "hidden"} min-h-0 flex-col border-r border-border bg-card md:static md:z-auto md:flex md:max-w-none md:shrink-0 md:shadow-sm md:transition-[width] md:motion-reduce:transition-none ${compact ? "md:w-16" : "md:w-64"}`}
     >
       <div className={`flex h-12 shrink-0 items-center border-b border-border bg-muted/30 px-3 ${compact ? "justify-center" : "justify-between"}`}>
         {compact ? null : <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Navigation</span>}
