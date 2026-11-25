@@ -1261,6 +1261,17 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
           },
           tone: "neutral",
         }),
+        facts: (body) => {
+          const record = asRecord(body);
+          if (record?.fixture !== true) return [];
+          return [
+            {
+              label: "Sample",
+              value: "Labeled fixture. This meter is not a live charge.",
+              tone: "warning",
+            },
+          ];
+        },
       });
     case "billing":
       return loadGatewayList(ctx, definition, {

@@ -78,7 +78,7 @@ Both reads now come from existing owners; no new backend was added. The Board re
 | --- | --- | --- | --- |
 | Integration Manager | `integration-manager/{connection-registry, organization-installations, providers, nango-session, hubspot-authorization, hubspot-adoption, hubspot-company-grants}` | Gateway (see table above) | Connected (L); Nango-brokered paths frozen |
 | Activation | `activation/[...]`, `personal-activation/[...]` | `/api/v1/activation/*` | Connected (L) |
-| Board | `board/[...segments]` (dispatcher for every Board surface) | Gateway paths in `surfaces.ts`, through one `callGateway` | Connected (L); hosts reads `access/grants`; activation readiness fixed per table above |
+| Board | `board/[...segments]` (dispatcher for every Board surface) | Gateway paths in `surfaces.ts`, through one `callGateway` | Connected (L); hosts reads `access/grants`; usage reads `GET /api/v1/billing/usage/{tenantId}` (one labeled zero meter; not a live charge); activation readiness fixed per table above |
 | Discovery and catalogue | `workspace/discovery`, `console/[resource]` (discovery, onboarding schema, platform endpoints, connected ecosystem, MCP servers, knowledge search) | Gateway | Connected (L); `onboarding/schema` 503 without its schema service |
 | Configuration Fabric | `fabric/effective-config` | bundled artifact | Static |
 | Access and roles | `access-grants/[...]`, `domain-roles/[...]`, `keys`, `keys/[keyId]` | `/api/v1/access/*`, `/api/v1/keys` → Tenants (assertion) | Connected (L). Production: assertion pair not bound (PL-02) |

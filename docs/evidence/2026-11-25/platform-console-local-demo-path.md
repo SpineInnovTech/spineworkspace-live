@@ -32,6 +32,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 22 | Pipelines | `/pipelines` | `GET /api/v1/pipeline-console` (one labeled observation; not canonical acceptance) |
 | 23 | Entity graph | `/context/graph` | `GET /api/v1/context-graph` (two labeled admitted nodes and one recorded relationship) |
 | 24 | Model routing | `/intelligence/routing` | `GET /api/v1/intelligence-console` (default policy disabled; no admitted route) |
+| 25 | Usage | `/usage` | Board `usage` → `GET /api/v1/billing/usage/{tenantId}` (one labeled zero meter; not a live charge) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -66,6 +67,8 @@ Pipeline console chain: [platform-console-pipeline-console-mock-chain.md](./plat
 Context graph chain: [platform-console-context-graph-mock-chain.md](./platform-console-context-graph-mock-chain.md).
 
 Intelligence console chain: [platform-console-intelligence-console-mock-chain.md](./platform-console-intelligence-console-mock-chain.md).
+
+Billing usage chain: [platform-console-billing-usage-mock-chain.md](./platform-console-billing-usage-mock-chain.md).
 
 ## Local proof commands
 
@@ -109,6 +112,7 @@ The mock gateway now serves Platform Console upstream reads:
 | `GET /api/v1/activation/runs` (+ detail, `sources`) | Activation hub workspace runs and step pipeline |
 | `GET /api/v1/configuration-lifecycle/*` | Workspace configuration versions + audit (Configuration board) |
 | `GET /api/v1/workspace/discovery` | Configure → Discovery findings (navigation + capabilities) |
+| `GET /api/v1/billing/usage/{tenantId}` | Usage board: one labeled zero meter for the session tenant |
 
 ```bash
 node --test .cursor/mock-platform-console.test.mjs

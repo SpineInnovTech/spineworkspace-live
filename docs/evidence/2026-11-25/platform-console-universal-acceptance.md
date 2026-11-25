@@ -29,6 +29,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 12g | Pipeline observation read | `gateway-mock-pipeline-console-chain.test.ts`; Playwright “Pipelines shows”; probe `pipeline-console` | L |
 | 12h | Entity graph admitted nodes | `gateway-mock-context-graph-chain.test.ts`; Playwright “Entity graph”; probe `context-graph` | L |
 | 12i | Model routing default policy | `gateway-mock-intelligence-console-chain.test.ts`; Playwright “Model routing”; probe `intelligence-console` | L |
+| 12j | Usage labeled zero meter | `gateway-mock-billing-usage-chain.test.ts`; Playwright “labeled zero meter”; probe `billing/usage` | L |
 | 13 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
 | 14 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 

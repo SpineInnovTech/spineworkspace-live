@@ -24,6 +24,7 @@ import {
   mockPlatformPipelineConsole,
   mockPlatformContextGraph,
   mockPlatformIntelligenceConsole,
+  mockPlatformBillingUsage,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -177,6 +178,30 @@ test("workspace discovery envelope is tenant-scoped for platform adapter", () =>
   assert.equal(result.body.workspaceId, identity.workspace_id);
   assert.equal(result.body.data.capabilities.length, 2);
   assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("billing usage returns one labeled zero meter for the session tenant", () => {
+  const result = mockPlatformBillingUsage(identity, headers, identity.tenant_id);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.fixture, true);
+  assert.equal(result.body.usage[0].metric_key, "console.reads (mock)");
+  assert.equal(result.body.usage[0].total, 0);
+  const other = mockPlatformBillingUsage(identity, headers, "other-tenant");
+  assert.equal(other.ok, false);
+  assert.equal(other.status, 403);
+});
+
+test("router serves GET billing usage for the session tenant", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: `/api/v1/billing/usage/${identity.tenant_id}`,
+    method: "GET",
+    headers,
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.usage.length, 1);
 });
 
 test("intelligence console returns the disabled default policy", () => {

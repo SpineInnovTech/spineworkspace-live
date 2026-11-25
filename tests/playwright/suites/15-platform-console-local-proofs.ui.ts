@@ -108,6 +108,12 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Usage shows the labeled zero meter", async ({ page }) => {
+    await page.goto("/usage", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("console.reads (mock)")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Labeled fixture. This meter is not a live charge.")).toBeVisible();
+  });
+
   test("Model routing shows the disabled default policy", async ({ page }) => {
     await page.goto("/intelligence/routing", { waitUntil: "domcontentloaded" });
     await expect(page.getByText(/default policy: routing, contributors and memory disabled/i)).toBeVisible({

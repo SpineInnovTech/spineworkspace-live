@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Usage meter (`/usage`)
+
+The local mock gateway serves `GET /api/v1/billing/usage/{tenantId}` in the billing service's `{ usage: [{ metric_key, total, count }] }` shape. The Usage board shows one labeled zero meter for the session tenant and refuses another tenant. The row is not a live charge.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 39/39 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-billing-usage-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Usage shows"` — Usage “labeled zero meter” passed (the filter also matched the existing Developer usage test, which passed)
+
+Boundary: mock read only. No usage event is recorded and no invoice is issued.
+Trace: SPINE-OPS, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-billing-usage-mock-chain.md`
+
 ## 2026-11-25 — Model routing default policy (`/intelligence/routing`)
 
 The local mock gateway serves `GET /api/v1/intelligence-console` so model routing can show the default disabled policy and an empty admitted-route list. No model call is recorded and policy saves are not served.

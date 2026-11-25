@@ -584,6 +584,25 @@ function mockIntelligenceConsoleBody(identity) {
   };
 }
 
+/** Billing usage list, same envelope as `GET /v1/usage/:tenantId`. */
+export function mockPlatformBillingUsage(identity, headers, tenantId) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  if (tenantId !== identity.tenant_id) {
+    return { ok: false, status: 403, body: { error: "scope_mismatch" } };
+  }
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      fixture: true,
+      usage: [{ metric_key: "console.reads (mock)", total: 0, count: 0 }],
+    },
+  };
+}
+
 /** Default intelligence policy. No route is admitted and no model call is recorded. */
 export function mockPlatformIntelligenceConsole(identity, headers) {
   const auth = assertWorkspaceSession(identity);
@@ -1193,6 +1212,16 @@ export function handlePlatformConsoleRoute(input) {
     const result = mockPlatformContinuityConsole(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
+  }
+
+  {
+    const usagePath = /^\/api\/v1\/billing\/usage\/([^/]+)$/.exec(pathname);
+    if (usagePath && method === "GET") {
+      if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+      const result = mockPlatformBillingUsage(identity, headers, decodeURIComponent(usagePath[1]));
+      if (!result.ok) return { handled: true, status: result.status, body: result.body };
+      return { handled: true, status: result.status, body: result.body };
+    }
   }
 
   if (pathname === "/api/v1/intelligence-console" && method === "GET") {

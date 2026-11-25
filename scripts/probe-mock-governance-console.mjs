@@ -33,3 +33,4 @@ await mustNot404("/api/v1/knowledge/documents", "knowledge/documents");
 await mustNot404("/api/v1/pipeline-console", "pipeline-console");
 await mustNot404("/api/v1/context-graph", "context-graph");
 await mustNot404("/api/v1/intelligence-console", "intelligence-console");
+await mustNot404("/api/v1/billing/usage/tenant-demo", "billing/usage");
