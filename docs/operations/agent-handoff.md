@@ -25,6 +25,7 @@ the continuity board (`git fetch -q origin continuity/sessions && git show origi
 6. Connections: ten lifecycle states (including `unverified`) and eight readiness dimensions from `packages/contracts/src/connection-state.ts`. The resolver is presentation-only (`authoritative: false`) and never a grant.
 7. Composio is the default connection broker (ADR-2026-11-23-01). Nango stays frozen. Do not add another OAuth estate.
 8. One connector catalog: Gateway `/api/v1/connectors/catalog` plus `packages/connectors`. MCP servers belong in the MCP Marketplace, not the Connector Marketplace.
+9. Design system: `packages/design-system` is canonical (Atkinson Hyperlegible, Fraunces, IBM Plex Mono; primary `#0176D3`; 4px grid; compact density for the Platform console). It is published as the SpineWorkspace Design System artifact (https://claude.ai/artifact/5ma3bwBGZpX1xjjQJZ5gJD, private to the owner). The IBM Plex / `#0070f2` "v2 reference" is superseded. Follow its README: tones carry fixed meaning, data and timestamps in mono, an em dash for a value with no reading, never a made-up zero.
 
 ## Done
 
@@ -32,18 +33,16 @@ the continuity board (`git fetch -q origin continuity/sessions && git show origi
 - ADR-2026-11-25-01 (five apps; Lovable or direct deployment).
 - Platform console no longer starts with onboarding (`apps/platform/app/(shell)/onboarding/page.tsx` is a redirect).
 - OpenRouter fallback runtime (`opencode.json`, this file).
+- Slice 2, registry: the Platform connection registry shows each row's resolved lifecycle state and reason, the persisted registry record beside it, and the eight readiness checks with state, source and time (`apps/platform/lib/connection-state-presentation.ts`, `connection-registry.tsx`). The resolver accepts the six registry fields it reads (`ConnectionStateSubject`).
 
-## Next: connector slice 2 — the Platform connection registry consumes the resolver
+## Next: connector slice 2 — the Connector Marketplace
 
-1. Gateway registry route: `services/gateway/src/connection-registry*.ts` serves rows with the five persisted states.
-   Platform proxies it at `apps/platform/app/api/v1/integration-manager/connection-registry`.
-2. In `apps/platform/components/integration-manager/connection-registry.tsx`, map each row through
-   `resolveConnectionState({ connection, evidence, now })`. Show the lifecycle state, its reason code and the
-   eight readiness checks with state, source and observed time. Pass only evidence that the registry actually
-   returns. Do not invent probe, sync or consent fields.
-3. Update `connection-registry.test.tsx` and `connection-lifecycle.test.tsx`: a row with no evidence shows
-   `unverified` or `not_connected`, never `connected`; a revoked row shows `disconnected`.
-4. Then the Connector Marketplace lists every Connector and Plugin asset from the one catalog, each with its resolved state.
+1. The Connector Marketplace lists every Connector and Plugin asset from the one catalog (Gateway
+   `/api/v1/connectors/catalog` plus `packages/connectors`), each with its resolved state from
+   `lib/connection-state-presentation.ts`. A catalog entry with no registry row is `not_connected`.
+2. MCP servers stay in the MCP Marketplace. Do not create a second catalog.
+3. The registry still returns no probe, sync or consent evidence, so most readiness checks show "Not reported".
+   That is correct until slices 3 to 5 produce the evidence; do not fill the gap in the UI.
 
 Later slices: 3 connectivity probe; 4 per-user authorization on Composio; 5 first sync; 6 onboarding Connect step in `apps/web`;
 7 end-to-end run with one real business app and one AI host.
@@ -51,6 +50,8 @@ Later slices: 3 connectivity probe; 4 per-user authorization on Composio; 5 firs
 ## Known baseline (pre-existing, not caused by this branch)
 
 - `apps/platform/lib/platform-route-manifest.test.ts`: `/customer-success`, `/customer-success/accounts/[accountId]` and `/technical-operations` have page files but no manifest entry.
+- `apps/platform/lib/catalog/provisioned-catalog.test.ts`: "matches the canonical registries it is generated from" fails.
+- `apps/platform` typecheck: three errors in `components/shell/session-renewal.tsx` (`@spineworkspace/sdk/browser-session` not built).
 - `scripts/check-architecture-boundaries.mjs`: one R25 violation, `apps/web/components/workbench/workbench-client-wrapper.tsx` → `@spineworkspace/context-contracts`.
 - CircleCI has no credits, so CI gates do not run. Vercel checks on pull requests are not evidence.
 

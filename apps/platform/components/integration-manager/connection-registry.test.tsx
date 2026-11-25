@@ -89,9 +89,72 @@ it("shows a Composio connection as the user's own Spine-managed grant, with its 
   expect(rows[0]).not.toContain("Legacy");
   expect(rows[0]).toContain("Yours");
   expect(rows[1]).toContain("A member's");
-  expect(rows[0]).toContain("Pending");
-  expect(rows[1]).toContain("Active");
+  // Registry records stay visible as declared state; neither row has runtime evidence yet.
+  expect(rows[0]).toContain("Registry record: Pending");
+  expect(rows[1]).toContain("Registry record: Active");
   expect(rows[0]).toContain("Checked when used");
+  for (const row of rows) {
+    expect(row).toContain("Unverified");
+    expect(row).toContain("Checked only when it is used");
+    expect(row).not.toContain("Connected");
+  }
+});
+
+/** A readback taken a minute ago: inside the resolver's 24-hour freshness window. */
+function freshReadback(): ConsoleConnection {
+  const recent = new Date(Date.now() - 60_000).toISOString();
+  return { ...organization, lastVerifiedAt: recent, updatedAt: recent };
+}
+
+it("shows Connected only on the registry owner's readback, and never on a token or binding alone", async () => {
+  registry = { connections: [freshReadback(), host], sources: { ...available } };
+  await render();
+  const rows = Array.from(container.querySelectorAll("tbody tr")).map((row) => row.textContent ?? "");
+  expect(rows[0]).toContain("Connected");
+  expect(rows[0]).toContain("Confirmed by the registry's readback");
+  expect(rows[1]).toContain("Unverified");
+  expect(rows[1]).toContain("No runtime evidence yet");
+});
+
+it("shows an old readback as Unverified because its evidence is out of date", async () => {
+  registry = { connections: [organization], sources: { ...available } };
+  await render();
+  const row = container.querySelector("tbody tr")?.textContent ?? "";
+  expect(row).toContain("Unverified");
+  expect(row).toContain("Latest evidence is out of date");
+  expect(row).toContain("Registry record: Active");
+});
+
+it("shows all eight readiness checks, and reports missing evidence as not reported instead of inventing it", async () => {
+  registry = { connections: [freshReadback()], sources: { ...available } };
+  await render();
+  const checks = Array.from(container.querySelectorAll("[data-dimension]"));
+  expect(checks.map((check) => check.getAttribute("data-dimension"))).toEqual([
+    "connection", "discovery", "authorization", "execution", "ingestion", "persistence", "continuity", "verification",
+  ]);
+  expect(checks[0]?.textContent).toContain("Verified");
+  expect(checks[0]?.textContent).toContain("registry:organization_installation");
+  for (const check of checks.slice(1)) {
+    expect(check.textContent).toContain("Not reported");
+    expect(check.textContent).toContain("—");
+  }
+  expect(container.textContent).toContain("1 of 8 verified");
+});
+
+it("shows a revoked or disabled record as Disconnected", async () => {
+  registry = {
+    connections: [
+      { ...organization, id: "organization_installation:2", status: "revoked" },
+      { ...organization, id: "organization_installation:3", status: "disabled" },
+    ],
+    sources: { ...available },
+  };
+  await render();
+  const rows = Array.from(container.querySelectorAll("tbody tr")).map((row) => row.textContent ?? "");
+  expect(rows[0]).toContain("Disconnected");
+  expect(rows[0]).toContain("Revoked");
+  expect(rows[1]).toContain("Disconnected");
+  expect(rows[1]).toContain("Disabled in Spine");
 });
 
 it("says the list may be incomplete when a source cannot be read, instead of showing it as empty", async () => {

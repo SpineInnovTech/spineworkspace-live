@@ -19,6 +19,15 @@
  */
 import type { SpineConnection } from "./connection-registry";
 
+/**
+ * The registry facts the resolver reads. A full `SpineConnection` satisfies it, and so does a
+ * redacted projection (for example the Console row) that keeps these six fields.
+ */
+export type ConnectionStateSubject = Pick<
+  SpineConnection,
+  "id" | "source" | "status" | "verification" | "lastVerifiedAt" | "updatedAt"
+>;
+
 export const CONNECTION_STATE_RESOLVER_CONTRACT = "connection-state-resolver";
 export const CONNECTION_STATE_RESOLVER_VERSION = 1;
 
@@ -163,7 +172,7 @@ export interface ConnectionEvidence {
 
 export interface ConnectionStateInput {
   /** The persisted registry record, or null when no connection exists. */
-  readonly connection: SpineConnection | null;
+  readonly connection: ConnectionStateSubject | null;
   readonly evidence?: ConnectionEvidence;
   /** Evaluation time (ISO 8601). Passed in so the result is deterministic. */
   readonly now: string;
@@ -203,7 +212,7 @@ interface Observation {
 }
 
 /** Completed connectivity observations: probe, provider operation and the registry's own readback. */
-function connectivityObservations(connection: SpineConnection, evidence: ConnectionEvidence): Observation[] {
+function connectivityObservations(connection: ConnectionStateSubject, evidence: ConnectionEvidence): Observation[] {
   const list: Observation[] = [];
   for (const [operation, kind] of [[evidence.probe, "probe"], [evidence.providerOperation, "provider_operation"]] as const) {
     if (!operation || operation.outcome === "running") continue;

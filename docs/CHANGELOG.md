@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-25 — Platform connection registry shows resolved state and eight readiness checks
+
+- Connector slice 2 (registry). Each row in the Platform's "All connections" table now shows the state derived by `connection-state-resolver` v1: one of ten lifecycle states, with its reason in plain words ("Checked only when it is used", "Latest evidence is out of date"). The persisted registry record is shown beside it as declared state ("Registry record: Active"). A "Readiness" column lists the eight checks, each with state, source and observed time, in the design system's tones.
+- Only evidence the registry returns is used. Today that is the row itself, so a fresh registry readback is the only route to Connected, a readback older than 24 hours shows Unverified, and the seven other checks show "Not reported" until slices 3 to 5 produce probe, sync and consent evidence.
+- `packages/contracts`: `resolveConnectionState` now accepts `ConnectionStateSubject`, the six registry fields it reads, so a redacted projection such as the Console row resolves exactly as the full row. A full `SpineConnection` still satisfies it.
+- Design system: the SpineWorkspace package (from `SpineInnovTech/design-system`, the same tokens as `packages/design-system`) is published as a Design System artifact and recorded as canonical in `docs/operations/agent-handoff.md`; the IBM Plex `#0070f2` reference is superseded.
+- Proof: contracts 19 files, 179 passed (178 before), `tsc --noEmit` clean; platform `components/integration-manager` and `lib` 340 passed, 2 failed (both pre-existing, identical with this change stashed); platform typecheck 3 errors, all pre-existing in `session-renewal.tsx`.
+- Unproven: not rendered in a browser against a live Gateway; no new evidence producer.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: presentation only. The resolver result is `authoritative: false`; no route, API shape, binding, schema, secret or deployment changed.
+
 ## 2026-11-25 — Only the Workbench starts with onboarding; OpenRouter fallback for agents
 
 - Founder decision: only the Human Workbench (`apps/web`) starts with onboarding. The Platform console (`apps/platform`) is for an organization's founder (owner) or admin and opens on its home. Its `/onboarding` page is now a redirect to `/`, listed with the other redirects in the route manifest. Owner/admin-only console sessions were already enforced (ADR-2026-11-20-01); ADR-2026-11-25-01 now records both rules (decision 7 and the access table).

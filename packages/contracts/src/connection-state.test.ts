@@ -7,6 +7,7 @@ import {
   resolveConnectionState,
   type ConnectionEvidence,
   type ConnectionStateInput,
+  type ConnectionStateSubject,
 } from "./connection-state";
 
 const NOW = "2026-11-25T12:00:00.000Z";
@@ -245,5 +246,22 @@ describe("resolveConnectionState: eight independent readiness dimensions", () =>
     const r = resolve(connection(), { providerOperation: read("succeeded", ago(1000)) });
     expect(r.authoritative).toBe(false);
     expect(Object.keys(r)).not.toContain("allowed");
+  });
+});
+
+describe("resolveConnectionState: redacted projections", () => {
+  it("resolves a projection that keeps only the six registry fields it reads, exactly as the full row", () => {
+    const full = connection({ verification: "readback", lastVerifiedAt: "2026-11-25T11:00:00.000Z" });
+    const projection: ConnectionStateSubject = {
+      id: full.id,
+      source: full.source,
+      status: full.status,
+      verification: full.verification,
+      lastVerifiedAt: full.lastVerifiedAt,
+      updatedAt: full.updatedAt,
+    };
+    expect(resolveConnectionState({ connection: projection, now: NOW })).toEqual(
+      resolveConnectionState({ connection: full, now: NOW }),
+    );
   });
 });
