@@ -20,6 +20,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 10 | Workspace configuration versions (matrix row 9) | `gateway-mock-configuration-chain.test.ts`; Playwright test 13; probe `configuration-lifecycle/versions` | L |
 | 11 | Context knowledge search | `gateway-mock-knowledge-search-chain.test.ts`; Playwright “Context knowledge”; probe `knowledge/search` | L |
 | 12 | Context continuity console | `gateway-mock-continuity-console-chain.test.ts`; Playwright “Context continuity”; probe `continuity-console` | L |
+| 12a | Workspace schema record (matrix row 7, record only) | `gateway-mock-onboarding-schema-chain.test.ts`; Playwright “Configure schemas”; probe `onboarding/schema` | L |
 | 13 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
 | 14 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 
@@ -36,7 +37,7 @@ pnpm exec playwright test --config tests/playwright/platform-console.config.ts
 - Production Govern bindings (matrix PL-08)
 - Vercel preview deploy (account block 2026-11-25); see [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md)
 - Capability invoke from Console (matrix row 11)
-- Schema/mapping writes (rows 7–8)
+- Discovered provider objects and mapping writes (matrix rows 7 catalogue / 8). The current workspace schema record is L via `onboarding/schema`; the canonical catalogue stays static
 
 ## Trace
 

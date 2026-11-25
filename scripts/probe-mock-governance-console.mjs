@@ -24,3 +24,4 @@ await mustNot404("/api/v1/configuration-lifecycle/versions", "configuration-life
 await mustNot404("/api/v1/workspace/discovery", "workspace/discovery");
 await mustNot404("/api/v1/knowledge/search?q=renewal&limit=5", "knowledge/search");
 await mustNot404("/api/v1/continuity-console", "continuity-console");
+await mustNot404("/api/v1/onboarding/schema", "onboarding/schema");

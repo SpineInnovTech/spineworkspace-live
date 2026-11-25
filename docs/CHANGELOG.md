@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-25 — Workspace schema record mock chain (`/configure/schemas`)
+
+The local mock gateway serves `GET /api/v1/onboarding/schema` so Configure → Schemas can show the current validated workspace schema through the existing Console BFF. The panel labels that sample. The canonical object catalogue on the same page stays package metadata.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 22/22 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-onboarding-schema-chain.test.ts lib/configure-evidence.test.ts` — 13/13 pass
+Proof: `pnpm --filter ./apps/platform build` — Next.js 16.4.1 webpack production build succeeded
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 19/19 pass
+
+Boundary: mock-only read. No mapping write, no schema-ai publish, and the static catalogues are unchanged.
+Trace: SPINE-UI, SPINE-CTX, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-onboarding-schema-mock-chain.md`; demo path step 16.
+
 ## 2026-11-25 — Knowledge search + continuity console mock chains
 
 Mock gateway serves `GET /api/v1/knowledge/search` and `GET /api/v1/continuity-console` so Context → Knowledge search and Context → Continuity surfaces read labeled fixture evidence through existing Console BFF routes. Knowledge search also accepts `?q=` so a form submit still runs the search.

@@ -108,6 +108,16 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Configure schemas shows the mock validated workspace schema", async ({ page }) => {
+    await page.goto("/configure/schemas", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Current workspace schema" })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText("Version 1")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("mock-gateway — validated workspace schema sample")).toBeVisible();
+    await expect(page.getByText("crm.account.update")).toBeVisible();
+  });
+
   test("Configure discovery loads mock workspace findings", async ({ page }) => {
     await page.goto("/configure/discovery", { waitUntil: "domcontentloaded" });
     await expect(page.getByText(/Discovery findings published by the Gateway/i)).toBeVisible({

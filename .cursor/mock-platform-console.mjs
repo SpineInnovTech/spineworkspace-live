@@ -502,6 +502,39 @@ function assertWorkspaceSession(identity) {
   return { ok: true };
 }
 
+export function mockPlatformOnboardingSchema(identity, headers) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const appliedBy = identity.user?.id;
+  if (!appliedBy) return { ok: false, status: 401, body: { error: "product_session_required" } };
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      record: {
+        schemaId: "schema_mock_workspace_1",
+        tenantId: identity.tenant_id,
+        workspaceId: identity.workspace_id,
+        version: 1,
+        contentHash: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        status: "validated",
+        schema: {
+          entityTypes: ["account", "contact"],
+          domains: ["customer"],
+          capabilities: ["crm.account.update"],
+        },
+        validation: { valid: true, issues: [] },
+        appliedBy,
+        createdAt: "2026-11-25T12:00:00.000Z",
+      },
+      fixture: true,
+      label: "mock-gateway — validated workspace schema sample",
+    },
+  };
+}
+
 export function mockPlatformKnowledgeSearch(identity, headers, query, limitParam) {
   const auth = assertWorkspaceSession(identity);
   if (!auth.ok) return auth;
@@ -814,6 +847,13 @@ export function handlePlatformConsoleRoute(input) {
   if (pathname === "/api/v1/continuity-console" && method === "GET") {
     if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
     const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/onboarding/schema" && method === "GET") {
+    if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+    const result = mockPlatformOnboardingSchema(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
   }

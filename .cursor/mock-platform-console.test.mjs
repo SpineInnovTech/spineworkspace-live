@@ -15,6 +15,7 @@ import {
   mockPlatformWorkspaceDiscovery,
   mockPlatformKnowledgeSearch,
   mockPlatformContinuityConsole,
+  mockPlatformOnboardingSchema,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -168,6 +169,30 @@ test("workspace discovery envelope is tenant-scoped for platform adapter", () =>
   assert.equal(result.body.workspaceId, identity.workspace_id);
   assert.equal(result.body.data.capabilities.length, 2);
   assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("onboarding schema returns a scoped validated record", () => {
+  const result = mockPlatformOnboardingSchema(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.record.tenantId, identity.tenant_id);
+  assert.equal(result.body.record.workspaceId, identity.workspace_id);
+  assert.equal(result.body.record.version, 1);
+  assert.equal(result.body.record.status, "validated");
+  assert.equal(result.body.record.schema.capabilities[0], "crm.account.update");
+  assert.equal(result.body.label, "mock-gateway — validated workspace schema sample");
+});
+
+test("router serves GET onboarding/schema without query", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/onboarding/schema",
+    method: "GET",
+    headers,
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.record.schemaId, "schema_mock_workspace_1");
 });
 
 test("knowledge search returns scoped gateway envelope", () => {
