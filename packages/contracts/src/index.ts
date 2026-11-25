@@ -150,6 +150,7 @@ export * from "./organization-installations";
 export * from "./connection-registry";
 // Stage-by-stage revocation evidence (Spine access, broker account, provider credential).
 export * from "./connection-revocation";
+export * from "./connection-state";
 
 // Spine compounding loop (context → propose → HITL → execute → reconcile)
 export * from "./spine/compounding-loop";

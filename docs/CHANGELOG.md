@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Connection State Resolver v1, and one canonical monorepo with five frontend apps
+
+- `packages/contracts` adds `connection-state-resolver` v1 (`connection-state.ts`). It derives ten lifecycle states (not connected, awaiting authorization, verifying, unverified, connected, syncing, active, degraded, reauthorization required, disconnected) and eight independent readiness checks from the registry's five persisted states plus observed runtime evidence. Each check carries state, reason code, evidence references, source, timestamps, scope, blocking dependencies and recovery action.
+- Why it matters: one deterministic contract for every connection screen (Integration Manager, Connector and MCP Marketplace, Activation Hub, onboarding, Connected assistants, admin diagnostics). `connected` needs a successful authorized live provider operation or the registry owner's readback; a token, binding, installation or callback never proves it. Per-user connections verified only at use show as `unverified`, not `awaiting_authorization`. Missing evidence stays `unverified` or `unknown`. The result is marked `authoritative: false` and is never a grant.
+- ADR-2026-11-25-01: `spineworkspace-live` is the canonical monorepo with five frontend apps (`apps/platform`, `apps/web`, `apps/admin`, `apps/marketing`, `apps/docs`). It supersedes only the repository allocation in ADR-2026-11-12-03 and the 5 November build prompts; their functional, security and authority boundaries stay. AGENTS.md updated to match.
+- Proof: contracts `tsc --noEmit` clean; `vitest src/connection-state.test.ts` 30/30 pass; full contracts suite 19 files, 178 passed (148 before).
+- Unproven: no Console surface consumes the resolver yet; no owner produces probe, first-sync or consent-expiry evidence; no live provider was called.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: contract and documentation only. No route, binding, schema, secret, deployment or production configuration changed.
+
 ## 2026-11-23 — Connection revocation evidence v1, durable and served by the registry
 
 - `packages/contracts` now defines `connection-revocation-evidence` v1 (`connection-revocation.ts`) with three separate stages. Spine execution is `enabled`, `revocation_pending` or `disabled`. The broker is `connected`, `disconnected` or `unconfirmed`. The provider outcome is `requested`, `broker_reported`, `verified`, `partial`, `unsupported` or `unconfirmed`, with sources `composio_native_revoke`, `composio_revoke_job`, `provider_readback` and `none`. It carries exact timestamps, connection and intent identity, intent version, revocation id, correlation id, `attempts` and `unaccountedAttempts`. Broker and provider counts cover the whole removal across retries (from #840's carried-forward record), so a retry never forgets an account an earlier attempt deleted without a revocation report. `revocationEvidenceViolation()` enforces the invariants: a Composio native REVOKED answer is `broker_reported`, never `verified`; `verified` needs an independent provider readback; `broker_reported` and `unsupported` need every attempt accounted for.

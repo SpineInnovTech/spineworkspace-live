@@ -284,7 +284,10 @@ spineworkspace-live/
 ### Repository boundary (ADR-2026-11-12-03)
 
 This repository is the **Spine Intelligence Platform**. `apps/web` (the Workbench) and `apps/marketing`
-(the public site) are product apps: customers of the platform, being extracted to their own repository.
+(the public site) are product apps: customers of the platform. They stay in this repository, one of five
+frontend applications (`apps/platform`, `apps/web`, `apps/admin`, `apps/marketing`, `apps/docs`), per
+[ADR-2026-11-25-01](docs/canonical/adr/ADR-2026-11-25-01-five-application-canonical-monorepo.md), which
+supersedes only the extraction decision in ADR-2026-11-12-03. The boundary below still applies.
 
 - A product app reaches the platform only through the published surface (`@spineworkspace/sdk`,
   `@spineworkspace/contracts`, `@spineworkspace/design-system`), HTTPS APIs and MCP.
