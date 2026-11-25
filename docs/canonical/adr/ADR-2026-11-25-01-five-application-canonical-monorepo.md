@@ -29,8 +29,8 @@ repository it belonged to.
 
    | Application | Responsibility | Access |
    | --- | --- | --- |
-   | `apps/platform` | Configure and manage the intelligence platform | Authenticated customers |
-   | `apps/web` | Human Workbench, 13 domains; also sign-in, sign-up and onboarding for every customer | Authenticated business users |
+   | `apps/platform` | Configure and manage the intelligence platform. Opens without onboarding | Organization founders (owners) and admins only |
+   | `apps/web` | Human Workbench, 13 domains; also sign-in, sign-up and onboarding for every customer. The only app that starts with onboarding | Authenticated business users |
    | `apps/admin` | Internal control plane | Spine InnovTech operators only |
    | `apps/marketing` | Public site | Public |
    | `apps/docs` | Documentation, API and MCP references | Public |
@@ -43,6 +43,10 @@ repository it belonged to.
    Vercel is not a deployment target (founder decision, 2026-11-25). Vercel status checks on pull requests are
    not release evidence. Components that depend on Vercel at runtime, such as `apps/vercel-connect` for
    organization installations and `apps/vercel-gateway`, need an owner decision before any of them is retired.
+7. Onboarding belongs to the Workbench only (founder decision, 2026-11-25). A new customer signs up, signs in and
+   onboards in `apps/web`. The Platform console does not start with onboarding and is open only to an
+   organization's founder (owner) or admin: a browser session exists only for a verified owner or admin
+   (ADR-2026-11-20-01), and its former `/onboarding` URL redirects to the console home.
 
 ## What stays in force from ADR-2026-11-12-03
 

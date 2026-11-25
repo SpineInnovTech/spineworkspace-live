@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Only the Workbench starts with onboarding; OpenRouter fallback for agents
+
+- Founder decision: only the Human Workbench (`apps/web`) starts with onboarding. The Platform console (`apps/platform`) is for an organization's founder (owner) or admin and opens on its home. Its `/onboarding` page is now a redirect to `/`, listed with the other redirects in the route manifest. Owner/admin-only console sessions were already enforced (ADR-2026-11-20-01); ADR-2026-11-25-01 now records both rules (decision 7 and the access table).
+- `opencode.json` now lets a non-Claude agent continue the build when Claude limits are reached. It adds OpenRouter as the model provider, `x-ai/grok-4.7` by default, with the key referenced as `{env:OPENROUTER_API_KEY}`. It also loads `docs/operations/agent-handoff.md`, the new next-agent handoff, beside the existing instructions. The existing MCP servers, continuity commands and permissions are unchanged, except that `wrangler deploy` now asks and `vercel` is denied.
+- Proof: onboarding redirect test 2/2 pass; `credential.test.ts` pass; the new `/onboarding` redirect assertion passes. `opencode.json` validates against opencode's published schema with 0 errors. One `x-ai/grok-4.7` request through OpenRouter answered (provider xAI, $0.0066).
+- Unproven: opencode itself was not run in this session. `iw-spine` from opencode needs a host key that does not exist yet.
+- Baseline: `platform-route-manifest.test.ts` fails on `main` too, because three page files (`/customer-success`, `/customer-success/accounts/[accountId]`, `/technical-operations`) have no manifest entry.
+- Trace: SPINE-UI, SPINE-SEC
+- Boundary: no auth rule, binding, secret, schema or deployment changed. The key is not in the repository.
+
 ## 2026-11-25 — Connection State Resolver v1, and one canonical monorepo with five frontend apps
 
 - `packages/contracts` adds `connection-state-resolver` v1 (`connection-state.ts`). It derives ten lifecycle states (not connected, awaiting authorization, verifying, unverified, connected, syncing, active, degraded, reauthorization required, disconnected) and eight independent readiness checks from the registry's five persisted states plus observed runtime evidence. Each check carries state, reason code, evidence references, source, timestamps, scope, blocking dependencies and recovery action.
