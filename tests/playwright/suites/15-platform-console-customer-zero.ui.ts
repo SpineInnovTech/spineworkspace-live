@@ -30,10 +30,22 @@ test.describe("Platform Console Customer Zero (fixture session)", () => {
       timeout: 25_000,
     });
     await expect(page.getByText(/Screen S233/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByLabel("Approval at a glance")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Risk tier").first()).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Plan summary")).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText("Authority chain")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Declared effects")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/hubspot\.crm\.account\.update/i)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("Integration Manager connection detail rail reads mock gateway", async ({ page }) => {
+    await page.goto("/integrate?view=connections&connection=cnn_mock_hubspot", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page.getByText(/HubSpot \(mock\)/i).first()).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByLabel("Connection detail")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Provider")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("healthy", { exact: true })).toBeVisible({ timeout: 25_000 });
   });
 
   test("Integration Manager connections show KPI strip and registry", async ({ page }) => {

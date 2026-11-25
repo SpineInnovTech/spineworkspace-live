@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { Panel } from "@spineworkspace/design-system/primitives";
 
 const AUTHORITY_CHAIN = [
@@ -25,9 +26,7 @@ export function ApprovalAuthorityChain() {
               {step}
             </span>
             {index < AUTHORITY_CHAIN.length - 1 ? (
-              <span aria-hidden className="text-muted-foreground">
-                →
-              </span>
+              <ChevronRight aria-hidden className="size-3 text-muted-foreground" />
             ) : null}
           </li>
         ))}

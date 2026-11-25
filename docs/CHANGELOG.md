@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — S233 glance row + connection detail browser proof
+
+- Govern approval review: at-a-glance plan/risk/prepared cards; authority chain chevrons aligned to SpinePlatform ApprovalGate.
+- Playwright Customer Zero suite: connection detail rail via `?connection=cnn_mock_hubspot` (mock gateway D/V, L-level).
+- Proof: `pnpm exec vitest run "app/(shell)/govern/approvals/[planId]/page.test.tsx"` — 8/8 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 5/5 pass
+- Boundary: production One Auth and Govern bindings unchanged.
+- Trace: SPINE-UI, SPINE-GOV, SPINE-ECO
+- Evidence: `docs/evidence/2026-11-25/platform-customer-zero-demo-path.md`
+
 ## 2026-11-25 — Console screen catalog deep links + Integration S058 label
 
 - Govern inbox/detail link to `/screens?q=S232|S233`; catalog browser accepts `?q=` filter.

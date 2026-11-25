@@ -34,7 +34,13 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (L-level, fixture session + mock gateway)
 
-`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — **4/4 pass** (2026-11-25).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — **5/5 pass** (fixture session + mock gateway, post S233 glance + connection rail).
+
+Aggregate local proof:
+
+```bash
+node scripts/check-platform-console-local-proofs.mjs
+```
 
 Fixture flow: `scripts/mint-platform-console-fixture-jwt.mjs` (HS256, kid `platform-local-fixture-hs256`) → `POST /api/v1/auth/session` when `PLATFORM_CONSOLE_LOCAL_FIXTURE=1`, loopback Console, and `IW_GATEWAY_URL` points at mock `:8786`. Mock gateway must run current `.cursor/mock-workspace-identity.mjs` JWT mapping (`MOCK_GATEWAY_CONSOLE_JWT=1`); stale listeners on `:8786` cause `credential_rejected`. Playwright sets `IW_MOCK_GATEWAY_FORCE_RESTART=1`; gateway webServer uses `reuseExistingServer: !process.env.CI` so local runs can share a healthy `:8786`.
 

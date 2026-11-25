@@ -8,6 +8,7 @@ import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { getViewer } from "@/lib/server/viewer";
 import { readApprovalReview } from "@/lib/server/console/approval-review";
 import { ApprovalAuthorityChain } from "@/components/approvals/approval-authority-chain";
+import { ApprovalReviewGlance } from "@/components/approvals/approval-review-glance";
 import { ApprovalDecision } from "@/components/approvals/approval-decision";
 import { boardScopeKey } from "@/lib/board-scope";
 import { catalogDeepLink, GOVERN_APPROVAL_DETAIL_IDS } from "@/lib/govern-console-ids";
@@ -48,6 +49,11 @@ export default async function ApprovalReviewPage({
         {result.state === "ready" && review ? (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,22rem)] lg:items-start">
             <div className="space-y-4">
+              <ApprovalReviewGlance
+                planId={review.planId}
+                risk={review.risk}
+                preparedAt={review.createdAt}
+              />
               <Panel
                 title="Plan summary"
                 description="Saved by Govern; the complete plan hash is checked before this summary is shown."

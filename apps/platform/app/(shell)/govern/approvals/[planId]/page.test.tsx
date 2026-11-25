@@ -108,8 +108,11 @@ it("renders the saved effects before decision review and waits for fresh decisio
   expect(html).toContain('data-link-current="yes"');
   expect(html).toContain("Create the reviewed ticket");
   expect(html).toContain(review.planHash);
+  expect(html).toContain("Approval at a glance");
+  expect(html).toContain("Risk tier");
   expect(html).toContain("Authority chain");
   expect(html).toContain("Verified human");
+  expect(html.indexOf("Approval at a glance")).toBeLessThan(html.indexOf("Plan summary"));
   expect(html.indexOf("Plan summary")).toBeLessThan(html.indexOf("Authority chain"));
   expect(html.indexOf("Authority chain")).toBeLessThan(html.indexOf("Declared effects"));
   expect(html).toContain("Decision and execution");
