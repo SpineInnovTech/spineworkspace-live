@@ -39,6 +39,10 @@ repository it belonged to.
 4. Authentication stays on the existing Neon Auth integration (ADR-2026-11-03-01).
 5. Lovable is a design and implementation accelerator, not a separate canonical application. Previous
    repositories and the Lovable platform frontend are migration sources until functional parity is verified.
+6. Deployment is through Lovable or direct deployment (the apps' existing Cloudflare Worker configurations).
+   Vercel is not a deployment target (founder decision, 2026-11-25). Vercel status checks on pull requests are
+   not release evidence. Components that depend on Vercel at runtime, such as `apps/vercel-connect` for
+   organization installations and `apps/vercel-gateway`, need an owner decision before any of them is retired.
 
 ## What stays in force from ADR-2026-11-12-03
 
