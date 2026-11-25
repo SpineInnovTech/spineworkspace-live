@@ -502,6 +502,77 @@ function assertWorkspaceSession(identity) {
   return { ok: true };
 }
 
+const MOCK_PIPELINE_RUN_ID = `pr_${"c".repeat(64)}`;
+
+function mockPipelineConsoleBody(identity, runId) {
+  const principalId = identity.user?.id;
+  if (!principalId) return null;
+  const run = {
+    id: MOCK_PIPELINE_RUN_ID,
+    traceId: "trace-mock-northwind",
+    source: "hubspot (mock)",
+    sourceType: "webhook",
+    runsAs: null,
+    bindingId: null,
+    firstObservedAt: "2026-11-25T11:00:00.000Z",
+    lastObservedAt: "2026-11-25T11:05:00.000Z",
+    latestStage: "analyze",
+    latestObservation: "processed",
+    checkpointCount: 1,
+    errorCount: 0,
+  };
+  const steps = runId
+    ? [
+        {
+          id: "step_mock_analyze",
+          runId: MOCK_PIPELINE_RUN_ID,
+          stage: "analyze",
+          attempt: 1,
+          observation: "processed",
+          observedAt: "2026-11-25T11:05:00.000Z",
+          durationMs: 40,
+        },
+      ]
+    : [];
+  return {
+    version: "pipeline-console.v1",
+    scope: {
+      tenantId: identity.tenant_id,
+      workspaceId: identity.workspace_id,
+      principalId,
+    },
+    observedAt: "2026-11-25T12:00:00.000Z",
+    workflow: {
+      id: "normalization",
+      revision: 0,
+      enabled: true,
+      pendingIntakeCount: 0,
+      deliveryUnconfirmedCount: 0,
+      updatedAt: null,
+      updatedBy: null,
+    },
+    runs: runId && runId !== MOCK_PIPELINE_RUN_ID ? [] : [run],
+    steps,
+    truncated: false,
+    fixture: true,
+    label: "mock-gateway — pipeline observation sample. A checkpoint is not canonical acceptance.",
+  };
+}
+
+/** Pipeline observation ledger, same envelope as `pipeline-console.v1`. */
+export function mockPlatformPipelineConsole(identity, headers, runId) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const body = mockPipelineConsoleBody(identity, runId);
+  if (!body) return { ok: false, status: 401, body: { error: "product_session_required" } };
+  if (runId && runId !== MOCK_PIPELINE_RUN_ID) {
+    return { ok: false, status: 404, body: { error: "pipeline_run_not_found" } };
+  }
+  return { ok: true, status: 200, body };
+}
+
 /** Document list, same envelope as Knowledge `GET /v1/knowledge/documents`. */
 export function mockPlatformKnowledgeDocuments(identity, headers) {
   const auth = assertWorkspaceSession(identity);
@@ -1018,6 +1089,23 @@ export function handlePlatformConsoleRoute(input) {
     const result = mockPlatformContinuityConsole(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/pipeline-console" && method === "GET") {
+    if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+    const result = mockPlatformPipelineConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  {
+    const pipelineRun = /^\/api\/v1\/pipeline-console\/runs\/([^/]+)$/.exec(pathname);
+    if (pipelineRun && method === "GET") {
+      if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+      const result = mockPlatformPipelineConsole(identity, headers, decodeURIComponent(pipelineRun[1]));
+      if (!result.ok) return { handled: true, status: result.status, body: result.body };
+      return { handled: true, status: result.status, body: result.body };
+    }
   }
 
   if (pathname === "/api/v1/knowledge/documents" && method === "GET") {

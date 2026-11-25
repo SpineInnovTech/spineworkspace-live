@@ -85,6 +85,7 @@ const vitest = spawnSync(
     "lib/server/gateway-mock-twin-signals-chain.test.ts",
     "lib/server/board/gateway-mock-memories-chain.test.ts",
     "lib/server/board/gateway-mock-knowledge-documents-chain.test.ts",
+    "lib/server/gateway-mock-pipeline-console-chain.test.ts",
   ],
   { cwd: repoRoot, env: fixtureEnv, stdio: "inherit" },
 );

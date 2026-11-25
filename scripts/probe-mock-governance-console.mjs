@@ -30,3 +30,4 @@ await mustNot404("/api/v1/developers", "developers");
 await mustNot404("/api/v1/cognitive/twin/signals", "cognitive/twin/signals");
 await mustNot404("/api/v1/cognitive/memories", "cognitive/memories");
 await mustNot404("/api/v1/knowledge/documents", "knowledge/documents");
+await mustNot404("/api/v1/pipeline-console", "pipeline-console");

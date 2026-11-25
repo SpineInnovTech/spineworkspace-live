@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Pipeline observation mock (`/pipelines`)
+
+The local mock gateway serves `GET /api/v1/pipeline-console` so Pipelines can show one labeled HubSpot observation. The checkpoint is not canonical acceptance and does not prove provider readback. Intake pause is not served.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 33/33 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-pipeline-console-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Pipelines shows"` — 1/1 pass
+
+Boundary: mock read only. No source event is admitted and intake is not changed.
+Trace: SPINE-OPS, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-pipeline-console-mock-chain.md`
+
 ## 2026-11-25 — Screen catalog opens the owning route
 
 The screen catalog follows the owning-surface rules from spineplatform commits `14268a2` and `1b8cfab`. A numbered screen links to the console route that already owns it. Create-account, the auth callback, the integration console, and billing history stay missing because this console has no page for them. A catalog row does not grant access.

@@ -108,6 +108,13 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Pipelines shows the labeled observation", async ({ page }) => {
+    await page.goto("/pipelines", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("hubspot (mock)")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("1 recorded runs")).toBeVisible();
+    await expect(page.getByText(/do not prove canonical acceptance/i)).toBeVisible();
+  });
+
   test("Knowledge board lists the labeled document", async ({ page }) => {
     await page.goto("/knowledge", { waitUntil: "domcontentloaded" });
     await expect(page.getByText("Northwind renewal brief (mock)")).toBeVisible({ timeout: 25_000 });
