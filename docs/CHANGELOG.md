@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Console catalogue route uses the shared platform client
+
+`GET` and `POST /api/v1/console/[resource]` now open the Gateway through the shared platform client. Success bodies are unchanged. Failures keep the machine code in `error` and repeat it in `code`, and every response carries one correlation ID.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/console/[resource]/route.test.ts lib/server/gateway-mock-onboarding-schema-chain.test.ts lib/server/gateway-mock-knowledge-search-chain.test.ts lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 28/28 pass
+
+Boundary: request wiring only. No new Gateway route, and the browser still reads `error` as the code.
+Trace: SPINE-UI, SPINE-AUTH, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
 ## 2026-11-25 — Workspace schema record mock chain (`/configure/schemas`)
 
 The local mock gateway serves `GET /api/v1/onboarding/schema` so Configure → Schemas can show the current validated workspace schema through the existing Console BFF. The panel labels that sample. The canonical object catalogue on the same page stays package metadata.

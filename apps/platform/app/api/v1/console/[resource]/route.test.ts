@@ -175,7 +175,7 @@ describe("scoped console owner facade", () => {
     );
     const response = await GET(request(), route("mcp-servers"));
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: "forbidden" });
+    expect(await response.json()).toEqual({ error: "forbidden", code: "forbidden" });
   });
   it("rejects malformed inventories and cross-workspace snapshots", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ servers: [{}] })));
@@ -333,6 +333,6 @@ describe("scoped console owner facade", () => {
       route("knowledge-search")
     );
     expect(response.status).toBe(502);
-    expect(await response.json()).toEqual({ error: "owner_unavailable" });
+    expect(await response.json()).toEqual({ error: "owner_unavailable", code: "owner_unavailable" });
   });
 });

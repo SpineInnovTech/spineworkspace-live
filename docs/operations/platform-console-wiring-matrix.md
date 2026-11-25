@@ -120,10 +120,11 @@ scope header (a stale workspace answers 409), and send `Authorization`, `x-tenan
 
 **Still open for phase 2:**
 
+- `console/[resource]` now uses the shared client (`openCodeStyleCall` / `callPlatform`) and returns the same machine code in both `error` and `code`, plus one correlation ID.
 - Move the remaining routes onto the same client:
   - access grants, domain roles, MCP inventory, developers;
   - personal continuity, personal activation, activation, workspace Twin;
-  - governed approvals, `console/[resource]`, workspace discovery.
+  - governed approvals, workspace discovery.
 - Move the server modules onto it: `api-key-management`, `console/approval-review`, `console/approvals`,
   `console/governance`, `console/intelligence`, `twin-context`, `board/configuration-owner`.
 - All of these already forward to the Gateway with verified scope. What remains is correlation IDs and one
