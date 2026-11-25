@@ -5,6 +5,7 @@ const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
   getGatewaySessionCredential: vi.fn(),
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
 
 import { GET } from "@/app/api/v1/workspace/discovery/route";

@@ -117,14 +117,15 @@ scope header (a stale workspace answers 409), and send `Authorization`, `x-tenan
   - intelligence, governance, pipeline;
   - control console, control registries.
 - The Board reader now sends `x-correlation-id` and `x-expected-workspace-id`.
+- `console/[resource]` uses the shared client and returns the same machine code in both `error` and `code`, plus one correlation ID.
+- Workspace discovery calls the shared client and sends the verified workspace. The approval queue sends one correlation ID. Discovery does not yet require the board-scope header, because its current caller does not send one.
 
 **Still open for phase 2:**
 
-- `console/[resource]` now uses the shared client (`openCodeStyleCall` / `callPlatform`) and returns the same machine code in both `error` and `code`, plus one correlation ID.
 - Move the remaining routes onto the same client:
   - access grants, domain roles, MCP inventory, developers;
   - personal continuity, personal activation, activation, workspace Twin;
-  - governed approvals, workspace discovery.
+  - governed approval review and action routes.
 - Move the server modules onto it: `api-key-management`, `console/approval-review`, `console/approvals`,
   `console/governance`, `console/intelligence`, `twin-context`, `board/configuration-owner`.
 - All of these already forward to the Gateway with verified scope. What remains is correlation IDs and one

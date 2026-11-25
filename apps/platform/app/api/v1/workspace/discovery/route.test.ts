@@ -5,6 +5,7 @@ const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
   getGatewaySessionCredential: vi.fn(),
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
 
 import { GET } from "./route";
@@ -35,10 +36,15 @@ describe("Platform workspace discovery", () => {
     expect(result.status).toBe(200);
     expect(await result.json()).toMatchObject({ userId: "user", tenantId: "tenant", workspaceId: "workspace" });
     expect(fetcher).toHaveBeenCalledWith("https://gateway.fixture/api/v1/workspace/discovery", expect.objectContaining({
-      headers: { authorization: "Bearer fixture-session", "x-tenant-id": "tenant" },
+      headers: expect.objectContaining({
+        authorization: "Bearer fixture-session",
+        "x-tenant-id": "tenant",
+        "x-expected-workspace-id": "workspace",
+      }),
       cache: "no-store",
       redirect: "manual",
     }));
+    expect(result.headers.get("x-correlation-id")).toEqual(expect.any(String));
   });
 
   it("withholds a projection from another workspace", async () => {

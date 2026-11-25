@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Discovery and approval queue carry a correlation ID
+
+Workspace discovery now calls the Gateway through the shared platform client and sends the verified workspace with the request. The approval queue sends the same correlation ID upstream and returns it on the response. The projection and the queue body are unchanged.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/workspace/discovery/route.test.ts lib/server/gateway-mock-workspace-discovery-chain.test.ts app/api/v1/govern/approvals/route.test.ts lib/server/console/gateway-mock-govern-chain.test.ts` — 7/7 pass
+
+Boundary: request identity only. Discovery still does not require the board-scope header, because its current caller does not send one.
+Trace: SPINE-UI, SPINE-AUTH, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
 ## 2026-11-25 — Console catalogue route uses the shared platform client
 
 `GET` and `POST /api/v1/console/[resource]` now open the Gateway through the shared platform client. Success bodies are unchanged. Failures keep the machine code in `error` and repeat it in `code`, and every response carries one correlation ID.
