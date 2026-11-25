@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-25 — Discovery requires the board scope
+
+The discovery hook now sends the board-scope header, and `GET /api/v1/workspace/discovery` refuses a missing or stale scope before it calls the Gateway.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/workspace/discovery/route.test.ts lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 4/4 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Configure discovery"` — 1/1 pass
+
+Boundary: scope check only. The discovery projection is unchanged.
+Trace: SPINE-UI, SPINE-AUTH, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
 ## 2026-11-25 — Knowledge search keeps dotted phrases
 
 The shared Gateway client now treats `..` as a path check only. A search phrase such as `renewal...` is forwarded instead of failing before the Gateway is called.

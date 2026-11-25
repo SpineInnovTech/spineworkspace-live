@@ -8,12 +8,18 @@ const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
 
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { GET } from "./route";
 
 const actor = { userId: "user", tenantId: "tenant", workspaceId: "workspace", profile: "member", via: "session" };
 const envelope = { tenantId: actor.tenantId, workspaceId: actor.workspaceId, data: { navigation: [], capabilities: [] } };
 const request = new Request("https://platform.fixture/api/v1/workspace/discovery", {
-  headers: { authorization: "Bearer ignored", "x-tenant-id": "forged", "x-actor-access": "admin" },
+  headers: {
+    authorization: "Bearer ignored",
+    "x-tenant-id": "forged",
+    "x-actor-access": "admin",
+    [BOARD_SCOPE_HEADER]: boardScopeKey(actor),
+  },
 });
 
 describe("Platform workspace discovery", () => {
@@ -45,6 +51,18 @@ describe("Platform workspace discovery", () => {
       redirect: "manual",
     }));
     expect(result.headers.get("x-correlation-id")).toEqual(expect.any(String));
+  });
+
+  it("refuses a missing or stale board scope before calling the Gateway", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const stale = new Request("https://platform.fixture/api/v1/workspace/discovery", {
+      headers: { [BOARD_SCOPE_HEADER]: "stale" },
+    });
+    const missing = new Request("https://platform.fixture/api/v1/workspace/discovery");
+    expect((await GET(stale)).status).toBe(409);
+    expect((await GET(missing)).status).toBe(409);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("withholds a projection from another workspace", async () => {

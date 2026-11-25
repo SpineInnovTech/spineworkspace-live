@@ -8,6 +8,7 @@ const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
 
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { GET } from "@/app/api/v1/workspace/discovery/route";
 
 const actor = {
@@ -48,7 +49,7 @@ const GATEWAY_ENVELOPE = {
 };
 
 const request = new Request("https://platform.fixture/api/v1/workspace/discovery", {
-  headers: { cookie: "iw_onboarding=fixture" },
+  headers: { cookie: "iw_onboarding=fixture", [BOARD_SCOPE_HEADER]: boardScopeKey(actor) },
 });
 
 beforeEach(() => {

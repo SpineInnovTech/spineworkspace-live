@@ -1,6 +1,7 @@
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 import { createTraceId } from "@spineworkspace/projection-contracts";
 
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { callPlatform, platformReply } from "@/lib/server/platform-api";
 import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
 
@@ -87,6 +88,14 @@ export async function GET(request: Request) {
   const authorization = credential ? `Bearer ${credential}` : null;
   if (!authorization?.startsWith("Bearer ")) {
     return platformReply(request, { error: "Unauthorized" }, 401);
+  }
+  const scopeKey = boardScopeKey({
+    tenantId: actor.tenantId,
+    workspaceId: actor.workspaceId,
+    userId: actor.userId,
+  });
+  if (request.headers.get(BOARD_SCOPE_HEADER) !== scopeKey) {
+    return platformReply(request, { error: "workspace_changed", schemaVersion: "1.0" }, 409);
   }
 
   let envelope: GatewayDiscoveryEnvelope;

@@ -118,7 +118,7 @@ scope header (a stale workspace answers 409), and send `Authorization`, `x-tenan
   - control console, control registries.
 - The Board reader now sends `x-correlation-id` and `x-expected-workspace-id`.
 - `console/[resource]` uses the shared client and returns the same machine code in both `error` and `code`, plus one correlation ID.
-- Workspace discovery calls the shared client and sends the verified workspace. The approval queue sends one correlation ID. Discovery does not yet require the board-scope header, because its current caller does not send one.
+- Workspace discovery calls the shared client, sends the verified workspace, and requires the board-scope header. The discovery hook sends that header. The approval queue sends one correlation ID.
 
 **Still open for phase 2:**
 
