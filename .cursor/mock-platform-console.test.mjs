@@ -22,6 +22,7 @@ import {
   mockPlatformCognitiveMemories,
   mockPlatformKnowledgeDocuments,
   mockPlatformPipelineConsole,
+  mockPlatformContextGraph,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -175,6 +176,29 @@ test("workspace discovery envelope is tenant-scoped for platform adapter", () =>
   assert.equal(result.body.workspaceId, identity.workspace_id);
   assert.equal(result.body.data.capabilities.length, 2);
   assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("context graph returns two labeled admitted nodes", () => {
+  const result = mockPlatformContextGraph(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.version, "context-graph.v1");
+  assert.equal(result.body.nodes.length, 2);
+  assert.equal(result.body.edges.length, 1);
+  assert.equal(result.body.nodes[0].label, "Northwind (mock)");
+  assert.match(result.body.nodes[0].evidenceRef, /^intake:[a-f0-9]{64}$/);
+});
+
+test("router serves GET context-graph without a query", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/context-graph",
+    method: "GET",
+    headers,
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.truncated, false);
 });
 
 test("pipeline console returns one labeled observation", () => {

@@ -108,6 +108,15 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Entity graph lists the labeled admitted account", async ({ page }) => {
+    await page.goto("/context/graph", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("button", { name: /Northwind \(mock\)/ })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText("2 admitted nodes · 1 relationships")).toBeVisible();
+    await expect(page.getByText(/does not infer missing links/i)).toBeVisible();
+  });
+
   test("Pipelines shows the labeled observation", async ({ page }) => {
     await page.goto("/pipelines", { waitUntil: "domcontentloaded" });
     await expect(page.getByText("hubspot (mock)")).toBeVisible({ timeout: 25_000 });

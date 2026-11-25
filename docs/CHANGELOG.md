@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Entity graph mock (`/context/graph`)
+
+The local mock gateway serves `GET /api/v1/context-graph` so the entity graph can show two labeled admitted records and one recorded relationship. The graph does not infer a link that was not recorded.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 35/35 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-context-graph-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Entity graph"` — 1/1 pass
+
+Boundary: mock read only. No entity is admitted and no relationship is written.
+Trace: SPINE-CTX, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-context-graph-mock-chain.md`
+
 ## 2026-11-25 — Profile catalog no longer opens API keys
 
 S272 opens `/account`. S273, S274, and S275 stay missing. `/settings` redirects to Developer API keys, so those screens no longer use it.

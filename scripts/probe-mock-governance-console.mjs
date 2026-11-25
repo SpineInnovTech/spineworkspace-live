@@ -31,3 +31,4 @@ await mustNot404("/api/v1/cognitive/twin/signals", "cognitive/twin/signals");
 await mustNot404("/api/v1/cognitive/memories", "cognitive/memories");
 await mustNot404("/api/v1/knowledge/documents", "knowledge/documents");
 await mustNot404("/api/v1/pipeline-console", "pipeline-console");
+await mustNot404("/api/v1/context-graph", "context-graph");

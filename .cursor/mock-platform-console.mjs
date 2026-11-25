@@ -502,6 +502,65 @@ function assertWorkspaceSession(identity) {
   return { ok: true };
 }
 
+const MOCK_INTAKE_REF = `intake:${"d".repeat(64)}`;
+
+function mockContextGraphBody(identity) {
+  const principalId = identity.user?.id;
+  if (!principalId) return null;
+  return {
+    version: "context-graph.v1",
+    scope: {
+      tenantId: identity.tenant_id,
+      workspaceId: identity.workspace_id,
+      principalId,
+    },
+    observedAt: "2026-11-25T12:00:00.000Z",
+    nodes: [
+      {
+        id: "acct_mock_northwind",
+        label: "Northwind (mock)",
+        type: "account",
+        version: 1,
+        source: "hubspot",
+        admittedAt: "2026-11-25T11:00:00.000Z",
+        evidenceRef: MOCK_INTAKE_REF,
+      },
+      {
+        id: "person_mock_ada",
+        label: "Ada North (mock)",
+        type: "contact",
+        version: 1,
+        source: "hubspot",
+        admittedAt: "2026-11-25T11:02:00.000Z",
+        evidenceRef: MOCK_INTAKE_REF,
+      },
+    ],
+    edges: [
+      {
+        id: "edge_mock_owns",
+        from: "acct_mock_northwind",
+        to: "person_mock_ada",
+        relation: "has contact",
+        observedAt: "2026-11-25T11:03:00.000Z",
+      },
+    ],
+    truncated: false,
+    fixture: true,
+    label: "mock-gateway — admitted graph sample. Relationships are recorded, not inferred.",
+  };
+}
+
+/** Admitted workspace graph, same envelope as `context-graph.v1`. */
+export function mockPlatformContextGraph(identity, headers) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const body = mockContextGraphBody(identity);
+  if (!body) return { ok: false, status: 401, body: { error: "product_session_required" } };
+  return { ok: true, status: 200, body };
+}
+
 const MOCK_PIPELINE_RUN_ID = `pr_${"c".repeat(64)}`;
 
 function mockPipelineConsoleBody(identity, runId) {
@@ -1087,6 +1146,13 @@ export function handlePlatformConsoleRoute(input) {
   if (pathname === "/api/v1/continuity-console" && method === "GET") {
     if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
     const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/context-graph" && method === "GET") {
+    if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+    const result = mockPlatformContextGraph(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
   }
