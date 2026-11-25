@@ -29,6 +29,7 @@ test.describe("Platform Console Customer Zero (fixture session)", () => {
       timeout: 25_000,
     });
     await expect(page.getByText("Plan summary")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Authority chain")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Declared effects")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/hubspot\.crm\.account\.update/i)).toBeVisible({ timeout: 15_000 });
   });

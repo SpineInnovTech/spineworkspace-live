@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-25 — Govern S233 authority chain (console UI)
+
+- Approval review detail (`/govern/approvals/[planId]`) shows read-only authority chain panel aligned to SpinePlatform ApprovalGate reference.
+- Proof: `pnpm exec vitest run "app/(shell)/govern/approvals/[planId]/page.test.tsx"` — 8/8 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
+- Boundary: informational labels only; Govern binding unchanged.
+- Trace: SPINE-UI, SPINE-GOV
+- Evidence: `docs/evidence/2026-11-25/platform-home-govern-wiring.md`
+
 ## 2026-11-25 — Platform Console fixture session + Playwright Customer Zero D/V (L)
 
 - Local-only HS256 fixture JWT for Console browser proofs (`local-console-fixture.ts`, `mint-platform-console-fixture-jwt.mjs`); session route accepts loopback fixture posts when `PLATFORM_CONSOLE_LOCAL_FIXTURE=1`.

@@ -7,6 +7,7 @@ import { SessionRecovery } from "@/components/shell/session-recovery";
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { getViewer } from "@/lib/server/viewer";
 import { readApprovalReview } from "@/lib/server/console/approval-review";
+import { ApprovalAuthorityChain } from "@/components/approvals/approval-authority-chain";
 import { ApprovalDecision } from "@/components/approvals/approval-decision";
 import { boardScopeKey } from "@/lib/board-scope";
 
@@ -82,6 +83,8 @@ export default async function ApprovalReviewPage({
                   </div>
                 </dl>
               </Panel>
+
+              <ApprovalAuthorityChain />
 
               <Panel
                 title="Declared effects"
