@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Approval review and actions carry a correlation ID
+
+Approval detail and the workflow, decision, outcome, and resume actions send one correlation ID to the Gateway and return the same ID. The review and outcome bodies are unchanged.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/govern/approvals/[planId]/route.test.ts app/api/v1/govern/approvals/[planId]/[action]/route.test.ts lib/server/console/gateway-mock-govern-chain.test.ts` — 21/21 pass
+
+Boundary: correlation only. Decision validation and owner parsing are unchanged.
+Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
 ## 2026-11-25 — Access grants carry a correlation ID
 
 The access-grants route sends one correlation ID to the Gateway and returns the same ID. Grant bodies are unchanged, and a caller abort still cancels the upstream read.

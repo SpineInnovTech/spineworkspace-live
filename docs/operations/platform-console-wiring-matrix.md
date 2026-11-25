@@ -125,7 +125,7 @@ scope header (a stale workspace answers 409), and send `Authorization`, `x-tenan
 - Move the remaining routes onto the same client:
   - domain roles, MCP inventory, developers. Access grants now sends one correlation ID on the Gateway call and the response; it keeps its own fetch so a caller abort stays attached.
   - personal continuity, personal activation, activation, workspace Twin;
-  - governed approval review and action routes.
+  - none of the approval routes. Review and action now send one correlation ID, matching the queue.
 - Move the server modules onto it: `api-key-management`, `console/approval-review`, `console/approvals`,
   `console/governance`, `console/intelligence`, `twin-context`, `board/configuration-owner`.
 - All of these already forward to the Gateway with verified scope. What remains is correlation IDs and one
