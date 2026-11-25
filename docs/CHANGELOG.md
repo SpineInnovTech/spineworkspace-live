@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Mock gateway Platform Console upstreams
+
+- Local mock Gateway (`:8786`) now serves `GET /api/v1/govern/approvals` and `GET /api/v1/marketplace/connections` for Console Board/Govern readbacks when `IW_GATEWAY_URL` points at the mock.
+- Added `cloud-agent-platform-dev.sh` and a Platform terminal in `.cursor/environment.json` (port 3002).
+
+Why: Cloud Agent and local sandboxes could not demonstrate Customer Zero Console wiring without live Govern/Marketplace bindings.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 4/4 pass
+Boundary: Fixture-labeled samples only; does not prove production Govern or Connector bindings.
+Trace: SPINE-UI, SPINE-GOV, SPINE-ECO
+Evidence: docs/evidence/2026-11-25/platform-customer-zero-demo-path.md
+
 ## 2026-11-25 — Platform Home KPIs merge live Board overview
 
 - S026 KPI strip now overrides **Pending approvals** and **Connected systems** when `/api/v1/board/overview` returns readable summaries (`(live)` label); other metrics stay fixtures.

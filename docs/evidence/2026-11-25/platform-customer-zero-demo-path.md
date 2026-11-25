@@ -27,7 +27,26 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (not captured in this artifact)
 
-Requires verified One Auth session + `IW_GATEWAY_URL` (or deployed Gateway). Cloud Agent mock on `:8786` serves Workbench projections only; extend mock before expecting Console Govern reads locally.
+Requires verified One Auth session + `IW_GATEWAY_URL` (or deployed Gateway).
+
+### Local mock path (L-level, 2026-11-25)
+
+The mock gateway now serves Platform Console upstream reads:
+
+| Gateway path | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/govern/approvals` | Workspace approval queue (fixture plans, scope-checked) |
+| `GET /api/v1/marketplace/connections` | Integration Manager connection registry samples |
+
+```bash
+node --test .cursor/mock-platform-console.test.mjs
+bash .cursor/cloud-agent-start.sh
+# Terminal: bash .cursor/cloud-agent-platform-dev.sh  → http://localhost:3002
+```
+
+Sign in with a credential the mock accepts (for example `customer-zero-local` through the Console login flow when `IW_GATEWAY_URL=http://127.0.0.1:8786`). Home KPI `(live)` and the inspector rail should show **2** pending plans and **1 of 2** connections when Board overview resolves.
+
+Production D/V still requires deployed Gateway + Govern bindings — not substituted by mock fixtures.
 
 ## Matrix alignment
 
