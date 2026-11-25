@@ -502,6 +502,42 @@ function assertWorkspaceSession(identity) {
   return { ok: true };
 }
 
+export function mockPlatformMcpInventory(identity, headers) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      version: "mcp-inventory.v1",
+      scope: { tenantId: identity.tenant_id, workspaceId: identity.workspace_id },
+      discoveryConfigured: false,
+      execution: "dynamic_endpoint_adapter_unavailable",
+      items: [
+        {
+          serverId: "srv_mock_northwind",
+          name: "Northwind MCP (mock)",
+          url: "https://mcp.fixture.example/northwind",
+          revision: 1,
+          state: "discovered",
+          attempt: 1,
+          snapshotHash: null,
+          reviewedHash: null,
+          tools: [],
+          resources: [],
+          prompts: [],
+          lastError: "labeled fixture sample",
+          updatedAt: "2026-11-25T12:00:00.000Z",
+        },
+      ],
+      fixture: true,
+      label: "mock-gateway — MCP inventory sample",
+    },
+  };
+}
+
 export function mockPlatformOnboardingSchema(identity, headers) {
   const auth = assertWorkspaceSession(identity);
   if (!auth.ok) return auth;
@@ -847,6 +883,13 @@ export function handlePlatformConsoleRoute(input) {
   if (pathname === "/api/v1/continuity-console" && method === "GET") {
     if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
     const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/mcp-inventory" && method === "GET") {
+    if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+    const result = mockPlatformMcpInventory(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
   }

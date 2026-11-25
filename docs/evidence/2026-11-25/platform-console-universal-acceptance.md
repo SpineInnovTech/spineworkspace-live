@@ -21,6 +21,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 11 | Context knowledge search | `gateway-mock-knowledge-search-chain.test.ts`; Playwright “Context knowledge”; probe `knowledge/search` | L |
 | 12 | Context continuity console | `gateway-mock-continuity-console-chain.test.ts`; Playwright “Context continuity”; probe `continuity-console` | L |
 | 12a | Workspace schema record (matrix row 7, record only) | `gateway-mock-onboarding-schema-chain.test.ts`; Playwright “Configure schemas”; probe `onboarding/schema` | L |
+| 12b | MCP inventory read | `gateway-mock-mcp-inventory-chain.test.ts`; Playwright “MCP pool”; probe `mcp-inventory` | L |
 | 13 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
 | 14 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 

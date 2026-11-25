@@ -16,6 +16,7 @@ import {
   mockPlatformKnowledgeSearch,
   mockPlatformContinuityConsole,
   mockPlatformOnboardingSchema,
+  mockPlatformMcpInventory,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -169,6 +170,28 @@ test("workspace discovery envelope is tenant-scoped for platform adapter", () =>
   assert.equal(result.body.workspaceId, identity.workspace_id);
   assert.equal(result.body.data.capabilities.length, 2);
   assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("mcp inventory returns a labeled discovered server", () => {
+  const result = mockPlatformMcpInventory(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.version, "mcp-inventory.v1");
+  assert.equal(result.body.scope.tenantId, identity.tenant_id);
+  assert.equal(result.body.items[0].name, "Northwind MCP (mock)");
+  assert.equal(result.body.discoveryConfigured, false);
+});
+
+test("router serves GET mcp-inventory without query", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/mcp-inventory",
+    method: "GET",
+    headers,
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.items[0].serverId, "srv_mock_northwind");
 });
 
 test("onboarding schema returns a scoped validated record", () => {

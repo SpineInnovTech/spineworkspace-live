@@ -24,6 +24,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 14 | Knowledge search | `/context/knowledge` | Console `knowledge-search` → `GET /api/v1/knowledge/search` (mock) |
 | 15 | Continuity console | `/context/continuity` | `GET /api/v1/continuity-console` (`continuity-console.v1`, mock) |
 | 16 | Workspace schema record | `/configure/schemas` | Console `workspace-schema` → `GET /api/v1/onboarding/schema` (labeled mock). Canonical catalogue on the page stays package metadata |
+| 17 | MCP inventory | `/capabilities/mcp-pool` | `GET /api/v1/mcp-inventory` (labeled mock; discovery not configured) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -42,6 +43,8 @@ Knowledge search chain: [platform-console-knowledge-search-mock-chain.md](./plat
 Continuity console chain: [platform-console-continuity-console-mock-chain.md](./platform-console-continuity-console-mock-chain.md).
 
 Workspace schema chain: [platform-console-onboarding-schema-mock-chain.md](./platform-console-onboarding-schema-mock-chain.md).
+
+MCP inventory chain: [platform-console-mcp-inventory-mock-chain.md](./platform-console-mcp-inventory-mock-chain.md).
 
 ## Local proof commands
 

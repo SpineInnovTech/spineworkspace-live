@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — MCP inventory mock chain (`/capabilities/mcp-pool`)
+
+The local mock gateway serves `GET /api/v1/mcp-inventory` so the MCP pool can list a labeled discovered server. Discovery stays unconfigured, and the execution state stays unavailable. No server is activated.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 24/24 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-mcp-inventory-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "MCP pool"` — 1/1 pass
+
+Boundary: mock read only. Discover, activate, pause, and revoke are not fixture-succeeded.
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-mcp-inventory-mock-chain.md`
+
 ## 2026-11-25 — Domain roles carry a correlation ID
 
 Domain role reads and updates send one correlation ID to the Gateway and return the same ID. Role bodies are unchanged, and a caller abort still cancels the upstream call.

@@ -108,6 +108,15 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("MCP pool lists the mock discovered server", async ({ page }) => {
+    await page.goto("/capabilities/mcp-pool", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Northwind MCP (mock)" })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText("labeled fixture sample")).toBeVisible();
+    await expect(page.getByText("Discovery runtime not configured")).toBeVisible();
+  });
+
   test("Configure schemas shows the mock validated workspace schema", async ({ page }) => {
     await page.goto("/configure/schemas", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Current workspace schema" })).toBeVisible({
