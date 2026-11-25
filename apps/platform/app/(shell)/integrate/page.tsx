@@ -3,6 +3,7 @@ import { ConsolePage } from "@/components/console/module-page";
 import { IntegrationManager } from "@/components/integration-manager/integration-manager";
 import { OrganizationInstallations } from "@/components/integration-manager/organization-installations";
 import { boardScopeKey } from "@/lib/board-scope";
+import { INTEGRATE_MANAGER_IDS } from "@/lib/govern-console-ids";
 import { getViewer } from "@/lib/server/viewer";
 
 /**
@@ -32,11 +33,13 @@ export default async function IntegrationManagerPage({
   if (!viewer) return <SessionRecovery />;
 
   const scope = boardScopeKey(viewer);
+  const catalogIds =
+    initialView === "connections" ? INTEGRATE_MANAGER_IDS.connections : INTEGRATE_MANAGER_IDS.overview;
   return (
     <ConsolePage
       route="/integrate"
       title="Integrations"
-      description="Connect your tools, review access, and follow your data into Spine."
+      description={`Connect your tools, review access, and follow your data into Spine. Screen ${catalogIds.screen} · page ${catalogIds.page}.`}
     >
       <div className="flex flex-col gap-4">
         <IntegrationManager

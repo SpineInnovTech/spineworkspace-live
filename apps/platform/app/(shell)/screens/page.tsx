@@ -5,6 +5,12 @@ export const metadata = {
   description: "Browse the Spine Intelligence Platform screen registry (S001–S400).",
 };
 
-export default function ScreenCatalogPage() {
-  return <ScreenCatalogBrowser />;
+export default async function ScreenCatalogPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
+  const initialQuery = typeof query.q === "string" ? query.q : "";
+  return <ScreenCatalogBrowser initialQuery={initialQuery} />;
 }

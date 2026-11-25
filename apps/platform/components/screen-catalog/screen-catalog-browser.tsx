@@ -10,8 +10,8 @@ import registry from "@/lib/spine-screen-catalog/screen-registry.json";
 const entries = registry as ScreenRegistryEntry[];
 
 /** Browse the 400-screen design registry (S001–S400). HTML fixtures ship separately. */
-export function ScreenCatalogBrowser() {
-  const [query, setQuery] = useState("");
+export function ScreenCatalogBrowser({ initialQuery = "" }: { initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [app, setApp] = useState<string>("all");
 
   const apps = useMemo(() => [...new Set(entries.map((e) => e.application))].sort(), []);

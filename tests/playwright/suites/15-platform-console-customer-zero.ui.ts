@@ -41,6 +41,7 @@ test.describe("Platform Console Customer Zero (fixture session)", () => {
     await expect(page.getByText(/My connections|Connection registry/i).first()).toBeVisible({
       timeout: 25_000,
     });
+    await expect(page.getByText(/Screen S058/i)).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText(/need attention|authorized|reported/i).first()).toBeVisible({
       timeout: 25_000,
     });

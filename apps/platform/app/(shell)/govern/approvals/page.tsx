@@ -5,7 +5,7 @@ import { Banner, Button, Panel, PlatformBadge } from "@spineworkspace/design-sys
 import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { ConsolePage } from "@/components/console/module-page";
 import { readApprovalQueue } from "@/lib/server/console/approvals";
-import { GOVERN_APPROVAL_INBOX_IDS } from "@/lib/govern-console-ids";
+import { catalogDeepLink, GOVERN_APPROVAL_INBOX_IDS } from "@/lib/govern-console-ids";
 import { getViewer } from "@/lib/server/viewer";
 
 export default async function ApprovalsPage() {
@@ -18,7 +18,16 @@ export default async function ApprovalsPage() {
     <ConsolePage
       route="/govern/approvals"
       description={`See the Govern plans in this workspace that require approval and have no recorded dispatch. Screen ${GOVERN_APPROVAL_INBOX_IDS.screen} · page ${GOVERN_APPROVAL_INBOX_IDS.page}.`}
-      actions={<Button asChild variant="link" className="h-auto px-0"><Link href="/integrate">Open Integration Manager</Link></Button>}
+      actions={
+        <>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href={catalogDeepLink(GOVERN_APPROVAL_INBOX_IDS.screen)}>Screen catalog</Link>
+          </Button>
+          <Button asChild variant="link" className="h-auto px-0">
+            <Link href="/integrate">Open Integration Manager</Link>
+          </Button>
+        </>
+      }
     >
       <div className="space-y-4">
         {queue.state === "denied" ? <Banner variant="warning" title="Approval queue access denied">Your current session cannot read this workspace queue.</Banner> : null}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25 — Console screen catalog deep links + Integration S058 label
+
+- Govern inbox/detail link to `/screens?q=S232|S233`; catalog browser accepts `?q=` filter.
+- Integration Manager descriptions use S056 (browse) / S058 (connections) per registry.
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
+- Trace: SPINE-UI, SPINE-ECO
+
 ## 2026-11-25 — Govern S233 authority chain (console UI)
 
 - Approval review detail (`/govern/approvals/[planId]`) shows read-only authority chain panel aligned to SpinePlatform ApprovalGate reference; S232/S233 screen ids on Govern inbox and review chrome.
