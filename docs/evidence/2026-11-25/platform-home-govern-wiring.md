@@ -18,10 +18,10 @@
 
 ## Related
 
-- Customer Zero demo path: `platform-customer-zero-demo-path.md` (same date).
+- Universal local demo path: `platform-console-local-demo-path.md` (same date).
 
 ## Not proven here
 
 - Authenticated browser session against a live Gateway with real pending plans.
-- Govern approval detail (S233): capability id as page title, at-a-glance plan/risk/prepared row, two-column layout + sticky decision rail; read-only **Authority chain** panel (Verified human → Hermes); Playwright proof in `15-platform-console-customer-zero.ui.ts` (L-level).
+- Govern approval detail (S233): capability id as page title, at-a-glance plan/risk/prepared row, two-column layout + sticky decision rail; read-only **Authority chain** panel (Verified human → Hermes); Playwright proof in `15-platform-console-local-proofs.ui.ts` (L-level).
 - Workbench UX Pilot screens (`apps/web`) — out of scope for Platform console PR.

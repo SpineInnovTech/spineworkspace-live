@@ -4,7 +4,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 
 ## What this proves
 
-The Console BFF parsers accept the same JSON the local mock Gateway serves for Customer Zero demo steps **3–4** (approval queue + plan review). This is **Connected (L)** evidence: it does not replace authenticated browser readback or production Govern bindings.
+The Console BFF parsers accept the same JSON the local mock Gateway serves for universal Console steps **3–4** (approval queue + plan review). This is **Connected (L)** evidence: it does not replace authenticated browser readback or production Govern bindings.
 
 | Step | Gateway (mock `:8786`) | Console BFF |
 | --- | --- | --- |

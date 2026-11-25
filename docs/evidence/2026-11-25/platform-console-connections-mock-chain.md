@@ -19,7 +19,7 @@ pnpm exec vitest run \
 
 `gateway-mock-connections-chain` fetches `GET /api/v1/marketplace/connections` with the same envelope as `.cursor/mock-platform-console.mjs` and expects **1 of 2** on overview when integrated.
 
-## Customer Zero demo
+## Local operator demo (any admin workspace)
 
 With mock gateway + Board overview: Home **systems** KPI should read **`1 of 2 (live)`** (one active HubSpot, one pending Slack).
 

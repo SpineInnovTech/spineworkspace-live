@@ -48,6 +48,6 @@ export default defineConfig({
     baseURL: process.env.PLATFORM_BASE_URL || "http://127.0.0.1:3002",
     launchOptions: { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH },
   },
-  projects: [{ name: "platform-ui", testMatch: /15-platform-console-customer-zero\.ui\.ts/, use: { browserName: "chromium" } }],
+  projects: [{ name: "platform-ui", testMatch: /15-platform-console-local-proofs\.ui\.ts/, use: { browserName: "chromium" } }],
   webServer,
 });

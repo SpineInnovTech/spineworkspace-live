@@ -1,6 +1,8 @@
-# Platform Console — Customer Zero demonstration path (local L-level)
+# Platform Console — universal operator path (local L-level)
 
 Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPINE-UI, SPINE-GOV, SPINE-ECO
+
+**Posture:** Console readiness is **tenant-agnostic**. The same routes, BFF contracts, and Gateway scopes apply to any authorized **admin** workspace session—not a single design-partner tenant. Local proofs use a **loopback fixture JWT** and mock gateway samples; they do not substitute production One Auth or live tenant data.
 
 ## Intended journey (Console operator, admin profile)
 
@@ -34,7 +36,7 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (L-level, fixture session + mock gateway)
 
-`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — **5/5 pass** (fixture session + mock gateway, post S233 glance + connection rail).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**5/5** pass on loopback).
 
 Aggregate local proof:
 
@@ -53,6 +55,7 @@ The mock gateway now serves Platform Console upstream reads:
 | `GET /api/v1/govern/approvals` | Workspace approval queue (fixture plans, scope-checked) |
 | `GET /api/v1/govern/approvals/{planId}` | Review-only plan projection (`mode: review_only`) for queue fixtures |
 | `GET /api/v1/marketplace/connections` | Integration Manager connection registry samples |
+| `GET /api/v1/marketplace/connections/{id}` | Connection detail for Integration Manager rail |
 
 ```bash
 node --test .cursor/mock-platform-console.test.mjs
@@ -60,7 +63,7 @@ bash .cursor/cloud-agent-start.sh
 # Terminal: bash .cursor/cloud-agent-platform-dev.sh  → http://localhost:3002
 ```
 
-Sign in with a credential the mock accepts (for example `customer-zero-local` through the Console login flow when `IW_GATEWAY_URL=http://127.0.0.1:8786`). Home KPI `(live)` and the inspector rail should show **2** pending plans and **1 of 2** connections when Board overview resolves. Step 4 can use **`/govern/approvals/xpl_mock_console_1`** or **`xpl_mock_console_2`** against the mock Gateway review projection.
+Sign in through the Console login flow with the minted fixture credential when `IW_GATEWAY_URL=http://127.0.0.1:8786`. Home KPI `(live)` and the inspector rail should show **2** pending plans and **1 of 2** connections when Board overview resolves. Step 4 can use **`/govern/approvals/xpl_mock_console_1`** or **`xpl_mock_console_2`** against the mock Gateway review projection.
 
 Gateway-only smoke (no Console session):
 
@@ -72,7 +75,9 @@ curl -sS -H "authorization: Bearer customer-zero-local" \
   http://127.0.0.1:8786/api/v1/govern/approvals/xpl_mock_console_1 | head -c 400
 ```
 
-Production D/V still requires deployed Gateway + Govern bindings — not substituted by mock fixtures.
+(`customer-zero-local` is a **mock gateway credential alias** in `.cursor/mock-workspace-identity.mjs`, not a Console product mode.)
+
+Production D/V still requires deployed Gateway + Govern bindings and a real One Access session — not substituted by mock fixtures.
 
 ## Matrix alignment
 
@@ -83,4 +88,4 @@ Production D/V still requires deployed Gateway + Govern bindings — not substit
 
 - Govern production bindings (matrix PL-08).
 - Vercel preview deploy (account block on 2026-11-25).
-- Authenticated readback with real pending plans in Customer Zero tenant.
+- Authenticated readback with real pending plans in a production or preview tenant (any entitled admin workspace).

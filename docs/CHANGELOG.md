@@ -1,14 +1,15 @@
 # Changelog
 
-## 2026-11-25 — S233 glance row + connection detail browser proof
+## 2026-11-25 — Console universal framing + S233 glance row
 
+- Rename Customer Zero–scoped proof names → universal local demo (`platform-console-local-demo-path.md`, `15-platform-console-local-proofs.ui.ts`); fixture JWT is loopback-only, tenant-agnostic.
 - Govern approval review: at-a-glance plan/risk/prepared cards; authority chain chevrons aligned to SpinePlatform ApprovalGate.
-- Playwright Customer Zero suite: connection detail rail via `?connection=cnn_mock_hubspot` (mock gateway D/V, L-level).
+- Playwright local proofs: connection detail rail via `?connection=cnn_mock_hubspot` (mock gateway D/V, L-level).
 - Proof: `pnpm exec vitest run "app/(shell)/govern/approvals/[planId]/page.test.tsx"` — 8/8 pass
 - Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 5/5 pass
 - Boundary: production One Auth and Govern bindings unchanged.
 - Trace: SPINE-UI, SPINE-GOV, SPINE-ECO
-- Evidence: `docs/evidence/2026-11-25/platform-customer-zero-demo-path.md`
+- Evidence: `docs/evidence/2026-11-25/platform-console-local-demo-path.md`
 
 ## 2026-11-25 — Console screen catalog deep links + Integration S058 label
 
@@ -26,16 +27,16 @@
 - Trace: SPINE-UI, SPINE-GOV
 - Evidence: `docs/evidence/2026-11-25/platform-home-govern-wiring.md`
 
-## 2026-11-25 — Platform Console fixture session + Playwright Customer Zero D/V (L)
+## 2026-11-25 — Platform Console fixture session + Playwright local D/V (L)
 
 - Local-only HS256 fixture JWT for Console browser proofs (`local-console-fixture.ts`, `mint-platform-console-fixture-jwt.mjs`); session route accepts loopback fixture posts when `PLATFORM_CONSOLE_LOCAL_FIXTURE=1`.
-- Mock gateway maps forwarded One Auth JWTs to Customer Zero admin fixture (`MOCK_GATEWAY_CONSOLE_JWT`); `IW_MOCK_GATEWAY_FORCE_RESTART` avoids stale `:8786` listeners during proofs.
-- Playwright: `15-platform-console-customer-zero.ui.ts` covers Home KPI, Govern queue/detail, Integration Manager connections.
+- Mock gateway maps forwarded One Auth JWTs to admin fixture identity (`MOCK_GATEWAY_CONSOLE_JWT`); `IW_MOCK_GATEWAY_FORCE_RESTART` avoids stale `:8786` listeners during proofs.
+- Playwright: `15-platform-console-local-proofs.ui.ts` covers Home KPI, Govern queue/detail, Integration Manager connections (tenant-agnostic admin path).
 - SpinePlatform reference: `docs/evidence/2026-11-25/spineplatform-screen-reference.md` (inventory crosswalk for uploaded `SpinePlatform-main-2` archive).
 - Proof: `pnpm exec vitest run lib/server/local-console-fixture.test.ts` — 5/5 pass; `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
 - Boundary: Not production One Auth; production Govern/marketplace D/V unchanged.
 - Trace: SPINE-UI, SPINE-AUTH, SPINE-GOV, SPINE-ECO
-- Evidence: `docs/evidence/2026-11-25/platform-customer-zero-demo-path.md`, `docs/evidence/2026-11-25/spineplatform-screen-reference.md`
+- Evidence: `docs/evidence/2026-11-25/platform-console-local-demo-path.md`, `docs/evidence/2026-11-25/spineplatform-screen-reference.md`
 
 ## 2026-11-25 — Integration Manager KPI + detail rail; connection mock chain
 
@@ -67,7 +68,7 @@
 - Proof: `node --test .cursor/mock-platform-console.test.mjs` — 7/7 pass; live curl smoke on restarted mock gateway — `review_only` envelope returned.
 - Boundary: Fixture labels only; Console BFF + browser sign-in still required for full UI readback (D/V open).
 - Trace: SPINE-UI, SPINE-GOV
-- Evidence: docs/evidence/2026-11-25/platform-customer-zero-demo-path.md
+- Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 
 ## 2026-11-25 — Platform Home rail: honest queue and overview errors
 
@@ -86,12 +87,12 @@ Why: Cloud Agent and local sandboxes could not demonstrate Customer Zero Console
 Proof: `node --test .cursor/mock-platform-console.test.mjs` — 4/4 pass
 Boundary: Fixture-labeled samples only; does not prove production Govern or Connector bindings.
 Trace: SPINE-UI, SPINE-GOV, SPINE-ECO
-Evidence: docs/evidence/2026-11-25/platform-customer-zero-demo-path.md
+Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 
 ## 2026-11-25 — Platform Home KPIs merge live Board overview
 
 - S026 KPI strip now overrides **Pending approvals** and **Connected systems** when `/api/v1/board/overview` returns readable summaries (`(live)` label); other metrics stay fixtures.
-- Evidence: `docs/evidence/2026-11-25/platform-customer-zero-demo-path.md`
+- Evidence: `docs/evidence/2026-11-25/platform-console-local-demo-path.md`
 - Proof: `pnpm exec vitest run components/platform-home/platform-home-metrics.test.ts` — 3 passed.
 - Trace: SPINE-UI, SPINE-PROJ
 

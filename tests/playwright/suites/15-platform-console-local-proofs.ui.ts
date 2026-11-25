@@ -1,11 +1,11 @@
 /**
- * Platform Console Customer Zero local browser proofs (mock gateway + fixture JWT).
+ * Platform Console local browser proofs — any authorized admin on loopback (fixture JWT + mock gateway).
  */
 import { test, expect } from "@playwright/test";
 
 import { openConsoleFixtureSession } from "./helpers/platform-console-session";
 
-test.describe("Platform Console Customer Zero (fixture session)", () => {
+test.describe("Platform Console (local fixture session)", () => {
   test.beforeEach(async ({ page }) => {
     await openConsoleFixtureSession(page);
   });

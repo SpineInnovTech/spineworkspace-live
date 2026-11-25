@@ -2,7 +2,7 @@ import "server-only";
 
 import { neonAuthBaseUrlFromEnv, type NeonAuthClaims } from "@spineworkspace/types";
 
-/** Local Customer Zero Console browser proofs only — never production authority. */
+/** Loopback-only Console fixture JWT for local browser proofs — never production authority. */
 export const LOCAL_CONSOLE_FIXTURE_KID = "platform-local-fixture-hs256";
 const FIXTURE_SUB = "principal-demo";
 
