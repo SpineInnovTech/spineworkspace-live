@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Domain roles carry a correlation ID
+
+Domain role reads and updates send one correlation ID to the Gateway and return the same ID. Role bodies are unchanged, and a caller abort still cancels the upstream call.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/domain-roles/[[...segments]]/route.test.ts` — 12/12 pass
+
+Boundary: correlation only. Command validation and role parsing are unchanged.
+Trace: SPINE-AUTH, SPINE-UI, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
 ## 2026-11-25 — Approval review and actions carry a correlation ID
 
 Approval detail and the workflow, decision, outcome, and resume actions send one correlation ID to the Gateway and return the same ID. The review and outcome bodies are unchanged.
