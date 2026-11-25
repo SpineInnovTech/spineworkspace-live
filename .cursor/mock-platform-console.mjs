@@ -502,6 +502,42 @@ function assertWorkspaceSession(identity) {
   return { ok: true };
 }
 
+export function mockPlatformTwinSignals(identity, headers) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const principalId = identity.user?.id;
+  if (!principalId) return { ok: false, status: 401, body: { error: "product_session_required" } };
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      version: "workspace-twin-signals.v1",
+      scope: {
+        tenantId: identity.tenant_id,
+        workspaceId: identity.workspace_id,
+        principalId,
+      },
+      source: "canonical_admission",
+      observedAt: "2026-11-25T12:00:00.000Z",
+      inferencePerformed: false,
+      truncated: false,
+      signals: [
+        {
+          id: "sig_mock_northwind",
+          entityId: "acct_mock_northwind",
+          label: "Northwind renewal (mock)",
+          entityType: "account",
+          version: 1,
+          admittedAt: "2026-11-25T11:00:00.000Z",
+          evidenceRef: "intake:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        },
+      ],
+    },
+  };
+}
+
 export function mockPlatformDeveloperConsole(identity, headers) {
   const auth = assertAdmin(identity);
   if (!auth.ok) return auth;
@@ -924,6 +960,15 @@ export function handlePlatformConsoleRoute(input) {
   if (pathname === "/api/v1/continuity-console" && method === "GET") {
     if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
     const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/cognitive/twin/signals") {
+    if (method !== "POST" || search) {
+      return { handled: true, status: 405, body: { error: "method_not_allowed" } };
+    }
+    const result = mockPlatformTwinSignals(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
   }

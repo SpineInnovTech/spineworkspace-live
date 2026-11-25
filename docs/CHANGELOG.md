@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Twin Home signals mock chain (`/intelligence/twin`)
+
+The local mock gateway serves `POST /api/v1/cognitive/twin/signals` so Twin Home can show one admitted workspace record. The read performs no inference. Ask, assign, and saved proposals are not served by this fixture.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 27/27 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-twin-signals-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Twin Home"` — 1/1 pass
+
+Boundary: mock read only. No proposal is created and no model call is made.
+Trace: SPINE-TWIN, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-twin-signals-mock-chain.md`
+
 ## 2026-11-25 — Developer usage mock chain (`/developers/usage`)
 
 The local mock gateway serves `GET /api/v1/developers` so Developer usage can show an empty check period and an unavailable delivery runtime. No API check is run and no webhook is registered.

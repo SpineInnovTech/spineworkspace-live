@@ -18,6 +18,7 @@ import {
   mockPlatformOnboardingSchema,
   mockPlatformMcpInventory,
   mockPlatformDeveloperConsole,
+  mockPlatformTwinSignals,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -171,6 +172,27 @@ test("workspace discovery envelope is tenant-scoped for platform adapter", () =>
   assert.equal(result.body.workspaceId, identity.workspace_id);
   assert.equal(result.body.data.capabilities.length, 2);
   assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("twin signals are admitted records without inference", () => {
+  const result = mockPlatformTwinSignals(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.inferencePerformed, false);
+  assert.equal(result.body.scope.principalId, identity.user.id);
+  assert.equal(result.body.signals[0].label, "Northwind renewal (mock)");
+});
+
+test("router serves POST cognitive twin signals", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/cognitive/twin/signals",
+    method: "POST",
+    headers,
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.signals.length, 1);
 });
 
 test("developer console returns an empty labeled usage snapshot", () => {

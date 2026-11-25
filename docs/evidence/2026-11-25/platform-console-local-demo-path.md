@@ -26,6 +26,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 16 | Workspace schema record | `/configure/schemas` | Console `workspace-schema` → `GET /api/v1/onboarding/schema` (labeled mock). Canonical catalogue on the page stays package metadata |
 | 17 | MCP inventory | `/capabilities/mcp-pool` | `GET /api/v1/mcp-inventory` (labeled mock; discovery not configured) |
 | 18 | Developer usage | `/developers/usage` | `GET /api/v1/developers` (labeled mock; zero checks, delivery runtime unavailable) |
+| 19 | Twin Home evidence | `/intelligence/twin` | `GET /api/v1/workspace-twin/signals` → `POST /api/v1/cognitive/twin/signals` (one admitted mock record, no inference) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -48,6 +49,8 @@ Workspace schema chain: [platform-console-onboarding-schema-mock-chain.md](./pla
 MCP inventory chain: [platform-console-mcp-inventory-mock-chain.md](./platform-console-mcp-inventory-mock-chain.md).
 
 Developer console chain: [platform-console-developer-console-mock-chain.md](./platform-console-developer-console-mock-chain.md).
+
+Twin signals chain: [platform-console-twin-signals-mock-chain.md](./platform-console-twin-signals-mock-chain.md).
 
 ## Local proof commands
 

@@ -108,6 +108,14 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Twin Home shows admitted workspace evidence without inference", async ({ page }) => {
+    await page.goto("/intelligence/twin", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("1 admitted records in this bounded window.")).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText(/This read performs no inference/)).toBeVisible();
+  });
+
   test("Developer usage shows the mock empty check period", async ({ page }) => {
     await page.goto("/developers/usage", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Observed check usage" })).toBeVisible({
