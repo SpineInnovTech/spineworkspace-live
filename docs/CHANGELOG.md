@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Activation runs mock chain (`/integrate/activate`)
+
+Mock gateway serves `GET /api/v1/activation/runs`, run detail, and `sources` for the activation hub and Board `surfaces/activation` list→detail hop.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 14/14 pass  
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-activation-chain.test.ts` — 1/1 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 14/14 pass  
+
+Boundary: mock-only; production `activation-run` D1 state unchanged.  
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
+Evidence: `docs/evidence/2026-11-25/platform-console-activation-mock-chain.md`; demo path step 11.
+
 ## 2026-11-25 — Govern observability + activity local proofs (matrix 14)
 
 - Vitest: `readGovernanceConsole` for `observability` and `activity` mock envelopes (5 views).

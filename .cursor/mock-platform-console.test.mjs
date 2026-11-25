@@ -9,6 +9,9 @@ import {
   mockPlatformConnections,
   mockPlatformGovernanceConsole,
   mockPlatformAccessGrants,
+  MOCK_ACTIVATION_RUN_ID,
+  mockPlatformActivationRuns,
+  mockPlatformActivationRunDetail,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -144,4 +147,38 @@ test("router serves GET governance-console traces", () => {
   assert.equal(hit.handled, true);
   assert.equal(hit.status, 200);
   assert.equal(hit.body.rows[0].correlationId, "corr_mock_console_1");
+});
+
+test("activation runs list is workspace-scoped fixture", () => {
+  const result = mockPlatformActivationRuns(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.runs.length, 1);
+  assert.equal(result.body.runs[0].runId, MOCK_ACTIVATION_RUN_ID);
+  assert.equal(result.body.runs[0].sourceRef, "cnn_mock_hubspot");
+  assert.equal(result.body.fixture, true);
+});
+
+test("router serves GET activation runs and run detail", () => {
+  const listed = handlePlatformConsoleRoute({
+    pathname: "/api/v1/activation/runs",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "?limit=1",
+  });
+  assert.equal(listed.handled, true);
+  assert.equal(listed.status, 200);
+  assert.equal(listed.body.runs[0].runId, MOCK_ACTIVATION_RUN_ID);
+
+  const detail = handlePlatformConsoleRoute({
+    pathname: `/api/v1/activation/runs/${MOCK_ACTIVATION_RUN_ID}`,
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "",
+  });
+  assert.equal(detail.handled, true);
+  assert.equal(detail.status, 200);
+  assert.equal(detail.body.run.steps.length, 4);
+  assert.equal(detail.body.run.steps[2].label, "Hydration");
 });

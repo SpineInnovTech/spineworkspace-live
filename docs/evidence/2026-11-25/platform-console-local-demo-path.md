@@ -18,12 +18,15 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 8 | Govern audit | `/govern/audit` | `GET /api/v1/governance-console/audit` (mock) |
 | 9 | Govern executions | `/govern/executions` | `GET /api/v1/governance-console/executions` (mock) |
 | 10 | Connected hosts inventory | `/integrate/hosts` | Board `hosts` → `GET /api/v1/access/grants` (mock `access-grants.v1`) |
+| 11 | Activation hub | `/integrate/activate` | `GET /api/v1/activation/runs`, `sources`, run detail (mock) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
 See [platform-console-govern-mock-chain.md](./platform-console-govern-mock-chain.md) — vitest proves `readApprovalQueue` and `readApprovalReview` accept `.cursor/mock-platform-console.mjs` envelopes.
 
 Access grants / hosts chain: [platform-console-access-grants-mock-chain.md](./platform-console-access-grants-mock-chain.md).
+
+Activation runs chain: [platform-console-activation-mock-chain.md](./platform-console-activation-mock-chain.md).
 
 ## Local proof commands
 
@@ -42,7 +45,7 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (L-level, fixture session + mock gateway)
 
-`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**12/12** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md) and [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**14/14** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md) and [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md).
 
 Aggregate local proof:
 
@@ -64,6 +67,7 @@ The mock gateway now serves Platform Console upstream reads:
 | `GET /api/v1/marketplace/connections/{id}` | Connection detail for Integration Manager rail |
 | `GET /api/v1/governance-console/{traces,audit,executions,…}` | Govern console views (fixture plans aligned with approval queue) |
 | `GET /api/v1/access/grants` | Host client consent ledger samples for tenant host inventory |
+| `GET /api/v1/activation/runs` (+ detail, `sources`) | Activation hub workspace runs and step pipeline |
 
 ```bash
 node --test .cursor/mock-platform-console.test.mjs

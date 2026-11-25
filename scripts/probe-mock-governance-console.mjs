@@ -16,3 +16,4 @@ async function mustNot404(path, label) {
 
 await mustNot404("/api/v1/governance-console/traces", "governance-console routes");
 await mustNot404("/api/v1/access/grants", "access/grants");
+await mustNot404("/api/v1/activation/runs?limit=1", "activation/runs");

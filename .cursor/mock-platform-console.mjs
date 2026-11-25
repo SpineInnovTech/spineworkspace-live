@@ -248,6 +248,117 @@ function buildAccessGrantFixtures(identity, scopeTenant, scopeWorkspace) {
   };
 }
 
+/** Stable 64-hex id — matches Platform activation BFF run id validation. */
+export const MOCK_ACTIVATION_RUN_ID =
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+function activationStep(stepId, label, ordinal, status, extra = {}) {
+  return {
+    stepId,
+    ordinal,
+    label,
+    description: "",
+    input: null,
+    status,
+    attempt: 1,
+    detail: status === "partial" ? "2 of 3 domains covered" : null,
+    failure:
+      status === "failed"
+        ? { code: "readback_mismatch", message: "Readback did not match (mock sample)." }
+        : null,
+    startedAt: "2026-11-10T10:00:00.000Z",
+    finishedAt: status === "succeeded" ? "2026-11-10T10:05:00.000Z" : null,
+    evidence: [],
+    ...extra,
+  };
+}
+
+function buildActivationRunDetail(identity, scopeWorkspace) {
+  return {
+    run: {
+      runId: MOCK_ACTIVATION_RUN_ID,
+      workspaceId: scopeWorkspace,
+      sourceKind: "connection",
+      sourceRef: "cnn_mock_hubspot",
+      status: "partial",
+      currentStep: "hydration",
+      updatedAt: "2026-11-25T12:00:00.000Z",
+      planHash: null,
+      configVersion: 1,
+      failure: null,
+      coverage: {
+        overall: "partial",
+        required: { total: 3, covered: 2, stale: 0, unmet: 1, unknown: 0 },
+      },
+      nextAction: { kind: "continue", stepId: "hydration", label: "Continue hydration" },
+      steps: [
+        activationStep("discovery", "Discovery", 1, "succeeded"),
+        activationStep("consent", "Consent", 2, "succeeded"),
+        activationStep("hydration", "Hydration", 3, "partial"),
+        activationStep("verification", "Verification", 4, "pending"),
+      ],
+    },
+    fixture: true,
+    label: "mock-gateway — activation run sample",
+  };
+}
+
+export function mockPlatformActivationRuns(identity, headers) {
+  if (!identity?.tenant_id || !identity.workspace_id) {
+    return { ok: false, status: 401, body: { error: "authentication_required" } };
+  }
+  const tenantId = headers["x-tenant-id"];
+  const workspaceId = headers["x-expected-workspace-id"] ?? headers["x-workspace-id"];
+  if (tenantId && tenantId !== identity.tenant_id) {
+    return { ok: false, status: 403, body: { error: "scope_mismatch" } };
+  }
+  if (workspaceId && workspaceId !== identity.workspace_id) {
+    return { ok: false, status: 403, body: { error: "scope_mismatch" } };
+  }
+  const scopeWorkspace = workspaceId ?? identity.workspace_id;
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      runs: [
+        {
+          runId: MOCK_ACTIVATION_RUN_ID,
+          workspaceId: scopeWorkspace,
+          sourceKind: "connection",
+          sourceRef: "cnn_mock_hubspot",
+          status: "partial",
+          currentStep: "hydration",
+          updatedAt: "2026-11-25T12:00:00.000Z",
+        },
+      ],
+      fixture: true,
+    },
+  };
+}
+
+export function mockPlatformActivationRunDetail(identity, headers, runId) {
+  if (runId !== MOCK_ACTIVATION_RUN_ID) {
+    return { ok: false, status: 404, body: { error: "activation_run_not_found" } };
+  }
+  const base = mockPlatformActivationRuns(identity, headers);
+  if (!base.ok) return base;
+  const workspaceId = headers["x-expected-workspace-id"] ?? headers["x-workspace-id"] ?? identity.workspace_id;
+  return { ok: true, status: 200, body: buildActivationRunDetail(identity, workspaceId) };
+}
+
+export function mockPlatformActivationSources(identity, headers) {
+  const base = mockPlatformActivationRuns(identity, headers);
+  if (!base.ok) return base;
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      sources: [{ id: "cnn_mock_hubspot", name: "HubSpot (mock)", health: "healthy" }],
+      fixture: true,
+    },
+  };
+}
+
 export function mockPlatformAccessGrants(identity, headers) {
   if (!identity?.tenant_id || !identity.workspace_id) {
     return { ok: false, status: 401, body: { error: "authentication_required" } };
@@ -413,6 +524,28 @@ export function handlePlatformConsoleRoute(input) {
     const result = mockPlatformAccessGrants(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/activation/runs" && method === "GET") {
+    const result = mockPlatformActivationRuns(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/activation/sources" && method === "GET" && !search) {
+    const result = mockPlatformActivationSources(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  {
+    const activationRunPath = /^\/api\/v1\/activation\/runs\/([^/]+)$/.exec(pathname);
+    if (activationRunPath && method === "GET" && !search) {
+      const runId = decodeURIComponent(activationRunPath[1]);
+      const result = mockPlatformActivationRunDetail(identity, headers, runId);
+      if (!result.ok) return { handled: true, status: result.status, body: result.body };
+      return { handled: true, status: result.status, body: result.body };
+    }
   }
 
   if (pathname === "/api/v1/marketplace/connections" && method === "GET") {

@@ -114,6 +114,25 @@ test.describe("Platform Console (local fixture session)", () => {
     });
   });
 
+  test("Activation hub lists mock workspace run", async ({ page }) => {
+    await page.goto("/integrate/activate", { waitUntil: "domcontentloaded" });
+    const runsPanel = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Workspace runs", exact: true }),
+    });
+    await expect(runsPanel.getByText("cnn_mock_hubspot")).toBeVisible({ timeout: 25_000 });
+  });
+
+  test("Activation run detail shows mock step pipeline", async ({ page }) => {
+    const runId = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    await page.goto(`/integrate/activate?run=${runId}`, { waitUntil: "domcontentloaded" });
+    const runsPanel = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Workspace runs", exact: true }),
+    });
+    await expect(runsPanel.getByText("cnn_mock_hubspot")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Discovery", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Hydration", { exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+
   test("Integration Manager connections show KPI strip and registry", async ({ page }) => {
     await page.goto("/integrate?view=connections", { waitUntil: "domcontentloaded" });
     await expect(page.getByText(/My connections|Connection registry/i).first()).toBeVisible({
