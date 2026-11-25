@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Govern traces mock gateway + production D/V runbook
+
+- Mock gateway: `GET /api/v1/governance-console/traces` aligned with approval fixture plans.
+- Playwright: Govern traces panel (7th local proof step).
+- Evidence: `platform-console-production-dv-runbook.md` for hosted One Auth readback when preview is available.
+- Proof: `node --test .cursor/mock-platform-console.test.mjs` — 10/10 pass
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/console/gateway-mock-governance-console-chain.test.ts` — 1/1 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 7/7 pass
+- Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK
+- Boundary: production Govern PL-08 unchanged.
+- Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+
 ## 2026-11-25 — Universal Console acceptance checklist + catalog browser proof
 
 - Evidence: `platform-console-universal-acceptance.md` — admin-tenant-agnostic L checklist vs wiring matrix.

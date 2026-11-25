@@ -11,10 +11,11 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 1 | Admin session resolves through Gateway scope | Fixture JWT + `POST /api/v1/auth/session` on loopback; production: One Access cookie | L (fixture); D/V open |
 | 2 | Home (S026) KPI strip reads Board overview when gateway healthy | Playwright test 1; `platform-home-metrics` vitest | L |
 | 3 | Govern queue + review BFF match Gateway envelopes | `gateway-mock-govern-chain.test.ts`; Playwright tests 2–3 | L |
-| 4 | Integration registry + connection detail rail | `gateway-mock-connection-detail-chain.test.ts`; Playwright tests 4, 6 | L |
-| 5 | Screen catalog + deep links (`?q=`, Govern/Integrate chrome) | Playwright test 5; `govern-console-ids.ts` | L |
-| 6 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
-| 7 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
+| 4 | Integration registry + connection detail rail | `gateway-mock-connection-detail-chain.test.ts`; Playwright tests 4, 7 | L |
+| 5 | Screen catalog + deep links (`?q=`, Govern/Integrate chrome) | Playwright test 6; `govern-console-ids.ts` | L |
+| 6 | Govern traces / audit read (matrix 14 partial) | `gateway-mock-governance-console-chain.test.ts`; Playwright test 5 | L |
+| 7 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
+| 8 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 
 ## One-command local proof
 
@@ -27,7 +28,7 @@ pnpm exec playwright test --config tests/playwright/platform-console.config.ts
 ## Not claimed (D/V)
 
 - Production Govern bindings (matrix PL-08)
-- Vercel preview deploy (account block 2026-11-25)
+- Vercel preview deploy (account block 2026-11-25); see [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md)
 - Capability invoke from Console (matrix row 11)
 - Schema/mapping writes (rows 7–8)
 

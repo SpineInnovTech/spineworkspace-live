@@ -14,6 +14,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 4 | Approval review | `/govern/approvals/[planId]` | Existing BFF + `ApprovalDecision` |
 | 5 | Integration Manager | `/integrate` | Connection registry (L) |
 | 6 | Screen catalog | `/screens`, `/screens?q=` | Static registry + deep links from Govern/Integrate |
+| 7 | Govern traces (matrix 14) | `/govern/traces` | `GET /api/v1/governance-console/traces` → Governance owner (mock on loopback) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -36,7 +37,7 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (L-level, fixture session + mock gateway)
 
-`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**6/6** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**7/7** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md) and [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md).
 
 Aggregate local proof:
 
@@ -56,6 +57,7 @@ The mock gateway now serves Platform Console upstream reads:
 | `GET /api/v1/govern/approvals/{planId}` | Review-only plan projection (`mode: review_only`) for queue fixtures |
 | `GET /api/v1/marketplace/connections` | Integration Manager connection registry samples |
 | `GET /api/v1/marketplace/connections/{id}` | Connection detail for Integration Manager rail |
+| `GET /api/v1/governance-console/traces` | Govern traces / correlation evidence (fixture plans aligned with approval queue) |
 
 ```bash
 node --test .cursor/mock-platform-console.test.mjs

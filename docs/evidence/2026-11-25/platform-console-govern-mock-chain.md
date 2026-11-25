@@ -10,6 +10,7 @@ The Console BFF parsers accept the same JSON the local mock Gateway serves for u
 | --- | --- | --- |
 | Queue | `GET /api/v1/govern/approvals` | `readApprovalQueue` → `GET /api/v1/govern/approvals` route |
 | Review | `GET /api/v1/govern/approvals/{planId}` | `readApprovalReview` → govern detail page |
+| Traces | `GET /api/v1/governance-console/traces` | `readGovernanceConsole` → `/govern/traces` |
 
 Fixture plan ids: `xpl_mock_console_1`, `xpl_mock_console_2`.
 
@@ -18,7 +19,7 @@ Fixture plan ids: `xpl_mock_console_1`, `xpl_mock_console_2`.
 ```bash
 node --test .cursor/mock-platform-console.test.mjs
 cd apps/platform
-pnpm exec vitest run lib/server/console/gateway-mock-govern-chain.test.ts
+pnpm exec vitest run lib/server/console/gateway-mock-govern-chain.test.ts lib/server/console/gateway-mock-governance-console-chain.test.ts
 pnpm exec vitest run app/api/v1/govern/approvals/route.test.ts app/api/v1/govern/approvals/\[planId\]/route.test.ts
 ```
 

@@ -7,6 +7,7 @@ import {
   mockPlatformApprovalQueue,
   mockPlatformApprovalReview,
   mockPlatformConnections,
+  mockPlatformGovernanceConsole,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -100,4 +101,25 @@ test("approval review is 404 for unknown plan id", () => {
     search: "",
   });
   assert.equal(hit.status, 404);
+});
+
+test("governance console traces returns scoped governance-console.v1 evidence", () => {
+  const result = mockPlatformGovernanceConsole(identity, headers, "traces");
+  assert.equal(result.ok, true);
+  assert.equal(result.body.view, "traces");
+  assert.equal(result.body.rows.length, 2);
+  assert.equal(result.body.scope.principalId, identity.user.id);
+});
+
+test("router serves GET governance-console traces", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/governance-console/traces",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.rows[0].correlationId, "corr_mock_console_1");
 });

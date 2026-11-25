@@ -41,6 +41,7 @@ for (const [key, value] of Object.entries(fixtureEnv)) {
 }
 
 export default defineConfig({
+  globalSetup: require.resolve("./platform-console-global-setup.ts"),
   testDir: "./suites",
   timeout: 90_000,
   retries: 0,

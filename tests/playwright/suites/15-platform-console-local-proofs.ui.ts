@@ -48,6 +48,16 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("healthy", { exact: true })).toBeVisible({ timeout: 25_000 });
   });
 
+  test("Govern traces panel loads mock governance-console evidence", async ({ page }) => {
+    await page.goto("/govern/traces", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Recorded correlation chains")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole("cell", { name: "crm.account.update" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByText("crm.account.update · Awaiting review").click();
+    await expect(page.getByText("corr_mock_console_1")).toBeVisible({ timeout: 15_000 });
+  });
+
   test("Screen catalog honors q= deep link from Govern chrome", async ({ page }) => {
     await page.goto("/screens?q=S233", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Screen catalog" })).toBeVisible({

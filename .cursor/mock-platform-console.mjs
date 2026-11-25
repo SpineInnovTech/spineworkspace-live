@@ -222,6 +222,99 @@ export function mockPlatformConnectionDetail(identity, headers, connectionId) {
   };
 }
 
+const GOVERNANCE_CONSOLE_VIEWS = new Set(["activity", "executions", "audit", "traces", "observability"]);
+
+function governanceConsoleRow(planId, capabilityId, risk, correlationId, tenantId, workspaceId, planHash) {
+  return {
+    planId,
+    capabilityId,
+    risk,
+    requestedAt: planId === "xpl_mock_console_1" ? "2026-11-20T12:00:00.000Z" : "2026-11-21T08:30:00.000Z",
+    correlationId,
+    policyDecision: "approval_required",
+    policySnapshotId: "policy-mock-console",
+    outcome: {
+      scope: { tenantId, workspaceId },
+      execution_plan_id: planId,
+      governance_decision_id: `govdec_${planId}`,
+      plan_hash: planHash,
+      decision: null,
+      history: [],
+      execution: null,
+      complete: false,
+    },
+  };
+}
+
+function governanceConsoleCounts(rows) {
+  return {
+    sampleSize: rows.length,
+    policyBlocked: rows.filter((row) => row.policyDecision === "blocked").length,
+    awaitingReview: rows.filter(
+      (row) => row.policyDecision === "approval_required" && !row.outcome.decision && !row.outcome.execution,
+    ).length,
+    approved: 0,
+    rejected: 0,
+    claimed: 0,
+    receipts: 0,
+    unreceiptedClaims: 0,
+    independentlyVerified: 0,
+  };
+}
+
+function buildGovernanceConsoleEvidence(identity, scopeTenant, scopeWorkspace, view) {
+  const principalId = identity.user?.id ?? "principal-demo";
+  const rows = [
+    governanceConsoleRow(
+      "xpl_mock_console_1",
+      "crm.account.update",
+      "high",
+      "corr_mock_console_1",
+      scopeTenant,
+      scopeWorkspace,
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    ),
+    governanceConsoleRow(
+      "xpl_mock_console_2",
+      "email.send",
+      "medium",
+      "corr_mock_console_2",
+      scopeTenant,
+      scopeWorkspace,
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    ),
+  ];
+  return {
+    version: "governance-console.v1",
+    scope: { tenantId: scopeTenant, workspaceId: scopeWorkspace, principalId },
+    view,
+    asOf: "2026-11-25T12:00:00.000Z",
+    rows,
+    truncated: false,
+    counts: governanceConsoleCounts(rows),
+    fixture: true,
+    label: "mock-gateway — governance-console sample",
+  };
+}
+
+export function mockPlatformGovernanceConsole(identity, headers, view) {
+  if (!GOVERNANCE_CONSOLE_VIEWS.has(view)) {
+    return { ok: false, status: 404, body: { error: "governance_view_not_found" } };
+  }
+  const auth = assertAdmin(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  if (view === "observability") {
+    return { ok: true, status: 200, body: buildGovernanceConsoleEvidence(identity, scope.tenantId, scope.workspaceId, view) };
+  }
+  return {
+    ok: true,
+    status: 200,
+    body: buildGovernanceConsoleEvidence(identity, scope.tenantId, scope.workspaceId, view),
+  };
+}
+
 /**
  * @param {{ pathname: string, method: string, headers: Record<string, string | string[] | undefined>, identity: import("./mock-workspace-identity.mjs").fixtureIdentity extends Function ? ReturnType<typeof import("./mock-workspace-identity.mjs").fixtureIdentity> : unknown, search: string }} input
  */
@@ -262,6 +355,16 @@ export function handlePlatformConsoleRoute(input) {
     if (connectionPath && method === "GET") {
       const connectionId = decodeURIComponent(connectionPath[1]);
       const result = mockPlatformConnectionDetail(identity, headers, connectionId);
+      if (!result.ok) return { handled: true, status: result.status, body: result.body };
+      return { handled: true, status: result.status, body: result.body };
+    }
+  }
+
+  {
+    const consolePath = /^\/api\/v1\/governance-console\/([^/]+)$/.exec(pathname);
+    if (consolePath && method === "GET" && !search) {
+      const view = decodeURIComponent(consolePath[1]);
+      const result = mockPlatformGovernanceConsole(identity, headers, view);
       if (!result.ok) return { handled: true, status: result.status, body: result.body };
       return { handled: true, status: result.status, body: result.body };
     }
