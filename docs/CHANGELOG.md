@@ -2,7 +2,7 @@
 
 ## 2026-11-25 — Govern S233 authority chain (console UI)
 
-- Approval review detail (`/govern/approvals/[planId]`) shows read-only authority chain panel aligned to SpinePlatform ApprovalGate reference.
+- Approval review detail (`/govern/approvals/[planId]`) shows read-only authority chain panel aligned to SpinePlatform ApprovalGate reference; S232/S233 screen ids on Govern inbox and review chrome.
 - Proof: `pnpm exec vitest run "app/(shell)/govern/approvals/[planId]/page.test.tsx"` — 8/8 pass
 - Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
 - Boundary: informational labels only; Govern binding unchanged.

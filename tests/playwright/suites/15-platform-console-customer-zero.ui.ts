@@ -18,6 +18,7 @@ test.describe("Platform Console Customer Zero (fixture session)", () => {
 
   test("Govern approval queue loads mock fixtures", async ({ page }) => {
     await page.goto("/govern/approvals", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText(/Screen S232/i)).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText(/crm\.account\.update|email\.send/i).first()).toBeVisible({
       timeout: 25_000,
     });
@@ -28,6 +29,7 @@ test.describe("Platform Console Customer Zero (fixture session)", () => {
     await expect(page.getByRole("heading", { name: /crm\.account\.update/i })).toBeVisible({
       timeout: 25_000,
     });
+    await expect(page.getByText(/Screen S233/i)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Plan summary")).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText("Authority chain")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Declared effects")).toBeVisible({ timeout: 15_000 });

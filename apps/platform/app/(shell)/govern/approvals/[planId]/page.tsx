@@ -10,6 +10,7 @@ import { readApprovalReview } from "@/lib/server/console/approval-review";
 import { ApprovalAuthorityChain } from "@/components/approvals/approval-authority-chain";
 import { ApprovalDecision } from "@/components/approvals/approval-decision";
 import { boardScopeKey } from "@/lib/board-scope";
+import { GOVERN_APPROVAL_DETAIL_IDS } from "@/lib/govern-console-ids";
 
 export default async function ApprovalReviewPage({
   params,
@@ -28,8 +29,8 @@ export default async function ApprovalReviewPage({
       title={review ? review.capabilityId : "Review and decide"}
       description={
         review
-          ? `Recorded plan ${review.planId} · ${review.risk} risk · ${review.reversibility} reversibility`
-          : "Review the exact action, record a decision, and follow its verified outcome."
+          ? `Recorded plan ${review.planId} · ${review.risk} risk · ${review.reversibility} reversibility · Screen ${GOVERN_APPROVAL_DETAIL_IDS.screen}.`
+          : `Review the exact action, record a decision, and follow its verified outcome. Screen ${GOVERN_APPROVAL_DETAIL_IDS.screen}.`
       }
       linkCurrent
       actions={
