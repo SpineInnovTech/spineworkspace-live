@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Platform Home (S026) and 400-screen catalog browser
+
+- Wired the Platform overview route to a React **Platform Home** screen aligned with artifact **platform__s026__platform-home**, using canonical `--iw-*` tokens (no ad hoc hex except labeled fixture sample metrics).
+- Added an in-app browser at `/screens` over the copied 400-screen registry and design-tokens snapshot for progressive porting.
+- Proof: `pnpm exec vitest run components/platform-home/platform-home-greeting.test.ts` — 2 passed. `pnpm exec tsc --noEmit` in `apps/platform` — clean.
+- Unproven: no authenticated browser session against a live Gateway; live `OverviewCenter` still depends on runtime wiring.
+- Trace: SPINE-UI
+- Boundary: `apps/platform` presentation only. Does not change connector registry (slice 2), auth, or deployment.
+- Evidence: n/a — local unit tests; fixture metrics are explicitly labeled samples.
+
 ## 2026-11-25 — Platform shell keyboard focus
 
 - The Platform Board navigation and header now keep a visible focus ring on the product switcher, group toggles, search, collapse, and account links.
