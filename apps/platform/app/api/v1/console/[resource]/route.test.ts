@@ -308,6 +308,31 @@ describe("scoped console owner facade", () => {
     }
   );
 
+  it("forwards a search phrase that contains dots", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      Response.json({
+        success: true,
+        data: {
+          query: "renewal...",
+          totalResults: 0,
+          results: [],
+        },
+      })
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const response = await GET(
+      new Request("https://platform.fixture/api/v1/console/knowledge-search?q=renewal...", {
+        headers: { [BOARD_SCOPE_HEADER]: scope },
+      }),
+      route("knowledge-search")
+    );
+    expect(response.status).toBe(200);
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://gateway.fixture/api/v1/knowledge/search?q=renewal...&limit=20",
+      expect.any(Object)
+    );
+  });
+
   it("does not search under a previous workspace", async () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);

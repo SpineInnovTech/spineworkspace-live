@@ -170,4 +170,13 @@ describe("callPlatform", () => {
       expect(() => callPlatform(request(), scope, connection, { method: "GET", path, timeoutMs: 1_000 })).toThrow("platform_path_invalid");
     }
   );
+
+  it("allows .. inside a query value", async () => {
+    const fetcher = vi.fn(async () => Response.json({}));
+    vi.stubGlobal("fetch", fetcher);
+    const path = "/api/v1/knowledge/search?q=renewal...&limit=20";
+    await callPlatform(request(), scope, connection, { method: "GET", path, timeoutMs: 1_000, json: false });
+    expect(fetcher).toHaveBeenCalledWith(`https://gateway.test${path}`, expect.any(Object));
+    vi.unstubAllGlobals();
+  });
 });

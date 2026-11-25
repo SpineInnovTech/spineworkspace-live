@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Knowledge search keeps dotted phrases
+
+The shared Gateway client now treats `..` as a path check only. A search phrase such as `renewal...` is forwarded instead of failing before the Gateway is called.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/platform-api.test.ts app/api/v1/console/[resource]/route.test.ts` — 47/47 pass
+
+Boundary: query text only. A path that itself contains `..` or `//` is still refused.
+Trace: SPINE-UI, SPINE-OPS
+Evidence: n/a — request-path guard.
+
 ## 2026-11-25 — Discovery and approval queue carry a correlation ID
 
 Workspace discovery now calls the Gateway through the shared platform client and sends the verified workspace with the request. The approval queue sends the same correlation ID upstream and returns it on the response. The projection and the queue body are unchanged.
