@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Model routing default policy (`/intelligence/routing`)
+
+The local mock gateway serves `GET /api/v1/intelligence-console` so model routing can show the default disabled policy and an empty admitted-route list. No model call is recorded and policy saves are not served.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 37/37 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-intelligence-console-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Model routing"` — 1/1 pass
+
+Boundary: mock read only. No route is admitted and no setting is saved.
+Trace: SPINE-TWIN, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-intelligence-console-mock-chain.md`
+
 ## 2026-11-25 — Entity graph mock (`/context/graph`)
 
 The local mock gateway serves `GET /api/v1/context-graph` so the entity graph can show two labeled admitted records and one recorded relationship. The graph does not infer a link that was not recorded.

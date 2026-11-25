@@ -31,6 +31,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 21 | Knowledge board | `/knowledge` | Board `knowledge` → `GET /api/v1/knowledge/documents` (one labeled document; not an ingestion) |
 | 22 | Pipelines | `/pipelines` | `GET /api/v1/pipeline-console` (one labeled observation; not canonical acceptance) |
 | 23 | Entity graph | `/context/graph` | `GET /api/v1/context-graph` (two labeled admitted nodes and one recorded relationship) |
+| 24 | Model routing | `/intelligence/routing` | `GET /api/v1/intelligence-console` (default policy disabled; no admitted route) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -63,6 +64,8 @@ Knowledge documents chain: [platform-console-knowledge-documents-mock-chain.md](
 Pipeline console chain: [platform-console-pipeline-console-mock-chain.md](./platform-console-pipeline-console-mock-chain.md).
 
 Context graph chain: [platform-console-context-graph-mock-chain.md](./platform-console-context-graph-mock-chain.md).
+
+Intelligence console chain: [platform-console-intelligence-console-mock-chain.md](./platform-console-intelligence-console-mock-chain.md).
 
 ## Local proof commands
 

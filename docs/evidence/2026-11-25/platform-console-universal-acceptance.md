@@ -28,6 +28,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 12f | Knowledge board document list | `gateway-mock-knowledge-documents-chain.test.ts`; Playwright “Knowledge board”; probe `knowledge/documents` | L |
 | 12g | Pipeline observation read | `gateway-mock-pipeline-console-chain.test.ts`; Playwright “Pipelines shows”; probe `pipeline-console` | L |
 | 12h | Entity graph admitted nodes | `gateway-mock-context-graph-chain.test.ts`; Playwright “Entity graph”; probe `context-graph` | L |
+| 12i | Model routing default policy | `gateway-mock-intelligence-console-chain.test.ts`; Playwright “Model routing”; probe `intelligence-console` | L |
 | 13 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
 | 14 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 

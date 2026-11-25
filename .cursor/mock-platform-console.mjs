@@ -550,6 +550,51 @@ function mockContextGraphBody(identity) {
   };
 }
 
+function mockIntelligenceConsoleBody(identity) {
+  const principalId = identity.user?.id;
+  if (!principalId) return null;
+  return {
+    version: "intelligence-console.v1",
+    scope: {
+      tenantId: identity.tenant_id,
+      workspaceId: identity.workspace_id,
+      principalId,
+    },
+    observedAt: "2026-11-25T12:00:00.000Z",
+    control: {
+      revision: 0,
+      updatedAt: null,
+      updatedBy: null,
+      policy: {
+        routing: { enabled: false, allowedRouteIds: [] },
+        memory: { mode: "disabled", recallLimit: 8 },
+        contributors: [],
+      },
+    },
+    catalogState: "loaded",
+    routes: [],
+    routesTruncated: false,
+    memoryProvider: {
+      id: "supermemory",
+      configured: false,
+      scope: "tenant_workspace_user",
+      canonicalAuthority: false,
+    },
+    previews: [],
+  };
+}
+
+/** Default intelligence policy. No route is admitted and no model call is recorded. */
+export function mockPlatformIntelligenceConsole(identity, headers) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const body = mockIntelligenceConsoleBody(identity);
+  if (!body) return { ok: false, status: 401, body: { error: "product_session_required" } };
+  return { ok: true, status: 200, body };
+}
+
 /** Admitted workspace graph, same envelope as `context-graph.v1`. */
 export function mockPlatformContextGraph(identity, headers) {
   const auth = assertWorkspaceSession(identity);
@@ -1146,6 +1191,13 @@ export function handlePlatformConsoleRoute(input) {
   if (pathname === "/api/v1/continuity-console" && method === "GET") {
     if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
     const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/intelligence-console" && method === "GET") {
+    if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+    const result = mockPlatformIntelligenceConsole(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
   }
