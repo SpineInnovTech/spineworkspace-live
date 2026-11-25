@@ -4,10 +4,16 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PORT="${IW_MOCK_GATEWAY_PORT:-8786}"
+export MOCK_GATEWAY_CONSOLE_JWT="${MOCK_GATEWAY_CONSOLE_JWT:-1}"
 
 if lsof -tiTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "mock gateway already listening on :$PORT"
-  exit 0
+  if [ "${IW_MOCK_GATEWAY_FORCE_RESTART:-}" = "1" ]; then
+  lsof -tiTCP:"$PORT" -sTCP:LISTEN | xargs -r kill -9 || true
+  sleep 1
+  else
+    echo "mock gateway already listening on :$PORT"
+    exit 0
+  fi
 fi
 
 nohup node "$ROOT/.cursor/mock-gateway.mjs" > /tmp/iw-mock-gateway.log 2>&1 &

@@ -1,0 +1,42 @@
+/**
+ * Platform Console Customer Zero local browser proofs (mock gateway + fixture JWT).
+ */
+import { test, expect } from "@playwright/test";
+
+import { openConsoleFixtureSession } from "./helpers/platform-console-session";
+
+test.describe("Platform Console Customer Zero (fixture session)", () => {
+  test.beforeEach(async ({ page }) => {
+    await openConsoleFixtureSession(page);
+  });
+
+  test("Platform Home shows live KPI strip from Board overview", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText(/Pending approvals/i).first()).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText(/Awaiting your approval/i)).toBeVisible({ timeout: 25_000 });
+  });
+
+  test("Govern approval queue loads mock fixtures", async ({ page }) => {
+    await page.goto("/govern/approvals", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText(/crm\.account\.update|email\.send/i).first()).toBeVisible({
+      timeout: 25_000,
+    });
+  });
+
+  test("Govern approval review detail uses two-column layout", async ({ page }) => {
+    await page.goto("/govern/approvals/xpl_mock_console_1", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Plan summary")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Declared effects")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/hubspot\.crm\.account\.update/i)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("Integration Manager connections show KPI strip and registry", async ({ page }) => {
+    await page.goto("/integrate?view=connections", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText(/My connections|Connection registry/i).first()).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText(/need attention|authorized|reported/i).first()).toBeVisible({
+      timeout: 25_000,
+    });
+  });
+});

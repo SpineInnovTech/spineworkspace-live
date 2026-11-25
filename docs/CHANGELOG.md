@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-25 — Platform Console fixture session + Playwright Customer Zero D/V (L)
+
+- Local-only HS256 fixture JWT for Console browser proofs (`local-console-fixture.ts`, `mint-platform-console-fixture-jwt.mjs`); session route accepts loopback fixture posts when `PLATFORM_CONSOLE_LOCAL_FIXTURE=1`.
+- Mock gateway maps forwarded One Auth JWTs to Customer Zero admin fixture (`MOCK_GATEWAY_CONSOLE_JWT`); `IW_MOCK_GATEWAY_FORCE_RESTART` avoids stale `:8786` listeners during proofs.
+- Playwright: `15-platform-console-customer-zero.ui.ts` covers Home KPI, Govern queue/detail, Integration Manager connections.
+- SpinePlatform reference: `docs/evidence/2026-11-25/spineplatform-screen-reference.md` (inventory crosswalk for uploaded `SpinePlatform-main-2` archive).
+- Proof: `pnpm exec vitest run lib/server/local-console-fixture.test.ts` — 5/5 pass; `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
+- Boundary: Not production One Auth; production Govern/marketplace D/V unchanged.
+- Trace: SPINE-UI, SPINE-AUTH, SPINE-GOV, SPINE-ECO
+- Evidence: `docs/evidence/2026-11-25/platform-customer-zero-demo-path.md`, `docs/evidence/2026-11-25/spineplatform-screen-reference.md`
+
 ## 2026-11-25 — Integration Manager KPI + detail rail; connection mock chain
 
 - **My connections**: KPI strip, master–detail layout (registry table + `ConnectionDetailRail`), `?connection=` deep link; shared `lib/connection-summary.ts` with Home overview.

@@ -32,9 +32,11 @@ pnpm exec vitest run \
 pnpm exec tsc --noEmit
 ```
 
-## Browser proof (not captured in this artifact)
+## Browser proof (L-level, fixture session + mock gateway)
 
-Requires verified One Auth session + `IW_GATEWAY_URL` (or deployed Gateway).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — **4/4 pass** (2026-11-25).
+
+Fixture flow: `scripts/mint-platform-console-fixture-jwt.mjs` (HS256, kid `platform-local-fixture-hs256`) → `POST /api/v1/auth/session` when `PLATFORM_CONSOLE_LOCAL_FIXTURE=1`, loopback Console, and `IW_GATEWAY_URL` points at mock `:8786`. Mock gateway must run current `.cursor/mock-workspace-identity.mjs` JWT mapping (`MOCK_GATEWAY_CONSOLE_JWT=1`); stale listeners on `:8786` cause `credential_rejected`. Playwright sets `IW_MOCK_GATEWAY_FORCE_RESTART=1` and `reuseExistingServer: false` for the gateway webServer.
 
 ### Local mock path (L-level, 2026-11-25)
 

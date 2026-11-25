@@ -7,6 +7,10 @@ const fixtureSessions = new Map();
 export function fixtureIdentity(authorization, governedToken = null) {
   const token = typeof authorization === "string" ? authorization.replace(/^Bearer /, "") : "";
   if (!token || token === "denied-token" || token.startsWith("fixture-expired-")) return null;
+  // Platform Console forwards a verified One Auth JWT; map it to the Customer Zero admin fixture locally.
+  if (process.env.MOCK_GATEWAY_CONSOLE_JWT !== "0" && token.split(".").length === 3) {
+    return fixtureIdentity("Bearer customer-zero-local", governedToken);
+  }
   const governed = Boolean(governedToken && token === governedToken);
   if (!governed && token !== "customer-zero-local" && !/^fixture-(ready|new|restricted|missing|multi)-[a-z0-9-]+$/.test(token)) return null;
   if (!fixtureSessions.has(token)) {
