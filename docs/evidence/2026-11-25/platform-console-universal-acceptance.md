@@ -15,9 +15,10 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 5 | Screen catalog + deep links (`?q=`, Govern/Integrate chrome) | Playwright test 8; `govern-console-ids.ts` | L |
 | 6 | Govern traces / audit / executions / observability / activity (matrix 14) | `gateway-mock-governance-console-chain.test.ts` (5 views); Playwright tests 5–7, 10–11 | L |
 | 7 | Connected hosts inventory (access grants) | `gateway-mock-access-grants-chain.test.ts`; Playwright test 11; mock router 14/14 | L |
-| 8 | Activation hub + Board activation surface | `gateway-mock-activation-chain.test.ts`; Playwright tests 12–13; probe `activation/runs` | L |
-| 9 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
-| 10 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
+| 8 | Activation hub + Board activation surface | `gateway-mock-activation-chain.test.ts`; Playwright tests 13–14; probe `activation/runs` | L |
+| 9 | Workspace configuration versions (matrix row 9) | `gateway-mock-configuration-chain.test.ts`; Playwright test 12; probe `configuration-lifecycle/versions` | L |
+| 10 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
+| 11 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 
 ## One-command local proof
 

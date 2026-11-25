@@ -114,6 +114,18 @@ test.describe("Platform Console (local fixture session)", () => {
     });
   });
 
+  test("Configuration board reads mock configuration-lifecycle versions", async ({ page }) => {
+    await page.goto("/configuration", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Workspace lifecycle", exact: true })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByRole("heading", { name: "Version history", exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole("link", { name: /v1/i }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("link", { name: /v2/i }).first()).toBeVisible({ timeout: 15_000 });
+  });
+
   test("Activation hub lists mock workspace run", async ({ page }) => {
     await page.goto("/integrate/activate", { waitUntil: "domcontentloaded" });
     const runsPanel = page.locator("section").filter({

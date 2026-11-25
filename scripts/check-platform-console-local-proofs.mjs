@@ -46,9 +46,37 @@ if (!curlOk(platformUrl)) {
   process.exit(0);
 }
 
+const mockUnit = spawnSync(
+  "node",
+  ["--test", ".cursor/mock-platform-console.test.mjs", ".cursor/mock-configuration-lifecycle.test.mjs"],
+  { cwd: repoRoot, env: fixtureEnv, stdio: "inherit" },
+);
+if (mockUnit.status !== 0) process.exit(mockUnit.status ?? 1);
+
+const probe = spawnSync("node", ["scripts/probe-mock-governance-console.mjs"], {
+  cwd: repoRoot,
+  env: fixtureEnv,
+  stdio: "inherit",
+});
+if (probe.status !== 0) process.exit(probe.status ?? 1);
+
 const vitest = spawnSync(
   "pnpm",
-  ["--filter", "./apps/platform", "exec", "vitest", "run", "lib/server/local-console-fixture.test.ts"],
+  [
+    "--filter",
+    "./apps/platform",
+    "exec",
+    "vitest",
+    "run",
+    "lib/server/local-console-fixture.test.ts",
+    "lib/server/console/gateway-mock-govern-chain.test.ts",
+    "lib/server/console/gateway-mock-governance-console-chain.test.ts",
+    "lib/server/board/gateway-mock-connections-chain.test.ts",
+    "lib/server/board/gateway-mock-connection-detail-chain.test.ts",
+    "lib/server/board/gateway-mock-access-grants-chain.test.ts",
+    "lib/server/board/gateway-mock-activation-chain.test.ts",
+    "lib/server/board/gateway-mock-configuration-chain.test.ts",
+  ],
   { cwd: repoRoot, env: fixtureEnv, stdio: "inherit" },
 );
 if (vitest.status !== 0) process.exit(vitest.status ?? 1);

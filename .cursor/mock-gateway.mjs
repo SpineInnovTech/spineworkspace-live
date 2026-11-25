@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fixtureIdentity, updateFixtureProfile } from "./mock-workspace-identity.mjs";
 import { handlePlatformConsoleRoute } from "./mock-platform-console.mjs";
+import { handleConfigurationLifecycleRoute } from "./mock-configuration-lifecycle.mjs";
 
 const PORT = Number(process.env.IW_MOCK_GATEWAY_PORT ?? 8786);
 const HOST = process.env.IW_MOCK_GATEWAY_HOST ?? "127.0.0.1";
@@ -1690,6 +1691,20 @@ const server = createServer(async (req, res) => {
     RECONCILED_CLOSURES.length = 0;
     json(res, 200, { ok: true, reset: true });
     return;
+  }
+
+  {
+    const configuration = handleConfigurationLifecycleRoute({
+      pathname: url.pathname,
+      method: req.method ?? "GET",
+      headers: req.headers,
+      identity,
+      search: url.search,
+    });
+    if (configuration.handled) {
+      json(res, configuration.status, configuration.body);
+      return;
+    }
   }
 
   {

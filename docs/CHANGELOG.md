@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-25 — Configuration lifecycle mock chain (`/configuration`)
+
+Mock gateway serves `GET /api/v1/configuration-lifecycle/*` read paths so the Configuration board lists workspace versions through the Board BFF without violating strict `configuration-lifecycle.v1` envelope parsing.
+
+Proof: `node --test .cursor/mock-configuration-lifecycle.test.mjs` — 3/3 pass  
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-configuration-chain.test.ts` — 1/1 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 15/15 pass  
+Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK  
+
+Boundary: mock-only; durable tenant configuration owner and production D1 unchanged.  
+Trace: SPINE-UI, SPINE-CTX, SPINE-OPS  
+Evidence: `docs/evidence/2026-11-25/platform-console-configuration-lifecycle-mock-chain.md`; demo path step 12.
+
 ## 2026-11-25 — Activation runs mock chain (`/integrate/activate`)
 
 Mock gateway serves `GET /api/v1/activation/runs`, run detail, and `sources` for the activation hub and Board `surfaces/activation` list→detail hop.
