@@ -13,6 +13,10 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 5 | Integration Manager | `/integrate` | Connection registry (L) |
 | 6 | Screen catalog | `/screens` | Static registry (progressive porting) |
 
+## Govern mock chain (BFF ↔ mock gateway)
+
+See [platform-console-govern-mock-chain.md](./platform-console-govern-mock-chain.md) — vitest proves `readApprovalQueue` and `readApprovalReview` accept `.cursor/mock-platform-console.mjs` envelopes.
+
 ## Local proof commands
 
 ```bash

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25 — Govern mock gateway BFF chain test (L)
+
+- Vitest locks Console `readApprovalQueue` and `readApprovalReview` to `.cursor/mock-platform-console.mjs` JSON for Customer Zero demo steps 3–4.
+- Evidence: `docs/evidence/2026-11-25/platform-console-govern-mock-chain.md`
+- Proof: `pnpm exec vitest run lib/server/console/gateway-mock-govern-chain.test.ts` — 2/2 pass
+- Trace: SPINE-GOV, SPINE-UI
+
 ## 2026-11-25 — Platform Home KPI strip: no stale (live) labels after overview errors
 
 - S026 KPI strip ignores cached Board overview rows when `useBoardOverview` reports an error, matching the right-rail stale-data guard.
