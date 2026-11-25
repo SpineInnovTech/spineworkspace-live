@@ -74,6 +74,23 @@ test.describe("Platform Console (local fixture session)", () => {
     });
   });
 
+  test("Govern observability panel loads mock outcome counts", async ({ page }) => {
+    await page.goto("/govern/observability", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Recorded workflow outcomes" })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText("Awaiting review").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Inspect recorded outcomes" })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
+  test("Activity panel loads mock governance-console activity view", async ({ page }) => {
+    await page.goto("/activity", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Your activity" })).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole("cell", { name: "crm.account.update" })).toBeVisible({ timeout: 15_000 });
+  });
+
   test("Screen catalog honors q= deep link from Govern chrome", async ({ page }) => {
     await page.goto("/screens?q=S233", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Screen catalog" })).toBeVisible({

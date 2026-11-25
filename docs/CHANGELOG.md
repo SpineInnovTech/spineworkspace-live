@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-25 — Govern observability + activity local proofs (matrix 14)
+
+- Vitest: `readGovernanceConsole` for `observability` and `activity` mock envelopes (5 views).
+- Playwright: `/govern/observability` outcome counts + `/activity` governed feed (12/12 suite).
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/console/gateway-mock-governance-console-chain.test.ts` — 5/5 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 12/12 pass
+- Boundary: mock-only; Govern PL-08 production bindings unchanged.
+- Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+
 ## 2026-11-25 — Connected hosts access-grants mock chain (matrix hosts)
 
 - Mock gateway: `GET /api/v1/access/grants` (`access-grants.v1`) for Board `hosts` → `/integrate/hosts` tenant inventory.

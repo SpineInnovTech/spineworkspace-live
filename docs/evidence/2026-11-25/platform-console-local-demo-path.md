@@ -42,7 +42,7 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (L-level, fixture session + mock gateway)
 
-`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**10/10** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md) and [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**12/12** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md) and [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md).
 
 Aggregate local proof:
 

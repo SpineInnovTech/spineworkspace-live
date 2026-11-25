@@ -85,6 +85,8 @@ describe("Console Governance console BFF ↔ mock gateway chain (L)", () => {
     ["traces", "traces"],
     ["audit", "audit"],
     ["executions", "executions"],
+    ["observability", "observability"],
+    ["activity", "activity"],
   ] as const)("readGovernanceConsole accepts mock gateway %s envelope", async (view, expectedView) => {
     fetchMock.mockImplementation(async (input) => {
       expect(fetchRequestUrl(input)).toBe(
