@@ -8,6 +8,7 @@ import {
   mockPlatformApprovalReview,
   mockPlatformConnections,
   mockPlatformGovernanceConsole,
+  mockPlatformAccessGrants,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -109,6 +110,27 @@ test("governance console traces returns scoped governance-console.v1 evidence", 
   assert.equal(result.body.view, "traces");
   assert.equal(result.body.rows.length, 2);
   assert.equal(result.body.scope.principalId, identity.user.id);
+});
+
+test("access grants returns scoped access-grants.v1 evidence", () => {
+  const result = mockPlatformAccessGrants(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.version, "access-grants.v1");
+  assert.equal(result.body.records.length, 2);
+  assert.equal(result.body.scope.principalId, identity.user.id);
+});
+
+test("router serves GET access grants", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/access/grants",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.records[0].clientId, "claude-desktop");
 });
 
 test("router serves GET governance-console traces", () => {

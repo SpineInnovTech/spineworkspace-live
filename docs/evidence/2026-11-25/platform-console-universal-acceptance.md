@@ -14,8 +14,9 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 4 | Integration registry + connection detail rail | `gateway-mock-connection-detail-chain.test.ts`; Playwright tests 4, 7 | L |
 | 5 | Screen catalog + deep links (`?q=`, Govern/Integrate chrome) | Playwright test 8; `govern-console-ids.ts` | L |
 | 6 | Govern traces / audit / executions read (matrix 14 partial) | `gateway-mock-governance-console-chain.test.ts` (traces, audit, executions); Playwright tests 5–7 | L |
-| 7 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
-| 8 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
+| 7 | Connected hosts inventory (access grants) | `gateway-mock-access-grants-chain.test.ts`; Playwright test 9; mock router 12/12 | L |
+| 8 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
+| 9 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 
 ## One-command local proof
 

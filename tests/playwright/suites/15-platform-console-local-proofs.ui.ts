@@ -82,6 +82,21 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText(/S233\s+Approval Detail/i)).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Connected hosts panel reads mock access grants ledger", async ({ page }) => {
+    await page.goto("/integrate/hosts", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Tenant host inventory", exact: true })).toBeVisible({
+      timeout: 25_000,
+    });
+    const inventory = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Tenant host inventory", exact: true }),
+    });
+    await expect(inventory.getByRole("cell", { name: "claude-desktop" })).toBeVisible({ timeout: 25_000 });
+    await expect(inventory.getByRole("cell", { name: "cursor-agent" })).toBeVisible({ timeout: 15_000 });
+    await expect(inventory.getByRole("cell", { name: "active", exact: true }).first()).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
   test("Integration Manager connections show KPI strip and registry", async ({ page }) => {
     await page.goto("/integrate?view=connections", { waitUntil: "domcontentloaded" });
     await expect(page.getByText(/My connections|Connection registry/i).first()).toBeVisible({

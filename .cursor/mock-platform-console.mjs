@@ -204,6 +204,71 @@ export function mockPlatformConnections(identity, headers) {
   };
 }
 
+function buildAccessGrantFixtures(identity, scopeTenant, scopeWorkspace) {
+  const principalId = identity.user?.id ?? "principal-demo";
+  return {
+    version: "access-grants.v1",
+    kind: "continuity_consent",
+    appliesTo: "organization",
+    scope: {
+      tenantId: scopeTenant,
+      workspaceId: scopeWorkspace,
+      principalId,
+    },
+    observedAt: "2026-11-25T12:00:00.000Z",
+    records: [
+      {
+        id: "grant_mock_claude_desktop",
+        clientId: "claude-desktop",
+        host: "claude",
+        scopes: ["spine:read", "context:assemble"],
+        decision: "granted",
+        createdAt: "2026-11-01T00:00:00.000Z",
+        expiresAt: null,
+        revokedAt: null,
+        effective: true,
+        currentDecisionId: "grant_mock_claude_desktop",
+        currentClientEffective: true,
+      },
+      {
+        id: "grant_mock_cursor",
+        clientId: "cursor-agent",
+        host: "cursor",
+        scopes: ["spine:read"],
+        decision: "granted",
+        createdAt: "2026-11-10T00:00:00.000Z",
+        expiresAt: null,
+        revokedAt: null,
+        effective: true,
+        currentDecisionId: "grant_mock_cursor",
+        currentClientEffective: true,
+      },
+    ],
+    truncated: false,
+  };
+}
+
+export function mockPlatformAccessGrants(identity, headers) {
+  if (!identity?.tenant_id || !identity.workspace_id) {
+    return { ok: false, status: 401, body: { error: "authentication_required" } };
+  }
+  const tenantId = headers["x-tenant-id"];
+  const workspaceId = headers["x-expected-workspace-id"] ?? headers["x-workspace-id"];
+  if (tenantId && tenantId !== identity.tenant_id) {
+    return { ok: false, status: 403, body: { error: "scope_mismatch" } };
+  }
+  if (workspaceId && workspaceId !== identity.workspace_id) {
+    return { ok: false, status: 403, body: { error: "scope_mismatch" } };
+  }
+  const scopeTenant = tenantId ?? identity.tenant_id;
+  const scopeWorkspace = workspaceId ?? identity.workspace_id;
+  return {
+    ok: true,
+    status: 200,
+    body: buildAccessGrantFixtures(identity, scopeTenant, scopeWorkspace),
+  };
+}
+
 export function mockPlatformConnectionDetail(identity, headers, connectionId) {
   const list = mockPlatformConnections(identity, headers);
   if (!list.ok) return list;
@@ -342,6 +407,12 @@ export function handlePlatformConsoleRoute(input) {
       if (!result.ok) return { handled: true, status: result.status, body: result.body };
       return { handled: true, status: result.status, body: result.body };
     }
+  }
+
+  if (pathname === "/api/v1/access/grants" && method === "GET" && !search) {
+    const result = mockPlatformAccessGrants(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
   }
 
   if (pathname === "/api/v1/marketplace/connections" && method === "GET") {

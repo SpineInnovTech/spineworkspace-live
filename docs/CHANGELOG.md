@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Connected hosts access-grants mock chain (matrix hosts)
+
+- Mock gateway: `GET /api/v1/access/grants` (`access-grants.v1`) for Board `hosts` → `/integrate/hosts` tenant inventory.
+- Vitest: `gateway-mock-access-grants-chain.test.ts`; node tests for router + fixtures (12/12).
+- Playwright: Connected hosts panel (10/10 local proof suite).
+- Evidence: demo path step 10; acceptance row 9; `platform-console-access-grants-mock-chain.md`.
+- Proof: `node --test .cursor/mock-platform-console.test.mjs` — 12/12 pass
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-access-grants-chain.test.ts` — 1/1 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 10/10 pass
+- Boundary: production Tenants consent ledger + One Access still D/V (matrix PL-02).
+- Trace: SPINE-ECO, SPINE-UI, SPINE-AUTH, SPINE-OPS
+
 ## 2026-11-25 — Govern audit + executions local proofs (matrix 14)
 
 - Vitest: `readGovernanceConsole` for audit and executions views against mock envelope.
