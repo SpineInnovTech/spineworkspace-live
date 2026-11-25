@@ -175,6 +175,7 @@ it("filters the page list and opens the matching page", () => {
   const overlay = commandOverlay();
   expect(overlay.parentElement).toBe(document.body);
   expect(host.querySelector("header")?.contains(overlay)).toBe(false);
+  expect(overlay.querySelector("button[aria-label='Close search']")).not.toBeNull();
   expect(document.body.textContent).toContain("Approvals");
   expect(document.body.textContent).toContain("Connections");
   const input = typeQuery("audit");

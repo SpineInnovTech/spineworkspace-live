@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Platform shell keyboard focus
+
+- The Platform Board navigation and header now keep a visible focus ring on the product switcher, group toggles, search, collapse, and account links.
+- Decorative navigation icons are hidden from assistive tech. An unbound destination says “Binding not verified” in the link text instead of only on a dot.
+- Page search closes from a button, and the dialog is marked modal.
+- Width and chevron motion stop when the person prefers reduced motion.
+- Proof: `pnpm exec vitest run --config vitest.config.mts components/shell/console-sidebar.test.tsx components/shell/console-header.test.tsx` — 11 passed.
+- Unproven: the signed-in console was not opened in a browser. The shell renders only after a verified Gateway session.
+- Trace: SPINE-UI
+- Boundary: presentation in `apps/platform` shell components. No authorization, schema, secret, or deployment change.
+- Evidence: n/a — component tests; no authenticated browser session.
+
 ## 2026-11-25 — Project agent skills for Next.js, Workflow, and UI
 
 - Installed every skill the five requested sources currently publish into `.agents/skills/`, and recorded them in `skills-lock.json` (12 → 36 entries).

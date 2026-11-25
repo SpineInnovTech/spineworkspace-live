@@ -96,7 +96,7 @@ export function ConsoleHeader({
         aria-expanded={navigationOpen}
         className={`flex size-8 shrink-0 items-center justify-center rounded-sm md:hidden ${onShell}`}
       >
-        <Menu className="size-5" />
+        <Menu className="size-5" aria-hidden="true" />
       </button>
 
       <Link
@@ -124,21 +124,19 @@ export function ConsoleHeader({
         aria-label="Go to a page (⌘K)"
         className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-sm border border-white/20 bg-white/5 px-3 text-sm text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:flex"
       >
-        <Search className="size-4 shrink-0" />
+        <Search className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">Search workspace</span>
         <kbd className="ml-auto font-mono text-[11px]">⌘K</kbd>
       </button>
 
       {commandOpen
         ? createPortal(
-            <div
-              className="fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-[12vh]"
-              onClick={() => setCommandOpen(false)}
-            >
+            <div className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh]">
+              <button type="button" aria-label="Close search" className="absolute inset-0 bg-black/20" onClick={() => setCommandOpen(false)} />
               <div
-                className="w-full max-w-lg"
-                onClick={(e) => e.stopPropagation()}
+                className="relative z-10 w-full max-w-lg overscroll-contain"
                 role="dialog"
+                aria-modal="true"
                 aria-label="Console search"
               >
                 <CommandBar items={commands} placeholder="Go to a page" emptyMessage="No matching page." />
@@ -150,10 +148,10 @@ export function ConsoleHeader({
 
       <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-3">
         <button type="button" onClick={() => setCommandOpen(true)} aria-label="Search" className={`flex size-8 items-center justify-center rounded-sm md:hidden ${onShell}`}>
-          <Search className="size-4" />
+          <Search className="size-4" aria-hidden="true" />
         </button>
         <Link href="/activity" aria-label="Activity" title="Activity" className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}>
-          <Activity className="size-4" />
+          <Activity className="size-4" aria-hidden="true" />
         </Link>
         {surface !== "internal-control" ? (
           <button
@@ -164,7 +162,7 @@ export function ConsoleHeader({
             aria-controls="console-twin"
             className={`flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium ${twinOpen ? "bg-white/15 text-white" : onShell}`}
           >
-            <Bot className="size-4" />
+            <Bot className="size-4" aria-hidden="true" />
             <span className="hidden lg:inline">Twin</span>
           </button>
         ) : null}
@@ -178,7 +176,7 @@ export function ConsoleHeader({
           aria-label="Help and documentation"
           className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}
         >
-          <HelpCircle className="size-4" />
+          <HelpCircle className="size-4" aria-hidden="true" />
         </a>
         <div ref={userMenuRef} className="relative">
           <button
@@ -210,9 +208,9 @@ export function ConsoleHeader({
               {surface !== "internal-control" ? <Link
                 href="/account"
                 onClick={() => setUserMenuOpen(false)}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <UserRound className="h-4 w-4" /> One Access
+                <UserRound className="h-4 w-4" aria-hidden="true" /> One Access
               </Link> : null}
               <SignOutButton compact />
             </div>
