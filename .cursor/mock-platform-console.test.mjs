@@ -12,6 +12,7 @@ import {
   MOCK_ACTIVATION_RUN_ID,
   mockPlatformActivationRuns,
   mockPlatformActivationRunDetail,
+  mockPlatformWorkspaceDiscovery,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -156,6 +157,29 @@ test("activation runs list is workspace-scoped fixture", () => {
   assert.equal(result.body.runs[0].runId, MOCK_ACTIVATION_RUN_ID);
   assert.equal(result.body.runs[0].sourceRef, "cnn_mock_hubspot");
   assert.equal(result.body.fixture, true);
+});
+
+test("workspace discovery envelope is tenant-scoped for platform adapter", () => {
+  const result = mockPlatformWorkspaceDiscovery(identity, { "x-tenant-id": identity.tenant_id });
+  assert.equal(result.ok, true);
+  assert.equal(result.body.tenantId, identity.tenant_id);
+  assert.equal(result.body.workspaceId, identity.workspace_id);
+  assert.equal(result.body.data.capabilities.length, 2);
+  assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("router serves GET workspace/discovery", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/workspace/discovery",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", "x-tenant-id": identity.tenant_id },
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.contractVersion, "workspace-discovery.v1");
+  assert.equal(hit.body.data.capabilities[0].id, "crm.account.update");
 });
 
 test("router serves GET activation runs and run detail", () => {

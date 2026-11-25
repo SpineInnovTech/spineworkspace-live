@@ -12,13 +12,14 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 2 | Home (S026) KPI strip reads Board overview when gateway healthy | Playwright test 1; `platform-home-metrics` vitest | L |
 | 3 | Govern queue + review BFF match Gateway envelopes | `gateway-mock-govern-chain.test.ts`; Playwright tests 2–3 | L |
 | 4 | Integration registry + connection detail rail | `gateway-mock-connection-detail-chain.test.ts`; Playwright tests 4, 7 | L |
-| 5 | Screen catalog + deep links (`?q=`, Govern/Integrate chrome) | Playwright test 8; `govern-console-ids.ts` | L |
-| 6 | Govern traces / audit / executions / observability / activity (matrix 14) | `gateway-mock-governance-console-chain.test.ts` (5 views); Playwright tests 5–7, 10–11 | L |
-| 7 | Connected hosts inventory (access grants) | `gateway-mock-access-grants-chain.test.ts`; Playwright test 11; mock router 14/14 | L |
-| 8 | Activation hub + Board activation surface | `gateway-mock-activation-chain.test.ts`; Playwright tests 13–14; probe `activation/runs` | L |
-| 9 | Workspace configuration versions (matrix row 9) | `gateway-mock-configuration-chain.test.ts`; Playwright test 12; probe `configuration-lifecycle/versions` | L |
-| 10 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
-| 11 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
+| 5 | Configure discovery (matrix row 3) | `gateway-mock-workspace-discovery-chain.test.ts`; Playwright “Configure discovery”; probe `workspace/discovery` | L |
+| 6 | Screen catalog + deep links (`?q=`, Govern/Integrate chrome) | Playwright test 11; `govern-console-ids.ts` | L |
+| 7 | Govern traces / audit / executions / observability / activity (matrix 14) | `gateway-mock-governance-console-chain.test.ts` (5 views); Playwright tests 5–9, 12 | L |
+| 8 | Connected hosts inventory (access grants) | `gateway-mock-access-grants-chain.test.ts`; Playwright test 12; mock router 16/16 | L |
+| 9 | Activation hub + Board activation surface | `gateway-mock-activation-chain.test.ts`; Playwright tests 14–15; probe `activation/runs` | L |
+| 10 | Workspace configuration versions (matrix row 9) | `gateway-mock-configuration-chain.test.ts`; Playwright test 13; probe `configuration-lifecycle/versions` | L |
+| 11 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
+| 12 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 
 ## One-command local proof
 

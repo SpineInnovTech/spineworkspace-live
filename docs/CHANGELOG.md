@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Workspace discovery mock chain (`/configure/discovery`)
+
+Mock gateway serves `GET /api/v1/workspace/discovery` (`workspace-discovery.v1`) so Configure → Discovery renders Gateway-published navigation and capability findings under the fixture admin session.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 16/16 pass  
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 1/1 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 16/16 pass  
+
+Boundary: mock-only; live fan-out to BFF/Knowledge/Spine unchanged.  
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
+Evidence: `docs/evidence/2026-11-25/platform-console-workspace-discovery-mock-chain.md`; demo path step 13.
+
 ## 2026-11-25 — Configuration lifecycle mock chain (`/configuration`)
 
 Mock gateway serves `GET /api/v1/configuration-lifecycle/*` read paths so the Configuration board lists workspace versions through the Board BFF without violating strict `configuration-lifecycle.v1` envelope parsing.

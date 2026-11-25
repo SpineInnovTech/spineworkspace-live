@@ -91,6 +91,15 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByRole("cell", { name: "crm.account.update" })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Configure discovery loads mock workspace findings", async ({ page }) => {
+    await page.goto("/configure/discovery", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText(/Discovery findings published by the Gateway/i)).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByRole("cell", { name: "Integration Manager" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("cell", { name: "crm.account.update" })).toBeVisible({ timeout: 15_000 });
+  });
+
   test("Screen catalog honors q= deep link from Govern chrome", async ({ page }) => {
     await page.goto("/screens?q=S233", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Screen catalog" })).toBeVisible({

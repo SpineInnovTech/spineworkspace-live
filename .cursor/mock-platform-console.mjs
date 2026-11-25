@@ -473,6 +473,81 @@ function buildGovernanceConsoleEvidence(identity, scopeTenant, scopeWorkspace, v
   };
 }
 
+export function mockPlatformWorkspaceDiscovery(identity, headers) {
+  if (!identity?.tenant_id || !identity.workspace_id) {
+    return {
+      ok: false,
+      status: 401,
+      body: {
+        contractVersion: "workspace-discovery.v1",
+        traceId: "trace_mock_discovery_denied",
+        error: "unresolved_principal",
+        detail: "Workspace discovery requires a verified tenant and workspace.",
+      },
+    };
+  }
+  const tenantId = headers["x-tenant-id"];
+  if (tenantId && tenantId !== identity.tenant_id) {
+    return { ok: false, status: 403, body: { error: "scope_mismatch" } };
+  }
+  const workspaceId = identity.workspace_id;
+  const traceId = "trace_mock_workspace_discovery";
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      contractVersion: "workspace-discovery.v1",
+      traceId,
+      tenantId: identity.tenant_id,
+      workspaceId,
+      generatedAt: "2026-11-25T12:00:00.000Z",
+      state: "ready",
+      data: {
+        navigation: [
+          {
+            id: "platform-console",
+            label: "Platform Console",
+            items: [
+              {
+                id: "integrate",
+                label: "Integration Manager",
+                route: "/integrate",
+                visibility: "visible",
+                access: "admin",
+              },
+              {
+                id: "govern-approvals",
+                label: "Approvals",
+                route: "/govern/approvals",
+                visibility: "visible",
+                access: "admin",
+                badge: { value: 2, severity: "warning" },
+              },
+              {
+                id: "configure-discovery",
+                label: "Capability discovery",
+                route: "/configure/discovery",
+                visibility: "visible",
+                access: "read",
+              },
+            ],
+          },
+        ],
+        connectors: { available: 12, connected: 2, degraded: 0, syncRunning: 0 },
+        capabilities: [
+          { id: "crm.account.update", title: "Update CRM account", access: "operate" },
+          { id: "knowledge.search", title: "Search knowledge", access: "read" },
+        ],
+        continuity: {
+          freshness: "fresh",
+          lastHydratedAt: "2026-11-24T10:00:00.000Z",
+          contextAvailable: true,
+        },
+      },
+    },
+  };
+}
+
 export function mockPlatformGovernanceConsole(identity, headers, view) {
   if (!GOVERNANCE_CONSOLE_VIEWS.has(view)) {
     return { ok: false, status: 404, body: { error: "governance_view_not_found" } };
@@ -502,6 +577,12 @@ export function handlePlatformConsoleRoute(input) {
       Array.isArray(value) ? value[0] : value,
     ])
   );
+
+  if (pathname === "/api/v1/workspace/discovery" && method === "GET" && !search) {
+    const result = mockPlatformWorkspaceDiscovery(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
 
   if (pathname === "/api/v1/govern/approvals" && method === "GET") {
     if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };

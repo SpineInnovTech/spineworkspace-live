@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /** Fail fast when mock gateway lacks console upstream routes (Playwright prereq). */
 const base = (process.env.IW_GATEWAY_URL?.trim() || "http://127.0.0.1:8786").replace(/\/+$/, "");
-const authHeaders = { authorization: "Bearer probe" };
+const authHeaders = {
+  authorization: "Bearer customer-zero-local",
+  "x-tenant-id": "tenant-demo",
+};
 
 async function mustNot404(path, label) {
   const res = await fetch(`${base}${path}`, { headers: authHeaders });
@@ -18,3 +21,4 @@ await mustNot404("/api/v1/governance-console/traces", "governance-console routes
 await mustNot404("/api/v1/access/grants", "access/grants");
 await mustNot404("/api/v1/activation/runs?limit=1", "activation/runs");
 await mustNot404("/api/v1/configuration-lifecycle/versions", "configuration-lifecycle/versions");
+await mustNot404("/api/v1/workspace/discovery", "workspace/discovery");

@@ -20,6 +20,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 10 | Connected hosts inventory | `/integrate/hosts` | Board `hosts` → `GET /api/v1/access/grants` (mock `access-grants.v1`) |
 | 11 | Activation hub | `/integrate/activate` | `GET /api/v1/activation/runs`, `sources`, run detail (mock) |
 | 12 | Workspace configuration | `/configuration` | `GET /api/v1/configuration-lifecycle/versions` (+ active, audit) via Board `configuration` (mock) |
+| 13 | Capability discovery | `/configure/discovery` | `GET /api/v1/workspace/discovery` (`workspace-discovery.v1`, mock) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -30,6 +31,8 @@ Access grants / hosts chain: [platform-console-access-grants-mock-chain.md](./pl
 Activation runs chain: [platform-console-activation-mock-chain.md](./platform-console-activation-mock-chain.md).
 
 Configuration lifecycle chain: [platform-console-configuration-lifecycle-mock-chain.md](./platform-console-configuration-lifecycle-mock-chain.md).
+
+Workspace discovery chain: [platform-console-workspace-discovery-mock-chain.md](./platform-console-workspace-discovery-mock-chain.md).
 
 ## Local proof commands
 
@@ -48,7 +51,7 @@ pnpm exec tsc --noEmit
 
 ## Browser proof (L-level, fixture session + mock gateway)
 
-`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**15/15** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md) and [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md).
+`pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — suite: `15-platform-console-local-proofs.ui.ts` (**16/16** pass on loopback). See also [platform-console-universal-acceptance.md](./platform-console-universal-acceptance.md) and [platform-console-production-dv-runbook.md](./platform-console-production-dv-runbook.md).
 
 Aggregate local proof:
 
@@ -72,6 +75,7 @@ The mock gateway now serves Platform Console upstream reads:
 | `GET /api/v1/access/grants` | Host client consent ledger samples for tenant host inventory |
 | `GET /api/v1/activation/runs` (+ detail, `sources`) | Activation hub workspace runs and step pipeline |
 | `GET /api/v1/configuration-lifecycle/*` | Workspace configuration versions + audit (Configuration board) |
+| `GET /api/v1/workspace/discovery` | Configure → Discovery findings (navigation + capabilities) |
 
 ```bash
 node --test .cursor/mock-platform-console.test.mjs
