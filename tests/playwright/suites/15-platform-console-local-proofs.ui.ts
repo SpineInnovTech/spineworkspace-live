@@ -58,6 +58,22 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("corr_mock_console_1")).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Govern audit panel loads mock governance-console evidence", async ({ page }) => {
+    await page.goto("/govern/audit", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Decision and execution audit")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole("cell", { name: "email.send" })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("Govern executions panel loads mock governance-console evidence", async ({ page }) => {
+    await page.goto("/govern/executions", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Execution receipts" })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByRole("cell", { name: "crm.account.update" })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
   test("Screen catalog honors q= deep link from Govern chrome", async ({ page }) => {
     await page.goto("/screens?q=S233", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Screen catalog" })).toBeVisible({

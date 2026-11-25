@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Govern audit + executions local proofs (matrix 14)
+
+- Vitest: `readGovernanceConsole` for audit and executions views against mock envelope.
+- Playwright: Govern audit + Hermes Execution panels (9/9 local proof suite).
+- Evidence: demo path steps 8–9; acceptance row 6 widened to traces/audit/executions.
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/console/gateway-mock-governance-console-chain.test.ts` — 3/3 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 9/9 pass
+- Boundary: D/V One Auth + Govern PL-08 unchanged.
+- Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+
 ## 2026-11-25 — Govern traces mock gateway + production D/V runbook
 
 - Mock gateway: `GET /api/v1/governance-console/traces` aligned with approval fixture plans.

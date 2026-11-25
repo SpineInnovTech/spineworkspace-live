@@ -81,16 +81,22 @@ afterEach(() => {
 });
 
 describe("Console Governance console BFF ↔ mock gateway chain (L)", () => {
-  it("readGovernanceConsole accepts mock gateway traces envelope", async () => {
+  it.each([
+    ["traces", "traces"],
+    ["audit", "audit"],
+    ["executions", "executions"],
+  ] as const)("readGovernanceConsole accepts mock gateway %s envelope", async (view, expectedView) => {
     fetchMock.mockImplementation(async (input) => {
-      expect(fetchRequestUrl(input)).toBe("http://127.0.0.1:8786/api/v1/governance-console/traces");
-      return Response.json(MOCK_TRACES_BODY);
+      expect(fetchRequestUrl(input)).toBe(
+        `http://127.0.0.1:8786/api/v1/governance-console/${view}`
+      );
+      return Response.json({ ...MOCK_TRACES_BODY, view: expectedView });
     });
 
-    const result = await readGovernanceConsole(viewer, "traces");
+    const result = await readGovernanceConsole(viewer, view);
     expect(result.state).toBe("ready");
     if (result.state !== "ready") return;
-    expect(result.data.view).toBe("traces");
+    expect(result.data.view).toBe(expectedView);
     expect(result.data.rows[0]).toMatchObject({
       planId: "xpl_mock_console_1",
       capabilityId: "crm.account.update",

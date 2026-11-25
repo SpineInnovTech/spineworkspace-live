@@ -11,6 +11,8 @@ The Console BFF parsers accept the same JSON the local mock Gateway serves for u
 | Queue | `GET /api/v1/govern/approvals` | `readApprovalQueue` → `GET /api/v1/govern/approvals` route |
 | Review | `GET /api/v1/govern/approvals/{planId}` | `readApprovalReview` → govern detail page |
 | Traces | `GET /api/v1/governance-console/traces` | `readGovernanceConsole` → `/govern/traces` |
+| Audit | `GET /api/v1/governance-console/audit` | `readGovernanceConsole` → `/govern/audit` |
+| Executions | `GET /api/v1/governance-console/executions` | `readGovernanceConsole` → `/govern/executions` |
 
 Fixture plan ids: `xpl_mock_console_1`, `xpl_mock_console_2`.
 
