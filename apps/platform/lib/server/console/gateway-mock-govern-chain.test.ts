@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ApprovalQueueReader } from "./approvals";
+
+function fetchRequestUrl(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/session", () => ({
@@ -57,11 +62,11 @@ const MOCK_REVIEW_BODY = {
   fixture: true,
 };
 
-const viewer: ApprovalQueueReader = {
+const viewer = {
   tenantId: "tenant-demo",
   workspaceId: "workspace-tenant-demo",
-  profile: "admin",
-  via: "session",
+  profile: "admin" as const,
+  via: "session" as const,
 };
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -81,8 +86,7 @@ afterEach(() => {
 describe("Console Govern BFF ↔ mock gateway fixture chain (L)", () => {
   it("readApprovalQueue accepts mock gateway queue envelope", async () => {
     fetchMock.mockImplementation(async (input) => {
-      const url = typeof input === "string" ? input : input.url;
-      expect(url).toBe("http://127.0.0.1:8786/api/v1/govern/approvals");
+      expect(fetchRequestUrl(input)).toBe("http://127.0.0.1:8786/api/v1/govern/approvals");
       return Response.json(MOCK_QUEUE_BODY);
     });
 
@@ -99,8 +103,9 @@ describe("Console Govern BFF ↔ mock gateway fixture chain (L)", () => {
 
   it("readApprovalReview accepts mock gateway review_only envelope", async () => {
     fetchMock.mockImplementation(async (input) => {
-      const url = typeof input === "string" ? input : input.url;
-      expect(url).toBe("http://127.0.0.1:8786/api/v1/govern/approvals/xpl_mock_console_1");
+      expect(fetchRequestUrl(input)).toBe(
+        "http://127.0.0.1:8786/api/v1/govern/approvals/xpl_mock_console_1"
+      );
       return Response.json(MOCK_REVIEW_BODY);
     });
 

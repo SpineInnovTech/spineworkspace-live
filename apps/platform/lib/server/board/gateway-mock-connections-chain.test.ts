@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BoardActor } from "./types";
 
+function fetchRequestUrl(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
 vi.mock("server-only", () => ({}));
 vi.mock("../session", () => ({
   getGatewaySessionCredential: vi.fn(async () => "customer-zero-local"),
@@ -74,8 +80,7 @@ afterEach(() => {
 describe("Board connections surface ↔ mock gateway fixture chain (L)", () => {
   it("renders mock marketplace connections for the verified workspace", async () => {
     fetchMock.mockImplementation(async (input) => {
-      const url = typeof input === "string" ? input : input.url;
-      expect(url).toBe("http://127.0.0.1:8786/api/v1/marketplace/connections");
+      expect(fetchRequestUrl(input)).toBe("http://127.0.0.1:8786/api/v1/marketplace/connections");
       return Response.json(MOCK_CONNECTIONS_BODY);
     });
 

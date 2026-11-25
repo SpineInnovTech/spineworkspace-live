@@ -8,10 +8,9 @@ const surface = (
   state: BoardSurface["state"],
   rows: BoardSurface["rows"]
 ): BoardSurface => ({
-  id: "connections",
+  surface: "connections",
   title: "Connections",
   description: "fixture",
-  permission: "board.read",
   source: "fixture",
   state,
   asOf: "2026-11-25T00:00:00.000Z",
