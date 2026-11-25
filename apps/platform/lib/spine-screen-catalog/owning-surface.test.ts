@@ -53,6 +53,13 @@ describe("screen catalog owning surfaces", () => {
     expect(owningHref(resolveOwningSurface("S237"))).toBe("/govern/policies");
   });
 
+  it("opens profile on the account page and leaves settings redirects missing", () => {
+    expect(resolveOwningSurface("S272")).toEqual({ kind: "profile", href: "/account" });
+    for (const id of ["S273", "S274", "S275"]) {
+      expect(resolveOwningSurface(id)).toEqual({ kind: "missing" });
+    }
+  });
+
   it("keeps unwired services missing", () => {
     for (const id of ["S076", "S080", "S269", "S270", "S353", "S363", "S393"]) {
       expect(resolveOwningSurface(id)).toEqual({ kind: "missing" });

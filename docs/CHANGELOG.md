@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Profile catalog no longer opens API keys
+
+S272 opens `/account`. S273, S274, and S275 stay missing. `/settings` redirects to Developer API keys, so those screens no longer use it.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/spine-screen-catalog/owning-surface.test.ts` — 6/6 pass
+
+Boundary: route targets only. No settings page was added.
+Trace: SPINE-UI
+Evidence: n/a — resolver test covers the three missing screens and the profile route
+
 ## 2026-11-25 — Pipeline observation mock (`/pipelines`)
 
 The local mock gateway serves `GET /api/v1/pipeline-console` so Pipelines can show one labeled HubSpot observation. The checkpoint is not canonical acceptance and does not prove provider readback. Intake pause is not served.

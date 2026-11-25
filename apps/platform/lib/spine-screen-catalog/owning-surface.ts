@@ -15,6 +15,7 @@ export type OwningSurface =
   | { kind: "marketplace-mcp"; href: "/capabilities/mcp-marketplace" | "/capabilities/mcp-pool" }
   | { kind: "approval-queue"; href: "/govern/approvals" | "/govern/policies" }
   | { kind: "tenant-config"; href: string }
+  | { kind: "profile"; href: "/account" }
   | { kind: "platform-home"; href: "/" }
   | { kind: "workbench"; href: string }
   | { kind: "missing" };
@@ -41,10 +42,6 @@ const TENANT_CONFIG_HREFS: Record<string, string> = {
   S267: "/billing",
   S268: "/usage",
   S271: "/configuration",
-  S272: "/settings",
-  S273: "/settings",
-  S274: "/settings",
-  S275: "/settings",
 };
 
 /** Workbench screens from 1b8cfab whose owning route exists in this console. */
@@ -77,6 +74,7 @@ export function resolveOwningSurface(screenId: string): OwningSurface {
   const num = screenNumber(key);
 
   if (key === "S026") return { kind: "platform-home", href: "/" };
+  if (key === "S272") return { kind: "profile", href: "/account" };
   if (HOST_IDS.has(key)) return { kind: "host-registration", href: "/integrate/hosts" };
   if (num >= 1 && num <= 11) {
     if (key === "S003" || key === "S007") return { kind: "auth", mode: key === "S003" ? "signup" : "login", href: null };
@@ -115,6 +113,7 @@ export function owningHref(surface: OwningSurface): string | null {
     case "marketplace-mcp":
     case "approval-queue":
     case "tenant-config":
+    case "profile":
     case "platform-home":
     case "workbench":
       return surface.href;
@@ -145,6 +144,8 @@ export function owningLabel(surface: OwningSurface): string {
       return "Approval queue";
     case "tenant-config":
       return "Tenant configuration";
+    case "profile":
+      return "Profile";
     case "platform-home":
       return "Platform Home";
     case "workbench":
@@ -176,6 +177,8 @@ export function owningLede(surface: OwningSurface): string {
       return "The approval queue.";
     case "tenant-config":
       return "The tenant configuration that already saves.";
+    case "profile":
+      return "The signed-in profile. This page does not change appearance or notification settings.";
     case "platform-home":
       return "Platform Home. The catalog entry does not invent a second copy of the board.";
     case "workbench":
