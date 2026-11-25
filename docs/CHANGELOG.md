@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Knowledge board document list (`/knowledge`)
+
+The Knowledge board now reads `GET /api/v1/knowledge/documents`, the existing Knowledge document list, instead of the bare path `GET /api/v1/knowledge`, which has no list owner. The local mock returns one labeled document. Kind comes from `entity_type` when the record has no kind or type.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 31/31 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-knowledge-documents-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Knowledge board"` — 1/1 pass
+
+Boundary: mock read only. No document is ingested.
+Trace: SPINE-MEM, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-knowledge-documents-mock-chain.md`
+
 ## 2026-11-25 — Memory board mock chain (`/memory`)
 
 The local mock gateway serves `GET /api/v1/cognitive/memories` in the Knowledge memories envelope so the Memory board can show one labeled approved note. The board renders `content` when a record has no summary or title, and labels the fixture. The note is not a governed promotion.

@@ -28,6 +28,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 18 | Developer usage | `/developers/usage` | `GET /api/v1/developers` (labeled mock; zero checks, delivery runtime unavailable) |
 | 19 | Twin Home evidence | `/intelligence/twin` | `GET /api/v1/workspace-twin/signals` → `POST /api/v1/cognitive/twin/signals` (one admitted mock record, no inference) |
 | 20 | Memory board | `/memory` | Board `memory` → `GET /api/v1/cognitive/memories` (one labeled approved note; not a promotion) |
+| 21 | Knowledge board | `/knowledge` | Board `knowledge` → `GET /api/v1/knowledge/documents` (one labeled document; not an ingestion) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -54,6 +55,8 @@ Developer console chain: [platform-console-developer-console-mock-chain.md](./pl
 Twin signals chain: [platform-console-twin-signals-mock-chain.md](./platform-console-twin-signals-mock-chain.md).
 
 Memory board chain: [platform-console-memories-mock-chain.md](./platform-console-memories-mock-chain.md).
+
+Knowledge documents chain: [platform-console-knowledge-documents-mock-chain.md](./platform-console-knowledge-documents-mock-chain.md).
 
 ## Local proof commands
 

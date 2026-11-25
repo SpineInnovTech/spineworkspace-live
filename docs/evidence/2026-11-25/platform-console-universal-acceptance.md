@@ -25,6 +25,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 12c | Developer usage read | `gateway-mock-developer-console-chain.test.ts`; Playwright “Developer usage”; probe `developers` | L |
 | 12d | Twin Home admitted records | `gateway-mock-twin-signals-chain.test.ts`; Playwright “Twin Home”; probe `cognitive/twin/signals` | L |
 | 12e | Memory board approved note | `gateway-mock-memories-chain.test.ts`; Playwright “Memory board”; probe `cognitive/memories` | L |
+| 12f | Knowledge board document list | `gateway-mock-knowledge-documents-chain.test.ts`; Playwright “Knowledge board”; probe `knowledge/documents` | L |
 | 13 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
 | 14 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 

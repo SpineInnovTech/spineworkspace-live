@@ -1137,17 +1137,28 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
       });
     case "knowledge":
       return loadGatewayList(ctx, definition, {
-        path: "/api/v1/knowledge",
+        path: "/api/v1/knowledge/documents",
         listKeys: ["records", "items", "knowledge", "data"],
         mapRow: (entry, index) => ({
           id: text(entry.id, `knowledge-${index}`),
           cells: {
             record: text(entry.title, text(entry.name, text(entry.id, `Record ${index + 1}`))),
-            kind: text(entry.kind, text(entry.type, "unknown")),
+            kind: text(entry.kind, text(entry.type, text(entry.entity_type, "unknown"))),
             status: text(entry.status, "reported"),
           },
           tone: "neutral",
         }),
+        facts: (body) => {
+          const record = asRecord(body);
+          if (record?.fixture !== true) return [];
+          return [
+            {
+              label: "Sample",
+              value: "Labeled fixture. This is not a published knowledge document.",
+              tone: "warning",
+            },
+          ];
+        },
       });
     case "memory":
       return loadGatewayList(ctx, definition, {

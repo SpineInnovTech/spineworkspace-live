@@ -108,6 +108,15 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Knowledge board lists the labeled document", async ({ page }) => {
+    await page.goto("/knowledge", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Northwind renewal brief (mock)")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("account", { exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByText("Labeled fixture. This is not a published knowledge document.")
+    ).toBeVisible();
+  });
+
   test("Memory board lists the labeled approved note", async ({ page }) => {
     await page.goto("/memory", { waitUntil: "domcontentloaded" });
     await expect(page.getByText("Northwind renewal note (mock)")).toBeVisible({ timeout: 25_000 });
