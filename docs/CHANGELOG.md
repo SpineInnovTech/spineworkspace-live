@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Curated connector inventory for every domain (ADR-2026-11-25-02)
+
+- `config/connectors/catalog-curation.json` (review: `docs/operations/connector-catalog-curation.md`) lists 191 business-app connectors in 25 categories across all 13 domains (marketing 49, content 33, sales 31, account success 26, revops 25, product and engineering 25, finance 19, and the rest), 15 MCP servers and the 9 AI hosts, each placed per ADR-2026-11-25-02. 60 are already in `packages/connectors`; 131 are marked to review.
+- Composio availability is recorded only from an exact match in the live toolkit list (`composio-toolkits.ts`): 107 entries, 58 one-click managed and 49 with the user's own key. Tally is excluded because Composio's Tally is a forms product, not Tally Solutions accounting.
+- Claude-account connections stay personal (Connected AI Hosts, verified only at use). Engineering tools (Neon, CircleCI, Cloudflare, Infisical and others) are internal; Vercel, Descope and Clerk are excluded with reasons; the model providers in `catalog.ts` belong to the model gateway.
+- Nothing is connected; only Google Drive and Google Calendar can run a live read. `scripts/connectors/curate-catalog.py` regenerates both files.
+- Proof: unique ids, valid canonical domain ids, 0 connected, regeneration is byte-identical.
+- Trace: SPINE-ECO
+- Boundary: data and documentation only; the live catalog, routes and bindings are unchanged.
+
 ## 2026-11-25 — Marketplace model (ADR-2026-11-25-02)
 
 - One connector catalog for business apps, with direct, Composio and host as connection options on each entry. AI hosts are listed in Connected AI Hosts, MCP servers in the MCP Marketplace, and Spine-owned services (Spine Fabric, Memory Engine, Knowledge Index, Tenant MCP Pool, Spine Tools MCP, Continuity Bridge, Workbench Twin) in Platform Capabilities with their readiness.

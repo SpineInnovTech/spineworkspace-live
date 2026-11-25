@@ -1,0 +1,5363 @@
+{
+ "$comment": "Curated inventory per ADR-2026-11-25-02. Input to packages/connectors after vetting; not a second catalog. Nothing is connected.",
+ "version": 1,
+ "curatedAt": "2026-11-25",
+ "composioToolkitsGeneratedAt": "2026-11-15T02:51:56.963Z",
+ "rules": {
+  "status": "Every listing starts not_connected; state comes from connection-state-resolver v1.",
+  "composio": "Set only where an exact name or slug match exists in composio-toolkits.ts; tier copied from it.",
+  "liveRead": "Only Google Drive and Google Calendar can run a live read today.",
+  "composioExceptions": "tally: Composio's Tally is Tally Forms, not Tally Solutions accounting; no Composio match recorded."
+ },
+ "connectors": [
+  {
+   "id": "salesforce",
+   "name": "Salesforce",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "salesforce",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "hubspot",
+   "name": "HubSpot",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "hubspot",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "pipedrive",
+   "name": "Pipedrive",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "pipedrive",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "zoho-crm",
+   "name": "Zoho CRM",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "freshsales",
+   "name": "Freshsales",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "freshsales",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "close",
+   "name": "Close",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "close",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account"
+   ]
+  },
+  {
+   "id": "dynamics-365",
+   "name": "Microsoft Dynamics 365",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "dynamics365",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "attio",
+   "name": "Attio",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "attio",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "copper",
+   "name": "Copper",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "copper",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "leadsquared",
+   "name": "LeadSquared",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "CRM",
+   "departments": [
+    "Sales",
+    "RevOps",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "revops",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "apollo",
+   "name": "Apollo.io",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "apollo",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "outreach",
+   "name": "Outreach",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "salesloft",
+   "name": "Salesloft",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "zoominfo",
+   "name": "ZoomInfo",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "lusha",
+   "name": "Lusha",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "lusha",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "crunchbase",
+   "name": "Crunchbase",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "crunchbase",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "clay",
+   "name": "Clay",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "clay",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "linkedin-sales-navigator",
+   "name": "LinkedIn Sales Navigator",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "cognism",
+   "name": "Cognism",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "lemlist",
+   "name": "Lemlist",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Sales engagement and prospecting",
+   "departments": [
+    "Sales"
+   ],
+   "domains": [
+    "sales"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "lemlist",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "gong",
+   "name": "Gong",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Conversation intelligence",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "gong",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "fireflies",
+   "name": "Fireflies.ai",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Conversation intelligence",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "fireflies",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "otter",
+   "name": "Otter.ai",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Conversation intelligence",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "fathom",
+   "name": "Fathom",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Conversation intelligence",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "fathom",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "calendly",
+   "name": "Calendly",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Scheduling",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "account-success",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "calendly",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "cal-com",
+   "name": "Cal.com",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Scheduling",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "account-success",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "chili-piper",
+   "name": "Chili Piper",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Scheduling",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "sales",
+    "account-success",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "docusign",
+   "name": "DocuSign",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Proposals and e-signature",
+   "departments": [
+    "Sales",
+    "Legal"
+   ],
+   "domains": [
+    "sales",
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "pandadoc",
+   "name": "PandaDoc",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Proposals and e-signature",
+   "departments": [
+    "Sales",
+    "Legal"
+   ],
+   "domains": [
+    "sales",
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "pandadoc",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "dropbox-sign",
+   "name": "Dropbox Sign",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Proposals and e-signature",
+   "departments": [
+    "Sales",
+    "Legal"
+   ],
+   "domains": [
+    "sales",
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "dropbox_sign",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "zoho-sign",
+   "name": "Zoho Sign",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Proposals and e-signature",
+   "departments": [
+    "Sales",
+    "Legal"
+   ],
+   "domains": [
+    "sales",
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "clari",
+   "name": "Clari",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Revenue intelligence",
+   "departments": [
+    "RevOps"
+   ],
+   "domains": [
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "hubspot-marketing",
+   "name": "HubSpot Marketing Hub",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "marketo",
+   "name": "Adobe Marketo Engage",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "mailchimp",
+   "name": "Mailchimp",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "mailchimp",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "klaviyo",
+   "name": "Klaviyo",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "klaviyo",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "brevo",
+   "name": "Brevo",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "brevo",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "activecampaign",
+   "name": "ActiveCampaign",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "active_campaign",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "customer-io",
+   "name": "Customer.io",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "customerio",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "braze",
+   "name": "Braze",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "braze",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "sendgrid",
+   "name": "SendGrid",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "sendgrid",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "iterable",
+   "name": "Iterable",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "iterable",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "moengage",
+   "name": "MoEngage",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "webengage",
+   "name": "WebEngage",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Marketing automation and email",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "google-ads",
+   "name": "Google Ads",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Advertising",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "googleads",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "meta-ads",
+   "name": "Meta Ads",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Advertising",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "metaads",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "linkedin-ads",
+   "name": "LinkedIn Ads",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Advertising",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "microsoft-ads",
+   "name": "Microsoft Advertising",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Advertising",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "tiktok-ads",
+   "name": "TikTok Ads",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Advertising",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "tiktok_ads",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "google-search-console",
+   "name": "Google Search Console",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "SEO and market intelligence",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "google_search_console",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "semrush",
+   "name": "Semrush",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "SEO and market intelligence",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "semrush",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "ahrefs",
+   "name": "Ahrefs",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "SEO and market intelligence",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "ahrefs",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "similarweb",
+   "name": "Similarweb",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "SEO and market intelligence",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "supermetrics",
+   "name": "Supermetrics",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "SEO and market intelligence",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "hootsuite",
+   "name": "Hootsuite",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Social media",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "buffer",
+   "name": "Buffer",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Social media",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "sprout-social",
+   "name": "Sprout Social",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Social media",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "linkedin-pages",
+   "name": "LinkedIn Pages",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Social media",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "youtube",
+   "name": "YouTube",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Social media",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "youtube",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "instagram",
+   "name": "Instagram",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Social media",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "instagram",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "x",
+   "name": "X",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Social media",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "marketing",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "wordpress",
+   "name": "WordPress",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "webflow",
+   "name": "Webflow",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "webflow",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "contentful",
+   "name": "Contentful",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "contentful",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "sanity",
+   "name": "Sanity",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "sanity",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "strapi",
+   "name": "Strapi",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "canva",
+   "name": "Canva",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "canva",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "figma",
+   "name": "Figma",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Content, CMS and design",
+   "departments": [
+    "Marketing"
+   ],
+   "domains": [
+    "content",
+    "marketing"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "figma",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "typeform",
+   "name": "Typeform",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Forms and surveys",
+   "departments": [
+    "Marketing",
+    "Customer Success"
+   ],
+   "domains": [
+    "marketing",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "typeform",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "google-forms",
+   "name": "Google Forms",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Forms and surveys",
+   "departments": [
+    "Marketing",
+    "Customer Success"
+   ],
+   "domains": [
+    "marketing",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "surveymonkey",
+   "name": "SurveyMonkey",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Forms and surveys",
+   "departments": [
+    "Marketing",
+    "Customer Success"
+   ],
+   "domains": [
+    "marketing",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "survey_monkey",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "jotform",
+   "name": "Jotform",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Forms and surveys",
+   "departments": [
+    "Marketing",
+    "Customer Success"
+   ],
+   "domains": [
+    "marketing",
+    "account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "jotform",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "google-analytics",
+   "name": "Google Analytics",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "google_analytics",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "amplitude",
+   "name": "Amplitude",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "amplitude",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account"
+   ]
+  },
+  {
+   "id": "mixpanel",
+   "name": "Mixpanel",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "mixpanel",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "heap",
+   "name": "Heap",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "posthog",
+   "name": "PostHog",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "posthog",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "pendo",
+   "name": "Pendo",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "hotjar",
+   "name": "Hotjar",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "segment",
+   "name": "Segment",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Web and product analytics",
+   "departments": [
+    "Marketing",
+    "Product"
+   ],
+   "domains": [
+    "marketing",
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "segment",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "gainsight",
+   "name": "Gainsight",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer success",
+   "departments": [
+    "Customer Success"
+   ],
+   "domains": [
+    "account-success",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "churnzero",
+   "name": "ChurnZero",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer success",
+   "departments": [
+    "Customer Success"
+   ],
+   "domains": [
+    "account-success",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "totango",
+   "name": "Totango",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer success",
+   "departments": [
+    "Customer Success"
+   ],
+   "domains": [
+    "account-success",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "vitally",
+   "name": "Vitally",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer success",
+   "departments": [
+    "Customer Success"
+   ],
+   "domains": [
+    "account-success",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "planhat",
+   "name": "Planhat",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer success",
+   "departments": [
+    "Customer Success"
+   ],
+   "domains": [
+    "account-success",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "zendesk",
+   "name": "Zendesk",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "zendesk",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "freshdesk",
+   "name": "Freshdesk",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "freshdesk",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "intercom",
+   "name": "Intercom",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "intercom",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "helpscout",
+   "name": "Help Scout",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "front",
+   "name": "Front",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "front",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "kustomer",
+   "name": "Kustomer",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "jira-service-management",
+   "name": "Jira Service Management",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "servicenow",
+   "name": "ServiceNow",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "servicenow",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "gorgias",
+   "name": "Gorgias",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Customer support",
+   "departments": [
+    "Support"
+   ],
+   "domains": [
+    "support",
+    "technical-account-success"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "gorgias",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "gmail",
+   "name": "Gmail",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "gmail",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "outlook",
+   "name": "Outlook",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "outlook",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "microsoft-365",
+   "name": "Microsoft 365",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "slack",
+   "name": "Slack",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "slack",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "microsoft-teams",
+   "name": "Microsoft Teams",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "microsoft_teams",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "zoom",
+   "name": "Zoom",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "zoom",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "google-meet",
+   "name": "Google Meet",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "googlemeet",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "twilio",
+   "name": "Twilio",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "whatsapp-business",
+   "name": "WhatsApp Business",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "discord",
+   "name": "Discord",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Communication",
+   "departments": [
+    "Sales",
+    "Marketing",
+    "Customer Success",
+    "Support"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "discord",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "google-drive",
+   "name": "Google Drive",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "googledrive",
+     "tier": "managed"
+    }
+   },
+   "liveRead": true,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "google-sheets",
+   "name": "Google Sheets",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "googlesheets",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "google-docs",
+   "name": "Google Docs",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "googledocs",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "notion",
+   "name": "Notion",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "notion",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "confluence",
+   "name": "Confluence",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "confluence",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "sharepoint",
+   "name": "SharePoint",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "share_point",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "onedrive",
+   "name": "OneDrive",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "one_drive",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "dropbox",
+   "name": "Dropbox",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "dropbox",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "box",
+   "name": "Box",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "box",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "egnyte",
+   "name": "Egnyte",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "coda",
+   "name": "Coda",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "coda",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "guru",
+   "name": "Guru",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "airtable",
+   "name": "Airtable",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Files and knowledge",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "content"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "airtable",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "google-calendar",
+   "name": "Google Calendar",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Calendar",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "googlecalendar",
+     "tier": "managed"
+    }
+   },
+   "liveRead": true,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "outlook-calendar",
+   "name": "Outlook Calendar",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Calendar",
+   "departments": [
+    "Sales",
+    "Customer Success"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "asana",
+   "name": "Asana",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "asana",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "monday",
+   "name": "Monday.com",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "monday",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "clickup",
+   "name": "ClickUp",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "clickup",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "smartsheet",
+   "name": "Smartsheet",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "smartsheet",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "trello",
+   "name": "Trello",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "trello",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "wrike",
+   "name": "Wrike",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "wrike",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "basecamp",
+   "name": "Basecamp",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "basecamp",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "harvest",
+   "name": "Harvest",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "harvest",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "toggl",
+   "name": "Toggl Track",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Work management",
+   "departments": [
+    "Service Operations",
+    "Product"
+   ],
+   "domains": [
+    "services",
+    "product-engineering",
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "toggl_track",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "jira",
+   "name": "Jira",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "jira",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "linear",
+   "name": "Linear",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "linear",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "github",
+   "name": "GitHub",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "github",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "gitlab",
+   "name": "GitLab",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "gitlab",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "bitbucket",
+   "name": "Bitbucket",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "bitbucket",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "sentry",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "pagerduty",
+   "name": "PagerDuty",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "pagerduty",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "datadog",
+   "name": "Datadog",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Engineering and delivery",
+   "departments": [
+    "Engineering",
+    "Product"
+   ],
+   "domains": [
+    "product-engineering"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "datadog",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "stripe",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "razorpay",
+   "name": "Razorpay",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "razorpay",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "cashfree",
+   "name": "Cashfree Payments",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "paypal",
+   "name": "PayPal",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "tally",
+   "name": "Tally",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "quickbooks",
+   "name": "QuickBooks",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "quickbooks",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "xero",
+   "name": "Xero",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "netsuite",
+   "name": "NetSuite",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "zoho-books",
+   "name": "Zoho Books",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "zoho_books",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "freshbooks",
+   "name": "FreshBooks",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "freshbooks",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "chargebee",
+   "name": "Chargebee",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "paddle",
+   "name": "Paddle",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "recurly",
+   "name": "Recurly",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "recurly",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "brex",
+   "name": "Brex",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "brex",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "ramp",
+   "name": "Ramp",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "expensify",
+   "name": "Expensify",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "bill",
+   "name": "BILL",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "vyapar",
+   "name": "Vyapar",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "khatabook",
+   "name": "Khatabook",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Finance and billing",
+   "departments": [
+    "Finance"
+   ],
+   "domains": [
+    "finance"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "bamboohr",
+   "name": "BambooHR",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "bamboohr",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "workday",
+   "name": "Workday",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "gusto",
+   "name": "Gusto",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "rippling",
+   "name": "Rippling",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "rippling",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "deel",
+   "name": "Deel",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "darwinbox",
+   "name": "Darwinbox",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "keka",
+   "name": "Keka",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "zoho-people",
+   "name": "Zoho People",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "personio",
+   "name": "Personio",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "hibob",
+   "name": "HiBob",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "hibob",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "greenhouse",
+   "name": "Greenhouse",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "greenhouse",
+     "tier": "managed"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "lever",
+   "name": "Lever",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "lever",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "ashby",
+   "name": "Ashby",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "People and recruiting",
+   "departments": [
+    "HR"
+   ],
+   "domains": [
+    "human-resources"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "ashby",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "ironclad",
+   "name": "Ironclad",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Legal and compliance",
+   "departments": [
+    "Legal"
+   ],
+   "domains": [
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "vanta",
+   "name": "Vanta",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Legal and compliance",
+   "departments": [
+    "Legal"
+   ],
+   "domains": [
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "drata",
+   "name": "Drata",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Legal and compliance",
+   "departments": [
+    "Legal"
+   ],
+   "domains": [
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "onetrust",
+   "name": "OneTrust",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Legal and compliance",
+   "departments": [
+    "Legal"
+   ],
+   "domains": [
+    "legal-compliance"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "postgresql",
+   "name": "PostgreSQL",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "mysql",
+   "name": "MySQL",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "snowflake",
+   "name": "Snowflake",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "bigquery",
+   "name": "BigQuery",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "databricks",
+   "name": "Databricks",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "databricks",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "redshift",
+   "name": "Amazon Redshift",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "metabase",
+   "name": "Metabase",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "metabase",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "looker",
+   "name": "Looker",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "power-bi",
+   "name": "Power BI",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "tableau",
+   "name": "Tableau",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": {
+     "slug": "tableau",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "hex",
+   "name": "Hex",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": {
+     "slug": "hex",
+     "tier": "user-credential"
+    }
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "fivetran",
+   "name": "Fivetran",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "curated"
+   ]
+  },
+  {
+   "id": "coupler",
+   "name": "Coupler.io",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "cdata",
+   "name": "CData Connect AI",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Data and BI",
+   "departments": [
+    "RevOps",
+    "Finance",
+    "Product"
+   ],
+   "domains": [
+    "founder-business-ops",
+    "revops"
+   ],
+   "connection": {
+    "direct": false,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Commerce and logistics",
+   "departments": [
+    "Supply Chain"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog",
+    "claude-account",
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "woocommerce",
+   "name": "WooCommerce",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Commerce and logistics",
+   "departments": [
+    "Supply Chain"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "bigcommerce",
+   "name": "BigCommerce",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Commerce and logistics",
+   "departments": [
+    "Supply Chain"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  },
+  {
+   "id": "shiprocket",
+   "name": "Shiprocket",
+   "assetType": "connector",
+   "placement": "connector-marketplace",
+   "category": "Commerce and logistics",
+   "departments": [
+    "Supply Chain"
+   ],
+   "domains": [
+    "founder-business-ops"
+   ],
+   "connection": {
+    "direct": true,
+    "composio": null
+   },
+   "liveRead": false,
+   "status": "not_connected",
+   "vetting": "listed",
+   "sources": [
+    "catalog"
+   ]
+  }
+ ],
+ "mcpServers": [
+  {
+   "id": "filesystem-mcp",
+   "name": "Filesystem",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": null,
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "fetch-mcp",
+   "name": "Fetch",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": null,
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "memory-mcp",
+   "name": "Memory",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": null,
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "github-mcp",
+   "name": "GitHub",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "github",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "slack-mcp",
+   "name": "Slack",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "slack",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "postgresql-mcp",
+   "name": "PostgreSQL",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "postgresql",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "brave-search-mcp",
+   "name": "Brave Search",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": null,
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "sentry-mcp",
+   "name": "Sentry",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "sentry",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "notion-mcp",
+   "name": "Notion",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "notion",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "stripe-mcp",
+   "name": "Stripe",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "stripe",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "playwright-mcp",
+   "name": "Playwright",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": null,
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "prototype-report"
+   ]
+  },
+  {
+   "id": "hex-mcp",
+   "name": "Hex",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "hex",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "bigquery-mcp",
+   "name": "BigQuery",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "bigquery",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "coupler-mcp",
+   "name": "Coupler.io",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "coupler",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  },
+  {
+   "id": "cdata-mcp",
+   "name": "CData Connect AI",
+   "assetType": "mcp-server",
+   "placement": "mcp-marketplace",
+   "linkedConnector": "cdata",
+   "status": "not_registered",
+   "vetting": "to-review",
+   "sources": [
+    "claude-account"
+   ]
+  }
+ ],
+ "aiHosts": [
+  {
+   "name": "ChatGPT",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "Claude",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "Gemini",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "Cursor",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "GitHub Copilot",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "Microsoft 365 Copilot",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "Windsurf",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "Perplexity",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  },
+  {
+   "name": "Grok",
+   "placement": "connected-ai-hosts",
+   "status": "not_connected"
+  }
+ ],
+ "claudeAccountConnections": {
+  "placement": "connected-ai-hosts/claude",
+  "rule": "Shown only to the person who connected them, as host-managed and verified only at use; never published or shared."
+ },
+ "internalEngineering": [
+  {
+   "id": "neon",
+   "name": "Neon",
+   "placement": "apps/admin internal list",
+   "reason": "Spine's database and One Auth"
+  },
+  {
+   "id": "circleci",
+   "name": "CircleCI",
+   "placement": "apps/admin internal list",
+   "reason": "Spine's CI"
+  },
+  {
+   "id": "cloudflare",
+   "name": "Cloudflare",
+   "placement": "apps/admin internal list",
+   "reason": "Spine's Workers and edge"
+  },
+  {
+   "id": "infisical",
+   "name": "Infisical",
+   "placement": "apps/admin internal list",
+   "reason": "Spine's secrets vault"
+  },
+  {
+   "id": "netlify",
+   "name": "Netlify",
+   "placement": "apps/admin internal list",
+   "reason": "hosting tool"
+  },
+  {
+   "id": "v0",
+   "name": "v0",
+   "placement": "apps/admin internal list",
+   "reason": "UI prototyping"
+  },
+  {
+   "id": "lovable",
+   "name": "Lovable",
+   "placement": "apps/admin internal list",
+   "reason": "prototyping accelerator (ADR-2026-11-25-01)"
+  },
+  {
+   "id": "hugging-face",
+   "name": "Hugging Face",
+   "placement": "apps/admin internal list",
+   "reason": "model hub"
+  },
+  {
+   "id": "resend",
+   "name": "Resend",
+   "placement": "apps/admin internal list",
+   "reason": "Spine's email delivery"
+  },
+  {
+   "id": "agentmail",
+   "name": "AgentMail",
+   "placement": "apps/admin internal list",
+   "reason": "agent inboxes"
+  },
+  {
+   "id": "composio",
+   "name": "Composio",
+   "placement": "apps/admin internal list",
+   "reason": "connection broker: shown as a connection option on entries (ADR-2026-11-25-02)"
+  }
+ ],
+ "excluded": [
+  {
+   "id": "vercel",
+   "name": "Vercel",
+   "reason": "not a deployment target (ADR-2026-11-25-01)"
+  },
+  {
+   "id": "descope",
+   "name": "Descope",
+   "reason": "One Auth is Neon Auth; no Descope"
+  },
+  {
+   "id": "clerk",
+   "name": "Clerk",
+   "reason": "conflicts with One Auth on Neon Auth (PR #847 open)"
+  }
+ ],
+ "modelProviders": {
+  "ids": [
+   "openai",
+   "anthropic",
+   "cohere",
+   "perplexity",
+   "kimi"
+  ],
+  "placement": "model gateway (OmniRoute)",
+  "reason": "Model plane, not the capability marketplace; listed in catalog.ts today and should move out of it."
+ }
+}
