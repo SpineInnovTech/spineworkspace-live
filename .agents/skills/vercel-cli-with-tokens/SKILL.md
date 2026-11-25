@@ -16,19 +16,23 @@ Before running any Vercel CLI commands, identify where the token is coming from.
 
 ### A) `VERCEL_TOKEN` is already set in the environment
 
+Confirm the variable is present without printing its value:
+
 ```bash
-printenv VERCEL_TOKEN
+if [ -n "${VERCEL_TOKEN:-}" ]; then echo "VERCEL_TOKEN is set"; else echo "VERCEL_TOKEN is unset"; fi
 ```
 
-If this returns a value, you're ready. Skip to Step 2.
+If it is set, skip to Step 2.
 
 ### B) Token is in a `.env` file under `VERCEL_TOKEN`
 
+Confirm the name is present without printing the value:
+
 ```bash
-grep '^VERCEL_TOKEN=' .env 2>/dev/null
+if grep -q '^VERCEL_TOKEN=.' .env 2>/dev/null; then echo "VERCEL_TOKEN is present in .env"; else echo "VERCEL_TOKEN is absent from .env"; fi
 ```
 
-If found, export it:
+If it is present, export it without echoing the value:
 
 ```bash
 export VERCEL_TOKEN=$(grep '^VERCEL_TOKEN=' .env | cut -d= -f2-)
@@ -36,13 +40,13 @@ export VERCEL_TOKEN=$(grep '^VERCEL_TOKEN=' .env | cut -d= -f2-)
 
 ### C) Token is in a `.env` file under a different name
 
-Look for any variable that looks like a Vercel token (Vercel tokens typically start with `vca_`):
+List variable names only. Do not print values. Vercel tokens typically start with `vca_`.
 
 ```bash
-grep -i 'vercel' .env 2>/dev/null
+grep -i '^[^#]*vercel' .env 2>/dev/null | cut -d= -f1
 ```
 
-Inspect the output to identify which variable holds the token, then export it as `VERCEL_TOKEN`:
+Export the matching name without echoing the value:
 
 ```bash
 export VERCEL_TOKEN=$(grep '^<VARIABLE_NAME>=' .env | cut -d= -f2-)
@@ -58,10 +62,9 @@ If none of the above yield a token, ask the user to provide one. They can create
 
 ```bash
 # Bad — token visible in shell history and process listings
-vercel deploy --token "vca_abc123"
+vercel deploy --token "$VERCEL_TOKEN"
 
 # Good — CLI reads VERCEL_TOKEN from the environment
-export VERCEL_TOKEN="vca_abc123"
 vercel deploy
 ```
 
@@ -70,12 +73,12 @@ vercel deploy
 Similarly, check for the project ID and team scope. These let the CLI target the right project without needing `vercel link`.
 
 ```bash
-# Check environment
-printenv VERCEL_PROJECT_ID
-printenv VERCEL_ORG_ID
+# Check environment without printing values
+if [ -n "${VERCEL_PROJECT_ID:-}" ]; then echo "VERCEL_PROJECT_ID is set"; else echo "VERCEL_PROJECT_ID is unset"; fi
+if [ -n "${VERCEL_ORG_ID:-}" ]; then echo "VERCEL_ORG_ID is set"; else echo "VERCEL_ORG_ID is unset"; fi
 
-# Or check .env
-grep -i 'vercel' .env 2>/dev/null
+# Or list .env names only
+grep -i '^[^#]*vercel' .env 2>/dev/null | cut -d= -f1
 ```
 
 **If you have a project URL** (e.g. `https://vercel.com/my-team/my-project`), extract the team slug:
@@ -314,8 +317,8 @@ Full details: https://vercel.com/docs/plans/pro-plan
 Check the environment and any `.env` files present:
 
 ```bash
-printenv | grep -i vercel
-grep -i vercel .env 2>/dev/null
+printenv | grep -i '^VERCEL_' | cut -d= -f1
+grep -i '^[^#]*vercel' .env 2>/dev/null | cut -d= -f1
 ```
 
 ### Authentication error

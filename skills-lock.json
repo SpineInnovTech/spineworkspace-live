@@ -186,7 +186,7 @@
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
       "sourceType": "github",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "f583fab0f9bfd86aad1baede1c4f6719d70d0b007398b5cbbd2a75936ffcecd1",
+      "computedHash": "fd5f6458b0693762013c678e08a407e359d0a32bd57a58fba089db984bce4c7b",
       "installMode": "copy"
     },
     "vercel-cli-with-tokens": {
@@ -194,7 +194,7 @@
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "sourceType": "github",
       "skillPath": "skills/vercel-cli-with-tokens/SKILL.md",
-      "computedHash": "a294080c5464284c5ed06bde9e5bf0fb16981958600f4ae829eaab5d7f17d29a",
+      "computedHash": "39bc591c79aad0a92737bf8932ccb6a72921e60cdb60ab3cef23afd330416fa1",
       "installMode": "copy"
     },
     "vercel-composition-patterns": {

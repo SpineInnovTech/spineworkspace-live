@@ -14,6 +14,17 @@
 - Boundary: no runtime, schema, secret, or release change. `deploy-to-vercel` and `vercel-cli-with-tokens` do not authorize a deployment. Founder publication rules still apply.
 - Evidence: n/a — vendored skill files; no runtime evidence.
 
+## 2026-11-25 — Skill review fixes: token discovery and UI search path
+
+- `vercel-cli-with-tokens` now checks that `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, and `VERCEL_ORG_ID` are set, and lists `.env` names, without printing values.
+- `ui-ux-pro-max` search commands run `scripts/search.py` from the skill directory (`.agents/skills/ui-ux-pro-max`). The previous commands used a Claude plugin path that is not set in this checkout.
+- `skills-lock.json` hashes for those two skills were recomputed after the local edits.
+- Proof: `python3 scripts/search.py "keyboard focus modal" --domain ux` from the skill directory returned the Focus States guideline. A set-token presence check printed only `VERCEL_TOKEN is set`.
+- Unproven: no Vercel CLI command was run, and no product screen uses the search script.
+- Trace: SPINE-DOC
+- Boundary: instruction text and lock hashes only. These skills still do not authorize a deployment.
+- Evidence: n/a — instruction text; no runtime evidence.
+
 ## 2026-11-23 — Connection revocation evidence v1, durable and served by the registry
 
 - `packages/contracts` now defines `connection-revocation-evidence` v1 (`connection-revocation.ts`) with three separate stages. Spine execution is `enabled`, `revocation_pending` or `disabled`. The broker is `connected`, `disconnected` or `unconfirmed`. The provider outcome is `requested`, `broker_reported`, `verified`, `partial`, `unsupported` or `unconfirmed`, with sources `composio_native_revoke`, `composio_revoke_job`, `provider_readback` and `none`. It carries exact timestamps, connection and intent identity, intent version, revocation id, correlation id, `attempts` and `unaccountedAttempts`. Broker and provider counts cover the whole removal across retries (from #840's carried-forward record), so a retry never forgets an account an earlier attempt deleted without a revocation report. `revocationEvidenceViolation()` enforces the invariants: a Composio native REVOKED answer is `broker_reported`, never `verified`; `verified` needs an independent provider readback; `broker_reported` and `unsupported` need every attempt accounted for.
