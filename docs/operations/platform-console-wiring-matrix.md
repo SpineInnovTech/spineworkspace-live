@@ -123,7 +123,7 @@ scope header (a stale workspace answers 409), and send `Authorization`, `x-tenan
 **Still open for phase 2:**
 
 - Move the remaining routes onto the same client:
-  - access grants, domain roles, MCP inventory, developers;
+  - domain roles, MCP inventory, developers. Access grants now sends one correlation ID on the Gateway call and the response; it keeps its own fetch so a caller abort stays attached.
   - personal continuity, personal activation, activation, workspace Twin;
   - governed approval review and action routes.
 - Move the server modules onto it: `api-key-management`, `console/approval-review`, `console/approvals`,

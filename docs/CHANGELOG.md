@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Access grants carry a correlation ID
+
+The access-grants route sends one correlation ID to the Gateway and returns the same ID. Grant bodies are unchanged, and a caller abort still cancels the upstream read.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/access-grants/[[...segments]]/route.test.ts` — 4/4 pass
+
+Boundary: correlation only. Revoke validation and grant parsing are unchanged.
+Trace: SPINE-AUTH, SPINE-UI, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
 ## 2026-11-25 — Discovery requires the board scope
 
 The discovery hook now sends the board-scope header, and `GET /api/v1/workspace/discovery` refuses a missing or stale scope before it calls the Gateway.
