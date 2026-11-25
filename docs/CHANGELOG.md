@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-25 — Screen catalog opens the owning route
+
+The screen catalog follows the owning-surface rules from spineplatform commits `14268a2` and `1b8cfab`. A numbered screen links to the console route that already owns it. Create-account, the auth callback, the integration console, and billing history stay missing because this console has no page for them. A catalog row does not grant access.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/spine-screen-catalog/owning-surface.test.ts` — 5/5 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Screen catalog"` — 1/1 pass
+
+Boundary: route resolution only. No new service and no access grant.
+Trace: SPINE-UI, SPINE-DOC
+Evidence: n/a — catalog behavior is covered by the unit and Playwright proofs above
+
 ## 2026-11-25 — Knowledge board document list (`/knowledge`)
 
 The Knowledge board now reads `GET /api/v1/knowledge/documents`, the existing Knowledge document list, instead of the bare path `GET /api/v1/knowledge`, which has no list owner. The local mock returns one labeled document. Kind comes from `entity_type` when the record has no kind or type.

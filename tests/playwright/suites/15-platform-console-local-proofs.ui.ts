@@ -175,6 +175,11 @@ test.describe("Platform Console (local fixture session)", () => {
       timeout: 25_000,
     });
     await expect(page.getByText(/S233\s+Approval Detail/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("link", { name: "Open owning route" })).toHaveAttribute(
+      "href",
+      "/govern/approvals"
+    );
+    await expect(page.getByText(/The approval queue/i)).toBeVisible();
   });
 
   test("Connected hosts panel reads mock access grants ledger", async ({ page }) => {

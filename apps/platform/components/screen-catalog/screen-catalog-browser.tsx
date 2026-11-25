@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Input, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import type { ScreenRegistryEntry } from "@/lib/spine-screen-catalog/types";
-import { isImplementedConsoleRoute } from "@/lib/spine-screen-catalog/implemented-routes";
+import {
+  owningHref,
+  owningLabel,
+  owningLede,
+  resolveOwningSurface,
+} from "@/lib/spine-screen-catalog/owning-surface";
 import registry from "@/lib/spine-screen-catalog/screen-registry.json";
 
 const entries = registry as ScreenRegistryEntry[];
@@ -34,11 +39,9 @@ export function ScreenCatalogBrowser({ initialQuery = "" }: { initialQuery?: str
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Screen catalog</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-          Registry of {entries.length} Spine Intelligence Platform screens. React surfaces such as{" "}
-          <Link href="/" className="text-link underline-offset-2 hover:underline">
-            Platform Home (S026)
-          </Link>{" "}
-          live in the console; static HTML fixtures remain the pixel reference.
+          Registry of {entries.length} Spine Intelligence Platform screens. A numbered screen opens
+          the surface that already owns it. A missing service stays missing. A catalog row is not a
+          connection, and nothing on this page grants access.
         </p>
       </header>
 
@@ -71,30 +74,36 @@ export function ScreenCatalogBrowser({ initialQuery = "" }: { initialQuery?: str
 
       <Panel title="Screens">
         <ul className="max-h-[70vh] divide-y divide-border overflow-y-auto text-sm">
-          {filtered.map((row) => (
-            <li key={row.screen_id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-medium text-foreground">
-                  <span className="font-mono text-xs text-muted-foreground">{row.screen_id}</span>{" "}
-                  {row.screen_name}
-                </p>
-                <p className="text-xs text-muted-foreground">{row.navigation_group}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <PlatformBadge tone="neutral">{row.application}</PlatformBadge>
-                <span className="font-mono">{row.template_id}</span>
-                {isImplementedConsoleRoute(row.route) ? (
-                  <Link href={row.route} className="text-link hover:underline">
-                    Open live
-                  </Link>
-                ) : (
-                  <span className="font-mono" title="Catalog reference — no console page yet">
-                    {row.route}
-                  </span>
-                )}
-              </div>
-            </li>
-          ))}
+          {filtered.map((row) => {
+            const surface = resolveOwningSurface(row.screen_id);
+            const href = owningHref(surface);
+            return (
+              <li key={row.screen_id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium text-foreground">
+                    <span className="font-mono text-xs text-muted-foreground">{row.screen_id}</span>{" "}
+                    {row.screen_name}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{row.navigation_group}</p>
+                  {filtered.length === 1 ? (
+                    <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">{owningLede(surface)}</p>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <PlatformBadge tone={surface.kind === "missing" ? "warning" : "neutral"}>
+                    {owningLabel(surface)}
+                  </PlatformBadge>
+                  {href ? (
+                    <Link href={href} className="text-link hover:underline">
+                      Open owning route
+                    </Link>
+                  ) : (
+                    <span>Missing service</span>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </Panel>
     </div>
