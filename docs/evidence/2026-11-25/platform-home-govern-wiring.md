@@ -23,5 +23,5 @@
 ## Not proven here
 
 - Authenticated browser session against a live Gateway with real pending plans.
-- Full Govern approval detail layout (S233 UX Pilot) — existing review page unchanged.
+- Govern approval detail (S233): two-column layout + sticky decision rail; browser screenshots still open (D/V).
 - Workbench UX Pilot screens (`apps/web`) — out of scope for Platform console PR.

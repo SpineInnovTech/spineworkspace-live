@@ -25,7 +25,10 @@ pnpm exec vitest run \
   components/platform-home/platform-home-greeting.test.ts \
   components/platform-home/platform-home-metrics.test.ts \
   app/api/v1/govern/approvals/route.test.ts \
-  lib/server/board/overview.test.ts
+  lib/server/board/overview.test.ts \
+  lib/server/board/overview-connections.test.ts \
+  lib/server/board/gateway-mock-connections-chain.test.ts \
+  lib/server/console/gateway-mock-govern-chain.test.ts
 pnpm exec tsc --noEmit
 ```
 

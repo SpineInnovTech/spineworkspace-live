@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Connections overview KPI + mock chain; S233 approval detail layout
+
+- Board overview **Connections** summary counts `authorization` / `connected` cells (was wrong `status` key → `0 of N` on mock).
+- Vitest: `overview-connections.test.ts`, `gateway-mock-connections-chain.test.ts` lock mock marketplace list → surface rows.
+- S233 / approval detail: capability as page title, two-column layout with sticky decision rail, risk badge emphasis.
+- Proof: `pnpm exec vitest run lib/server/board/overview-connections.test.ts lib/server/board/gateway-mock-connections-chain.test.ts` — 3/3 pass
+- Boundary: Browser D/V still blocked on One Auth session; production marketplace not proven.
+- Trace: SPINE-ECO, SPINE-UI, SPINE-GOV
+- Evidence: `docs/evidence/2026-11-25/platform-console-connections-mock-chain.md`
+
 ## 2026-11-25 — Govern mock gateway BFF chain test (L)
 
 - Vitest locks Console `readApprovalQueue` and `readApprovalReview` to `.cursor/mock-platform-console.mjs` JSON for Customer Zero demo steps 3–4.
