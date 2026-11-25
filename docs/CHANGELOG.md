@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Workbench in apps/web, everything else in apps/platform; Account Success route map
+
+- Founder decision recorded as ADR-2026-11-25-01 decision 8: the Workbench (common hubs, domain views, sign-in, sign-up, onboarding, recovery) lives in `apps/web`; Platform overview, host connections, integrations and marketplaces, capabilities and administration move to `apps/platform`. Personal profile and preferences stay in `apps/web`, since members cannot open the Platform console.
+- The Account Success Workbench of the Figma Make application (45 routes under `/account-success`) is the Workbench screen reference. Its screens carry over; its Payload-based sign-in and storage do not.
+- `docs/operations/account-success-workbench-route-map.md` maps all 45 routes to their target app and route, with each one's reference status and what `apps/web` has today: 7 screens missing, 5 views to rename, 1 duplicate route, and 9 Platform routes to move out of `apps/web`.
+- Proof: the 45 rows match the routes in `src/workbench/config.ts` of the `SpineInnovTech/SpinePlatform` clone (`dd4c2c2`); `apps/web` routes from its 69 `page.tsx` files; view ids from `packages/workbench-config/src/work-packages.ts`.
+- Unproven: the archive `SpinePlatform-main-2.zip` was not available in this session; the map should be checked against it.
+- Trace: SPINE-UI
+- Boundary: documentation only. No route moved.
+
 ## 2026-11-25 — Platform connection registry shows resolved state and eight readiness checks
 
 - Connector slice 2 (registry). Each row in the Platform's "All connections" table now shows the state derived by `connection-state-resolver` v1: one of ten lifecycle states, with its reason in plain words ("Checked only when it is used", "Latest evidence is out of date"). The persisted registry record is shown beside it as declared state ("Registry record: Active"). A "Readiness" column lists the eight checks, each with state, source and observed time, in the design system's tones.

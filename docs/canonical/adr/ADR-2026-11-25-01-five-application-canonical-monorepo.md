@@ -47,6 +47,14 @@ repository it belonged to.
    onboards in `apps/web`. The Platform console does not start with onboarding and is open only to an
    organization's founder (owner) or admin: a browser session exists only for a verified owner or admin
    (ADR-2026-11-20-01), and its former `/onboarding` URL redirects to the console home.
+8. The Workbench lives in `apps/web`; everything else lives in `apps/platform` (founder decision, 2026-11-25).
+   The Workbench is the common hubs (Workspace, Communications, Personal, Your Twin), the domain views, and
+   sign-in, sign-up, onboarding and recovery. Platform overview, host connections, integrations and marketplaces,
+   capabilities and administration move from `apps/web` to `apps/platform`; the Workbench keeps one Platform link
+   for founders and admins. Personal profile and preferences stay in `apps/web`, because members cannot open the
+   Platform console. The Account Success Workbench of the Figma Make application (45 routes under
+   `/account-success`) is the Workbench screen reference, not a runtime: its screens carry over, its Payload-based
+   sign-in and storage do not. Route map: `docs/operations/account-success-workbench-route-map.md`.
 
 ## What stays in force from ADR-2026-11-12-03
 

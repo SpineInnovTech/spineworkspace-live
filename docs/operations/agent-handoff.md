@@ -22,6 +22,7 @@ the continuity board (`git fetch -q origin continuity/sessions && git show origi
 3. **Only the Workbench (`apps/web`) starts with onboarding.** Sign-up, sign-in and onboarding for every customer live there (`apps/web/proxy.ts` gate).
 4. **The Platform console (`apps/platform`) is for organization founders (owners) and admins only, and opens without onboarding.** A browser session exists only for a verified owner or admin (`apps/platform/lib/server/session.ts`); `/onboarding` redirects to the console home.
 5. `apps/admin` is the Spine InnovTech operator control plane, with no sign-up.
+5a. **The Workbench lives in `apps/web`; everything else lives in `apps/platform`** (ADR-2026-11-25-01, decision 8). The Workbench screen reference is Account Success (45 routes) in the Figma Make app; it is a reference, not a runtime. Route map: `docs/operations/account-success-workbench-route-map.md`.
 6. Connections: ten lifecycle states (including `unverified`) and eight readiness dimensions from `packages/contracts/src/connection-state.ts`. The resolver is presentation-only (`authoritative: false`) and never a grant.
 7. Composio is the default connection broker (ADR-2026-11-23-01). Nango stays frozen. Do not add another OAuth estate.
 8. One connector catalog: Gateway `/api/v1/connectors/catalog` plus `packages/connectors`. MCP servers belong in the MCP Marketplace, not the Connector Marketplace.
