@@ -25,7 +25,7 @@ the continuity board (`git fetch -q origin continuity/sessions && git show origi
 5a. **The Workbench lives in `apps/web`; everything else lives in `apps/platform`** (ADR-2026-11-25-01, decision 8). The Workbench screen reference is Account Success (45 routes) in the Figma Make app; it is a reference, not a runtime. Route map: `docs/operations/account-success-workbench-route-map.md`.
 6. Connections: ten lifecycle states (including `unverified`) and eight readiness dimensions from `packages/contracts/src/connection-state.ts`. The resolver is presentation-only (`authoritative: false`) and never a grant.
 7. Composio is the default connection broker (ADR-2026-11-23-01). Nango stays frozen. Do not add another OAuth estate.
-8. One connector catalog: Gateway `/api/v1/connectors/catalog` plus `packages/connectors`. MCP servers belong in the MCP Marketplace, not the Connector Marketplace.
+8. One connector catalog: Gateway `/api/v1/connectors/catalog` plus `packages/connectors`. Composio is a connection option on entries, not a catalog. AI hosts go in Connected AI Hosts, MCP servers in the MCP Marketplace, Spine-owned services in Platform Capabilities (ADR-2026-11-25-02).
 9. Design system: `packages/design-system` is canonical (Atkinson Hyperlegible, Fraunces, IBM Plex Mono; primary `#0176D3`; 4px grid; compact density for the Platform console). It is published as the SpineWorkspace Design System artifact (https://claude.ai/artifact/5ma3bwBGZpX1xjjQJZ5gJD, private to the owner). The IBM Plex / `#0070f2` "v2 reference" is superseded. Follow its README: tones carry fixed meaning, data and timestamps in mono, an em dash for a value with no reading, never a made-up zero.
 
 ## Done

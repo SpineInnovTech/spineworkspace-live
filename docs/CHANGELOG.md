@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-25 — Marketplace model (ADR-2026-11-25-02)
+
+- One connector catalog for business apps, with direct, Composio and host as connection options on each entry. AI hosts are listed in Connected AI Hosts, MCP servers in the MCP Marketplace, and Spine-owned services (Spine Fabric, Memory Engine, Knowledge Index, Tenant MCP Pool, Spine Tools MCP, Continuity Bridge, Workbench Twin) in Platform Capabilities with their readiness.
+- Status on every listing comes from `connection-state-resolver` v1; a listing is never a connection.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: documentation only.
+
 ## 2026-11-25 — Workbench in apps/web, everything else in apps/platform; Account Success route map
 
 - Founder decision recorded as ADR-2026-11-25-01 decision 8: the Workbench (common hubs, domain views, sign-in, sign-up, onboarding, recovery) lives in `apps/web`; Platform overview, host connections, integrations and marketplaces, capabilities and administration move to `apps/platform`. Personal profile and preferences stay in `apps/web`, since members cannot open the Platform console.
