@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Connector Marketplace loads the curated inventory
+
+- `packages/connectors` exports `curated-catalog` (generated from `config/connectors/catalog-curation.json` by `scripts/connectors/curate-catalog.py`). The Platform Connector Marketplace (`/integrate/marketplace`, Apps tab) now lists the 191 curated apps first, by category, then other Spine connectors, then the rest of the provisioned Composio toolkits.
+- Each curated app keeps its routes (host, Composio for the person's own account, Spine connector); its Composio route comes from the inventory, so it does not wait for the toolkit list to load. An app with no route shows "Not available yet" and no Connect button. "Live read available" marks only Google Drive and Google Calendar; "In review" marks apps not yet vetted. Nothing is shown as connected.
+- Fix: a Composio toolkit with the same id as a Spine connector was folded into it even when it is a different product; Tally Forms now appears separately from Tally accounting.
+- Proof: `vitest apps/platform lib/catalog/catalog-items.test.ts` 7/7 and `components/catalog/catalog-browser.test.tsx` 2/2; platform typecheck shows no new errors (3 pre-existing in `session-renewal.tsx`).
+- Unproven: not rendered against a deployed Platform; no connection made.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: catalog presentation only; no binding, route ownership, secret or deployment changed.
+
 ## 2026-11-25 — Curated connector inventory for every domain (ADR-2026-11-25-02)
 
 - `config/connectors/catalog-curation.json` (review: `docs/operations/connector-catalog-curation.md`) lists 191 business-app connectors in 25 categories across all 13 domains (marketing 49, content 33, sales 31, account success 26, revops 25, product and engineering 25, finance 19, and the rest), 15 MCP servers and the 9 AI hosts, each placed per ADR-2026-11-25-02. 60 are already in `packages/connectors`; 131 are marked to review.
