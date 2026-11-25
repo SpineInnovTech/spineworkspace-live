@@ -13,6 +13,8 @@ import {
   mockPlatformActivationRuns,
   mockPlatformActivationRunDetail,
   mockPlatformWorkspaceDiscovery,
+  mockPlatformKnowledgeSearch,
+  mockPlatformContinuityConsole,
 } from "./mock-platform-console.mjs";
 
 const identity = fixtureIdentity("Bearer customer-zero-local");
@@ -166,6 +168,49 @@ test("workspace discovery envelope is tenant-scoped for platform adapter", () =>
   assert.equal(result.body.workspaceId, identity.workspace_id);
   assert.equal(result.body.data.capabilities.length, 2);
   assert.equal(result.body.data.navigation[0].items.length, 3);
+});
+
+test("knowledge search returns scoped gateway envelope", () => {
+  const result = mockPlatformKnowledgeSearch(identity, headers, "renewal", "20");
+  assert.equal(result.ok, true);
+  assert.equal(result.body.success, true);
+  assert.equal(result.body.data.query, "renewal");
+  assert.equal(result.body.data.results[0].chunkId, "chunk_mock_renewal_1");
+  assert.equal(result.body.fixture, true);
+});
+
+test("continuity console evidence matches continuity-console.v1", () => {
+  const result = mockPlatformContinuityConsole(identity, headers);
+  assert.equal(result.ok, true);
+  assert.equal(result.body.version, "continuity-console.v1");
+  assert.equal(result.body.scope.principalId, identity.user.id);
+  assert.equal(result.body.runs[0].workTitle, "Northwind renewal save");
+});
+
+test("router serves GET knowledge/search with query", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/knowledge/search",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "?q=renewal&limit=5",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.data.results.length, 1);
+});
+
+test("router serves GET continuity-console without query", () => {
+  const hit = handlePlatformConsoleRoute({
+    pathname: "/api/v1/continuity-console",
+    method: "GET",
+    headers: { authorization: "Bearer customer-zero-local", ...headers },
+    identity,
+    search: "",
+  });
+  assert.equal(hit.handled, true);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.body.runs[0].planId, "xpl_mock_console_1");
 });
 
 test("router serves GET workspace/discovery", () => {

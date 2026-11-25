@@ -473,6 +473,162 @@ function buildGovernanceConsoleEvidence(identity, scopeTenant, scopeWorkspace, v
   };
 }
 
+const KNOWLEDGE_FIXTURE_HITS = [
+  {
+    chunkId: "chunk_mock_renewal_1",
+    content:
+      "Fixture evidence: renewal timeline, owner assignment, and Customer Zero demonstration notes for the Platform Console.",
+    sourceType: "document",
+    sourceName: "Northwind renewal brief (mock)",
+    entityType: "account",
+    entityId: "acct_mock_northwind",
+    governanceState: "approved",
+  },
+  {
+    chunkId: "chunk_mock_governance_1",
+    content: "Fixture evidence: governance plan correlation and approval review samples for workspace admins.",
+    sourceType: "file",
+    sourceName: "Governance trace appendix (mock)",
+    entityType: null,
+    entityId: null,
+    governanceState: "staging",
+  },
+];
+
+function assertWorkspaceSession(identity) {
+  if (!identity?.tenant_id || !identity.workspace_id) {
+    return { ok: false, status: 401, body: { error: "authentication_required" } };
+  }
+  return { ok: true };
+}
+
+export function mockPlatformKnowledgeSearch(identity, headers, query, limitParam) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const q = typeof query === "string" ? query.trim() : "";
+  if (!q || q.length > 1000) {
+    return {
+      ok: false,
+      status: 400,
+      body: {
+        error: "invalid_request",
+        message: "Provide q (1–1000 characters) and an optional limit from 1 to 100.",
+      },
+    };
+  }
+  let limit = 10;
+  if (limitParam !== null && limitParam !== undefined && limitParam !== "") {
+    if (!/^\d+$/.test(String(limitParam))) {
+      return {
+        ok: false,
+        status: 400,
+        body: {
+          error: "invalid_request",
+          message: "Provide q (1–1000 characters) and an optional limit from 1 to 100.",
+        },
+      };
+    }
+    limit = Number(limitParam);
+    if (limit < 1 || limit > 100) {
+      return {
+        ok: false,
+        status: 400,
+        body: {
+          error: "invalid_request",
+          message: "Provide q (1–1000 characters) and an optional limit from 1 to 100.",
+        },
+      };
+    }
+  }
+  const needle = q.toLowerCase();
+  const matches = KNOWLEDGE_FIXTURE_HITS.filter(
+    (row) =>
+      row.content.toLowerCase().includes(needle) ||
+      (row.sourceName && row.sourceName.toLowerCase().includes(needle)) ||
+      (row.entityId && row.entityId.toLowerCase().includes(needle))
+  ).slice(0, limit);
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      success: true,
+      data: {
+        query: q,
+        totalResults: matches.length,
+        results: matches,
+      },
+      fixture: true,
+      label: "mock-gateway — knowledge search sample",
+    },
+  };
+}
+
+export function mockPlatformContinuityConsole(identity, headers) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  const workspaceId = headers["x-expected-workspace-id"] ?? headers["x-workspace-id"];
+  if (workspaceId && workspaceId !== identity.workspace_id) {
+    return { ok: false, status: 409, body: { error: "workspace_scope_changed" } };
+  }
+  const principalId = identity.user?.id;
+  if (!principalId) {
+    return { ok: false, status: 401, body: { error: "product_session_required" } };
+  }
+  const observedAt = "2026-11-25T12:00:00.000Z";
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      version: "continuity-console.v1",
+      scope: {
+        tenantId: identity.tenant_id,
+        workspaceId: identity.workspace_id,
+        principalId,
+      },
+      observedAt,
+      truncated: false,
+      runs: [
+        {
+          runId: "run_mock_continuity_1",
+          workId: "work_mock_renewal_save",
+          workTitle: "Northwind renewal save",
+          currentStage: "execute",
+          status: "running",
+          capabilityId: "crm.account.update",
+          planId: "xpl_mock_console_1",
+          executionId: null,
+          receiptId: null,
+          verificationState: "pending",
+          reconciliationState: null,
+          startedAt: "2026-11-25T10:00:00.000Z",
+          updatedAt: "2026-11-25T11:30:00.000Z",
+          completedAt: null,
+          verifiedAt: null,
+          reconciledAt: null,
+          canonicalRefreshAt: null,
+          stages: [
+            {
+              stage: "propose",
+              enteredAt: "2026-11-25T10:00:00.000Z",
+              outcome: "submitted",
+            },
+            {
+              stage: "execute",
+              enteredAt: "2026-11-25T11:00:00.000Z",
+              outcome: null,
+            },
+          ],
+          stagesTruncated: false,
+        },
+      ],
+    },
+  };
+}
+
 export function mockPlatformWorkspaceDiscovery(identity, headers) {
   if (!identity?.tenant_id || !identity.workspace_id) {
     return {
@@ -653,6 +809,35 @@ export function handlePlatformConsoleRoute(input) {
       if (!result.ok) return { handled: true, status: result.status, body: result.body };
       return { handled: true, status: result.status, body: result.body };
     }
+  }
+
+  if (pathname === "/api/v1/continuity-console" && method === "GET") {
+    if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
+    const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/knowledge/search" && method === "GET") {
+    const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
+    if ([...params.keys()].some((key) => key !== "q" && key !== "limit")) {
+      return {
+        handled: true,
+        status: 400,
+        body: {
+          error: "invalid_request",
+          message: "Provide q (1–1000 characters) and an optional limit from 1 to 100.",
+        },
+      };
+    }
+    const result = mockPlatformKnowledgeSearch(
+      identity,
+      headers,
+      params.get("q") ?? "",
+      params.get("limit")
+    );
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
   }
 
   return { handled: false };

@@ -18,8 +18,10 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 8 | Connected hosts inventory (access grants) | `gateway-mock-access-grants-chain.test.ts`; Playwright test 12; mock router 16/16 | L |
 | 9 | Activation hub + Board activation surface | `gateway-mock-activation-chain.test.ts`; Playwright tests 14–15; probe `activation/runs` | L |
 | 10 | Workspace configuration versions (matrix row 9) | `gateway-mock-configuration-chain.test.ts`; Playwright test 13; probe `configuration-lifecycle/versions` | L |
-| 11 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
-| 12 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
+| 11 | Context knowledge search | `gateway-mock-knowledge-search-chain.test.ts`; Playwright “Context knowledge”; probe `knowledge/search` | L |
+| 12 | Context continuity console | `gateway-mock-continuity-console-chain.test.ts`; Playwright “Context continuity”; probe `continuity-console` | L |
+| 13 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
+| 14 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 
 ## One-command local proof
 

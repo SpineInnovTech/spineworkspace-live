@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-25 — Knowledge search + continuity console mock chains
+
+Mock gateway serves `GET /api/v1/knowledge/search` and `GET /api/v1/continuity-console` so Context → Knowledge search and Context → Continuity surfaces read labeled fixture evidence through existing Console BFF routes. Knowledge search also accepts `?q=` so a form submit still runs the search.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 20/20 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-knowledge-search-chain.test.ts lib/server/gateway-mock-continuity-console-chain.test.ts lib/server/console/gateway-mock-governance-console-chain.test.ts` — 7/7 pass
+Proof: `pnpm --filter ./apps/platform build` — Next.js 16.4.1 webpack production build succeeded
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 18/18 pass
+
+Boundary: mock-only; Knowledge service and Pipeline continuity owners unchanged.
+Trace: SPINE-UI, SPINE-MEM, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-knowledge-search-mock-chain.md`, `platform-console-continuity-console-mock-chain.md`; demo path steps 14–15.
+
 ## 2026-11-25 — Workspace discovery mock chain (`/configure/discovery`)
 
 Mock gateway serves `GET /api/v1/workspace/discovery` (`workspace-discovery.v1`) so Configure → Discovery renders Gateway-published navigation and capability findings under the fixture admin session.

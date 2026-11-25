@@ -21,6 +21,8 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Trace: SPIN
 | 11 | Activation hub | `/integrate/activate` | `GET /api/v1/activation/runs`, `sources`, run detail (mock) |
 | 12 | Workspace configuration | `/configuration` | `GET /api/v1/configuration-lifecycle/versions` (+ active, audit) via Board `configuration` (mock) |
 | 13 | Capability discovery | `/configure/discovery` | `GET /api/v1/workspace/discovery` (`workspace-discovery.v1`, mock) |
+| 14 | Knowledge search | `/context/knowledge` | Console `knowledge-search` → `GET /api/v1/knowledge/search` (mock) |
+| 15 | Continuity console | `/context/continuity` | `GET /api/v1/continuity-console` (`continuity-console.v1`, mock) |
 
 ## Govern mock chain (BFF ↔ mock gateway)
 
@@ -33,6 +35,10 @@ Activation runs chain: [platform-console-activation-mock-chain.md](./platform-co
 Configuration lifecycle chain: [platform-console-configuration-lifecycle-mock-chain.md](./platform-console-configuration-lifecycle-mock-chain.md).
 
 Workspace discovery chain: [platform-console-workspace-discovery-mock-chain.md](./platform-console-workspace-discovery-mock-chain.md).
+
+Knowledge search chain: [platform-console-knowledge-search-mock-chain.md](./platform-console-knowledge-search-mock-chain.md).
+
+Continuity console chain: [platform-console-continuity-console-mock-chain.md](./platform-console-continuity-console-mock-chain.md).
 
 ## Local proof commands
 

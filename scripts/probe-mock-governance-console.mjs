@@ -22,3 +22,5 @@ await mustNot404("/api/v1/access/grants", "access/grants");
 await mustNot404("/api/v1/activation/runs?limit=1", "activation/runs");
 await mustNot404("/api/v1/configuration-lifecycle/versions", "configuration-lifecycle/versions");
 await mustNot404("/api/v1/workspace/discovery", "workspace/discovery");
+await mustNot404("/api/v1/knowledge/search?q=renewal&limit=5", "knowledge/search");
+await mustNot404("/api/v1/continuity-console", "continuity-console");

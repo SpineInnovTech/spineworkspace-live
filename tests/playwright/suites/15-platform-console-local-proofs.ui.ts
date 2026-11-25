@@ -91,6 +91,23 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByRole("cell", { name: "crm.account.update" })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Context knowledge search returns mock authorized hits", async ({ page }) => {
+    await page.goto("/context/knowledge", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Search knowledge" })).toBeVisible({
+      timeout: 25_000,
+    });
+    await page.getByLabel("Search text").fill("renewal");
+    await page.getByRole("button", { name: "Search knowledge" }).click();
+    await expect(page.getByText("Northwind renewal brief (mock)")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText(/renewal timeline/i)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("Context continuity lists mock workspace run", async ({ page }) => {
+    await page.goto("/context/continuity", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Northwind renewal save")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+
   test("Configure discovery loads mock workspace findings", async ({ page }) => {
     await page.goto("/configure/discovery", { waitUntil: "domcontentloaded" });
     await expect(page.getByText(/Discovery findings published by the Gateway/i)).toBeVisible({

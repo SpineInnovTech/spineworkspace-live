@@ -63,6 +63,8 @@ const viewer = {
   tenantId: "tenant-demo",
   workspaceId: "workspace-tenant-demo",
   profile: "admin" as const,
+  platformOwner: false,
+  environment: "development" as const,
   via: "session" as const,
 };
 
