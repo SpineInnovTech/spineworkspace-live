@@ -24,6 +24,7 @@ Date: 2026-11-25 · Branch: `cursor/platform-shell-keyboard-6359` · Matrix: `do
 | 12b | MCP inventory read | `gateway-mock-mcp-inventory-chain.test.ts`; Playwright “MCP pool”; probe `mcp-inventory` | L |
 | 12c | Developer usage read | `gateway-mock-developer-console-chain.test.ts`; Playwright “Developer usage”; probe `developers` | L |
 | 12d | Twin Home admitted records | `gateway-mock-twin-signals-chain.test.ts`; Playwright “Twin Home”; probe `cognitive/twin/signals` | L |
+| 12e | Memory board approved note | `gateway-mock-memories-chain.test.ts`; Playwright “Memory board”; probe `cognitive/memories` | L |
 | 13 | UI doctrine: fixture banners on illustrative metrics | `platform-home-screen.tsx` policy banner | L |
 | 14 | Design-system primitives on touched surfaces | Visual/vision gate out of scope this PR; ESLint + tsc clean in `apps/platform` | L mechanical |
 

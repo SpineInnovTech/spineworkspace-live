@@ -1159,12 +1159,26 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
           return {
             id: text(entry.id, `memory-${index}`),
             cells: {
-              memory: text(entry.summary, text(entry.title, text(entry.id, `Memory ${index + 1}`))),
-              scope: text(entry.scope, "unknown"),
+              memory: text(
+                entry.summary,
+                text(entry.title, text(entry.content, text(entry.id, `Memory ${index + 1}`)))
+              ),
+              scope: text(entry.scope, text(entry.access_scope, "unknown")),
               status,
             },
             tone: promoted ? "success" : "neutral",
           };
+        },
+        facts: (body) => {
+          const record = asRecord(body);
+          if (record?.fixture !== true) return [];
+          return [
+            {
+              label: "Sample",
+              value: "Labeled fixture. This is not a published organizational memory.",
+              tone: "warning",
+            },
+          ];
         },
       });
     case "automations":

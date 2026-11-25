@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-25 — Memory board mock chain (`/memory`)
+
+The local mock gateway serves `GET /api/v1/cognitive/memories` in the Knowledge memories envelope so the Memory board can show one labeled approved note. The board renders `content` when a record has no summary or title, and labels the fixture. The note is not a governed promotion.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 29/29 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-memories-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Memory board"` — 1/1 pass
+
+Boundary: mock read only. No memory is written and no promotion is performed.
+Trace: SPINE-MEM, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-memories-mock-chain.md`
+
 ## 2026-11-25 — Twin Home signals mock chain (`/intelligence/twin`)
 
 The local mock gateway serves `POST /api/v1/cognitive/twin/signals` so Twin Home can show one admitted workspace record. The read performs no inference. Ask, assign, and saved proposals are not served by this fixture.

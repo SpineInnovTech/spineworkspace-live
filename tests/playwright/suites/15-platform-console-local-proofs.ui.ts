@@ -108,6 +108,14 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText("running", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("Memory board lists the labeled approved note", async ({ page }) => {
+    await page.goto("/memory", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Northwind renewal note (mock)")).toBeVisible({ timeout: 25_000 });
+    await expect(
+      page.getByText("Labeled fixture. This is not a published organizational memory.")
+    ).toBeVisible();
+  });
+
   test("Twin Home shows admitted workspace evidence without inference", async ({ page }) => {
     await page.goto("/intelligence/twin", { waitUntil: "domcontentloaded" });
     await expect(page.getByText("1 admitted records in this bounded window.")).toBeVisible({

@@ -502,6 +502,34 @@ function assertWorkspaceSession(identity) {
   return { ok: true };
 }
 
+/** Approved org-memory list, same envelope as Knowledge `GET /v1/knowledge/memories`. */
+export function mockPlatformCognitiveMemories(identity, headers) {
+  const auth = assertWorkspaceSession(identity);
+  if (!auth.ok) return auth;
+  const scope = scopeHeaders(headers, identity);
+  if (!scope.ok) return scope;
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      success: true,
+      fixture: true,
+      correlation_id: "corr_mock_memories",
+      data: [
+        {
+          id: "mem_mock_northwind",
+          type: "insight",
+          content: "Northwind renewal note (mock)",
+          tags: ["renewal"],
+          created_at: "2026-11-25T11:30:00.000Z",
+          status: "active",
+          confidence: 50,
+        },
+      ],
+    },
+  };
+}
+
 export function mockPlatformTwinSignals(identity, headers) {
   const auth = assertWorkspaceSession(identity);
   if (!auth.ok) return auth;
@@ -960,6 +988,13 @@ export function handlePlatformConsoleRoute(input) {
   if (pathname === "/api/v1/continuity-console" && method === "GET") {
     if (search) return { handled: true, status: 404, body: { error: "route_not_found" } };
     const result = mockPlatformContinuityConsole(identity, headers);
+    if (!result.ok) return { handled: true, status: result.status, body: result.body };
+    return { handled: true, status: result.status, body: result.body };
+  }
+
+  if (pathname === "/api/v1/cognitive/memories" && method === "GET") {
+    if (search) return { handled: true, status: 400, body: { error: "invalid_request" } };
+    const result = mockPlatformCognitiveMemories(identity, headers);
     if (!result.ok) return { handled: true, status: result.status, body: result.body };
     return { handled: true, status: result.status, body: result.body };
   }
