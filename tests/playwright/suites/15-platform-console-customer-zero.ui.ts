@@ -25,6 +25,9 @@ test.describe("Platform Console Customer Zero (fixture session)", () => {
 
   test("Govern approval review detail uses two-column layout", async ({ page }) => {
     await page.goto("/govern/approvals/xpl_mock_console_1", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: /crm\.account\.update/i })).toBeVisible({
+      timeout: 25_000,
+    });
     await expect(page.getByText("Plan summary")).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText("Declared effects")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/hubspot\.crm\.account\.update/i)).toBeVisible({ timeout: 15_000 });

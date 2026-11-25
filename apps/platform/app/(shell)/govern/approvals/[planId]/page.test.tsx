@@ -104,7 +104,7 @@ beforeEach(() => {
 it("renders the saved effects before decision review and waits for fresh decision authority", async () => {
   const html = renderToStaticMarkup(await page());
   expect(readApprovalReview).toHaveBeenCalledWith(viewer, review.planId);
-  expect(html).toContain('data-title="Review and decide"');
+  expect(html).toContain(`data-title="${review.capabilityId}"`);
   expect(html).toContain('data-link-current="yes"');
   expect(html).toContain("Create the reviewed ticket");
   expect(html).toContain(review.planHash);

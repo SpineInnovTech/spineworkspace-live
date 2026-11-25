@@ -23,5 +23,5 @@
 ## Not proven here
 
 - Authenticated browser session against a live Gateway with real pending plans.
-- Govern approval detail (S233): two-column layout + sticky decision rail; browser screenshots still open (D/V).
+- Govern approval detail (S233): capability id as page title, two-column layout + sticky decision rail; Playwright proof in `15-platform-console-customer-zero.ui.ts` (L-level).
 - Workbench UX Pilot screens (`apps/web`) — out of scope for Platform console PR.

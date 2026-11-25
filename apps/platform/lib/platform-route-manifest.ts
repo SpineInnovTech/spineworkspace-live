@@ -59,6 +59,10 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/security", "Console"],
   ["/usage", "Console"],
   ["/workspaces", "Console"],
+  ["/screens", "Console"],
+  ["/customer-success", "Customer Success"],
+  ["/customer-success/accounts/demo-uat-acme-acct-northwind", "Customer Success"],
+  ["/technical-operations", "Technical operations"],
 ];
 
 const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
