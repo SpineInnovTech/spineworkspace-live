@@ -11,22 +11,22 @@
  *
  * Usage:
  *   # Dry run (default — writes nothing, prints the plan):
- *   NEON_DATABASE_URL=... npx tsx scripts/backfill-d1-work-to-neon.ts
+ *   NEON_DATABASE_URL=... npx tsx scripts/migrate/backfill-d1-work-to-neon.ts
  *
  *   # Commit:
- *   NEON_DATABASE_URL=... npx tsx scripts/backfill-d1-work-to-neon.ts --commit
+ *   NEON_DATABASE_URL=... npx tsx scripts/migrate/backfill-d1-work-to-neon.ts --commit
  *
  * D1 input: reads a JSON export produced by wrangler:
  *   npx wrangler d1 execute <db> --remote --json \
  *     --command "SELECT id, tenant_id, entity_type, name, status, data, metadata, source, source_tool, source_id, created_at, updated_at FROM spine_entities WHERE tenant_id='iw-customer-zero' AND entity_type='work'" \
  *     > /tmp/d1-work-export.json
- *   npx tsx scripts/backfill-d1-work-to-neon.ts --d1-export /tmp/d1-work-export.json
+ *   npx tsx scripts/migrate/backfill-d1-work-to-neon.ts --d1-export /tmp/d1-work-export.json
  *
  * The NEON_DATABASE_URL must target the canonical branch for that environment
  * (test proof: cz-test branch; never run --commit against prod without review).
  */
 
-import { writeCanonicalEntity, type CanonicalEntityWrite, type PgExecutor } from "../services/gateway/src/spine-postgres.ts";
+import { writeCanonicalEntity, type CanonicalEntityWrite, type PgExecutor } from "../../services/gateway/src/spine-postgres.ts";
 
 const DRY_RUN = !process.argv.includes("--commit");
 const EXPORT_FLAG = process.argv.indexOf("--d1-export");

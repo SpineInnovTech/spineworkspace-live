@@ -11,6 +11,7 @@ reference and its tests:
 - `bootstrap/`, `build/`, `deploy/`, `migrate/`, `validate/`, `smoke/`, `reconcile/`, `inventory/`, `maintenance/`.
 - Done: **`validate/`**, every `check-*` and `validate-*` gate and its test.
 - Done: **`smoke/`**, every `verify-*` script: live and end-to-end verification.
+- Done: **`migrate/`**, the database migration, backfill and idempotency scripts.
 - The rest are still flat in this folder until their batch moves.
 
 | Script                                      | Purpose                                                                                                                                                                                                                                        |
@@ -25,8 +26,8 @@ reference and its tests:
 | **ensure-pnpm.sh**                          | Ensure pnpm is available via Corepack (`pnpm run ensure-pnpm`)                                                                                                                                                                                 |
 | **rotate-secrets.sh**                       | Rotate and sync secrets (Doppler/Cloudflare)                                                                                                                                                                                                   |
 | **setup-secrets.sh**                        | First-time or env secrets setup (staging/production)                                                                                                                                                                                           |
-| **export-neon-schema.sh**                   | Export Neon schema (DDL only) for Neon → Supabase migration. Set `NEON_DATABASE_URL` or `DATABASE_URL`, then `./scripts/export-neon-schema.sh`. Output: `scripts/neon-schema-export.sql` (gitignored). See docs/NEON_TO_SUPABASE_MIGRATION.md. |
-| **run-adaptive-spine-migration.sh**         | Run Adaptive Spine 12×11 migration (055): set `SUPABASE_DB_URL` then `./scripts/run-adaptive-spine-migration.sh`, or `npx supabase link` + `npx supabase db push`                                                                              |
+| **migrate/export-neon-schema.sh**           | Export Neon schema (DDL only) for Neon → Supabase migration. Set `NEON_DATABASE_URL` or `DATABASE_URL`, then `./scripts/migrate/export-neon-schema.sh`. Output: `scripts/neon-schema-export.sql` (gitignored). See docs/NEON_TO_SUPABASE_MIGRATION.md. |
+| **migrate/run-adaptive-spine-migration.sh** | Run Adaptive Spine 12×11 migration (055): set `SUPABASE_DB_URL` then `./scripts/migrate/run-adaptive-spine-migration.sh`, or `npx supabase link` + `npx supabase db push`                                                                              |
 | **setup-supabase.sh**                       | Supabase project setup: connection check, migrations, seed, verify                                                                                                                                                                             |
 | **sync-doppler-to-workers.sh**              | Sync Doppler secrets to Cloudflare Workers                                                                                                                                                                                                     |
 | **validate/validate-cloudflare-config.sh**  | Compatibility wrapper for the canonical release-surface validator                                                                                                                                                                              |
