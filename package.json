@@ -105,7 +105,7 @@
     "verify:p0-6-certification": "node scripts/verify-p0-6-certification.mjs",
     "validate:mcp": "node scripts/validate-mcp-registry.mjs",
     "validate:capabilities": "node scripts/validate-capability-registry.mjs",
-    "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs && node scripts/mcp/render-agent-configs.mjs --check",
+    "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs && node scripts/mcp/render-agent-configs.mjs --check && node scripts/catalog/build-provisioned-catalog.mjs --check",
     "audit:component-value": "node scripts/audit-component-value.mjs",
     "test:component-value": "node --test scripts/audit-component-value.test.mjs",
     "ci:release-gate": "node scripts/vercel-ci/release-gate.mjs",

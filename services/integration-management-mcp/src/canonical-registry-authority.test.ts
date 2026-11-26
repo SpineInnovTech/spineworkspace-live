@@ -125,8 +125,8 @@ describe("canonical L1 runtime admission", () => {
     const proof = await registryDeclarationEvidence();
     expect(proof.declarationHash).toMatch(/^[a-f0-9]{64}$/);
     expect(proof).toMatchObject({
-      semanticCount: 170,
-      integrationCount: 91,
+      semanticCount: 185,
+      integrationCount: 94,
       snapshotReviewsAuthorizeExecution: false,
       runtimeAuthorization: "tenant_binding_and_governance",
     });
