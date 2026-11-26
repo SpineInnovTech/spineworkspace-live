@@ -10,12 +10,6 @@
       "entrypoints": ["https://spineworkspace.com", "https://www.spineworkspace.com"]
     },
     {
-      "id": "platform-console",
-      "owner": "apps/platform",
-      "artifactTargets": ["platform", "gateway"],
-      "entrypoints": ["https://platform.spineworkspace.com"]
-    },
-    {
       "id": "human-workbench",
       "owner": "apps/web",
       "artifactTargets": ["web", "gateway"],
@@ -42,7 +36,7 @@
     {
       "id": "connector-provisioning",
       "owner": "services/gateway",
-      "artifactTargets": ["platform", "gateway", "connector", "tenants"],
+      "artifactTargets": ["gateway", "connector", "tenants"],
       "entrypoints": ["https://gateway.spineworkspace.com/api/v1/connectors/catalog"]
     },
     {
@@ -63,6 +57,20 @@
         "https://spineinnovtech.spineworkspace.com"
       ],
       "evidence": "docs/evidence/2026-11-16/production-launch-discovery.md"
+    },
+    {
+      "id": "platform-console",
+      "repository": "NirmalPrinceJ/archive-to-app-bridge-85",
+      "deployment": "Cloudflare Worker spineworkspace-platform (custom domain platform.spineworkspace.com), built in Lovable project 801cd4e6; apps/platform in this repository is frozen (ADR-2026-11-26-02)",
+      "entrypoints": ["https://platform.spineworkspace.com"],
+      "evidence": "docs/evidence/2026-11-26/live-frontend-inventory.md"
+    },
+    {
+      "id": "account-success-workbench",
+      "repository": "NirmalPrinceJ/account-success",
+      "deployment": "Cloudflare Worker spineworkspace-account-success (custom domain cs.spineworkspace.com), built in Lovable project 7961e42c",
+      "entrypoints": ["https://cs.spineworkspace.com"],
+      "evidence": "docs/evidence/2026-11-26/live-frontend-inventory.md"
     }
   ],
   "knownGaps": [

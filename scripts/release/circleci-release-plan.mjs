@@ -27,7 +27,13 @@ export const BACKEND_SERVICES = [
   "tenants",
   "gateway",
 ];
-export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "platform"];
+export const SERVICES = [...BACKEND_SERVICES, "marketing", "web"];
+
+// platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02). apps/platform deploys to
+// the same Worker, so releasing it would overwrite the live console. It stays frozen until it is retired.
+export const FROZEN_RELEASE_TARGETS = Object.freeze({
+  platform: "apps/platform is frozen: platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02)",
+});
 
 // A binding to a newly introduced named entrypoint cannot be uploaded until
 // its provider is live. These edges order the explicitly reviewed batch only;
@@ -37,7 +43,6 @@ export const RELEASE_DEPENDENCIES = Object.freeze({
   "context-fetch": ["pipeline"],
   web: ["pipeline", "gateway"],
   marketing: ["web"],
-  platform: ["gateway"],
   gateway: ["connector", "tenants"],
   connector: ["loader"],
 });
@@ -72,6 +77,7 @@ export const FOUNDATIONAL_FABRIC_SERVICES = new Set([
 export const INTERNAL_SERVICES = new Set(["conformance"]);
 
 export function releaseTarget(target) {
+  if (FROZEN_RELEASE_TARGETS[target]) throw new Error(FROZEN_RELEASE_TARGETS[target]);
   if (target === "mcp-gateway") {
     return { type: "backend", config: "apps/mcp-servers/wrangler.toml" };
   }
@@ -225,10 +231,7 @@ export function selectTargets(changedPaths) {
       targets.add("web");
       continue;
     }
-    if (name.startsWith("apps/platform/")) {
-      targets.add("platform");
-      continue;
-    }
+    if (name.startsWith("apps/platform/")) continue; // frozen: FROZEN_RELEASE_TARGETS.platform
     if (name.startsWith("apps/marketing/")) {
       targets.add("marketing");
       continue;
@@ -264,6 +267,8 @@ export function requireCommitSha(sha) {
 
 export function explicitReleaseTargets(value) {
   const targets = typeof value === "string" ? value.split(",").map(s => s.trim()) : [];
+  const frozen = targets.find(s => FROZEN_RELEASE_TARGETS[s]);
+  if (frozen) throw new Error(FROZEN_RELEASE_TARGETS[frozen]);
   if (!targets.length || targets.some(s => !SERVICES.includes(s)))
     throw new Error("release_services must list registered production services");
   if (new Set(targets).size !== targets.length) throw new Error("Duplicate release target");

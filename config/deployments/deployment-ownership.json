@@ -205,8 +205,8 @@
       "tier": "control-app",
       "path": "apps/platform",
       "config": "apps/platform/wrangler.jsonc",
-      "releaseTarget": true,
-      "note": "Platform control app; a frontend over the Platform contract."
+      "releaseTarget": false,
+      "note": "Frozen (ADR-2026-11-26-02): platform.spineworkspace.com is served by the Lovable Platform console (NirmalPrinceJ/archive-to-app-bridge-85) on the same Worker; this app must not be released until it is retired."
     },
     {
       "id": "vercel-gateway",
