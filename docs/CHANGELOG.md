@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-26 — Six applications: Agentic Home established, Monitor folded into Admin (ADR-2026-11-26-05)
+
+- The repository now has the founder's six applications: `apps/web`, `apps/platform`, `apps/agentic-home`,
+  `apps/admin`, `apps/marketing` and `apps/docs`.
+- `apps/agentic-home` is new. Its only page says it is not open yet and links to the Workbench Twin home. It has no
+  data, no session, no route and no deployer.
+- Monitor's screens moved with history into Admin under `/monitor`, behind Admin's operator-gated layout, with a
+  Monitor group in Admin's navigation. `apps/monitor` is removed.
+- `docs/plans/2026-11-26-six-application-structure-inventory.md` maps every app, Worker, package, infrastructure,
+  configuration, script, test and docs folder onto the canonical structure, with the next pull requests.
+- Proof:
+  - `apps/admin`: tsc clean, vitest 82 pass, `next build` with nine `/monitor` routes.
+  - `apps/agentic-home`: tsc clean, vitest 1 pass, `next build` passes.
+  - Frozen offline install, product-surface ownership and the component baseline pass.
+- Boundary: no Worker, host, DNS, secret or deploy change. The `src/` layouts inside apps, service boundaries and
+  package groups are mapped, not moved.
+- Trace: SPINE-OPS
+- Evidence: docs/plans/2026-11-26-six-application-structure-inventory.md
+
 ## 2026-11-26 — Apps and services normalized: admin console renamed, mcp-gateway moved to services/, dead apps archived (layout plan PR 2 of 3)
 
 - Renamed `apps/platform-console/` → `apps/admin/` (`@spineworkspace/admin`) and updated ownership catalogs, design-system entrypoint checks, governance component inventory, conformance exclusion, `knip.json`, `vitest.config.mts`, `packages/workbench-config/`, `packages/projection-engine/`, and `pnpm-lock.yaml` (`--frozen-lockfile --offline`).

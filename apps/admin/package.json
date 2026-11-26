@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@spineworkspace/config": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
     "@spineworkspace/operator-auth": "workspace:*",
     "@tailwindcss/postcss": "^4.1.9",

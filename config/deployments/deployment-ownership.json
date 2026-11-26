@@ -620,8 +620,8 @@
         "reason": "Internal admin console app; no deployment configuration or deployer in this repository."
       },
       {
-        "path": "apps/monitor",
-        "reason": "Read-only operator monitor app (ADR-2026-11-26-04); no deployment configuration or deployer in this repository."
+        "path": "apps/agentic-home",
+        "reason": "Agentic AI Workspace (ADR-2026-11-26-05); no deployment configuration or deployer in this repository yet."
       }
     ]
   }

@@ -1,6 +1,6 @@
 # ADR-2026-11-26-04: Repository layout, capability allocation and the Spineworkspace-ui-wire build path
 
-**Status:** Accepted
+**Status:** Accepted; decisions 2 and 5 amended by [ADR-2026-11-26-05](ADR-2026-11-26-05-six-applications-canonical-structure.md) (Agentic Home is an application; Monitor is a section of Admin)
 **Date:** 2026-11-26
 **Decider:** Founder. The founder approved the layout plan, `docs/plans/2026-11-26-repository-layout-and-capability-allocation.md`, and asked on the same day for the repository organization to be completed.
 

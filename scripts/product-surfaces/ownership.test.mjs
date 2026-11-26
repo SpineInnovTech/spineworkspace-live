@@ -16,8 +16,10 @@ test('keeps headless platform, customer UI, operator Console and Workbench as di
   assert.equal(byId['platform-console'].source, 'apps/admin');
   assert.equal(byId.workbench.source, 'apps/web');
   assert.equal(byId['platform-console'].authority, 'operator');
-  assert.equal(byId.monitor.source, 'apps/monitor');
-  assert.equal(byId.monitor.authority, 'operator');
+  // Six applications (ADR-2026-11-26-05): Agentic Home is its own app; Monitor is a section of Admin.
+  assert.equal(byId['agentic-home'].source, 'apps/agentic-home');
+  assert.equal(byId['agentic-home'].authority, 'membership-projection');
+  assert.equal(byId.monitor, undefined);
   assert.equal(byId.platform.authority, 'tenant-workspace');
 });
 
@@ -33,18 +35,20 @@ test('rejects merged UI owners, a second shared implementation and customer oper
   assert.ok(validateOwnership(duplicate).length);
 });
 
-test('source layouts retain distinct authority, and the operator apps share one operator check', async () => {
-  const [customer, operator, monitor] = await Promise.all([
+test('source layouts retain distinct authority, and Monitor sits behind Admin\'s operator check', async () => {
+  const [customer, operator] = await Promise.all([
     readFile(path.join(root, 'apps/platform/app/(shell)/layout.tsx'), 'utf8'),
     readFile(path.join(root, 'apps/admin/src/app/(console)/layout.tsx'), 'utf8'),
-    readFile(path.join(root, 'apps/monitor/src/app/(monitor)/layout.tsx'), 'utf8'),
   ]);
+  // Monitor's pages live under Admin's operator-gated (console) layout (ADR-2026-11-26-05).
+  await readFile(path.join(root, 'apps/admin/src/app/(console)/monitor/estate/page.tsx'), 'utf8');
+  await assert.rejects(readFile(path.join(root, 'apps/monitor/package.json'), 'utf8'));
   assert.match(customer, /await getViewer\(/);
   assert.match(customer, /operatorConsoleNavigation\(process\.env\.PLATFORM_CONSOLE_URL\)/);
   assert.doesNotMatch(customer, /CONTROL_NAV_GROUP/);
   // The legacy Control Board left Platform (ADR-2026-11-26-04).
   await assert.rejects(readFile(path.join(root, 'apps/platform/app/(control)/layout.tsx'), 'utf8'));
-  for (const layout of [operator, monitor]) {
+  for (const layout of [operator]) {
     assert.match(layout, /@spineworkspace\/operator-auth\/server-session/);
     assert.match(layout, /await resolveOperatorForPage\(/);
     assert.match(layout, /if \(!resolution\.ok\)/);

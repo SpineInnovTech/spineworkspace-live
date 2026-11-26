@@ -6,9 +6,9 @@
   "groups": {
     "apps": [
       "admin",
+      "agentic-home",
       "docs",
       "marketing",
-      "monitor",
       "platform",
       "web"
     ],

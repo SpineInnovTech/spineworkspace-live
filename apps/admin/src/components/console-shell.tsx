@@ -6,14 +6,29 @@ import type { SupportAccessState } from "@spineworkspace/operator-auth/support-a
 import { SURFACE_GROUPS } from "@/lib/surfaces/registry";
 import { ConsoleNav, ConsoleNavCompact, type NavGroup } from "./console-nav";
 
-const NAV_GROUPS: NavGroup[] = SURFACE_GROUPS.map((entry) => ({
-  group: entry.group,
-  items: entry.surfaces.map((surface) => ({
-    id: surface.id,
-    path: surface.path,
-    title: surface.title,
+/**
+ * Monitor is Admin's read-only section (ADR-2026-11-26-05): architecture notes
+ * and the recorded estate. Its pages read nothing live and change nothing.
+ */
+export const MONITOR_NAV_GROUP: NavGroup = {
+  group: "Monitor",
+  items: [
+    { id: "monitor-estate", path: "/monitor/estate", title: "Estate Hub" },
+    { id: "monitor-architecture", path: "/monitor/architecture", title: "Architecture" },
+  ],
+};
+
+const NAV_GROUPS: NavGroup[] = [
+  ...SURFACE_GROUPS.map((entry) => ({
+    group: entry.group,
+    items: entry.surfaces.map((surface) => ({
+      id: surface.id,
+      path: surface.path,
+      title: surface.title,
+    })),
   })),
-}));
+  MONITOR_NAV_GROUP,
+];
 
 export function ConsoleShell({
   actor,

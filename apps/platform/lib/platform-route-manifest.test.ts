@@ -94,7 +94,7 @@ describe("navigation catalog", () => {
     expect(byPath.get("/context/sources")).toMatchObject({ kind: "redirect", redirectsTo: "/context" });
     expect(byPath.get("/marketplace")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });
     expect(byPath.get("/governance")).toMatchObject({ kind: "redirect", redirectsTo: "/govern/approvals" });
-    // Architecture and estate moved to apps/monitor (ADR-2026-11-26-04).
+    // Architecture and estate moved to the Monitor section of apps/admin (ADR-2026-11-26-05).
     expect(byPath.has("/architecture")).toBe(false);
     expect(byPath.has("/estate")).toBe(false);
   });

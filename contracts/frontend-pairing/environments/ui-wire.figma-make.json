@@ -27,7 +27,7 @@
         "platform": "platform.spineworkspace.com",
         "agenticHome": "ai.spineworkspace.com",
         "admin": "admin.spineworkspace.com",
-        "monitor": "monitor.spineworkspace.com"
+        "docs": "docs.spineworkspace.com"
       },
       "targetStatus": "Design-preview UI source only; monorepo apps/* in SpineInnovTech/spineworkspace-live own production wiring, One Auth, Gateway integration, and deployment."
     }
@@ -35,9 +35,9 @@
   "surfaceMapping": {
     "apps/platform": "apps/platform",
     "apps/workbench": "apps/web",
-    "apps/ai": "apps/web (Twin home AI layer per no apps/ai-home capability decision)",
+    "apps/ai": "apps/agentic-home (ADR-2026-11-26-05)",
     "apps/admin": "apps/admin",
-    "apps/monitor": "apps/monitor",
+    "apps/monitor": "apps/admin (Monitor section, ADR-2026-11-26-05)",
     "apps/web": "apps/marketing"
   },
   "platform": {
