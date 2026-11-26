@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TWIN_HOME_ROUTE } from "../console-navigation";
 import { owningHref, resolveOwningSurface } from "./owning-surface";
 
 function ids(start: number, end: number) {
@@ -65,5 +66,10 @@ describe("screen catalog owning surfaces", () => {
       expect(resolveOwningSurface(id)).toEqual({ kind: "missing" });
       expect(owningHref(resolveOwningSurface(id))).toBeNull();
     }
+  });
+
+  it("opens the Twin screen in the Workbench, not a removed console route", () => {
+    expect(resolveOwningSurface("S277")).toEqual({ kind: "workbench", href: TWIN_HOME_ROUTE });
+    expect(TWIN_HOME_ROUTE).toMatch(/^https:\/\/app\.[^/]+\/workspace\/twin$/);
   });
 });

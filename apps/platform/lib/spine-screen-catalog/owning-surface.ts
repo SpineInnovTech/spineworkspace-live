@@ -6,6 +6,8 @@
  * have stays missing. Nothing here grants access or invents a record.
  */
 
+import { TWIN_HOME_ROUTE } from "../console-navigation";
+
 export type OwningSurface =
   | { kind: "auth"; mode: "login" | "signup"; href: string | null }
   | { kind: "onboarding"; href: "/onboarding" }
@@ -44,9 +46,12 @@ const TENANT_CONFIG_HREFS: Record<string, string> = {
   S271: "/configuration",
 };
 
-/** Workbench screens from 1b8cfab whose owning route exists in this console. */
+/**
+ * Workbench screens from 1b8cfab whose owning route exists. The Twin home left
+ * this console for the Workbench (ADR-2026-11-26-04), so S277 opens it there.
+ */
 const WORKBENCH_HREFS: Record<string, string> = {
-  S277: "/intelligence/twin",
+  S277: TWIN_HOME_ROUTE,
   S354: "/my-work",
   S356: "/govern/approvals",
   S368: "/knowledge",
