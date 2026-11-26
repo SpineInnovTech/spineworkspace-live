@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const readQuery = vi.fn();
 
-vi.mock("./pool", () => ({
+vi.mock("@spineworkspace/operator-auth/pool", () => ({
   isDatabaseConfigured: () => true,
   readQuery: (...args: unknown[]) => readQuery(...args),
 }));

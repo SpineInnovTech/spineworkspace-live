@@ -25,13 +25,6 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/settings", "Administration"],
   ["/admin", "Control Board"],
   ["/admin/capabilities", "Control Board"],
-  ["/architecture", "Documentation"],
-  ["/estate", "Operator planning"],
-  ["/estate/capabilities", "Operator planning"],
-  ["/estate/commercial", "Operator planning"],
-  ["/estate/cumulative-plan", "Operator planning"],
-  ["/estate/intelligence", "Operator planning"],
-  ["/estate/pricing", "Operator planning"],
   ["/adaptation", "Console"],
   ["/audit", "Console"],
   ["/automations", "Console"],
@@ -77,7 +70,6 @@ const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/governance", "/govern/approvals"],
   ["/platform", "/overview"],
   ["/platform/api-keys", "/developers/keys"],
-  ["/tailadmin-architecture", "/architecture"],
   ["/onboarding", "/"],
 ];
 

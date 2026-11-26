@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { requireScope } from "@/lib/operator/authority";
-import { callerAuthorization, resolveOperatorForPage } from "@/lib/operator/server-session";
+import { requireScope } from "@spineworkspace/operator-auth/authority";
+import { callerAuthorization, resolveOperatorForPage } from "@spineworkspace/operator-auth/server-session";
 import { SURFACE_BY_ID } from "@/lib/surfaces/registry";
 import { DenialScreen } from "./denial-screen";
 import { SurfaceView } from "./surface-view";

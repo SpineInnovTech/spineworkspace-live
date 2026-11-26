@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@spineworkspace/design-system/primitives";
 
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
 
 // 13 role-based workbenches — common shell, different AI capabilities
@@ -324,7 +324,7 @@ export function CapabilityArchitecture() {
         {/* Common shell visualization */}
         <div className="mt-8 rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={consoleRecordTitleClass}>Common shell — every user gets this</div>
+            <div className={recordTitleClass}>Common shell — every user gets this</div>
             <span className="rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background">Shared across all 13 · no extra cost</span>
           </div>
           <div className="mt-4 grid grid-cols-12 gap-3">
@@ -364,7 +364,7 @@ export function CapabilityArchitecture() {
       {viewMode === "grid" && (
         <div className="px-4 pb-4 lg:px-6">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className={consoleRecordTitleClass}>13 role workbenches — click to see AI capabilities</h2>
+            <h2 className={recordTitleClass}>13 role workbenches — click to see AI capabilities</h2>
             <span className="hidden sm:inline text-sm leading-6 text-muted-foreground">Tool plane = CRUD · Cognitive plane = AI (the SKU)</span>
           </div>
 
@@ -433,7 +433,7 @@ export function CapabilityArchitecture() {
 
                 <div className="mt-6 grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-6 rounded-lg border border-border bg-muted p-4">
-                    <div className={consoleRecordTitleClass}>Tool plane — included</div>
+                    <div className={recordTitleClass}>Tool plane — included</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">CRUD, create/update/close, log activity. Table stakes — every tier gets this.</div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {Array.from({ length: selected.toolCount }).map((_, i) => (
@@ -455,14 +455,14 @@ export function CapabilityArchitecture() {
                 </div>
 
                 <div className="mt-4 rounded-lg border border-border bg-card p-4 shadow-sm">
-                  <div className={consoleRecordTitleClass}>How to sell this workbench standalone</div>
+                  <div className={recordTitleClass}>How to sell this workbench standalone</div>
                   <div className="mt-2 grid grid-cols-12 gap-3">
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-4">
-                      <div className={consoleRecordTitleClass}>Deploy</div>
+                      <div className={recordTitleClass}>Deploy</div>
                       <div className="mt-1 text-sm leading-6 text-muted-foreground">{selected.label.toLowerCase()}.spineworkspace.com — same shell, filtered Work nav, tenant-isolated data</div>
                     </div>
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-muted p-4">
-                      <div className={consoleRecordTitleClass}>Gate</div>
+                      <div className={recordTitleClass}>Gate</div>
                       <div className="mt-1 text-sm leading-6 text-muted-foreground">Descope auth + entitlement check: does tenant have {selected.id} + cognitive tier?</div>
                     </div>
                     <div className="col-span-12 md:col-span-4 rounded-lg bg-primary/10 p-4 ring-1 ring-primary/30">
@@ -475,7 +475,7 @@ export function CapabilityArchitecture() {
 
               <div className="col-span-12 lg:col-span-4 space-y-4">
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-                  <div className={consoleRecordTitleClass}>Commercial packaging</div>
+                  <div className={recordTitleClass}>Commercial packaging</div>
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center justify-between rounded-lg bg-muted p-4">
                       <span className="text-sm leading-6 font-medium text-foreground">Tool only</span>
@@ -512,7 +512,7 @@ export function CapabilityArchitecture() {
           <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 className={consoleRecordTitleClass}>Commercial tiers — charge by AI, not by workbench</h2>
+                <h2 className={recordTitleClass}>Commercial tiers — charge by AI, not by workbench</h2>
                 <p className="mt-2 max-w-[640px] text-sm leading-6 text-muted-foreground">Tool plane is free (gets them in). Cognitive plane is the product. Tiers unlock more AI capabilities, not more workbenches — though Enterprise bundles all 13.</p>
               </div>
               <span className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground">AI is the SKU</span>
@@ -555,7 +555,7 @@ export function CapabilityArchitecture() {
 
             <div className="mt-6 grid grid-cols-12 gap-4">
               <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-muted p-4">
-                <div className={consoleRecordTitleClass}>How it works — one shell, entitlements unlock AI</div>
+                <div className={recordTitleClass}>How it works — one shell, entitlements unlock AI</div>
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-sm leading-6">
                   <span className="rounded-full bg-card px-3 py-2 font-medium text-foreground ring-1 ring-border">User logs in → Descope</span>
                   <span className="text-muted-foreground">→</span>
@@ -565,11 +565,11 @@ export function CapabilityArchitecture() {
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-3">
                   <div className="rounded-lg bg-card p-4 ring-1 ring-border">
-                    <div className={consoleRecordTitleClass}>Free user</div>
+                    <div className={recordTitleClass}>Free user</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">Sees shell + 1 role&apos;s tool plane. No AI. Wedge to upgrade.</div>
                   </div>
                   <div className="rounded-lg bg-card p-4 ring-1 ring-border">
-                    <div className={consoleRecordTitleClass}>Pro user</div>
+                    <div className={recordTitleClass}>Pro user</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">3 roles + 3-4 AI features per role. $199/mo. Most will land here.</div>
                   </div>
                   <div className="rounded-lg bg-primary p-4 text-primary-foreground">
@@ -592,7 +592,7 @@ export function CapabilityArchitecture() {
           </div>
 
           <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
-            <h3 className={consoleRecordTitleClass}>Standalone deployments — same shell, filtered Work</h3>
+            <h3 className={recordTitleClass}>Standalone deployments — same shell, filtered Work</h3>
             <p className="mt-2 max-w-[720px] text-sm leading-6 text-muted-foreground">Each role can deploy as standalone (sales.spineworkspace.com) without forking code. It&apos;s the same Next.js app — middleware checks hostname → resolves role → filters Work nav → checks entitlements → renders. Data isolated by tenant header. One codebase, 13 deployments, zero duplication.</p>
             <div className="mt-4 grid grid-cols-12 gap-3">
               {[

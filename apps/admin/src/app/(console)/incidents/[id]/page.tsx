@@ -12,8 +12,8 @@ import {
   PlatformBadge,
 } from "@spineworkspace/design-system/primitives";
 import { DenialScreen } from "@/components/denial-screen";
-import { requireScope } from "@/lib/operator/authority";
-import { resolveOperatorForPage } from "@/lib/operator/server-session";
+import { requireScope } from "@spineworkspace/operator-auth/authority";
+import { resolveOperatorForPage } from "@spineworkspace/operator-auth/server-session";
 import { loadIncidentTrace } from "@/lib/surfaces/incident-trace";
 
 export const dynamic = "force-dynamic";

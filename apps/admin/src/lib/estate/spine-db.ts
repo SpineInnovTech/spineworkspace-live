@@ -13,7 +13,7 @@
  */
 
 import "server-only";
-import { readQuery, isDatabaseConfigured } from "./pool";
+import { readQuery, isDatabaseConfigured } from "@spineworkspace/operator-auth/pool";
 
 export type RelationState = "populated" | "empty" | "absent" | "unavailable" | "not-configured";
 

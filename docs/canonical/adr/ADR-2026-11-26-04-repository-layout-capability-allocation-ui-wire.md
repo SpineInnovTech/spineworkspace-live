@@ -22,14 +22,14 @@ UIs are being rebuilt from [`NirmalPrinceJ/Spineworkspace-ui-wire`](https://gith
 
 1. **The layout.**
 
-   | Folder       | Holds                                                                              |
-   | ------------ | ---------------------------------------------------------------------------------- |
-   | `apps/`      | `web`, `platform`, `admin`, `marketing`, `docs`; `monitor` once decision 5 is made |
-   | `services/`  | Every Worker                                                                       |
-   | `packages/`  | Shared libraries                                                                   |
-   | `infra/`     | Terraform, Docker, secrets and infrastructure configuration                        |
-   | `config/`    | The one configuration root                                                         |
-   | `contracts/` | Cross-repository contracts                                                         |
+   | Folder       | Holds                                                       |
+   | ------------ | ----------------------------------------------------------- |
+   | `apps/`      | `web`, `platform`, `admin`, `monitor`, `marketing`, `docs`  |
+   | `services/`  | Every Worker                                                |
+   | `packages/`  | Shared libraries                                            |
+   | `infra/`     | Terraform, Docker, secrets and infrastructure configuration |
+   | `config/`    | The one configuration root                                  |
+   | `contracts/` | Cross-repository contracts                                  |
 
    `sql-migrations/`, `docs/`, `scripts/`, `tests/`, `tools/`, `patches/`, `vitest-stubs/` and `data/` stay where they are.
 
@@ -63,15 +63,19 @@ UIs are being rebuilt from [`NirmalPrinceJ/Spineworkspace-ui-wire`](https://gith
 
    Because `CONTROL_NAV_GROUP` is gone, a platform owner now sees platform administration. The operator link-out to the external console (`operatorConsoleNavigation`) is unchanged.
 
-5. **Architecture and estate move to `apps/monitor`: stopped, by the plan's rule.**
-   - What moves: `app/architecture`, `app/tailadmin-architecture`, `app/estate/*`, `components/estate` and the two architecture components. Nothing outside these files imports them.
-   - Why it stopped: they import two Platform modules that other code also uses:
-     - `requirePlatformOwner` from `lib/server/viewer.ts`, used by 54 other files;
-     - `consoleRecordTitleClass` from `components/console/console-fields.tsx`, used by 41 other files.
-   - The plan forbids copying them. A separate operator app also needs an operator check like `apps/admin/src/lib/operator`, and copying that is forbidden too.
-   - The move needs one decision, and stays in Platform until it is made:
-     - **(a)** extract the operator check into a shared package used by Admin and Monitor;
-     - **(b)** host Monitor as a read-only section of `apps/admin` until a separate deployment is needed.
+5. **Architecture and estate move to `apps/monitor`, with one shared operator check.**
+   - What moved: `app/architecture`, `app/tailadmin-architecture`, `app/estate/*`, `components/estate` and the two architecture components, with history (`git mv`). Nothing outside them imported them.
+   - The move first stopped on the plan's no-copy rule. The screens used Platform's `requirePlatformOwner`, and a separate operator app needs an operator check like Admin's. The founder chose option (a) of the two offered: a shared package. The other option was a read-only section inside Admin.
+   - `packages/operator-auth` (`@spineworkspace/operator-auth`, private) now holds Admin's operator check, moved with history:
+     - credential verification, identity, roles and scopes;
+     - support access and the server-session adapter;
+     - the operator database pool.
+
+     Admin and Monitor both import it; nothing is copied.
+
+   - `apps/monitor` is a Next app on the Admin pattern. Every page sits behind `resolveOperatorForPage()` and is read-only.
+   - The estate banner's link to the removed `/control` was dropped. The record-title style is a Monitor type-scale constant (`recordTitleClass`), not an import from Platform.
+   - Monitor is registered as an operator surface in `config/product-surfaces.json` and the deployment registries. `monitor.spineworkspace.com` has no route yet.
 
 6. **Spineworkspace-ui-wire is the UI build path.** Build order: Platform first, then the Workbench.
    - In each app, UI code is kept apart from wiring: sign-in, Gateway and SDK calls, server routes, data and governance. A regenerated screen can then replace an old one without touching authority.
@@ -87,7 +91,18 @@ UIs are being rebuilt from [`NirmalPrinceJ/Spineworkspace-ui-wire`](https://gith
 
 ## Verification
 
-- `apps/platform`: `tsc --noEmit` is clean, and `vitest` passes 903 of 903 tests in 150 files.
+- `tsc --noEmit` is clean for `apps/platform`, `apps/admin`, `apps/monitor` and `packages/operator-auth`.
+- `vitest` passes:
+
+  | Project                  | Tests                               |
+  | ------------------------ | ----------------------------------- |
+  | `apps/platform`          | 895, after 8 moved with the screens |
+  | `apps/monitor`           | 8                                   |
+  | `apps/admin`             | 73                                  |
+  | `packages/operator-auth` | 16                                  |
+
+- `next build` succeeds for Platform, Admin and Monitor.
+- The lockfile gained only the two new importers and Admin's workspace link (71 lines, edited by hand), and `pnpm install --frozen-lockfile --offline` passes.
 - No remaining file imports a removed module.
 - The route manifest test confirms every redirect lands on a page that renders.
 - The removals, with their restore commits, are in [`docs/operations/archived-folders.md`](../../operations/archived-folders.md).

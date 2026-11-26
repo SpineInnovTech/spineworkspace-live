@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ConsoleShell } from "@/components/console-shell";
 import { DenialScreen } from "@/components/denial-screen";
-import { resolveOperatorForPage } from "@/lib/operator/server-session";
+import { resolveOperatorForPage } from "@spineworkspace/operator-auth/server-session";
 
 export const dynamic = "force-dynamic";
 

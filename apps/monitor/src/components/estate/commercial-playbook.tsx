@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@spineworkspace/design-system/primitives";
 
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
 
 // Commercial portfolio - grouped by monetization potential, not hosting
@@ -161,7 +161,7 @@ export function CommercialPlaybook() {
           <div className="col-span-12 md:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className={consoleRecordTitleClass}>What you have today</div>
+                <div className={recordTitleClass}>What you have today</div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-[11px] font-medium text-[var(--success-muted-foreground)] ring-1 ring-success/30">
                     19 listed · Cloudflare · traffic not measured
@@ -192,7 +192,7 @@ export function CommercialPlaybook() {
       {/* Portfolio — grouped by commercial potential */}
       <div id="portfolio" className="px-4 py-4 lg:px-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className={consoleRecordTitleClass}>Portfolio — grouped by how you sell it</h2>
+          <h2 className={recordTitleClass}>Portfolio — grouped by how you sell it</h2>
           <span className="text-sm leading-6 text-muted-foreground">Recorded prices. Scores are not a current measurement.</span>
         </div>
 
@@ -272,7 +272,7 @@ export function CommercialPlaybook() {
 
       {/* Three paths */}
       <div id="paths" className="px-4 py-4 lg:px-6">
-        <h2 className={consoleRecordTitleClass}>Three paths — pick one, don&apos;t merge</h2>
+        <h2 className={recordTitleClass}>Three paths — pick one, don&apos;t merge</h2>
         <p className="mt-2 max-w-[720px] text-sm leading-6 text-muted-foreground">
           All three keep codebases separate. Difference is how customers experience them: 4 logins (A), 1 login via gateway (B), or 1 codebase eventually (C). Start with A, graduate to B, harvest to C.
         </p>
@@ -334,7 +334,7 @@ export function CommercialPlaybook() {
                 </ul>
               </div>
               <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-                <div className={consoleRecordTitleClass}>Cons</div>
+                <div className={recordTitleClass}>Cons</div>
                 <ul className="mt-3 space-y-2">
                   {path.cons.map((con) => (
                     <li key={con} className="flex gap-2 text-sm leading-6 text-muted-foreground">
@@ -344,7 +344,7 @@ export function CommercialPlaybook() {
                 </ul>
               </div>
               <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-                <div className={consoleRecordTitleClass}>What you need to build</div>
+                <div className={recordTitleClass}>What you need to build</div>
                 <div className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
                   {path.id === "standalone" && (
                     <>
@@ -409,7 +409,7 @@ export function CommercialPlaybook() {
             </div>
 
             <div className="mt-4 rounded-lg border border-border bg-muted p-4 text-foreground">
-              <div className={consoleRecordTitleClass}>What you DON&apos;T need</div>
+              <div className={recordTitleClass}>What you DON&apos;T need</div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {["No DB merge", "No monorepo", "No rewrite", "No unified UI", "No migration"].map((t) => (
                   <span key={t} className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">{t}</span>
@@ -421,7 +421,7 @@ export function CommercialPlaybook() {
 
           <div className="col-span-12 lg:col-span-5 space-y-4">
             <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-              <h4 className={consoleRecordTitleClass}>Pricing architecture</h4>
+              <h4 className={recordTitleClass}>Pricing architecture</h4>
               <div className="mt-4 space-y-3">
                 <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-baseline justify-between">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@spineworkspace/design-system/primitives";
 
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
 
 const MONTHS = [
@@ -251,7 +251,7 @@ export function CumulativePlan() {
               </div>
             </div>
             <div className="shrink-0 rounded-lg border border-border bg-background p-4">
-              <div className={consoleRecordTitleClass}>Recorded notes · not rechecked</div>
+              <div className={recordTitleClass}>Recorded notes · not rechecked</div>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-card px-3 py-3 ring-1 ring-border">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">GitHub repos</div>
@@ -289,7 +289,7 @@ export function CumulativePlan() {
 
           <div className="mt-6 rounded-lg border border-border bg-background p-4">
             <div className="flex items-center justify-between">
-              <div className={consoleRecordTitleClass}>Commits per month — spineworkspace-live (the monorepo)</div>
+              <div className={recordTitleClass}>Commits per month — spineworkspace-live (the monorepo)</div>
               <div className="text-sm leading-6 text-muted-foreground">Dec 63 · Jan 8 · Feb 45 · Mar 313 · Apr 637 · May 124 · Jun 588 · Jul 526 · Aug 416 · Sep 755 · Oct 1,786 · Nov 200</div>
             </div>
             <div className="mt-3 flex items-end gap-1.5">
@@ -520,7 +520,7 @@ export function CumulativePlan() {
 
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-              <div className={consoleRecordTitleClass}>How we&apos;ll know it&apos;s real</div>
+              <div className={recordTitleClass}>How we&apos;ll know it&apos;s real</div>
               <ul className="mt-2 space-y-1.5 text-sm leading-6 text-foreground">
                 <li className="flex gap-2"><span className="text-success-muted-foreground">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:gateway-bindings</code> green on every PR</span></li>
                 <li className="flex gap-2"><span className="text-success-muted-foreground">✓</span> <span><code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:spine-schema</code> + <code className="rounded bg-muted px-1 py-0.5 text-[11px]">verify:intelligence-govern</code> green</span></li>
@@ -529,7 +529,7 @@ export function CumulativePlan() {
               </ul>
             </div>
             <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-              <div className={consoleRecordTitleClass}>What we will NOT do</div>
+              <div className={recordTitleClass}>What we will NOT do</div>
               <ul className="mt-2 space-y-1.5 text-sm leading-6 text-foreground">
                 <li className="flex gap-2"><span className="text-muted-foreground">—</span> <span>Redesign Capability → Governance → Hermes (strongest part, per canon §5)</span></li>
                 <li className="flex gap-2"><span className="text-muted-foreground">—</span> <span>Rename DepartmentWorkbench (hostname/CORS, 315 files — bad trade)</span></li>

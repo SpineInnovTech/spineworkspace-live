@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@spineworkspace/design-system/primitives";
 
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
 
 const INTELLIGENCE_PROVIDERS = [
@@ -79,7 +79,7 @@ export function IntelligenceMemory() {
           <div className="col-span-12 lg:col-span-6 rounded-lg border border-border bg-card p-4 shadow-sm">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[11px]">◐</span>
-              <div className={consoleRecordTitleClass}>Intelligence — rented</div>
+              <div className={recordTitleClass}>Intelligence — rented</div>
               <span className="ml-auto rounded-full bg-foreground px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-background">Ephemeral</span>
             </div>
             <div className="mt-4">
@@ -147,7 +147,7 @@ export function IntelligenceMemory() {
         {/* Architecture — how it works */}
         <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={consoleRecordTitleClass}>Architecture — how rented intelligence meets owned memory</div>
+            <div className={recordTitleClass}>Architecture — how rented intelligence meets owned memory</div>
             <Button type="button" size="sm" variant={showMemory ? "default" : "outline"} aria-pressed={showMemory} onClick={() => setShowMemory(!showMemory)}>
               {showMemory ? "Hide memory layer" : "Show memory layer"}
             </Button>
@@ -234,7 +234,7 @@ export function IntelligenceMemory() {
       {/* Comparison table */}
       <div className="px-4 pb-4 lg:px-6">
         <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-          <div className={consoleRecordTitleClass}>Rented vs Owned — side by side</div>
+          <div className={recordTitleClass}>Rented vs Owned — side by side</div>
           <div className="mt-4 overflow-hidden rounded-lg border border-border">
             <div className="grid grid-cols-12 gap-0 bg-muted text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               <div className="col-span-4 p-3">Aspect</div>
@@ -251,7 +251,7 @@ export function IntelligenceMemory() {
           </div>
           <div className="mt-4 grid grid-cols-12 gap-3">
             <div className="col-span-12 sm:col-span-6 rounded-lg bg-muted p-4">
-              <div className={consoleRecordTitleClass}>What this means for pricing</div>
+              <div className={recordTitleClass}>What this means for pricing</div>
               <div className="mt-1 text-sm leading-6 text-muted-foreground">We don&apos;t charge for intelligence — you already pay OpenAI/Anthropic. We charge for <span className="font-semibold text-foreground">memory & flow</span>: records stored, events processed, continuity preserved. That&apos;s the value we create.</div>
             </div>
             <div className="col-span-12 sm:col-span-6 rounded-lg bg-primary/10 p-4">
@@ -266,7 +266,7 @@ export function IntelligenceMemory() {
       <div className="px-4 pb-4 lg:px-6">
         <div className="grid grid-cols-12 gap-3">
           <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
-            <div className={consoleRecordTitleClass}>Commercial model — we charge for memory, not intelligence</div>
+            <div className={recordTitleClass}>Commercial model — we charge for memory, not intelligence</div>
             <div className="mt-4 grid grid-cols-12 gap-3">
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-border bg-muted p-4">
                 <div className="text-sm font-semibold leading-6 tracking-tight text-muted-foreground">You pay them (intelligence)</div>
@@ -300,7 +300,7 @@ export function IntelligenceMemory() {
             </div>
           </div>
           <div className="col-span-12 lg:col-span-4 rounded-lg border border-border bg-card p-4 shadow-sm">
-            <div className={consoleRecordTitleClass}>Why this wins</div>
+            <div className={recordTitleClass}>Why this wins</div>
             <div className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
               <div className="flex gap-2">
                 <span className="text-primary">→</span>

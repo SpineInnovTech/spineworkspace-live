@@ -618,6 +618,10 @@
       {
         "path": "apps/admin",
         "reason": "Internal admin console app; no deployment configuration or deployer in this repository."
+      },
+      {
+        "path": "apps/monitor",
+        "reason": "Read-only operator monitor app (ADR-2026-11-26-04); no deployment configuration or deployer in this repository."
       }
     ]
   }

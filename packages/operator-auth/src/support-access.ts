@@ -11,7 +11,7 @@
  */
 
 import "server-only";
-import { readQuery, relationExists } from "@/lib/estate/pool";
+import { readQuery, relationExists } from "./pool";
 
 export type SupportAccessScope = "metadata" | "content";
 

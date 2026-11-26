@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/operator/credential", () => ({ verifyCredential: vi.fn() }));
-vi.mock("@/lib/operator/identity-store", () => ({ resolveOperatorIdentity: vi.fn() }));
-vi.mock("@/lib/operator/support-access", () => ({
+vi.mock("@spineworkspace/operator-auth/credential", () => ({ verifyCredential: vi.fn() }));
+vi.mock("@spineworkspace/operator-auth/identity-store", () => ({ resolveOperatorIdentity: vi.fn() }));
+vi.mock("@spineworkspace/operator-auth/support-access", () => ({
   getSupportAccessState: vi.fn(),
   createSupportSession: vi.fn(),
   revokeSupportSession: vi.fn(),
 }));
 
-import { verifyCredential } from "@/lib/operator/credential";
-import { resolveOperatorIdentity } from "@/lib/operator/identity-store";
-import { getSupportAccessState } from "@/lib/operator/support-access";
+import { verifyCredential } from "@spineworkspace/operator-auth/credential";
+import { resolveOperatorIdentity } from "@spineworkspace/operator-auth/identity-store";
+import { getSupportAccessState } from "@spineworkspace/operator-auth/support-access";
 import { GET, POST } from "./route";
 
 const verifyCredentialMock = vi.mocked(verifyCredential);

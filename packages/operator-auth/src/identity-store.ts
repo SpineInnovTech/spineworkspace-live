@@ -11,7 +11,7 @@
  */
 
 import "server-only";
-import { readQuery } from "@/lib/estate/pool";
+import { readQuery } from "./pool";
 import { isOperatorRole, type OperatorRole } from "./roles";
 
 export interface OperatorIdentityRecord {

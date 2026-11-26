@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Banner, PlatformBadge } from "@spineworkspace/design-system/primitives";
-import type { OperatorActor } from "@/lib/operator/authority";
-import { OPERATOR_ROLE_LABELS } from "@/lib/operator/roles";
-import type { SupportAccessState } from "@/lib/operator/support-access";
+import type { OperatorActor } from "@spineworkspace/operator-auth/authority";
+import { OPERATOR_ROLE_LABELS } from "@spineworkspace/operator-auth/roles";
+import type { SupportAccessState } from "@spineworkspace/operator-auth/support-access";
 import { SURFACE_GROUPS } from "@/lib/surfaces/registry";
 import { ConsoleNav, ConsoleNavCompact, type NavGroup } from "./console-nav";
 

@@ -8,6 +8,7 @@
   ],
   "excludedFromPreview": [
     "apps/admin",
+    "apps/monitor",
     "apps/platform",
     "apps/docs"
   ],

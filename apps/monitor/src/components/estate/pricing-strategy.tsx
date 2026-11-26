@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Button } from "@spineworkspace/design-system/primitives";
 
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
 
 const TIERS = [
@@ -194,7 +194,7 @@ export function PricingStrategy() {
         {/* How it works: connectors → pipelines → flow → billing */}
         <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={consoleRecordTitleClass}>How it works — connectors → pipelines → flow → billing</div>
+            <div className={recordTitleClass}>How it works — connectors → pipelines → flow → billing</div>
             <span className="rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background">You pay at the end, not the start</span>
           </div>
           <div className="mt-6 grid grid-cols-12 gap-3">
@@ -271,7 +271,7 @@ export function PricingStrategy() {
       {/* Pricing tiers */}
       <div className="px-4 pb-4 lg:px-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className={consoleRecordTitleClass}>Tiers — base + flow, not per-connector</h2>
+          <h2 className={recordTitleClass}>Tiers — base + flow, not per-connector</h2>
           <span className="hidden sm:inline text-sm leading-6 text-muted-foreground">All tiers: unlimited connectors · pay for flow</span>
         </div>
         <div className="mt-4 grid grid-cols-12 gap-3">
@@ -363,7 +363,7 @@ export function PricingStrategy() {
             </div>
             <div className="col-span-12 lg:col-span-5">
               <div className="rounded-lg border border-border bg-muted p-4">
-                <div className={consoleRecordTitleClass}>Your monthly estimate</div>
+                <div className={recordTitleClass}>Your monthly estimate</div>
                 <div className="mt-4 space-y-2 text-sm leading-6">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Records: {(records / 1000).toLocaleString()}k × $0.50</span>
@@ -415,7 +415,7 @@ export function PricingStrategy() {
         {/* Bottom: what counts as flow */}
         <div className="mt-6 grid grid-cols-12 gap-3">
           <div className="col-span-12 lg:col-span-8 rounded-lg border border-border bg-card p-4 shadow-sm">
-            <div className={consoleRecordTitleClass}>What counts as flow — and what doesn&apos;t</div>
+            <div className={recordTitleClass}>What counts as flow — and what doesn&apos;t</div>
             <div className="mt-4 grid grid-cols-12 gap-3">
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-success/30 bg-success/10 p-4">
                 <div className="text-sm font-semibold leading-6 tracking-tight text-[var(--success-muted-foreground)]">Counts (you pay)</div>
@@ -428,7 +428,7 @@ export function PricingStrategy() {
                 </div>
               </div>
               <div className="col-span-12 sm:col-span-6 rounded-lg border border-border bg-muted p-4">
-                <div className={consoleRecordTitleClass}>Doesn&apos;t count (free)</div>
+                <div className={recordTitleClass}>Doesn&apos;t count (free)</div>
                 <div className="mt-2 space-y-1.5 text-sm leading-6 text-muted-foreground">
                   <div>• Connecting a source (Salesforce, Jira, etc.)</div>
                   <div>• Configuring a pipeline (mapping, filters)</div>
@@ -440,7 +440,7 @@ export function PricingStrategy() {
             </div>
           </div>
           <div className="col-span-12 lg:col-span-4 rounded-lg border border-border bg-card p-4 shadow-sm">
-            <div className={consoleRecordTitleClass}>Number of connectors matters — but not for billing</div>
+            <div className={recordTitleClass}>Number of connectors matters — but not for billing</div>
             <div className="mt-3 text-sm leading-6 text-muted-foreground">
               More connectors = more <span className="font-semibold text-foreground">potential flow</span>, not more cost. A customer with 20 connectors but 100k records pays less than one with 3 connectors and 1M records. That&apos;s correct — value is in data, not connections.
             </div>

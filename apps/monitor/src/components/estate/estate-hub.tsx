@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Button, PageHeader } from "@spineworkspace/design-system/primitives";
 
-import { consoleRecordTitleClass } from "@/components/console/console-fields";
+import { recordTitleClass } from "@/lib/typography";
 
 type CatalogItem = {
   id: number;
@@ -156,7 +156,7 @@ export function EstateHub() {
           <div className="col-span-12 lg:col-span-3">
             <div className="sticky top-4 space-y-4">
               <div className="rounded-lg border border-border bg-card shadow-sm p-4">
-                <h2 className={consoleRecordTitleClass}>How to use them</h2>
+                <h2 className={recordTitleClass}>How to use them</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   You don&apos;t need to rebuild. You need a <span className="font-semibold text-foreground">routing layer</span> that makes the 30 surfaces feel like one product.
                 </p>
@@ -173,7 +173,7 @@ export function EstateHub() {
                   </div>
 
                   <div className="rounded-lg border border-border bg-background p-4">
-                    <div className={consoleRecordTitleClass}>Tier 2 — Unified Dev</div>
+                    <div className={recordTitleClass}>Tier 2 — Unified Dev</div>
                     <div className="mt-1 text-sm leading-6 font-medium text-foreground">Vercel · spineworkspace-live</div>
                     <div className="mt-1 text-sm leading-6 text-muted-foreground">This repo. The <span className="font-semibold">only</span> place to build new workbench UI. All 18 domain workbenches live here as code (packages/workbenches).</div>
                     <div className="mt-2 text-sm font-medium leading-6 text-foreground">→ Build here. Ship to Cloudflare.</div>
@@ -192,7 +192,7 @@ export function EstateHub() {
               </div>
 
               <div className="rounded-lg border border-border bg-card shadow-sm p-4">
-                <h3 className={consoleRecordTitleClass}>3-step playbook</h3>
+                <h3 className={recordTitleClass}>3-step playbook</h3>
                 <ol className="mt-3 space-y-3">
                   <li className="flex gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background">1</span>
@@ -285,7 +285,7 @@ export function EstateHub() {
               {Object.entries(grouped).map(([category, items]) => (
                 <div key={category}>
                   <div className="mb-3 flex items-center gap-2">
-                    <h2 className={consoleRecordTitleClass}>{category}</h2>
+                    <h2 className={recordTitleClass}>{category}</h2>
                     <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">{items.length}</span>
                     <div className="h-px flex-1 bg-muted" />
                   </div>
