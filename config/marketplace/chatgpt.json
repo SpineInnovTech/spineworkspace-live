@@ -18,7 +18,7 @@
   "mcp": {
     "transport": "streamable-http",
     "url": "https://mcp.spineworkspace.com/mcp",
-    "tools_manifest": "services/mcp-connector/server.json"
+    "tools_manifest": "services/mcp-connector/tool-manifest.json"
   },
   "entry": {
     "model": "federated_auth_then_workspace",

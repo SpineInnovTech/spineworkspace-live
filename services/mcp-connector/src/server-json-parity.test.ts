@@ -7,7 +7,7 @@ import { PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS } from "./continuity-bridge";
 // 29 ratified public tools — no fewer, no internal tools leaked.
 describe("server.json manifest parity", () => {
   const manifest = JSON.parse(
-    readFileSync(fileURLToPath(new URL("../server.json", import.meta.url).toString()), "utf8"),
+    readFileSync(fileURLToPath(new URL("../tool-manifest.json", import.meta.url).toString()), "utf8"),
   ) as { tools: { name: string; description?: string }[] };
 
   it("lists exactly the 29 ratified public tools (ADR-2026-09-27-02)", () => {

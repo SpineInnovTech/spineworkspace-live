@@ -10,7 +10,7 @@
  * replaces the source entry points used inside this repository. A published version is never overwritten.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -121,6 +121,30 @@ export function inspectPrivatePackages(registry, readManifest) {
 }
 
 /** The MCP Registry requires server.json name == package.json mcpName, and the npm package and version to match. */
+/**
+ * Every package under packages/ that the registry does not list for publication must carry "private": true, so that
+ * only the public list can ever reach npm. `manifests` is [{ path, manifest }], one per package.json directly under packages/.
+ */
+export function inspectUnlistedPackages(registry, manifests) {
+  const listed = new Set(registry.packages.map((entry) => entry.name));
+  return manifests
+    .filter(({ manifest }) => !listed.has(manifest.name) && manifest.private !== true)
+    .map(
+      ({ path, manifest }) =>
+        `${manifest.name} (${path}) is not on the public list but its package.json lacks "private": true`
+    );
+}
+
+function workspacePackageManifests() {
+  const dir = join(ROOT, "packages");
+  return readdirSync(dir)
+    .filter((name) => existsSync(join(dir, name, "package.json")))
+    .map((name) => ({
+      path: `packages/${name}`,
+      manifest: JSON.parse(readFileSync(join(dir, name, "package.json"), "utf8")),
+    }));
+}
+
 export function inspectServerJson(manifest, server) {
   const problems = [];
   if (manifest.mcpName !== server.name)
@@ -243,6 +267,11 @@ async function main(argv = process.argv.slice(2)) {
     if (privateProblems.length) {
       failed = true;
       for (const problem of privateProblems) process.stdout.write(`FAIL ${problem}\n`);
+    }
+    const unlistedProblems = inspectUnlistedPackages(registry, workspacePackageManifests());
+    if (unlistedProblems.length) {
+      failed = true;
+      for (const problem of unlistedProblems) process.stdout.write(`FAIL ${problem}\n`);
     }
 
     const packed = [];

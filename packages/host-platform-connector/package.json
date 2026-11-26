@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/host-platform-connector",
+  "private": true,
   "version": "0.1.0",
   "description": "Host platform connector for cascade discovery - connects to ChatGPT, Claude, etc. to discover their connected tools",
   "main": "dist/index.js",
