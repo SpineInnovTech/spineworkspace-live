@@ -232,7 +232,7 @@ config/capabilities/mcp-global.json   (L1 registry: every known MCP server, with
 - `pnpm run test:governed-chain`: 15/15 passed *(per the 21 Oct evidence)*.
 - Playwright end-to-end tests.
 - Conformance invariants and gates (GATE-01, 04, 08 and 11 repaired).
-- `scripts/check-evidence.mjs`.
+- `scripts/validate/check-evidence.mjs`.
 
 **[target]**
 - GATE-01 also covers `apps/**`.

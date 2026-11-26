@@ -8,6 +8,6 @@
     "tests/e2e/external-customer-surface.test.ts (Doctrine Guard test → it.todo)",
     "scripts/pre-deploy-verify.sh (V10 check → skipped)"
   ],
-  "replacement": "none — drift discipline now lives in docs/agent-context/AGENT-OPERATING-CONTRACT.md, scripts/check-evidence.mjs, and scripts/check-commit-proof.mjs",
+  "replacement": "none — drift discipline now lives in docs/agent-context/AGENT-OPERATING-CONTRACT.md, scripts/validate/check-evidence.mjs, and scripts/validate/check-commit-proof.mjs",
   "do_not_extend": true
 }

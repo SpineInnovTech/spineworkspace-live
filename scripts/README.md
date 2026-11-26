@@ -2,6 +2,16 @@
 
 Run from **repo root**.
 
+## Layout
+
+Scripts are being grouped into the folders of the canonical structure (ADR-2026-11-26-05,
+`docs/plans/2026-11-26-six-application-structure-inventory.md`). They move one batch at a time, each with every
+reference and its tests:
+
+- `bootstrap/`, `build/`, `deploy/`, `migrate/`, `validate/`, `smoke/`, `reconcile/`, `inventory/`, `maintenance/`.
+- Done: **`validate/`**, every `check-*` and `validate-*` gate and its test.
+- The rest are still flat in this folder until their batch moves.
+
 | Script                                      | Purpose                                                                                                                                                                                                                                        |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **cloudflare-deploy-worker.sh**             | Deploy a single Worker (`./scripts/cloudflare-deploy-worker.sh gateway production`)                                                                                                                                                            |
@@ -18,7 +28,7 @@ Run from **repo root**.
 | **run-adaptive-spine-migration.sh**         | Run Adaptive Spine 12×11 migration (055): set `SUPABASE_DB_URL` then `./scripts/run-adaptive-spine-migration.sh`, or `npx supabase link` + `npx supabase db push`                                                                              |
 | **setup-supabase.sh**                       | Supabase project setup: connection check, migrations, seed, verify                                                                                                                                                                             |
 | **sync-doppler-to-workers.sh**              | Sync Doppler secrets to Cloudflare Workers                                                                                                                                                                                                     |
-| **validate-cloudflare-config.sh**           | Compatibility wrapper for the canonical release-surface validator                                                                                                                                                                              |
+| **validate/validate-cloudflare-config.sh**  | Compatibility wrapper for the canonical release-surface validator                                                                                                                                                                              |
 | **verify-deployment.sh**                    | Post-deploy verification (optional BASE_URL)                                                                                                                                                                                                   |
 | **verify-l2-happy-path.sh**                 | L2 slice end-to-end verification                                                                                                                                                                                                               |
 

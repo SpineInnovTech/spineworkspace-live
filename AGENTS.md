@@ -566,7 +566,7 @@ feat(signals): wire KPI evaluation trigger to canonical write
 
 Proof: pnpm --filter ./services/signals exec tsc --noEmit — clean
 Proof: vitest src/kpi-evaluator.test.ts — 23/23 pass
-Proof: node scripts/check-architecture-boundaries.mjs — 22/22 pass
+Proof: node scripts/validate/check-architecture-boundaries.mjs — 22/22 pass
 
 Boundary: work instantiation consumer pending; no deployment performed.
 Trace: SPINE-KPI → SPINE-SIG
@@ -605,8 +605,8 @@ Rules:
 behavior affected`.
 - Evidence is redaction-first: no tokens, customer identifiers, unredacted
   screenshots, or raw infra config — see `docs/evidence/README.md`.
-- Enforcement: `scripts/check-commit-proof.mjs` validates HEAD or any ref
-  (`node scripts/check-commit-proof.mjs <ref>`). A `commit-msg` hook ships in
+- Enforcement: `scripts/validate/check-commit-proof.mjs` validates HEAD or any ref
+  (`node scripts/validate/check-commit-proof.mjs <ref>`). A `commit-msg` hook ships in
   `.githooks/` — enable once per clone with
   `git config core.hooksPath .githooks`.
 - History: `scripts/audit-commit-proof.mjs` audits previous commits for the
@@ -626,7 +626,7 @@ behavior affected`.
   (Proven / Proven locally / Integrated / Demonstrated / Release-ready /
   In progress / Pending / Blocked / Historical / Superseded) — never "done"
   or "live" without one of these.
-- CI validation: `scripts/check-evidence.mjs` scans `docs/evidence/` for
+- CI validation: `scripts/validate/check-evidence.mjs` scans `docs/evidence/` for
   forbidden secret patterns, enforces the traceability status vocabulary, and
   verifies referenced evidence files exist.
 - Boundary: Git records intent and implementation proof. Runtime observability

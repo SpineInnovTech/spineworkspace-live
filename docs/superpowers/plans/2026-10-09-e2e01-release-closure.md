@@ -59,7 +59,7 @@ contracts. Do not invent a new storage authority or rewrite merged MP-08 work.
 
 ### Task 2: Native TEST integration and release evidence
 
-**Files:** `scripts/check-infisical-access.mjs`,
+**Files:** `scripts/validate/check-infisical-access.mjs`,
 `scripts/cloudflare-workers-build.sh`, `services/gateway/wrangler.toml`,
 `services/context-fetch/migrations/0006_tenants_tenant_id_unique.sql` and
 `docs/operations/cloudflare-workers-builds-e2e01.md`.

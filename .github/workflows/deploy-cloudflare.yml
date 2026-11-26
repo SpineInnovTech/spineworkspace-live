@@ -76,7 +76,7 @@ jobs:
           cache: "pnpm"
 
       - name: Enforce manual deployment policy
-        run: node scripts/check-deployment-policy.mjs
+        run: node scripts/validate/check-deployment-policy.mjs
 
       - name: Validate production authorization
         if: ${{ inputs.environment == 'production' }}

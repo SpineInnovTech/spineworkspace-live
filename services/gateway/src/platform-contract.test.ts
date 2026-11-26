@@ -6,7 +6,7 @@
  * change to one cannot silently diverge from the others.
  *
  * Cross-file drift (handler existence, SDK route literals, public exposure) is
- * covered by `scripts/check-platform-contract.mjs`.
+ * covered by `scripts/validate/check-platform-contract.mjs`.
  */
 
 import { describe, expect, it } from "vitest";

@@ -223,15 +223,15 @@ pnpm run check:deployment-policy
 node --test scripts/release/circleci-release-plan.test.mjs scripts/release/github-production.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/production-memory-schema.test.mjs scripts/release/production-pipeline-cache-schema.test.mjs scripts/release/production-continuity-schema.test.mjs scripts/release/production-managed-connections-schema.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/managed-integrations-version.test.mjs scripts/release/connector-candidate.test.mjs scripts/release/source-credentials.test.mjs scripts/release/fabric-release-artifacts.test.mjs scripts/release/platform-bootstrap.test.mjs scripts/release/bootstrap-platform-production.test.mjs scripts/release/gateway-version.test.mjs scripts/release/mcp-gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/circleci/frontend-theme.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/release/tenants-version.test.mjs scripts/release/production-tenants-schema.test.mjs scripts/release/production-owner-schema.test.mjs
-node --test scripts/check-governed-wiring-bindings.test.mjs
+node --test scripts/validate/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
 pnpm run fabric:check
 pnpm run test:governed-chain
-bash scripts/check-runtime-boundaries.sh
-bash scripts/check-web-authority.sh
+bash scripts/validate/check-runtime-boundaries.sh
+bash scripts/validate/check-web-authority.sh
 pnpm --filter @spineworkspace/signals typecheck
 pnpm --filter @spineworkspace/signals test
-node scripts/check-evidence.mjs
+node scripts/validate/check-evidence.mjs
 
 for service in "${BUILD_TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"

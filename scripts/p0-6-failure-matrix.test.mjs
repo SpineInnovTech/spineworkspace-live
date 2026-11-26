@@ -44,7 +44,7 @@ const LOCAL_ANCHORS = [
   },
   {
     fault: "Provider acknowledgement recorded as verified completion (R22)",
-    proof: "scripts/check-architecture-boundaries.mjs Rule R22",
+    proof: "scripts/validate/check-architecture-boundaries.mjs Rule R22",
     cert: "C06",
   },
   {

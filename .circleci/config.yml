@@ -16,7 +16,7 @@
 #   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
 #   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
 #   Push-triggered publishing is deliberately impossible — the repo's
-#   deployment policy (scripts/check-deployment-policy.mjs) forbids publishing
+#   deployment policy (scripts/validate/check-deployment-policy.mjs) forbids publishing
 #   workflows on push; this config honors that rule by construction.
 #   Generic live production publishing is rejected. Use release_mode=release or
 #   hotfix on protected main, with reviewed candidate evidence and the release hold;
@@ -310,15 +310,15 @@ jobs:
             pnpm --filter @spineworkspace/signals test
       - run:
           name: Runtime identity and continuity (hard gate)
-          command: bash scripts/check-runtime-boundaries.sh
+          command: bash scripts/validate/check-runtime-boundaries.sh
       - run:
           name: Web authority and verified outcomes (hard gate)
-          command: bash scripts/check-web-authority.sh
+          command: bash scripts/validate/check-web-authority.sh
       - run:
           name: Evidence integrity (hard gate)
           command: |
-            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
-            node scripts/check-evidence.mjs
+            node --test scripts/validate/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/validate/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/validate/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
+            node scripts/validate/check-evidence.mjs
       - run:
           name: Collect CI gate evidence
           when: always
@@ -394,7 +394,7 @@ jobs:
       - setup_pnpm
       - run:
           name: Enforce manual deployment policy
-          command: node --test scripts/check-governed-wiring-bindings.test.mjs && pnpm run check:governed-wiring-bindings && pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting && pnpm run test:governed-url-literals && pnpm run check:governed-url-literals && pnpm run test:infrastructure-config-fabric && pnpm run check:infrastructure-config-fabric
+          command: node --test scripts/validate/check-governed-wiring-bindings.test.mjs && pnpm run check:governed-wiring-bindings && pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting && pnpm run test:governed-url-literals && pnpm run check:governed-url-literals && pnpm run test:infrastructure-config-fabric && pnpm run check:infrastructure-config-fabric
       - run:
           name: Validate the canonical release surface
           command: |
@@ -623,7 +623,7 @@ jobs:
             node -e '
               const c = require("./vercel.json");
               const fail = (m) => { console.error("ERROR: " + m); process.exit(1); };
-              // Mirrors scripts/check-external-hosting-bindings.mjs. The policy is the
+              // Mirrors scripts/validate/check-external-hosting-bindings.mjs. The policy is the
               // per-branch map, not the legacy boolean: a bare `false` would disable the
               // dev/main Git deployments that docs/operations/dev-main-branch-policy.md requires.
               const d = c.git?.deploymentEnabled;

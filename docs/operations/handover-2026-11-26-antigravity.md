@@ -117,7 +117,7 @@ before editing.
 - **`apps/mobile` removal.** The `pnpm.patchedDependencies` entries `metro@0.81.5` and `query-string@7.1.3` (and their
   patch files) exist only for it. Remove them in the same PR, then run the frozen install.
 - **Commits.** Every commit carries the repository's proof footer (`Proof:`, `Boundary:`, `Trace:`, `Evidence:`).
-  Validate with `node scripts/check-commit-proof.mjs HEAD`, and add a CHANGELOG entry per PR.
+  Validate with `node scripts/validate/check-commit-proof.mjs HEAD`, and add a CHANGELOG entry per PR.
 - **Formatting.** Format only new files with Prettier; most existing files on `main` are not Prettier-formatted.
 - **Releases.** `apps/platform` stays release-frozen; the live `platform.spineworkspace.com` is the Lovable console.
   No deploys.

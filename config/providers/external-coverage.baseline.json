@@ -1,5 +1,5 @@
 {
-  "_note": "Undeclared external hosts and credential names at the time the gate was introduced. New ones fail scripts/check-external-coverage.mjs --check; declare an entry in its canonical home, then remove it here. This list only shrinks.",
+  "_note": "Undeclared external hosts and credential names at the time the gate was introduced. New ones fail scripts/validate/check-external-coverage.mjs --check; declare an entry in its canonical home, then remove it here. This list only shrinks.",
   "hosts": [
     "api.gst.gov.in",
     "api.indiafilings.com",

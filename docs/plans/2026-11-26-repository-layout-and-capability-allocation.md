@@ -139,7 +139,7 @@ tool folders at the root: .github .circleci .githooks .cursor .vscode .agents .d
      `scripts/aws/deploy-affected.sh`.
    - `infrastructure/secrets/` moves to `infra/secrets/`, and `infrastructure/config/` to `infra/config/`. Update the
      about 12 readers:
-     - `scripts/check-external-coverage.mjs` and `scripts/secrets-manager.sh`;
+     - `scripts/validate/check-external-coverage.mjs` and `scripts/secrets-manager.sh`;
      - `config/infrastructure-config-inventory.json` and `scripts/lib/infrastructure-config-inventory-lib.mjs`;
      - `scripts/lib/developer-entry-points-alignment-lib.mjs` (and its test),
        `scripts/lib/infrastructure-config-reference-graph-lib.mjs` and `scripts/lib/connector-seed-catalog.ts`.
@@ -186,14 +186,14 @@ tool folders at the root: .github .circleci .githooks .cursor .vscode .agents .d
      `services/<target>` rule takes over, and its test fixtures are updated.
    - Update the config path in `scripts/release/circleci-production.sh`, `scripts/release/mcp-gateway-version.mjs`
      (and its test), `scripts/deploy-mcp-gateway.sh` and `scripts/generate-mcp-routes.mjs`.
-   - Update `deployment-ownership.json` (unit path and config), `scripts/check-worker-identity.mjs`, architecture rule
+   - Update `deployment-ownership.json` (unit path and config), `scripts/validate/check-worker-identity.mjs`, architecture rule
      R27, `knip.json`, the stale `deployable-catalog.json` entry `tooling-mcp-servers`, and `runtime-ownership.json`.
    - Update the relative imports in `services/signals/src/authority.integration.test.ts` and
      `tests/gateway-context-precedence.challenge.test.ts`.
 3. **Archive `apps/vercel-connect`, `apps/vercel-gateway`, `apps/desktop` and `apps/mobile`.**
    - Vercel apps:
      - remove the two services and the `/_connect` rewrite from `vercel.json`;
-     - update the `.circleci/config.yml` vercel-gateway filter, `scripts/check-runtime-boundaries.sh` (and its pinned
+     - update the `.circleci/config.yml` vercel-gateway filter, `scripts/validate/check-runtime-boundaries.sh` (and its pinned
        test), `scripts/vercel-ci/config.test.mjs` and `scripts/audit-component-value.test.mjs`;
      - move `services/gateway/src/organization-installations.e2e.test.ts`, which imports `vercel-connect`'s runner, or
        remove it with the runner, recorded.

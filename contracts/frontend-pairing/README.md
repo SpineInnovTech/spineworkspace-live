@@ -119,7 +119,7 @@ GitHub is canonical for contracts; the tool is canonical for nothing the Platfor
 
 - This directory is the source. A frontend repository carries `spine-contract.lock.json` with the
   profile id, version, `profileSha256` and the platform contract version.
-  `node scripts/validate-frontend-pairing-contract.mjs --print-lock` prints the current lock;
+  `node scripts/validate/validate-frontend-pairing-contract.mjs --print-lock` prints the current lock;
   `--lock <file>` fails when a frontend has drifted. The manifest schema accepts the lock exactly as
   printed (`frontend.contractLock`), and the validator fails if the two disagree.
 - Contract changes flow GitHub → tool. Frontend code flows tool ↔ its own GitHub repository through

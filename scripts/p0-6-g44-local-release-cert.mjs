@@ -96,7 +96,7 @@ const checks = [
   },
   {
     id: "mcp-registry",
-    cmd: ["node", "scripts/validate-mcp-registry.mjs"],
+    cmd: ["node", "scripts/validate/validate-mcp-registry.mjs"],
     allowFail: true,
     note: "Pre-existing route_kind violations — not P0.6 regression",
   },

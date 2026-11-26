@@ -1275,11 +1275,11 @@ async function runE2E18() {
   const taskId = "E2E-18";
   const taskName = "Complete release gates and controlled promotion";
   try {
-    const archOutput = execSync("node scripts/check-architecture-boundaries.mjs --strict").toString();
+    const archOutput = execSync("node scripts/validate/check-architecture-boundaries.mjs --strict").toString();
     const archPassed = archOutput.includes("All architecture boundaries pass");
     if (!archPassed) throw new Error("Architecture boundaries check failed");
 
-    const policyOutput = execSync("node --test scripts/check-deployment-policy.test.mjs").toString();
+    const policyOutput = execSync("node --test scripts/validate/check-deployment-policy.test.mjs").toString();
     const policyPassed = policyOutput.includes("pass 5") && policyOutput.includes("fail 0");
     if (!policyPassed) throw new Error("Deployment policy check failed");
 

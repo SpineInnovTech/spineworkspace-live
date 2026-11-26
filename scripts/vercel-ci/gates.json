@@ -37,14 +37,14 @@
   },
   {
     "name": "Runtime identity and continuity (hard gate)",
-    "command": "bash scripts/check-runtime-boundaries.sh"
+    "command": "bash scripts/validate/check-runtime-boundaries.sh"
   },
   {
     "name": "Web authority and verified outcomes (hard gate)",
-    "command": "bash scripts/check-web-authority.sh"
+    "command": "bash scripts/validate/check-web-authority.sh"
   },
   {
     "name": "Evidence integrity (hard gate)",
-    "command": "node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs\nnode scripts/check-evidence.mjs\n"
+    "command": "node --test scripts/validate/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/validate/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/validate/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs\nnode scripts/validate/check-evidence.mjs\n"
   }
 ]
