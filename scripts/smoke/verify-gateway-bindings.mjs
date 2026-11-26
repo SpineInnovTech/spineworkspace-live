@@ -16,14 +16,14 @@
  * CONTEXT_FETCH / PROJECTION_AUTHORITY are declared in no env — so the gate
  * fails loudly with a per-env matrix. That is the honest current state.
  *
- * Run: node scripts/verify-gateway-bindings.mjs
+ * Run: node scripts/smoke/verify-gateway-bindings.mjs
  * Deps: node:fs, node:path — nothing else.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const WRANGLER = join(root, "services", "gateway", "wrangler.toml");
 const SRC = join(root, "services", "gateway", "src");
 

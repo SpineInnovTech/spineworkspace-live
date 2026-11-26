@@ -41,24 +41,24 @@ import {
   ProviderAdapterRegistry,
   DEFAULT_POLICY_SNAPSHOT,
   isHealthy,
-} from "../packages/capability/src/index.ts";
-import { executeFederatedProjection } from "../apps/web/lib/workbench/federated-projection.ts";
+} from "../../packages/capability/src/index.ts";
+import { executeFederatedProjection } from "../../apps/web/lib/workbench/federated-projection.ts";
 import {
   evaluateWorkbenchProjectionCoverage,
   ACCOUNT_360_COVERAGE_CONTRACT,
-} from "../packages/projection-engine/src/index.ts";
+} from "../../packages/projection-engine/src/index.ts";
 import {
   verifyReceiptCryptographically,
   signExecutionPayload,
-} from "../apps/web/lib/capability/receipt-verifier.ts";
+} from "../../apps/web/lib/capability/receipt-verifier.ts";
 import {
   POST as handleTwinWorkPost,
   GET as handleTwinWorkGet,
-} from "../apps/web/app/api/twin/work/route.ts";
-import { POST as handleCapabilityPreparePost } from "../apps/web/app/api/capability/prepare/route.ts";
-import { POST as handleCapabilityApprovePost } from "../apps/web/app/api/capability/approve/route.ts";
-import { POST as handleCapabilityExecutePost } from "../apps/web/app/api/capability/execute/route.ts";
-import { POST as handleVerifyReceiptPost } from "../apps/web/app/api/capability/verify-receipt/route.ts";
+} from "../../apps/web/app/api/twin/work/route.ts";
+import { POST as handleCapabilityPreparePost } from "../../apps/web/app/api/capability/prepare/route.ts";
+import { POST as handleCapabilityApprovePost } from "../../apps/web/app/api/capability/approve/route.ts";
+import { POST as handleCapabilityExecutePost } from "../../apps/web/app/api/capability/execute/route.ts";
+import { POST as handleVerifyReceiptPost } from "../../apps/web/app/api/capability/verify-receipt/route.ts";
 import { NextRequest } from "next/server";
 
 const ROOT_DIR = process.cwd();

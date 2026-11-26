@@ -7,9 +7,9 @@ import { fileURLToPath } from "node:url";
 import {
   parseTotalEndStateContract,
   validateTotalEndStateContract,
-} from "./validate/validate-total-end-state-contract.mjs";
+} from "../validate/validate-total-end-state-contract.mjs";
 
-const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const contractPath = path.join(repositoryRoot, "docs/architecture/total-end-state-contract.json");
 
 async function readContract() {

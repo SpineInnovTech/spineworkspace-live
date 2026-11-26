@@ -5,13 +5,13 @@
  * Ensures default, test, and prod declare the service bindings Twin requires
  * for C13 historical recall (CONTINUITY) and core ecosystem calls.
  *
- * Run: node scripts/verify-agent-runtime-bindings.mjs
+ * Run: node scripts/smoke/verify-agent-runtime-bindings.mjs
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const WRANGLER = join(root, "services", "iw-agent-runtime", "wrangler.toml");
 
 const REQUIRED_SERVICES = [

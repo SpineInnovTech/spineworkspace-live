@@ -10,6 +10,7 @@ reference and its tests:
 
 - `bootstrap/`, `build/`, `deploy/`, `migrate/`, `validate/`, `smoke/`, `reconcile/`, `inventory/`, `maintenance/`.
 - Done: **`validate/`**, every `check-*` and `validate-*` gate and its test.
+- Done: **`smoke/`**, every `verify-*` script: live and end-to-end verification.
 - The rest are still flat in this folder until their batch moves.
 
 | Script                                      | Purpose                                                                                                                                                                                                                                        |
@@ -29,7 +30,7 @@ reference and its tests:
 | **setup-supabase.sh**                       | Supabase project setup: connection check, migrations, seed, verify                                                                                                                                                                             |
 | **sync-doppler-to-workers.sh**              | Sync Doppler secrets to Cloudflare Workers                                                                                                                                                                                                     |
 | **validate/validate-cloudflare-config.sh**  | Compatibility wrapper for the canonical release-surface validator                                                                                                                                                                              |
-| **verify-deployment.sh**                    | Post-deploy verification (optional BASE_URL)                                                                                                                                                                                                   |
+| **smoke/verify-deployment.sh**              | Post-deploy verification (optional BASE_URL)                                                                                                                                                                                                   |
 | **verify-l2-happy-path.sh**                 | L2 slice end-to-end verification                                                                                                                                                                                                               |
 
 Empty folders `deployment/` and `operations/` are left in place; add new scripts there if needed.

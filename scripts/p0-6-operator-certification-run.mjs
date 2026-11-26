@@ -138,7 +138,7 @@ addPhase({
 
 addPhase({
   id: "local-certification",
-  script: "verify-p0-6-certification.mjs",
+  script: "smoke/verify-p0-6-certification.mjs",
   args: [],
   jsonArgs: ["--json"],
 });

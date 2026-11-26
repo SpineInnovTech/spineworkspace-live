@@ -58,12 +58,12 @@ function run(cmd, args, { allowFail = false } = {}) {
 
 const steps = [];
 
-const cert = run("node", ["scripts/verify-p0-6-certification.mjs", "--json"], {
+const cert = run("node", ["scripts/smoke/verify-p0-6-certification.mjs", "--json"], {
   allowFail: true,
 });
 steps.push({
   id: "local-certification",
-  command: "node scripts/verify-p0-6-certification.mjs",
+  command: "node scripts/smoke/verify-p0-6-certification.mjs",
   ok: cert.ok,
   exit_code: cert.code,
   summary: cert.ok ? JSON.parse(cert.out).local_summary : null,

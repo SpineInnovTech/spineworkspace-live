@@ -7,8 +7,8 @@
  * (docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml) and live runtime access.
  *
  * Usage:
- *   node scripts/verify-p0-6-certification.mjs
- *   node scripts/verify-p0-6-certification.mjs --json
+ *   node scripts/smoke/verify-p0-6-certification.mjs
+ *   node scripts/smoke/verify-p0-6-certification.mjs --json
  *
  * Exit 0 when all LOCAL gates pass (pre-existing failures are recorded honestly).
  */
@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const jsonOut = process.argv.includes("--json");
 
 function sha() {
@@ -44,7 +44,7 @@ const LOCAL_GATES = [
   {
     id: "C12-authority-convergence",
     cert: "C12",
-    cmd: ["node", "scripts/verify-authority-convergence.mjs"],
+    cmd: ["node", "scripts/smoke/verify-authority-convergence.mjs"],
     dimension: "WIRED",
   },
   {
@@ -198,7 +198,7 @@ const LOCAL_GATES = [
   {
     id: "C11-gateway-bindings-inventory",
     cert: "C11",
-    cmd: ["node", "scripts/verify-gateway-bindings.mjs"],
+    cmd: ["node", "scripts/smoke/verify-gateway-bindings.mjs"],
     dimension: "DEFINED",
     allowFail: true,
     note: "Honest inventory — missing bindings are certification blockers for PRODUCTION PROVEN",
@@ -206,7 +206,7 @@ const LOCAL_GATES = [
   {
     id: "C11-agent-runtime-bindings",
     cert: "C11",
-    cmd: ["node", "scripts/verify-agent-runtime-bindings.mjs"],
+    cmd: ["node", "scripts/smoke/verify-agent-runtime-bindings.mjs"],
     dimension: "WIRED",
   },
   {

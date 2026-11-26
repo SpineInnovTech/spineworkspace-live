@@ -28,8 +28,8 @@ import pg from "pg";
 const { Client } = pg;
 
 // Import route handlers directly to verify active API denial without spinning up external port
-import { POST as handleTwinWorkPost, GET as handleTwinWorkGet } from "../apps/web/app/api/twin/work/route.ts";
-import { POST as handleVerifyReceiptPost } from "../apps/web/app/api/capability/verify-receipt/route.ts";
+import { POST as handleTwinWorkPost, GET as handleTwinWorkGet } from "../../apps/web/app/api/twin/work/route.ts";
+import { POST as handleVerifyReceiptPost } from "../../apps/web/app/api/capability/verify-receipt/route.ts";
 import { NextRequest } from "next/server";
 
 const ROOT_DIR = process.cwd();

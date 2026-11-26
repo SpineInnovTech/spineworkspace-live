@@ -50,7 +50,7 @@ function runJson(cmd, args) {
   }
 }
 
-const localCert = runJson("node", ["scripts/verify-p0-6-certification.mjs", "--json"]);
+const localCert = runJson("node", ["scripts/smoke/verify-p0-6-certification.mjs", "--json"]);
 const preflight = runJson("node", ["scripts/p0-6-preflight-validate.mjs", "--json"]);
 const deploy = runJson("node", ["scripts/p0-6-deploy-readiness.mjs", "--json"]);
 const capture = runJson("node", ["scripts/p0-6-capture-revisions.mjs", "--json"]);
