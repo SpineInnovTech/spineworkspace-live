@@ -1,5 +1,5 @@
 // Applies sql-migrations/legacy/supabase/*.sql in order against POSTGRES_URL_NON_POOLING.
-// Usage: POSTGRES_URL_NON_POOLING=… node scripts/apply-spine-migrations.mjs
+// Usage: POSTGRES_URL_NON_POOLING=… node scripts/migrate/apply-spine-migrations.mjs
 import { readdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";

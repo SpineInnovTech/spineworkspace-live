@@ -7,15 +7,15 @@
 #
 # Usage (from repo root):
 #   export NEON_DATABASE_URL="postgresql://...?sslmode=require"   # or DATABASE_URL
-#   ./scripts/export-neon-schema.sh
+#   ./scripts/migrate/export-neon-schema.sh
 #
 # Output: scripts/neon-schema-export.sql (gitignored)
 # ============================================================================
 
 set -e
 
-# Run from repo root (script may be invoked as ./scripts/export-neon-schema.sh)
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Run from repo root (script may be invoked as ./scripts/migrate/export-neon-schema.sh)
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 CONN="${NEON_DATABASE_URL:-$DATABASE_URL}"

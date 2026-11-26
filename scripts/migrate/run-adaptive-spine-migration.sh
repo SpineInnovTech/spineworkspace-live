@@ -12,7 +12,7 @@ set -e
 
 MIGRATION_FILE="sql-migrations/055_adaptive_spine_12x11_full.sql"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 cd "$REPO_ROOT"
 
@@ -67,7 +67,7 @@ echo "Cannot run migration: no Supabase DB connection."
 echo ""
 echo "Do one of:"
 echo "  1. Set SUPABASE_DB_URL (from Supabase Dashboard → Project Settings → Database → Connection string URI), then run:"
-echo "     SUPABASE_DB_URL='postgresql://...' ./scripts/run-adaptive-spine-migration.sh"
+echo "     SUPABASE_DB_URL='postgresql://...' ./scripts/migrate/run-adaptive-spine-migration.sh"
 echo "  2. Or link Supabase CLI and push:"
 echo "     npx supabase link --project-ref YOUR_PROJECT_REF"
 echo "     npx supabase db push"

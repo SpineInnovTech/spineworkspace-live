@@ -3,7 +3,7 @@
  * One-off data check for Neon DBs. Reads connection strings from env:
  *   DATABASE_URL_SPINE   - Spine database
  *   DATABASE_URL_NEONDB  - neondb database
- * Run: DATABASE_URL_SPINE="..." DATABASE_URL_NEONDB="..." node scripts/data-check-neon.mjs
+ * Run: DATABASE_URL_SPINE="..." DATABASE_URL_NEONDB="..." node scripts/migrate/data-check-neon.mjs
  */
 
 import pg from "pg";

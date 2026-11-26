@@ -10,7 +10,7 @@
 # 6. Compares the two snapshots
 # 7. Cleans up the disposable branch
 #
-# Usage: bash scripts/idempotency-test-089-092.sh
+# Usage: bash scripts/migrate/idempotency-test-089-092.sh
 
 set -e
 

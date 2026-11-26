@@ -4,7 +4,7 @@
  *
  * Usage:
  *   DATABASE_URL='postgresql://…/Spine?sslmode=require' \
- *     node scripts/neon-apply-workbench-spine.mjs --seed
+ *     node scripts/migrate/neon-apply-workbench-spine.mjs --seed
  *
  * No credentials are stored by this script. It only reads DATABASE_URL at runtime.
  */
@@ -14,7 +14,7 @@ import { resolve } from "node:path";
 import pg from "pg";
 
 const { Client } = pg;
-const root = resolve(new URL("..", import.meta.url).pathname);
+const root = resolve(new URL("../..", import.meta.url).pathname);
 const migrationId = "081_neon_workbench_spine_v1";
 const shouldSeed = process.argv.includes("--seed");
 const databaseUrl = process.env.DATABASE_URL;

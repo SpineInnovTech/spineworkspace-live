@@ -16,16 +16,16 @@
 #                           bucket endpoint check
 #
 # Usage:
-#   scripts/neon-connect.sh                          # re-sync the linked branch
-#   scripts/neon-connect.sh <branch-name>            # checkout + wire a branch
-#   scripts/neon-connect.sh --project <id> --branch <name>
+#   scripts/migrate/neon-connect.sh                          # re-sync the linked branch
+#   scripts/migrate/neon-connect.sh <branch-name>            # checkout + wire a branch
+#   scripts/migrate/neon-connect.sh --project <id> --branch <name>
 #
 # Requirements: neon CLI authenticated (`neon auth`), wrangler OAuth session
 # (`npx wrangler login`) for the Secrets Store step — skipped with a warning
 # if wrangler is not authenticated.
 
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 # ── Cloudflare Secrets Store target (default_secrets_store) ─────────────────
 CF_STORE_ID="${CF_STORE_ID:-1fd83fc5881e4cd296ae3c2fbe80693c}"
