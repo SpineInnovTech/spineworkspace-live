@@ -1,5 +1,7 @@
 # dev/main delivery and v0 working policy
 
+> **Superseded 2026-11-26** by [ADR-2026-11-26-01](../canonical/adr/ADR-2026-11-26-01-consolidation-and-final-state.md), decision 1: `main` is the only long-lived branch; `dev` and `staging` are retired. Kept as history.
+
 Current user direction: 2026-11-03. Supersedes staging-required source promotion
 and the temporary main-first V1 exception for new work. It does not remove any
 review, CI, production approval or authenticated acceptance requirement.

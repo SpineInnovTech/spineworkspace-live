@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-26 — Branch rules are main-only; branch record updated
+
+- `AGENTS.md` branching discipline now follows ADR-2026-11-26-01: `main` is the only long-lived branch, every agent lands through a pull request from its own branch, workspace exports are harvested, superseded work is tagged before deletion. `docs/operations/dev-main-branch-policy.md` is marked superseded; `scripts/branch-guard.sh` still encodes the dev-first flow and is flagged as not to be used until updated.
+- `docs/operations/branch-consolidation-2026-11-26.md` records the merged pull requests (#856, #857, #858, #859 via #863, #861, #862, #863, #864), the closed #847, and the 22 branches still to delete, with the owner commands: the consolidation session's git access refuses tag pushes and branch deletions (HTTP 403).
+- Proof: n/a — documentation only.
+- Trace: SPINE-DOC
+- Boundary: no branch, tag, code or deployment changed by this entry.
+- Evidence: n/a
+
 ## 2026-11-26 — apps/ holds the final applications: six legacy app folders retired
 
 - Removed `apps/portfolio` (a v0 template, not part of Spine), `apps/one-access` and `apps/one-access-console` (forwarders only), `apps/auth` (legacy sign-in scaffold), `apps/activation` and `apps/connector` (their hosts are already served by `apps/web`). None had a Worker or deployer (ADR-2026-11-26-01, decision 3).
