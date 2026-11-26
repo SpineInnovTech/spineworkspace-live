@@ -89,6 +89,447 @@
 - Boundary: no deployment, DNS change, schema migration, secret, or new public route. The 29-tool public surface is unchanged.
 - Evidence: docs/evidence/2026-11-25/cursor-spine-mcp-connection.md
 
+## 2026-11-25 — Usage meter (`/usage`)
+
+The local mock gateway serves `GET /api/v1/billing/usage/{tenantId}` in the billing service's `{ usage: [{ metric_key, total, count }] }` shape. The Usage board shows one labeled zero meter for the session tenant and refuses another tenant. The row is not a live charge.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 39/39 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-billing-usage-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Usage shows"` — Usage “labeled zero meter” passed (the filter also matched the existing Developer usage test, which passed)
+
+Boundary: mock read only. No usage event is recorded and no invoice is issued.
+Trace: SPINE-OPS, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-billing-usage-mock-chain.md`
+
+## 2026-11-25 — Model routing default policy (`/intelligence/routing`)
+
+The local mock gateway serves `GET /api/v1/intelligence-console` so model routing can show the default disabled policy and an empty admitted-route list. No model call is recorded and policy saves are not served.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 37/37 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-intelligence-console-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Model routing"` — 1/1 pass
+
+Boundary: mock read only. No route is admitted and no setting is saved.
+Trace: SPINE-TWIN, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-intelligence-console-mock-chain.md`
+
+## 2026-11-25 — Entity graph mock (`/context/graph`)
+
+The local mock gateway serves `GET /api/v1/context-graph` so the entity graph can show two labeled admitted records and one recorded relationship. The graph does not infer a link that was not recorded.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 35/35 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-context-graph-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Entity graph"` — 1/1 pass
+
+Boundary: mock read only. No entity is admitted and no relationship is written.
+Trace: SPINE-CTX, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-context-graph-mock-chain.md`
+
+## 2026-11-25 — Profile catalog no longer opens API keys
+
+S272 opens `/account`. S273, S274, and S275 stay missing. `/settings` redirects to Developer API keys, so those screens no longer use it.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/spine-screen-catalog/owning-surface.test.ts` — 6/6 pass
+
+Boundary: route targets only. No settings page was added.
+Trace: SPINE-UI
+Evidence: n/a — resolver test covers the three missing screens and the profile route
+
+## 2026-11-25 — Pipeline observation mock (`/pipelines`)
+
+The local mock gateway serves `GET /api/v1/pipeline-console` so Pipelines can show one labeled HubSpot observation. The checkpoint is not canonical acceptance and does not prove provider readback. Intake pause is not served.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 33/33 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-pipeline-console-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Pipelines shows"` — 1/1 pass
+
+Boundary: mock read only. No source event is admitted and intake is not changed.
+Trace: SPINE-OPS, SPINE-UI
+Evidence: `docs/evidence/2026-11-25/platform-console-pipeline-console-mock-chain.md`
+
+## 2026-11-25 — Screen catalog opens the owning route
+
+The screen catalog follows the owning-surface rules from spineplatform commits `14268a2` and `1b8cfab`. A numbered screen links to the console route that already owns it. Create-account, the auth callback, the integration console, and billing history stay missing because this console has no page for them. A catalog row does not grant access.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/spine-screen-catalog/owning-surface.test.ts` — 5/5 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Screen catalog"` — 1/1 pass
+
+Boundary: route resolution only. No new service and no access grant.
+Trace: SPINE-UI, SPINE-DOC
+Evidence: n/a — catalog behavior is covered by the unit and Playwright proofs above
+
+## 2026-11-25 — Knowledge board document list (`/knowledge`)
+
+The Knowledge board now reads `GET /api/v1/knowledge/documents`, the existing Knowledge document list, instead of the bare path `GET /api/v1/knowledge`, which has no list owner. The local mock returns one labeled document. Kind comes from `entity_type` when the record has no kind or type.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 31/31 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-knowledge-documents-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Knowledge board"` — 1/1 pass
+
+Boundary: mock read only. No document is ingested.
+Trace: SPINE-MEM, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-knowledge-documents-mock-chain.md`
+
+## 2026-11-25 — Memory board mock chain (`/memory`)
+
+The local mock gateway serves `GET /api/v1/cognitive/memories` in the Knowledge memories envelope so the Memory board can show one labeled approved note. The board renders `content` when a record has no summary or title, and labels the fixture. The note is not a governed promotion.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 29/29 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-memories-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Memory board"` — 1/1 pass
+
+Boundary: mock read only. No memory is written and no promotion is performed.
+Trace: SPINE-MEM, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-memories-mock-chain.md`
+
+## 2026-11-25 — Twin Home signals mock chain (`/intelligence/twin`)
+
+The local mock gateway serves `POST /api/v1/cognitive/twin/signals` so Twin Home can show one admitted workspace record. The read performs no inference. Ask, assign, and saved proposals are not served by this fixture.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 27/27 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-twin-signals-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Twin Home"` — 1/1 pass
+
+Boundary: mock read only. No proposal is created and no model call is made.
+Trace: SPINE-TWIN, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-twin-signals-mock-chain.md`
+
+## 2026-11-25 — Developer usage mock chain (`/developers/usage`)
+
+The local mock gateway serves `GET /api/v1/developers` so Developer usage can show an empty check period and an unavailable delivery runtime. No API check is run and no webhook is registered.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 25/25 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-developer-console-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Developer usage"` — 1/1 pass
+
+Boundary: mock read only. Check execution and webhook registration stay unproven.
+Trace: SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-developer-console-mock-chain.md`
+
+## 2026-11-25 — MCP inventory mock chain (`/capabilities/mcp-pool`)
+
+The local mock gateway serves `GET /api/v1/mcp-inventory` so the MCP pool can list a labeled discovered server. Discovery stays unconfigured, and the execution state stays unavailable. No server is activated.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 24/24 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-mcp-inventory-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "MCP pool"` — 1/1 pass
+
+Boundary: mock read only. Discover, activate, pause, and revoke are not fixture-succeeded.
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-mcp-inventory-mock-chain.md`
+
+## 2026-11-25 — Domain roles carry a correlation ID
+
+Domain role reads and updates send one correlation ID to the Gateway and return the same ID. Role bodies are unchanged, and a caller abort still cancels the upstream call.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/domain-roles/[[...segments]]/route.test.ts` — 12/12 pass
+
+Boundary: correlation only. Command validation and role parsing are unchanged.
+Trace: SPINE-AUTH, SPINE-UI, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
+## 2026-11-25 — Approval review and actions carry a correlation ID
+
+Approval detail and the workflow, decision, outcome, and resume actions send one correlation ID to the Gateway and return the same ID. The review and outcome bodies are unchanged.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/govern/approvals/[planId]/route.test.ts app/api/v1/govern/approvals/[planId]/[action]/route.test.ts lib/server/console/gateway-mock-govern-chain.test.ts` — 21/21 pass
+
+Boundary: correlation only. Decision validation and owner parsing are unchanged.
+Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
+## 2026-11-25 — Access grants carry a correlation ID
+
+The access-grants route sends one correlation ID to the Gateway and returns the same ID. Grant bodies are unchanged, and a caller abort still cancels the upstream read.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/access-grants/[[...segments]]/route.test.ts` — 4/4 pass
+
+Boundary: correlation only. Revoke validation and grant parsing are unchanged.
+Trace: SPINE-AUTH, SPINE-UI, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
+## 2026-11-25 — Discovery requires the board scope
+
+The discovery hook now sends the board-scope header, and `GET /api/v1/workspace/discovery` refuses a missing or stale scope before it calls the Gateway.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/workspace/discovery/route.test.ts lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 4/4 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts -g "Configure discovery"` — 1/1 pass
+
+Boundary: scope check only. The discovery projection is unchanged.
+Trace: SPINE-UI, SPINE-AUTH, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
+## 2026-11-25 — Knowledge search keeps dotted phrases
+
+The shared Gateway client now treats `..` as a path check only. A search phrase such as `renewal...` is forwarded instead of failing before the Gateway is called.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/platform-api.test.ts app/api/v1/console/[resource]/route.test.ts` — 47/47 pass
+
+Boundary: query text only. A path that itself contains `..` or `//` is still refused.
+Trace: SPINE-UI, SPINE-OPS
+Evidence: n/a — request-path guard.
+
+## 2026-11-25 — Discovery and approval queue carry a correlation ID
+
+Workspace discovery now calls the Gateway through the shared platform client and sends the verified workspace with the request. The approval queue sends the same correlation ID upstream and returns it on the response. The projection and the queue body are unchanged.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/workspace/discovery/route.test.ts lib/server/gateway-mock-workspace-discovery-chain.test.ts app/api/v1/govern/approvals/route.test.ts lib/server/console/gateway-mock-govern-chain.test.ts` — 7/7 pass
+
+Boundary: request identity only. Discovery still does not require the board-scope header, because its current caller does not send one.
+Trace: SPINE-UI, SPINE-AUTH, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
+## 2026-11-25 — Console catalogue route uses the shared platform client
+
+`GET` and `POST /api/v1/console/[resource]` now open the Gateway through the shared platform client. Success bodies are unchanged. Failures keep the machine code in `error` and repeat it in `code`, and every response carries one correlation ID.
+
+Proof: `pnpm --filter ./apps/platform exec vitest run app/api/v1/console/[resource]/route.test.ts lib/server/gateway-mock-onboarding-schema-chain.test.ts lib/server/gateway-mock-knowledge-search-chain.test.ts lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 28/28 pass
+
+Boundary: request wiring only. No new Gateway route, and the browser still reads `error` as the code.
+Trace: SPINE-UI, SPINE-AUTH, SPINE-OPS
+Evidence: `docs/operations/platform-console-wiring-matrix.md` phase 2.
+
+## 2026-11-25 — Workspace schema record mock chain (`/configure/schemas`)
+
+The local mock gateway serves `GET /api/v1/onboarding/schema` so Configure → Schemas can show the current validated workspace schema through the existing Console BFF. The panel labels that sample. The canonical object catalogue on the same page stays package metadata.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 22/22 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-onboarding-schema-chain.test.ts lib/configure-evidence.test.ts` — 13/13 pass
+Proof: `pnpm --filter ./apps/platform build` — Next.js 16.4.1 webpack production build succeeded
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 19/19 pass
+
+Boundary: mock-only read. No mapping write, no schema-ai publish, and the static catalogues are unchanged.
+Trace: SPINE-UI, SPINE-CTX, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-onboarding-schema-mock-chain.md`; demo path step 16.
+
+## 2026-11-25 — Knowledge search + continuity console mock chains
+
+Mock gateway serves `GET /api/v1/knowledge/search` and `GET /api/v1/continuity-console` so Context → Knowledge search and Context → Continuity surfaces read labeled fixture evidence through existing Console BFF routes. Knowledge search also accepts `?q=` so a form submit still runs the search.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 20/20 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-knowledge-search-chain.test.ts lib/server/gateway-mock-continuity-console-chain.test.ts lib/server/console/gateway-mock-governance-console-chain.test.ts` — 7/7 pass
+Proof: `pnpm --filter ./apps/platform build` — Next.js 16.4.1 webpack production build succeeded
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 18/18 pass
+
+Boundary: mock-only; Knowledge service and Pipeline continuity owners unchanged.
+Trace: SPINE-UI, SPINE-MEM, SPINE-OPS
+Evidence: `docs/evidence/2026-11-25/platform-console-knowledge-search-mock-chain.md`, `platform-console-continuity-console-mock-chain.md`; demo path steps 14–15.
+
+## 2026-11-25 — Workspace discovery mock chain (`/configure/discovery`)
+
+Mock gateway serves `GET /api/v1/workspace/discovery` (`workspace-discovery.v1`) so Configure → Discovery renders Gateway-published navigation and capability findings under the fixture admin session.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 16/16 pass  
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 1/1 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 16/16 pass  
+
+Boundary: mock-only; live fan-out to BFF/Knowledge/Spine unchanged.  
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
+Evidence: `docs/evidence/2026-11-25/platform-console-workspace-discovery-mock-chain.md`; demo path step 13.
+
+## 2026-11-25 — Configuration lifecycle mock chain (`/configuration`)
+
+Mock gateway serves `GET /api/v1/configuration-lifecycle/*` read paths so the Configuration board lists workspace versions through the Board BFF without violating strict `configuration-lifecycle.v1` envelope parsing.
+
+Proof: `node --test .cursor/mock-configuration-lifecycle.test.mjs` — 3/3 pass  
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-configuration-chain.test.ts` — 1/1 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 15/15 pass  
+Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK  
+
+Boundary: mock-only; durable tenant configuration owner and production D1 unchanged.  
+Trace: SPINE-UI, SPINE-CTX, SPINE-OPS  
+Evidence: `docs/evidence/2026-11-25/platform-console-configuration-lifecycle-mock-chain.md`; demo path step 12.
+
+## 2026-11-25 — Activation runs mock chain (`/integrate/activate`)
+
+Mock gateway serves `GET /api/v1/activation/runs`, run detail, and `sources` for the activation hub and Board `surfaces/activation` list→detail hop.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 14/14 pass  
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-activation-chain.test.ts` — 1/1 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 14/14 pass  
+
+Boundary: mock-only; production `activation-run` D1 state unchanged.  
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
+Evidence: `docs/evidence/2026-11-25/platform-console-activation-mock-chain.md`; demo path step 11.
+
+## 2026-11-25 — Govern observability + activity local proofs (matrix 14)
+
+- Vitest: `readGovernanceConsole` for `observability` and `activity` mock envelopes (5 views).
+- Playwright: `/govern/observability` outcome counts + `/activity` governed feed (12/12 suite).
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/console/gateway-mock-governance-console-chain.test.ts` — 5/5 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 12/12 pass
+- Boundary: mock-only; Govern PL-08 production bindings unchanged.
+- Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+
+## 2026-11-25 — Connected hosts access-grants mock chain (matrix hosts)
+
+- Mock gateway: `GET /api/v1/access/grants` (`access-grants.v1`) for Board `hosts` → `/integrate/hosts` tenant inventory.
+- Vitest: `gateway-mock-access-grants-chain.test.ts`; node tests for router + fixtures (12/12).
+- Playwright: Connected hosts panel (10/10 local proof suite).
+- Evidence: demo path step 10; acceptance row 9; `platform-console-access-grants-mock-chain.md`.
+- Proof: `node --test .cursor/mock-platform-console.test.mjs` — 12/12 pass
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-access-grants-chain.test.ts` — 1/1 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 10/10 pass
+- Boundary: production Tenants consent ledger + One Access still D/V (matrix PL-02).
+- Trace: SPINE-ECO, SPINE-UI, SPINE-AUTH, SPINE-OPS
+
+## 2026-11-25 — Govern audit + executions local proofs (matrix 14)
+
+- Vitest: `readGovernanceConsole` for audit and executions views against mock envelope.
+- Playwright: Govern audit + Hermes Execution panels (9/9 local proof suite).
+- Evidence: demo path steps 8–9; acceptance row 6 widened to traces/audit/executions.
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/console/gateway-mock-governance-console-chain.test.ts` — 3/3 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 9/9 pass
+- Boundary: D/V One Auth + Govern PL-08 unchanged.
+- Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+
+## 2026-11-25 — Govern traces mock gateway + production D/V runbook
+
+- Mock gateway: `GET /api/v1/governance-console/traces` aligned with approval fixture plans.
+- Playwright: Govern traces panel (7th local proof step).
+- Evidence: `platform-console-production-dv-runbook.md` for hosted One Auth readback when preview is available.
+- Proof: `node --test .cursor/mock-platform-console.test.mjs` — 10/10 pass
+- Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/console/gateway-mock-governance-console-chain.test.ts` — 1/1 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 7/7 pass
+- Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK
+- Boundary: production Govern PL-08 unchanged.
+- Trace: SPINE-GOV, SPINE-UI, SPINE-OPS
+
+## 2026-11-25 — Universal Console acceptance checklist + catalog browser proof
+
+- Evidence: `platform-console-universal-acceptance.md` — admin-tenant-agnostic L checklist vs wiring matrix.
+- Playwright: screen catalog `?q=S233` deep link (6th journey step).
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 6/6 pass
+- Trace: SPINE-UI, SPINE-OPS
+
+## 2026-11-25 — Console universal framing + S233 glance row
+
+- Rename Customer Zero–scoped proof names → universal local demo (`platform-console-local-demo-path.md`, `15-platform-console-local-proofs.ui.ts`); fixture JWT is loopback-only, tenant-agnostic.
+- Govern approval review: at-a-glance plan/risk/prepared cards; authority chain chevrons aligned to SpinePlatform ApprovalGate.
+- Playwright local proofs: connection detail rail via `?connection=cnn_mock_hubspot` (mock gateway D/V, L-level).
+- Proof: `pnpm exec vitest run "app/(shell)/govern/approvals/[planId]/page.test.tsx"` — 8/8 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 5/5 pass
+- Boundary: production One Auth and Govern bindings unchanged.
+- Trace: SPINE-UI, SPINE-GOV, SPINE-ECO
+- Evidence: `docs/evidence/2026-11-25/platform-console-local-demo-path.md`
+
+## 2026-11-25 — Console screen catalog deep links + Integration S058 label
+
+- Govern inbox/detail link to `/screens?q=S232|S233`; catalog browser accepts `?q=` filter.
+- Integration Manager descriptions use S056 (browse) / S058 (connections) per registry.
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
+- Trace: SPINE-UI, SPINE-ECO
+
+## 2026-11-25 — Govern S233 authority chain (console UI)
+
+- Approval review detail (`/govern/approvals/[planId]`) shows read-only authority chain panel aligned to SpinePlatform ApprovalGate reference; S232/S233 screen ids on Govern inbox and review chrome.
+- Proof: `pnpm exec vitest run "app/(shell)/govern/approvals/[planId]/page.test.tsx"` — 8/8 pass
+- Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
+- Boundary: informational labels only; Govern binding unchanged.
+- Trace: SPINE-UI, SPINE-GOV
+- Evidence: `docs/evidence/2026-11-25/platform-home-govern-wiring.md`
+
+## 2026-11-25 — Platform Console fixture session + Playwright local D/V (L)
+
+- Local-only HS256 fixture JWT for Console browser proofs (`local-console-fixture.ts`, `mint-platform-console-fixture-jwt.mjs`); session route accepts loopback fixture posts when `PLATFORM_CONSOLE_LOCAL_FIXTURE=1`.
+- Mock gateway maps forwarded One Auth JWTs to admin fixture identity (`MOCK_GATEWAY_CONSOLE_JWT`); `IW_MOCK_GATEWAY_FORCE_RESTART` avoids stale `:8786` listeners during proofs.
+- Playwright: `15-platform-console-local-proofs.ui.ts` covers Home KPI, Govern queue/detail, Integration Manager connections (tenant-agnostic admin path).
+- SpinePlatform reference: `docs/evidence/2026-11-25/spineplatform-screen-reference.md` (inventory crosswalk for uploaded `SpinePlatform-main-2` archive).
+- Proof: `pnpm exec vitest run lib/server/local-console-fixture.test.ts` — 5/5 pass; `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 4/4 pass
+- Boundary: Not production One Auth; production Govern/marketplace D/V unchanged.
+- Trace: SPINE-UI, SPINE-AUTH, SPINE-GOV, SPINE-ECO
+- Evidence: `docs/evidence/2026-11-25/platform-console-local-demo-path.md`, `docs/evidence/2026-11-25/spineplatform-screen-reference.md`
+
+## 2026-11-25 — Integration Manager KPI + detail rail; connection mock chain
+
+- **My connections**: KPI strip, master–detail layout (registry table + `ConnectionDetailRail`), `?connection=` deep link; shared `lib/connection-summary.ts` with Home overview.
+- Mock gateway: `GET /api/v1/marketplace/connections/{id}` for integrate rail (fixture-shaped detail).
+- Board overview **Connections** summary counts `authorization` / `connected` cells (was wrong `status` key → `0 of N` on mock).
+- S233 / approval detail: capability as page title, two-column layout with sticky decision rail, risk badge emphasis.
+- Proof: `pnpm exec vitest run lib/connection-summary.test.ts lib/server/board/overview-connections.test.ts lib/server/board/gateway-mock-connections-chain.test.ts lib/server/board/gateway-mock-connection-detail-chain.test.ts` — pass; `node --test .cursor/mock-platform-console.test.mjs` — 8/8 pass; `pnpm exec tsc --noEmit` — clean
+- Boundary: Browser D/V still blocked on One Auth session; production marketplace not proven.
+- Trace: SPINE-ECO, SPINE-UI, SPINE-GOV
+- Evidence: `docs/evidence/2026-11-25/platform-console-connections-mock-chain.md`
+
+## 2026-11-25 — Govern mock gateway BFF chain test (L)
+
+- Vitest locks Console `readApprovalQueue` and `readApprovalReview` to `.cursor/mock-platform-console.mjs` JSON for Customer Zero demo steps 3–4.
+- Evidence: `docs/evidence/2026-11-25/platform-console-govern-mock-chain.md`
+- Proof: `pnpm exec vitest run lib/server/console/gateway-mock-govern-chain.test.ts` — 2/2 pass
+- Trace: SPINE-GOV, SPINE-UI
+
+## 2026-11-25 — Platform Home KPI strip: no stale (live) labels after overview errors
+
+- S026 KPI strip ignores cached Board overview rows when `useBoardOverview` reports an error, matching the right-rail stale-data guard.
+- Proof: `pnpm exec vitest run components/platform-home/platform-home-metrics.test.ts` — 5/5 pass
+- Trace: SPINE-UI
+
+## 2026-11-25 — Mock gateway Govern approval review projection
+
+- Local mock Gateway adds `GET /api/v1/govern/approvals/{planId}` (`mode: review_only`) for fixture plans `xpl_mock_console_1` / `xpl_mock_console_2`, closing Customer Zero demo step 4 against `:8786`.
+- Proof: `node --test .cursor/mock-platform-console.test.mjs` — 7/7 pass; live curl smoke on restarted mock gateway — `review_only` envelope returned.
+- Boundary: Fixture labels only; Console BFF + browser sign-in still required for full UI readback (D/V open).
+- Trace: SPINE-UI, SPINE-GOV
+- Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
+
+## 2026-11-25 — Platform Home rail: honest queue and overview errors
+
+- `govern-client` parses BFF errors into `denied` / `unavailable` instead of unchecked JSON casts.
+- S026 right rail hides stale overview health after a failed SWR revalidation; removes fabricated usage progress bar.
+- Proof: `pnpm exec vitest run lib/govern-client.test.ts` — 3/3 pass
+- Trace: SPINE-UI
+
+## 2026-11-25 — Mock gateway Platform Console upstreams
+
+- Local mock Gateway (`:8786`) now serves `GET /api/v1/govern/approvals` and `GET /api/v1/marketplace/connections` for Console Board/Govern readbacks when `IW_GATEWAY_URL` points at the mock.
+- Added `cloud-agent-platform-dev.sh` and a Platform terminal in `.cursor/environment.json` (port 3002).
+
+Why: Cloud Agent and local sandboxes could not demonstrate Customer Zero Console wiring without live Govern/Marketplace bindings.
+
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 4/4 pass
+Boundary: Fixture-labeled samples only; does not prove production Govern or Connector bindings.
+Trace: SPINE-UI, SPINE-GOV, SPINE-ECO
+Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
+
+## 2026-11-25 — Platform Home KPIs merge live Board overview
+
+- S026 KPI strip now overrides **Pending approvals** and **Connected systems** when `/api/v1/board/overview` returns readable summaries (`(live)` label); other metrics stay fixtures.
+- Evidence: `docs/evidence/2026-11-25/platform-console-local-demo-path.md`
+- Proof: `pnpm exec vitest run components/platform-home/platform-home-metrics.test.ts` — 3 passed.
+- Trace: SPINE-UI, SPINE-PROJ
+
+## 2026-11-25 — Platform Home inspector rail wired to Govern and Board overview
+
+- Added `GET /api/v1/govern/approvals` so the Console can read the workspace approval queue with board scope headers, matching the existing Govern approvals page authority.
+- S026 **Platform Home** right rail now loads live approval previews (review links to `/govern/approvals/[planId]`, no inline Approve/Deny), and health rows from the Board overview summaries (connections, runtime layers, workspace metadata).
+- Proof: `pnpm exec vitest run app/api/v1/govern/approvals/route.test.ts components/platform-home/platform-home-greeting.test.ts` — 5 passed. `pnpm exec tsc --noEmit` in `apps/platform` — clean.
+- Boundary: `apps/platform` BFF and presentation only; Govern decision UI remains on approval review routes. Fixture metrics in the main column and labeled sample governance alerts are unchanged.
+- Trace: SPINE-UI, SPINE-GOV
+- Evidence: docs/evidence/2026-11-25/platform-home-govern-wiring.md
+
+## 2026-11-25 — Platform Home (S026) and 400-screen catalog browser
+
+- Wired the Platform overview route to a React **Platform Home** screen aligned with artifact **platform__s026__platform-home**, using canonical `--iw-*` tokens (no ad hoc hex except labeled fixture sample metrics).
+- Added an in-app browser at `/screens` over the copied 400-screen registry and design-tokens snapshot for progressive porting.
+- Proof: `pnpm exec vitest run components/platform-home/platform-home-greeting.test.ts` — 3 passed. `pnpm exec tsc --noEmit` in `apps/platform` — clean.
+- Fix (Vercel Agent Review): greeting hydrates after mount; catalog links only for routes in `IMPLEMENTED_CONSOLE_ROUTES`.
+- Unproven: no authenticated browser session against a live Gateway; live `OverviewCenter` still depends on runtime wiring.
+- Trace: SPINE-UI
+- Boundary: `apps/platform` presentation only. Does not change connector registry (slice 2), auth, or deployment.
+- Evidence: n/a — local unit tests; fixture metrics are explicitly labeled samples.
+
+## 2026-11-25 — Platform shell keyboard focus
+
+- The Platform Board navigation and header now keep a visible focus ring on the product switcher, group toggles, search, collapse, and account links.
+- Decorative navigation icons are hidden from assistive tech. An unbound destination says “Binding not verified” in the link text instead of only on a dot.
+- Page search closes from a button, and the dialog is marked modal.
+- Width and chevron motion stop when the person prefers reduced motion. The desktop width rule is `md:motion-reduce:transition-none`, because a plain `motion-reduce` utility is overridden by `md:transition-[width]`.
+- Proof: `pnpm exec vitest run --config vitest.config.mts components/shell/console-sidebar.test.tsx components/shell/console-header.test.tsx` — 11 passed.
+- Unproven: the signed-in console was not opened in a browser. The shell renders only after a verified Gateway session.
+- Trace: SPINE-UI
+- Boundary: presentation in `apps/platform` shell components. No authorization, schema, secret, or deployment change.
+- Evidence: n/a — component tests; no authenticated browser session.
+
 ## 2026-11-25 — Project agent skills for Next.js, Workflow, and UI
 
 - Installed every skill the five requested sources currently publish into `.agents/skills/`, and recorded them in `skills-lock.json` (12 → 36 entries).

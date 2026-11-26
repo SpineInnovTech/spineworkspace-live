@@ -10,12 +10,12 @@ export const dynamic = "force-dynamic";
 export default async function AccountSuccessDetailPage({
   params,
 }: {
-  params: Promise<{ accountId: string }> | { accountId: string };
+  params: Promise<{ accountId: string }>;
 }) {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
 
-  const resolved = await Promise.resolve(params);
+  const resolved = await params;
   const account = getMockAccount(resolved.accountId);
   if (!account) notFound();
 

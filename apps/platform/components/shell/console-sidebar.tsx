@@ -14,7 +14,8 @@ import type { ViewerFacts } from "./console-shell";
 /** Opens the header's page search. The header owns the command list and its keyboard grammar. */
 export const OPEN_PAGE_SEARCH_EVENT = "iw:open-page-search";
 
-const item = "flex h-9 w-full items-center gap-2 rounded-sm px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const item = "flex h-9 w-full items-center gap-2 rounded-sm px-3 text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const idle = "text-muted-foreground hover:bg-accent hover:text-foreground";
 const selected = "bg-primary/10 font-semibold text-link";
 /** The Figma Make active marker: a 3 px primary bar inside the left edge. */
@@ -50,16 +51,16 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
     <aside
       id="console-navigation"
       aria-label="Primary navigation"
-      className={`${isOpen ? "fixed bottom-0 left-0 top-12 z-50 flex w-72 max-w-[calc(100vw-44px)] shadow-xl" : "hidden"} min-h-0 flex-col border-r border-border bg-card md:static md:z-auto md:flex md:max-w-none md:shrink-0 md:shadow-sm md:transition-[width] ${compact ? "md:w-16" : "md:w-64"}`}
+      className={`${isOpen ? "fixed bottom-0 left-0 top-12 z-50 flex w-72 max-w-[calc(100vw-44px)] shadow-xl" : "hidden"} min-h-0 flex-col border-r border-border bg-card md:static md:z-auto md:flex md:max-w-none md:shrink-0 md:shadow-sm md:transition-[width] md:motion-reduce:transition-none ${compact ? "md:w-16" : "md:w-64"}`}
     >
       <div className={`flex h-12 shrink-0 items-center border-b border-border bg-muted/30 px-3 ${compact ? "justify-center" : "justify-between"}`}>
         {compact ? null : <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Navigation</span>}
         <button type="button" onClick={onToggleCollapsed} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-pressed={collapsed}
-          className="hidden size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground md:inline-flex">
+          className={`hidden size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground md:inline-flex ${focus}`}>
           <PanelLeftClose className={`size-4 ${collapsed ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
         <button type="button" onClick={onClose} aria-label="Close navigation"
-          className="inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground md:hidden">
+          className={`inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground md:hidden ${focus}`}>
           <X className="size-4" aria-hidden="true" />
         </button>
       </div>
@@ -67,7 +68,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
       {compact ? null : (
         <div className="shrink-0 space-y-2 border-b border-border p-3">
           <button type="button" onClick={() => setProductOpen((value) => !value)} aria-expanded={productOpen} aria-controls="console-products"
-            className="flex w-full items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 text-left hover:border-border hover:bg-muted/50">
+            className={`flex w-full items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 text-left hover:border-border hover:bg-muted/50 ${focus}`}>
             <AppWindow className="size-4 shrink-0 text-link" aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-semibold">{isControl ? "Legacy Control Board" : "Platform"}</span>
@@ -90,7 +91,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
           ) : null}
           {!isControl ? (
             <Link href="/account" onClick={onClose} title={PLATFORM_SCOPE_TOOLTIP} aria-label={`Scope ${scope}, ${viewer.environment}`}
-              className="flex w-full items-center gap-2 rounded-sm border border-border bg-background px-3 py-2 shadow-xs hover:bg-accent">
+              className={`flex w-full items-center gap-2 rounded-sm border border-border bg-background px-3 py-2 shadow-xs hover:bg-accent ${focus}`}>
               <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-medium">Organization / Workspace</span>
@@ -112,7 +113,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
       <div className="shrink-0 border-b border-border bg-muted/20 p-3">
         <button type="button" onClick={() => { onClose(); window.dispatchEvent(new Event(OPEN_PAGE_SEARCH_EVENT)); }}
           aria-label="Search platform" title="Search platform (⌘K)"
-          className={`flex h-9 w-full items-center gap-2 rounded-sm border border-border bg-background text-sm shadow-xs hover:bg-accent ${compact ? "justify-center" : "px-3"}`}>
+          className={`flex h-9 w-full items-center gap-2 rounded-sm border border-border bg-background text-sm shadow-xs hover:bg-accent ${focus} ${compact ? "justify-center" : "px-3"}`}>
           <Search className="size-4 shrink-0" aria-hidden="true" />
           {compact ? null : <><span className="flex-1 text-left text-muted-foreground">Search platform</span><kbd className="font-mono text-[11px] text-muted-foreground">⌘K</kbd></>}
         </button>
@@ -125,16 +126,16 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
           if (compact) {
             return <Link key={group.id} href={group.route} title={group.label} aria-label={group.label} aria-current={active ? "page" : undefined} onClick={onClose}
               className={`${item} mb-0.5 justify-center px-0 ${active ? `${selected} ${marker}` : idle}`}>
-              <Icon className="size-4" />
+              <Icon className="size-4" aria-hidden="true" />
             </Link>;
           }
           const open = isOpenGroup(group);
           return <section key={group.id} className="mb-3">
             <button type="button" aria-expanded={open} aria-controls={`nav-group-${group.id}`} onClick={() => setManual((previous) => ({ ...previous, [group.id]: !open }))}
-              className="mb-1 flex h-7 w-full items-center gap-1.5 rounded-sm px-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-foreground hover:bg-accent">
-              <Icon className="size-3 shrink-0" />
+              className={`mb-1 flex h-7 w-full items-center gap-1.5 rounded-sm px-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-foreground hover:bg-accent ${focus}`}>
+              <Icon className="size-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{group.label}</span>
-              <ChevronDown className={`size-3 shrink-0 transition-transform ${open ? "" : "-rotate-90"}`} aria-hidden="true" />
+              <ChevronDown className={`size-3 shrink-0 transition-transform motion-reduce:transition-none ${open ? "" : "-rotate-90"}`} aria-hidden="true" />
             </button>
             {open ? <ul id={`nav-group-${group.id}`} className="space-y-0.5">
               {group.destinations.map((destination) => {
@@ -142,9 +143,9 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
                 const ItemIcon = destinationIcon(destination.id, group.icon);
                 return <li key={destination.id}>
                   <Link href={destination.route} title={destination.description} onClick={onClose} aria-current={current ? "page" : undefined} className={`${item} ${current ? `${selected} ${marker}` : idle}`}>
-                    <ItemIcon className="size-4 shrink-0" />
+                    <ItemIcon className="size-4 shrink-0" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate">{destination.label}</span>
-                    {destination.binding !== "bound" ? <span className="size-1.5 shrink-0 rounded-full border border-current opacity-60" aria-label={destination.binding === "contract" ? "Binding not verified" : "Unsupported"} /> : null}
+                    {destination.binding !== "bound" ? <span className="inline-flex size-1.5 shrink-0 rounded-full border border-current opacity-60" title={destination.binding === "contract" ? "Binding not verified" : "Unsupported"}><span className="sr-only">{destination.binding === "contract" ? "Binding not verified" : "Unsupported"}</span></span> : null}
                     {current ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
                   </Link>
                 </li>;
@@ -177,7 +178,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
           <span aria-hidden="true">{initials}</span><span className="sr-only">{viewer.userId}</span>
         </span> : <>
           {!isControl ? (
-            <Link href="/account" onClick={onClose} className="flex w-full items-center gap-2 rounded-sm px-2 py-2 hover:bg-accent">
+            <Link href="/account" onClick={onClose} className={`flex w-full items-center gap-2 rounded-sm px-2 py-2 hover:bg-accent ${focus}`}>
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-link" aria-hidden="true">{initials}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-medium">My Profile</span>

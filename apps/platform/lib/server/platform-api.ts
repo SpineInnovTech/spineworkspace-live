@@ -209,7 +209,8 @@ export function callPlatform(
   connection: PlatformConnection,
   call: PlatformCall
 ): Promise<Response> {
-  if (!PLATFORM_PATH.test(call.path) || call.path.includes("..") || call.path.includes("//")) {
+  const pathname = call.path.split("?", 1)[0] ?? "";
+  if (!PLATFORM_PATH.test(call.path) || pathname.includes("..") || pathname.includes("//")) {
     throw new Error("platform_path_invalid");
   }
   const headers: Record<string, string> = {

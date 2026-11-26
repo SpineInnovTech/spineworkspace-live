@@ -16,6 +16,7 @@ import {
   type ConsoleSessionState,
 } from "@/lib/server/console-session";
 import { tenantChoices, verifyCredential } from "@/lib/server/credential";
+import { allowFixtureProofSessionPost, verifyLocalConsoleFixtureJwt } from "@/lib/server/local-console-fixture";
 import { getConsoleSession, resolveActor } from "@/lib/server/session";
 import { resolvePlatformOwner } from "@/lib/server/viewer";
 
@@ -72,7 +73,9 @@ function validTenant(value: unknown): value is string {
  * organization owner or admin receives a Console session.
  */
 export async function POST(request: Request) {
-  if (!sameOrigin(request, true)) return json({ error: "origin_rejected" }, 403);
+  if (!sameOrigin(request, true) && !allowFixtureProofSessionPost(request)) {
+    return json({ error: "origin_rejected" }, 403);
+  }
   if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
     return json({ error: "json_required" }, 415);
   }
@@ -98,7 +101,13 @@ export async function POST(request: Request) {
     NEXT_PUBLIC_NEON_AUTH_URL: process.env.NEXT_PUBLIC_NEON_AUTH_URL,
   });
   if (!baseUrl) return json({ error: "sign_in_unconfigured" }, 503);
-  const claims = await verifyNeonAuthJwt(token, baseUrl);
+  const env = {
+    NEON_AUTH_URL: process.env.NEON_AUTH_URL,
+    NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL,
+    NEXT_PUBLIC_NEON_AUTH_URL: process.env.NEXT_PUBLIC_NEON_AUTH_URL,
+  };
+  const claims =
+    (await verifyLocalConsoleFixtureJwt(token, env)) ?? (await verifyNeonAuthJwt(token, baseUrl));
   if (!claims?.sub || typeof claims.exp !== "number") {
     const response = json({ error: "credential_rejected" }, 401);
     return renewal ? ended(response) : response;

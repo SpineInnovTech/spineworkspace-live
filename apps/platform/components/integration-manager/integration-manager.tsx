@@ -17,7 +17,9 @@ import {
 } from "./personal-provider-accounts";
 import { ComposioApps } from "./composio-apps";
 import { SourcePanel } from "./source-panel";
+import { ConnectionDetailRail } from "./connection-detail-rail";
 import { ConnectionRegistryTable, LifecycleKey, ProviderLifecycle, ReadStamp, useNow, type ProviderLifecycleItem } from "./connection-lifecycle";
+import { IntegrationConnectionsKpis } from "./integration-connections-kpis";
 import { CATALOG_READ, CONNECTIONS_READ, readNotice } from "./read-state";
 import { useBoardSurface } from "@/lib/board-client";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
@@ -91,6 +93,7 @@ export function IntegrationManager({
   initialProvider = "",
   initialView = "browse",
   initialApp = "",
+  initialConnectionId = "",
 }: {
   scope: string;
   canInspectSync: boolean;
@@ -99,8 +102,11 @@ export function IntegrationManager({
   initialView?: "browse" | "apps" | "connections" | "activity";
   /** A provisioned app to open Connect apps on, from a catalog link. */
   initialApp?: string;
+  /** Pre-select a connection in My connections (master–detail rail). */
+  initialConnectionId?: string;
 }) {
   const [view, setView] = useState<"browse" | "apps" | "connections" | "activity">(initialView);
+  const [selectedConnectionId, setSelectedConnectionId] = useState(initialConnectionId);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [connectorId, setConnectorId] = useState(initialProvider);
@@ -155,6 +161,10 @@ export function IntegrationManager({
       connectingRef.current = false;
     };
   }, [scope, canConnect]);
+
+  useEffect(() => {
+    setSelectedConnectionId(initialConnectionId);
+  }, [initialConnectionId, scope]);
 
   const providers =
     !catalog.error && (catalog.data?.state === "ready" || catalog.data?.state === "partial")
@@ -872,8 +882,30 @@ export function IntegrationManager({
             </Panel>
           ) : (
             <>
-              <ConnectionRegistryTable rows={connectionRows} />
-              <LifecycleKey />
+              <IntegrationConnectionsKpis
+                rows={connectionRows}
+                state={references.data!.state}
+                source={references.data!.source}
+              />
+              <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_min(20rem,28vw)]">
+                <div className="min-w-0 space-y-2">
+                  <ConnectionRegistryTable
+                    rows={connectionRows}
+                    selectedId={selectedConnectionId || undefined}
+                    onSelect={setSelectedConnectionId}
+                  />
+                  <LifecycleKey />
+                </div>
+                {selectedConnectionId ? (
+                  <ConnectionDetailRail connectionId={selectedConnectionId} scope={scope} />
+                ) : (
+                  <Panel title="Connection detail" description="Select a row to preview its governed reference.">
+                    <p className="text-sm leading-6 text-muted-foreground">
+                      The rail reads the same Board connection contract as the full review page.
+                    </p>
+                  </Panel>
+                )}
+              </div>
             </>
           )}
         </section>

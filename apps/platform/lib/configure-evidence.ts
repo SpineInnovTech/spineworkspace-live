@@ -21,14 +21,20 @@ export interface WorkspaceSchemaRecord {
 }
 export type WorkspaceSchemaEvidence =
   | { state: "absent" }
-  | { state: "present"; record: WorkspaceSchemaRecord };
+  | { state: "present"; record: WorkspaceSchemaRecord; label?: string };
 
 /** A tenant's primary-workspace record must never be shown as another selected workspace. */
 export function readWorkspaceSchema(
   value: unknown,
   scope: { tenantId: string; workspaceId: string }
 ): WorkspaceSchemaEvidence | null {
-  const record = object(object(value)?.record);
+  const envelope = object(value);
+  const labelText = envelope?.label;
+  const label =
+    typeof labelText === "string" && labelText.trim().length > 0 && labelText.length <= 160
+      ? labelText.trim()
+      : undefined;
+  const record = object(envelope?.record);
   const schema = object(record?.schema);
   const validation = object(record?.validation);
   if (
@@ -72,6 +78,7 @@ export function readWorkspaceSchema(
       appliedBy: record.appliedBy,
       createdAt: record.createdAt,
     },
+    ...(label ? { label } : {}),
   };
 }
 
