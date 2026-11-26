@@ -1,0 +1,91 @@
+{
+  "observedAt": "2026-11-23T05:24:00.427Z",
+  "endpoint": "ep-polished-meadow-awdoz02w-pooler",
+  "database": "neondb",
+  "readOnly": true,
+  "entries": [
+    {
+      "id": "pg-100-entity-type-index",
+      "sha256": "cbc24cd259b05b6ed970f0aac94b8281762150f9bb5282abaab0a01fbf16957e"
+    },
+    {
+      "id": "pg-110-work-revision-fence",
+      "sha256": "46f79d3983241aae3c0b6fc9a0ca124829955b52d5f8bcd1b44a21eecd0d2f03"
+    },
+    {
+      "id": "pg-111-fortress-episodes",
+      "sha256": "df675c16a2a37d3845e8a8072f377669e2c5c6b023b9f2d9bac76e46ee914187"
+    },
+    {
+      "id": "pg-113-canonical-intake-receipts",
+      "sha256": "1587d244799b1aafb8fde8ae82b27b5757a701fa0630ad3f93db90a6a895266f"
+    }
+  ],
+  "plan": [
+    {
+      "id": "pg-100-entity-type-index",
+      "file": "sql-migrations/100_spine_entities_lower_entity_type_index.sql",
+      "target": "pg",
+      "state": "absent",
+      "missing": [
+        "index public.idx_spine_entities_tenant_lower_type_updated"
+      ],
+      "stale": [],
+      "objects": 1
+    },
+    {
+      "id": "pg-110-work-revision-fence",
+      "file": "sql-migrations/110_work_canonical_revision_fence.sql",
+      "target": "pg",
+      "state": "absent",
+      "missing": [
+        "column spine.work_records.write_revision",
+        "column spine.work_records.write_intent_id",
+        "column spine.decision_records.write_revision",
+        "column spine.decision_records.write_intent_id",
+        "column spine.commitment_records.write_revision",
+        "column spine.commitment_records.write_intent_id",
+        "column spine.continuity_runs.write_revision",
+        "column spine.continuity_runs.write_intent_id",
+        "function spine.enforce_work_write_revision",
+        "trigger work_records_write_revision",
+        "trigger decision_records_write_revision",
+        "trigger commitment_records_write_revision",
+        "trigger continuity_runs_write_revision"
+      ],
+      "stale": [],
+      "objects": 13
+    },
+    {
+      "id": "pg-111-fortress-episodes",
+      "file": "sql-migrations/111_fortress_episode_protection.sql",
+      "target": "pg",
+      "state": "absent",
+      "missing": [
+        "column spine.continuity_episodes.scope",
+        "column spine.continuity_episodes.promotion_id",
+        "column spine.continuity_episodes.source_episode_id",
+        "column spine.continuity_episodes.capture_hash",
+        "column spine.continuity_episodes.trace_id",
+        "column spine.continuity_episodes.correlation_id",
+        "column spine.continuity_episodes.promoted_at",
+        "constraint continuity_episodes_org_scope_only",
+        "constraint continuity_episodes_requires_promotion",
+        "index spine.continuity_episodes_source_uidx",
+        "function spine.continuity_episodes_guard",
+        "trigger continuity_episodes_guard_trg"
+      ],
+      "stale": [],
+      "objects": 12
+    },
+    {
+      "id": "pg-113-canonical-intake-receipts",
+      "file": "sql-migrations/113_canonical_intake_event_receipts.sql",
+      "target": "pg",
+      "state": "applied",
+      "missing": [],
+      "stale": [],
+      "objects": 4
+    }
+  ]
+}
