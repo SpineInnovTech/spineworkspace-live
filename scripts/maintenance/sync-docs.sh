@@ -2,7 +2,7 @@
 # Sync internal docs from spineworkspace-live/docs/ to spineworkspace-docs VitePress site
 #
 # Usage:
-#   ./scripts/sync-docs.sh /path/to/spineworkspace-docs
+#   ./scripts/maintenance/sync-docs.sh /path/to/spineworkspace-docs
 #
 # Features:
 # 1. Copies MD content with VitePress frontmatter injection
@@ -22,7 +22,7 @@ INTERNAL="$VITEPRESS_CONTENT/internal"
 
 if [ ! -d "$DOCS_REPO" ]; then
   echo "Error: Docs repo not found at $DOCS_REPO"
-  echo "Usage: ./scripts/sync-docs.sh /path/to/spineworkspace-docs"
+  echo "Usage: ./scripts/maintenance/sync-docs.sh /path/to/spineworkspace-docs"
   exit 1
 fi
 

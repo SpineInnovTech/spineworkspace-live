@@ -5,7 +5,7 @@
 # This is the recommended way to populate local dev config after editing .env.
 set -e
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV="$ROOT/.env"
 
 if [ ! -f "$ENV" ]; then

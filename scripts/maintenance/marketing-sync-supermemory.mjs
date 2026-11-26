@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = join(import.meta.dirname, "..");
+const root = join(import.meta.dirname, "..", "..");
 const apiKey = process.env.SUPERMEMORY_API_KEY;
 const containerTag = process.env.SUPERMEMORY_CONTAINER_TAG ?? "spineworkspace-marketing";
 

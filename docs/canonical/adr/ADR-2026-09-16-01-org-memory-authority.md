@@ -63,7 +63,7 @@ Concretely:
 - **`consolidated_memories`** is retired as a write target. Existing rows
   are not backfilled in this pass — the table held no production-critical
   data and may be dropped by a later cleanup migration. Legacy scripts
-  (`scripts/ingest_sessions.js`, `scripts/direct-spine-update.py`) that
+  (`scripts/maintenance/ingest_sessions.js`, `scripts/direct-spine-update.py`) that
   write it are non-runtime and superseded.
 
 ## Consequences

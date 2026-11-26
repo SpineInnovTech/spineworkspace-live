@@ -1,6 +1,6 @@
 #!/bin/bash
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SOURCE_DIR="${SOURCE_DIR:-${HOME}/dev-spine-vault/session-logs/zcode}"
 TARGET_DIR="${TARGET_DIR:-${REPO_ROOT}/docs/zcode-sessions}"
 

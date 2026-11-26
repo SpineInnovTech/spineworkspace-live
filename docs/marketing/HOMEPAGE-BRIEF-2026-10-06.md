@@ -54,4 +54,4 @@ Before editing marketing copy or homepage structure:
 3. Classify every capability claim before publishing.
 4. Record evidence in `docs/evidence/YYYY-MM-DD/` when changing live-facing claims.
 
-Optional: sync distilled memories via `node scripts/marketing-sync-supermemory.mjs` when `SUPERMEMORY_API_KEY` is set.
+Optional: sync distilled memories via `node scripts/maintenance/marketing-sync-supermemory.mjs` when `SUPERMEMORY_API_KEY` is set.

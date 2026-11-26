@@ -7,7 +7,7 @@
 # 3. Prioritizes exploitable runtime paths
 # 4. Generates a report
 #
-# Usage: bash scripts/dependency-audit.sh
+# Usage: bash scripts/maintenance/dependency-audit.sh
 
 set -e
 
