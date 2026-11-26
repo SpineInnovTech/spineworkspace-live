@@ -1,4 +1,5 @@
 import { handlePersonalContinuityGateway } from "./personal-continuity";
+import { readBuildMarker, type BuildMarkerEnv } from "@spineworkspace/contracts";
 import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * SpineWorkspace Gateway - Single Entry Point (KT Note §5.2)
@@ -2184,7 +2185,7 @@ const handler = {
 
     // Health check
     if (url.pathname === "/health") {
-      return new Response(JSON.stringify({ status: "ok", service: "gateway", ts: Date.now() }), {
+      return new Response(JSON.stringify({ status: "ok", service: "gateway", ts: Date.now(), build: readBuildMarker(env as unknown as BuildMarkerEnv) }), {
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
