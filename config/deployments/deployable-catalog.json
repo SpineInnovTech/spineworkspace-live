@@ -56,69 +56,6 @@
       "notes": "Customer-facing Platform application."
     },
     {
-      "id": "runtime-auth",
-      "source": "apps/auth",
-      "class": "product-runtime",
-      "group": "One Auth Entry",
-      "runtime": "auth",
-      "release": "not-registered",
-      "hosts": [
-        "auth.spineworkspace.com"
-      ],
-      "lifecycle": "gap",
-      "notes": "Sign-in currently runs at app.spineworkspace.com/login; auth. returns 404."
-    },
-    {
-      "id": "runtime-activation",
-      "source": "apps/activation",
-      "class": "product-runtime",
-      "group": "Activation",
-      "runtime": "activation",
-      "release": "not-registered",
-      "hosts": [
-        "activation.spineworkspace.com"
-      ],
-      "lifecycle": "retire-candidate",
-      "notes": "Hostname already served by apps/web."
-    },
-    {
-      "id": "runtime-connector",
-      "source": "apps/connector",
-      "class": "product-runtime",
-      "group": "Connector UI",
-      "runtime": "connector",
-      "release": "not-registered",
-      "hosts": [
-        "connector.spineworkspace.com"
-      ],
-      "lifecycle": "retire-candidate",
-      "notes": "Hostname already served by apps/web."
-    },
-    {
-      "id": "runtime-one-access",
-      "source": "apps/one-access",
-      "class": "product-runtime",
-      "group": "One Access UI",
-      "runtime": "one-access",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Standalone One Access frontend stub; decision pending consolidation with web/platform."
-    },
-    {
-      "id": "runtime-portfolio",
-      "source": "apps/portfolio",
-      "class": "product-runtime",
-      "group": "Portfolio Experience",
-      "runtime": "portfolio",
-      "release": "not-registered",
-      "hosts": [
-        "portfolio.spineworkspace.com"
-      ],
-      "lifecycle": "decision-pending",
-      "notes": "portfolio.spineworkspace.com currently returns 522."
-    },
-    {
       "id": "runtime-vercel-gateway",
       "source": "apps/vercel-gateway",
       "class": "product-runtime",
@@ -128,6 +65,17 @@
       "hosts": [],
       "lifecycle": "decision-pending",
       "notes": "Vercel edge proxy stub registered in deployment ownership."
+    },
+    {
+      "id": "runtime-vercel-connect",
+      "source": "apps/vercel-connect",
+      "class": "product-runtime",
+      "group": "Gateway Proxy",
+      "runtime": "vercel-connect",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "decision-pending",
+      "notes": "Hono Worker for Vercel organization installations. Replacement by a Cloudflare service is an open owner decision (ADR-2026-11-26-01)."
     },
     {
       "id": "domain-executive-strategy",
@@ -310,17 +258,6 @@
       ],
       "lifecycle": "gap",
       "notes": "Internal operator console; console.spineworkspace.com currently lacks DNS record."
-    },
-    {
-      "id": "operator-one-access-console",
-      "source": "apps/one-access-console",
-      "class": "operator-app",
-      "group": "Access Operations",
-      "runtime": "one-access-console",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "One Access operator console stub."
     },
     {
       "id": "public-marketing",
@@ -709,6 +646,19 @@
       ],
       "lifecycle": "decision-pending",
       "notes": "MCP server exposing deployment operations."
+    },
+    {
+      "id": "service-dev-mcp",
+      "source": "services/dev-mcp",
+      "class": "platform-service",
+      "group": "Spine Network MCP",
+      "runtime": "dev-mcp",
+      "release": "not-registered",
+      "hosts": [
+        "dev-mcp.spineworkspace.com"
+      ],
+      "lifecycle": "live-unmanaged",
+      "notes": "Spine Dev MCP server. Deployed as spineworkspace-dev-mcp on dev-mcp.spineworkspace.com (read 2026-11-26) outside a registered release lane."
     },
     {
       "id": "service-govern",

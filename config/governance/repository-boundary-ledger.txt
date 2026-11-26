@@ -25,8 +25,6 @@ escapes	apps/web/app/api/v1/workbench/[...path]/route.governed-hop.integration.t
 escapes	apps/web/app/api/v1/workbench/workbench-governed-path.proof.integration.test.ts	services/gateway/src/test/governed-workbench-harness
 escapes	apps/web/app/api/v1/workbench/workbench-governed-path.proof.integration.test.ts	services/gateway/src/test/workbench-governed-path-proof
 escapes	apps/web/components/projections/projection-transport.integration.test.tsx	services/gateway/src/projections
-escapes	apps/web/lib/auth/consent-entry.test.ts	apps/auth/lib/platform-entry
-escapes	apps/web/lib/auth/legacy-auth-console-entry.test.tsx	apps/auth/components/console-entry
 escapes	apps/web/lib/auth/post-auth-destination.test.ts	apps/marketing/lib/workspace-lenses
 escapes	apps/web/lib/projection-route-loader.test.ts	services/gateway/src/projections
 imports	apps/marketing/components/solution-pricing-panel.tsx	@spineworkspace/workbench-config

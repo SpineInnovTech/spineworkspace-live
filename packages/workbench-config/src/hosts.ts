@@ -10,7 +10,7 @@ export const SHARED_HOSTS = [
     surface: "public_marketing",
     owner: "apps/marketing",
   },
-  { hostname: "auth.spineworkspace.com", surface: "one_access", owner: "apps/auth" },
+  { hostname: "auth.spineworkspace.com", surface: "one_access", owner: "services/gateway" },
   {
     hostname: "connector.spineworkspace.com",
     surface: "connector_runtime",

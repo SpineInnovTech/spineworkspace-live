@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const gate = fileURLToPath(new URL("./check-web-authority.sh", import.meta.url));
-for (const stage of ["typecheck", "tests", "connector"]) {
+for (const stage of ["typecheck", "tests"]) {
   test(`Web ${stage} failure stops the actual authority gate`, () => {
     const directory = mkdtempSync(join(tmpdir(), "spine-web-authority-gate-"));
     try {
@@ -21,9 +21,6 @@ printf '%s\\n' "$*" >> "$WEB_GATE_TEST_LOG"
 if [ "$WEB_GATE_TEST_STAGE" = typecheck ] && [ "$*" = "--filter @spineworkspace/web typecheck" ]; then exit 23; fi
 if [ "$WEB_GATE_TEST_STAGE" = tests ]; then
   case "$*" in '--filter @spineworkspace/web exec vitest run '*) exit 29 ;; esac
-fi
-if [ "$WEB_GATE_TEST_STAGE" = connector ]; then
-  case "$*" in '--filter @spineworkspace/one-access-connector exec vitest run '*) exit 31 ;; esac
 fi
 exit 0
 `,
@@ -41,15 +38,12 @@ exit 0
       });
       assert.equal(
         result.status,
-        stage === "typecheck" ? 23 : stage === "tests" ? 29 : 31,
+        stage === "typecheck" ? 23 : 29,
         result.stderr || "gate swallowed the failure"
       );
       const calls = readFileSync(log, "utf8").trim().split("\n");
       assert.equal(calls[0], "--filter @spineworkspace/web typecheck");
-      assert.equal(calls.length, stage === "typecheck" ? 1 : stage === "tests" ? 2 : 3);
-      if (stage === "connector") {
-        assert.equal(calls[2], "--filter @spineworkspace/one-access-connector exec vitest run lib/server/marketplace.test.ts");
-      }
+      assert.equal(calls.length, stage === "typecheck" ? 1 : 2);
       if (stage === "tests") {
         assert.match(calls[1], /^--filter @spineworkspace\/web exec vitest run /);
         for (const suite of ["lib/auth/tenant-selection.test.ts", "lib/auth/post-auth-tenant-selection.test.ts", "lib/auth/complete-session-navigation.test.ts", "lib/server/gateway-transport.test.ts", "lib/projection-route-loader.test.ts", "app/api/auth/me/route.test.ts", "app/api/workbench/mcp-pool/tenant-selection.test.ts", "app/api/onboarding/start-workspace/tenant-selection.test.ts"]) {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-26 — apps/ holds the final applications: six legacy app folders retired
+
+- Removed `apps/portfolio` (a v0 template, not part of Spine), `apps/one-access` and `apps/one-access-console` (forwarders only), `apps/auth` (legacy sign-in scaffold), `apps/activation` and `apps/connector` (their hosts are already served by `apps/web`). None had a Worker or deployer (ADR-2026-11-26-01, decision 3).
+- Registries updated to match: `config/runtime-ownership.json` (auth.spineworkspace.com is owned by `services/gateway`, which serves it), `config/deployments/deployable-catalog.json`, `config/deployments/deployment-ownership.json`, `config/product-surfaces.json` (identity source `services/gateway`, presentation `apps/web`), `packages/workbench-config` hosts, the end-state contract and the boundary ledger.
+- Gates updated: the web authority gate no longer runs the retired Connector identity suite; the architecture check no longer scans `apps/activation`; the publish script states that auth has no frontend target. Root `dev:auth`, `dev:activation`, `dev:connector` and `dev:one-access` scripts removed.
+- Two `apps/web` tests that exercised `apps/auth` code were trimmed to `apps/web`'s own consent handoff; the legacy console-entry test went with `apps/auth`.
+- The deployable catalog now classifies `apps/vercel-connect` (decision pending) and `services/dev-mcp` (live, unmanaged); the check had been failing on `main`.
+- Proof: `check-deployable-catalog` valid (77 entries); `check:deployment-policy` and `test:deployment-policy` pass; `ownership.test.mjs`, `check-web-authority.test.mjs`, R18 tests pass; vitest `packages/workbench-config` 257, `projection-profile-resolver` 23, `apps/web` auth 25 passed; architecture check shows only the existing R25 entry.
+- Unproven: CircleCI pipelines not run (no credits).
+- Trace: SPINE-OPS
+- Boundary: no deployed Worker, host, DNS or secret changed; `apps/mcp-servers`, `apps/vercel-*`, `apps/desktop`, `apps/mobile` and `apps/platform-console` stay pending their decisions.
+- Evidence: n/a
+
 ## 2026-11-26 — Platform console build lands on main; Platform Home shows only live values; Next.js 16.4.6
 
 - Brings `cursor/platform-shell-keyboard-6359` (#859) to `main`: Platform Home (S026), the Integration Manager KPI strip and connection detail, approval detail with its authority chain, Govern wiring, the screen catalog and the local browser proofs against the mock Gateway in `.cursor/`.
