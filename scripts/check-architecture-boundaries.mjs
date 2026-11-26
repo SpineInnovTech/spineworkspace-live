@@ -962,7 +962,7 @@ check(
       "apps/web/app/api/mcp",
       "apps/web/components/platform",
       "apps/web/components/onboarding",
-      "apps/mcp-servers/src",
+      "services/mcp-gateway/src",
       "services/mcp-connector/src",
       "services/gateway/src/workbench-mcp-pool.ts",
     ];

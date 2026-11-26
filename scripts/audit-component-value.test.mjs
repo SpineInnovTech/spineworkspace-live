@@ -41,14 +41,13 @@ test("missing and newly created components are flagged; none are deleted", () =>
   } finally { rmSync(root, {recursive:true, force:true}); }
 });
 
-test("repository inventory includes the deferred private gateway without claiming Cloudflare deployment", () => {
+test("repository inventory includes the internal admin app without claiming Cloudflare deployment", () => {
   const result = auditComponentValue(fileURLToPath(new URL("../", import.meta.url)));
   assert.deepEqual(result.drift, []);
-  const gateway = result.components.find(component => component.id === "apps/vercel-gateway");
-  assert.ok(gateway);
-  assert.equal(gateway.packageName, "@spineworkspace/vercel-gateway");
-  assert.ok(gateway.entry.includes("src/index.ts"));
-  assert.deepEqual(gateway.bindings, []);
-  assert.equal(gateway.runtimeVerified, false);
-  assert.equal(gateway.businessOutcomeVerified, false);
+  const admin = result.components.find(component => component.id === "apps/admin");
+  assert.ok(admin);
+  assert.equal(admin.packageName, "@spineworkspace/admin");
+  assert.deepEqual(admin.bindings, []);
+  assert.equal(admin.runtimeVerified, false);
+  assert.equal(admin.businessOutcomeVerified, false);
 });

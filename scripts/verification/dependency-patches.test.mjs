@@ -72,7 +72,6 @@ for (const [label, importer, chain, major] of [
 });
 
 for (const [label, importer, chain, major] of [
-  ['legacy config', 'apps/mobile', ['react-native', '@react-native/community-cli-plugin', 'metro-config', 'cosmiconfig', 'js-yaml'], '3'],
   ['ESLint config', '.', ['eslint', '@eslint/eslintrc', 'js-yaml'], '4'],
 ]) test(`${label} retains its YAML major and rejects excessive empty merges`, () => {
   const item = dependency(importer, chain); assert.equal(item.package.version.split('.')[0], major);
@@ -81,7 +80,6 @@ for (const [label, importer, chain, major] of [
 });
 
 for (const [importer, chain, major] of [
-  ['apps/mobile', ['expo', '@expo/cli', 'form-data'], '3'],
   ['packages/connectors', ['axios', 'form-data'], '4'],
 ]) test(`form-data${major} retains its consumer API and prevents multipart header injection`, () => {
   const item = dependency(importer, chain); assert.equal(item.package.version.split('.')[0], major);
@@ -114,14 +112,8 @@ test('Frontend build tools preserve browserslist queries and source-map roundtri
   const consumer = new SourceMapConsumer(generator.toJSON()); assert.deepEqual(consumer.originalPositionFor({ line: 1, column: 0 }), { source: 'fixture.js', line: 3, column: 2, name: null });
 });
 
-test('Certificate, diagnostic, compression and temporary-file importers retain their APIs', async () => {
-  const expo = ['expo', '@expo/cli'];
-  const forge = dependency('apps/mobile', [...expo, 'node-forge']).load(); const digest = forge.md.sha256.create(); digest.update('fixture'); assert.equal(digest.digest().toHex().length, 64);
+test('Diagnostic importer retains its API', async () => {
   const info = dependency('apps/marketing', ['shadcn', '@dotenvx/dotenvx', 'systeminformation']).load(); assert.equal(typeof info.services, 'function');
-  const compression = dependency('apps/mobile', [...expo, 'compression']).load(); assert.equal(typeof compression(), 'function');
-  const tmp = dependency('apps/desktop', ['electron-builder', 'app-builder-lib', '@malept/flatpak-bundler', 'tmp-promise']).load();
-  const file = await tmp.file({ prefix: 'spine-patch-fixture-' }); try { assert.ok(existsSync(file.path)); } finally { await file.cleanup(); }
-  assert.equal(existsSync(file.path), false);
 });
 
 test('Vite6 preserves allowed local modules and denies sensitive fixture files with import queries', async () => {

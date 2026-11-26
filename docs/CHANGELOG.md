@@ -1,5 +1,76 @@
 # Changelog
 
+## 2026-11-26 — Apps and services normalized: admin console renamed, mcp-gateway moved to services/, dead apps archived (layout plan PR 2 of 3)
+
+- Renamed `apps/platform-console/` → `apps/admin/` (`@spineworkspace/admin`) and updated ownership catalogs, design-system entrypoint checks, governance component inventory, conformance exclusion, `knip.json`, `vitest.config.mts`, `packages/workbench-config/`, `packages/projection-engine/`, and `pnpm-lock.yaml` (`--frozen-lockfile --offline`).
+- Moved `apps/mcp-servers/` → `services/mcp-gateway/` and updated deployable/ownership catalogs, CircleCI release selection, `deploy-mcp-gateway.sh`, `generate-mcp-routes.mjs`, `check-worker-identity.mjs`, `services/signals/`, `tests/`, `knip.json`, `vitest.config.mts`, and `pnpm-lock.yaml`.
+- Archived `apps/vercel-connect`, `apps/vercel-gateway`, `apps/desktop`, and `apps/mobile` (along with obsolete `services/gateway/src/organization-installations.e2e.test.ts` and mobile-only `patches/metro@0.81.5.patch`, `patches/query-string@7.1.3.patch`), cleaned `vercel.json` and `.circleci/config.yml`, and recorded restore SHAs in `docs/operations/archived-folders.md`.
+- Registered `NirmalPrinceJ/Spineworkspace-ui-wire` (`0ec7bc9f5e`) in `contracts/frontend-pairing/environments/ui-wire.figma-make.json`, `config/product-surfaces.json`, and `docs/operations/screen-reference-sources.md`, and updated `docs/plans/2026-11-26-repository-layout-and-capability-allocation.md` and `docs/operations/handover-2026-11-26-antigravity.md` so it replaces UX Pilot as the post-reorganization UI build source.
+
+## 2026-11-26 — Repository root organized: one infra/, one config/, dead folders archived (layout plan PR 1 of 3)
+
+- First of three pull requests in the approved layout plan
+  (`docs/plans/2026-11-26-repository-layout-and-capability-allocation.md`). No app, service or deploy moves.
+- `infra/` now holds AWS (Terraform, DNS), `docker/` (was `deploy/`), and `secrets/` and `config/` (were
+  `infrastructure/`). Every reader was updated, including the URL-P2-A config-fabric gates and the external coverage
+  gate.
+- `configs/` is merged into `config/`. The shared legacy tsconfig base moved to `config/tsconfig/legacy-base.json`;
+  the five packages that extend it compile with byte-identical options.
+- Old Postgres and Supabase migrations are consolidated under `sql-migrations/legacy/`. Brand assets, the marketing kit,
+  superseded content, agent handoff notes and loose root notes moved under `docs/`. One-off root scripts moved to
+  `scripts/adhoc/`.
+- Archived, with the restore commit for each (`docs/operations/archived-folders.md`): the deprecated `mcp/server.json`,
+  `mcp-export/`, `docs-triage-agent/`, the stale `configs/root` copies, seven empty or one-line agent folders and
+  scratch files.
+- Handover to Antigravity: `docs/operations/handover-2026-11-26-antigravity.md`. The founder's master spec is now in
+  the repository (`docs/product/spine-intelligence-platform-master-spec.md`), and UX Pilot Phase 0 is set up (theme,
+  page, sitemap).
+- Proof: `validate:config`, deployment ownership and policy, deployable catalog, platform contract, external coverage
+  and infrastructure config fabric pass. All 1,023 script tests: the same 26 failures as `main`, 0 new. Worker
+  identity, component audit and architecture warnings are identical to `main`.
+- Trace: SPINE-OPS, SPINE-DOC
+- Boundary: no app or service moved, no lockfile change, no deploy, DNS or secret change. PR 2 (apps and services) and
+  PR 3 (capability allocation, `apps/monitor`, ADR-2026-11-26-04) follow.
+- Evidence: docs/operations/archived-folders.md
+
+## 2026-11-26 — External coverage gate: every external service and credential the code calls is declared
+
+- `scripts/check-external-coverage.mjs` (in `validate:config`) is the gate decided in ADR-2026-11-26-03 decision 2. It
+  scans code that can call a service: services, package sources, app `lib/` and `app/api/` code, and scripts. UI
+  components only link to sites and are not scanned. Each external host is classified against its canonical home:
+  - provider: `config/providers/provider-registry.json` ids and aliases;
+  - customer connector: the connector curation, the registry's `connectorApiDomains`, or a connector module named after
+    it under `packages/connectors/src`;
+  - AI host: `config/hosts/host-adapters.json`;
+  - internal, example or static asset.
+- Credential names are checked against `infrastructure/secrets/registry.yaml`.
+- A lookalike of our own domain (`evil-spineworkspace.com`) is never treated as internal.
+- Result: 290 external hosts in callable code, 285 declared. The 5 undeclared ones are connectors implemented but absent
+  from the catalog: GST portal, IndiaFilings, Crisp and Drift (two hosts). The code reads 106 credential names; the
+  secrets registry declares 5.
+- The undeclared items are a ratchet baseline (`config/providers/external-coverage.baseline.json`). A new undeclared
+  host or credential fails the gate, and so does a baseline entry once it is declared or no longer used, so the list
+  only shrinks.
+- The provider registry now carries the API hosts of existing providers (Google `googleapis.com`, HubSpot `hubapi.com`,
+  Cloudflare, GitHub, OpenAI, Anthropic, Postman) and nine providers the code calls but no registry named:
+  - OpenRouter;
+  - the model gateway's upstream model providers;
+  - Nango and Pipedream;
+  - npm, CircleCI, Lovable, Vercel (recorded as not a deployment target) and Loom.
+- `--json <path>` writes the machine-readable inventory (host, class, owner, areas; credential, declared, areas) for
+  Admin and Monitor.
+- Repository boundary ledger: pruned the stale `packages/contracts → @spineworkspace/context-contracts` line (removed by
+  #871) and re-sorted it.
+- Proof: `pnpm validate:config` passes. `check-external-coverage` tests 7 of 7. Release, MCP, gate and boundary tests:
+  415 of 416 pass. The failure is the boundary ledger's new coupling (`apps/web` workbench-client-wrapper →
+  `context-contracts`, 24 November), which fails identically on `main` and needs a decision, not a tool run. Platform
+  contract, deployable catalog and architecture checks OK.
+- Trace: SPINE-ECO, SPINE-OPS, SPINE-SEC
+- Boundary: declarations and a gate only. No runtime code, deploy, secret or connector change. Declaring the 101
+  credentials needs where each one lives (Infisical path, Worker secret), which needs Infisical access; the token has
+  expired.
+- Evidence: n/a — gate output is reproducible with `node scripts/check-external-coverage.mjs`
+
 ## 2026-11-26 — Dependency triage: Hono and Next.js advisories fixed; GitHub's 52 "critical" were scanner artefacts
 
 - **None of GitHub's 52 critical is installed.**

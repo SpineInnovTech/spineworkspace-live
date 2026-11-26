@@ -41,7 +41,7 @@
     },
     {
       "id": "spine-network-mcp",
-      "owner": "apps/mcp-servers",
+      "owner": "services/mcp-gateway",
       "artifactTargets": ["mcp-gateway", "gateway"],
       "entrypoints": ["https://mcp.spineworkspace.com/mcp"]
     }
@@ -76,7 +76,7 @@
   "knownGaps": [
     {
       "id": "platform-control-board",
-      "owner": "apps/platform-console",
+      "owner": "apps/admin",
       "reason": "No registered production release target or verified hostname."
     }
   ]

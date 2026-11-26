@@ -11,7 +11,6 @@ export default defineConfig({
       "**/apps/web.old/**",
       "**/apps/web-backup-*/**",
       "**/apps/web-frontend-reference/**",
-      "**/apps/mobile/**",
       "**/*.spec.ts",
       "**/activation.test.ts",
       "**/.iw/**",

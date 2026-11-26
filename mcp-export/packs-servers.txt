@@ -1,6 +1,0 @@
-dependencies
-description
-mcp-pool
-name
-skills
-version

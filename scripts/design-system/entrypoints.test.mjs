@@ -19,7 +19,7 @@ test('keeps legacy root compatibility and exposes a separate presentation entry 
 });
 
 test('Next transpiles the installed package identity rather than an export subpath', async () => {
-  const configuration = (await import('../../apps/platform-console/next.config.mjs')).default;
+  const configuration = (await import('../../apps/admin/next.config.mjs')).default;
   assert.ok(configuration.transpilePackages.includes('@spineworkspace/design-system'));
   assert.ok(!configuration.transpilePackages.includes('@spineworkspace/design-system/primitives'));
 });
