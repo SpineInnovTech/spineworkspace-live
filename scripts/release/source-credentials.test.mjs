@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
 
-// This extensionless config was omitted by extension-based source scans.
+// Extensionless configs are omitted by extension-based source scans. The stray
+// root provider snippet `y` that this guarded was removed (#880); the guard now
+// covers every extensionless JSON file at the repository root.
 // Fail without reflecting a credential value into CI logs or assertion diffs.
 function assertEnvironmentCredentials(value, path = "root") {
   if (!value || typeof value !== "object") return;
@@ -14,8 +16,27 @@ function assertEnvironmentCredentials(value, path = "root") {
     assertEnvironmentCredentials(child, next);
   }
 }
-test("extensionless provider config keeps credentials in environment references", () => {
-  assertEnvironmentCredentials(JSON.parse(readFileSync(new URL("../../y", import.meta.url), "utf8")));
+const ROOT = new URL("../../", import.meta.url);
+
+function extensionlessRootJson() {
+  const found = [];
+  for (const name of readdirSync(ROOT)) {
+    if (name.includes(".")) continue;
+    const url = new URL(name, ROOT);
+    if (!statSync(url).isFile()) continue;
+    try {
+      found.push([name, JSON.parse(readFileSync(url, "utf8"))]);
+    } catch {
+      // Not JSON (for example a Dockerfile); extension-based scans and other gates cover it.
+    }
+  }
+  return found;
+}
+
+test("extensionless root configs keep credentials in environment references", () => {
+  for (const [name, config] of extensionlessRootJson()) {
+    assert.doesNotThrow(() => assertEnvironmentCredentials(config), `${name} must not hold an inline credential`);
+  }
 });
 test("credential scan rejects nested literals without printing their values", () => {
   const synthetic = "synthetic-fixture-do-not-log";
