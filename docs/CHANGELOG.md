@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-11-26 — External coverage gate: every external service and credential the code calls is declared
+
+- `scripts/check-external-coverage.mjs` (in `validate:config`) is the gate decided in ADR-2026-11-26-03 decision 2. It
+  scans code that can call a service: services, package sources, app `lib/` and `app/api/` code, and scripts. UI
+  components only link to sites and are not scanned. Each external host is classified against its canonical home:
+  - provider: `config/providers/provider-registry.json` ids and aliases;
+  - customer connector: the connector curation, the registry's `connectorApiDomains`, or a connector module named after
+    it under `packages/connectors/src`;
+  - AI host: `config/hosts/host-adapters.json`;
+  - internal, example or static asset.
+- Credential names are checked against `infrastructure/secrets/registry.yaml`.
+- A lookalike of our own domain (`evil-spineworkspace.com`) is never treated as internal.
+- Result: 290 external hosts in callable code, 285 declared. The 5 undeclared ones are connectors implemented but absent
+  from the catalog: GST portal, IndiaFilings, Crisp and Drift (two hosts). The code reads 106 credential names; the
+  secrets registry declares 5.
+- The undeclared items are a ratchet baseline (`config/providers/external-coverage.baseline.json`). A new undeclared
+  host or credential fails the gate, and so does a baseline entry once it is declared or no longer used, so the list
+  only shrinks.
+- The provider registry now carries the API hosts of existing providers (Google `googleapis.com`, HubSpot `hubapi.com`,
+  Cloudflare, GitHub, OpenAI, Anthropic, Postman) and nine providers the code calls but no registry named:
+  - OpenRouter;
+  - the model gateway's upstream model providers;
+  - Nango and Pipedream;
+  - npm, CircleCI, Lovable, Vercel (recorded as not a deployment target) and Loom.
+- `--json <path>` writes the machine-readable inventory (host, class, owner, areas; credential, declared, areas) for
+  Admin and Monitor.
+- Repository boundary ledger: pruned the stale `packages/contracts → @spineworkspace/context-contracts` line (removed by
+  #871) and re-sorted it.
+- Proof: `pnpm validate:config` passes. `check-external-coverage` tests 7 of 7. Release, MCP, gate and boundary tests:
+  415 of 416 pass. The failure is the boundary ledger's new coupling (`apps/web` workbench-client-wrapper →
+  `context-contracts`, 24 November), which fails identically on `main` and needs a decision, not a tool run. Platform
+  contract, deployable catalog and architecture checks OK.
+- Trace: SPINE-ECO, SPINE-OPS, SPINE-SEC
+- Boundary: declarations and a gate only. No runtime code, deploy, secret or connector change. Declaring the 101
+  credentials needs where each one lives (Infisical path, Worker secret), which needs Infisical access; the token has
+  expired.
+- Evidence: n/a — gate output is reproducible with `node scripts/check-external-coverage.mjs`
+
 ## 2026-11-26 — Dependency triage: Hono and Next.js advisories fixed; GitHub's 52 "critical" were scanner artefacts
 
 - **None of GitHub's 52 critical is installed.**

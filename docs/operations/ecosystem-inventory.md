@@ -127,6 +127,12 @@ person's own mailbox). Otherwise it becomes an organization activation.
 
 ## 9. Provider coverage
 
+> **Gate (since this inventory):** `node scripts/check-external-coverage.mjs --check`, part of `validate:config`. It
+> classifies every external host in callable code against the provider registry, the connector curation, the host
+> adapters, and the internal, example and asset rules. It checks every credential name against the secrets registry.
+> What is still undeclared is the ratchet baseline `config/providers/external-coverage.baseline.json`: 5 hosts and 101
+> credentials. The table below is the original measurement, made by name and alias across all files.
+
 Every provider in the pack's `providers.csv`, matched by ID, name and alias against the four registries.
 
 "Source files" counts non-test files that name the provider under `services/*/src`, `packages/**/src`, `apps/*/{app,lib,src,components}` and `scripts`. Common words use specific patterns instead: `make.com`, not "make"; `cursor.com` or `.cursor/`, not "cursor". It is a usage signal, not proof of an integration.
