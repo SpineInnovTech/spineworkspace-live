@@ -11,8 +11,8 @@
  *   5. Continuity → Twin   : (manual) Twin answers from continuity, not raw GitHub
  *
  * Usage:
- *   node scripts/verify-continuity-proofs.mjs <tenant_id> [--user <userId>] [--continuity-url <url>]
- *   node scripts/verify-continuity-proofs.mjs --baseline        # global counts only
+ *   node scripts/smoke/verify-continuity-proofs.mjs <tenant_id> [--user <userId>] [--continuity-url <url>]
+ *   node scripts/smoke/verify-continuity-proofs.mjs --baseline        # global counts only
  *
  * No deps. Node ESM only. Uses the OAuth wrangler session (unsets CLOUDFLARE_API_TOKEN).
  */
@@ -218,9 +218,9 @@ async function tenantProofs(tid) {
     // global counts only.
     console.error("✖ verify-continuity-proofs: no tenant_id provided — the 5 proofs did NOT run.");
     console.error(
-      "  Run the 5 proofs:   node scripts/verify-continuity-proofs.mjs <tenant_id> --user <userId>"
+      "  Run the 5 proofs:   node scripts/smoke/verify-continuity-proofs.mjs <tenant_id> --user <userId>"
     );
-    console.error("  Global counts only: node scripts/verify-continuity-proofs.mjs --baseline");
+    console.error("  Global counts only: node scripts/smoke/verify-continuity-proofs.mjs --baseline");
     process.exit(1);
   }
   await tenantProofs(tenantId);

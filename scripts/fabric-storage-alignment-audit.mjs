@@ -377,7 +377,7 @@ const report = {
       }),
     },
     J_runtime_infra: {
-      anchors: ["services/*/wrangler.toml", "scripts/verify-gateway-bindings.mjs"],
+      anchors: ["services/*/wrangler.toml", "scripts/smoke/verify-gateway-bindings.mjs"],
       metrics: wrangler,
       gaps: [
         "Phase-1 inventory: some Workers zero-binding or stub entrypoints — run verify-gateway-bindings + release inventory",

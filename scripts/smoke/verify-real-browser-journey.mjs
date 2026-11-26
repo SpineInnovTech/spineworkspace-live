@@ -19,14 +19,14 @@ import { NextRequest } from "next/server";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT_DIR = join(__dirname, "..");
+const ROOT_DIR = join(__dirname, "..", "..");
 const require = createRequire(import.meta.url);
 
 // Import Next.js route handlers directly
-import { POST as handleToolPost } from "../apps/web/app/api/workbench/tool/[tool]/route.ts";
-import { POST as handlePreparePost } from "../apps/web/app/api/capability/prepare/route.ts";
-import { POST as handleExecutePost } from "../apps/web/app/api/capability/execute/route.ts";
-import { POST as handleVerifyReceiptPost } from "../apps/web/app/api/capability/verify-receipt/route.ts";
+import { POST as handleToolPost } from "../../apps/web/app/api/workbench/tool/[tool]/route.ts";
+import { POST as handlePreparePost } from "../../apps/web/app/api/capability/prepare/route.ts";
+import { POST as handleExecutePost } from "../../apps/web/app/api/capability/execute/route.ts";
+import { POST as handleVerifyReceiptPost } from "../../apps/web/app/api/capability/verify-receipt/route.ts";
 
 let cachedInfisicalEnv = null;
 function getInfisicalSecret(key) {

@@ -494,7 +494,7 @@ A filesystem scan of `packages/*` reveals exactly **60 package directories** (59
 Contains 266 scripts and 13 subdirectories organized into 4 critical operational categories:
 1. **Architecture & Boundary Enforcement:** `scripts/validate/check-architecture-boundaries.mjs` (enforces all 26 boundary rules), `scripts/validate/check-architecture-boundaries-r13.test.mjs` (enforces Rule R13 edge SQL write rules), `scripts/validate/check-deployment-policy.mjs`, `scripts/validate/check-governed-url-literals.mjs`.
 2. **Fabric Compilation & Storage Audit:** `scripts/fabric-validate.ts`, `scripts/fabric-compile.ts`, `scripts/fabric-verify-equivalence.mjs`, `scripts/fabric-storage-alignment-audit.mjs`.
-3. **Continuous Verification & Proofs:** `scripts/verify-workbench-governed-live.mjs`, `scripts/verify-p0-6-certification.mjs`, `scripts/verify-gateway-bindings.mjs`, `scripts/verify-intelligence-govern.mjs`, `scripts/verify-authority-convergence.mjs`.
+3. **Continuous Verification & Proofs:** `scripts/smoke/verify-workbench-governed-live.mjs`, `scripts/smoke/verify-p0-6-certification.mjs`, `scripts/smoke/verify-gateway-bindings.mjs`, `scripts/smoke/verify-intelligence-govern.mjs`, `scripts/smoke/verify-authority-convergence.mjs`.
 4. **Cloudflare Deployment & Git Lifecycle:** `scripts/cloudflare-deploy.sh`, `scripts/cloudflare-workers-build.sh`, `scripts/branch-guard.sh` (enforces 3-lane Git branching discipline and PR cleanliness).
 
 

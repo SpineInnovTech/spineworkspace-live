@@ -11,19 +11,19 @@
 # dry-run (no publish) and asserts that every REQUIRED binding is present and
 # points at an environment-appropriate target. Run it after `release:deploy`.
 #
-# Usage:  scripts/verify-mcp-pool.sh <dev|test|prod>
+# Usage:  scripts/smoke/verify-mcp-pool.sh <dev|test|prod>
 # Exit 0 = all required bindings attached; non-zero = missing/misrouted binding.
 
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CONFIG="$ROOT_DIR/services/mcp-pool/wrangler.toml"
 
 ENVIRONMENT="${1:-}"
 case "$ENVIRONMENT" in
   dev | test | prod) ;;
   *)
-    echo "Usage: scripts/verify-mcp-pool.sh <dev|test|prod>" >&2
+    echo "Usage: scripts/smoke/verify-mcp-pool.sh <dev|test|prod>" >&2
     exit 2
     ;;
 esac

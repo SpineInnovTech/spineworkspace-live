@@ -19,7 +19,7 @@
  * Exit: 0 only when EVERY file applies AND every REQUIRED+DOCTRINE invariant passes.
  *       Otherwise 1 with a structured report (this is the honest current state).
  *
- * Run:  NODE_OPTIONS=--experimental-sqlite node scripts/verify-spine-schema.mjs
+ * Run:  NODE_OPTIONS=--experimental-sqlite node scripts/smoke/verify-spine-schema.mjs
  * Deps: node:sqlite (Node >= 22.5 with the flag), node:fs — nothing else.
  */
 import { DatabaseSync } from "node:sqlite";
@@ -27,7 +27,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const chainDir = join(root, "sql-migrations", "d1");
 
 // ── Live-code-derived invariants (REQUIRED) ────────────────────────────────

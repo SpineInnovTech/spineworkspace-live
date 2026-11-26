@@ -1,7 +1,7 @@
 # Gateway Binding Manifest — per-env service-binding coverage (cycle 3, G3)
 
 > **Status:** Aligned-evidence artifact (2026-08-25). Measurement gate, not a config change.
-> **Head:** main `e8457fdff` + cycle-3 `verify:gateway-bindings` (local). Evidence: `scripts/verify-gateway-bindings.mjs` (mainline-ran, EXIT=1) + live probes (below) + Cloudflare worker list (107, read-only).
+> **Head:** main `e8457fdff` + cycle-3 `verify:gateway-bindings` (local). Evidence: `scripts/smoke/verify-gateway-bindings.mjs` (mainline-ran, EXIT=1) + live probes (below) + Cloudflare worker list (107, read-only).
 
 ## 1. What the gateway routes
 

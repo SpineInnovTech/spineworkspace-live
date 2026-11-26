@@ -93,7 +93,7 @@ invocations from those callers return 401.
 The Pool is part of the canonical release surface (`CORE_SERVICES` in
 `scripts/release/deploy-platform.sh`), deployed after the services it binds to
 and before the Gateway. After deploy, binding attachment is verified by
-`scripts/verify-mcp-pool.sh <env>` (also run automatically inside the deploy
+`scripts/smoke/verify-mcp-pool.sh <env>` (also run automatically inside the deploy
 script). Worker names are `spineworkspace-mcp-pool` (dev),
 `spineworkspace-mcp-pool-test`, and `spineworkspace-mcp-pool-prod`.
 

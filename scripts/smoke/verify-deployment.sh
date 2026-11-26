@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify deployment health.
-# Usage: ./scripts/verify-deployment.sh [BASE_URL]
+# Usage: ./scripts/smoke/verify-deployment.sh [BASE_URL]
 # Default BASE_URL: https://gateway.spineworkspace.com
 # When gateway is unreachable, non-strict runs report the failure without blocking local work.
 # Set STRICT=1 to exit 1 on health failure (e.g. in CI after deploy).

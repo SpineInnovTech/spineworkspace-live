@@ -56,17 +56,17 @@ function run(cmd, args, { allowFail = false } = {}) {
 const checks = [
   {
     id: "authority-convergence",
-    cmd: ["node", "scripts/verify-authority-convergence.mjs"],
+    cmd: ["node", "scripts/smoke/verify-authority-convergence.mjs"],
     allowFail: false,
   },
   {
     id: "gateway-bindings",
-    cmd: ["node", "scripts/verify-gateway-bindings.mjs"],
+    cmd: ["node", "scripts/smoke/verify-gateway-bindings.mjs"],
     allowFail: false,
   },
   {
     id: "agent-runtime-bindings",
-    cmd: ["node", "scripts/verify-agent-runtime-bindings.mjs"],
+    cmd: ["node", "scripts/smoke/verify-agent-runtime-bindings.mjs"],
     allowFail: false,
   },
   {

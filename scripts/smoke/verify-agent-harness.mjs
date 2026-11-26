@@ -20,7 +20,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createAgentHarness } from "../packages/spine-network/dist/index.js";
+import { createAgentHarness } from "../../packages/spine-network/dist/index.js";
 
 const ROOT_DIR = process.cwd();
 const EVIDENCE_DATE = "2026-10-14";

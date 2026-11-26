@@ -20,12 +20,12 @@ import { join } from "node:path";
 import { createHash, createHmac } from "node:crypto";
 import pg from "pg";
 const { Client } = pg;
-import { executeFederatedProjection } from "../apps/web/lib/workbench/federated-projection.ts";
+import { executeFederatedProjection } from "../../apps/web/lib/workbench/federated-projection.ts";
 import {
   evaluateWorkbenchProjectionCoverage,
   ACCOUNT_360_COVERAGE_CONTRACT,
-} from "../packages/projection-engine/src/index.ts";
-import { createAgentHarness } from "../packages/spine-network/src/harness.ts";
+} from "../../packages/projection-engine/src/index.ts";
+import { createAgentHarness } from "../../packages/spine-network/src/harness.ts";
 
 const ROOT_DIR = process.cwd();
 const EVIDENCE_DATE = "2026-10-14";

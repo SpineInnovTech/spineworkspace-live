@@ -27,21 +27,21 @@ import { NextRequest } from "next/server";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT_DIR = join(__dirname, "..");
+const ROOT_DIR = join(__dirname, "..", "..");
 const require = createRequire(import.meta.url);
 
 // Next.js route handlers
-import { POST as handleSessionPost } from "../apps/web/app/api/auth/session/route.ts";
+import { POST as handleSessionPost } from "../../apps/web/app/api/auth/session/route.ts";
 import {
   GET as handleStartWorkspaceGet,
   POST as handleStartWorkspacePost,
-} from "../apps/web/app/api/onboarding/start-workspace/route.ts";
-import { GET as handleHostDiscoveryGet } from "../apps/web/app/api/onboarding/host-discovery/route.ts";
+} from "../../apps/web/app/api/onboarding/start-workspace/route.ts";
+import { GET as handleHostDiscoveryGet } from "../../apps/web/app/api/onboarding/host-discovery/route.ts";
 import {
   GET as handleTwinWorkGet,
   POST as handleTwinWorkPost,
-} from "../apps/web/app/api/twin/work/route.ts";
-import { POST as handleToolPost } from "../apps/web/app/api/workbench/tool/[tool]/route.ts";
+} from "../../apps/web/app/api/twin/work/route.ts";
+import { POST as handleToolPost } from "../../apps/web/app/api/workbench/tool/[tool]/route.ts";
 
 let cachedInfisicalEnv = null;
 function getInfisicalSecret(key) {
