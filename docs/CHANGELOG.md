@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-11-26 — Six applications, the ecosystem layer and tenant-scoped connections decided; public packages are Apache-2.0; Perplexity on demand
+
+- [ADR-2026-11-26-03](canonical/adr/ADR-2026-11-26-03-six-applications-ecosystem-layer-tenant-connections.md) records
+  the founder's directions of 26 November:
+  - six applications: `platform`, `web`, `admin`, `monitor`, `marketing` and `docs`. `apps/platform` is the customer
+    Platform console again, but stays frozen until it matches the live Lovable console;
+  - the eight parts the repository must carry, each with one canonical home;
+  - connectors and MCP servers are provisioned per organization, not per user;
+  - the package boundaries and the single external plugin, Spine Network.
+- [`docs/operations/ecosystem-inventory.md`](operations/ecosystem-inventory.md) measures the repository against the
+  founder's configuration pack:
+  - 19 external tools used in code are in no registry;
+  - the code reads 136 credential names, and the secrets registry covers 6 of them;
+  - the 20 host adapters and 9 Marketplace AI hosts use different IDs;
+  - there are three `server.json` files, and six UI packages that no code imports;
+  - the 13 business domains already exist in `workbench-config`;
+  - the out-of-plan apps each have a proposed destination, awaiting approval.
+- **Public packages are Apache-2.0.** The six public packages (`contracts`, `gateway-sdk`, `connector-contracts`,
+  `projection-contracts`, `sdk`, `iw-spine-network`) ship a `LICENSE` file. `design-system` and `spine-schema` are
+  private (`"private": true`) and are never published. `projection-contracts` is held until its security review.
+- The publish script enforces this: a missing LICENSE file, another license, a private package without
+  `"private": true`, or a package listed as both public and private is refused, and a held package is skipped.
+- Perplexity loads on demand. It is out of the engineering profile's `always_loaded`, not globally exposed, and removed
+  from the four rendered agent configs.
+- Proof: `pnpm validate:config` passes (10 globally exposed, down from 11). `public-packages.mjs check`: 6 packages ok,
+  1 held, 2 private, the install smoke test passes. Release and MCP script tests: 400 of 401 pass. The failure is the
+  OpenNext test, which needs `apps/web` dependencies; their install is blocked here by `cdn.sheetjs.com`. The three
+  other failures here passed once their services' dependencies were installed. The Platform catalog test passes 6 of 6.
+  The architecture (R1, R25) and deployable-catalog warnings are identical on `main`.
+- Trace: SPINE-ECO, SPINE-OPS, SPINE-DOC
+- Boundary: nothing published, deployed or moved. Organization-scoped connections, the provider and secrets registry
+  completion, one host list, one `server.json` and the application moves are the next pull requests.
+- Evidence: docs/operations/ecosystem-inventory.md
+
 ## 2026-11-26 — `validate:config` passes again; Platform catalog regenerated and guarded against drift
 
 - `dev.agent.delegate` declared risk class `write`, which is an effect class, not a risk class. It is now `medium`,

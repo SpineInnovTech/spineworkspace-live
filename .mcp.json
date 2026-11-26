@@ -66,13 +66,6 @@
       "args": [
         "stdio"
       ]
-    },
-    "Perplexity": {
-      "type": "http",
-      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${MCP_TUNNEL_TOKEN}"
-      }
     }
   }
 }

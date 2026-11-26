@@ -1,19 +1,31 @@
 # Public packages and the MCP Registry
 
-SpineWorkspace publishes a small, deliberate set of packages to public npm, so applications outside this repository
-(the Lovable apps, customer workbenches, AI hosts) install shared code instead of copying it. The set is
-`config/packages/public-packages.json`; everything else in `packages/` stays internal.
+SpineWorkspace publishes a small, deliberate set of developer interfaces to public npm under **Apache-2.0**, so
+applications outside this repository (the Lovable apps, customer applications, AI hosts) install shared code instead of
+copying it. Product implementations stay proprietary and private. The boundaries are
+[ADR-2026-11-26-03](../canonical/adr/ADR-2026-11-26-03-six-applications-ecosystem-layer-tenant-connections.md) decision
+4, enforced by `config/packages/public-packages.json`. Everything else in `packages/` stays internal.
 
-| Package                                | Replaces                                         | Use                                                                              |
-| -------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `@spineworkspace/contracts`            | sync `contracts`, `mcp-registry-contracts`       | Platform and integration contracts, 11 entry points                              |
-| `@spineworkspace/gateway-sdk`          | sync `gateway-sdk` (vendored in account-success) | Legacy Gateway client and the frozen Spine tool contract                         |
-| `@spineworkspace/connector-contracts`  | sync `integration-contracts` (vendored)          | The four independent connection facts                                            |
-| `@spineworkspace/projection-contracts` | sync `projection-contracts` (vendored)           | Projection, freshness, promotion and readiness types                             |
-| `@spineworkspace/design-system`        | sync `design-system`                             | Tokens, primitives, components. Non-Next apps import `/primitives`               |
-| `@spineworkspace/sdk`                  | —                                                | Governed client for workbenches built anywhere, including `client.marketplace()` |
-| `@spineworkspace/spine-schema`         | —                                                | Spine v1 schema                                                                  |
-| `iw-spine-network`                     | —                                                | Spine Network MCP local client (stdio); already on npm at 1.0.0                  |
+**Public, Apache-2.0:**
+
+| Package                                | Replaces                                         | Use                                                                                                   |
+| -------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `@spineworkspace/contracts`            | sync `contracts`, `mcp-registry-contracts`       | Platform and integration contracts, 11 entry points                                                   |
+| `@spineworkspace/gateway-sdk`          | sync `gateway-sdk` (vendored in account-success) | Legacy Gateway client and the frozen Spine tool contract; to be folded into `sdk` if it duplicates it |
+| `@spineworkspace/connector-contracts`  | sync `integration-contracts` (vendored)          | The four independent connection facts                                                                 |
+| `@spineworkspace/projection-contracts` | sync `projection-contracts` (vendored)           | Projection, freshness, promotion and readiness types. **Held** until its security review is recorded  |
+| `@spineworkspace/sdk`                  | —                                                | Governed client for applications built anywhere, including `client.marketplace()`                     |
+| `iw-spine-network`                     | —                                                | Spine Network MCP local client (stdio). 1.0.0 has been on npm since 2026-08-20; 1.1.0 is prepared     |
+
+**Private, proprietary, never on public npm:**
+
+| Package                         | Note                                                                 |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `@spineworkspace/design-system` | Product UI implementation. Its `package.json` says `"private": true` |
+| `@spineworkspace/spine-schema`  | Internal schema. Its `package.json` says `"private": true`           |
+
+External applications can reach these only through a private registry (npm organization private packages or another
+registry), which is not chosen yet. Until then, the Lovable apps keep their synced copies of these two.
 
 ## Check (any machine, no login)
 
@@ -27,7 +39,10 @@ and refuses the package if:
 - an entry point it declares is missing from the tarball;
 - a dependency is an unpublished internal package or a `workspace:` range;
 - it ships secrets, tests or sources next to `dist`;
-- the license, public access or repository field is wrong.
+- the license is not Apache-2.0, there is no LICENSE file, or public access or the repository field is wrong;
+- a package in `private` lacks `"private": true` in its own `package.json`, or is also listed for publication.
+
+A package with a `hold` is checked but skipped when publishing, with its reason printed.
 
 It then installs all the tarballs into an empty project, as an outside app would, and imports every entry point.
 
@@ -111,6 +126,17 @@ const marketplace = await client.marketplace(); // public; a listing is never a 
 
 ## License
 
-Every public package is `UNLICENSED`: the code is visible, but no rights are granted. That is the conservative default
-and can be relaxed later. A permissive license (Apache-2.0) for the integration surface (`sdk`, `contracts`,
-`gateway-sdk`, `spine-schema`, `iw-spine-network`) is a founder decision to make before customers build on it.
+The public packages are Apache-2.0. Each one ships a `LICENSE` file with the license text.
+
+The licenses of their runtime dependencies were reviewed on 2026-11-26, and all are compatible:
+
+| Dependency                  | License    | Used by                                                |
+| --------------------------- | ---------- | ------------------------------------------------------ |
+| `zod`                       | MIT        | `contracts`, `connector-contracts`, `iw-spine-network` |
+| `@modelcontextprotocol/sdk` | MIT        | `iw-spine-network`                                     |
+| `typescript` (peer)         | Apache-2.0 | `contracts`                                            |
+
+**Source review point for the founder.** `contracts` compiles in source from two internal packages:
+`@spineworkspace/types` and `@spineworkspace/context-contracts`. Publishing `contracts` under Apache-2.0 also releases
+those inlined parts under Apache-2.0. Confirm that before the first publish, or move what should stay private out of
+the inlined types.
