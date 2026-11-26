@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-26 — Screen reference sources indexed
+
+- `docs/operations/screen-reference-sources.md` indexes the three Figma Make references by file hash. `SpinePlatform-main` (765 files) is the primary reference and the superset; `DesignSystem-main` and `Platform-figma-main` are earlier forks on the superseded Design Language v2. Each screen family is mapped to `apps/web`, `apps/platform`, `apps/admin` or `apps/marketing`, with what is not ported (Payload storage and sign-in, fixture data).
+- Proof: n/a — documentation only.
+- Trace: SPINE-DOC
+- Boundary: no screen ported, no code changed.
+- Evidence: n/a
+
 ## 2026-11-26 — Branch rules are main-only; branch record updated
 
 - `AGENTS.md` branching discipline now follows ADR-2026-11-26-01: `main` is the only long-lived branch, every agent lands through a pull request from its own branch, workspace exports are harvested, superseded work is tagged before deletion. `docs/operations/dev-main-branch-policy.md` is marked superseded; `scripts/branch-guard.sh` still encodes the dev-first flow and is flagged as not to be used until updated.
