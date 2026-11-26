@@ -183,3 +183,6 @@ export * from "./domain-roles";
 export * from "./twin-domain-context";
 
 export * from "./personal-continuity";
+
+// Build and deployment markers (ADR-2026-11-26-02)
+export * from "./build-marker";

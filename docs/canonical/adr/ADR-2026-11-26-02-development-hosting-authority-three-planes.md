@@ -74,8 +74,10 @@ members, accounts, tasks and connections.
    - Frontends build and deploy through Workers Builds connected to their repository: a root directory in this
      repository, or a Lovable repository.
 
-   Every deploy carries two markers. The build marker (commit, branch, build ID) is baked into the Worker and returned
-   by `/health`. The deployment marker is the Cloudflare version tag and message `<service>@<commit> build <id>`.
+   Every deploy carries two markers. The build marker (`BUILD_COMMIT`, `BUILD_BRANCH`, `BUILD_ID`, `BUILD_RUNNER`) is
+   baked into the Worker and returned by `/health`. The deployment marker is the Cloudflare version: its tag is the
+   12-character commit, and its message is `<commit> <runner>/<build id>`. The Worker is identified by the Cloudflare
+   version itself. Standard: `docs/operations/deploy-markers.md`.
    Production promotion stays controlled, with rollback. GitHub is canonical; Bitbucket is a one-way mirror.
 
 7. **Admin is held to a higher bar:**

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-26 — Deploy markers on every Worker; migration 044 restored
+
+- `scripts/release/deploy-marker.mjs` wraps `wrangler deploy` and `wrangler versions upload` and adds the deploy markers:
+  - the version tag is the 12-character commit;
+  - the version message is `<commit> <runner>/<build id>`, at most 100 characters;
+  - the build variables are `BUILD_COMMIT`, `BUILD_BRANCH`, `BUILD_ID` and `BUILD_RUNNER`.
+
+  It recognises Workers Builds, CircleCI, GitHub Actions, Bitbucket Pipelines and a clean local checkout, and refuses a deploy without a valid commit. `readBuildMarker(env)` in `@spineworkspace/contracts` reads the markers back, and Gateway `/health` now reports them as `build`. Standard and Workers Builds settings: `docs/operations/deploy-markers.md`.
+- Fix: #844 had replaced D1 migration 044 (`managed_connection_revocations`) with a different audit table and re-pinned its hash. The Composio revocation code from #840 and #841 writes `state`, `report`, `started_at` and `expires_at`, so 44 Gateway tests failed on `main`. The migration and its pin (`670f079d…`) are restored to #840's version. The table is not yet in production, so nothing deployed changes.
+- Proof:
+  - vitest `services/gateway`: 1,774 passed, 0 failed (was 44 failed);
+  - `node --test scripts/release/*.test.mjs`: 385 passed;
+  - vitest `packages/contracts` build-marker: 3 passed; contracts build and `tsc` clean.
+- Unproven: no deploy was made with the wrapper.
+- Trace: SPINE-OPS
+- Boundary: no Worker, binding, secret or production schema changed. The Postgres migration 113 defines a different audit table of the same name in Neon; the Gateway doesn't use it, and reconciling it is a follow-up.
+- Evidence: n/a
+
 ## 2026-11-26 — Development, hosting and authority separated; Platform console is the Lovable app; apps/platform frozen
 
 - ADR-2026-11-26-02:
