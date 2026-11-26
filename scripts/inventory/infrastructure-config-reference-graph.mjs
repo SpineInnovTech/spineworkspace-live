@@ -8,9 +8,9 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { buildInfrastructureConfigReferenceGraph } from "./lib/infrastructure-config-reference-graph-lib.mjs";
+import { buildInfrastructureConfigReferenceGraph } from "../lib/infrastructure-config-reference-graph-lib.mjs";
 
-const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const DEFAULT_OUT = path.join(
   repositoryRoot,

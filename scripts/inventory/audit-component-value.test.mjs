@@ -42,7 +42,7 @@ test("missing and newly created components are flagged; none are deleted", () =>
 });
 
 test("repository inventory includes the internal admin app without claiming Cloudflare deployment", () => {
-  const result = auditComponentValue(fileURLToPath(new URL("../", import.meta.url)));
+  const result = auditComponentValue(fileURLToPath(new URL("../../", import.meta.url)));
   assert.deepEqual(result.drift, []);
   const admin = result.components.find(component => component.id === "apps/admin");
   assert.ok(admin);

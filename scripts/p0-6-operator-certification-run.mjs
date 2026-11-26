@@ -205,7 +205,7 @@ const report = {
     phases.find((p) => p.id === "live-harness-bundle")?.data?.ready_for_live_execution ===
     true,
   operator_next: [
-    "node scripts/discover-host-estate.mjs --reports  # preferred: host-connected discovery",
+    "node scripts/inventory/discover-host-estate.mjs --reports  # preferred: host-connected discovery",
     "node scripts/p0-6-authorized-source-plane.mjs",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# One Access: confirm host/managed binding ids → confirmed_by_one_access=true",

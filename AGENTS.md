@@ -609,7 +609,7 @@ behavior affected`.
   (`node scripts/validate/check-commit-proof.mjs <ref>`). A `commit-msg` hook ships in
   `.githooks/` — enable once per clone with
   `git config core.hooksPath .githooks`.
-- History: `scripts/audit-commit-proof.mjs` audits previous commits for the
+- History: `scripts/inventory/audit-commit-proof.mjs` audits previous commits for the
   evidence they actually carry and writes a ledger to `docs/canonical/`.
   Previous commits are classified, not rewritten — a commit cannot
   retroactively claim checks that were never recorded.

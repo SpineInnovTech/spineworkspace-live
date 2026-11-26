@@ -13,9 +13,9 @@ import {
   loadInventoryManifest,
   listInfrastructureConfigYaml,
   toCsv,
-} from "./lib/infrastructure-config-inventory-lib.mjs";
+} from "../lib/infrastructure-config-inventory-lib.mjs";
 
-const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const DEFAULT_OUT = "docs/evidence/2026-10-07/infrastructure-config-inventory.csv";
 

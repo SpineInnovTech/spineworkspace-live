@@ -2,7 +2,7 @@
 /**
  * Audit multi-subdomain estate completeness vs founder map.
  *
- * Requires Node 22+: `node --experimental-strip-types scripts/audit-domain-estate.mjs`
+ * Requires Node 22+: `node --experimental-strip-types scripts/inventory/audit-domain-estate.mjs`
  *
  * Checks:
  * 1. entry-hosts reserved/projection sets match domain-estate
@@ -11,14 +11,14 @@
  * 4. Emits gap summary (not a release gate yet — inventory)
  *
  * Usage:
- *   node scripts/audit-domain-estate.mjs
- *   node scripts/audit-domain-estate.mjs --json
+ *   node scripts/inventory/audit-domain-estate.mjs
+ *   node scripts/inventory/audit-domain-estate.mjs --json
  */
 import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const jsonOut = process.argv.includes("--json");
 const write = process.argv.includes("--write");
 

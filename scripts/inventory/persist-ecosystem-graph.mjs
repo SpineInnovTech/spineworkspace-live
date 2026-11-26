@@ -10,9 +10,9 @@
 // Credentials are never persisted — references and evidence metadata only.
 //
 // Usage:
-//   node scripts/persist-ecosystem-graph.mjs --emit out.sql
+//   node scripts/inventory/persist-ecosystem-graph.mjs --emit out.sql
 //   env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute spineworkspace-spine-test --file out.sql --remote
-//   node scripts/persist-ecosystem-graph.mjs --emit out.sql --check
+//   node scripts/inventory/persist-ecosystem-graph.mjs --emit out.sql --check
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";

@@ -19,7 +19,7 @@
  *   unavailable  — enumeration itself failed (perplexity, spineworkspace, iw-spine)
  *
  * Usage:
- *   SERVICE_SECRET=… node scripts/inventory-devin-host-estate.mjs
+ *   SERVICE_SECRET=… node scripts/inventory/inventory-devin-host-estate.mjs
  *     → POSTs assets to /api/v1/capability-registry/host-inventory when the
  *       endpoint is reachable (wrangler dev --remote on integration-management)
  *     → always emits scripts/sql/cz_host_estate_inventory.sql +
@@ -31,7 +31,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BASE = process.env.REGISTRY_BASE_URL ?? "http://127.0.0.1:8790";
 const SERVICE_SECRET = process.env.SERVICE_SECRET;
 const TENANT = "iw-customer-zero";

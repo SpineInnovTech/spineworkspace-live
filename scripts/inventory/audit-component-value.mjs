@@ -79,7 +79,7 @@ export function auditComponentValue(root) {
 }
 
 function run() {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
   const result = auditComponentValue(root);
   const folder = join(root, ".tmp/component-value-audit");
   mkdirSync(folder, { recursive: true });

@@ -27,13 +27,13 @@
  * shapes, file counts, and content HASHES (for dedup) are captured. Chat and
  * memory stores are indexed as counts only — contents never leave the host.
  */
-import { hostModelObjects } from "./lib/host-model-observations.mjs";
+import { hostModelObjects } from "../lib/host-model-observations.mjs";
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join, resolve, basename } from "node:path";
 
-const ROOT = resolve(new URL("..", import.meta.url).pathname);
+const ROOT = resolve(new URL("../..", import.meta.url).pathname);
 const REGISTRY_PATH = join(ROOT, "config/capabilities/mcp-global.json");
 const ROUTING_PATH = join(ROOT, "config/model-routing.toml");
 const SNAPSHOT_PATH = join(ROOT, "config/capabilities/continuity-graph.json");
@@ -690,7 +690,7 @@ for (const [host, e] of Object.entries(hosts)) {
 
 const snapshot = {
   generated_at: new Date().toISOString(),
-  note: "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
+  note: "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/inventory/discover-host-estate.mjs --snapshot",
   hosts: hostSummary,
   nodes: nodeList,
   connections,
@@ -781,7 +781,7 @@ if (args.includes("--reports") || args.includes("--submit")) {
         },
         evidence: {
           payload_sha256: estateHash,
-          generator: "scripts/discover-host-estate.mjs",
+          generator: "scripts/inventory/discover-host-estate.mjs",
         },
       },
       origin: "host_composed",

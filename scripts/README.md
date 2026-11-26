@@ -12,6 +12,7 @@ reference and its tests:
 - Done: **`validate/`**, every `check-*` and `validate-*` gate and its test.
 - Done: **`smoke/`**, every `verify-*` script: live and end-to-end verification.
 - Done: **`migrate/`**, the database migration, backfill and idempotency scripts.
+- Done: **`inventory/`**, the audit, discovery and inventory scripts and the recorded Worker inventory files.
 - The rest are still flat in this folder until their batch moves.
 
 | Script                                      | Purpose                                                                                                                                                                                                                                        |
