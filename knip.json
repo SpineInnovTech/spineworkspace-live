@@ -36,21 +36,6 @@
   "ignoreBinaries": ["wrangler", "tsx", "turbo", "lefthook", "eas", "mint", "miyo"],
   "workspaces": {
     "apps/*": {},
-    "apps/desktop": {
-      "entry": ["electron.vite.config.*", "src/**/*.{ts,tsx}"]
-    },
-    "apps/mobile": {
-      "entry": [
-        "app/**/*.{ts,tsx}",
-        "index.{ts,tsx,js}",
-        "babel.config.js",
-        "metro.config.js",
-        "app.json"
-      ]
-    },
-    "apps/mcp-servers": {
-      "entry": ["src/**/*.{ts,tsx,js,mjs}"]
-    },
     "services/*": {
       "entry": [
         "src/index.{ts,tsx}",

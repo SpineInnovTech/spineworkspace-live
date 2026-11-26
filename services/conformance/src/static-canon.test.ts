@@ -85,7 +85,7 @@ describe("GATE-09 · the UI does not execute against providers", () => {
       /fetch\s*\(\s*[`'"]https?:\/\/[^`'"]*\b(salesforce|force\.com|hubapi|hubspot|zendesk|slack\.com|googleapis|graph\.microsoft)\b/i,
       {
         roots: ["packages/ui", "packages/workbenches", "packages/workbench-config", "apps"],
-        exclude: ["apps/web/app/api/", "apps/platform-console/app/api/"],
+        exclude: ["apps/web/app/api/", "apps/admin/src/app/api/"],
       }
     );
     expect(

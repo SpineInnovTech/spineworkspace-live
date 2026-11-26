@@ -78,9 +78,6 @@ export const INTERNAL_SERVICES = new Set(["conformance"]);
 
 export function releaseTarget(target) {
   if (FROZEN_RELEASE_TARGETS[target]) throw new Error(FROZEN_RELEASE_TARGETS[target]);
-  if (target === "mcp-gateway") {
-    return { type: "backend", config: "apps/mcp-servers/wrangler.toml" };
-  }
   if (BACKEND_SERVICES.includes(target)) {
     return { type: "backend", config: `services/${target}/wrangler.toml` };
   }
@@ -234,10 +231,6 @@ export function selectTargets(changedPaths) {
     if (name.startsWith("apps/platform/")) continue; // frozen: FROZEN_RELEASE_TARGETS.platform
     if (name.startsWith("apps/marketing/")) {
       targets.add("marketing");
-      continue;
-    }
-    if (name.startsWith("apps/mcp-servers/")) {
-      targets.add("mcp-gateway");
       continue;
     }
     const match = name.match(/^services\/([^/]+)\//);

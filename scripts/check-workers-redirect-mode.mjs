@@ -3,14 +3,13 @@
 // must be one of follow or manual"). Node and browsers accept it, so unit tests never caught it,
 // and every such subrequest failed in production before it was sent (found 2026-11-21).
 // Workers code uses redirect: "manual" and treats any non-ok (including 3xx) response as failure.
-// apps/vercel-connect runs on Vercel's Node runtime and is not checked.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const roots = ["services", "apps", "packages"];
 const skipDirs = new Set(["node_modules", "dist", ".next", ".open-next", ".wrangler", ".turbo", "coverage"]);
-const skipPaths = ["apps/vercel-connect"];
+const skipPaths = [];
 const pattern = /redirect\s*:\s*["']error["']/;
 const offenders = [];
 

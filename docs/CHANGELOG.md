@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-26 — Apps and services normalized: admin console renamed, mcp-gateway moved to services/, dead apps archived (layout plan PR 2 of 3)
+
+- Renamed `apps/platform-console/` → `apps/admin/` (`@spineworkspace/admin`) and updated ownership catalogs, design-system entrypoint checks, governance component inventory, conformance exclusion, `knip.json`, `vitest.config.mts`, `packages/workbench-config/`, `packages/projection-engine/`, and `pnpm-lock.yaml` (`--frozen-lockfile --offline`).
+- Moved `apps/mcp-servers/` → `services/mcp-gateway/` and updated deployable/ownership catalogs, CircleCI release selection, `deploy-mcp-gateway.sh`, `generate-mcp-routes.mjs`, `check-worker-identity.mjs`, `services/signals/`, `tests/`, `knip.json`, `vitest.config.mts`, and `pnpm-lock.yaml`.
+- Archived `apps/vercel-connect`, `apps/vercel-gateway`, `apps/desktop`, and `apps/mobile` (along with obsolete `services/gateway/src/organization-installations.e2e.test.ts` and mobile-only `patches/metro@0.81.5.patch`, `patches/query-string@7.1.3.patch`), cleaned `vercel.json` and `.circleci/config.yml`, and recorded restore SHAs in `docs/operations/archived-folders.md`.
+- Registered `NirmalPrinceJ/Spineworkspace-ui-wire` (`0ec7bc9f5e`) in `contracts/frontend-pairing/environments/ui-wire.figma-make.json`, `config/product-surfaces.json`, and `docs/operations/screen-reference-sources.md`, and updated `docs/plans/2026-11-26-repository-layout-and-capability-allocation.md` and `docs/operations/handover-2026-11-26-antigravity.md` so it replaces UX Pilot as the post-reorganization UI build source.
+
 ## 2026-11-26 — Repository root organized: one infra/, one config/, dead folders archived (layout plan PR 1 of 3)
 
 - First of three pull requests in the approved layout plan

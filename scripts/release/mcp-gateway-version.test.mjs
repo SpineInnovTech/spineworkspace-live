@@ -256,7 +256,7 @@ test("assertMcpGatewayProductionResources is fail-closed on workers list API err
 
 test("MCP gateway production config references the verified live KV namespace", async () => {
   const { experimental_readRawConfig } = await import("wrangler");
-  const cfg = experimental_readRawConfig({ config: "apps/mcp-servers/wrangler.toml" }).rawConfig;
+  const cfg = experimental_readRawConfig({ config: "services/mcp-gateway/wrangler.toml" }).rawConfig;
   const prod = cfg.env.production;
   const mcp = prod.kv_namespaces?.find(kv => kv.binding === "MCP_CACHE");
   assert.ok(mcp, "MCP_CACHE binding absent from production config");
@@ -266,7 +266,7 @@ test("MCP gateway production config references the verified live KV namespace", 
 
 test("MCP gateway production config SPINE service is the live spineworkspace-spine worker", async () => {
   const { experimental_readRawConfig } = await import("wrangler");
-  const cfg = experimental_readRawConfig({ config: "apps/mcp-servers/wrangler.toml" }).rawConfig;
+  const cfg = experimental_readRawConfig({ config: "services/mcp-gateway/wrangler.toml" }).rawConfig;
   const spine = cfg.env.production.services?.find(s => s.binding === "SPINE");
   assert.ok(spine, "SPINE service binding absent from production config");
   assert.equal(spine.service, "spineworkspace-spine",
@@ -275,7 +275,7 @@ test("MCP gateway production config SPINE service is the live spineworkspace-spi
 
 test("MCP gateway production config has no AI_SEARCH binding (no instances provisioned)", async () => {
   const { experimental_readRawConfig } = await import("wrangler");
-  const cfg = experimental_readRawConfig({ config: "apps/mcp-servers/wrangler.toml" }).rawConfig;
+  const cfg = experimental_readRawConfig({ config: "services/mcp-gateway/wrangler.toml" }).rawConfig;
   const aiSearch = cfg.env.production.ai_search;
   assert.ok(
     !aiSearch || aiSearch.length === 0,

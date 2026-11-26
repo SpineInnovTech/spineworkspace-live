@@ -13,14 +13,6 @@
       "framework": "nextjs",
       "buildCommand": "pnpm exec turbo run build --filter=@spineworkspace/marketing^... && SPINE_VERCEL_SERVICES=1 pnpm build",
       "devCommand": "pnpm exec turbo run build --filter=@spineworkspace/marketing^... && SPINE_VERCEL_SERVICES=1 pnpm exec next dev --webpack --port $PORT",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "gateway",
-          "format": "url",
-          "env": "GATEWAY_INTERNAL_URL"
-        }
-      ],
       "rewrites": [
         {
           "source": "/_marketing/:path*",
@@ -33,39 +25,15 @@
       "framework": "nextjs",
       "buildCommand": "pnpm exec turbo run build --filter=@spineworkspace/web^... && SPINE_VERCEL_SERVICES=1 pnpm build",
       "devCommand": "pnpm exec turbo run build --filter=@spineworkspace/web^... && SPINE_VERCEL_SERVICES=1 pnpm exec next dev --webpack --port $PORT",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "gateway",
-          "format": "url",
-          "env": "GATEWAY_INTERNAL_URL"
-        }
-      ],
       "rewrites": [
         {
           "source": "/_web/:path*",
           "destination": "/:path*"
         }
       ]
-    },
-    "gateway": {
-      "root": "apps/vercel-gateway",
-      "framework": "hono",
-      "entrypoint": "src/index.ts"
-    },
-    "connect": {
-      "root": "apps/vercel-connect",
-      "framework": "hono",
-      "entrypoint": "src/index.ts"
     }
   },
   "rewrites": [
-    {
-      "source": "/_connect/:path*",
-      "destination": {
-        "service": "connect"
-      }
-    },
     {
       "source": "/_web/:path*",
       "destination": {
@@ -205,13 +173,6 @@
       }
     }
   ],
-  "schedules": {
-    "connect-sweep": {
-      "schedule": "*/15 * * * *",
-      "path": "/_connect/run",
-      "requestMethod": "GET"
-    }
-  },
   "ci": {
     "bootstrapping": {
       "installCommand": "pnpm install --frozen-lockfile",

@@ -6,20 +6,15 @@
   "groups": {
     "apps": [
       "activation",
+      "admin",
       "auth",
       "connector",
-      "desktop",
       "docs",
       "marketing",
-      "mcp-servers",
-      "mobile",
       "one-access-console",
       "one-access",
-      "platform-console",
       "platform",
       "portfolio",
-      "vercel-connect",
-      "vercel-gateway",
       "web"
     ],
     "services": [
@@ -48,6 +43,7 @@
       "loader",
       "marketplace-installation",
       "mcp-connector",
+      "mcp-gateway",
       "mcp-pool",
       "normalizer",
       "one-access",

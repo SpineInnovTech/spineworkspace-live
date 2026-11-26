@@ -13,7 +13,7 @@ test('keeps headless platform, customer UI, operator Console and Workbench as di
   const byId = Object.fromEntries(manifest.surfaces.map((surface) => [surface.id, surface]));
   assert.equal(byId['headless-platform'].source, 'services');
   assert.equal(byId.platform.source, 'apps/platform');
-  assert.equal(byId['platform-console'].source, 'apps/platform-console');
+  assert.equal(byId['platform-console'].source, 'apps/admin');
   assert.equal(byId.workbench.source, 'apps/web');
   assert.equal(byId['platform-console'].authority, 'operator');
   assert.equal(byId.platform.authority, 'tenant-workspace');
@@ -35,7 +35,7 @@ test('source layouts retain distinct authority and legacy operator navigation ha
   const [customer, legacy, operator] = await Promise.all([
     readFile(path.join(root, 'apps/platform/app/(shell)/layout.tsx'), 'utf8'),
     readFile(path.join(root, 'apps/platform/app/(control)/layout.tsx'), 'utf8'),
-    readFile(path.join(root, 'apps/platform-console/src/app/(console)/layout.tsx'), 'utf8'),
+    readFile(path.join(root, 'apps/admin/src/app/(console)/layout.tsx'), 'utf8'),
   ]);
   assert.match(customer, /await getViewer\(/);
   assert.match(customer, /operatorConsoleNavigation\(process\.env\.PLATFORM_CONSOLE_URL\)/);

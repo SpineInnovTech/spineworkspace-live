@@ -33,7 +33,6 @@ const SNAPSHOT = join(root, "scripts/worker-inventory.deployed.txt");
 // service short-name. Legacy bare/*-prod identities are pre-migration state and
 // fail this check until the staged deploys land.
 const CANONICAL_PROD = {
-  "apps/mcp-servers": "spineworkspace-mcp-gateway",
   admin: "spineworkspace-admin",
   billing: "spineworkspace-billing",
   connector: "spineworkspace-connector",
@@ -49,6 +48,7 @@ const CANONICAL_PROD = {
   loader: "spineworkspace-loader",
   "marketplace-installation": "spineworkspace-marketplace-installation",
   "mcp-connector": "spineworkspace-mcp-connector",
+  "mcp-gateway": "spineworkspace-mcp-gateway",
   "mcp-pool": "spineworkspace-mcp-pool",
   pipeline: "spineworkspace-pipeline",
   "schema-ai": "spineworkspace-schema-ai",

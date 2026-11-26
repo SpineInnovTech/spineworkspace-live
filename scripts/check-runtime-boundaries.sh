@@ -9,7 +9,6 @@ export NODE_OPTIONS="${NODE_OPTIONS:-} --experimental-sqlite"
 pnpm --filter @spineworkspace/continuity typecheck
 pnpm --filter @spineworkspace/agent-runtime typecheck
 pnpm --filter @spineworkspace/gateway typecheck
-pnpm --filter @spineworkspace/vercel-gateway typecheck
 pnpm --filter @spineworkspace/govern typecheck
 pnpm --filter @spineworkspace/hermes typecheck
 pnpm --filter @spineworkspace/connector typecheck
@@ -34,7 +33,6 @@ for file in "${loader_tests[@]}"; do
   [[ -f "services/loader/$file" ]] || { echo "Missing required Loader boundary suite: $file" >&2; exit 1; }
 done
 pnpm --filter ./services/loader exec vitest run "${loader_tests[@]}"
-pnpm --filter @spineworkspace/vercel-gateway test
 pnpm --filter @spineworkspace/continuity exec vitest run \
   src/memory-authority.integration.test.ts src/session-authority.integration.test.ts \
   src/memory-bridge-scopes.integration.test.ts \

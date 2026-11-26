@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const gate = fileURLToPath(new URL("./check-runtime-boundaries.sh", import.meta.url));
-const checks = ["vercel-gateway", "govern", "hermes", "connector", "mcp-connector", "knowledge", "intelligence", "pipeline", "spine"]
+const checks = ["govern", "hermes", "connector", "mcp-connector", "knowledge", "intelligence", "pipeline", "spine"]
   .map((service) => ({ service, step: "typecheck" }));
 checks.push(
   { service: "model-gateway", step: "exec tsc --noEmit" },

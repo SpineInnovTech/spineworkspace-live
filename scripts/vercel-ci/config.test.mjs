@@ -21,18 +21,15 @@ test("CI has a supported pinned Turbo and frozen install without changing deploy
   assert.equal(pkg.devDependencies.turbo, "2.11.7");
   assert.equal(vercel.ci.bootstrapping.installCommand, "pnpm install --frozen-lockfile");
   assert.deepEqual(vercel.ci.bootstrapping.installEnv, {});
-  assert.deepEqual(Object.keys(vercel.services).sort(), ["connect", "gateway", "marketing", "web"]);
+  assert.deepEqual(Object.keys(vercel.services).sort(), ["marketing", "web"]);
   assert.equal(pkg.scripts["ci:release-gate"], "node scripts/vercel-ci/release-gate.mjs");
 });
 
-test("the connect service is reachable only on its own prefix and runs on one schedule", () => {
-  // Credential-bearing egress for organization installations (Vercel Connect).
-  assert.deepEqual(vercel.services.connect, { root: "apps/vercel-connect", framework: "hono", entrypoint: "src/index.ts" });
-  const routed = vercel.rewrites.filter(rule => rule.destination?.service === "connect");
-  assert.deepEqual(routed, [{ source: "/_connect/:path*", destination: { service: "connect" } }]);
-  // It must win over the host and catch-all rewrites that follow it.
-  assert.equal(vercel.rewrites[0].source, "/_connect/:path*");
-  assert.deepEqual(vercel.schedules, { "connect-sweep": { schedule: "*/15 * * * *", path: "/_connect/run", requestMethod: "GET" } });
+test("archived vercel transport and connect services stay absent from vercel.json", () => {
+  assert.equal(vercel.services.connect, undefined);
+  assert.equal(vercel.services.gateway, undefined);
+  assert.equal(vercel.rewrites.some(rule => rule.destination?.service === "connect"), false);
+  assert.equal(vercel.schedules, undefined);
   assert.equal(vercel.crons, undefined);
 });
 
@@ -55,7 +52,7 @@ test("root gate preserves every CircleCI hard gate and rejects drift", () => {
   const task = turbo.tasks["//#ci:release-gate"];
   assert.ok(task.tags.includes("ci"));
   assert.equal(task.cache, false);
-  for (const dir of ["apps", "packages", "services", "scripts", "config", "infrastructure"]) {
+  for (const dir of ["apps", "packages", "services", "scripts", "config", "infra"]) {
     assert.ok(task.inputs.includes(`${dir}/**`), `${dir} changes must invalidate root validation`);
   }
 });
