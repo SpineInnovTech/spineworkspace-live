@@ -5,6 +5,7 @@
 - Branch `cursor/add-ui-agent-skills-6359`. Installed every skill from `vercel/next.js`, `vercel/workflow`, `vercel-labs/agent-skills`, `nextlevelbuilder/ui-ux-pro-max-skill`, and `vercel/components.build` into `.agents/skills/`.
 - `skills-lock.json` now lists 36 skills. No product runtime, schema, or deploy change.
 - Follow-up: token skill no longer prints credential values; UI search commands use `scripts/search.py` from the skill directory.
+- Platform shell: keyboard focus, announced binding state, and a button to close page search. Branch `cursor/platform-shell-keyboard-6359`.
 
 ## 2026-11-13 — combined map
 

@@ -69,12 +69,13 @@ it("uses the verified workspace session and returns a private allowlisted review
   expect(fetch).toHaveBeenCalledWith(
     `https://gateway.fixture/api/v1/govern/approvals/${planId}`,
     expect.objectContaining({
-      headers: {
+      headers: expect.objectContaining({
         authorization: "Bearer fixture-user-session",
         "x-tenant-id": actor.tenantId,
         "x-expected-workspace-id": actor.workspaceId,
         accept: "application/json",
-      },
+        "x-correlation-id": expect.any(String),
+      }),
       cache: "no-store",
       redirect: "manual",
     })

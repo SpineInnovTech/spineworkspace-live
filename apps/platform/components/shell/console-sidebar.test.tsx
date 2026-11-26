@@ -43,6 +43,15 @@ const groups: NavGroup[] = [
         roles: [],
         binding: "bound",
       },
+      {
+        id: "hosts",
+        label: "Hosts",
+        route: "/integrate/hosts",
+        surface: "customer-platform",
+        module: "integration-manager",
+        roles: [],
+        binding: "contract",
+      },
     ],
   },
 ];
@@ -83,6 +92,7 @@ it("follows the Figma Make navigation: header, product, scope, search, groups", 
   await renderSidebar();
   const aside = container.querySelector("aside#console-navigation");
   expect(aside?.className).toContain("bg-card");
+  expect(aside?.className).toContain("md:motion-reduce:transition-none");
   expect(container.textContent).toContain("Navigation");
   expect(container.textContent).toContain("Platform");
   expect(container.textContent).toContain("Product switcher");
@@ -92,6 +102,9 @@ it("follows the Figma Make navigation: header, product, scope, search, groups", 
   expect(current?.getAttribute("href")).toBe("/integrate");
   expect(current?.className).toContain("text-link");
   expect(container.innerHTML).not.toMatch(/text-\[(9|10)px\]/);
+  expect(container.querySelector("button[aria-controls='nav-group-integrate']")?.className).toContain("focus-visible:outline-ring");
+  expect(container.textContent).toContain("Binding not verified");
+  expect(container.querySelector("a[href='/integrate/hosts'] span.sr-only")?.textContent).toBe("Binding not verified");
 });
 
 it("keeps tenant, workspace, and environment in one scope control", async () => {

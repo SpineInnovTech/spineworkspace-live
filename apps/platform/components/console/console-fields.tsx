@@ -14,8 +14,8 @@ export const consoleEmptyClass =
 export const consoleRecordTitleClass =
   "text-sm font-semibold leading-6 tracking-tight text-foreground";
 
-/** Same 11px eyebrow as `consoleFieldLabelClass`, kept local so partial design-system mocks still load this module. */
-const factLabelClass =
+/** 11px console eyebrow. Local export so partial design-system mocks still load this module. */
+export const consoleFieldLabelClass =
   "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
 
 /** Sentence under a console eyebrow. Sits one step below the label. */
@@ -38,7 +38,7 @@ export function ConsoleFact({
 }) {
   return (
     <div className="min-w-0">
-      <p className={factLabelClass}>{label}</p>
+      <p className={consoleFieldLabelClass}>{label}</p>
       <div className={mono ? consoleFactMonoClass : consoleFactValueClass}>{value}</div>
     </div>
   );

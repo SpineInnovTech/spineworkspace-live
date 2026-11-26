@@ -19,6 +19,13 @@ function dash(state: BoardSurfaceState): string {
   return state === "ready" || state === "partial" || state === "empty" ? "" : "—";
 }
 
+import {
+  connectionSummaryValue,
+  countConnectionsNeedingAttention,
+} from "@/lib/connection-summary";
+
+export { connectionSummaryValue, countConnectionsNeedingAttention };
+
 async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
   const asOf = new Date().toISOString();
   try {
@@ -173,13 +180,7 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
         label: "Connections",
         surface: "connections",
         drilldown: { href: "/integrate?view=connections", label: "Open connections" },
-        value: (surface) => {
-          if (surface.state !== "ready" && surface.state !== "empty") return "";
-          const connected = surface.rows.filter(
-            (row) => row.cells.status === "connected" || row.cells.status === "ready"
-          ).length;
-          return `${connected} of ${surface.rows.length}`;
-        },
+        value: connectionSummaryValue,
         detail: (surface) => `${surface.rows.length} connection(s) reported.`,
       }),
       surfaceSummary(ctx, {

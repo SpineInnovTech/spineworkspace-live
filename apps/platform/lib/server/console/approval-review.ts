@@ -1,5 +1,6 @@
 import "server-only";
 import { gatewayBase } from "@/lib/server/board/upstream";
+import { correlationIdFor } from "@/lib/server/platform-api";
 import { getGatewaySessionCredential } from "@/lib/server/session";
 import {
   isApprovalPlanId,
@@ -30,6 +31,7 @@ export async function readApprovalReview(
         "x-tenant-id": viewer.tenantId,
         "x-expected-workspace-id": viewer.workspaceId,
         accept: "application/json",
+        ...(request ? { "x-correlation-id": correlationIdFor(request) } : {}),
       },
       cache: "no-store",
       redirect: "manual",

@@ -84,6 +84,11 @@ function WorkspaceSchema({ scope }: { scope: string }) {
       ) : null}
       {data?.state === "present" ? (
         <div className="space-y-4">
+          {data.label ? (
+            <Banner variant="info" title="Labeled fixture">
+              {data.label}. This record is a local sample, not a live schema-service readback.
+            </Banner>
+          ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <h3 className={consoleRecordTitleClass}>Version {data.record.version}</h3>
             <StatusPill tone="neutral">validated</StatusPill>
