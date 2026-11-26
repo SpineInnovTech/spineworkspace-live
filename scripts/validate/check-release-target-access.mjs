@@ -157,7 +157,7 @@ export async function runReleaseTargetAccess({ config, env, fetchImpl = fetch, p
 async function main() {
   try {
     const { readReleaseTargetConfigs, SERVICES } = await import("../release/circleci-release-plan.mjs");
-    const { resolveSpineVaultContext } = await import("../packages/config/src/vault-context.ts");
+    const { resolveSpineVaultContext } = await import("../../packages/config/src/vault-context.ts");
     // Explicit YAML target, independent of ambient SPINE_ENV/INFISICAL_ENV.
     const context = resolveSpineVaultContext({ spineEnv: "prod", configRoot: root, deployment: "" });
     const configs = readReleaseTargetConfigs(SERVICES, root);
