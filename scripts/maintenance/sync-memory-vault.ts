@@ -10,7 +10,7 @@
  * using `wrangler d1 execute` on the remote database `spineworkspace-spine-cache`.
  * It also regenerates /Users/nirmal/.iw-memory/memory/index.json to keep it in sync.
  *
- * Run with: npx tsx scripts/sync-memory-vault.ts
+ * Run with: npx tsx scripts/maintenance/sync-memory-vault.ts
  */
 
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";

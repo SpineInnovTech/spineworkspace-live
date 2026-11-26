@@ -1,6 +1,6 @@
 #!/bin/bash
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SOURCE_DIR="${SOURCE_DIR:-${HOME}/Library/Mobile Documents/com~apple~CloudDocs/Documents/Codex}"
 TARGET_DIR="${TARGET_DIR:-${REPO_ROOT}/docs/codex-sessions}"
 

@@ -8,7 +8,7 @@ const HOME_DIR = process.env.HOME || os.homedir();
 
 // Load environment variables from .env
 function loadEnv() {
-  const envPath = path.join(__dirname, "../.env");
+  const envPath = path.join(__dirname, "../../.env");
   if (fs.existsSync(envPath)) {
     const content = fs.readFileSync(envPath, "utf8");
     for (const line of content.split("\n")) {

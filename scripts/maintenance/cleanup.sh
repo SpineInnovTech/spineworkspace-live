@@ -1,8 +1,8 @@
 #!/bin/bash
 # SpineWorkspace Repo Cleanup — Safe Deletes
-# Run from repo root: bash scripts/cleanup.sh
+# Run from repo root: bash scripts/maintenance/cleanup.sh
 set -e
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 echo "🧹 SpineWorkspace Repo Cleanup"

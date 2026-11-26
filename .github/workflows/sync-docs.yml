@@ -39,8 +39,8 @@ jobs:
 
       - name: Run sync script
         run: |
-          chmod +x ./scripts/sync-docs.sh
-          ./scripts/sync-docs.sh spineworkspace-docs
+          chmod +x ./scripts/maintenance/sync-docs.sh
+          ./scripts/maintenance/sync-docs.sh spineworkspace-docs
 
       - name: Check for changes
         id: changes

@@ -9,7 +9,7 @@
 // material to disk, never bypass a real Perplexity login challenge — on auth
 // failure the connection is marked inactive and the script exits non-zero.
 //
-// Usage: node scripts/pplx-web-resync.mjs [--profile work] [--dry-run]
+// Usage: node scripts/maintenance/pplx-web-resync.mjs [--profile work] [--dry-run]
 // Env:   OMNIROUTE_API_KEY (required), OMNIROUTE_BASE_URL (default http://localhost:20128)
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
