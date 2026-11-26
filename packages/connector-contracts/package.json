@@ -33,7 +33,7 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "homepage": "https://spineworkspace.com",
   "repository": {
     "type": "git",

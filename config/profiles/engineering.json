@@ -16,8 +16,7 @@
     "filesystem",
     "infisical",
     "playwright",
-    "terraform",
-    "Perplexity"
+    "terraform"
   ],
   "required_capabilities": [
     "engineering.*",

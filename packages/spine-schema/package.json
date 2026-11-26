@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/spine-schema",
+  "private": true,
   "version": "1.0.0",
   "description": "Canonical SpineWorkspace Spine v1 schema, workbench definitions, field semantics, and registry.",
   "type": "module",

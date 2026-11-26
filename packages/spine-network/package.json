@@ -54,7 +54,7 @@
     "claude"
   ],
   "author": "SpineWorkspace",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "mcpName": "com.spineworkspace/spine-network",
   "homepage": "https://spineworkspace.com",
   "repository": {

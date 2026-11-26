@@ -67,13 +67,6 @@
         "stdio"
       ]
     },
-    "Perplexity": {
-      "type": "http",
-      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${env:MCP_TUNNEL_TOKEN}"
-      }
-    },
     "mcp-server-neon": {
       "type": "http",
       "url": "https://mcp.neon.tech/mcp"
