@@ -23,7 +23,7 @@ const schema = JSON.parse(readFileSync(join(here, "..", "connection-manifest.sch
 
 const origin = "https://gateway.spineworkspace.com";
 // The lock exactly as a frontend obtains it with the documented command.
-const printed = spawnSync(process.execPath, [join(root, "scripts", "validate-frontend-pairing-contract.mjs"), "--print-lock"], {
+const printed = spawnSync(process.execPath, [join(root, "scripts", "validate", "validate-frontend-pairing-contract.mjs"), "--print-lock"], {
   encoding: "utf8",
 });
 if (printed.status !== 0) throw new Error(`--print-lock failed: ${printed.stderr}`);

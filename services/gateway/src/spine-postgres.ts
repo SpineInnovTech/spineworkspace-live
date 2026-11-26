@@ -2,7 +2,7 @@
  * Spine Postgres access over Cloudflare Hyperdrive.
  *
  * CANONICAL_SPINE_WRITER — governed Neon writes for spine_entities / spine_timeline
- * (R13 file-level declaration; see scripts/check-architecture-boundaries.mjs).
+ * (R13 file-level declaration; see scripts/validate/check-architecture-boundaries.mjs).
  *
  * Hyperdrive pools connections to the Neon Business Context Spine and exposes
  * a TCP Postgres connection string; it cannot be used with the Neon HTTP
@@ -251,7 +251,7 @@ export function createHyperdriveKpiRecordReader(
 // ─── Canonical entity writer ────────────────────────────────────────────────
 // CANONICAL_SPINE_WRITER: this module implements the governed Neon write
 // contract for the Business Context Spine entity planes (see R13 in
-// scripts/check-architecture-boundaries.mjs — file-level declaration).
+// scripts/validate/check-architecture-boundaries.mjs — file-level declaration).
 // CANONICAL WRITE: governed mutations of the Business Context Spine entity
 // planes (spine_entities, spine_timeline) land here — Neon via Hyperdrive —
 // never D1-only. D1 carries EDGE_PROJECTION_WRITE serving copies only.

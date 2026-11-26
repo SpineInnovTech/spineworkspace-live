@@ -92,7 +92,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Twin act Salesforce path: `twin-governed-act.ts` + wrangler `CAPABILITY_GOVERN`/`HERMES` — `twin-governed-act.integration.test.ts` 1/1.
 - Workbench Hermes closure + projection KV invalidation — gateway vitest 19/19 (`workbench-hermes-closure.test.ts`).
 - Mock gateway spine reads + business-context integration + Playwright Tasks row — `docs/evidence/2026-10-03/spine-business-context-mock-gateway.md`.
-- Queue/Notifications Playwright + vitest denial parity; governed binding declaration check — same evidence file; `node scripts/check-governed-wiring-bindings.mjs` — OK.
+- Queue/Notifications Playwright + vitest denial parity; governed binding declaration check — same evidence file; `node scripts/validate/check-governed-wiring-bindings.mjs` — OK.
 - Workbench Salesforce approve HTTP → Govern → Hermes (no Nango proxy) — `workbench-capability-governed-approve.integration.test.ts` 1/1; evidence `docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md`.
 - Twin act HTTP `govern_prepare_hermes` for Salesforce — `twin-act-governed-http.integration.test.ts` 1/1; evidence `docs/evidence/2026-10-03/twin-act-governed-http.md`.
 - Removed fixture Twin observations from `workspace-twin-panel.tsx` (empty until runtime feed bound).

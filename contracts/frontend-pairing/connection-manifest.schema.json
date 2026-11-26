@@ -64,7 +64,7 @@
           "description": "Hosting or development tool, for example lovable, figma, replit, vercel."
         },
         "contractLock": {
-          "description": "The frontend's spine-contract.lock.json, exactly as `node scripts/validate-frontend-pairing-contract.mjs --print-lock` prints it.",
+          "description": "The frontend's spine-contract.lock.json, exactly as `node scripts/validate/validate-frontend-pairing-contract.mjs --print-lock` prints it.",
           "type": "object",
           "additionalProperties": false,
           "required": ["profile", "profileSha256", "contractVersion"],

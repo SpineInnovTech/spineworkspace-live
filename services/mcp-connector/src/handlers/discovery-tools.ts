@@ -9,7 +9,7 @@
  *
  * The registries are bundled at build time from
  * config/capabilities/*.json — the single source of truth enforced by
- * scripts/validate-capability-registry.mjs. Providers are NEVER the
+ * scripts/validate/validate-capability-registry.mjs. Providers are NEVER the
  * semantic contract: callers get capability ids and lifecycle states,
  * not provider topology.
  */

@@ -127,7 +127,7 @@ person's own mailbox). Otherwise it becomes an organization activation.
 
 ## 9. Provider coverage
 
-> **Gate (since this inventory):** `node scripts/check-external-coverage.mjs --check`, part of `validate:config`. It
+> **Gate (since this inventory):** `node scripts/validate/check-external-coverage.mjs --check`, part of `validate:config`. It
 > classifies every external host in callable code against the provider registry, the connector curation, the host
 > adapters, and the internal, example and asset rules. It checks every credential name against the secrets registry.
 > What is still undeclared is the ratchet baseline `config/providers/external-coverage.baseline.json`: 5 hosts and 101

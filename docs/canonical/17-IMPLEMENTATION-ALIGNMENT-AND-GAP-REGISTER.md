@@ -424,7 +424,7 @@ alongside `services/continuity`, or something else. This is an architecture choi
 # 2026-09-27 verification addendum — describes commit `4b05d4cb0`
 
 Re-surveyed the estate after the September freeze work. Verified green today:
-`scripts/validate-mcp-registry.mjs` (86 persisted MCP, 88 semantic capabilities, 16
+`scripts/validate/validate-mcp-registry.mjs` (86 persisted MCP, 88 semantic capabilities, 16
 profiles), `scripts/project-profiles.mjs --check`, and `scripts/customer-zero-gate.sh`
 (170 tests across six suites — proof-harness 54, onboarding guard 28, context actions
 46, action ledger 24, BFF boundary 8, MCP-pool parity 10). The OmniRoute daemon
@@ -1127,7 +1127,7 @@ regress-clean on the unified path.
   is editable form scaffolding (identity/org-DNA fields), not asserted
   truth.
 - ~~Capability-registry validator schema drift~~ — **closed.**
-  `scripts/validate-capability-registry.mjs` still read the v1 registry
+  `scripts/validate/validate-capability-registry.mjs` still read the v1 registry
   shape (`capabilities[]`, `candidates[]`, top-level `risk_class`) while
   the registry file has carried the v2 shape (`semantic_capabilities[]`,
   `default_policy`, `candidate_routes`, `discovery_keywords`) since the

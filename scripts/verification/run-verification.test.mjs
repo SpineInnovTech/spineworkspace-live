@@ -91,7 +91,7 @@ test("candidate verification executes real local proofs and explicit serial brow
   assert.ok(
     f.calls.some(
       (call) =>
-        call.command === "node" && call.args[0] === "scripts/check-full-stack-wiring-proofs.mjs"
+        call.command === "node" && call.args[0] === "scripts/validate/check-full-stack-wiring-proofs.mjs"
     )
   );
   const browser = f.calls.at(-1);
@@ -113,7 +113,7 @@ for (const failure of ["integration", "browser", "spawn"]) {
     const f = fixture(t);
     const execute = (command, args, options) => {
       if (
-        (failure === "integration" && args[0] === "scripts/check-full-stack-wiring-proofs.mjs") ||
+        (failure === "integration" && args[0] === "scripts/validate/check-full-stack-wiring-proofs.mjs") ||
         (failure === "browser" && args.includes("playwright")) ||
         failure === "spawn"
       ) {

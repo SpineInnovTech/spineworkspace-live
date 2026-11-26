@@ -45,7 +45,7 @@ jobs:
         continue-on-error: true
 
       - name: Architecture boundary check
-        run: node scripts/check-architecture-boundaries.mjs
+        run: node scripts/validate/check-architecture-boundaries.mjs
         continue-on-error: true
 
   # Verify Docker builds (no push) for the primary web app

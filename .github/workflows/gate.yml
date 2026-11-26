@@ -127,15 +127,15 @@ jobs:
           pnpm --filter @spineworkspace/signals test
 
       - name: Runtime identity and continuity (hard gate)
-        run: bash scripts/check-runtime-boundaries.sh
+        run: bash scripts/validate/check-runtime-boundaries.sh
 
       - name: Web authority and verified outcomes (hard gate)
-        run: bash scripts/check-web-authority.sh
+        run: bash scripts/validate/check-web-authority.sh
 
       - name: Evidence integrity (hard gate)
         run: |
-          node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
-          node scripts/check-evidence.mjs
+          node --test scripts/validate/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/validate/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/validate/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
+          node scripts/validate/check-evidence.mjs
 
       - name: GitHub/CircleCI gate parity (hard gate)
         run: node --test scripts/github/gate-parity.test.mjs

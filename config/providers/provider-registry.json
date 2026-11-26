@@ -14,7 +14,7 @@
     "CUS0_ORGANIZATION_ID"
   ],
   "connectorApiDomains": {
-    "_note": "API and sign-in domains of customer connectors whose domain differs from the connector id. Values are connector ids in config/connectors/catalog-curation.json. Read by scripts/check-external-coverage.mjs.",
+    "_note": "API and sign-in domains of customer connectors whose domain differs from the connector id. Values are connector ids in config/connectors/catalog-curation.json. Read by scripts/validate/check-external-coverage.mjs.",
     "atlassian.com": "jira",
     "dropboxapi.com": "dropbox",
     "facebook.com": "meta-ads",

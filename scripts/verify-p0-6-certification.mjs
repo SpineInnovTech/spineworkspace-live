@@ -254,7 +254,7 @@ const LOCAL_GATES = [
   {
     id: "C12-architecture-boundaries",
     cert: "C12",
-    cmd: ["node", "scripts/check-architecture-boundaries.mjs", "--strict"],
+    cmd: ["node", "scripts/validate/check-architecture-boundaries.mjs", "--strict"],
     dimension: "WIRED",
     note: "R18 canon terminology + MCP count aligned on current branch (G46 → Partial)",
   },

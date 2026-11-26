@@ -3,7 +3,7 @@
 **Class:** CANONICAL DESIGN — public MCP surface planning (not wire inventory)  
 **Status:** PROPOSED (founder/architecture direction 2026-10-10)  
 **Authority:** Subordinate to [`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md), [`02-BUSINESS-CONTEXT-SPINE-6.1.md`](02-BUSINESS-CONTEXT-SPINE-6.1.md), [`29-UNIFIED-AUTHENTICATION-GRAPH.md`](29-UNIFIED-AUTHENTICATION-GRAPH.md), [`adr/ADR-2026-10-08-04-iw-spine-tools-and-iw-continuity-bridge.md`](adr/ADR-2026-10-08-04-iw-spine-tools-and-iw-continuity-bridge.md).  
-**Enforced public surface today:** **29 ratified semantic tools** (`scripts/check-architecture-boundaries.mjs` R9). Names in this document are **candidate contracts** until ratified.
+**Enforced public surface today:** **29 ratified semantic tools** (`scripts/validate/check-architecture-boundaries.mjs` R9). Names in this document are **candidate contracts** until ratified.
 
 ## Purpose
 

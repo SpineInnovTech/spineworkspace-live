@@ -4,8 +4,8 @@
 # Enforces:
 #   1. Never push directly to continuity/sessions from git push (managed by session-harvest.py).
 #   2. Before pushing to main, staging, or dev:
-#      - HEAD commit proof must pass (scripts/check-commit-proof.mjs)
-#      - All 31 architecture boundary rules must pass (scripts/check-architecture-boundaries.mjs --strict)
+#      - HEAD commit proof must pass (scripts/validate/check-commit-proof.mjs)
+#      - All 31 architecture boundary rules must pass (scripts/validate/check-architecture-boundaries.mjs --strict)
 #
 # Bypass once (emergency only):
 #   SPINE_GUARD_SKIP=1 git push ...
@@ -22,8 +22,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       ;;
     refs/heads/main|refs/heads/staging|refs/heads/dev)
       echo "pre-push: verifying commit proof and architecture guardrails for $remote_ref..."
-      node "$ROOT_DIR/scripts/check-commit-proof.mjs" "$local_sha" || exit 1
-      node "$ROOT_DIR/scripts/check-architecture-boundaries.mjs" --strict || exit 1
+      node "$ROOT_DIR/scripts/validate/check-commit-proof.mjs" "$local_sha" || exit 1
+      node "$ROOT_DIR/scripts/validate/check-architecture-boundaries.mjs" --strict || exit 1
       ;;
   esac
 done
