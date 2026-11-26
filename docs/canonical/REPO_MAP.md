@@ -484,10 +484,7 @@ A filesystem scan of `packages/*` reveals exactly **60 package directories** (59
 - [`package.json`](../../package.json): Root monorepo orchestration manifest (`spineworkspace` v1.0.0, private). Configures `pnpm@10.4.1`, Turborepo pipelines (`turbo dev`, `turbo build`, `turbo lint`, `turbo test`, `turbo typecheck`), and architectural enforcement scripts (`pnpm check:architecture`, `pnpm test:governed-chain`, `pnpm test:workbench-governed-path`).
 - [`turbo.json`](../../turbo.json): Turborepo build task pipeline definition. Defines concurrency limit (`50`), caching boundaries, and topological dependency ordering (`build` depends on `^build`, `test` and `typecheck` depend on `^build`).
 - [`tsconfig.json`](../../tsconfig.json) & [`tsconfig.base.json`](../../tsconfig.base.json): Root TypeScript compiler configuration. Enforces `ES2022` target, `Bundler` module resolution, strict mode, and project references linking root path aliases (`@spineworkspace/*` -> `packages/*/src`).
-- [`wrangler.toml`](../../wrangler.toml): Root orchestration manifest declaring deployment order and base service bindings across the Cloudflare Workers fleet. Supported by environment overlays:
-  - `wrangler.dev.toml`: Local development bindings and simulated resources.
-  - `wrangler.customer-zero.toml`: Customer Zero single-tenant verification environment.
-  - `wrangler.external-users.toml`: Multi-tenant production environment.
+- [`wrangler.toml`](../../wrangler.toml): Root orchestration manifest declaring deployment order and base service bindings across the Cloudflare Workers fleet. The legacy overlays `wrangler.dev.toml`, `wrangler.customer-zero.toml` and `wrangler.external-users.toml` were removed on 2026-11-26: each pointed at a root `src/index.ts` that does not exist (see `docs/operations/archived-folders.md`).
 
 #### 2.5.2 Tooling Subsystems (`tools/*`)
 - **Spreadsheet Importer ([`tools/scripts/spreadsheet-importer`](../../tools/scripts/spreadsheet-importer)):** Reads canonical workbench spreadsheets (`.xlsx`) via SheetJS and emits typed TypeScript navigation artifacts into `packages/spine-schema`, `packages/spine-entities`, and `packages/workbench-config`. *(Note: Active working truth is currently the committed generated files per `AGENTS.md`).*

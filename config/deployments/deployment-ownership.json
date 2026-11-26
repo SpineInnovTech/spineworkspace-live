@@ -594,18 +594,6 @@
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
-        "config": "wrangler.customer-zero.toml",
-        "reason": "Root-level legacy config; Customer Zero is a tenant profile, not a separate Worker fleet."
-      },
-      {
-        "config": "wrangler.dev.toml",
-        "reason": "Root-level legacy dev config; live remote dev publication is retired."
-      },
-      {
-        "config": "wrangler.external-users.toml",
-        "reason": "Root-level legacy config with no public routes; not a registered release target."
-      },
-      {
         "config": "wrangler.jsonc",
         "reason": "Root project config; not a registered release target."
       },
