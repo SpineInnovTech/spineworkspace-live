@@ -38,15 +38,16 @@ a second backend.
   - `AGENTS.md`, `SECURITY.md`, `README.md`.
 - `CODEOWNERS` is in `.github/`, which GitHub also reads.
 - Missing: `CONTRIBUTING.md` and `.changeset/`.
-- Root files outside the target, each to be classified before anything moves:
-  - `y`: a stray provider snippet, containing an environment reference only, no value;
-  - `next.config.mjs`;
-  - `Dockerfile`;
-  - `vercel.json`;
-  - five root `wrangler*.toml|jsonc` files;
-  - `opencode.json`;
-  - `knip.json`;
-  - `lefthook.yml`.
+- Root files outside the target, classified on 2026-11-26:
+  - Removed, with no consumer:
+    - `y`, a stray provider snippet;
+    - the empty root `next.config.mjs`;
+    - `wrangler.dev.toml`, `wrangler.customer-zero.toml` and `wrangler.external-users.toml`, whose entry `src/index.ts` does not exist and which name no Worker in the recorded inventory.
+  - Kept, because each is read from the root:
+    - `wrangler.toml` and `wrangler.jsonc`: Cloudflare Workers Builds and Wrangler resolve from the repository root;
+    - `vercel.json`: the Vercel Git integration;
+    - `Dockerfile`: the Cursor agent image;
+    - `opencode.json`, `knip.json` and `lefthook.yml`: tool root configurations, which ADR-2026-11-26-01 keeps at the root.
 
 ## 2. Applications
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-26 — Clean main: dead root files removed, dev mirrors main, ui-wire aligned to the six applications
+
+- Removed root files with no consumer:
+  - `y`;
+  - the empty root `next.config.mjs`;
+  - the three legacy root Wrangler overlays (`dev`, `customer-zero`, `external-users`), whose entry `src/index.ts` does not exist.
+- Kept, because each is read from the root: `wrangler.toml`, `wrangler.jsonc`, `vercel.json`, `Dockerfile` and the tool configurations.
+- `dev` was fast-forwarded to `main` (`d21d704a`) as a downstream mirror. No commits were lost, and there was no force push.
+- `NirmalPrinceJ/Spineworkspace-ui-wire` now uses the same six application folders (its #3, `d1ce6d9a`). The pairing contract pins that commit and maps each folder one to one.
+- No UI wiring: the final UI is being built in Figma and is wired against these six applications later.
+- Proof: deployment policy, deployment ownership and catalog tests (15), the frontend pairing contract, `validate:config`, external coverage and hosting, governed URL literals and infrastructure config fabric all pass.
+- Boundary: no Worker, host, DNS, secret or deploy change.
+- Trace: SPINE-OPS
+- Evidence: docs/operations/archived-folders.md
+
 ## 2026-11-26 — Six applications: Agentic Home established, Monitor folded into Admin (ADR-2026-11-26-05)
 
 - The repository now has the founder's six applications: `apps/web`, `apps/platform`, `apps/agentic-home`,
