@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-25 — Cursor connects to the published Spine Network MCP
+
+- `.cursor/mcp.json` now points `iw-spine` at `https://mcp.spineworkspace.com/mcp` with no static bearer. The previous `Authorization` header used an unset host key, so Cursor never started OAuth. The live server already answers 401 with OAuth protected-resource metadata, and the authorization server advertises dynamic client registration.
+- Internal Pool workers stay off the public edge. Cursor reaches first-party Spine tools through this one door. `spineworkspace-docs` stays the docs search server.
+- Proof: JSON parse of `.cursor/mcp.json`; live GET/POST status codes recorded in the evidence note (401 on the MCP path, OAuth metadata 200). No Worker deploy.
+- Unproven: a completed Cursor sign-in. This session has no host key and cannot finish the browser OAuth callback.
+- Trace: SPINE-ECO, SPINE-AUTH
+- Boundary: no deployment, DNS change, schema migration, secret, or new public route. The 29-tool public surface is unchanged.
+- Evidence: docs/evidence/2026-11-25/cursor-spine-mcp-connection.md
+
 ## 2026-11-25 — Project agent skills for Next.js, Workflow, and UI
 
 - Installed every skill the five requested sources currently publish into `.agents/skills/`, and recorded them in `skills-lock.json` (12 → 36 entries).
