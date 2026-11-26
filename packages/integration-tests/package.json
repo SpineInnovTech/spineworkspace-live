@@ -13,7 +13,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "vitest": "^1.2.1",
+    "vitest": "^3.2.7",
     "@spineworkspace/connector-contracts": "workspace:*",
     "@spineworkspace/connector-utils": "workspace:*",
     "typescript": "^5.0.0"
