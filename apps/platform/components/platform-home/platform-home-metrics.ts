@@ -1,31 +1,33 @@
 import type { BoardSummary } from "@/lib/board-client";
-import { summaryMetrics } from "./platform-home-fixture";
 
 export type PlatformHomeMetric = {
-  id: string;
+  id: BoardSummary["id"];
   label: string;
+  /** Board overview value, or `—` when it cannot be read. Never a sample. */
   value: string;
   delta: string;
   tone: "neutral" | "info" | "success" | "warning";
   hint?: string;
-  /** When true, value was overridden from the Gateway-backed Board overview. */
-  live?: boolean;
 };
 
-const SUMMARY_BY_METRIC: Record<string, string> = {
-  approvals: "pending-decisions",
-  systems: "connections",
-};
+/** The Board overview summaries Platform Home shows, in order. `usage` lives in the inspector rail. */
+const KPI_ROWS: { id: BoardSummary["id"]; label: string }[] = [
+  { id: "connections", label: "Connected systems" },
+  { id: "capabilities", label: "Capabilities" },
+  { id: "pending-decisions", label: "Pending approvals" },
+  { id: "readiness", label: "Activation readiness" },
+  { id: "context-freshness", label: "Context freshness" },
+];
 
-function readableDelta(summary: BoardSummary): string {
-  if (summary.value === "—") return summary.detail;
-  const short = summary.detail.length > 48 ? `${summary.detail.slice(0, 45)}…` : summary.detail;
-  return short;
+const UNREADABLE = "Not readable right now";
+
+function shortDetail(detail: string): string {
+  return detail.length > 48 ? `${detail.slice(0, 45)}…` : detail;
 }
 
 /**
- * Gate for live KPI overrides. After a failed SWR revalidation, stale summaries must not
- * be merged or labeled "(live)".
+ * Gate for KPI values. After a failed SWR revalidation, stale summaries must not be shown
+ * as current.
  */
 export function trustedBoardSummariesForKpis(
   summaries: BoardSummary[] | undefined,
@@ -35,25 +37,20 @@ export function trustedBoardSummariesForKpis(
   return summaries;
 }
 
-/** Fixture KPIs with selective live overrides from Board overview (dash means keep fixture). */
-export function mergePlatformHomeMetrics(
-  summaries: BoardSummary[] | undefined
-): PlatformHomeMetric[] {
-  if (!summaries?.length) return summaryMetrics.map((m) => ({ ...m }));
-
-  return summaryMetrics.map((metric) => {
-    const summaryId = SUMMARY_BY_METRIC[metric.id];
-    if (!summaryId) return metric;
-    const summary = summaries.find((row) => row.id === summaryId);
-    if (!summary || summary.value === "—" || summary.state === "denied") return metric;
-
+/** KPIs from the Board overview only. A summary that is missing, denied or unreadable shows a dash. */
+export function platformHomeMetrics(summaries: BoardSummary[] | undefined): PlatformHomeMetric[] {
+  return KPI_ROWS.map(({ id, label }) => {
+    const summary = summaries?.find((row) => row.id === id);
+    if (!summary || summary.value === "—" || summary.state === "denied") {
+      return { id, label, value: "—", delta: summary?.detail ? shortDetail(summary.detail) : UNREADABLE, tone: "neutral" };
+    }
     return {
-      ...metric,
+      id,
+      label,
       value: summary.value,
-      delta: readableDelta(summary),
-      tone: metric.id === "approvals" ? ("warning" as const) : metric.tone,
-      hint: metric.hint ? `${metric.hint} · live overview` : "Live · Board overview",
-      live: true,
+      delta: shortDetail(summary.detail),
+      tone: id === "pending-decisions" && summary.value !== "0" ? "warning" : "neutral",
+      hint: `Board overview · ${summary.source}`,
     };
   });
 }

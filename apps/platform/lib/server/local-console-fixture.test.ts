@@ -14,7 +14,7 @@ const BASE = "https://auth.example.test/neondb/auth";
 beforeEach(() => {
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("PLATFORM_CONSOLE_LOCAL_FIXTURE", "1");
-  vi.stubEnv("IW_ONBOARDING_SECRET", "console-test-secret-0123456789");
+  vi.stubEnv("PLATFORM_CONSOLE_FIXTURE_SECRET", "console-test-secret-0123456789");
   vi.stubEnv("IW_GATEWAY_URL", "http://127.0.0.1:8786");
   vi.stubEnv("NEON_AUTH_URL", BASE);
 });
@@ -65,5 +65,11 @@ describe("local console fixture JWT", () => {
       headers: { "sec-fetch-site": "cross-site" },
     });
     expect(allowFixtureProofSessionPost(request)).toBe(true);
+  });
+  it("never signs with the production session secret", async () => {
+    vi.stubEnv("PLATFORM_CONSOLE_FIXTURE_SECRET", "");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "production-session-secret-0123456789");
+    const now = Math.floor(Date.now() / 1000);
+    expect(await mintLocalConsoleFixtureJwt(BASE, { now, ttlSeconds: 600 })).toBeNull();
   });
 });

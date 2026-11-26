@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { mergePlatformHomeMetrics, trustedBoardSummariesForKpis } from "./platform-home-metrics";
+import { platformHomeMetrics, trustedBoardSummariesForKpis } from "./platform-home-metrics";
 import type { BoardSummary } from "@/lib/board-client";
 
-const baseSummary = (
+const summary = (
   id: BoardSummary["id"],
   value: string,
   state: BoardSummary["state"] = "ready"
@@ -14,13 +14,13 @@ const baseSummary = (
   asOf: "2026-11-25T00:00:00.000Z",
   detail: "detail text",
   drilldown: { href: "/", label: "Open" },
-  source: "fixture",
+  source: "gateway",
 });
 
 describe("trustedBoardSummariesForKpis", () => {
-  const rows = [baseSummary("pending-decisions", "3")];
+  const rows = [summary("pending-decisions", "3")];
 
-  it("drops summaries when overview hook reports an error", () => {
+  it("drops summaries when the overview hook reports an error", () => {
     expect(trustedBoardSummariesForKpis(rows, new Error("refresh failed"))).toBeUndefined();
   });
 
@@ -29,25 +29,32 @@ describe("trustedBoardSummariesForKpis", () => {
   });
 });
 
-describe("mergePlatformHomeMetrics", () => {
-  it("keeps fixtures when no overview is loaded", () => {
-    const merged = mergePlatformHomeMetrics(undefined);
-    expect(merged.find((m) => m.id === "approvals")?.value).toBe("12");
-    expect(merged.find((m) => m.id === "approvals")?.live).toBeUndefined();
-  });
-
-  it("overrides approvals and connections when overview reports values", () => {
-    const merged = mergePlatformHomeMetrics([
-      baseSummary("pending-decisions", "3"),
-      baseSummary("connections", "2 of 5"),
+describe("platformHomeMetrics", () => {
+  it("shows a dash for every KPI when no overview is loaded, never a sample value", () => {
+    const metrics = platformHomeMetrics(undefined);
+    expect(metrics.map((m) => m.id)).toEqual([
+      "connections",
+      "capabilities",
+      "pending-decisions",
+      "readiness",
+      "context-freshness",
     ]);
-    expect(merged.find((m) => m.id === "approvals")).toMatchObject({ value: "3", live: true });
-    expect(merged.find((m) => m.id === "systems")).toMatchObject({ value: "2 of 5", live: true });
-    expect(merged.find((m) => m.id === "mcp")?.live).toBeUndefined();
+    expect(metrics.every((m) => m.value === "—")).toBe(true);
   });
 
-  it("does not override when summary is unreadable", () => {
-    const merged = mergePlatformHomeMetrics([baseSummary("pending-decisions", "—", "unavailable")]);
-    expect(merged.find((m) => m.id === "approvals")?.value).toBe("12");
+  it("shows Board overview values as reported", () => {
+    const metrics = platformHomeMetrics([summary("pending-decisions", "3"), summary("connections", "2 of 5")]);
+    expect(metrics.find((m) => m.id === "pending-decisions")).toMatchObject({ value: "3", tone: "warning" });
+    expect(metrics.find((m) => m.id === "connections")).toMatchObject({ value: "2 of 5", tone: "neutral" });
+    expect(metrics.find((m) => m.id === "capabilities")?.value).toBe("—");
+  });
+
+  it("shows a dash when a summary is unreadable or denied", () => {
+    const metrics = platformHomeMetrics([
+      summary("pending-decisions", "—", "unavailable"),
+      summary("connections", "4", "denied"),
+    ]);
+    expect(metrics.find((m) => m.id === "pending-decisions")?.value).toBe("—");
+    expect(metrics.find((m) => m.id === "connections")?.value).toBe("—");
   });
 });

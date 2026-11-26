@@ -12,7 +12,7 @@ import { useBoardOverview, type BoardSummary } from "@/lib/board-client";
 import { useBoardScope } from "@/lib/board-scope-context";
 import { useApprovalQueue, type WorkspaceApproval } from "@/lib/govern-client";
 import { stateLabel, stateTone } from "@/components/board/board-states";
-import { governanceAlerts, quickStart } from "./platform-home-fixture";
+import { quickStart } from "./platform-home-content";
 
 function riskTone(risk: string): StatusTone {
   if (risk === "high" || risk === "critical") return "danger";
@@ -24,7 +24,7 @@ function summaryById(summaries: BoardSummary[] | undefined, id: string): BoardSu
   return summaries?.find((row) => row.id === id);
 }
 
-/** Inspector rail for S026 — gateway-backed approvals and overview, fixture alerts labeled. */
+/** Inspector rail for S026 — Gateway-backed approvals, platform health and usage. */
 export function PlatformHomeRightRail({ className = "" }: { className?: string }) {
   const scopeKey = useBoardScope();
   const { data: overview, error: overviewError, isLoading: overviewLoading } = useBoardOverview(scopeKey);
@@ -158,23 +158,11 @@ export function PlatformHomeRightRail({ className = "" }: { className?: string }
 
         <section aria-labelledby="ph-alerts">
           <h2 id="ph-alerts" className="mb-2 text-sm font-semibold text-foreground">
-            Governance alerts
-            <span className="ml-1 text-xs font-normal text-muted-foreground">(layout samples)</span>
+            Governance
           </h2>
-          <ul className="space-y-2 text-sm">
-            {governanceAlerts.map((alert) => (
-              <li
-                key={alert.id}
-                className={`rounded-md border px-3 py-2 ${
-                  alert.tone === "destructive"
-                    ? "border-destructive/30 bg-destructive/5"
-                    : "border-warning/30 bg-warning/5"
-                }`}
-              >
-                {alert.title}
-              </li>
-            ))}
-          </ul>
+          <p className="text-sm text-muted-foreground">
+            Policy outcomes, executions and audit events are in the Govern console.
+          </p>
           <Button asChild variant="link" className="mt-2 h-auto px-0 text-sm">
             <Link href="/govern">Open Govern console</Link>
           </Button>

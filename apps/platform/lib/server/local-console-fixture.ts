@@ -42,8 +42,12 @@ export function allowFixtureProofSessionPost(request: Request): boolean {
   }
 }
 
+/**
+ * Dev-only signing key for fixture sessions. Deliberately not IW_ONBOARDING_SECRET, which signs real
+ * console sessions in production: a fixture credential must never be verifiable with a production key.
+ */
 function signingSecret(): string | null {
-  const secret = process.env.IW_ONBOARDING_SECRET;
+  const secret = process.env.PLATFORM_CONSOLE_FIXTURE_SECRET;
   return secret && secret.length >= 16 ? secret : null;
 }
 
