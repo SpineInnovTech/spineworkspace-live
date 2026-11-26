@@ -2,6 +2,7 @@
 
 **Status:** Accepted (direction). Supersedes the repository allocation only. Nothing moved, renamed or deployed by this ADR.
 **Date:** 2026-11-25
+**Amended:** 2026-11-26 by [ADR-2026-11-26-01](ADR-2026-11-26-01-consolidation-and-final-state.md): decision 7 (onboarding is a Platform capability; `apps/web` holds its default screens) and the final disposition of the other folders in `apps/`.
 **Decider:** Founder (2026-11-25): the 25 November five-application architecture supersedes the conflicting repository allocation in the 5 November build prompts and in ADR-2026-11-12-03.
 **Supersedes in part:**
 - [ADR-2026-11-12-03](ADR-2026-11-12-03-platform-repository-and-product-separation.md): only the decision that `apps/web` and `apps/marketing` move to another repository.
@@ -43,8 +44,10 @@ repository it belonged to.
    Vercel is not a deployment target (founder decision, 2026-11-25). Vercel status checks on pull requests are
    not release evidence. Components that depend on Vercel at runtime, such as `apps/vercel-connect` for
    organization installations and `apps/vercel-gateway`, need an owner decision before any of them is retired.
-7. Onboarding belongs to the Workbench only (founder decision, 2026-11-25). A new customer signs up, signs in and
-   onboards in `apps/web`. The Platform console does not start with onboarding and is open only to an
+7. Onboarding is a Platform capability, served by Gateway operations; `apps/web` holds its default screens and is
+   the only first-party app that starts with onboarding (founder decision, 2026-11-25; amended 2026-11-26 by
+   ADR-2026-11-26-01). A customer who works only in an AI host or a frontend of their own signs up, signs in and
+   onboards through the Platform-hosted pages. The Platform console does not start with onboarding and is open only to an
    organization's founder (owner) or admin: a browser session exists only for a verified owner or admin
    (ADR-2026-11-20-01), and its former `/onboarding` URL redirects to the console home.
 8. The Workbench lives in `apps/web`; everything else lives in `apps/platform` (founder decision, 2026-11-25).

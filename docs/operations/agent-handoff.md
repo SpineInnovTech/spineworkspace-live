@@ -19,7 +19,7 @@ the continuity board (`git fetch -q origin continuity/sessions && git show origi
 
 1. One canonical monorepo with five apps: `apps/platform`, `apps/web`, `apps/admin`, `apps/marketing`, `apps/docs` (ADR-2026-11-25-01).
 2. One Auth on Neon Auth. No Descope for product sign-in.
-3. **Only the Workbench (`apps/web`) starts with onboarding.** Sign-up, sign-in and onboarding for every customer live there (`apps/web/proxy.ts` gate).
+3. **Onboarding is a Platform capability; `apps/web` holds its default screens** and is the only first-party app that starts with onboarding (`apps/web/proxy.ts` gate). A customer who uses only an AI host or their own frontend onboards through the Platform-hosted pages (ADR-2026-11-26-01).
 4. **The Platform console (`apps/platform`) is for organization founders (owners) and admins only, and opens without onboarding.** A browser session exists only for a verified owner or admin (`apps/platform/lib/server/session.ts`); `/onboarding` redirects to the console home.
 5. `apps/admin` is the Spine InnovTech operator control plane, with no sign-up.
 5a. **The Workbench lives in `apps/web`; everything else lives in `apps/platform`** (ADR-2026-11-25-01, decision 8). The Workbench screen reference is Account Success (45 routes) in the Figma Make app; it is a reference, not a runtime. Route map: `docs/operations/account-success-workbench-route-map.md`.
@@ -27,6 +27,8 @@ the continuity board (`git fetch -q origin continuity/sessions && git show origi
 7. Composio is the default connection broker (ADR-2026-11-23-01). Nango stays frozen. Do not add another OAuth estate.
 8. One connector catalog: Gateway `/api/v1/connectors/catalog` plus `packages/connectors`. Composio is a connection option on entries, not a catalog. AI hosts go in Connected AI Hosts, MCP servers in the MCP Marketplace, Spine-owned services in Platform Capabilities (ADR-2026-11-25-02).
 9. Design system: `packages/design-system` is canonical (Atkinson Hyperlegible, Fraunces, IBM Plex Mono; primary `#0176D3`; 4px grid; compact density for the Platform console). It is published as the SpineWorkspace Design System artifact (https://claude.ai/artifact/5ma3bwBGZpX1xjjQJZ5gJD, private to the owner). The IBM Plex / `#0070f2` "v2 reference" is superseded. Follow its README: tones carry fixed meaning, data and timestamps in mono, an em dash for a value with no reading, never a made-up zero.
+10. **One repository, `main` only.** `SpineInnovTech/spineworkspace-live` is final; other repositories are reference sources that are harvested, then archived. Every agent works on its own branch and lands through a pull request; `continuity/sessions` never merges (ADR-2026-11-26-01).
+11. **Headless, host-agnostic.** AI hosts (Claude, ChatGPT, Cursor, Grok), builder tools (Lovable, Replit, v0 and Vercel, Figma Make) and first-party apps all use the same Gateway API, MCP door and One Auth OAuth. First-party apps get no private route. Approval is a Platform-hosted page any host can link to.
 
 ## Done
 

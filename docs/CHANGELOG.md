@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-26 — Consolidation and final state (ADR-2026-11-26-01)
+
+- ADR-2026-11-26-01: `SpineInnovTech/spineworkspace-live` is the only canonical repository and `main` its only long-lived branch; the other repositories are reference sources harvested by asset type. `apps/` holds only the five frontends, with a disposition for every other folder. Every client (AI hosts, builder tools, applications a team already uses, first-party apps) uses the same Gateway API, MCP door and One Auth OAuth; first-party apps get no private route; approval is a Platform-hosted page.
+- ADR-2026-11-25-01 decision 7 amended: onboarding is a Platform capability; `apps/web` holds its default screens. ADR-2026-11-16-01: two open questions settled (One Auth OAuth for hosts outside `spineworkspace.com`; `apps/web` keeps the full Workbench).
+- `docs/operations/branch-consolidation-2026-11-26.md` records every branch: brought to `main`, closed, deleted or kept. `docs/operations/agent-handoff.md` gains settled decisions 10 and 11.
+- Proof: n/a — decision records and documentation only.
+- Unproven: the two-client acceptance test (Claude through MCP and an externally built frontend on one tenant) has not run.
+- Trace: SPINE-DOC
+- Boundary: no code, route, binding, secret, DNS or deployment change.
+- Evidence: n/a — decision records.
+
 ## 2026-11-25 — Connector Marketplace loads the curated inventory
 
 - `packages/connectors` exports `curated-catalog` (generated from `config/connectors/catalog-curation.json` by `scripts/connectors/curate-catalog.py`). The Platform Connector Marketplace (`/integrate/marketplace`, Apps tab) now lists the 191 curated apps first, by category, then other Spine connectors, then the rest of the provisioned Composio toolkits.

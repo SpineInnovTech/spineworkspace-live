@@ -3,7 +3,9 @@
 **Status:** Accepted
 **Date:** 2026-11-16
 **Amended:** 2026-11-16, decision 9 (portable, customer-customizable Workbenches; frontend liberty),
-founder direction
+founder direction; 2026-11-26 by [ADR-2026-11-26-01](ADR-2026-11-26-01-consolidation-and-final-state.md): AI hosts
+(Claude, ChatGPT, Cursor, Grok) are Workbenches in their own right; hosts outside `spineworkspace.com` sign in
+through One Auth OAuth, not a multi-issuer handoff; `apps/web` keeps the full Workbench
 **Decider:** Founder (direction given in the Lovable frontend consolidation session, 2026-11-16)
 **Supersedes in part:** ADR-2026-11-04-01 (which tool may host which frontend tier); the statement
 "Figma and Lovable … are not production deployment authorities" in
@@ -173,12 +175,12 @@ superseded and kept as history.
 - **Vocabulary.** Canon §3 retired "Twin Workbench" in favour of "AI Workbench", with Twin as an
   actor inside it (ADR-2026-08-31-01). The founder's brief says "Twin Workbench". This ADR changes
   no canonical term; the frontend surface is the AI Workbench, with a first-class Twin Home.
-- The identity handoff for hosts outside `spineworkspace.com`: workbench-audience OAuth at One Auth,
-  or a multi-issuer form of the Gateway-validated handoff.
+- ~~The identity handoff for hosts outside `spineworkspace.com`~~: settled 2026-11-26 by ADR-2026-11-26-01,
+  decision 5: workbench-audience OAuth at One Auth.
 - Production hosts for each externally hosted frontend, and their Gateway CORS admission.
 - The disposition of each legacy Lovable data store, record class by record class.
-- Whether `apps/web` keeps a full Workbench after cutover or shrinks to One Auth entry and
-  onboarding (deferred since ADR-2026-11-04-01).
+- ~~Whether `apps/web` keeps a full Workbench after cutover~~: settled 2026-11-26 by ADR-2026-11-26-01,
+  decision 7: it keeps the full Workbench as the default one.
 - Where Personal-level settings persist and how they travel between frontends without leaving the
   personal-context boundary.
 - How Developer-level code is reviewed and published: Developer Studio's advanced mode, a reviewed
