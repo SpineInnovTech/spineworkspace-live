@@ -55,7 +55,7 @@ export default async function ApprovalsPage() {
                     : row.work
                       ? <Button asChild key="work" variant="link" className="h-auto px-0">
                           <a href={twinHomeHref(Object.fromEntries(Object.entries(row.work).map(([key, value]) => [key, String(value)])))}>
-                            Open Work in Twin
+                            Open Twin in the Workbench
                           </a>
                         </Button>
                       : "Review restricted to the grant owner",

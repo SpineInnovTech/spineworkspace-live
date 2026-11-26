@@ -6,7 +6,11 @@ import { WORKSPACE_APP_ORIGIN } from "./runtime-url-bindings";
  */
 export const TWIN_HOME_ROUTE = `${WORKSPACE_APP_ORIGIN}/workspace/twin`;
 
-/** The Workbench Twin home, carrying the Work context to resume. */
+/**
+ * A link to the Workbench Twin home. The Work identifiers travel on the URL, but
+ * the Workbench Twin does not open a saved Work item from them yet, so link
+ * text must not promise that it does (ADR-2026-11-26-04, recorded gaps).
+ */
 export function twinHomeHref(params: Record<string, string | null | undefined> = {}): string {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (value) query.set(key, value);

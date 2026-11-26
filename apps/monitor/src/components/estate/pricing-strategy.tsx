@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Button } from "@spineworkspace/design-system/primitives";
 
+import { platformHref } from "@/lib/app-origins";
 import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
 
@@ -107,7 +108,7 @@ export function PricingStrategy() {
         links={[
           { href: "/estate", label: "Estate" },
           { href: "/estate/capabilities", label: "Capabilities" },
-          { href: "/overview", label: "Platform Console" },
+          { href: platformHref("/overview"), label: "Platform Console" },
         ]}
       />
 
@@ -311,7 +312,7 @@ export function PricingStrategy() {
                 Recorded label: {tier.cta}. Checkout is not on this page.
               </p>
               <Button asChild className="mt-3 w-full">
-                <Link href="/billing">Open billing</Link>
+                <a href={platformHref("/billing")}>Open billing</a>
               </Button>
               <div className="mt-3 text-center text-sm leading-6 text-muted-foreground">Unlimited connectors · pay for flow</div>
             </div>
@@ -397,7 +398,7 @@ export function PricingStrategy() {
                 </div>
                 <p className="mt-4 text-sm leading-6 text-muted-foreground">Checkout is not on this page. The figures above are arithmetic on the sliders.</p>
                 <Button asChild className="mt-3 w-full">
-                  <Link href="/billing">Open billing</Link>
+                  <a href={platformHref("/billing")}>Open billing</a>
                 </Button>
               </div>
               <div className="mt-3 rounded-lg border border-border bg-muted p-4">

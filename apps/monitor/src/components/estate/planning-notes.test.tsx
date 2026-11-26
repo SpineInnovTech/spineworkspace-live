@@ -9,6 +9,11 @@ import { CommercialPlaybook } from "./commercial-playbook";
 import { CumulativePlan } from "./cumulative-plan";
 import { IntelligenceMemory } from "./intelligence-memory";
 import { PricingStrategy } from "./pricing-strategy";
+import { EstateHub } from "./estate-hub";
+import { platformHref } from "@/lib/app-origins";
+
+/** Routes Monitor itself serves; any other app-relative link would 404 here. */
+const MONITOR_ROUTES = /^\/(?:estate(?:\/(?:capabilities|commercial|cumulative-plan|intelligence|pricing))?|architecture|tailadmin-architecture)(?:[?#]|$)/;
 
 function expectOneHeading(container: HTMLElement, title: string) {
   const headings = [...container.querySelectorAll("h1")].map((node) => node.textContent?.trim());
@@ -63,7 +68,7 @@ describe("estate planning notes", () => {
     expect(text).not.toContain("21k req/day");
     expect(text).not.toContain("% ready");
     expect(text).toContain("recorded 85");
-    expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
+    expect(container.querySelector(`a[href="${platformHref("/overview")}"]`)).not.toBeNull();
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
@@ -99,7 +104,7 @@ describe("estate planning notes", () => {
     expect(text).toContain("Illustrative arithmetic");
     expect(text).not.toContain("Live estimate");
     expect(text).not.toContain("Start free — pay for flow");
-    const billing = container.querySelector('a[href="/billing"]');
+    const billing = container.querySelector(`a[href="${platformHref("/billing")}"]`);
     expect(billing).not.toBeNull();
     expect(billing?.className).toContain("bg-primary");
     expect(billing?.className).not.toContain("rounded-full");
@@ -236,7 +241,7 @@ describe("estate planning notes", () => {
     expect(freeUser?.className).toContain("leading-6");
     expect(freeUser?.className).not.toContain("text-xs");
     expectCardInset(freeUser);
-    expect(container.querySelectorAll('a[href="/billing"]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(`a[href="${platformHref("/billing")}"]`).length).toBeGreaterThan(0);
     const estateHub = [...container.querySelectorAll('a[href="/estate"]')].find((node) => node.textContent?.trim() === "Estate Hub");
     expect(estateHub?.className).toContain("bg-background");
     expect(estateHub?.className).toContain("text-foreground");
@@ -316,7 +321,7 @@ describe("estate planning notes", () => {
     });
     expectOneHeading(container, "Intelligence and memory");
     expect(container.textContent).toContain("does not measure model usage or memory size");
-    expect(container.querySelector('a[href="/overview"]')).not.toBeNull();
+    expect(container.querySelector(`a[href="${platformHref("/overview")}"]`)).not.toBeNull();
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");
@@ -363,5 +368,16 @@ describe("estate planning notes", () => {
     );
     expect(memoryLayer?.className).toContain("text-primary-foreground");
     expect(memoryLayer?.className).not.toContain("text-primary-foreground/80");
+  });
+
+  it("keeps app-relative links on Monitor routes and sends Platform links to Platform", async () => {
+    for (const Screen of [EstateHub, CapabilityArchitecture, CommercialPlaybook, CumulativePlan, IntelligenceMemory, PricingStrategy]) {
+      await act(async () => {
+        root.render(<Screen />);
+      });
+      const relative = [...container.querySelectorAll("a[href^='/']")].map((node) => node.getAttribute("href") ?? "");
+      expect(relative.filter((href) => !MONITOR_ROUTES.test(href))).toEqual([]);
+      expect(container.querySelector("a[href^='/control']")).toBeNull();
+    }
   });
 });

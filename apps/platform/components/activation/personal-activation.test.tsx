@@ -121,6 +121,6 @@ it("hides previous evidence after failed refresh", async () => {
   fail = true;
   await act(async () => button("Refresh personal runs").click());
   expect(container.textContent).not.toContain("Work work-retained");
-  expect(container.textContent).not.toContain("Resume this Work in Twin");
+  expect(container.textContent).not.toContain("Open Twin in the Workbench");
   expect(container.textContent).toContain("Personal activation unavailable");
 });

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@spineworkspace/design-system/primitives";
 
+import { platformHref } from "@/lib/app-origins";
 import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
 
@@ -291,7 +292,7 @@ export function CapabilityArchitecture() {
         links={[
           { href: "/estate", label: "Estate" },
           { href: "/estate/commercial", label: "Playbook" },
-          { href: "/overview", label: "Platform Console" },
+          { href: platformHref("/overview"), label: "Platform Console" },
         ]}
       />
 
@@ -547,7 +548,7 @@ export function CapabilityArchitecture() {
                   </div>
                   <p className={`mt-4 text-sm leading-6 ${tier.popular ? "text-foreground" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
                   <Button asChild className="mt-3 w-full">
-                    <Link href="/billing">Open billing</Link>
+                    <a href={platformHref("/billing")}>Open billing</a>
                   </Button>
                 </div>
               ))}

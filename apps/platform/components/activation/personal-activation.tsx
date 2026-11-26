@@ -236,7 +236,7 @@ export function PersonalActivation({
             )}
             <Button asChild variant="link" className="h-auto px-0">
               <Link href={twinHomeHref({ workId: selected.workId, personalActivationId: selected.id })}>
-                Resume this Work in Twin
+                Open Twin in the Workbench
               </Link>
             </Button>
           </div>

@@ -114,7 +114,6 @@ export const IMPLEMENTED_CONSOLE_ROUTES = new Set<string>([
   "/technical-operations/escalations",
   "/technical-operations/implementation",
   "/technical-operations/onboarding",
-  "/tenants",
   "/usage",
   "/workbench",
   "/workspace",

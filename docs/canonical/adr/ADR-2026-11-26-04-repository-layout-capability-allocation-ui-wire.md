@@ -56,6 +56,8 @@ UIs are being rebuilt from [`NirmalPrinceJ/Spineworkspace-ui-wire`](https://gith
 
    Kept: `/intelligence/{models,routing,domains}` and `/memory`. `/intelligence` now opens Domain Intelligence. Every in-app link to Twin goes to the Workbench Twin home (`app.spineworkspace.com/workspace/twin`) through `twinHomeHref`. The Playground and Contributors modes of `IntelligenceConsole` went with their pages.
 
+   The Control Board's sign-in landing went with it: a platform owner now lands on `/overview` like any other administrator, and no one is sent to `/control`.
+
 4. **Operator surfaces leave Platform.** The Control Board is removed and kept as source material for Admin, which already has these surfaces:
    - pages: `app/(control)`, `/command-center`;
    - components: `components/control`;
@@ -84,6 +86,7 @@ UIs are being rebuilt from [`NirmalPrinceJ/Spineworkspace-ui-wire`](https://gith
 
 ## Recorded, not changed here
 
+- **Saved Work handoff.** Platform's Twin pages opened a saved Work item from `workId`, `planId`, `grantId` or `personalActivationId`. The Workbench Twin home reads only `tab` and `projection`, and no Workbench page passes a Work selection to the projection loader, although the loader can verify one (`withRequestedSelection`). The four links (approvals list, approval decision, personal activation, HubSpot company work) keep the identifiers on the URL but now say "Open Twin in the Workbench" rather than promising the saved Work. The receiver belongs to the Spineworkspace-ui-wire Workbench Twin build; it should verify the Work through that loader path, not a new endpoint.
 - `components/shell/twin-rail.tsx` (the Twin side rail in Platform's shell) remains. It now links to the Workbench Twin home. Whether Platform keeps a rail at all is for the Spineworkspace-ui-wire Platform build to decide.
 - The `"internal-control"` surface value remains in Platform's types, though nothing sets it now.
 - Workbench-like routes inside `apps/platform` (`my-work`, `workbench`, `customer-success`, `communications`) are still for the Spineworkspace-ui-wire Platform build to classify.

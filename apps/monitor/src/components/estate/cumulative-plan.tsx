@@ -5,6 +5,7 @@ import { Button } from "@spineworkspace/design-system/primitives";
 
 import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
+import { platformHref } from "@/lib/app-origins";
 
 const MONTHS = [
   { m: "Dec", c: 63 }, { m: "Jan", c: 8 }, { m: "Feb", c: 45 }, { m: "Mar", c: 313 },
@@ -219,7 +220,7 @@ export function CumulativePlan() {
         description="Planning notes. NOT A LIVE INVENTORY. These repository and project counts are not rechecked."
         links={[
           { href: "/estate", label: "Estate Hub" },
-          { href: "/overview", label: "Platform Console" },
+          { href: platformHref("/overview"), label: "Platform Console" },
         ]}
       />
       <div className="border-b bg-card">

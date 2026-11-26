@@ -160,7 +160,7 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
 
         {plan && busy ? <p role="status" className="text-sm leading-6">Checking approval, execution, and readback…</p> : null}
         {feedback ? <p role={feedback.error ? "alert" : "status"} className="text-sm leading-6">{feedback.text}</p> : null}
-        {twinHref ? <Button asChild variant="link" className="h-auto px-0"><Link href={twinHref} prefetch={false}>Open this Work in Twin</Link></Button> : null}
+        {twinHref ? <Button asChild variant="link" className="h-auto px-0"><Link href={twinHref} prefetch={false}>Open Twin in the Workbench</Link></Button> : null}
       </div>
     </details>
   );

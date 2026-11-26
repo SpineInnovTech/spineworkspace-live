@@ -6,6 +6,7 @@ import { Button } from "@spineworkspace/design-system/primitives";
 
 import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
+import { platformHref } from "@/lib/app-origins";
 
 const INTELLIGENCE_PROVIDERS = [
   { name: "OpenAI", model: "Frontier models", icon: "◐", color: "bg-foreground", rented: true },
@@ -42,7 +43,7 @@ export function IntelligenceMemory() {
         links={[
           { href: "/estate", label: "Estate" },
           { href: "/estate/pricing", label: "Pricing" },
-          { href: "/overview", label: "Platform Console" },
+          { href: platformHref("/overview"), label: "Platform Console" },
         ]}
       />
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Banner, Button, PageHeader, Panel } from "@spineworkspace/design-system/primitives";
 
+import { platformHref } from "@/lib/app-origins";
+
 export const metadata: Metadata = {
   title: "Architecture — SpineWorkspace Platform",
   description: "This address does not publish the current platform map.",
@@ -14,7 +16,7 @@ export default function ArchitecturePage() {
         title="Architecture diagram"
         description="This address keeps an old illustration. It is not the current platform map and it is not checked against running services."
         breadcrumb={
-          <a href="/" className="hover:text-foreground">
+          <a href={platformHref("/overview")} className="hover:text-foreground">
             Console
           </a>
         }
@@ -26,7 +28,7 @@ export default function ArchitecturePage() {
         </Banner>
         <Panel title="Open the console">
           <Button asChild variant="link" className="h-auto px-0">
-            <a href="/">SpineWorkspace Platform</a>
+            <a href={platformHref("/overview")}>SpineWorkspace Platform</a>
           </Button>
         </Panel>
       </div>

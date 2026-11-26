@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { EstateHub } from "./estate-hub";
+import { platformHref } from "@/lib/app-origins";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -37,10 +38,11 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(text).not.toContain("visits 24h");
   expect(text).not.toContain("Vercel API");
   expect(text).not.toContain("5,286");
-  const control = container.querySelector('a[href="/control"]');
-  expect(control?.textContent).toContain("Open Control Board");
-  expect(control?.className).toContain("bg-primary");
-  expect(control?.className).not.toContain("rounded-full");
+  expect(container.querySelector('a[href^="/control"]')).toBeNull();
+  expect(text).toContain("operator Admin console");
+  const platform = container.querySelector(`a[href="${platformHref("/overview")}"]`);
+  expect(platform?.textContent).toBe("Platform Console");
+  expect(platformHref("/overview")).toMatch(/^https:\/\/platform\.[^/]+\/overview$/);
   expect(text).not.toContain("Add to sidebar");
   expect(container.innerHTML).not.toContain("bg-[#f38020]");
   expect(container.innerHTML).not.toContain("bg-[#ff3b30]");

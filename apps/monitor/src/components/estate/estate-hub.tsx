@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Button, PageHeader } from "@spineworkspace/design-system/primitives";
 
+import { platformHref } from "@/lib/app-origins";
 import { recordTitleClass } from "@/lib/typography";
 
 type CatalogItem = {
@@ -114,7 +115,7 @@ export function EstateHub() {
               <Link href="/estate/commercial">Commercial Playbook</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <Link href="/overview">Platform Console</Link>
+              <a href={platformHref("/overview")}>Platform Console</a>
             </Button>
           </>
         }
@@ -374,10 +375,7 @@ export function EstateHub() {
               </div>
               <div className="rounded-lg bg-foreground p-4 text-background">
                 <h4 className="text-sm font-semibold leading-6 tracking-tight">Next step</h4>
-                <p className="mt-1 text-sm leading-6 text-background/80">Verified tenant, release, and incident controls stay on the Control Board.</p>
-                <Button asChild size="sm" className="mt-3">
-                  <Link href="/control">Open Control Board</Link>
-                </Button>
+                <p className="mt-1 text-sm leading-6 text-background/80">Verified tenant, release, and incident controls are in the operator Admin console.</p>
               </div>
             </div>
 

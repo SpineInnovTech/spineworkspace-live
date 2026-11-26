@@ -6,6 +6,7 @@ import { Button } from "@spineworkspace/design-system/primitives";
 
 import { recordTitleClass } from "@/lib/typography";
 import { EstateNoteHeader } from "./estate-note-header";
+import { platformHref } from "@/lib/app-origins";
 
 // Commercial portfolio - grouped by monetization potential, not hosting
 const PORTFOLIO = [
@@ -126,7 +127,7 @@ export function CommercialPlaybook() {
         description="Planning notes · traffic and revenue are not measured. Recorded addresses stay where they are."
         links={[
           { href: "/estate", label: "Estate Hub" },
-          { href: "/overview", label: "Platform Console" },
+          { href: platformHref("/overview"), label: "Platform Console" },
         ]}
       />
 

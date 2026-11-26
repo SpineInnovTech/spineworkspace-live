@@ -21,7 +21,6 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/network", "Ecosystem"],
   ["/network/mcp", "Runtime"],
   ["/environment", "Runtime"],
-  ["/tenants", "Administration"],
   ["/settings", "Administration"],
   ["/admin", "Control Board"],
   ["/admin/capabilities", "Control Board"],
