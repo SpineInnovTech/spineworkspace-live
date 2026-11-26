@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-26 — Gateway released: marketplace live, deploy markers live, migration 044 applied
+
+- Production `spineworkspace-gateway` now runs `main` at `0fea2a50` (version `2ce44436`, previous `d4ef46ca`). Founder-approved; run from the consolidation session because CircleCI and GitHub Actions cannot run.
+  - The new version was staged at 0% and checked through the version-override header against the old one: same status codes, OAuth metadata and cross-origin headers.
+  - It was then promoted to 100%. `/health` reports its build commit.
+- `GET /api/v1/connectors/catalog` now serves the published marketplace to every frontend: 191 apps (128 with a route), 9 AI hosts, 15 MCP servers, 5 accelerators, 6 MCP tools.
+- D1 migration 044 (`managed_connection_revocations`) is applied in production, after a hash check, with readback. The Postgres managed-connection tables (PG 112 and 113) are absent and were not applied: nothing uses them, and PG 113's design differs from the D1 table.
+- Proof: docs/evidence/2026-11-26/gateway-release-marketplace.md
+- Trace: SPINE-ECO, SPINE-OPS
+- Boundary: no other Worker, DNS, secret or Postgres change. Rollback command in the evidence note.
+- Evidence: docs/evidence/2026-11-26/gateway-release-marketplace.md
+
 ## 2026-11-26 — Marketplace published through the Gateway: external and internal
 
 - `GET /api/v1/connectors/catalog` (public) now carries `marketplace` (`spine-marketplace.v1`), additive within API v1:
