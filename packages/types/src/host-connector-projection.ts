@@ -788,7 +788,7 @@ export async function completeManagedConnectionChain(
   }
 
   // 4. Ecosystem Graph persistence into spine_entities + spine_entity_links
-  //    (replaces manual scripts/persist-ecosystem-graph.mjs for runtime reports).
+  //    (replaces manual scripts/inventory/persist-ecosystem-graph.mjs for runtime reports).
   try {
     const rootSourceId = actor.tenantId;
     const providerSourceId = `provider:${provider}`;

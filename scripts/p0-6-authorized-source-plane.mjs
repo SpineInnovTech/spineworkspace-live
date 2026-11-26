@@ -88,7 +88,7 @@ const report = {
   },
   operator_next: [
     "Discover already-connected host connectors: POST host-estate-report → GET /api/v1/integrations/host-estate",
-    "node scripts/discover-host-estate.mjs --reports  # or --submit with host credentials",
+    "node scripts/inventory/discover-host-estate.mjs --reports  # or --submit with host credentials",
     "Onboarding UI: /api/onboarding/host-discovery (proxies host-estate)",
     "Managed fallback: Composio/Pipedream — then record ConnectionBinding (not siloed IW OAuth)",
     "IW-native Nango/D1 only when host+managed cannot supply the capability (exceptional)",

@@ -16,7 +16,7 @@
  *   node scripts/validate/check-worker-identity.mjs            # vs committed snapshot
  *   node scripts/validate/check-worker-identity.mjs --refresh  # query CF API, rewrite snapshot
  *
- * Snapshot: scripts/worker-inventory.deployed.txt (one script name per line).
+ * Snapshot: scripts/inventory/worker-inventory.deployed.txt (one script name per line).
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -26,7 +26,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const SNAPSHOT = join(root, "scripts/worker-inventory.deployed.txt");
+const SNAPSHOT = join(root, "scripts/inventory/worker-inventory.deployed.txt");
 
 // Canonical prod identity per service dir — the worker upstream bindings must
 // target. Migration rule (2026-09-30 rename): prod env name = "spineworkspace-" +

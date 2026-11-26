@@ -57,7 +57,7 @@ export const PROVISIONED_CATALOG_SOURCES = {
   },
   "hosts": {
     "path": "config/hosts/host-adapters.json",
-    "sha256": "56ffd3c6e9b8abced069703b307b10cad0aa5e3fc0fc58a21ef9c1bbaacc54ca"
+    "sha256": "ed99d24c9ccd07ab014ce382fd1aa7adb6ef02d92951254b7c642a509761c535"
   },
   "capabilities": {
     "path": "config/capabilities/capability-registry.json",

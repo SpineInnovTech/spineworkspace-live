@@ -305,7 +305,7 @@ function main() {
   console.log("");
   console.log("# After running this script, update wrangler.toml files with the new resource IDs");
   console.log(
-    "# Then run: npx tsx scripts/audit-resource-isolation.ts to verify all violations are fixed"
+    "# Then run: npx tsx scripts/inventory/audit-resource-isolation.ts to verify all violations are fixed"
   );
 }
 
