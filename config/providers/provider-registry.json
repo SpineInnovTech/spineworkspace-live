@@ -13,12 +13,30 @@
     "CUS0_TENANT_ID",
     "CUS0_ORGANIZATION_ID"
   ],
+  "connectorApiDomains": {
+    "_note": "API and sign-in domains of customer connectors whose domain differs from the connector id. Values are connector ids in config/connectors/catalog-curation.json. Read by scripts/check-external-coverage.mjs.",
+    "atlassian.com": "jira",
+    "dropboxapi.com": "dropbox",
+    "facebook.com": "meta-ads",
+    "freshworks.com": "freshdesk",
+    "frontapp.com": "front",
+    "heapanalytics.com": "heap",
+    "intuit.com": "quickbooks",
+    "kustomerapp.com": "kustomer",
+    "microsoftonline.com": "microsoft-365",
+    "myshopify.com": "shopify",
+    "segmentapis.com": "segment",
+    "vyaparapp.in": "vyapar",
+    "zohoapis.com": "zoho-books",
+    "zohoapis.eu": "zoho-books",
+    "zohoapis.in": "zoho-books"
+  },
   "providers": [
     {
       "id": "github",
       "name": "GitHub",
       "category": "devtools",
-      "aliases": ["github", "github-mcp", "github.com", "gh", "githubcopilot", "api.githubcopilot.com", "github-api"],
+      "aliases": ["github", "github-mcp", "github.com", "gh", "githubcopilot", "api.githubcopilot.com", "github-api", "api.github.com"],
       "accountResolvers": ["gh-cli-accounts", "env-hint"],
       "fingerprintTemplates": ["github:user:{login}", "github:org:{org}"],
       "identityProbe": {
@@ -39,7 +57,7 @@
       "id": "google-workspace",
       "name": "Google Workspace",
       "category": "productivity",
-      "aliases": ["google", "google-workspace", "google-drive", "gdrive", "google_drive", "drive", "gmail", "google-calendar", "google-chat", "Google Drive", "workspace"],
+      "aliases": ["google", "google-workspace", "google-drive", "gdrive", "google_drive", "drive", "gmail", "google-calendar", "google-chat", "Google Drive", "workspace", "googleapis.com", "accounts.google.com"],
       "accountResolvers": ["env-hint", "email-domain"],
       "fingerprintTemplates": ["google:subject:{sub}", "google:email:{email}"]
     },
@@ -95,7 +113,7 @@
       "id": "openai",
       "name": "OpenAI",
       "category": "ai",
-      "aliases": ["openai", "openaiDeveloperDocs", "chatgpt", "codex"],
+      "aliases": ["openai", "openaiDeveloperDocs", "chatgpt", "codex", "api.openai.com"],
       "accountResolvers": ["codex-auth-mode"],
       "fingerprintTemplates": ["openai:account:{subject}"]
     },
@@ -103,7 +121,7 @@
       "id": "anthropic",
       "name": "Anthropic",
       "category": "ai",
-      "aliases": ["anthropic", "claude", "claude-ai"],
+      "aliases": ["anthropic", "claude", "claude-ai", "api.anthropic.com"],
       "accountResolvers": ["claude-user-id"],
       "fingerprintTemplates": ["anthropic:account:{subject}"]
     },
@@ -111,7 +129,7 @@
       "id": "cloudflare",
       "name": "Cloudflare",
       "category": "infrastructure",
-      "aliases": ["cloudflare", "cloudflare-api", "cloudflare-agents", "cloudflare-ai-gateway", "cloudflare-audit-logs", "cloudflare-bindings", "cloudflare-browser", "cloudflare-builds", "cloudflare-casb", "cloudflare-containers", "cloudflare-dex", "cloudflare-dns-analytics", "cloudflare-docs", "cloudflare-logpush", "cloudflare-observability", "workers"],
+      "aliases": ["cloudflare", "cloudflare-api", "cloudflare-agents", "cloudflare-ai-gateway", "cloudflare-audit-logs", "cloudflare-bindings", "cloudflare-browser", "cloudflare-builds", "cloudflare-casb", "cloudflare-containers", "cloudflare-dex", "cloudflare-dns-analytics", "cloudflare-docs", "cloudflare-logpush", "cloudflare-observability", "workers", "api.cloudflare.com", "pages.dev"],
       "accountResolvers": ["env-hint", "secret-ref-correlation"],
       "fingerprintTemplates": ["cloudflare:account:{account_id}"]
     },
@@ -135,7 +153,7 @@
       "id": "hubspot",
       "name": "HubSpot",
       "category": "crm",
-      "aliases": ["hubspot", "hubspot-mcp"],
+      "aliases": ["hubspot", "hubspot-mcp", "hubapi.com", "api.hubapi.com"],
       "accountResolvers": ["oauth-record"],
       "fingerprintTemplates": ["hubspot:portal:{portal_id}"]
     },
@@ -274,7 +292,7 @@
       "id": "postman",
       "name": "Postman",
       "category": "devtools",
-      "aliases": ["postman", "postman-code"],
+      "aliases": ["postman", "postman-code", "pstmn.io", "postman.com"],
       "accountResolvers": ["env-hint"],
       "fingerprintTemplates": ["postman:workspace:{workspace_id}"]
     },
@@ -474,6 +492,78 @@
       "category": "internal",
       "aliases": ["omniroute", "omniroute-mcp"],
       "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "category": "ai-model",
+      "aliases": ["openrouter", "openrouter.ai"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "model-providers",
+      "name": "Model providers reached through the model gateway (packages/model-gateway, packages/lib ai-provider)",
+      "category": "ai-model",
+      "aliases": ["model-providers", "models.dev", "cerebras.ai", "cohere.ai", "cohere.com", "deepseek.com", "fireworks.ai", "groq.com", "minimax.chat", "mistral.ai", "moonshot.cn", "opencode.com", "siliconflow.cn", "together.xyz", "venice.ai", "vultrinference.com", "voyageai.com", "xiaomi.com", "baseten.co", "chutes.ai", "aliyuncs.com", "digitalocean.com", "nvidia.com", "azure.com"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "nango",
+      "name": "Nango",
+      "category": "integration-broker",
+      "aliases": ["nango", "nango.dev"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "pipedream",
+      "name": "Pipedream",
+      "category": "integration-broker",
+      "aliases": ["pipedream", "pipedream.com"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "npm",
+      "name": "npm registry",
+      "category": "devtools",
+      "aliases": ["npm", "npmjs.org", "npmjs.com", "registry.npmjs.org"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "circleci",
+      "name": "CircleCI",
+      "category": "devtools",
+      "aliases": ["circleci", "circleci.com"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "lovable",
+      "name": "Lovable",
+      "category": "devtools",
+      "aliases": ["lovable", "lovable.dev", "mcp.lovable.dev"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel (not a deployment target, ADR-2026-11-25-01)",
+      "category": "devtools",
+      "aliases": ["vercel", "vercel.com", "vercel.app", "vercel.sh"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "loom",
+      "name": "Loom",
+      "category": "devtools",
+      "aliases": ["loom", "loom.com"],
+      "accountResolvers": [],
       "fingerprintTemplates": []
     }
   ]
