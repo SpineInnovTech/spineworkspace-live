@@ -2,7 +2,7 @@
 # Wire SpineWorkspace MCP into local AI tool configs (Kiro, Kimi, shell env).
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 BRIDGE="$REPO/scripts/spineworkspace-mcp-bridge.mjs"
 MCP_URL="https://mcp.spineworkspace.com"
 TENANT_ID="${SPINEWORKSPACE_TENANT_ID:-spineworkspace}"

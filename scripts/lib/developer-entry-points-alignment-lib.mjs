@@ -9,10 +9,10 @@ export const INFRA_CONFIG_NEEDLE = "infra/config";
  * @type {ReadonlySet<string>}
  */
 export const INFRA_CONFIG_REFERENCE_ALLOWLIST = new Set([
-  "scripts/seed-connector-catalog.ts",
-  "scripts/seed-connector-catalog-d1.ts",
-  "scripts/seed-d1-connector-catalog.ts",
-  "scripts/seed-marketplace-apps.ts",
+  "scripts/bootstrap/seed-connector-catalog.ts",
+  "scripts/bootstrap/seed-connector-catalog-d1.ts",
+  "scripts/bootstrap/seed-d1-connector-catalog.ts",
+  "scripts/bootstrap/seed-marketplace-apps.ts",
   "scripts/lib/connector-seed-catalog.ts",
   "scripts/validate/check-infrastructure-config-fabric.mjs",
   "scripts/validate/check-infrastructure-config-fabric.test.mjs",

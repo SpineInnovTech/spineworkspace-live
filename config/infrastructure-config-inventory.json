@@ -26,7 +26,7 @@
       "path": "infra/config/connectors/catalog.yaml",
       "kind": "connector-catalog",
       "owner": "SPINE-ECO",
-      "runtime_consumer": "scripts/lib/connector-seed-catalog.ts (shared by scripts/seed-connector-catalog*.ts; scripts/seed-marketplace-apps.ts; scripts/seed-d1-connector-catalog.ts)",
+      "runtime_consumer": "scripts/lib/connector-seed-catalog.ts (shared by scripts/seed-connector-catalog*.ts; scripts/bootstrap/seed-marketplace-apps.ts; scripts/bootstrap/seed-d1-connector-catalog.ts)",
       "existing_ssot": "services/connector D1 catalog (runtime); config/capabilities/capability-registry.json (semantic)",
       "contains_urls": true,
       "contains_secrets": true,

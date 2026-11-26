@@ -45,9 +45,9 @@ test("repository apps/services/packages omit infra/config paths", async () => {
 
 test("allows allowlisted seed script path pattern", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "dep-align-"));
-  await mkdir(path.join(root, "scripts"), { recursive: true });
+  await mkdir(path.join(root, "scripts", "bootstrap"), { recursive: true });
   await writeFile(
-    path.join(root, "scripts/seed-connector-catalog.ts"),
+    path.join(root, "scripts/bootstrap/seed-connector-catalog.ts"),
     'const p = "infra/config/connectors/catalog.yaml";\n',
     "utf8",
   );

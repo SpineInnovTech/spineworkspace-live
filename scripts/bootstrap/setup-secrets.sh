@@ -1,7 +1,7 @@
 
 #!/bin/bash
 # SpineWorkspace - Cloudflare Worker Secrets Setup
-# Usage: ./scripts/setup-secrets.sh [staging|production]
+# Usage: ./scripts/bootstrap/setup-secrets.sh [staging|production]
 #
 # Prerequisites:
 # 1. Wrangler authenticated: wrangler login

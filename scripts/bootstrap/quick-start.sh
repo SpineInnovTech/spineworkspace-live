@@ -12,7 +12,7 @@ echo -e "${BLUE}🚀 SpineWorkspace Quick Start${NC}"
 echo "============================"
 echo ""
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT/apps/web"
 
 # Check node modules

@@ -9,10 +9,10 @@
 # `--persist-to $IW_LOCAL_STATE` so all workers share one D1/KV state dir.
 #
 # Usage:
-#   scripts/local-dev-mesh.sh up [svc ...]   # start all (or listed) services
-#   scripts/local-dev-mesh.sh down           # stop the mesh
-#   scripts/local-dev-mesh.sh status         # health per service
-#   scripts/local-dev-mesh.sh migrate        # apply the D1 migration set to
+#   scripts/bootstrap/local-dev-mesh.sh up [svc ...]   # start all (or listed) services
+#   scripts/bootstrap/local-dev-mesh.sh down           # stop the mesh
+#   scripts/bootstrap/local-dev-mesh.sh status         # health per service
+#   scripts/bootstrap/local-dev-mesh.sh migrate        # apply the D1 migration set to
 #                                            # the shared state once
 #
 # Environment:
@@ -28,7 +28,7 @@
 # =============================================================================
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 IW_LOCAL_STATE="${IW_LOCAL_STATE:-/tmp/iw-local-state}"
 IW_LOG_DIR="${IW_LOG_DIR:-/tmp/iw-mesh-logs}"
 mkdir -p "$IW_LOCAL_STATE" "$IW_LOG_DIR"

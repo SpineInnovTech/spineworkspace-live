@@ -15,11 +15,11 @@
 #   4. mesh          — start services in small batches (not all 12 at once)
 #   5. receipt       — write health status to $IW_LOG_DIR/bootstrap-receipt.txt
 #
-# Usage: scripts/sandbox-bootstrap.sh [--force-build] [--force-migrate]
+# Usage: scripts/bootstrap/sandbox-bootstrap.sh [--force-build] [--force-migrate]
 # =============================================================================
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 export IW_LOCAL_STATE="${IW_LOCAL_STATE:-/tmp/iw-local-state}"
 export IW_LOG_DIR="${IW_LOG_DIR:-/tmp/iw-mesh-logs}"
@@ -65,7 +65,7 @@ fi
 echo "-- [3/5] database"
 MARKER="$IW_LOCAL_STATE/.migrated-$SHA"
 if [ ! -f "$MARKER" ] || [ "$FORCE_MIGRATE" = 1 ]; then
-  bash scripts/local-dev-mesh.sh migrate | tee "$IW_LOG_DIR/migrate.log"
+  bash scripts/bootstrap/local-dev-mesh.sh migrate | tee "$IW_LOG_DIR/migrate.log"
   grep -q "ok seed customer-zero" "$IW_LOG_DIR/migrate.log" \
     || { echo "✗ seed did not confirm (see $IW_LOG_DIR/migrate.log)"; exit 1; }
   touch "$MARKER"
@@ -74,19 +74,19 @@ else
 fi
 
 echo "-- [4/5] mesh (batches of $BATCH_SIZE)"
-mapfile -t NAMES < <(grep -oE '^\s+"[a-z-]+:[0-9]+:' scripts/local-dev-mesh.sh | sed -E 's/^\s+"([a-z-]+):.*/\1/')
+mapfile -t NAMES < <(grep -oE '^\s+"[a-z-]+:[0-9]+:' scripts/bootstrap/local-dev-mesh.sh | sed -E 's/^\s+"([a-z-]+):.*/\1/')
 fail=0
 for ((i = 0; i < ${#NAMES[@]}; i += BATCH_SIZE)); do
   batch=("${NAMES[@]:i:BATCH_SIZE}")
   echo "   batch: ${batch[*]}"
-  bash scripts/local-dev-mesh.sh up "${batch[@]}" || fail=1
+  bash scripts/bootstrap/local-dev-mesh.sh up "${batch[@]}" || fail=1
 done
 
 echo "-- [5/5] receipt"
 {
   echo "sha=$SHA"
   echo "time=$(date -u +%FT%TZ)"
-  bash scripts/local-dev-mesh.sh status
+  bash scripts/bootstrap/local-dev-mesh.sh status
 } | tee "$IW_LOG_DIR/bootstrap-receipt.txt"
 
 down=$(grep -c "down" "$IW_LOG_DIR/bootstrap-receipt.txt" || true)
