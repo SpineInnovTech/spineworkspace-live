@@ -8,6 +8,7 @@ import {
   parsePersonalActivationEvidence,
   type PersonalActivation as Activation,
 } from "@spineworkspace/contracts";
+import { twinHomeHref } from "@/lib/console-navigation";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 const errors: Record<string, string> = {
   owned_active_work_required: "Choose active Work that you own in this workspace.",
@@ -234,7 +235,7 @@ export function PersonalActivation({
               </Button>
             )}
             <Button asChild variant="link" className="h-auto px-0">
-              <Link href={`/intelligence/twin?${new URLSearchParams({ workId: selected.workId, personalActivationId: selected.id })}`}>
+              <Link href={twinHomeHref({ workId: selected.workId, personalActivationId: selected.id })}>
                 Resume this Work in Twin
               </Link>
             </Button>

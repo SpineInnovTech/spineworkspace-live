@@ -10,7 +10,7 @@
     "ai-models": "/intelligence/models",
     "knowledge": "/context/knowledge",
     "memory-continuity": "/context/continuity",
-    "context-assembly": "/intelligence/twin",
+    "context-assembly": "/context",
     "automation": "/pipelines/workflows",
     "pipelines": "/pipelines",
     "governance": "/govern/approvals",
@@ -21,7 +21,7 @@
     "users": "/admin/members",
     "roles": "/admin/members",
     "billing": "/admin/billing",
-    "deployments": "/control/releases",
+    "deployments": "/environment",
     "security": "/admin/security",
     "settings": "/developers/keys"
   }

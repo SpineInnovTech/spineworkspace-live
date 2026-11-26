@@ -1,0 +1,93 @@
+# ADR-2026-11-26-04: Repository layout, capability allocation and the Spineworkspace-ui-wire build path
+
+**Status:** Accepted
+**Date:** 2026-11-26
+**Decider:** Founder. The founder approved the layout plan, `docs/plans/2026-11-26-repository-layout-and-capability-allocation.md`, and asked on the same day for the repository organization to be completed.
+
+**Amends:** [ADR-2026-11-26-03](ADR-2026-11-26-03-six-applications-ecosystem-layer-tenant-connections.md) decision 1. There is no `apps/ai-home`, and AI experiences leave Platform.
+
+**Keeps:** ADR-2026-11-26-03 decisions 2–10, and ADR-2026-11-26-02 (Twin is a shared capability, not an application; a development tool or external UI build never becomes an authority).
+
+## Context
+
+The plan reorganizes the repository in three pull requests:
+
+- **PR 1** (#876): the root layout.
+- **PR 2** (#877): apps and services.
+- **PR 3** (this record): capability allocation out of `apps/platform`, a new `apps/monitor`, and this ADR.
+
+UIs are being rebuilt from [`NirmalPrinceJ/Spineworkspace-ui-wire`](https://github.com/NirmalPrinceJ/Spineworkspace-ui-wire). So code moves by responsibility; nothing is ported for feature parity.
+
+## Decisions
+
+1. **The layout.**
+
+   | Folder       | Holds                                                                              |
+   | ------------ | ---------------------------------------------------------------------------------- |
+   | `apps/`      | `web`, `platform`, `admin`, `marketing`, `docs`; `monitor` once decision 5 is made |
+   | `services/`  | Every Worker                                                                       |
+   | `packages/`  | Shared libraries                                                                   |
+   | `infra/`     | Terraform, Docker, secrets and infrastructure configuration                        |
+   | `config/`    | The one configuration root                                                         |
+   | `contracts/` | Cross-repository contracts                                                         |
+
+   `sql-migrations/`, `docs/`, `scripts/`, `tests/`, `tools/`, `patches/`, `vitest-stubs/` and `data/` stay where they are.
+
+2. **No `apps/ai-home`.** No AI Home capability has a different user, its own release, its own security boundary, or works without the Workbench's context.
+
+   | Capability                                                                      | Owner                                                          |
+   | ------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+   | Conversation and investigation, generated insights, Twin activity and approvals | `apps/web` (the Workbench's Twin home)                         |
+   | Memory inspection                                                               | Personal in `apps/web`; organization policy in `apps/platform` |
+   | Autonomy and notification settings                                              | `apps/platform` (rules) and `apps/web` (preferences)           |
+   | Models, routing, domain enablement                                              | `apps/platform` (controls)                                     |
+   | Model playground, route testing                                                 | `apps/admin`                                                   |
+
+   `packages/twin` is created when a second app needs Twin. **This flips if** an AI-first product for a different buyer is wanted; AI Home then becomes its own app on top of `packages/twin`.
+
+3. **AI experiences leave Platform; the AI controls stay.**
+
+   Removed, not ported:
+   - `/intelligence/twin` and `/intelligence/twin/agents`;
+   - `/twin` and `/intelligence/playground`;
+   - `app/api/v1/twin/*` and `app/api/v1/workspace-twin`;
+   - `components/twin` and `lib/twin*`;
+   - the twin server modules only those used (`retired-twin`, `twin-context`, `twin-runtime`) and the twin verification scripts.
+
+   Kept: `/intelligence/{models,routing,domains}` and `/memory`. `/intelligence` now opens Domain Intelligence. Every in-app link to Twin goes to the Workbench Twin home (`app.spineworkspace.com/workspace/twin`) through `twinHomeHref`. The Playground and Contributors modes of `IntelligenceConsole` went with their pages.
+
+4. **Operator surfaces leave Platform.** The Control Board is removed and kept as source material for Admin, which already has these surfaces:
+   - pages: `app/(control)`, `/command-center`;
+   - components: `components/control`;
+   - APIs: `control-console`, `control-reconciliation`, `control-registries`.
+
+   Because `CONTROL_NAV_GROUP` is gone, a platform owner now sees platform administration. The operator link-out to the external console (`operatorConsoleNavigation`) is unchanged.
+
+5. **Architecture and estate move to `apps/monitor`: stopped, by the plan's rule.**
+   - What moves: `app/architecture`, `app/tailadmin-architecture`, `app/estate/*`, `components/estate` and the two architecture components. Nothing outside these files imports them.
+   - Why it stopped: they import two Platform modules that other code also uses:
+     - `requirePlatformOwner` from `lib/server/viewer.ts`, used by 54 other files;
+     - `consoleRecordTitleClass` from `components/console/console-fields.tsx`, used by 41 other files.
+   - The plan forbids copying them. A separate operator app also needs an operator check like `apps/admin/src/lib/operator`, and copying that is forbidden too.
+   - The move needs one decision, and stays in Platform until it is made:
+     - **(a)** extract the operator check into a shared package used by Admin and Monitor;
+     - **(b)** host Monitor as a read-only section of `apps/admin` until a separate deployment is needed.
+
+6. **Spineworkspace-ui-wire is the UI build path.** Build order: Platform first, then the Workbench.
+   - In each app, UI code is kept apart from wiring: sign-in, Gateway and SDK calls, server routes, data and governance. A regenerated screen can then replace an old one without touching authority.
+   - `packages/design-system` is the canonical design system. Spineworkspace-ui-wire uses its `--iw-*` token set.
+   - Each app gets one screen map, created when its first Spineworkspace-ui-wire screen lands. The design model's own map is `SCREEN-MAP.md` in that repository.
+
+## Recorded, not changed here
+
+- `components/shell/twin-rail.tsx` (the Twin side rail in Platform's shell) remains. It now links to the Workbench Twin home. Whether Platform keeps a rail at all is for the Spineworkspace-ui-wire Platform build to decide.
+- The `"internal-control"` surface value remains in Platform's types, though nothing sets it now.
+- Workbench-like routes inside `apps/platform` (`my-work`, `workbench`, `customer-success`, `communications`) are still for the Spineworkspace-ui-wire Platform build to classify.
+- The drift items listed at the end of the plan are unchanged.
+
+## Verification
+
+- `apps/platform`: `tsc --noEmit` is clean, and `vitest` passes 903 of 903 tests in 150 files.
+- No remaining file imports a removed module.
+- The route manifest test confirms every redirect lands on a page that renders.
+- The removals, with their restore commits, are in [`docs/operations/archived-folders.md`](../../operations/archived-folders.md).

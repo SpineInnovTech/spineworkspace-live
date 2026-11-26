@@ -7,6 +7,7 @@ import { ConsoleTextarea } from "@/components/console/console-fields";
 import { parseApprovalOutcome, type ApprovalOutcome } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 import { parseApprovalWorkflow, type ApprovalWorkflow } from "@/lib/approval-workflow";
+import { twinHomeHref } from "@/lib/console-navigation";
 import { formatAccessTime } from "@/components/access/access-data";
 
 export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScope; planId: string; planHash: string }) {
@@ -104,7 +105,7 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
         <p role="status" className="text-sm font-medium leading-6">{outcomeStatus(workflow.outcome)}</p>
         {outcome?.work_id && <p className="text-sm leading-6">Work item retained: <span className="font-mono break-all">{outcome.work_id}</span></p>}
         {outcome?.work_id && <Button asChild variant="link" className="h-auto px-0">
-          <Link prefetch={false} href={{ pathname: "/intelligence/twin", query: { workId: outcome.work_id, planId } }}>Open saved Work context</Link>
+          <a href={twinHomeHref({ workId: outcome.work_id, planId })}>Open saved Work context</a>
         </Button>}
         {outcome?.history.map((item) => <div key={item.id} className="rounded-lg border border-border bg-card p-4 text-sm leading-6 shadow-sm">
           <p>{item.decision === "approve" ? "Approved" : "Rejected"} by {item.decided_by} · {formatAccessTime(item.decided_at)}</p>

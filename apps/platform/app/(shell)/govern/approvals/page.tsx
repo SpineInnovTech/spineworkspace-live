@@ -6,6 +6,7 @@ import { AccessTable, formatAccessTime } from "@/components/access/access-data";
 import { ConsolePage } from "@/components/console/module-page";
 import { readApprovalQueue } from "@/lib/server/console/approvals";
 import { catalogDeepLink, GOVERN_APPROVAL_INBOX_IDS } from "@/lib/govern-console-ids";
+import { twinHomeHref } from "@/lib/console-navigation";
 import { getViewer } from "@/lib/server/viewer";
 
 export default async function ApprovalsPage() {
@@ -53,9 +54,9 @@ export default async function ApprovalsPage() {
                       </Button>
                     : row.work
                       ? <Button asChild key="work" variant="link" className="h-auto px-0">
-                          <Link href={{ pathname: "/intelligence/twin", query: { ...row.work } }} prefetch={false}>
+                          <a href={twinHomeHref(Object.fromEntries(Object.entries(row.work).map(([key, value]) => [key, String(value)])))}>
                             Open Work in Twin
-                          </Link>
+                          </a>
                         </Button>
                       : "Review restricted to the grant owner",
                 ],

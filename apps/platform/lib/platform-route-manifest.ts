@@ -1,5 +1,5 @@
 import { FABRIC_SCREENS } from "./fabric-screens";
-import { allCustomerRoutes, CONTROL_NAV_GROUP } from "./navigation-catalog";
+import { allCustomerRoutes } from "./navigation-catalog";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
 
 export type PlatformRouteKind = "page" | "redirect";
@@ -18,16 +18,12 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/workspace", "Work"],
   ["/workbench", "Work"],
   ["/communications", "Work"],
-  ["/agents", "Ecosystem"],
   ["/network", "Ecosystem"],
   ["/network/mcp", "Runtime"],
   ["/environment", "Runtime"],
   ["/tenants", "Administration"],
   ["/settings", "Administration"],
   ["/admin", "Control Board"],
-  ["/admin/tenants", "Control Board"],
-  ["/admin/agents", "Control Board"],
-  ["/admin/brain", "Control Board"],
   ["/admin/capabilities", "Control Board"],
   ["/architecture", "Documentation"],
   ["/estate", "Operator planning"],
@@ -65,8 +61,6 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
 ];
 
 const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
-  ["/twin", "/intelligence/twin"],
-  ["/command-center", "/control"],
   ["/admin/access", "/account"],
   ["/connections/default", "/integrate/connections/default"],
   ["/approvals", "/govern/approvals"],
@@ -112,11 +106,6 @@ export function platformRouteManifest(): PlatformRouteEntry[] {
 
   for (const route of allCustomerRoutes()) {
     entries.push({ path: route, kind: "page", area: "Console" });
-  }
-
-  entries.push({ path: CONTROL_NAV_GROUP.route, kind: "page", area: "Control surfaces" });
-  for (const destination of CONTROL_NAV_GROUP.destinations) {
-    entries.push({ path: destination.route, kind: "page", area: "Control surfaces" });
   }
 
   const seen = new Set<string>();

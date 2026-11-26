@@ -1,6 +1,18 @@
 import type { NavGroup } from "./navigation-catalog";
+import { WORKSPACE_APP_ORIGIN } from "./runtime-url-bindings";
 
-export const TWIN_HOME_ROUTE = "/intelligence/twin";
+/**
+ * The Twin home lives in the Workbench (ADR-2026-11-26-04): Platform links there instead of hosting AI experiences.
+ */
+export const TWIN_HOME_ROUTE = `${WORKSPACE_APP_ORIGIN}/workspace/twin`;
+
+/** The Workbench Twin home, carrying the Work context to resume. */
+export function twinHomeHref(params: Record<string, string | null | undefined> = {}): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) if (value) query.set(key, value);
+  const search = query.toString();
+  return search ? `${TWIN_HOME_ROUTE}?${search}` : TWIN_HOME_ROUTE;
+}
 
 /** Presentation only: operates on already server-filtered navigation. */
 export function withTwinHomeShortcut(groups: readonly NavGroup[]): NavGroup[] {

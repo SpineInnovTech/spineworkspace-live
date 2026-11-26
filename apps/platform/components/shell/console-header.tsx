@@ -100,8 +100,8 @@ export function ConsoleHeader({
       </button>
 
       <Link
-        href={surface === "internal-control" ? "/control" : "/"}
-        aria-label={surface === "internal-control" ? "Legacy Platform Control Board home" : "Spine Intelligence Platform home"}
+        href="/"
+        aria-label="Spine Intelligence Platform home"
         className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-white" aria-hidden="true">
@@ -110,7 +110,7 @@ export function ConsoleHeader({
         <span className="text-sm font-semibold tracking-tight">SpineWorkspace</span>
         <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />
         <span className="hidden truncate text-xs text-white/70 sm:block">
-          {surface === "internal-control" ? "Legacy Control Board" : "Intelligence Platform"}
+          Intelligence Platform
         </span>
       </Link>
 
