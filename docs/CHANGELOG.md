@@ -1,5 +1,84 @@
 # Changelog
 
+## 2026-11-26 — Consolidation and final state (ADR-2026-11-26-01)
+
+- ADR-2026-11-26-01: `SpineInnovTech/spineworkspace-live` is the only canonical repository and `main` its only long-lived branch; the other repositories are reference sources harvested by asset type. `apps/` holds only the five frontends, with a disposition for every other folder. Every client (AI hosts, builder tools, applications a team already uses, first-party apps) uses the same Gateway API, MCP door and One Auth OAuth; first-party apps get no private route; approval is a Platform-hosted page.
+- ADR-2026-11-25-01 decision 7 amended: onboarding is a Platform capability; `apps/web` holds its default screens. ADR-2026-11-16-01: two open questions settled (One Auth OAuth for hosts outside `spineworkspace.com`; `apps/web` keeps the full Workbench).
+- `docs/operations/branch-consolidation-2026-11-26.md` records every branch: brought to `main`, closed, deleted or kept. `docs/operations/agent-handoff.md` gains settled decisions 10 and 11.
+- Proof: n/a — decision records and documentation only.
+- Unproven: the two-client acceptance test (Claude through MCP and an externally built frontend on one tenant) has not run.
+- Trace: SPINE-DOC
+- Boundary: no code, route, binding, secret, DNS or deployment change.
+- Evidence: n/a — decision records.
+
+## 2026-11-25 — Connector Marketplace loads the curated inventory
+
+- `packages/connectors` exports `curated-catalog` (generated from `config/connectors/catalog-curation.json` by `scripts/connectors/curate-catalog.py`). The Platform Connector Marketplace (`/integrate/marketplace`, Apps tab) now lists the 191 curated apps first, by category, then other Spine connectors, then the rest of the provisioned Composio toolkits.
+- Each curated app keeps its routes (host, Composio for the person's own account, Spine connector); its Composio route comes from the inventory, so it does not wait for the toolkit list to load. An app with no route shows "Not available yet" and no Connect button. "Live read available" marks only Google Drive and Google Calendar; "In review" marks apps not yet vetted. Nothing is shown as connected.
+- Fix: a Composio toolkit with the same id as a Spine connector was folded into it even when it is a different product; Tally Forms now appears separately from Tally accounting.
+- Proof: `vitest apps/platform lib/catalog/catalog-items.test.ts` 7/7 and `components/catalog/catalog-browser.test.tsx` 2/2; platform typecheck shows no new errors (3 pre-existing in `session-renewal.tsx`).
+- Unproven: not rendered against a deployed Platform; no connection made.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: catalog presentation only; no binding, route ownership, secret or deployment changed.
+
+## 2026-11-25 — Curated connector inventory for every domain (ADR-2026-11-25-02)
+
+- `config/connectors/catalog-curation.json` (review: `docs/operations/connector-catalog-curation.md`) lists 191 business-app connectors in 25 categories across all 13 domains (marketing 49, content 33, sales 31, account success 26, revops 25, product and engineering 25, finance 19, and the rest), 15 MCP servers and the 9 AI hosts, each placed per ADR-2026-11-25-02. 60 are already in `packages/connectors`; 131 are marked to review.
+- Composio availability is recorded only from an exact match in the live toolkit list (`composio-toolkits.ts`): 107 entries, 58 one-click managed and 49 with the user's own key. Tally is excluded because Composio's Tally is a forms product, not Tally Solutions accounting.
+- Claude-account connections stay personal (Connected AI Hosts, verified only at use). Engineering tools (Neon, CircleCI, Cloudflare, Infisical and others) are internal; Vercel, Descope and Clerk are excluded with reasons; the model providers in `catalog.ts` belong to the model gateway.
+- Nothing is connected; only Google Drive and Google Calendar can run a live read. `scripts/connectors/curate-catalog.py` regenerates both files.
+- Proof: unique ids, valid canonical domain ids, 0 connected, regeneration is byte-identical.
+- Trace: SPINE-ECO
+- Boundary: data and documentation only; the live catalog, routes and bindings are unchanged.
+
+## 2026-11-25 — Marketplace model (ADR-2026-11-25-02)
+
+- One connector catalog for business apps, with direct, Composio and host as connection options on each entry. AI hosts are listed in Connected AI Hosts, MCP servers in the MCP Marketplace, and Spine-owned services (Spine Fabric, Memory Engine, Knowledge Index, Tenant MCP Pool, Spine Tools MCP, Continuity Bridge, Workbench Twin) in Platform Capabilities with their readiness.
+- Status on every listing comes from `connection-state-resolver` v1; a listing is never a connection.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: documentation only.
+
+## 2026-11-25 — Workbench in apps/web, everything else in apps/platform; Account Success route map
+
+- Founder decision recorded as ADR-2026-11-25-01 decision 8: the Workbench (common hubs, domain views, sign-in, sign-up, onboarding, recovery) lives in `apps/web`; Platform overview, host connections, integrations and marketplaces, capabilities and administration move to `apps/platform`. Personal profile and preferences stay in `apps/web`, since members cannot open the Platform console.
+- The Account Success Workbench of the Figma Make application (45 routes under `/account-success`) is the Workbench screen reference. Its screens carry over; its Payload-based sign-in and storage do not.
+- `docs/operations/account-success-workbench-route-map.md` maps all 45 routes to their target app and route, with each one's reference status and what `apps/web` has today: 7 screens missing, 5 views to rename, 1 duplicate route, and 9 Platform routes to move out of `apps/web`.
+- Proof: the 45 rows match the routes in `src/workbench/config.ts` of the `SpineInnovTech/SpinePlatform` clone (`dd4c2c2`); `apps/web` routes from its 69 `page.tsx` files; view ids from `packages/workbench-config/src/work-packages.ts`.
+- Unproven: the archive `SpinePlatform-main-2.zip` was not available in this session; the map should be checked against it.
+- Trace: SPINE-UI
+- Boundary: documentation only. No route moved.
+
+## 2026-11-25 — Platform connection registry shows resolved state and eight readiness checks
+
+- Connector slice 2 (registry). Each row in the Platform's "All connections" table now shows the state derived by `connection-state-resolver` v1: one of ten lifecycle states, with its reason in plain words ("Checked only when it is used", "Latest evidence is out of date"). The persisted registry record is shown beside it as declared state ("Registry record: Active"). A "Readiness" column lists the eight checks, each with state, source and observed time, in the design system's tones.
+- Only evidence the registry returns is used. Today that is the row itself, so a fresh registry readback is the only route to Connected, a readback older than 24 hours shows Unverified, and the seven other checks show "Not reported" until slices 3 to 5 produce probe, sync and consent evidence.
+- `packages/contracts`: `resolveConnectionState` now accepts `ConnectionStateSubject`, the six registry fields it reads, so a redacted projection such as the Console row resolves exactly as the full row. A full `SpineConnection` still satisfies it.
+- Design system: the SpineWorkspace package (from `SpineInnovTech/design-system`, the same tokens as `packages/design-system`) is published as a Design System artifact and recorded as canonical in `docs/operations/agent-handoff.md`; the IBM Plex `#0070f2` reference is superseded.
+- Proof: contracts 19 files, 179 passed (178 before), `tsc --noEmit` clean; platform `components/integration-manager` and `lib` 340 passed, 2 failed (both pre-existing, identical with this change stashed); platform typecheck 3 errors, all pre-existing in `session-renewal.tsx`.
+- Unproven: not rendered in a browser against a live Gateway; no new evidence producer.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: presentation only. The resolver result is `authoritative: false`; no route, API shape, binding, schema, secret or deployment changed.
+
+## 2026-11-25 — Only the Workbench starts with onboarding; OpenRouter fallback for agents
+
+- Founder decision: only the Human Workbench (`apps/web`) starts with onboarding. The Platform console (`apps/platform`) is for an organization's founder (owner) or admin and opens on its home. Its `/onboarding` page is now a redirect to `/`, listed with the other redirects in the route manifest. Owner/admin-only console sessions were already enforced (ADR-2026-11-20-01); ADR-2026-11-25-01 now records both rules (decision 7 and the access table).
+- `opencode.json` now lets a non-Claude agent continue the build when Claude limits are reached. It adds OpenRouter as the model provider, `x-ai/grok-4.7` by default, with the key referenced as `{env:OPENROUTER_API_KEY}`. It also loads `docs/operations/agent-handoff.md`, the new next-agent handoff, beside the existing instructions. The existing MCP servers, continuity commands and permissions are unchanged, except that `wrangler deploy` now asks and `vercel` is denied.
+- Proof: onboarding redirect test 2/2 pass; `credential.test.ts` pass; the new `/onboarding` redirect assertion passes. `opencode.json` validates against opencode's published schema with 0 errors. One `x-ai/grok-4.7` request through OpenRouter answered (provider xAI, $0.0066).
+- Unproven: opencode itself was not run in this session. `iw-spine` from opencode needs a host key that does not exist yet.
+- Baseline: `platform-route-manifest.test.ts` fails on `main` too, because three page files (`/customer-success`, `/customer-success/accounts/[accountId]`, `/technical-operations`) have no manifest entry.
+- Trace: SPINE-UI, SPINE-SEC
+- Boundary: no auth rule, binding, secret, schema or deployment changed. The key is not in the repository.
+
+## 2026-11-25 — Connection State Resolver v1, and one canonical monorepo with five frontend apps
+
+- `packages/contracts` adds `connection-state-resolver` v1 (`connection-state.ts`). It derives ten lifecycle states (not connected, awaiting authorization, verifying, unverified, connected, syncing, active, degraded, reauthorization required, disconnected) and eight independent readiness checks from the registry's five persisted states plus observed runtime evidence. Each check carries state, reason code, evidence references, source, timestamps, scope, blocking dependencies and recovery action.
+- Why it matters: one deterministic contract for every connection screen (Integration Manager, Connector and MCP Marketplace, Activation Hub, onboarding, Connected assistants, admin diagnostics). `connected` needs a successful authorized live provider operation or the registry owner's readback; a token, binding, installation or callback never proves it. Per-user connections verified only at use show as `unverified`, not `awaiting_authorization`. Missing evidence stays `unverified` or `unknown`. The result is marked `authoritative: false` and is never a grant.
+- ADR-2026-11-25-01: `spineworkspace-live` is the canonical monorepo with five frontend apps (`apps/platform`, `apps/web`, `apps/admin`, `apps/marketing`, `apps/docs`). It supersedes only the repository allocation in ADR-2026-11-12-03 and the 5 November build prompts; their functional, security and authority boundaries stay. AGENTS.md updated to match. Deployment is through Lovable or direct deployment; Vercel is not a deployment target, and its pull-request checks are not release evidence.
+- Proof: contracts `tsc --noEmit` clean; `vitest src/connection-state.test.ts` 30/30 pass; full contracts suite 19 files, 178 passed (148 before).
+- Unproven: no Console surface consumes the resolver yet; no owner produces probe, first-sync or consent-expiry evidence; no live provider was called.
+- Trace: SPINE-ECO, SPINE-UI
+- Boundary: contract and documentation only. No route, binding, schema, secret, deployment or production configuration changed.
+
 ## 2026-11-25 — Cursor connects to the published Spine Network MCP
 
 - `.cursor/mcp.json` now points `iw-spine` at `https://mcp.spineworkspace.com/mcp` with no static bearer. The previous `Authorization` header used an unset host key, so Cursor never started OAuth. The live server already answers 401 with OAuth protected-resource metadata, and the authorization server advertises dynamic client registration.

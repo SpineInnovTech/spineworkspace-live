@@ -62,6 +62,14 @@ Classes: **Connected (L)**: Console route → Gateway handler → owning service
 vertical slice cannot be proven end to end until rows 4 (per-user), 7, 8 and 11 have a runtime path, and
 the integration chain is published (readiness audit, critical path 1–5).
 
+**Connection State Resolver (2026-11-25, contract only).** `packages/contracts/src/connection-state.ts`
+derives ten presentation lifecycle states and eight independent readiness dimensions (connection, discovery,
+authorization, execution, ingestion, persistence, continuity, verification) from row 2's registry record and
+observed runtime evidence. The five persisted registry states are unchanged. It is presentation only, never an
+authorization authority, and it reports missing evidence as `unverified` or `unknown` instead of filling it in.
+No row changes state: no Console surface consumes it yet (next slice), row 6 still has no probe, and the
+first-sync and consent-expiry facts it accepts are not produced by any owner yet.
+
 ## Disconnected Console reads (found by the probe)
 
 | Console surface | Path called | What the Gateway does | Consequence |

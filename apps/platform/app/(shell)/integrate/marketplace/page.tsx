@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
 import { PLATFORM_CONNECTOR_PROVISION } from "@spineworkspace/connectors/registry";
+import { CURATED_CONNECTORS } from "@spineworkspace/connectors/curated-catalog";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { AppCatalog } from "@/components/catalog/app-catalog";
@@ -41,7 +42,7 @@ export default async function MarketplacePage({
     <ConsolePage
       route="/integrate/marketplace"
       title="Connector Marketplace"
-      description={`${connectors.length} Spine connectors, the provisioned app catalog, ${CATALOG_COUNTS.mcpServers} MCP servers and ${CATALOG_COUNTS.hosts} AI hosts.`}
+      description={`${CURATED_CONNECTORS.length} curated apps for every domain first, then ${connectors.length} Spine connectors and the provisioned app catalog; ${CATALOG_COUNTS.mcpServers} MCP servers and ${CATALOG_COUNTS.hosts} AI hosts. A listing is not a connection.`}
     >
       <div className="flex flex-col gap-5">
         <nav aria-label="Catalog" className="flex flex-wrap items-center gap-1 border-b border-border pb-3">

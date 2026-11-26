@@ -44,6 +44,10 @@
     "./github-installation": {
       "types": "./src/project-management/github-installation-sync.ts",
       "default": "./src/project-management/github-installation-sync.ts"
+    },
+    "./curated-catalog": {
+      "types": "./src/curated-catalog.ts",
+      "default": "./src/curated-catalog.ts"
     }
   },
   "scripts": {

@@ -86,6 +86,7 @@ describe("navigation catalog", () => {
   it("sends legacy board urls to the catalog owner", () => {
     const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
     expect(byPath.get("/hosts")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/hosts" });
+    expect(byPath.get("/onboarding")).toMatchObject({ kind: "redirect", redirectsTo: "/" });
     expect(byPath.get("/members")).toMatchObject({ kind: "redirect", redirectsTo: "/admin/members" });
     expect(byPath.get("/runs")).toMatchObject({ kind: "redirect", redirectsTo: "/pipelines/runs" });
     expect(byPath.get("/extensions")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });

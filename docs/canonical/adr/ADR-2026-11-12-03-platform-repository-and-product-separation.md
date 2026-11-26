@@ -1,6 +1,7 @@
 # ADR-2026-11-12-03: This repository is the Spine Intelligence Platform; the SpineWorkspace product apps move out
 
 **Status:** Accepted (direction). Boundary enforced in source; extraction in progress; nothing moved or published yet.
+**Superseded in part (2026-11-25):** [ADR-2026-11-25-01](ADR-2026-11-25-01-five-application-canonical-monorepo.md) keeps `apps/web` and `apps/marketing` in this repository. The import boundary, R25 and the move of platform logic out of `apps/web` remain in force.
 **Date:** 2026-11-12
 **Decider:** Founder (2026-11-12): this repository becomes the platform, `apps/web` moves to another repository, shared platform logic is extracted first, and the working end-to-end flow is not broken to reorganize.
 **Builds on:**
