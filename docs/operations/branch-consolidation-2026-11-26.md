@@ -10,35 +10,51 @@ pull requests). Commits ahead and behind were measured with `git rev-list --coun
 | --- | --- | --- | --- |
 | `cursor/connect-spine-mcp-cursor-e336` | #856 | Cursor's project MCP config uses the published door, OAuth only | Merged |
 | `cursor/add-ui-agent-skills-6359` | #858 | Next.js, Workflow and UI agent skills (`.agents/skills`, `skills-lock.json`) | `CHANGELOG` conflict resolved on the branch; fast-forwarded (stacked PR) |
-| `claude/lucid-ptolemy-lvuq11` | #857 | Connection state resolver, ADRs 2026-11-25-01/02 and this consolidation, curated catalog, OpenRouter fallback | Merged |
-| `claude/friendly-heisenberg-gnjg1p` | new | Two evidence notes; its features had already reached `main` | Merged |
-| `feat/p0-foundation-route-diagnostics-20261119` | new | dev-mcp diagnostics for the free AI routes | Merged |
-| `cursor/platform-shell-keyboard-6359` | #859 | Platform console build: Platform Home, Integration Manager, approval detail, Govern wiring, browser proofs | Brought through `claude/lucid-ptolemy-lvuq11` with two fixes: no made-up Platform Home numbers; the dev-only test sign-in uses its own secret |
-| `nav-phase-b-clean` | new | Eight-module navigation catalog for the Platform console | Conflicts with the 24 Nov console shell resolved on the same route |
-| `replit/spineworkspace-import` | none | 15,041 files, mostly `.migration-backup` and `artifacts` | Only the Next.js 16.4.1 → 16.4.6 upgrade taken |
+| `claude/lucid-ptolemy-lvuq11` | #857, #863, #864 | Connection state resolver, ADRs 2026-11-25-01/02 and this consolidation, curated catalog, OpenRouter fallback; the #859 build with fixes; retirement of six legacy app folders | Merged |
+| `claude/friendly-heisenberg-gnjg1p` | #862 | Two evidence notes; its features had already reached `main` | Merged |
+| `feat/p0-foundation-route-diagnostics-20261119` | #861 | dev-mcp diagnostics for the free AI routes; module contract comment restored | Merged |
+| `cursor/platform-shell-keyboard-6359` | #859 via #863 | Platform console build: Platform Home, Integration Manager, approval detail, Govern wiring, browser proofs | Merged with two fixes: no made-up Platform Home values; the dev-only test sign-in uses its own secret |
+| `nav-phase-b-clean` | via #863 | Eight-module navigation catalog for the Platform console | Its content was already on `main`; merged for history |
+| `replit/spineworkspace-import` | via #863 | 15,041 files, mostly `.migration-backup` and `artifacts` | Only the Next.js 16.4.1 → 16.4.6 upgrade taken, applied to every Next app |
 
 ## Closed without merging
 
 | Branch | Pull request | Reason |
 | --- | --- | --- |
-| `feat/clerk-mcp-resource-oauth-20261124` | #847 | Adds Clerk as a second token issuer to the MCP door; one sign-in for every host is One Auth OAuth (ADR-2026-11-26-01, decision 5) |
+| `feat/clerk-mcp-resource-oauth-20261124` | #847, closed | Adds Clerk as a second token issuer to the MCP door; one sign-in for every host is One Auth OAuth (ADR-2026-11-26-01, decision 5) |
 | `nav-phase-b-implementation` | none | Earlier version of `nav-phase-b-clean`; its migration 044 reached `main` through #844 |
 | `cursor/extract-surfaces-df70`, `cursor/surfaces-snapshot-df70` | none | Moved marketing, portfolio and the workbenches to another repository; reversed by ADR-2026-11-25-01 |
 | `revert/marketing-canon-rollback` | none | Marketing rollback of 22 Oct, 1,015 commits behind |
 | `archive/cloudflare-event-driven-scoped-builds-20261013` | none | CI runbook work of 13 Oct, archived on purpose |
 | `replit/spineworkspace-import` | none | After the Next.js upgrade was taken |
 
-Their last commits are kept as tags `archive/2026-11-26/<branch>`, so nothing is lost when the branches are deleted.
+Before these branches are deleted, each last commit is kept as a tag `archive/2026-11-26/<branch>`.
 
-## Deleted, already fully in `main`
+## Branch deletion: pending
 
-`dev`, `staging`, `fix/release-build-shared-packages`, `fix/gateway-jwt-signing-policy`,
+The branches of #856, #858, #859, #861 and #862 were deleted automatically when they merged. The rest could not be
+deleted from the consolidation session: its git access refuses tag pushes and branch deletions (HTTP 403). An owner
+runs the commands below. Each branch in the first list has no commit that is not on `main` (checked with
+`git merge-base --is-ancestor`, 2026-11-26).
+
+Fully merged, to delete: `dev`, `staging`, `fix/release-build-shared-packages`, `fix/gateway-jwt-signing-policy`,
 `claude/festive-gates-qr4fjb`, `claude/compassionate-ritchie-xjucji`,
 `claude/session-cshk-01haef9pxgq29rv6do6nidogfhsu3ariaqnyueemduxyxfkb-mhv1ux`,
 `claude/session-cshk-01haef9r95-4lqbve`, `lovable/lovable-cloud-auth`, `backup/platform-ui-snapshot-2026-11-05`,
 `preserve/integration-candidate-20261105-1f766d8`, `feat/marketing-template-pro-refinement`,
-`chore/prod-wrangler-account-bindings`, `docs/weekly-canon-maintenance-2026-10-19`. Each had no commit that was not
-on `main`. Nothing deploys from `dev` or `staging`: CircleCI releases from `main` only.
+`chore/prod-wrangler-account-bindings`, `docs/weekly-canon-maintenance-2026-10-19`, `nav-phase-b-clean`. Nothing
+deploys from `dev` or `staging`: CircleCI releases from `main` only.
+
+Superseded, to tag and then delete: `feat/clerk-mcp-resource-oauth-20261124`, `nav-phase-b-implementation`,
+`cursor/extract-surfaces-df70`, `cursor/surfaces-snapshot-df70`, `revert/marketing-canon-rollback`,
+`archive/cloudflare-event-driven-scoped-builds-20261013`, `replit/spineworkspace-import`.
+
+```bash
+git fetch origin --prune
+for b in feat/clerk-mcp-resource-oauth-20261124 nav-phase-b-implementation cursor/extract-surfaces-df70 cursor/surfaces-snapshot-df70 revert/marketing-canon-rollback archive/cloudflare-event-driven-scoped-builds-20261013 replit/spineworkspace-import; do git tag "archive/2026-11-26/$b" "origin/$b"; done
+git push origin --tags
+git push origin --delete dev staging fix/release-build-shared-packages fix/gateway-jwt-signing-policy claude/festive-gates-qr4fjb claude/compassionate-ritchie-xjucji claude/session-cshk-01haef9pxgq29rv6do6nidogfhsu3ariaqnyueemduxyxfkb-mhv1ux claude/session-cshk-01haef9r95-4lqbve lovable/lovable-cloud-auth backup/platform-ui-snapshot-2026-11-05 preserve/integration-candidate-20261105-1f766d8 feat/marketing-template-pro-refinement chore/prod-wrangler-account-bindings docs/weekly-canon-maintenance-2026-10-19 nav-phase-b-clean feat/clerk-mcp-resource-oauth-20261124 nav-phase-b-implementation cursor/extract-surfaces-df70 cursor/surfaces-snapshot-df70 revert/marketing-canon-rollback archive/cloudflare-event-driven-scoped-builds-20261013 replit/spineworkspace-import
+```
 
 ## Kept
 

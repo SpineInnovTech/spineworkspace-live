@@ -526,26 +526,23 @@ first-line imports). Until it is eliminated or rescoped:
 
 ---
 
-## Branching discipline — dev integration and main production
+## Branching discipline — main only
 
-Current policy: [dev/main branch rules](docs/operations/dev-main-branch-policy.md).
+Current policy: [ADR-2026-11-26-01](docs/canonical/adr/ADR-2026-11-26-01-consolidation-and-final-state.md),
+decision 1. It supersedes the [dev/main branch rules](docs/operations/dev-main-branch-policy.md) of 2026-11-03.
 
-1. **dev first:** v0 may work directly on updated `dev`, subject to actual server
-   permissions, or pull `dev` into its existing work. No automatic feature branch.
-2. **One workstream:** if any PR is open, continue the existing candidate; do not
-   create another feature branch or start unrelated work. Run
-   `bash scripts/branch-guard.sh pre-branch` before optional feature branches.
-   Unavailable GitHub PR state is a failure, not permission to proceed.
-3. **Promote dev → main:** require reviewed candidate CI and human approval. main
-   remains the production branch. Back-sync main → dev after each promotion and
-   before new work, preserving all dev commits. Run the branch guard's `status`
-   command to inspect drift; never force-reset one branch onto the other.
-4. **Preserve history:** keep main, dev and historical staging. Never force-push,
-   delete protected lanes, discard dev-only work, or merge unrelated open PRs just
-   to empty the queue. Old PRs need explicit reconciliation.
-5. **Separate code and release:** source merge is not live acceptance. Keep Neon
-   Auth, tenant isolation, deployment provenance, release gates and rollback proof.
-   main deployments are production; dev deployments use Preview configuration.
+1. **main only:** `main` is the only long-lived branch. `dev` and `staging` are retired.
+   `continuity/sessions` holds session memory, has its own history and never merges.
+2. **One branch per agent:** every agent (Claude, Cursor, Grok, Replit, v0, Lovable output) starts its branch
+   from current `main`, pushes only to that branch and lands through a pull request into `main`.
+3. **Harvest, never dump:** a tool's workspace export is harvested by asset type; it is never pushed wholesale.
+4. **Preserve history:** never force-push `main` or rewrite another author's branch. Delete a branch once its
+   pull request merges or closes; keep superseded work as an `archive/<date>/<branch>` tag before deleting.
+5. **Separate code and release:** source merge is not live acceptance. Keep Neon Auth, tenant isolation,
+   deployment provenance, release gates and rollback proof. CircleCI releases from `main` only.
+
+`scripts/branch-guard.sh` still encodes the retired dev-first flow; do not use its `pre-branch` or `work-dev`
+commands until it is updated for main-only.
 
 Local preflight checks cannot prevent arbitrary local `git branch` commands or
 configure GitHub/v0 server settings. Required server rules and v0's selected Git
