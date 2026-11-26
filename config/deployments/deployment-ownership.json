@@ -167,8 +167,8 @@
     {
       "id": "mcp-gateway",
       "tier": "platform",
-      "path": "apps/mcp-servers",
-      "config": "apps/mcp-servers/wrangler.toml",
+      "path": "services/mcp-gateway",
+      "config": "services/mcp-gateway/wrangler.toml",
       "releaseTarget": true
     },
     {
@@ -207,19 +207,6 @@
       "config": "apps/platform/wrangler.jsonc",
       "releaseTarget": false,
       "note": "Frozen (ADR-2026-11-26-02): platform.spineworkspace.com is served by the Lovable Platform console (NirmalPrinceJ/archive-to-app-bridge-85) on the same Worker; this app must not be released until it is retired."
-    },
-    {
-      "id": "vercel-gateway",
-      "tier": "transport",
-      "path": "apps/vercel-gateway",
-      "note": "Private Vercel transport to the Cloudflare Gateway; holds no identity or policy."
-    },
-    {
-      "id": "vercel-connect",
-      "tier": "transport",
-      "path": "apps/vercel-connect",
-      "releaseTarget": false,
-      "note": "Isolated Vercel Connect installation runner (ADR-2026-11-12-01); deployed from Vercel, no Cloudflare config."
     },
     {
       "id": "docs",
@@ -379,7 +366,7 @@
         "main": "production"
       },
       "environments": ["preview", "production"],
-      "targets": ["web", "marketing", "vercel-gateway", "vercel-connect"],
+      "targets": ["web", "marketing"],
       "evidence": [
         "vercel.json",
         "docs/operations/vercel-services.md",
@@ -394,7 +381,7 @@
       "status": "legacy",
       "configured": "repository",
       "environments": ["preview"],
-      "targets": ["web", "marketing", "vercel-gateway"],
+      "targets": ["web", "marketing"],
       "evidence": [
         ".circleci/config.yml#jobs.deploy-vercel-dev",
         ".circleci/config.yml#jobs.assign-vercel-dev-domain"
@@ -629,16 +616,8 @@
     ],
     "apps": [
       {
-        "path": "apps/desktop",
-        "reason": "Electron app; its package scripts build local installers. No distribution pipeline in this repository."
-      },
-      {
-        "path": "apps/mobile",
-        "reason": "Expo app; no build or store distribution pipeline in this repository."
-      },
-      {
-        "path": "apps/platform-console",
-        "reason": "Operator Console app; no deployment configuration or deployer in this repository."
+        "path": "apps/admin",
+        "reason": "Internal admin console app; no deployment configuration or deployer in this repository."
       }
     ]
   }

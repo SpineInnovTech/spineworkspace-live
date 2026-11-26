@@ -1,4 +1,4 @@
-# Spine Network MCP Server (`apps/mcp-servers`)
+# Spine Network MCP Server (`services/mcp-gateway`)
 
 **Package:** `spine-mcp-gateway` (Cloudflare Worker)
 **Host Binding:** `mcp.spineworkspace.com`

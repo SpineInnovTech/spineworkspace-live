@@ -3,7 +3,7 @@
  * generate-mcp-routes.mjs — emit the gateway's upstream route table.
  *
  * Reads the canonical registry (config/capabilities/mcp-global.json) and
- * writes apps/mcp-servers/src/proxy/routes.generated.ts containing every
+ * writes services/mcp-gateway/src/proxy/routes.generated.ts containing every
  * HTTP-transport, active-state server as { endpoint, headers }.
  *
  * The generated file is the route table for /mcp/{server-id} proxying —
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REGISTRY = join(ROOT, "config/capabilities/mcp-global.json");
-const OUT = join(ROOT, "apps/mcp-servers/src/proxy/routes.generated.ts");
+const OUT = join(ROOT, "services/mcp-gateway/src/proxy/routes.generated.ts");
 
 const ACTIVE_STATES = new Set(["available", "configured"]);
 // Servers that must never be proxied: the gateway itself (loop) and

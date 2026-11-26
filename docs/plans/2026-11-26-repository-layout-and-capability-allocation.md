@@ -67,24 +67,30 @@ What follows from it:
 - **This flips if** an AI-first product for a different buyer is wanted. Then AI Home becomes its own app on top of
   `packages/twin`.
 
-## What comes after: UX Pilot builds the screens
+## What comes after: `NirmalPrinceJ/Spineworkspace-ui-wire` builds the screens (replaces UX Pilot)
 
-The founder's sequence once the repository is organized:
+The founder updated the sequence after reorganization: `NirmalPrinceJ/Spineworkspace-ui-wire` (Figma Make UI build,
+registered in `contracts/frontend-pairing/environments/ui-wire.figma-make.json`) replaces the UX Pilot screen build:
 
-1. UX Pilot is tied to `apps/platform`, and its screens are built first.
-2. UX Pilot is tied to `apps/web`, and the Workbench is built last.
+1. `apps/platform` screens are ported and wired first using `NirmalPrinceJ/Spineworkspace-ui-wire`.
+2. `apps/web` (the Workbench and its Twin home AI layer) is built last using `NirmalPrinceJ/Spineworkspace-ui-wire`
+   (`apps/workbench` and `apps/ai` surfaces folded into `apps/web`, with `apps/web` Marketing mapped to
+   `apps/marketing`, unless the `no apps/ai-home` decision is explicitly flipped).
 
 The reorganization is shaped for that:
 
-- **UI code is separated from wiring in each app.** Screens and components that UX Pilot generates and regenerates sit
-  apart from code it must never touch: sign-in, Gateway and SDK calls, server routes, data and governance. A
-  regenerated screen can then replace the old one without touching authority. This follows ADR-2026-11-26-02: a
-  development tool builds UI and never becomes an authority.
-- **One design system.** `packages/design-system` is the design system UX Pilot imports, so Platform and Workbench
-  screens share tokens and components.
-- **One screen map per app.** Each app records which UX Pilot project and page produce which route, so a screen can be
-  traced from design to code to deployment.
-- **No UI is ported or polished now.** Screens are rebuilt in UX Pilot, so this pass moves code by responsibility only.
+- **UI code is separated from wiring in each app.** Screens and components imported or regenerated from
+  `NirmalPrinceJ/Spineworkspace-ui-wire` sit apart from code the UI repo must never touch: sign-in, Gateway and SDK
+  calls, server routes, data and governance. A regenerated screen can then replace the old one without touching
+  authority. This follows ADR-2026-11-26-02: a development tool or external UI build never becomes an authority.
+- **One design system.** `packages/design-system` is the canonical design system (`Spineworkspace-ui-wire` carries a
+  copied `libraries/design-system` on the `--iw-*` token namespace rather than a conflicting palette), so Platform and
+  Workbench screens share tokens and components.
+- **One screen map per app.** Each app records which screen/module from `NirmalPrinceJ/Spineworkspace-ui-wire`
+  (`src/registry.ts`, `src/workbench/screen-registry.ts`) produces which route, so a screen can be traced from design
+  to code to deployment.
+- **No UI is ported or polished now.** UI screens come from `NirmalPrinceJ/Spineworkspace-ui-wire` after PR 1–3, so
+  this pass moves code by responsibility only.
 
 ## Target layout
 
@@ -105,8 +111,8 @@ tool folders at the root: .github .circleci .githooks .cursor .vscode .agents .d
 
 | App              | Owns                                                                                         | Built with                |
 | ---------------- | -------------------------------------------------------------------------------------------- | ------------------------- |
-| `apps/platform`  | Customer configuration and activation, connections, host connections, MCP Pool, AI controls | UX Pilot (first)          |
-| `apps/web`       | Workbench, 13 domains, onboarding; the Twin home (the AI layer)                              | UX Pilot (after Platform) |
+| `apps/platform`  | Customer configuration and activation, connections, host connections, MCP Pool, AI controls | `NirmalPrinceJ/Spineworkspace-ui-wire` (first)          |
+| `apps/web`       | Workbench, 13 domains, onboarding; the Twin home (the AI layer)                              | `NirmalPrinceJ/Spineworkspace-ui-wire` (after Platform) |
 | `apps/admin`     | Infrastructure and operations, publication, model playground and route testing               | Session 2                 |
 | `apps/monitor`   | Architecture, wiring, flows and runtime evidence (read-only)                                 | Session 2                 |
 | `apps/marketing` | Product website                                                                              | Preserve                  |
@@ -208,10 +214,11 @@ tool folders at the root: .github .circleci .githooks .cursor .vscode .agents .d
      - APIs `app/api/v1/twin/*` and `app/api/v1/workspace-twin`;
      - `components/twin`;
      - `lib/twin*`, with `server/retired-twin.ts`.
-   - What stays as Platform controls: `/intelligence/{models,routing,domains}`. `/memory` stays until the UX Pilot
-     Platform build classifies it as personal or organization policy.
+   - What stays as Platform controls: `/intelligence/{models,routing,domains}`. `/memory` stays until the
+     `Spineworkspace-ui-wire` Platform build classifies it as personal or organization policy.
    - Handling:
-     - removed from Platform, not ported, because the Workbench's Twin home is rebuilt with UX Pilot;
+     - removed from Platform, not ported, because the Workbench's Twin home is rebuilt from
+       `NirmalPrinceJ/Spineworkspace-ui-wire`;
      - the origin commit and file list are recorded as source material in the ADR;
      - navigation entries are removed from `apps/platform/lib/navigation-catalog.ts`, a synced path, so the
        spine-sync manifest is checked.
@@ -224,11 +231,12 @@ tool folders at the root: .github .circleci .githooks .cursor .vscode .agents .d
    - If a moved file imports Platform code that something else also uses, stop and list it; never copy it.
 3. **Before removing any route or API, search for consumers across apps, services and the Lovable references.** Stop on
    any live consumer.
-4. **ADR-2026-11-26-04: repository layout, capability allocation and the UX Pilot build path.**
+4. **ADR-2026-11-26-04: repository layout, capability allocation and the `Spineworkspace-ui-wire` build path.**
    - It records the layout, the AI Home decision and the capability table above.
-   - In each app, UI code is kept apart from wiring for UX Pilot.
-   - `packages/design-system` is the design system UX Pilot imports, and each app gets one screen map (created when
-     its first UX Pilot screen lands).
+   - In each app, UI code is kept apart from wiring so regenerated screens from `NirmalPrinceJ/Spineworkspace-ui-wire`
+     can drop in cleanly.
+   - `packages/design-system` is the canonical design system (`Spineworkspace-ui-wire` uses its `--iw-*` token set), and
+     each app gets one screen map (created when its first `Spineworkspace-ui-wire` screen lands).
    - Build order: Platform, then Workbench.
    - It amends ADR-2026-11-26-03 decision 1: no `apps/ai-home`, and AI experiences out of Platform.
 
@@ -241,7 +249,7 @@ tool folders at the root: .github .circleci .githooks .cursor .vscode .agents .d
 - `admin.spineworkspace.com` has three conflicting owner records.
 - The boundary ledger's `apps/web` → `context-contracts` coupling (24 Nov) still needs a decision.
 - Workbench-like routes inside `apps/platform` (`my-work`, `workbench`, `customer-success`, `communications`) are for
-  the UX Pilot Platform build to classify.
+  the `Spineworkspace-ui-wire` Platform build to classify.
 
 ## Verification (each PR)
 

@@ -206,10 +206,10 @@ describe("Workbench host resolution", () => {
       ["marketplace.spineworkspace.com", "services/marketplace-installation"],
       ["platform.spineworkspace.com", "apps/platform"],
       ["mcp.spineworkspace.com", "services/mcp-connector"],
-      ["mcp-gateway.spineworkspace.com", "apps/mcp-servers"],
+      ["mcp-gateway.spineworkspace.com", "services/mcp-gateway"],
       ["admin.spineworkspace.com", "apps/platform"],
       ["admin-api.spineworkspace.com", "services/admin"],
-      ["console.spineworkspace.com", "apps/platform-console"],
+      ["console.spineworkspace.com", "apps/admin"],
     ]);
 
     for (const expected of SHARED_HOSTS) {

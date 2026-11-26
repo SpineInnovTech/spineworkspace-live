@@ -1,6 +1,6 @@
-# Spine InnovTech Platform Console (`apps/platform-console`)
+# Spine InnovTech Admin Console (`apps/admin`)
 
-**Package:** `@spineworkspace/platform-console`
+**Package:** `@spineworkspace/admin`
 
 The internal operations console. It controls and diagnoses deployment,
 configuration, catalog, data, security and execution infrastructure — without
@@ -79,9 +79,9 @@ src/app/(console)/    the console routes
 ## Verification
 
 ```bash
-pnpm --filter @spineworkspace/platform-console typecheck
-pnpm --filter @spineworkspace/platform-console test
-pnpm --filter @spineworkspace/platform-console build
+pnpm --filter @spineworkspace/admin typecheck
+pnpm --filter @spineworkspace/admin test
+pnpm --filter @spineworkspace/admin build
 ```
 
 The service map — every surface, handler, binding, writer, permission, failure

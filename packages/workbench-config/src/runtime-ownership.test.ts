@@ -24,9 +24,9 @@ describe("runtime ownership", () => {
       "platform.spineworkspace.com": "apps/platform",
       "admin.spineworkspace.com": "apps/platform",
       "admin-api.spineworkspace.com": "services/admin",
-      "console.spineworkspace.com": "apps/platform-console",
+      "console.spineworkspace.com": "apps/admin",
       "mcp.spineworkspace.com": "services/mcp-connector",
-      "mcp-gateway.spineworkspace.com": "apps/mcp-servers",
+      "mcp-gateway.spineworkspace.com": "services/mcp-gateway",
     };
     for (const [hostname, owner] of Object.entries(expected)) {
       expect(SHARED_HOSTS.find((entry) => entry.hostname === hostname)?.owner, hostname).toBe(owner);

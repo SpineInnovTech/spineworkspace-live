@@ -57,7 +57,7 @@ describe("circleci-release-plan", () => {
   });
 
   test("public MCP gateway source selects its own Worker, separate from internal mcp-pool", () => {
-    assert.deepEqual(selectTargets(["apps/mcp-servers/src/index.ts"]), ["mcp-gateway"]);
+    assert.deepEqual(selectTargets(["services/mcp-gateway/src/index.ts"]), ["mcp-gateway"]);
     assert.deepEqual(selectTargets(["services/mcp-pool/src/index.ts"]), ["mcp-pool"]);
   });
 
@@ -169,7 +169,7 @@ test("backend and frontend targets resolve to their actual config types", () => 
   });
   assert.deepEqual(releaseTarget("mcp-gateway"), {
     type: "backend",
-    config: "apps/mcp-servers/wrangler.toml",
+    config: "services/mcp-gateway/wrangler.toml",
   });
   assert.deepEqual(releaseTarget("marketing"), {
     type: "frontend",
@@ -712,7 +712,7 @@ test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in or
     "node scripts/release/mcp-gateway-version.mjs preflight",
     "pnpm --filter spine-mcp-gateway typecheck",
     "pnpm --filter spine-mcp-gateway test",
-    "pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run",
+    "pnpm exec wrangler deploy -c services/mcp-gateway/wrangler.toml --env production --keep-vars --dry-run",
   ]);
 });
 
@@ -731,7 +731,7 @@ test("public MCP gateway rollback uses the saved version and production Wrangler
   });
   assert.equal(result.status, 0, result.stderr);
   assert.equal((await readFile(calls, "utf8")).trim(),
-    "exec wrangler rollback 12345678-1234-1234-1234-123456789012 -c apps/mcp-servers/wrangler.toml --env production --yes");
+    "exec wrangler rollback 12345678-1234-1234-1234-123456789012 -c services/mcp-gateway/wrangler.toml --env production --yes");
 });
 
 test("protected batch marker uses a distinct CircleCI identity and exact source SHA", async (t) => {

@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const expected = {
   'headless-platform': ['services', 'shared-platform'],
   platform: ['apps/platform', 'tenant-workspace'],
-  'platform-console': ['apps/platform-console', 'operator'],
+  'platform-console': ['apps/admin', 'operator'],
   workbench: ['apps/web', 'membership-projection'],
   identity: ['services/gateway', 'shared-platform'],
   'design-system': ['packages/design-system', 'none'],

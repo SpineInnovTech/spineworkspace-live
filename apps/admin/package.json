@@ -1,5 +1,5 @@
 {
-  "name": "@spineworkspace/platform-console",
+  "name": "@spineworkspace/admin",
   "version": "0.1.0",
   "private": true,
   "scripts": {

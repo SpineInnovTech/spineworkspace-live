@@ -188,7 +188,7 @@ Connector, capability, grant, lifecycle and matrix states; banners; empty states
 |---------|-----|---------|
 | Workbench | `apps/web` | Comfortable |
 | Marketing | `apps/marketing` | Comfortable |
-| Platform Console | `apps/platform-console` | Compact |
+| Admin | `apps/admin` | Compact |
 | One Access | `apps/auth`, `activation`, `connector`, `one-access-console` | Compact |
 | Docs | `apps/docs` | Comfortable |
 

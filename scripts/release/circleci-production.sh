@@ -31,7 +31,6 @@ fi
 config_for() {
   case "$1" in
     web|marketing|platform) echo "apps/$1/wrangler.jsonc" ;;
-    mcp-gateway) echo "apps/mcp-servers/wrangler.toml" ;;
     *) echo "services/$1/wrangler.toml" ;;
   esac
 }
@@ -255,7 +254,7 @@ for service in "${BUILD_TARGETS[@]}"; do
       node scripts/release/mcp-gateway-version.mjs preflight
       pnpm --filter spine-mcp-gateway typecheck
       pnpm --filter spine-mcp-gateway test
-      pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run
+      pnpm exec wrangler deploy -c services/mcp-gateway/wrangler.toml --env production --keep-vars --dry-run
       ;;
     tenants)
       pnpm exec turbo run build --filter="./services/tenants..."
@@ -422,7 +421,7 @@ for service in "${TARGETS[@]}"; do
       pnpm exec wrangler deploy -c services/context-fetch/wrangler.toml --env prod --keep-vars
       ;;
     mcp-gateway)
-      pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars
+      pnpm exec wrangler deploy -c services/mcp-gateway/wrangler.toml --env production --keep-vars
       ;;
     tenants)
       pnpm exec wrangler deploy -c services/tenants/wrangler.toml --env production --keep-vars --tag "$FRONTEND_TAG" --message "$FRONTEND_MESSAGE"

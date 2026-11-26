@@ -9,6 +9,7 @@ them wholesale. Inventoried 2026-11-26 from uploads `SpinePlatform-main`, `Desig
 
 | Source | Files | What it is | Use |
 | --- | ---: | --- | --- |
+| `NirmalPrinceJ/Spineworkspace-ui-wire` (Figma Make, `0ec7bc9f5`, 2026-11-26) | 91 | Six-surface Figma Make UI build (`apps/{web,workbench,platform,ai,admin,monitor}`) using `--iw-*` tokens and referencing S001–S400 (`src/registry.ts`) plus 139 Workbench views (`src/workbench/screen-registry.ts`); environment recorded in `contracts/frontend-pairing/environments/ui-wire.figma-make.json` | **Active UI build source (replaces UX Pilot)** |
 | `SpinePlatform-main` (`SpineInnovTech/SpinePlatform`, last change 2026-11-22) | 765 | The superset: entry experience, Account Success (44 routes, with customer-portfolio views), nine domain workbenches (306 routes), the `App.tsx` Platform, Workbench, Twin and Console surfaces, Developer Studio, the workbench runtime and resolver, marketing pages, and its own source-verified `docs/platform-screen-inventory.md` | **Primary reference** |
 | `DesignSystem-main` (last change 2026-11-15) | 159 | An earlier fork: Account Success and the domain workbenches, on "Design Language v2" | Secondary: nothing it holds is missing from `SpinePlatform-main` except the v2 library |
 | `Platform-figma-main` (exported 2026-11-26; content older) | 143 | An earlier fork: Account Success without the portfolio views, on "Design Language v2" | Secondary: same as above |

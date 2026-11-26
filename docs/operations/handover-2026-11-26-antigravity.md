@@ -35,8 +35,9 @@ The founder approved `docs/plans/2026-11-26-repository-layout-and-capability-all
      - AI experiences and the Control Board are removed and recorded as source material;
      - architecture and estate pages move to a new `apps/monitor`;
      - ADR-2026-11-26-04 is written.
-- **After the reorganization: UX Pilot builds the screens.** Platform comes first, the Workbench last. Each app keeps UI
-  apart from wiring, and `packages/design-system` is the one design system.
+- **After the reorganization: `NirmalPrinceJ/Spineworkspace-ui-wire` supplies the screens (replaces UX Pilot).**
+  Platform comes first, the Workbench last. Each app keeps UI apart from wiring, and `packages/design-system` is the one
+  design system (`Spineworkspace-ui-wire` already carries the `--iw-*` token set).
 
 ## 3. PR 1 (this branch): done, verified, not merged
 
@@ -121,7 +122,14 @@ before editing.
 - **Releases.** `apps/platform` stays release-frozen; the live `platform.spineworkspace.com` is the Lovable console.
   No deploys.
 
-## 5. UX Pilot (Platform screens): state and next step
+## 5. UX Pilot (Platform screens): superseded by `NirmalPrinceJ/Spineworkspace-ui-wire`
+
+**Founder update (2026-11-26):** `NirmalPrinceJ/Spineworkspace-ui-wire` (Figma Make build, commit `0ec7bc9f5e`,
+registered in `contracts/frontend-pairing/environments/ui-wire.figma-make.json` and `config/product-surfaces.json`)
+replaces the blocked UX Pilot Phase 0 build. UX Pilot credits are no longer needed, and `Spineworkspace-ui-wire`
+already ships `libraries/design-system` using `--iw-*` tokens matching `packages/design-system`.
+
+Historical context preserved below:
 
 The founder's master spec is now in the repository: `docs/product/spine-intelligence-platform-master-spec.md`. It covers
 400 numbered screens over 21 modules and three applications, and begins with Phase 0: design system, components,
@@ -165,8 +173,8 @@ did not take.
 ## 6. Waiting on the founder
 
 - Merge PR 1 (draft PR on this branch).
-- UX Pilot credits, for the Phase 0 run.
-- Confirm AI Home placement (above) and the token switch.
+- Confirm AI Home placement (`apps/web` vs `apps/ai` in `NirmalPrinceJ/Spineworkspace-ui-wire`, above).
+- UI screen build switched from UX Pilot to `NirmalPrinceJ/Spineworkspace-ui-wire` (Figma Make; tokens already aligned on `--iw-*`).
 - From earlier sessions:
   - create the `@spineworkspace` npm organization, then run `pnpm release:packages:publish` on the founder's machine;
   - Infisical token (expired);

@@ -630,8 +630,7 @@ jobs:
               if (!d || typeof d !== "object" || Array.isArray(d) || Object.keys(d).length !== 3 ||
                   d["**"] !== false || d.main !== true || d.dev !== true)
                 fail("vercel.json must keep git.deploymentEnabled = { \"**\": false, \"main\": true, \"dev\": true }");
-              for (const s of ["web", "marketing", "gateway"]) if (!c.services?.[s]) fail("missing service: " + s);
-              if (c.services.gateway.entrypoint !== "src/index.ts") fail("gateway entrypoint changed");
+              for (const s of ["web", "marketing"]) if (!c.services?.[s]) fail("missing service: " + s);
               for (const s of Object.values(c.services)) for (const k of ["buildCommand", "devCommand"]) if (/\bvercel\b/.test(s[k] || "")) fail(k + " must not invoke the Vercel CLI");
               console.log("vercel.json OK: services=" + Object.keys(c.services).join(","));
             '
@@ -641,11 +640,6 @@ jobs:
           command: |
             pnpm run test:deployment-policy
             pnpm run check:deployment-policy
-      - run:
-          name: Gateway bridge regression tests + typecheck (hard gate)
-          command: |
-            pnpm --filter @spineworkspace/vercel-gateway exec vitest run src/index.test.ts
-            pnpm --filter @spineworkspace/vercel-gateway run typecheck
       - run:
           name: Marketing entry tests (hard gate)
           command: pnpm --filter @spineworkspace/marketing test

@@ -10,7 +10,7 @@ import { authorizedSubscriberEndpoint } from "./request-authority";
 import {
   assembleSpineContext,
   type FabricBindings,
-} from "../../../apps/mcp-servers/src/fabric/context";
+} from "../../../services/mcp-gateway/src/fabric/context";
 
 const SECRET = "synthetic-test-service-assertion";
 const ENDPOINT = "https://events.example.com/signals";
