@@ -2,7 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
 /** Substrings that tie code to the legacy infra config tree (not EffectiveConfig input). */
-export const INFRA_CONFIG_NEEDLE = "infrastructure/config";
+export const INFRA_CONFIG_NEEDLE = "infra/config";
 
 /**
  * Transitional seed + inventory tooling only (URL-P2-A).

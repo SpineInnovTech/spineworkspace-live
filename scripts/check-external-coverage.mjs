@@ -16,7 +16,7 @@
  * module under packages/connectors/src named after it), or an AI host (config/hosts/host-adapters.json).
  *
  * A credential is an environment name that looks like a key, token, secret or password. It is declared when
- * infrastructure/secrets/registry.yaml names it. Values are never read.
+ * infra/secrets/registry.yaml names it. Values are never read.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -88,7 +88,7 @@ export function loadDeclarations() {
     for (const key of [adapter.id, adapter.host_family].filter(Boolean))
       hostKeys.set(norm(key), adapter.id);
   const secrets = new Set(
-    [...read("infrastructure/secrets/registry.yaml").matchAll(/^\s+name:\s*([A-Z0-9_]+)/gm)].map(
+    [...read("infra/secrets/registry.yaml").matchAll(/^\s+name:\s*([A-Z0-9_]+)/gm)].map(
       (m) => m[1]
     )
   );
@@ -247,7 +247,7 @@ export function main(argv = process.argv.slice(2)) {
     ),
     ...result.newCredentials.map(
       (c) =>
-        `new undeclared credential ${c}: add it to infrastructure/secrets/registry.yaml (name, provider, scope, used_by)`
+        `new undeclared credential ${c}: add it to infra/secrets/registry.yaml (name, provider, scope, used_by)`
     ),
     ...result.staleHosts.map(
       (h) => `baseline host ${h} is declared or no longer used: remove it from ${BASELINE}`

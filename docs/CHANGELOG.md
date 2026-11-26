@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-11-26 — Repository root organized: one infra/, one config/, dead folders archived (layout plan PR 1 of 3)
+
+- First of three pull requests in the approved layout plan
+  (`docs/plans/2026-11-26-repository-layout-and-capability-allocation.md`). No app, service or deploy moves.
+- `infra/` now holds AWS (Terraform, DNS), `docker/` (was `deploy/`), and `secrets/` and `config/` (were
+  `infrastructure/`). Every reader was updated, including the URL-P2-A config-fabric gates and the external coverage
+  gate.
+- `configs/` is merged into `config/`. The shared legacy tsconfig base moved to `config/tsconfig/legacy-base.json`;
+  the five packages that extend it compile with byte-identical options.
+- Old Postgres and Supabase migrations are consolidated under `sql-migrations/legacy/`. Brand assets, the marketing kit,
+  superseded content, agent handoff notes and loose root notes moved under `docs/`. One-off root scripts moved to
+  `scripts/adhoc/`.
+- Archived, with the restore commit for each (`docs/operations/archived-folders.md`): the deprecated `mcp/server.json`,
+  `mcp-export/`, `docs-triage-agent/`, the stale `configs/root` copies, seven empty or one-line agent folders and
+  scratch files.
+- Handover to Antigravity: `docs/operations/handover-2026-11-26-antigravity.md`. The founder's master spec is now in
+  the repository (`docs/product/spine-intelligence-platform-master-spec.md`), and UX Pilot Phase 0 is set up (theme,
+  page, sitemap).
+- Proof: `validate:config`, deployment ownership and policy, deployable catalog, platform contract, external coverage
+  and infrastructure config fabric pass. All 1,023 script tests: the same 26 failures as `main`, 0 new. Worker
+  identity, component audit and architecture warnings are identical to `main`.
+- Trace: SPINE-OPS, SPINE-DOC
+- Boundary: no app or service moved, no lockfile change, no deploy, DNS or secret change. PR 2 (apps and services) and
+  PR 3 (capability allocation, `apps/monitor`, ADR-2026-11-26-04) follow.
+- Evidence: docs/operations/archived-folders.md
+
 ## 2026-11-26 — External coverage gate: every external service and credential the code calls is declared
 
 - `scripts/check-external-coverage.mjs` (in `validate:config`) is the gate decided in ADR-2026-11-26-03 decision 2. It

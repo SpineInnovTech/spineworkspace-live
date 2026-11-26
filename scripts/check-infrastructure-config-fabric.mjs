@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * URL-P2-A gate: classified infrastructure/config YAML only; no drift on URLs or deprecations.
+ * URL-P2-A gate: classified infra/config YAML only; no drift on URLs or deprecations.
  */
 
 import { readFile } from "node:fs/promises";
@@ -31,7 +31,7 @@ export async function checkInfrastructureConfigFabric(root = repositoryRoot) {
   const yamlOnDisk = await listInfrastructureConfigYaml(root);
   for (const relative of yamlOnDisk) {
     if (!classified.has(relative)) {
-      violations.push(`unclassified infrastructure/config file: ${relative}`);
+      violations.push(`unclassified infra/config file: ${relative}`);
     }
   }
 

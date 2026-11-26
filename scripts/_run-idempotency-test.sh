@@ -48,7 +48,7 @@ for f in \
   sql-migrations/090_spine_kpi_signal_first_class.sql \
   sql-migrations/091_spine_work_continuity_run.sql \
   sql-migrations/092_spine_promotion_queue.sql \
-  create_kpi_signal_links.sql
+  sql-migrations/legacy/adhoc/create_kpi_signal_links.sql
 
 do
   echo "Applying: $f"
@@ -74,7 +74,7 @@ for f in \
   sql-migrations/090_spine_kpi_signal_first_class.sql \
   sql-migrations/091_spine_work_continuity_run.sql \
   sql-migrations/092_spine_promotion_queue.sql \
-  create_kpi_signal_links.sql
+  sql-migrations/legacy/adhoc/create_kpi_signal_links.sql
 
 do
   echo "Applying: $f"

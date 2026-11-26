@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * URL-P2-A: dependency/reference graph for classified infrastructure/config YAML.
+ * URL-P2-A: dependency/reference graph for classified infra/config YAML.
  * Authority: config/infrastructure-config-inventory.json (no second inventory).
  */
 

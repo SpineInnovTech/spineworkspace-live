@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * G-23 / URL-P2-A: runtime code must not treat infrastructure/config as authority.
+ * G-23 / URL-P2-A: runtime code must not treat infra/config as authority.
  * @see docs/canon/DEVELOPER-ENTRY-POINTS.md
  */
 

@@ -2,7 +2,7 @@
  * Canonical Spine database adapter.
  *
  * The console reads the canonical database through a fixed relation catalogue.
- * Every relation below is an existing table from `migrations/` — the catalogue
+ * Every relation below is an existing table from `sql-migrations/legacy/postgres/` — the catalogue
  * is the console's read contract, not a new source of truth. No caller-supplied
  * identifier ever reaches SQL: callers name a catalogue key, and the SQL is
  * built from the catalogue entry.
@@ -324,7 +324,7 @@ export const CONSOLE_RELATIONS = {
     label: "Releases",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/038_tenant_lifecycle_entity_tables.sql; sql-migrations/047_spine_remaining_domains_intelligence.sql",
+    provenance: "sql-migrations/legacy/postgres/038_tenant_lifecycle_entity_tables.sql; sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   deployments: {
     key: "deployments",
@@ -351,7 +351,7 @@ export const CONSOLE_RELATIONS = {
     label: "Spine audit log",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/035_canonical_spine_schema_fortress.sql; sql-migrations/047_spine_remaining_domains_intelligence.sql",
+    provenance: "sql-migrations/legacy/postgres/035_canonical_spine_schema_fortress.sql; sql-migrations/047_spine_remaining_domains_intelligence.sql",
   },
   capabilityRoutes: {
     key: "capabilityRoutes",
@@ -435,7 +435,7 @@ export const CONSOLE_RELATIONS = {
     label: "Subscriptions",
     columns: ["id", "tenant_id", "entity_type", "category", "created_at"],
     orderBy: "created_at desc",
-    provenance: "migrations/038_tenant_lifecycle_entity_tables.sql; sql-migrations/045_spine_sales_revops_intelligence.sql",
+    provenance: "sql-migrations/legacy/postgres/038_tenant_lifecycle_entity_tables.sql; sql-migrations/045_spine_sales_revops_intelligence.sql",
   },
   subscriptionBilling: {
     key: "subscriptionBilling",
