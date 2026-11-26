@@ -29,6 +29,10 @@ the continuity board (`git fetch -q origin continuity/sessions && git show origi
 9. Design system: `packages/design-system` is canonical (Atkinson Hyperlegible, Fraunces, IBM Plex Mono; primary `#0176D3`; 4px grid; compact density for the Platform console). It is published as the SpineWorkspace Design System artifact (https://claude.ai/artifact/5ma3bwBGZpX1xjjQJZ5gJD, private to the owner). The IBM Plex / `#0070f2` "v2 reference" is superseded. Follow its README: tones carry fixed meaning, data and timestamps in mono, an em dash for a value with no reading, never a made-up zero.
 10. **One repository, `main` only.** `SpineInnovTech/spineworkspace-live` is final; other repositories are reference sources that are harvested, then archived. Every agent works on its own branch and lands through a pull request; `continuity/sessions` never merges (ADR-2026-11-26-01).
 11. **Headless, host-agnostic.** AI hosts (Claude, ChatGPT, Cursor, Grok), builder tools (Lovable, Replit, v0 and Vercel, Figma Make) and first-party apps all use the same Gateway API, MCP door and One Auth OAuth. First-party apps get no private route. Approval is a Platform-hosted page any host can link to.
+12. **Development, hosting and authority are separate** (ADR-2026-11-26-02). Any tool builds; Cloudflare hosts and deploys every first-party app and service; only the Platform holds authority. Tools never hold production Cloudflare credentials, never sign users in themselves, and keep no business database.
+13. **Six applications in three planes:** Workbench, Marketing, Docs (experience); Platform, Admin (control); Monitor (observability). Monitor only observes; changes go through Admin.
+14. **The Platform console is the live Lovable app** (`NirmalPrinceJ/archive-to-app-bridge-85`). **Do not deploy `apps/platform`**: it targets the same Worker and is frozen in the release plan and the deployment ownership registry.
+15. **Every deploy carries markers:** commit, branch and build ID in `/health`, and the Cloudflare version tag and message `<service>@<commit> build <id>`.
 
 ## Done
 

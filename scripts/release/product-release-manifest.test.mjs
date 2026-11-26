@@ -110,14 +110,18 @@ describe("product release manifest", () => {
       "human-workbench",
       "twin-workbench",
       "domain-workbenches",
-      "platform-console",
     ]) {
       assert.ok(manifest.surfaces.some((surface) => surface.id === surfaceId));
     }
     assert.deepEqual(
       manifest.externalSurfaces.map((surface) => [surface.id, surface.repository]),
-      [["corporate-marketing", "SpineInnovTech/spinemarketing"]]
+      [
+        ["corporate-marketing", "SpineInnovTech/spinemarketing"],
+        ["platform-console", "NirmalPrinceJ/archive-to-app-bridge-85"],
+        ["account-success-workbench", "NirmalPrinceJ/account-success"],
+      ]
     );
+    assert.equal(manifest.surfaces.some((surface) => surface.id === "platform-console"), false);
   });
 
   test("fails closed when a partial release has no prior immutable artifact", () => {

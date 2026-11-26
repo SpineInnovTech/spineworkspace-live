@@ -194,7 +194,8 @@ test("Tenants is standalone, maps the exact named environments, and precedes Gat
   assert.deepEqual(selectTargets(["services/tenants/src/api-keys.ts"]), ["tenants"]);
   assert.equal(releaseEnvironment("tenants", "prod"), "production");
   assert.equal(releaseEnvironment("tenants", "test"), "test");
-  assert.deepEqual(explicitReleaseTargets("gateway,platform,tenants"), ["tenants", "gateway", "platform"]);
+  assert.deepEqual(explicitReleaseTargets("gateway,tenants"), ["tenants", "gateway"]);
+  assert.throws(() => explicitReleaseTargets("gateway,platform,tenants"), /frozen/);
   assert.deepEqual(explicitReleaseTargets("gateway"), ["gateway"]);
   assert.deepEqual(validateReleaseTargetConfigs({ tenants: fixtureConfig("spineworkspace-tenants") }, "prod"), ["tenants: missing explicit env.production"]);
 });
@@ -845,14 +846,12 @@ test("validation-only exits without a marker; a planned failure emits FAILED", a
 });
 
 
-test("Platform is independently selected and ordered after selected Gateway without breaking the Web pair", () => {
-  assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), ["platform"]);
-  assert.deepEqual(releaseTarget("platform"), { type: "frontend", config: "apps/platform/wrangler.jsonc" });
-  assert.deepEqual(explicitReleaseTargets("platform"), ["platform"]);
-  assert.deepEqual(explicitReleaseTargets("platform,gateway,connector"), ["connector", "gateway", "platform"]);
-  assert.deepEqual(explicitReleaseTargets("platform,marketing,web"), ["web", "marketing", "platform"]);
-  for (const invalid of ["platform,web", "platform,marketing"]) assert.throws(() => explicitReleaseTargets(invalid), /coordinated release/);
-  const configs = readReleaseTargetConfigs(["web", "platform"], root);
+test("apps/platform is frozen: the Lovable Platform console serves platform.spineworkspace.com (ADR-2026-11-26-02)", () => {
+  assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), []);
+  assert.throws(() => releaseTarget("platform"), /frozen/);
+  for (const value of ["platform", "platform,gateway,connector", "platform,marketing,web"])
+    assert.throws(() => explicitReleaseTargets(value), /frozen/);
+  assert.equal(SERVICES.includes("platform"), false);
+  const configs = readReleaseTargetConfigs(["web"], root);
   assert.equal(configs.web.env.prod.routes.some(route => route.pattern === "platform.spineworkspace.com"), false);
-  assert.deepEqual(configs.platform.env.prod.routes, [{ pattern: "platform.spineworkspace.com", custom_domain: true }]);
 });

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-26 — Development, hosting and authority separated; Platform console is the Lovable app; apps/platform frozen
+
+- ADR-2026-11-26-02:
+  - any tool builds, Cloudflare hosts and deploys, the Platform alone holds authority;
+  - six applications in three planes (Workbench, Marketing and Docs; Platform and Admin; Monitor);
+  - an application lives where its development tool can edit it;
+  - the live Lovable app is the Platform console;
+  - one universal Workbench composes domains;
+  - two Workers Builds pipelines with one marker standard;
+  - Admin is hardened;
+  - Account Success is the first proof.
+- `apps/platform` is frozen as a release target, because it deploys to the same Worker as the live console. The release plan refuses it, it is no longer selected when its files change, `deployment-ownership.json` marks it not releasable, and the product release topology lists the console and Account Success as external surfaces.
+- `docs/evidence/2026-11-26/live-frontend-inventory.md` records what serves each host, the shared Worker, the missing deploy markers, the missing Workers Builds connections and both Lovable apps' Supabase tables.
+- `docs/operations/architecture-reuse-map.md` maps the target applications, packages, domains, registries, wiring ladder and markers to what exists: reuse, extract or build.
+- Proof: `node --test scripts/release/*.test.mjs` 379 passed; `check:deployment-policy` passed (27 units); `test:deployment-policy` 17 passed; deployable catalog valid.
+- Unproven: no Workers Builds connection or deploy was made; the first proof has not run.
+- Trace: SPINE-OPS, SPINE-DOC
+- Boundary: no deployed Worker, host, DNS or secret changed.
+- Evidence: docs/evidence/2026-11-26/live-frontend-inventory.md
+
 ## 2026-11-26 — Screen reference sources indexed
 
 - `docs/operations/screen-reference-sources.md` indexes the three Figma Make references by file hash. `SpinePlatform-main` (765 files) is the primary reference and the superset; `DesignSystem-main` and `Platform-figma-main` are earlier forks on the superseded Design Language v2. Each screen family is mapped to `apps/web`, `apps/platform`, `apps/admin` or `apps/marketing`, with what is not ported (Payload storage and sign-in, fixture data).
