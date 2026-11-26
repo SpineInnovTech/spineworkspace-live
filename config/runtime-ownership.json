@@ -7,15 +7,9 @@
     "gateway"
   ],
   "excludedFromPreview": [
-    "apps/auth",
-    "apps/one-access",
-    "apps/one-access-console",
     "apps/platform-console",
     "apps/platform",
-    "apps/connector",
-    "apps/activation",
     "apps/docs",
-    "apps/portfolio",
     "apps/desktop",
     "apps/mobile",
     "apps/mcp-servers"
@@ -113,7 +107,7 @@
     },
     {
       "hostname": "auth.spineworkspace.com",
-      "declaredOwner": "apps/auth",
+      "declaredOwner": "services/gateway",
       "previewRuntime": "none",
       "productionRuntime": "spineworkspace-gateway",
       "backend": "services/gateway",

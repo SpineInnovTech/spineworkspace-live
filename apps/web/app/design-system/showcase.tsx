@@ -1186,7 +1186,7 @@ function PatternsSection() {
               { name: "Workbench", app: "apps/web", density: "Comfortable", desc: "Primary workspace — accounts, work, KPIs" },
               { name: "Marketing", app: "apps/marketing", density: "Comfortable", desc: "Public site — 13 solution doors" },
               { name: "Platform Console", app: "apps/platform-console", density: "Compact", desc: "Admin — connectors, grants, matrix" },
-              { name: "One Access", app: "apps/auth", density: "Compact", desc: "Auth — tenant, environment, grants" },
+              { name: "One Access", app: "apps/web", density: "Compact", desc: "Sign-in, consent and onboarding pages" },
             ].map((s) => (
               <div key={s.name} className="flex items-center justify-between rounded-xl border bg-card px-4 py-3 shadow-sm">
                 <div>

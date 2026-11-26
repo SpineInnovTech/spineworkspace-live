@@ -1,6 +1,6 @@
 const EXPECTED_SHARED_HOSTS = new Map([
   ["www.spineworkspace.com", { surface: "public_marketing", owner: "apps/marketing" }],
-  ["auth.spineworkspace.com", { surface: "one_access", owner: "apps/auth" }],
+  ["auth.spineworkspace.com", { surface: "one_access", owner: "services/gateway" }],
   ["platform.spineworkspace.com", { surface: "platform_control_plane", owner: "apps/platform" }],
 ]);
 

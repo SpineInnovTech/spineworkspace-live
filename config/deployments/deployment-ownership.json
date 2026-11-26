@@ -629,18 +629,6 @@
     ],
     "apps": [
       {
-        "path": "apps/activation",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/auth",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/connector",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
         "path": "apps/desktop",
         "reason": "Electron app; its package scripts build local installers. No distribution pipeline in this repository."
       },
@@ -649,20 +637,8 @@
         "reason": "Expo app; no build or store distribution pipeline in this repository."
       },
       {
-        "path": "apps/one-access",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/one-access-console",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
         "path": "apps/platform-console",
         "reason": "Operator Console app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/portfolio",
-        "reason": "No deployment configuration or deployer in this repository."
       }
     ]
   }

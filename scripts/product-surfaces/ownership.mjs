@@ -7,7 +7,7 @@ const expected = {
   platform: ['apps/platform', 'tenant-workspace'],
   'platform-console': ['apps/platform-console', 'operator'],
   workbench: ['apps/web', 'membership-projection'],
-  identity: ['apps/auth', 'shared-platform'],
+  identity: ['services/gateway', 'shared-platform'],
   'design-system': ['packages/design-system', 'none'],
   marketing: ['apps/marketing', 'public'],
   documentation: ['apps/docs', 'public'],

@@ -66,12 +66,9 @@ case "$COMPONENT" in
   pages)
     [ "$ENVIRONMENT" != dev ] || fail "Frontend remote dev has no explicit isolated Worker mapping; use local development or the protected production lane"
     # Compatibility parameter name; the applications now publish Workers.
-    if [ "$PAGES_TARGET" = auth ]; then
-      [ "$DRY_RUN" = true ] || fail "auth has no supported standalone publish target"
-      pnpm --filter @spineworkspace/one-access-auth build
-    else
-      bash scripts/circleci/publish-frontend.sh "$PAGES_TARGET" "$ENVIRONMENT" "$DRY_RUN"
-    fi
+    # One Auth is served by the Gateway (auth.spineworkspace.com); there is no auth frontend to publish.
+    [ "$PAGES_TARGET" != auth ] || fail "auth is served by services/gateway; it has no frontend publish target"
+    bash scripts/circleci/publish-frontend.sh "$PAGES_TARGET" "$ENVIRONMENT" "$DRY_RUN"
     if [ "$DRY_RUN" = true ]; then rm -f /tmp/cc_release_planned; fi
     ;;
 

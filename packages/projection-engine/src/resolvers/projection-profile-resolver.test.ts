@@ -201,7 +201,7 @@ describe("Workbench host resolution", () => {
     expect(SHARED_HOSTS).toHaveLength(10);
     expect(SHARED_HOSTS.map((host) => [host.hostname, host.owner])).toEqual([
       ["www.spineworkspace.com", "apps/marketing"],
-      ["auth.spineworkspace.com", "apps/auth"],
+      ["auth.spineworkspace.com", "services/gateway"],
       ["connector.spineworkspace.com", "services/connector"],
       ["marketplace.spineworkspace.com", "services/marketplace-installation"],
       ["platform.spineworkspace.com", "apps/platform"],
