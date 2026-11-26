@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-26 — Dependency triage: Hono and Next.js advisories fixed; GitHub's 52 "critical" were scanner artefacts
+
+- **None of GitHub's 52 critical is installed.**
+  - 49 come from `package.json` files that declare `vitest` below 3.2.6, which the root overrides already lift to 3.2.7.
+  - 3 come from an unused standalone `services/mcp-connector/pnpm-lock.yaml`.
+  - The declarations are raised to `^3.2.7` and the stale lockfile is removed. No installed version changes.
+- **Production fixes:**
+  - Hono 4.13.11 and 4.13.14 → 4.13.22. This resolves five advisories, including middleware-bypass cases in
+    `RegExpRouter` and `mount()`.
+  - The second Next.js copy (16.4.1), auto-installed as `design-system`'s optional peer, is removed. This resolves seven
+    advisories.
+- Installed advisories go from 77 to 55 moderate and from 7 to 5 low; critical and high stay at 0.
+- Proof: frozen full install succeeds. `pnpm audit` reports 0 critical and 0 high. Gateway 1,780, MCP connector 498 and
+  Platform 995 tests pass; release and MCP scripts pass 401 of 401. `apps/web` passes 4,687, and its 12 failures are
+  identical on `main`.
+- Trace: SPINE-SEC, SPINE-OPS
+- Boundary: no runtime code changed. The remaining moderate advisories are planned by priority in the evidence note.
+  GitHub's high and moderate figures cannot be reconciled without Dependabot API access.
+- Evidence: docs/evidence/2026-11-26/dependency-vulnerability-triage.md
+
 ## 2026-11-26 — Six applications, the ecosystem layer and tenant-scoped connections decided; public packages are Apache-2.0; Perplexity on demand
 
 - [ADR-2026-11-26-03](canonical/adr/ADR-2026-11-26-03-six-applications-ecosystem-layer-tenant-connections.md) records
