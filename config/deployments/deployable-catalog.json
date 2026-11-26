@@ -238,17 +238,17 @@
       "notes": "Internal operator admin console; console.spineworkspace.com currently lacks DNS record."
     },
     {
-      "id": "operator-monitor",
-      "source": "apps/monitor",
-      "class": "operator-app",
-      "group": "Platform Operations",
-      "runtime": "monitor",
+      "id": "runtime-agentic-home",
+      "source": "apps/agentic-home",
+      "class": "product-runtime",
+      "group": "Agentic Home",
+      "runtime": "agentic-home",
       "release": "not-registered",
       "hosts": [
-        "monitor.spineworkspace.com"
+        "ai.spineworkspace.com"
       ],
       "lifecycle": "gap",
-      "notes": "Read-only architecture, wiring and runtime evidence for operators (ADR-2026-11-26-04); monitor.spineworkspace.com has no route."
+      "notes": "Agentic AI Workspace (ADR-2026-11-26-05): Twin, agents, tools, skills, workflows and memory. Established before its surfaces move from apps/web; ai.spineworkspace.com has no route and the app has no One Auth session yet."
     },
     {
       "id": "public-marketing",

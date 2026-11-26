@@ -8,7 +8,7 @@
   ],
   "excludedFromPreview": [
     "apps/admin",
-    "apps/monitor",
+    "apps/agentic-home",
     "apps/platform",
     "apps/docs"
   ],
