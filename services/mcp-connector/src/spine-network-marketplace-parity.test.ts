@@ -10,7 +10,7 @@ describe("Spine Network unified marketplace distribution", () => {
   const listing = root("../../../marketplace/apps/iw-spine-network.json") as {
     name: string; id: string; tools: string[];
   };
-  const server = root("../server.json") as { name: string; tools: Array<{name: string}> };
+  const server = root("../tool-manifest.json") as { name: string; tools: Array<{name: string}> };
 
   it("offers one Spine Network marketplace product using the existing technical id", () => {
     expect(listing.name).toBe("Spine Network");

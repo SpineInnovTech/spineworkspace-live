@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/auth",
+  "private": true,
   "version": "1.0.0",
   "description": "SpineWorkspace authentication layer — JWT, session, password hashing, identity resolution",
   "type": "module",

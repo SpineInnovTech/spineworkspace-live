@@ -148,5 +148,5 @@
       "description": "Get ranked impact analysis across the active window: what changed that actually matters, which direction each change is moving, and severity — ordered by effect on goals, KPIs, and work."
     }
   ],
-  "canonical_tools_manifest_note": "services/mcp-connector/server.json (authoritative schemas; names/descriptions mirrored here)"
+  "canonical_tools_manifest_note": "services/mcp-connector/tool-manifest.json (authoritative schemas; names/descriptions mirrored here)"
 }

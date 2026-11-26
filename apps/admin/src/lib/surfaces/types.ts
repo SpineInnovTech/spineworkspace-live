@@ -7,9 +7,9 @@
  * like a healthy zero.
  */
 
-import type { OperatorActor } from "@/lib/operator/authority";
-import type { SupportAccessState } from "@/lib/operator/support-access";
-import type { OperatorScope } from "@/lib/operator/roles";
+import type { OperatorActor } from "@spineworkspace/operator-auth/authority";
+import type { SupportAccessState } from "@spineworkspace/operator-auth/support-access";
+import type { OperatorScope } from "@spineworkspace/operator-auth/roles";
 
 export type SurfaceState = "ok" | "partial" | "empty" | "not-configured" | "unavailable";
 

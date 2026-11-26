@@ -3,7 +3,7 @@
 Canonical surfaces (do not duplicate):
 
 - MCP endpoint: `https://mcp.spineworkspace.com/mcp` (`iw-spine`, streamable-http, OAuth)
-- Canonical tool manifest: `services/mcp-connector/server.json` (29 tools —
+- Canonical tool manifest: `services/mcp-connector/tool-manifest.json` (29 tools —
   includes the continuity surface: `get_my_continuity`, `get_active_context`,
   `ask_twin`, `prepare_action`, `approve_action`, `store_in_spine`, …)
 - ChatGPT plugin manifest (live): `GET /.well-known/ai-plugin.json` (apps/web)
@@ -19,7 +19,7 @@ the one tool — never a second plugin.
 
 Per-host manifests in this directory are publish descriptors — each lists the
 full 29 tools inside the one Spine Network MCP surface (names + descriptions
-mirrored from `services/mcp-connector/server.json`; input/output schemas stay
+mirrored from `services/mcp-connector/tool-manifest.json`; input/output schemas stay
 canonical there, never re-declared).
 
 Roadmap: `spine-network-capability-inventory.md` is the proposed 69-family

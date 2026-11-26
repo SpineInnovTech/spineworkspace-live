@@ -6,6 +6,7 @@ const expected = {
   'headless-platform': ['services', 'shared-platform'],
   platform: ['apps/platform', 'tenant-workspace'],
   'platform-console': ['apps/admin', 'operator'],
+  monitor: ['apps/monitor', 'operator'], // ADR-2026-11-26-04: read-only operator evidence
   workbench: ['apps/web', 'membership-projection'],
   identity: ['services/gateway', 'shared-platform'],
   'design-system': ['packages/design-system', 'none'],

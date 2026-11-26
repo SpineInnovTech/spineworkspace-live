@@ -1,5 +1,5 @@
 import { Banner, Panel } from "@spineworkspace/design-system/primitives";
-import type { OperatorDenial } from "@/lib/operator/authority";
+import type { OperatorDenial } from "@spineworkspace/operator-auth/authority";
 
 const HEADINGS: Record<string, string> = {
   UNAUTHENTICATED: "Operator authentication required",

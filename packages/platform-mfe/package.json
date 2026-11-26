@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/platform-mfe",
+  "private": true,
   "version": "1.0.0",
   "description": "Reusable microfrontend: Platform — All features surface",
   "type": "module",

@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/descope-mcp",
+  "private": true,
   "version": "1.0.0",
   "description": "Descope MCP Server for SpineWorkspace - Authentication and Authorization",
   "main": "dist/index.js",

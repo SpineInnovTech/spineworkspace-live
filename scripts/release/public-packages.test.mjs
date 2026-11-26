@@ -7,6 +7,7 @@ import {
   inspectPackedPackage,
   inspectPrivatePackages,
   inspectServerJson,
+  inspectUnlistedPackages,
   loadRegistry,
 } from "./public-packages.mjs";
 
@@ -196,4 +197,25 @@ test("the registry is consistent with the repository", () => {
     readFileSync(new URL("../../packages/spine-network/package.json", import.meta.url), "utf8")
   );
   assert.deepEqual(inspectServerJson(network, server), []);
+});
+
+test("a workspace package off the public list must be private", () => {
+  const listed = { packages: [{ name: "@spineworkspace/sdk" }] };
+  const manifests = [
+    { path: "packages/sdk", manifest: { name: "@spineworkspace/sdk" } },
+    { path: "packages/kernel", manifest: { name: "@spineworkspace/kernel" } },
+    { path: "packages/db", manifest: { name: "@spineworkspace/db", private: true } },
+  ];
+  assert.deepEqual(inspectUnlistedPackages(listed, manifests), [
+    '@spineworkspace/kernel (packages/kernel) is not on the public list but its package.json lacks "private": true',
+  ]);
+});
+
+test("every workspace package in this repository is either public-listed or private", async () => {
+  const { readdirSync, existsSync } = await import("node:fs");
+  const registryFile = loadRegistry();
+  const manifests = readdirSync("packages")
+    .filter((name) => existsSync(`packages/${name}/package.json`))
+    .map((name) => ({ path: `packages/${name}`, manifest: JSON.parse(readFileSync(`packages/${name}/package.json`, "utf8")) }));
+  assert.deepEqual(inspectUnlistedPackages(registryFile, manifests), []);
 });

@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/rbac",
+  "private": true,
   "version": "1.0.0",
   "description": "Role-Based Access Control engine for SpineWorkspace",
   "main": "src/index.ts",

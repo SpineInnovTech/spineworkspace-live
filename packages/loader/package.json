@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/loader",
+  "private": true,
   "version": "0.1.0",
   "description": "SpineWorkspace Loader — data ingestion kernel for all data flows",
   "type": "module",

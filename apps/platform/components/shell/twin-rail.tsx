@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ActingAs, Button, Inspector, InspectorSection } from "@spineworkspace/design-system/primitives";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import type { ViewerFacts } from "./console-shell";
 
 /** A contextual entry into the same Twin Home, not a second session store. */
@@ -16,7 +17,7 @@ export function TwinRail({ viewer, onClose }: { viewer: ViewerFacts; onClose: ()
         <InspectorSection kind="state" title="Start or inspect an objective">
           <p className="text-sm leading-6">Twin Home brings objectives, recent runs and evidence together. Model responses are not external actions.</p>
           <Button asChild className="mt-4">
-            <Link href="/intelligence/twin" onClick={onClose}>Open Twin Home</Link>
+            <Link href={TWIN_HOME_ROUTE} onClick={onClose}>Open Twin Home</Link>
           </Button>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">Automatic attachment of the selected page or record is not yet bound. No page content is sent from this rail.</p>
         </InspectorSection>

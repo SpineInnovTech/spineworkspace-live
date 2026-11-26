@@ -10,12 +10,12 @@
  * client-side check.
  */
 
-import { denialResponse, requireScope, resolveOperator } from "@/lib/operator/authority";
+import { denialResponse, requireScope, resolveOperator } from "@spineworkspace/operator-auth/authority";
 import {
   createSupportSession,
   revokeSupportSession,
   type SupportAccessScope,
-} from "@/lib/operator/support-access";
+} from "@spineworkspace/operator-auth/support-access";
 import { loadIncidentTrace } from "@/lib/surfaces/incident-trace";
 import { SURFACE_BY_ID } from "@/lib/surfaces/registry";
 

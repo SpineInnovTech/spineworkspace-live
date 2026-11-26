@@ -7,8 +7,8 @@
  */
 
 import "server-only";
-import { readQuery, isDatabaseConfigured } from "./pool";
-import { OPERATOR_ROLES } from "@/lib/operator/roles";
+import { readQuery, isDatabaseConfigured } from "@spineworkspace/operator-auth/pool";
+import { OPERATOR_ROLES } from "@spineworkspace/operator-auth/roles";
 
 export interface IdentityInventory {
   configured: boolean;

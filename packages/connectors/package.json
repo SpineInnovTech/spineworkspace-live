@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/connectors",
+  "private": true,
   "version": "1.0.0",
   "description": "SpineWorkspace connectors for accounting, compliance, and business systems",
   "main": "src/index.ts",

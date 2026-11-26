@@ -99,11 +99,11 @@ describe("Console administrator sign-in", () => {
     expect(mocks.verifyCredential).not.toHaveBeenCalled();
   });
 
-  it("signs an operator in to the Control Board with host-only, strict cookies", async () => {
+  it("signs a platform owner in to the Console overview with host-only, strict cookies", async () => {
     mocks.verifyCredential.mockResolvedValue(admin("owner-tenant"));
     const response = await signIn({ credential: "Bearer a.b.c" });
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ authenticated: true, destination: "/control", platformOwner: true });
+    expect(await response.json()).toMatchObject({ authenticated: true, destination: "/overview", platformOwner: true });
     const cookies = cookiesOf(response);
     for (const name of [CONSOLE_CREDENTIAL_COOKIE, CONSOLE_STATE_COOKIE]) {
       const line = cookies[name].toLowerCase();
@@ -116,7 +116,7 @@ describe("Console administrator sign-in", () => {
     expect(cookies[CONSOLE_CREDENTIAL_COOKIE]).toContain(`${CONSOLE_CREDENTIAL_COOKIE}=a.b.c;`);
   });
 
-  it("keeps organization admins out of the operator Control Board and off foreign destinations", async () => {
+  it("keeps organization admins off the retired Control Board and foreign destinations", async () => {
     mocks.verifyCredential.mockResolvedValue(admin("customer-tenant"));
     const cases: [string | undefined, string][] = [
       [undefined, "/overview"],
@@ -129,6 +129,14 @@ describe("Console administrator sign-in", () => {
     for (const [next, destination] of cases) {
       const body = await (await signIn({ credential: "a.b.c", ...(next ? { next } : {}) })).json();
       expect(body).toMatchObject({ destination, platformOwner: false });
+    }
+  });
+
+  it("sends nobody, platform owners included, to the retired Control Board", async () => {
+    mocks.verifyCredential.mockResolvedValue(admin("owner-tenant"));
+    for (const next of ["/control", "/control/tenants"]) {
+      const body = await (await signIn({ credential: "a.b.c", next })).json();
+      expect(body).toMatchObject({ destination: "/overview", platformOwner: true });
     }
   });
 

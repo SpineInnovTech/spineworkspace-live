@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/model-gateway",
+  "private": true,
   "version": "0.1.0",
   "description": "Model Gateway - routes chat/completions to llama.cpp, Hugging Face, OpenAI, or any OpenAI-compatible provider",
   "main": "src/index.ts",

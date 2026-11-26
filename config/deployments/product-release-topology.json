@@ -78,6 +78,11 @@
       "id": "platform-control-board",
       "owner": "apps/admin",
       "reason": "No registered production release target or verified hostname."
+    },
+    {
+      "id": "operator-monitor",
+      "owner": "apps/monitor",
+      "reason": "No registered production release target or verified hostname."
     }
   ]
 }

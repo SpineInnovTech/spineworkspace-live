@@ -170,6 +170,6 @@ it("links workspace plans to decision review while retaining personal grant rest
   const html = renderToStaticMarkup(await ApprovalsPage());
   expect(html).toContain('href="/govern/approvals/xpl_review"');
   expect(html).toContain("Review restricted to the grant owner");
-  expect(html).toContain("/intelligence/twin?");
+  expect(html).toContain("/workspace/twin?");
   expect(html).not.toContain('href="/govern/approvals/xpl_personal"');
 });

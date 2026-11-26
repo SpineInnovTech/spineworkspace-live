@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/kernel",
+  "private": true,
   "version": "0.1.0",
   "description": "SpineWorkspace Kernel — unified connector for MCP, Spine, ADK, Orchestrator, Discovery, Tools, and Agents",
   "type": "module",

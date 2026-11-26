@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageHeader, PlatformBadge, StateSurface, unbound } from "@spineworkspace/design-system/primitives";
-import { CONTROL_NAV_GROUP, findDestination, type Binding } from "@/lib/navigation-catalog";
+import { findDestination, type Binding } from "@/lib/navigation-catalog";
 import { destinationIcon } from "@/lib/navigation-icons";
 
 /**
@@ -19,13 +19,12 @@ export function ConsoleCrumb({
   const match = findDestination(route);
   const group = match?.group;
   const dest = match?.destination;
-  const isControl = group?.id === CONTROL_NAV_GROUP.id;
   const showDestination = Boolean(dest && dest.route !== group?.route);
 
   return (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
-      <Link href={isControl ? "/control" : "/"} className="hover:text-foreground">
-        {isControl ? "Control Board" : "Platform"}
+      <Link href="/" className="hover:text-foreground">
+        Platform
       </Link>
       {group && group.route !== "/" ? (
         <>

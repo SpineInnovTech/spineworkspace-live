@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Panel, Badge } from "@spineworkspace/design-system/primitives";
 import {
-  CONTROL_NAV_GROUP,
   CUSTOMER_NAV_GROUPS,
   visibleGroupsForRole,
   type NavGroup,
@@ -24,8 +23,7 @@ export function UnifiedLauncher({ profile, surface = "customer-platform" }: Unif
     const customer = visibleGroupsForRole(CUSTOMER_NAV_GROUPS, profile).filter((group) =>
       surface === "customer-platform" ? true : group.surface === surface
     );
-    const control = surface === "internal-control" || profile === "admin" ? [CONTROL_NAV_GROUP] : [];
-    return [...customer, ...control];
+    return customer;
   }, [profile, surface]);
 
   const filtered = useMemo(() => {

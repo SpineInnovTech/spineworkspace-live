@@ -22,7 +22,7 @@ interface CatalogTool {
 }
 
 function loadPublicCatalog(): { name: string; tools: CatalogTool[] } {
-  const raw = readFileSync(resolve(REPO_ROOT, "services/mcp-connector/server.json"), "utf-8");
+  const raw = readFileSync(resolve(REPO_ROOT, "services/mcp-connector/tool-manifest.json"), "utf-8");
   return JSON.parse(raw);
 }
 
@@ -119,7 +119,7 @@ describe("P2.5: external-profile parity and anti-leakage", () => {
   it("the deprecated standalone server definition is retired; the remote runtime is the one definition", () => {
     // mcp/server.json (deprecated, quarantined) was archived on 2026-11-26; see docs/operations/archived-folders.md.
     expect(existsSync(resolve(REPO_ROOT, "mcp/server.json"))).toBe(false);
-    const remote = JSON.parse(readFileSync(resolve(REPO_ROOT, "services/mcp-connector/server.json"), "utf-8"));
+    const remote = JSON.parse(readFileSync(resolve(REPO_ROOT, "services/mcp-connector/tool-manifest.json"), "utf-8"));
     expect(remote.deprecated).not.toBe(true);
   });
 });

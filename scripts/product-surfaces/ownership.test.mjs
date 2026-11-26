@@ -16,6 +16,8 @@ test('keeps headless platform, customer UI, operator Console and Workbench as di
   assert.equal(byId['platform-console'].source, 'apps/admin');
   assert.equal(byId.workbench.source, 'apps/web');
   assert.equal(byId['platform-console'].authority, 'operator');
+  assert.equal(byId.monitor.source, 'apps/monitor');
+  assert.equal(byId.monitor.authority, 'operator');
   assert.equal(byId.platform.authority, 'tenant-workspace');
 });
 
@@ -31,18 +33,20 @@ test('rejects merged UI owners, a second shared implementation and customer oper
   assert.ok(validateOwnership(duplicate).length);
 });
 
-test('source layouts retain distinct authority and legacy operator navigation has no customer groups', async () => {
-  const [customer, legacy, operator] = await Promise.all([
+test('source layouts retain distinct authority, and the operator apps share one operator check', async () => {
+  const [customer, operator, monitor] = await Promise.all([
     readFile(path.join(root, 'apps/platform/app/(shell)/layout.tsx'), 'utf8'),
-    readFile(path.join(root, 'apps/platform/app/(control)/layout.tsx'), 'utf8'),
     readFile(path.join(root, 'apps/admin/src/app/(console)/layout.tsx'), 'utf8'),
+    readFile(path.join(root, 'apps/monitor/src/app/(monitor)/layout.tsx'), 'utf8'),
   ]);
   assert.match(customer, /await getViewer\(/);
   assert.match(customer, /operatorConsoleNavigation\(process\.env\.PLATFORM_CONSOLE_URL\)/);
   assert.doesNotMatch(customer, /CONTROL_NAV_GROUP/);
-  assert.match(legacy, /await requirePlatformOwner\(/);
-  assert.match(legacy, /groups=\{\[\]\}/);
-  assert.doesNotMatch(legacy, /CUSTOMER_NAV_GROUPS/);
-  assert.match(operator, /await resolveOperatorForPage\(/);
-  assert.match(operator, /if \(!resolution\.ok\)/);
+  // The legacy Control Board left Platform (ADR-2026-11-26-04).
+  await assert.rejects(readFile(path.join(root, 'apps/platform/app/(control)/layout.tsx'), 'utf8'));
+  for (const layout of [operator, monitor]) {
+    assert.match(layout, /@spineworkspace\/operator-auth\/server-session/);
+    assert.match(layout, /await resolveOperatorForPage\(/);
+    assert.match(layout, /if \(!resolution\.ok\)/);
+  }
 });
