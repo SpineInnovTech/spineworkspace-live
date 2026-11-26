@@ -4,4 +4,4 @@
 - [Shared integration proof](shared-integration-proof.md) — connection state must agree across Platform and Workbench; rendering alone is not functional evidence.
 - [Reconciling architecture sources](architecture-reconciliation.md) — the supplied target differs from older frontend decisions; verify the latest canonical repository before migration.
 - [Nested monorepo installs](pnpm-import-setup.md) — run pnpm from the imported source root to avoid changing the Replit scaffold lockfiles.
-- [Figma-to-deployment model](figma-deployment-direction.md) — Figma Make authors UI, GitHub stays canonical; start with a verified Figma→GitHub→Replit bridge.
+- [Figma and screen references](figma-deployment-direction.md) — GitHub stays canonical; use SpinePlatform-main as the primary screen reference and canonical design-system tokens.
