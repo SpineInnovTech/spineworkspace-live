@@ -3456,12 +3456,59 @@
       "additionalProperties": true
     },
     "ConnectorCatalogResponse": {
-      "type": "array",
-      "description": "Connector descriptors available for onboarding. Contains no credentials and no connection identifiers.",
-      "items": {
-        "type": "object",
-        "additionalProperties": true
-      }
+      "type": "object",
+      "description": "Connector descriptors available for onboarding, plus the published marketplace (external apps, AI hosts and MCP servers; Spine's internal MCP, accelerators and tools). Contains no credentials and no connection identifiers; a listing is never a connection.",
+      "required": [
+        "connectors",
+        "total",
+        "catalogSize",
+        "accelerators",
+        "mcpServers",
+        "mcpTools",
+        "marketplace"
+      ],
+      "properties": {
+        "connectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "catalogSize": {
+          "type": "integer"
+        },
+        "accelerators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "mcpServers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "mcpTools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "marketplace": {
+          "type": "object",
+          "description": "spine-marketplace.v1: external { categories, apps, aiHosts, mcpServers }, internal { spineNetwork, accelerators, mcpTools, capabilities }, counts.",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
     },
     "ConnectorListResponse": {
       "type": "object",
@@ -15138,7 +15185,7 @@
         "breakingChangePolicy": "Additive only within apiVersion v1."
       },
       "evidence": {
-        "handler": "services/gateway/src/index.ts#fetch (spine-network \u2192 MCP connector)",
+        "handler": "services/gateway/src/index.ts#fetch (spine-network → MCP connector)",
         "owner": "knowledge",
         "stateWriter": "none (read)",
         "readback": "POST /api/v1/spine-network/{operation}",
@@ -18618,8 +18665,8 @@
       "stability": "additive",
       "method": "GET",
       "path": "/api/v1/continuity-console",
-      "summary": "Read the current actor\u2019s Work continuity in the selected workspace.",
-      "description": "Read the current actor\u2019s Work continuity in the selected workspace.",
+      "summary": "Read the current actor’s Work continuity in the selected workspace.",
+      "description": "Read the current actor’s Work continuity in the selected workspace.",
       "access": {
         "authentication": "bearer",
         "tenantScoped": true,
@@ -18691,7 +18738,7 @@
         "owner": "pipeline",
         "stateWriter": "Durable scoped owner ledger",
         "readback": "/api/v1/continuity-console",
-        "projection": "Read the current actor\u2019s Work continuity in the selected workspace."
+        "projection": "Read the current actor’s Work continuity in the selected workspace."
       },
       "sdk": null
     },
@@ -19306,8 +19353,8 @@
       "stability": "additive",
       "method": "GET",
       "path": "/api/v1/activation/personal/hubspot",
-      "summary": "List the current actor\u2019s personal company intakes.",
-      "description": "List the current actor\u2019s personal company intakes.",
+      "summary": "List the current actor’s personal company intakes.",
+      "description": "List the current actor’s personal company intakes.",
       "access": {
         "authentication": "bearer",
         "tenantScoped": true,
@@ -19395,7 +19442,7 @@
         "owner": "pipeline",
         "stateWriter": "Scoped intake ledger and canonical event receipt",
         "readback": "/api/v1/activation/personal/hubspot/{activationId}",
-        "projection": "List the current actor\u2019s personal company intakes."
+        "projection": "List the current actor’s personal company intakes."
       },
       "sdk": null
     },
@@ -22127,7 +22174,7 @@
       "stability": "additive",
       "method": "DELETE",
       "path": "/api/v1/personal-continuity/{recordId}",
-      "summary": "Forget an owned note\u2019s content",
+      "summary": "Forget an owned note’s content",
       "description": "Verified product session, exact expected workspace and current Personal context are required. Machine keys and host principals are refused. Notes are explicit human input, never canonical business authority or automatically captured AI answers. Forgetting clears content and retains minimal provenance. Command acknowledgement requires independent readback before UI completion.",
       "access": {
         "authentication": "bearer",

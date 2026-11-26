@@ -212,3 +212,48 @@ export const CURATED_CONNECTORS: readonly CuratedConnector[] = [
   {"id":"bigcommerce","name":"BigCommerce","category":"Commerce and logistics","departments":["Supply Chain"],"domains":["founder-business-ops"],"composio":null,"direct":true,"liveRead":false,"vetting":"listed"},
   {"id":"shiprocket","name":"Shiprocket","category":"Commerce and logistics","departments":["Supply Chain"],"domains":["founder-business-ops"],"composio":null,"direct":true,"liveRead":false,"vetting":"listed"},
 ];
+
+/** Connected AI Hosts placement (ADR-2026-11-25-02). A host connects through Spine Network MCP and One Auth. */
+export interface CuratedAiHost {
+  id: string;
+  name: string;
+}
+
+export const CURATED_AI_HOSTS: readonly CuratedAiHost[] = [
+  {"id":"chatgpt","name":"ChatGPT"},
+  {"id":"claude","name":"Claude"},
+  {"id":"gemini","name":"Gemini"},
+  {"id":"cursor","name":"Cursor"},
+  {"id":"github-copilot","name":"GitHub Copilot"},
+  {"id":"microsoft-365-copilot","name":"Microsoft 365 Copilot"},
+  {"id":"windsurf","name":"Windsurf"},
+  {"id":"perplexity","name":"Perplexity"},
+  {"id":"grok","name":"Grok"},
+];
+
+/** MCP Marketplace placement (ADR-2026-11-25-02): third-party MCP servers, none registered yet. */
+export interface CuratedMcpServer {
+  id: string;
+  name: string;
+  /** The curated connector this server belongs to, when there is one. */
+  linkedConnector: string | null;
+  vetting: CuratedVetting;
+}
+
+export const CURATED_MCP_SERVERS: readonly CuratedMcpServer[] = [
+  {"id":"filesystem-mcp","name":"Filesystem","linkedConnector":null,"vetting":"to-review"},
+  {"id":"fetch-mcp","name":"Fetch","linkedConnector":null,"vetting":"to-review"},
+  {"id":"memory-mcp","name":"Memory","linkedConnector":null,"vetting":"to-review"},
+  {"id":"github-mcp","name":"GitHub","linkedConnector":"github","vetting":"to-review"},
+  {"id":"slack-mcp","name":"Slack","linkedConnector":"slack","vetting":"to-review"},
+  {"id":"postgresql-mcp","name":"PostgreSQL","linkedConnector":"postgresql","vetting":"to-review"},
+  {"id":"brave-search-mcp","name":"Brave Search","linkedConnector":null,"vetting":"to-review"},
+  {"id":"sentry-mcp","name":"Sentry","linkedConnector":"sentry","vetting":"to-review"},
+  {"id":"notion-mcp","name":"Notion","linkedConnector":"notion","vetting":"to-review"},
+  {"id":"stripe-mcp","name":"Stripe","linkedConnector":"stripe","vetting":"to-review"},
+  {"id":"playwright-mcp","name":"Playwright","linkedConnector":null,"vetting":"to-review"},
+  {"id":"hex-mcp","name":"Hex","linkedConnector":"hex","vetting":"to-review"},
+  {"id":"bigquery-mcp","name":"BigQuery","linkedConnector":"bigquery","vetting":"to-review"},
+  {"id":"coupler-mcp","name":"Coupler.io","linkedConnector":"coupler","vetting":"to-review"},
+  {"id":"cdata-mcp","name":"CData Connect AI","linkedConnector":"cdata","vetting":"to-review"},
+];
