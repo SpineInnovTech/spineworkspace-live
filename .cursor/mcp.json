@@ -1,13 +1,8 @@
 {
-  "_comment": "Cloud Agent MCP surface. Secrets resolve from Cursor environment secrets (INFISICAL_TOKEN) or Infisical iw-providers via the infisical MCP. Canonical registry: config/capabilities/mcp-global.json.",
+  "_comment": "Cursor project MCP surface. First-party Spine tools connect through the published door iw-spine (OAuth, no static bearer). Internal Pool workers stay off the public edge and are not separate Cursor servers. Docs search is spineworkspace-docs. Canonical registry: config/capabilities/mcp-global.json.",
   "mcpServers": {
     "iw-spine": {
-      "url": "https://mcp.spineworkspace.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${DESCOPE_HOST_KEY_CURSOR}",
-        "X-Tenant-ID": "${env:SPINE_TENANT_ID:-dev}",
-        "X-Organization-ID": "${env:SPINE_ORGANIZATION_ID:-spineworkspace}"
-      }
+      "url": "https://mcp.spineworkspace.com/mcp"
     },
     "github": {
       "url": "https://api.githubcopilot.com/mcp/"
