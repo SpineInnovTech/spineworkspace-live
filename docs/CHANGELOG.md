@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-26 — Platform console build lands on main; Platform Home shows only live values; Next.js 16.4.6
+
+- Brings `cursor/platform-shell-keyboard-6359` (#859) to `main`: Platform Home (S026), the Integration Manager KPI strip and connection detail, approval detail with its authority chain, Govern wiring, the screen catalog and the local browser proofs against the mock Gateway in `.cursor/`.
+- Fix: Platform Home no longer shows invented values (connected systems, approvals, uptime, charts, alerts). It shows five KPIs read from the Board overview, with a dash when a value cannot be read, the Gateway-backed overview cards and the live approval queue. `platform-home-fixture.ts` is removed.
+- Fix: the dev-only fixture sign-in signs with `PLATFORM_CONSOLE_FIXTURE_SECRET`, never with `IW_ONBOARDING_SECRET`, which signs real console sessions.
+- Next.js 16.4.1 → 16.4.6 in `apps/platform`, `apps/docs`, `apps/marketing`, `apps/platform-console` and `packages/ui`, matching `apps/web` (#854, security advisory).
+- `nav-phase-b-clean` merged for history; its navigation catalog was already on `main`.
+- Proof: vitest `apps/platform` 166 files, 990 tests passed (with `packages/sdk` built); `tsc --noEmit` 0 errors; `next build` exits 0 for Platform, Docs and Marketing.
+- Unproven: not rendered against a deployed Gateway; Cloudflare builds not run.
+- Trace: SPINE-UI, SPINE-AUTH
+- Boundary: no Gateway, binding, secret value or deployment change.
+- Evidence: n/a
+
 ## 2026-11-26 — Consolidation and final state (ADR-2026-11-26-01)
 
 - ADR-2026-11-26-01: `SpineInnovTech/spineworkspace-live` is the only canonical repository and `main` its only long-lived branch; the other repositories are reference sources harvested by asset type. `apps/` holds only the five frontends, with a disposition for every other folder. Every client (AI hosts, builder tools, applications a team already uses, first-party apps) uses the same Gateway API, MCP door and One Auth OAuth; first-party apps get no private route; approval is a Platform-hosted page.
