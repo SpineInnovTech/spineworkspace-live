@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Transitional seed (URL-P2-A) — legacy catalog YAML; marketplace JSON + platform-bindings are packaging SSOT. */
-import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "./lib/connector-seed-catalog";
+import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "../lib/connector-seed-catalog";
 
 interface Connector {
   id: string;

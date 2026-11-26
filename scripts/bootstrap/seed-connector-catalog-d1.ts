@@ -1,10 +1,6 @@
 #!/usr/bin/env node
-/**
- * Seed spine_connector_catalog table in D1 from the YAML catalog.
- * Transitional seed (URL-P2-A) — SSOT: capability-registry + connector D1; not for runtime imports.
- */
-
-import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "./lib/connector-seed-catalog";
+/** Transitional seed (URL-P2-A) — see seed-connector-catalog.ts header; SSOT is capability-registry + D1. */
+import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "../lib/connector-seed-catalog";
 
 interface Connector {
   id: string;
@@ -30,32 +26,9 @@ function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
   lines.push(SEED_SOURCE_COMMENT);
   lines.push(
-    "-- Run against D1: npx wrangler d1 execute spineworkspace-spine-staging --remote --file=seed-d1.sql"
+    "-- Run against D1: npx wrangler d1 execute connector_catalog --remote --file=seed-d1.sql"
   );
   lines.push("");
-
-  // Create table if not exists
-  lines.push(`
-CREATE TABLE IF NOT EXISTS spine_connector_catalog (
-  connector_id TEXT PRIMARY KEY,
-  key TEXT UNIQUE,
-  name TEXT NOT NULL,
-  category TEXT NOT NULL,
-  provider TEXT NOT NULL,
-  auth_type TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'available',
-  logo_url TEXT,
-  description TEXT,
-  documentation_url TEXT,
-  supported_entities_jsonb TEXT,
-  event_types_jsonb TEXT DEFAULT '[]',
-  capabilities_jsonb TEXT,
-  sync_config_jsonb TEXT,
-  fields_jsonb TEXT,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-`);
 
   for (const c of connectors) {
     const supportedEntities = JSON.stringify(c.supported_entities || []);
@@ -63,7 +36,6 @@ CREATE TABLE IF NOT EXISTS spine_connector_catalog (
     const syncConfig = JSON.stringify(c.sync_config || {});
     const fields = JSON.stringify(c.fields || []);
 
-    // key = provider, but must be unique — suffix duplicates with connector_id
     const providerCount = connectors.filter((x) => x.provider === c.provider).length;
     const key = providerCount > 1 ? `${c.provider}:${c.id}` : c.provider;
 
@@ -102,9 +74,7 @@ CREATE TABLE IF NOT EXISTS spine_connector_catalog (
       `'${escapeSql(fields)}'`,
     ];
 
-    lines.push(
-      `INSERT INTO spine_connector_catalog (${cols.join(", ")}) VALUES (${vals.join(", ")})`
-    );
+    lines.push(`INSERT INTO connector_catalog (${cols.join(", ")}) VALUES (${vals.join(", ")})`);
     lines.push(`  ON CONFLICT (connector_id) DO UPDATE SET`);
     lines.push(`    key = EXCLUDED.key,`);
     lines.push(`    name = EXCLUDED.name,`);
@@ -124,7 +94,6 @@ CREATE TABLE IF NOT EXISTS spine_connector_catalog (
     lines.push("");
   }
 
-  // No COMMIT needed for D1 - statements execute individually
   return lines.join("\n");
 }
 

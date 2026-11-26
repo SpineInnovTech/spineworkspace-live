@@ -20,7 +20,7 @@
  *
  * Usage:
  *   wrangler dev --remote --env prod   (services/integration-management-mcp)
- *   SERVICE_SECRET=… node scripts/seed-customer-zero-registry.mjs
+ *   SERVICE_SECRET=… node scripts/bootstrap/seed-customer-zero-registry.mjs
  *
  * spine.connection_binding has no registry API endpoint (read-only via
  * listBindings); those rows are applied via SQL — see BINDING_SQL printed by
@@ -30,7 +30,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BASE = process.env.REGISTRY_BASE_URL ?? "http://127.0.0.1:8790";
 const SERVICE_SECRET = process.env.SERVICE_SECRET;
 const TENANT = "iw-customer-zero";

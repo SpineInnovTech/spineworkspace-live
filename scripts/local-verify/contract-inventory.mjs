@@ -58,7 +58,7 @@ for (const service of SERVICES) {
 // Gateway binding declarations vs. mesh membership.
 const gatewayToml = readFileSync(join(root, "services/gateway/wrangler.toml"), "utf8");
 const declaredBindings = [...gatewayToml.matchAll(/^\[\[services\]\]\s*\nbinding\s*=\s*"([A-Z_]+)"/gm)].map((m) => m[1]);
-const meshScript = readFileSync(join(root, "scripts/local-dev-mesh.sh"), "utf8");
+const meshScript = readFileSync(join(root, "scripts/bootstrap/local-dev-mesh.sh"), "utf8");
 const meshedServices = [...meshScript.matchAll(/^  "([a-z-]+):\d+:/gm)].map((m) => m[1]);
 
 const out = {

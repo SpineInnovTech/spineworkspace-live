@@ -4,7 +4,7 @@
  * `config/capabilities/capability-registry.json` + connector D1. Do not import this
  * path from apps/services/packages — enforced by `check-developer-entry-points-alignment`.
  */
-import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "./lib/connector-seed-catalog";
+import { loadSeedCatalog, SEED_SOURCE_COMMENT } from "../lib/connector-seed-catalog";
 
 interface Connector {
   id: string;
