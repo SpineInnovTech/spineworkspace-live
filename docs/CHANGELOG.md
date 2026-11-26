@@ -7,8 +7,11 @@
   - six applications: `platform`, `web`, `admin`, `monitor`, `marketing` and `docs`. `apps/platform` is the customer
     Platform console again, but stays frozen until it matches the live Lovable console;
   - the eight parts the repository must carry, each with one canonical home;
-  - connectors and MCP servers are provisioned per organization, not per user;
+  - connectors and MCP servers are organization-scoped by default. User-delegated OAuth is used only where required,
+    and organization activation never opens employees' private mailboxes or calendars;
   - the package boundaries and the single external plugin, Spine Network.
+  - one release authority per hostname, and no app moves before existing deployments are reconciled;
+  - one secret manager, and no blind clean-up of the inventory.
 - [`docs/operations/ecosystem-inventory.md`](operations/ecosystem-inventory.md) measures the repository against the
   founder's configuration pack:
   - 19 external tools used in code are in no registry;

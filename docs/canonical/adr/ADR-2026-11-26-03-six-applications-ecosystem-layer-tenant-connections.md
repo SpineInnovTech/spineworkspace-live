@@ -8,7 +8,10 @@
 - the SpineWorkspace ecosystem configuration pack;
 - "the repo should have the connectors and MCP marketplace, host connectors, packages, integrations, MCP servers,
   MCP registries, everything the codebase needs to execute, and the secret manager";
-- "connectors and MCPs accessible and deployed per tenant or org and not per user".
+- "connectors and MCPs accessible and deployed per tenant or org and not per user";
+- the founder's answers, the same day, to the open questions: application moves, organization-wide mailbox and
+  calendar, licensing, the private registry, the npm namespace, Perplexity, the secret manager, Descope and stray
+  Workers.
 
 **Amends:**
 
@@ -58,8 +61,10 @@ the organization rather than to the individual.
    - **`apps/admin` is built from `apps/platform-console`** and the legacy Control Board routes in `apps/platform`.
    - **`apps/monitor` is built from the architecture and estate pages** in `apps/platform`.
    - **The corporate website stays in its own repository.**
-   - **The apps outside this table are listed in the inventory with a proposed destination.** No app is moved or retired
-     without approval.
+   - **Each production hostname has exactly one release authority.** Lovable and this repository never independently
+     overwrite the same production application.
+   - **Existing deployments are reconciled before anything moves.** No application is moved, renamed or retired until
+     that is done. The out-of-plan apps are listed in the inventory with a proposed destination, for decision then.
 
 2. **The repository carries the whole ecosystem, each part with one canonical home.** Existing registries are extended,
    never duplicated.
@@ -78,25 +83,37 @@ the organization rather than to the individual.
    A validation gate fails when the code uses an external service, credential or MCP server that these homes do not
    declare.
 
-3. **Connectors and MCP servers are provisioned per organization, not per user.**
-   - An authorized administrator installs a connector or MCP server once for the organization: the tenant, optionally
+3. **Connectors and MCP servers are organization-scoped by default.**
+   - An authorized administrator activates a connector or MCP server once for the organization: the tenant, optionally
      narrowed to a workspace.
    - The credential is an organization credential, held by the secret manager or the broker. The connection records only
      a reference to it.
-   - Members use the organization's connections according to their role and the capability policy.
+   - Every organization gets its own:
+     - connector bindings;
+     - isolated tenant MCP Pool;
+     - enabled tools and capabilities;
+     - credential references and policies;
+     - synchronization configuration;
+     - usage quotas and audit records.
+   - The implementations are shared infrastructure. No Worker or MCP server is provisioned per user.
+   - Members inherit the organization's capabilities through One Auth, role, workspace, domain, account scope and the
+     provider's own permissions.
    - Every call is still authorized against the caller's identity, membership, capability and operation (ADR-2026-11-12-02
-     decision 4). Identity stays per person, through One Auth.
-   - Spine offers no per-user installations. The `subject` field of a platform-managed connection is `organization`.
-   - The existing user-subject routes are migrated to organization installations or retired:
+     decision 4).
+   - **User-delegated OAuth is used only where it is required.** The default `subject` of a platform-managed connection
+     is `organization`.
+   - The existing user-subject routes are reconciled to this rule. Each is kept only where user delegation is required,
+     and otherwise becomes an organization activation:
      - the Marketplace's `personal-managed` and `personal-key` routes;
      - the per-user HubSpot authorization;
      - Account Success's per-user connector.
-   - The tenant MCP Pool is the only place a tenant's MCP servers run, with one pool per tenant.
    - Connections that live inside a customer's own AI host follow that host's model. Spine stores only the delegation
      reference and authorizes its own capabilities per tenant.
-   - For providers whose data is personal (mailbox, calendar), the organization installation uses the provider's
-     administrator-consented organization grant. A provider without one is not offered until a decision is recorded for
-     it.
+   - **Mailbox and calendar.**
+     - The organization activates Google Workspace or Microsoft 365 once.
+     - Each user's access follows the actual mailbox, calendar, record and provider permissions. Calendar access uses
+       calendar-specific permissions.
+     - Organization activation never grants access to every employee's private communications.
 
 4. **Package boundaries.**
    - **Public, Apache-2.0, after a source and dependency licence review:**
@@ -106,7 +123,13 @@ the organization rather than to the individual.
      - `iw-spine-network`, which keeps its existing npm identity.
    - **Private or workspace-only, proprietary:** `@spineworkspace/design-system`, `@spineworkspace/spine-schema` and
      every other package.
-   - The publish script refuses anything outside the allowlist, and any public package without a licence.
+   - **Private packages reach external projects only through an authenticated private registry.**
+   - **Namespace:** `@spineworkspace`, subject to verifying ownership on npm.
+   - **The publish script enforces this.** It refuses anything outside the allowlist, and any public package without a
+     licence.
+   - **Package boundaries are not npm publications.** Infrastructure, identity, secret-manager, MCP-registry,
+     observability, topology, deployment, release, security and evidence modules are reconciled against existing
+     packages, using subpath exports where possible. Privileged implementations stay private or workspace-only.
 
 5. **Distribution.**
    - **Spine Network is the one external plugin,** over one remote MCP endpoint: `https://mcp.spineworkspace.com/mcp`.
@@ -115,7 +138,8 @@ the organization rather than to the individual.
    - **Every target is tracked through the same states:** defined → built → published or deployed → discoverable →
      installed → authorized → verified.
 
-6. **Engineering MCP.** Perplexity loads on demand, not in every agent session.
+6. **Engineering MCP.** Perplexity loads on demand in engineering sessions. Its product capability stays discoverable
+   through the global catalog.
 
 7. **Domains.** The 13 `BUSINESS_DOMAINS` in `packages/workbench-config` are the domain registry. The configuration
    pack's descriptive names (for example `executive-strategy`) are labels. The existing IDs stay, because routes and
@@ -125,16 +149,42 @@ the organization rather than to the individual.
    authorized operation, end to end, with its trace. Configuration, reachability, an HTTP 401 or a test count is not
    enough.
 
+9. **One secret manager.**
+   - Infisical, Cloudflare Worker secrets, CI credentials and provider authorizations are consolidated behind one
+     server-side secret-resolution path.
+   - Credential scopes stay separate: engineering, platform, runtime, organization and delegated-user.
+   - Git holds only references and approved metadata.
+   - No credential reaches frontend packages, customer AI hosts or unauthorized coding agents.
+
+10. **Reconcile, never clean up blindly.**
+    - Legacy Descope is migrated to One Auth under control, not removed blindly.
+    - A stray Worker's ownership, traffic and consumers are established before it is removed.
+    - Workers are not deleted, credentials rotated, databases migrated or dependencies upgraded in bulk merely to tidy
+      an inventory.
+
 ## Consequences
 
-Work proceeds in this order, one pull request each:
+This record ships with the ecosystem and infrastructure inventories, Perplexity on demand and the publication
+allowlist. The rest proceeds as consolidation and verification, not new infrastructure, in priority order:
 
-1. this record and the inventory, Perplexity on demand, and the publication allowlist;
-2. integration and secret coverage: the provider registry and secrets registry are completed from a scan of the code,
-   with the validation gate;
-3. organization-scoped connections in the Gateway, the Marketplace routes and the connection registry;
-4. one host list, one `server.json`, One Auth in place of the Descope host keys;
-5. the application moves (`apps/admin`, `apps/monitor`, out-of-plan apps), once the move list is approved.
+- **P0:**
+  - triage the dependency vulnerabilities GitHub reports (52 critical);
+  - one working validation and deployment pipeline;
+  - Infisical access;
+  - one release authority for `platform.spineworkspace.com`;
+  - the `hub-controller-api` readiness dependency.
+- **P1:**
+  - the Admin hostname under version control;
+  - disaster-recovery backup proof;
+  - stray and undeployed Workers;
+  - One Auth in place of Descope;
+  - the Bitbucket mirror;
+  - verification of the external services that have not been checked live.
+- **Throughout:**
+  - machine-readable inventories derived from the existing definitions and live discovery, for Admin and Monitor;
+  - provider and secret coverage with a validation gate;
+  - organization-scoped connections;
+  - one host list and one `server.json`.
 
 Live proof needs credentials this repository does not hold:
 
@@ -144,6 +194,8 @@ Live proof needs credentials this repository does not hold:
 
 ## Not decided here
 
-- The destination of `apps/desktop`, `apps/mobile`, `apps/vercel-connect` and `apps/vercel-gateway`.
+- The destination of `apps/desktop`, `apps/mobile`, `apps/vercel-connect` and `apps/vercel-gateway`, after the
+  deployment reconciliation.
 - The fate of the six UI packages that no code imports.
+- The private registry to use.
 - The order in which the remaining Lovable applications adopt the published packages.
