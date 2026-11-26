@@ -215,5 +215,17 @@ if len(sys.argv) > 4:
           "  /** Can run a live read today (Google Drive, Google Calendar). */", "  liveRead: boolean;", "  vetting: CuratedVetting;", "}", "",
           f'export const CURATED_CATALOG_DATE = "{doc["curatedAt"]}";',
           "export const CURATED_CATEGORIES: readonly string[] = " + json.dumps(order, ensure_ascii=False) + ";",
-          "export const CURATED_CONNECTORS: readonly CuratedConnector[] = [", *[f"  {r}," for r in rows], "];", ""]
+          "export const CURATED_CONNECTORS: readonly CuratedConnector[] = [", *[f"  {r}," for r in rows], "];", "",
+          "/** Connected AI Hosts placement (ADR-2026-11-25-02). A host connects through Spine Network MCP and One Auth. */",
+          "export interface CuratedAiHost {", "  id: string;", "  name: string;", "}", "",
+          "export const CURATED_AI_HOSTS: readonly CuratedAiHost[] = [",
+          *[f"  {json.dumps({'id': re.sub(r'[^a-z0-9]+', '-', h['name'].lower()).strip('-'), 'name': h['name']}, ensure_ascii=False, separators=(',', ':'))}," for h in doc["aiHosts"]],
+          "];", "",
+          "/** MCP Marketplace placement (ADR-2026-11-25-02): third-party MCP servers, none registered yet. */",
+          "export interface CuratedMcpServer {", "  id: string;", "  name: string;",
+          "  /** The curated connector this server belongs to, when there is one. */", "  linkedConnector: string | null;",
+          "  vetting: CuratedVetting;", "}", "",
+          "export const CURATED_MCP_SERVERS: readonly CuratedMcpServer[] = [",
+          *[f"  {json.dumps({'id': m['id'], 'name': m['name'], 'linkedConnector': m['linkedConnector'], 'vetting': m['vetting']}, ensure_ascii=False, separators=(',', ':'))}," for m in doc["mcpServers"]],
+          "];", ""]
     open(sys.argv[4], "w").write("\n".join(ts))

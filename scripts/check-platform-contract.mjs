@@ -172,6 +172,7 @@ const INTERNAL_PRE_AUTH_ROUTES = {
   "/api/v1/integrations/callback": "provider OAuth callback, public by design",
   "/api/v1/integrations/callback/": "provider OAuth callback, public by design",
   "/api/v1/platform/effective-config/health": "internal config boot health",
+  "/api/v1/recovery/memberships": "one-time membership recovery before membership exists; Tenants verifies the offline-signed approval",
   "/api/v1/public/contact": "public marketing form",
   "/api/v1/public/newsletter": "public marketing form",
   "/config/mcp-server": "MCP gate sub-path",

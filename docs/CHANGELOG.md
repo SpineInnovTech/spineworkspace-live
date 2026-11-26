@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-26 — Marketplace published through the Gateway: external and internal
+
+- `GET /api/v1/connectors/catalog` (public) now carries `marketplace` (`spine-marketplace.v1`), additive within API v1:
+  - **External:** the 191 curated apps in 25 categories, each with its connection routes (Spine connector, Composio one-click, Composio with your own key) or `not_available_yet`; the 9 Connected AI Hosts; the 15 third-party MCP servers, none registered yet.
+  - **Internal:** Spine Network MCP (OAuth endpoint), Spine's accelerators and MCP tool bundles. Capabilities are resolved per workspace for a signed-in member and are not listed publicly.
+
+  Every frontend reads this one catalog: the Lovable Platform console, the Workbench, docs and customer apps. A listing is never a connection.
+- `scripts/connectors/curate-catalog.py` also emits `CURATED_AI_HOSTS` and `CURATED_MCP_SERVERS` into `packages/connectors/src/curated-catalog.ts`. Regenerated; the JSON and the review document are unchanged byte for byte.
+- Contract: `ConnectorCatalogResponse` was published as an array but has always been an object. It now lists its sections, including `marketplace`.
+- Contract: the platform contract check was failing on `main`, because `/api/v1/recovery/memberships` (one-time membership recovery, 22 Nov) was unclassified. It is now classified as an internal pre-auth route.
+- Proof:
+  - vitest `services/gateway`: 1,778 passed, including 4 new marketplace tests;
+  - `check-platform-contract`: passed;
+  - frontend pairing contract: clean;
+  - `generate-platform-docs --check`: up to date.
+- Unproven: not yet deployed; the production Gateway still serves the old catalog.
+- Trace: SPINE-ECO
+- Boundary: no binding, secret or schema change; existing catalog fields unchanged.
+- Evidence: n/a
+
 ## 2026-11-26 — Deploy markers on every Worker; migration 044 restored
 
 - `scripts/release/deploy-marker.mjs` wraps `wrangler deploy` and `wrangler versions upload` and adds the deploy markers:
