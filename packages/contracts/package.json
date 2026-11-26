@@ -67,22 +67,36 @@
     "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache"
   },
   "dependencies": {
-    "@spineworkspace/context-contracts": "workspace:*",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"
   },
   "devDependencies": {
+    "@spineworkspace/context-contracts": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "eslint": "^10.8.0",
     "tsup": "^8.0.0",
     "typescript": "^5.3.0",
     "vitest": "^1.0.0"
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "license": "UNLICENSED",
+  "homepage": "https://spineworkspace.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SpineInnovTech/spineworkspace-live.git",
+    "directory": "packages/contracts"
+  },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

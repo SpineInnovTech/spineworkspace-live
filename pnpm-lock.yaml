@@ -1346,13 +1346,16 @@ importers:
 
   packages/contracts:
     dependencies:
-      '@spineworkspace/context-contracts':
-        specifier: workspace:*
-        version: link:../context-contracts
       zod:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@spineworkspace/context-contracts':
+        specifier: workspace:*
+        version: link:../context-contracts
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../types
       eslint:
         specifier: ^10.8.0
         version: 10.8.0(jiti@2.7.0)

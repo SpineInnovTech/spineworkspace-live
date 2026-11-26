@@ -20,7 +20,7 @@ import { managedProviderConfigurations, type ManagedProviderRuntime } from "./ma
 import { resolveSpineSchema, type Identity } from "./spine-schema";
 // Import real connector catalog from workspace package (browser-safe scoped exports already defined)
 import { CONNECTOR_CATALOG, getSerializableCatalog } from "@spineworkspace/connectors/catalog";
-import { buildMarketplace } from "./marketplace-catalog";
+import { buildMarketplace } from "@spineworkspace/connectors/marketplace";
 import {
   ACCELERATOR_CATALOG,
   MCP_SERVERS,

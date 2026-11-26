@@ -22,7 +22,8 @@
     "node": ">=18"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsup index.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
@@ -32,5 +33,12 @@
   "devDependencies": {
     "tsup": "^8.5.1",
     "typescript": "^5.5.0"
+  },
+  "license": "UNLICENSED",
+  "homepage": "https://spineworkspace.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SpineInnovTech/spineworkspace-live.git",
+    "directory": "packages/gateway-sdk"
   }
 }

@@ -97,7 +97,6 @@
         "google-drive",
         "iw-spine",
         "mintlify",
-        "mintlify-index",
         "openaiDeveloperDocs",
         "playwright",
         "spineworkspace-docs",
@@ -111,6 +110,10 @@
         {
           "integration_id": "linear",
           "state": "disabled"
+        },
+        {
+          "integration_id": "mintlify-index",
+          "state": "unreachable"
         },
         {
           "integration_id": "sentry",

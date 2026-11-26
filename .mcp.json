@@ -1,14 +1,8 @@
 {
-  "_comment": "GENERATED PROJECTION — do not edit by hand. Source of truth: config/capabilities/mcp-global.json + config/profiles/engineering.json. Rendered by Perplexity Command Center (or scripts/render-ide-mcp-configs when bootstrapping). Secrets are ${input:...} refs only — values come from Infisical iw-providers / local env.",
-  "servers": {
+  "mcpServers": {
     "iw-spine": {
       "type": "http",
-      "url": "https://mcp.spineworkspace.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${input:descope_host_key_devin}",
-        "X-Tenant-ID": "${env:SPINE_TENANT_ID:-dev}",
-        "X-Organization-ID": "${env:SPINE_ORGANIZATION_ID:-spineworkspace}"
-      }
+      "url": "https://mcp.spineworkspace.com/mcp"
     },
     "github": {
       "type": "http",
@@ -18,7 +12,7 @@
       "type": "http",
       "url": "https://mcp.devin.ai/mcp",
       "headers": {
-        "Authorization": "Bearer ${input:devin_api_key}"
+        "Authorization": "Bearer ${DEVIN_API_KEY}"
       }
     },
     "cloudflare-api": {
@@ -43,11 +37,8 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "${workspaceFolder}"
-      ],
-      "env": {
-        "FILESYSTEM_PATHS": "${workspaceFolder}"
-      }
+        "."
+      ]
     },
     "infisical": {
       "type": "stdio",
@@ -58,7 +49,7 @@
       ],
       "env": {
         "INFISICAL_AUTH_METHOD": "access-token",
-        "INFISICAL_TOKEN": "${input:infisical_token}"
+        "INFISICAL_TOKEN": "${INFISICAL_TOKEN}"
       }
     },
     "playwright": {
@@ -77,32 +68,11 @@
       ]
     },
     "Perplexity": {
-      "command": "node",
-      "args": [
-        "${env:HOME}/.perplexity-mcp/start.mjs"
-      ],
-      "env": {},
-      "type": "stdio"
+      "type": "http",
+      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MCP_TUNNEL_TOKEN}"
+      }
     }
-  },
-  "inputs": [
-    {
-      "id": "descope_host_key_devin",
-      "type": "promptString",
-      "description": "Devin host identity key — Infisical iw-providers (DESCOPE_HOST_KEY_DEVIN). Descope access key exchanged by the Spine gateway; identifies this Devin installation to SpineWorkspace.",
-      "password": true
-    },
-    {
-      "id": "devin_api_key",
-      "type": "promptString",
-      "description": "Devin API key (service user) — Infisical iw-providers (DEVIN_API_KEY)",
-      "password": true
-    },
-    {
-      "id": "infisical_token",
-      "type": "promptString",
-      "description": "Infisical access token — Infisical iw-providers (INFISICAL_TOKEN)",
-      "password": true
-    }
-  ]
+  }
 }

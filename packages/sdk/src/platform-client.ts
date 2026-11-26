@@ -27,6 +27,7 @@ import type {
   PendingCapabilityPlansQuery,
   PreparedCapabilityPlan,
 } from "./platform-types.js";
+import type { Marketplace } from "./marketplace-types.js";
 import { createTransport, pathSegment, requireValue, type JsonBody } from "./transport.js";
 
 /**
@@ -72,6 +73,12 @@ export class SpineWorkspace {
   readonly spineNetwork: ReturnType<typeof createSpineNetworkApi>;
   readonly mcp: ReturnType<typeof createMcpApi>;
   readonly continuity: ReturnType<typeof createContinuityApi>;
+
+  /**
+   * The published marketplace: external apps and how each connects, AI hosts, third-party MCP servers, and what
+   * Spine itself offers. Public and read-only; a listing is never a connection.
+   */
+  readonly marketplace: () => Promise<Marketplace>;
 
   /** Read-only, unauthenticated discovery of the public Gateway contract. */
   readonly platform: {
@@ -132,6 +139,8 @@ export class SpineWorkspace {
     this.spineNetwork = createSpineNetworkApi(transport);
     this.mcp = createMcpApi(transport);
     this.continuity = createContinuityApi(transport);
+    this.marketplace = async () =>
+      (await transport.requestPublic<{ marketplace: Marketplace }>("/api/v1/connectors/catalog")).marketplace;
     this.platform = {
       catalogue: () => transport.requestPublic<PlatformCatalogue>("/api/v1/platform"),
       packages: () => transport.requestPublic<PlatformPackagesResponse>("/api/v1/platform/packages"),

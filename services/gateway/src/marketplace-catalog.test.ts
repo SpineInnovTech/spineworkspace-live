@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
+import { URL as NodeURL } from "node:url";
+
+import type { Marketplace as PublishedMarketplace } from "@spineworkspace/sdk";
 import { describe, expect, it } from "vitest";
 
-import { buildMarketplace, MARKETPLACE_VERSION } from "./marketplace-catalog";
+import { buildMarketplace, MARKETPLACE_VERSION } from "@spineworkspace/connectors/marketplace";
 import { getConnectorCatalog } from "./workspace-spine";
 
 const internal = {
@@ -41,5 +45,20 @@ describe("published marketplace", () => {
     expect(Object.keys(body)).toEqual(expect.arrayContaining(["connectors", "total", "catalogSize", "accelerators", "mcpServers", "mcpTools", "marketplace"]));
     expect(body.marketplace.counts.apps).toBe(191);
     expect(body.marketplace.internal.spineNetwork?.id).toBe("iw-spine-network");
+  });
+
+  it("matches the types the public sdk gives applications", () => {
+    const published: PublishedMarketplace = marketplace;
+    expect(published.counts.apps).toBe(marketplace.external.apps.length);
+  });
+
+  it("names a local host adapter family for every AI host, or says it connects only remotely", () => {
+    const REMOTE_ONLY = new Set(["github-copilot", "microsoft-365-copilot"]);
+    const adapters = JSON.parse(readFileSync(new NodeURL("../../../config/hosts/host-adapters.json", import.meta.url), "utf8")) as {
+      adapters: Array<{ id: string; host_family: string | null }>;
+    };
+    const families = new Set(adapters.adapters.map((adapter) => adapter.host_family).filter(Boolean));
+    const missing = marketplace.external.aiHosts.map((host) => host.id).filter((id) => !families.has(id) && !REMOTE_ONLY.has(id));
+    expect(missing).toEqual([]);
   });
 });

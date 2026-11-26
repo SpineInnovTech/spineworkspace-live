@@ -24,26 +24,24 @@
     "iw-spine": {
       "type": "remote",
       "url": "https://mcp.spineworkspace.com/mcp",
-      "enabled": true,
-      "headers": {
-        "Authorization": "Bearer {env:DESCOPE_HOST_KEY_OPENCODE}",
-        "X-Tenant-ID": "{env:SPINE_TENANT_ID}",
-        "X-Organization-ID": "{env:SPINE_ORGANIZATION_ID}"
-      }
+      "enabled": true
     },
     "github": {
       "type": "remote",
       "url": "https://api.githubcopilot.com/mcp/",
       "enabled": true
     },
+    "devin": {
+      "type": "remote",
+      "url": "https://mcp.devin.ai/mcp",
+      "enabled": true,
+      "headers": {
+        "Authorization": "Bearer {env:DEVIN_API_KEY}"
+      }
+    },
     "cloudflare-api": {
       "type": "remote",
       "url": "https://mcp.cloudflare.com/mcp",
-      "enabled": true
-    },
-    "deepwiki": {
-      "type": "remote",
-      "url": "https://mcp.deepwiki.com/mcp",
       "enabled": true
     },
     "context7": {
@@ -55,12 +53,18 @@
       ],
       "enabled": true
     },
-    "playwright": {
+    "deepwiki": {
+      "type": "remote",
+      "url": "https://mcp.deepwiki.com/mcp",
+      "enabled": true
+    },
+    "filesystem": {
       "type": "local",
       "command": [
         "npx",
         "-y",
-        "@playwright/mcp@latest"
+        "@modelcontextprotocol/server-filesystem",
+        "."
       ],
       "enabled": true
     },
@@ -75,6 +79,31 @@
       "environment": {
         "INFISICAL_AUTH_METHOD": "access-token",
         "INFISICAL_TOKEN": "{env:INFISICAL_TOKEN}"
+      }
+    },
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ],
+      "enabled": true
+    },
+    "terraform": {
+      "type": "local",
+      "command": [
+        "terraform-mcp-server",
+        "stdio"
+      ],
+      "enabled": true
+    },
+    "Perplexity": {
+      "type": "remote",
+      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "enabled": true,
+      "headers": {
+        "Authorization": "Bearer {env:MCP_TUNNEL_TOKEN}"
       }
     }
   },

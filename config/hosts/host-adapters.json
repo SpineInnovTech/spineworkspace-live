@@ -178,6 +178,7 @@
     {
       "id": "windsurf",
       "kind": "ai-agent",
+      "host_family": "windsurf",
       "mcp": {
         "paths": [
           "~/.codeium/windsurf/mcp_config.json"

@@ -1,0 +1,79 @@
+{
+  "version": "spine-public-packages.v1",
+  "description": "The packages SpineWorkspace publishes to public npm: the shared code that applications outside this repository (Lovable apps, customer workbenches, AI hosts) install instead of copying. Every other package in packages/ stays internal. Checked and published by scripts/release/public-packages.mjs.",
+  "registry": "https://registry.npmjs.org/",
+  "scope": "@spineworkspace",
+  "license": "UNLICENSED",
+  "rule": "A package is published only from a clean main checkout, by pnpm publish, after the pack check and the install smoke test pass. A published version is never overwritten.",
+  "packages": [
+    {
+      "name": "@spineworkspace/contracts",
+      "path": "packages/contracts",
+      "role": "Frozen platform and integration contracts: surfaces, projections, commands, events, capabilities, errors, MCP provisioning",
+      "syncIds": ["contracts", "mcp-registry-contracts"],
+      "smoke": [
+        ".",
+        "./surfaces",
+        "./projections",
+        "./commands",
+        "./events",
+        "./capabilities",
+        "./availability",
+        "./errors",
+        "./runtime-status",
+        "./tenant-mcp-pool",
+        "./infrastructure"
+      ]
+    },
+    {
+      "name": "@spineworkspace/gateway-sdk",
+      "path": "packages/gateway-sdk",
+      "role": "Typed Gateway client and the frozen Spine tool contract",
+      "syncIds": ["gateway-sdk"],
+      "smoke": ["."]
+    },
+    {
+      "name": "@spineworkspace/connector-contracts",
+      "path": "packages/connector-contracts",
+      "role": "Connector and marketplace connection contracts: the four independent connection facts",
+      "syncIds": ["integration-contracts"],
+      "smoke": ["."]
+    },
+    {
+      "name": "@spineworkspace/projection-contracts",
+      "path": "packages/projection-contracts",
+      "role": "Projection, invalidation, promotion and readiness contracts for workbench views",
+      "syncIds": ["projection-contracts"],
+      "smoke": ["."]
+    },
+    {
+      "name": "@spineworkspace/design-system",
+      "path": "packages/design-system",
+      "role": "SpineWorkspace design system: tokens, primitives, components and Twin surfaces. The root entry also re-exports the Next.js-only legacy shell; apps on other frameworks import /primitives",
+      "syncIds": ["design-system"],
+      "smoke": ["./primitives", "./lib/utils", "./core/status", "./twin/invocation"]
+    },
+    {
+      "name": "@spineworkspace/sdk",
+      "path": "packages/sdk",
+      "role": "Governed client for workbenches built anywhere: session, capability, memory and accounts",
+      "syncIds": [],
+      "smoke": [".", "./contracts", "./rules", "./neon-auth", "./browser-session"]
+    },
+    {
+      "name": "@spineworkspace/spine-schema",
+      "path": "packages/spine-schema",
+      "role": "Canonical Spine v1 schema and workbench data shapes",
+      "syncIds": [],
+      "smoke": ["."]
+    },
+    {
+      "name": "iw-spine-network",
+      "path": "packages/spine-network",
+      "role": "Spine Network MCP: the local stdio client for AI hosts that start a process. Listed in the MCP Registry as com.spineworkspace/spine-network",
+      "syncIds": [],
+      "mcpServerJson": "packages/spine-network/server.json",
+      "smoke": ["."]
+    }
+  ]
+}
