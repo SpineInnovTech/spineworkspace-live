@@ -1,4 +1,19 @@
-/** Free-only inference. Discovery, retries and responses never authorize paid fallback. */
+/**
+ * Free-model routing — the Spine AI Model Control Plane's free-inference path
+ * (ADR-2026-11-16-05 decisions 2 and 5).
+ *
+ * Only three kinds of endpoint are routable, and only for models proven free:
+ * - openrouter: a model is free when its id ends in `:free` AND the live
+ *   catalogue prices prompt, completion and request at zero. Each answer must
+ *   also report the `:free` model and, when OpenRouter reports cost, zero cost.
+ * - ollama: self-hosted inference at a configured base URL (no provider charge).
+ * - openai-compatible: any other endpoint, only when its configuration declares
+ *   it free and lists its models with their capabilities. Nothing is guessed.
+ *
+ * There is no paid fallback. Discovery, retries and responses never authorize
+ * one: when no free model can answer, the router throws FreeModelError and the
+ * caller reports it.
+ */
 export type FreeEndpointKind = "openrouter" | "ollama" | "openai-compatible";
 export interface DeclaredModel { id: string; contextLength: number; supportsTools: boolean }
 export interface FreeEndpoint {
