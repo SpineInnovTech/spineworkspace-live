@@ -19,7 +19,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 
-const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const GRAPH = join(ROOT, "config/capabilities/ecosystem-graph.json");
 const TENANT = (process.env.IW_TENANT_ID || "").trim();
 if (!TENANT) {
