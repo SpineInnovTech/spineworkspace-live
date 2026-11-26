@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-11-26 — `validate:config` passes again; Platform catalog regenerated and guarded against drift
+
+- `dev.agent.delegate` declared risk class `write`, which is an effect class, not a risk class. It is now `medium`,
+  like `dev.code.edit` and `dev.git.action`, and still requires approval.
+  - `validate-capability-registry` had been failing on `main`, so `validate:config` failed too.
+  - The runtime registry authority compares a tool's risk with the declared risk by position on the
+    read → critical ladder. An unknown declared value sits at position −1, so the "tool policy weakened" check never
+    fired for this capability. It was not reachable: no reviewed seed exists for it, and discovered or unreviewed
+    writes are refused by the later review checks. With `medium`, the check applies again.
+- `apps/platform/lib/catalog/provisioned-catalog.generated.ts` is regenerated. It had been stale since #871 added
+  CircleCI and Supermemory Docs and marked `mintlify-index` unreachable. As a result, the Platform catalog test's
+  "matches the canonical registries" case had been failing on `main`.
+- `validate:config` now also runs `build-provisioned-catalog.mjs --check`, so the catalog cannot drift silently again.
+- Updated two stale count pins: the Platform catalog test (94 MCP servers) and the registry authority's declaration
+  evidence (185 capabilities, 94 integrations; it had pinned 170 and 91 since 11 November).
+- Proof: `pnpm validate:config` passes (it failed on `main`), and fails when the stale catalog from `main` is restored.
+  `apps/platform` 166 files, 995 tests pass. `integration-management-mcp` 32 pass, 8 skipped (1 failed on `main`).
+  `config-fabric` 43 pass. `mcp-connector` 34 files, 498 tests pass. `project-profiles --check` is current.
+- Trace: SPINE-CAP, SPINE-GOV, SPINE-OPS
+- Boundary: configuration and tests only. No runtime code, deploy, DNS or secret change. The Gateway suite was not
+  run; the Gateway does not import this registry.
+
 ## 2026-11-26 — Public npm packages ready; coding-agent MCP configs rendered from the registry; marketplace in the SDK
 
 - Eight packages are ready to publish to public npm (`config/packages/public-packages.json`):
