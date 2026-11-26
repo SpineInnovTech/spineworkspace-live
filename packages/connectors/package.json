@@ -48,6 +48,10 @@
     "./curated-catalog": {
       "types": "./src/curated-catalog.ts",
       "default": "./src/curated-catalog.ts"
+    },
+    "./marketplace": {
+      "types": "./src/marketplace.ts",
+      "default": "./src/marketplace.ts"
     }
   },
   "scripts": {

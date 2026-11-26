@@ -70,8 +70,8 @@
     "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh",
     "release:check": "bash scripts/release/validate-platform-deployment.sh",
     "release:package": "bash scripts/release/package-platform.sh",
-    "release:packages:check": "bash scripts/release/publish-public-packages.sh",
-    "release:packages:publish": "bash scripts/release/publish-public-packages.sh --publish",
+    "release:packages:check": "node scripts/release/public-packages.mjs check",
+    "release:packages:publish": "node scripts/release/public-packages.mjs publish",
     "release:deploy": "bash scripts/release/deploy-platform.sh",
     "release:verify": "STRICT=1 bash scripts/verify-deployment.sh",
     "verify:mcp-pool:dev": "bash scripts/verify-mcp-pool.sh dev",
@@ -105,7 +105,7 @@
     "verify:p0-6-certification": "node scripts/verify-p0-6-certification.mjs",
     "validate:mcp": "node scripts/validate-mcp-registry.mjs",
     "validate:capabilities": "node scripts/validate-capability-registry.mjs",
-    "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs",
+    "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs && node scripts/mcp/render-agent-configs.mjs --check",
     "audit:component-value": "node scripts/audit-component-value.mjs",
     "test:component-value": "node --test scripts/audit-component-value.test.mjs",
     "ci:release-gate": "node scripts/vercel-ci/release-gate.mjs",
@@ -119,7 +119,10 @@
     "check:product-surfaces": "node scripts/product-surfaces/ownership.mjs",
     "test:product-surfaces": "node --experimental-strip-types --test scripts/product-surfaces/*.test.mjs scripts/design-system/*.test.mjs",
     "design-system:export": "node scripts/design-system/export.mjs export",
-    "design-system:verify": "node scripts/design-system/export.mjs verify"
+    "design-system:verify": "node scripts/design-system/export.mjs verify",
+    "mcp:agents": "node scripts/mcp/render-agent-configs.mjs",
+    "mcp:agents:check": "node scripts/mcp/render-agent-configs.mjs --check",
+    "mcp:agents:probe": "node scripts/mcp/render-agent-configs.mjs --check --probe"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

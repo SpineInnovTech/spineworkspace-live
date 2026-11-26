@@ -1,5 +1,4 @@
 {
-  "_comment": "Cursor project MCP surface. First-party Spine tools connect through the published door iw-spine (OAuth, no static bearer). Internal Pool workers stay off the public edge and are not separate Cursor servers. Docs search is spineworkspace-docs. Canonical registry: config/capabilities/mcp-global.json.",
   "mcpServers": {
     "iw-spine": {
       "url": "https://mcp.spineworkspace.com/mcp"
@@ -10,11 +9,59 @@
     "devin": {
       "url": "https://mcp.devin.ai/mcp",
       "headers": {
-        "Authorization": "Bearer ${DEVIN_API_KEY}"
+        "Authorization": "Bearer ${env:DEVIN_API_KEY}"
       }
     },
-    "cloudflare": {
+    "cloudflare-api": {
       "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@1.0.31"
+      ]
+    },
+    "deepwiki": {
+      "url": "https://mcp.deepwiki.com/mcp"
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "."
+      ]
+    },
+    "infisical": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@infisical/mcp"
+      ],
+      "env": {
+        "INFISICAL_AUTH_METHOD": "access-token",
+        "INFISICAL_TOKEN": "${env:INFISICAL_TOKEN}"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    },
+    "terraform": {
+      "command": "terraform-mcp-server",
+      "args": [
+        "stdio"
+      ]
+    },
+    "Perplexity": {
+      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:MCP_TUNNEL_TOKEN}"
+      }
     },
     "cloudflare-docs": {
       "url": "https://docs.mcp.cloudflare.com/mcp"
@@ -34,70 +81,20 @@
     "cloudflare-containers": {
       "url": "https://containers.mcp.cloudflare.com/mcp"
     },
-    "context7": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@upstash/context7-mcp@1.0.31"
-      ]
+    "mcp-server-neon": {
+      "url": "https://mcp.neon.tech/mcp"
     },
-    "deepwiki": {
-      "url": "https://mcp.deepwiki.com/mcp"
+    "lovable": {
+      "url": "https://mcp.lovable.dev"
     },
-    "filesystem": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "${HOME}/Github"
-      ],
-      "env": {
-        "FILESYSTEM_PATHS": "${HOME}/Github"
-      }
-    },
-    "infisical": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@infisical/mcp"
-      ],
-      "env": {
-        "INFISICAL_AUTH_METHOD": "access-token"
-      }
-    },
-    "playwright": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ]
-    },
-    "terraform": {
-      "command": "terraform-mcp-server",
-      "args": [
-        "stdio"
-      ]
-    },
-    "Perplexity": {
-      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${MCP_TUNNEL_TOKEN}"
-      }
-    },
-    "descope": {
-      "url": "https://mcp.descope.com/mcp"
-    },
-    "google-drive": {
-      "url": "https://drivemcp.googleapis.com/mcp/v1"
-    },
-    "spineworkspace-docs": {
-      "url": "https://docs.spineworkspace.com/mcp"
+    "vercel": {
+      "url": "https://mcp.vercel.com"
     },
     "mintlify": {
       "url": "https://mcp.mintlify.com/mcp"
     },
-    "mintlify-index": {
-      "url": "https://index.mintlify.com"
+    "spineworkspace-docs": {
+      "url": "https://docs.spineworkspace.com/mcp"
     },
     "openaiDeveloperDocs": {
       "url": "https://developers.openai.com/mcp"
@@ -105,21 +102,11 @@
     "exa-code": {
       "url": "https://mcp.exa.ai/mcp"
     },
+    "google-drive": {
+      "url": "https://drivemcp.googleapis.com/mcp/v1"
+    },
     "iw-mcppool-http": {
       "url": "http://127.0.0.1:3456/mcp"
-    },
-    "Neon": {
-      "url": "https://mcp.neon.tech/mcp"
-    },
-    "lovable": {
-      "type": "http",
-      "url": "https://mcp.lovable.dev",
-      "auth": {
-        "CLIENT_ID": "6d465f583e1e4ce5801b1616f735670c"
-      }
-    },
-    "vercel": {
-      "url": "https://mcp.vercel.com"
     }
   }
 }

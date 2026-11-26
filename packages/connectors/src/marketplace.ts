@@ -1,7 +1,7 @@
 /**
- * Published marketplace (ADR-2026-11-25-02, ADR-2026-11-26-02): the one place every frontend, AI host and customer
- * application reads the marketplace from. It is served inside the public connector catalog
- * (`GET /api/v1/connectors/catalog`) as `marketplace`, additive within API v1.
+ * Published marketplace (ADR-2026-11-25-02, ADR-2026-11-26-02). Built here, served by the Gateway inside the public
+ * connector catalog (`GET /api/v1/connectors/catalog`) as `marketplace`, and read by applications through
+ * `@spineworkspace/sdk` (`client.marketplace()`). The curated inventory is `./curated-catalog`.
  *
  * - external: third-party apps with how each one connects, the Connected AI Hosts, and third-party MCP servers.
  * - internal: what Spine itself provides: Spine Network MCP, its accelerators and its MCP tool bundles.
@@ -16,17 +16,18 @@ import {
   CURATED_CONNECTORS,
   CURATED_MCP_SERVERS,
   type CuratedConnector,
-} from "@spineworkspace/connectors/curated-catalog";
+} from "./curated-catalog";
 
-export const MARKETPLACE_VERSION = "spine-marketplace.v1";
+export const MARKETPLACE_VERSION = "spine-marketplace.v1" as const;
 
 /** How an app can be connected. `spine-connector` is Spine's own connector; the Composio routes use the person's account. */
 export type MarketplaceRoute = "spine-connector" | "composio-managed" | "composio-user-key";
 
+/** What Spine itself offers. The Gateway passes its own Spine Network, accelerator and MCP tool definitions. */
 export interface MarketplaceInternalSources {
-  spineNetwork: { id: string; name: string; description: string; endpoint: string } | null;
+  spineNetwork: { id: string; name: string; description?: string; endpoint: string } | null;
   accelerators: ReadonlyArray<{ id: string; name: string; required_connector_ids: readonly string[]; autoActivates?: readonly string[] }>;
-  mcpTools: ReadonlyArray<{ id: string; name: string; description: string; required_connector_ids: readonly string[] }>;
+  mcpTools: ReadonlyArray<{ id: string; name: string; description?: string; required_connector_ids: readonly string[] }>;
 }
 
 export function marketplaceRoutes(app: CuratedConnector): MarketplaceRoute[] {
@@ -64,7 +65,7 @@ export function buildMarketplace(internal: MarketplaceInternalSources) {
     },
     internal: {
       spineNetwork: internal.spineNetwork
-        ? { ...internal.spineNetwork, authorization: "oauth" as const }
+        ? { ...internal.spineNetwork, description: internal.spineNetwork.description ?? "", authorization: "oauth" as const }
         : null,
       accelerators: internal.accelerators.map((a) => ({
         id: a.id,
@@ -75,7 +76,7 @@ export function buildMarketplace(internal: MarketplaceInternalSources) {
       mcpTools: internal.mcpTools.map((t) => ({
         id: t.id,
         name: t.name,
-        description: t.description,
+        description: t.description ?? "",
         requiredConnectorIds: t.required_connector_ids,
       })),
       capabilities: {
@@ -93,3 +94,5 @@ export function buildMarketplace(internal: MarketplaceInternalSources) {
     },
   };
 }
+
+export type Marketplace = ReturnType<typeof buildMarketplace>;

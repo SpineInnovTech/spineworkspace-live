@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-11-26 — Public npm packages ready; coding-agent MCP configs rendered from the registry; marketplace in the SDK
+
+- Eight packages are ready to publish to public npm (`config/packages/public-packages.json`):
+  - `contracts`, `gateway-sdk`, `connector-contracts`, `projection-contracts`, `design-system`, `sdk` and `spine-schema`,
+    all under `@spineworkspace`;
+  - `iw-spine-network`.
+- `pnpm release:packages:check` packs each package, refuses broken entry points, internal dependencies and leaked files,
+  then installs the tarballs into an empty project and imports every entry point.
+- `pnpm release:packages:publish` publishes from `main` after `npm login`. It replaces the shell script that ran
+  `npm publish`, which applied neither `publishConfig` nor the `workspace:` rewrite.
+- Fixes found by the install test:
+  - `contracts` declared 11 entry points but built 3;
+  - the design system shipped TypeScript source only, and its compiled imports had no file extensions;
+  - `gateway-sdk` threw on import in browsers.
+- Spine Network has an MCP Registry listing, `packages/spine-network/server.json` (`com.spineworkspace/spine-network`),
+  to publish after npm.
+- The four coding-agent MCP configs (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `opencode.json`) are now
+  rendered from `mcp-global.json` and the engineering profile by `pnpm mcp:agents`.
+  - A drift check runs in `validate:config`.
+  - `.mcp.json` had been in VS Code format, so Claude Code loaded none of its servers.
+  - `iw-spine` now signs in with One Auth OAuth.
+- The marketplace builder moved to `@spineworkspace/connectors/marketplace`. Applications read the marketplace with
+  `@spineworkspace/sdk` `client.marketplace()`; a Gateway test keeps the two types aligned.
+- Fixed two Gateway type errors introduced with the marketplace.
+- Proof: docs/evidence/2026-11-26/tools-mcp-integrations.md
+- Trace: SPINE-ECO, SPINE-OPS, SPINE-DOC
+- Boundary: nothing published to npm or the MCP Registry yet. The `@spineworkspace` npm organization does not exist,
+  and npm is not logged in here. No Worker deploy, DNS or secret change. The OAuth sign-in from each coding agent is not
+  verified end to end.
+- Evidence: docs/evidence/2026-11-26/tools-mcp-integrations.md
+
 ## 2026-11-26 — Gateway released: marketplace live, deploy markers live, migration 044 applied
 
 - Production `spineworkspace-gateway` now runs `main` at `0fea2a50` (version `2ce44436`, previous `d4ef46ca`). Founder-approved; run from the consolidation session because CircleCI and GitHub Actions cannot run.

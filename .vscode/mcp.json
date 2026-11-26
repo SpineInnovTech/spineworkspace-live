@@ -1,40 +1,82 @@
 {
   "servers": {
-    "spineworkspace": {
-      "type": "stdio",
-      "command": "node",
-      "args": [
-        "scripts/spineworkspace-mcp-bridge.mjs"
-      ],
-      "env": {
-        "SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com",
-        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
-        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw"
+    "iw-spine": {
+      "type": "http",
+      "url": "https://mcp.spineworkspace.com/mcp"
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "devin": {
+      "type": "http",
+      "url": "https://mcp.devin.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:DEVIN_API_KEY}"
       }
     },
-    "spineworkspace-full": {
+    "cloudflare-api": {
+      "type": "http",
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "context7": {
       "type": "stdio",
-      "command": "node",
+      "command": "npx",
       "args": [
-        "scripts/spineworkspace-mcp-bridge.mjs"
+        "-y",
+        "@upstash/context7-mcp@1.0.31"
+      ]
+    },
+    "deepwiki": {
+      "type": "http",
+      "url": "https://mcp.deepwiki.com/mcp"
+    },
+    "filesystem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "."
+      ]
+    },
+    "infisical": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@infisical/mcp"
       ],
       "env": {
-        "SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com",
-        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
-        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw"
+        "INFISICAL_AUTH_METHOD": "access-token",
+        "INFISICAL_TOKEN": "${env:INFISICAL_TOKEN}"
       }
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    },
+    "terraform": {
+      "type": "stdio",
+      "command": "terraform-mcp-server",
+      "args": [
+        "stdio"
+      ]
     },
     "Perplexity": {
-      "command": "/usr/local/bin/node",
-      "args": [
-        "/Users/nirmal/.perplexity-mcp/start.mjs"
-      ],
-      "env": {},
-      "type": "stdio"
-    },
-    "mintlify-index": {
       "type": "http",
-      "url": "https://index.mintlify.com/mcp"
+      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:MCP_TUNNEL_TOKEN}"
+      }
+    },
+    "mcp-server-neon": {
+      "type": "http",
+      "url": "https://mcp.neon.tech/mcp"
     },
     "spineworkspace-docs": {
       "type": "http",
@@ -43,24 +85,6 @@
     "supermemory-docs": {
       "type": "http",
       "url": "https://supermemory.ai/docs/mcp"
-    },
-    "Neon": {
-      "type": "http",
-      "url": "https://mcp.neon.tech/mcp"
     }
-  },
-  "inputs": [
-    {
-      "id": "spineworkspace_mcp_url",
-      "type": "promptString",
-      "description": "Optional override for SpineWorkspace MCP (leave to use project default https://mcp.spineworkspace.com)",
-      "default": "https://mcp.spineworkspace.com"
-    },
-    {
-      "id": "spineworkspace_tenant_id",
-      "type": "promptString",
-      "description": "Optional tenant override (default: spineworkspace)",
-      "default": "spineworkspace"
-    }
-  ]
+  }
 }

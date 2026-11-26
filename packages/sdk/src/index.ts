@@ -74,3 +74,4 @@ export type {
   WorkProfile,
 } from "./workbench-types.js";
 export type * from "./workspace-types.js";
+export type * from "./marketplace-types.js";

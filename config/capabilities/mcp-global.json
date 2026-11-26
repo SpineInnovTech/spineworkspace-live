@@ -1350,7 +1350,8 @@
       "type": "mcp",
       "transport": "http",
       "endpoint": "https://index.mintlify.com",
-      "state": "configured",
+      "state": "unreachable",
+      "state_reason": "index.mintlify.com does not resolve in DNS (probe 2026-11-26, scripts/mcp/render-agent-configs.mjs --probe)",
       "activation": "on_demand",
       "exposed_globally": false,
       "discoverable": true,
@@ -2198,6 +2199,43 @@
       "known_aliases": [
         "spine-dev-mcp"
       ],
+      "connected_hosts": []
+    },
+    {
+      "id": "circleci",
+      "type": "mcp",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@circleci/mcp-server-circleci@0.20.0"
+      ],
+      "env": {
+        "CIRCLECI_TOKEN": "${CIRCLECI_TOKEN}"
+      },
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "engineering",
+      "notes": "CircleCI pipelines, jobs, logs and flaky tests for this repository's .circleci workflows. Personal API token from the developer's own CircleCI account.",
+      "capabilities": [],
+      "binding_key": "circleci",
+      "connected_hosts": []
+    },
+    {
+      "id": "supermemory-docs",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://supermemory.ai/docs/mcp",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "context",
+      "notes": "Supermemory documentation search (public, no auth).",
+      "capabilities": [],
+      "binding_key": "supermemory-docs",
       "connected_hosts": []
     }
   ]
