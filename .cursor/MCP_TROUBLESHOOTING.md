@@ -1,37 +1,34 @@
-# Cursor MCP Troubleshooting Guide (Updated 2026-06-20)
+# Cursor MCP Troubleshooting Guide (Updated 2026-11-25)
 
-## ✅ Current Recommended Config
+## Current recommended config
 
-Project provides:
-- `.cursor/mcp.json` — primary for Cursor (uses `spineworkspace` server)
-- `.vscode/mcp.json` — fallback / VS Code compat
+The published first-party door is `https://mcp.spineworkspace.com/mcp`. `.cursor/mcp.json` names it `iw-spine` and stores only that URL. Cursor starts OAuth (authorization code + PKCE, dynamic client registration). Do not add a static `Authorization` header: an unset bearer stops the OAuth fallback.
 
-Both use the stdio bridge + `cursor-iw` OAuth client (registered). Bridge auto-acquires short-lived tokens via client_credentials. No long-lived tokens stored in the json.
+Sign in once in Cursor when `iw-spine` shows Needs login. Desktop uses `http://localhost:8787/callback`. Cloud Agents and the web app use `https://www.cursor.com/agents/mcp/oauth/callback`.
 
-Global `~/.cursor/mcp.json` is also wired (use `spineworkspace`).
+`spineworkspace-docs` (`https://docs.spineworkspace.com/mcp`) is the docs search server and needs no bearer.
 
-The old direct `https://.../mcp` entry and old mcp-connector URL are deprecated — bridge is required (DECISION 27).
+Internal Pool workers (provider, integration, task, spine, continuity, deployment, dev-mcp) have no public route. They are reached through `iw-spine`, which exposes the ratified public tools. They are not separate Cursor servers.
 
-## 🚀 To Make It Work in Cursor
+`.vscode/mcp.json` is a different surface. It still launches the local stdio bridge. That path needs a client credential that is not stored in this repo.
 
-### Step 1: Reload Cursor Window (required after mcp.json edits)
+## To make it work in Cursor
+
+### Step 1: Reload after the mcp.json edit
 1. Open Cursor
 2. Press `Cmd+Shift+P`
 3. Type "Developer: Reload Window"
 4. Press Enter
-5. (Optional) Cmd+Shift+P → "MCP: Reload" or restart Cursor fully.
 
-### Step 2: Verify MCP servers
-1. Open Cursor Settings (`Cmd+,`)
-2. Search for "MCP"
-3. You should see (at minimum):
-   - ✅ spineworkspace   ← this is the one for IW (uses cursor-iw client)
-   - github / playwright etc.
+### Step 2: Sign in
+1. Open Cursor Settings and search for MCP
+2. Find `iw-spine`
+3. Choose Connect / Needs login and finish the SpineWorkspace sign-in
 
-### Step 3: Test in Agent / Chat
-1. Open a new chat or Agent
-2. Look for the tools / hammer icon
-3. You should see SpineWorkspace tools (spine.*, kb.*, memory.read*, proposal.*, search.semantic, signal.* etc.)
+### Step 3: Confirm tools
+1. Open a new Agent chat
+2. Open the tools list
+3. `iw-spine` should list the ratified Spine Network tools after the sign-in. A 401 before sign-in is the server asking for that login.
 
 ### Quick local test (from repo root)
 ```bash

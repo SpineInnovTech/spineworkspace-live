@@ -79,6 +79,41 @@
 - Trace: SPINE-ECO, SPINE-UI
 - Boundary: contract and documentation only. No route, binding, schema, secret, deployment or production configuration changed.
 
+## 2026-11-25 — Cursor connects to the published Spine Network MCP
+
+- `.cursor/mcp.json` now points `iw-spine` at `https://mcp.spineworkspace.com/mcp` with no static bearer. The previous `Authorization` header used an unset host key, so Cursor never started OAuth. The live server already answers 401 with OAuth protected-resource metadata, and the authorization server advertises dynamic client registration.
+- Internal Pool workers stay off the public edge. Cursor reaches first-party Spine tools through this one door. `spineworkspace-docs` stays the docs search server.
+- Proof: JSON parse of `.cursor/mcp.json`; live GET/POST status codes recorded in the evidence note (401 on the MCP path, OAuth metadata 200). No Worker deploy.
+- Unproven: a completed Cursor sign-in. This session has no host key and cannot finish the browser OAuth callback.
+- Trace: SPINE-ECO, SPINE-AUTH
+- Boundary: no deployment, DNS change, schema migration, secret, or new public route. The 29-tool public surface is unchanged.
+- Evidence: docs/evidence/2026-11-25/cursor-spine-mcp-connection.md
+
+## 2026-11-25 — Project agent skills for Next.js, Workflow, and UI
+
+- Installed every skill the five requested sources currently publish into `.agents/skills/`, and recorded them in `skills-lock.json` (12 → 36 entries).
+- New from `vercel/next.js`: `next-bundle-optimizer`, `next-cache-components-adoption`, `next-cache-components-optimizer`, `next-dev-loop`, `next-partial-prefetching-adoption`, `next-partial-prefetching-optimizer`.
+- New from `vercel/workflow`: `workflow`, `workflow-init`, `web-guidelines`, `internal-dev-workbench`, `migrating-to-workflow-sdk`, `migrating-workflow-v4-to-v5`, `migrating-world-v4-to-v5`.
+- New from `vercel-labs/agent-skills`: `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`. Refreshed the six skills already vendored from that repo (`vercel-composition-patterns`, `vercel-react-best-practices`, `vercel-react-native-skills`, `vercel-react-view-transitions`, `web-design-guidelines`, `writing-guidelines`). Upstream dropped `metadata.json` from the four pattern packs.
+- New from `nextlevelbuilder/ui-ux-pro-max-skill`: `ui-ux-pro-max`, `ui-styling`, `design`, `design-system`, `brand`, `banner-design`, `slides`.
+- New from `vercel/components.build`: `building-components`.
+- Proof: `npx skills add <source> --skill '*' -a cursor -y --copy` for each source — 6, 7, 9, 7, and 1 skills installed. `skills-lock.json` lists 36 skills. Every installed directory contains `SKILL.md`.
+- Unproven: no product screen, Worker, or deployment uses these skills. They are agent instructions only.
+- Trace: SPINE-DOC
+- Boundary: no runtime, schema, secret, or release change. `deploy-to-vercel` and `vercel-cli-with-tokens` do not authorize a deployment. Founder publication rules still apply.
+- Evidence: n/a — vendored skill files; no runtime evidence.
+
+## 2026-11-25 — Skill review fixes: token discovery and UI search path
+
+- `vercel-cli-with-tokens` now checks that `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, and `VERCEL_ORG_ID` are set, and lists `.env` names, without printing values.
+- `ui-ux-pro-max` search commands run `scripts/search.py` from the skill directory (`.agents/skills/ui-ux-pro-max`). The previous commands used a Claude plugin path that is not set in this checkout.
+- `skills-lock.json` hashes for those two skills were recomputed after the local edits.
+- Proof: `python3 scripts/search.py "keyboard focus modal" --domain ux` from the skill directory returned the Focus States guideline. A set-token presence check printed only `VERCEL_TOKEN is set`.
+- Unproven: no Vercel CLI command was run, and no product screen uses the search script.
+- Trace: SPINE-DOC
+- Boundary: instruction text and lock hashes only. These skills still do not authorize a deployment.
+- Evidence: n/a — instruction text; no runtime evidence.
+
 ## 2026-11-23 — Connection revocation evidence v1, durable and served by the registry
 
 - `packages/contracts` now defines `connection-revocation-evidence` v1 (`connection-revocation.ts`) with three separate stages. Spine execution is `enabled`, `revocation_pending` or `disabled`. The broker is `connected`, `disconnected` or `unconfirmed`. The provider outcome is `requested`, `broker_reported`, `verified`, `partial`, `unsupported` or `unconfirmed`, with sources `composio_native_revoke`, `composio_revoke_job`, `provider_readback` and `none`. It carries exact timestamps, connection and intent identity, intent version, revocation id, correlation id, `attempts` and `unaccountedAttempts`. Broker and provider counts cover the whole removal across retries (from #840's carried-forward record), so a retry never forgets an account an earlier attempt deleted without a revocation report. `revocationEvidenceViolation()` enforces the invariants: a Composio native REVOKED answer is `broker_reported`, never `verified`; `verified` needs an independent provider readback; `broker_reported` and `unsupported` need every attempt accounted for.
