@@ -479,7 +479,7 @@
   "unmanaged": {
     "wranglerConfigs": [
       {
-        "config": "configs/templates/services/wrangler.toml",
+        "config": "config/templates/services/wrangler.toml",
         "reason": "Template for new services; not deployable."
       },
       {

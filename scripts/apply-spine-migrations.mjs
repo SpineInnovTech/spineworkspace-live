@@ -1,4 +1,4 @@
-// Applies supabase/migrations/*.sql in order against POSTGRES_URL_NON_POOLING.
+// Applies sql-migrations/legacy/supabase/*.sql in order against POSTGRES_URL_NON_POOLING.
 // Usage: POSTGRES_URL_NON_POOLING=… node scripts/apply-spine-migrations.mjs
 import { readdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -7,7 +7,7 @@ import path from "node:path";
 const require = createRequire(import.meta.url);
 const { Client } = require("pg");
 
-const dir = path.resolve("supabase/migrations");
+const dir = path.resolve("sql-migrations/legacy/supabase");
 const rawUrl = process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL;
 if (!rawUrl) {
   console.error("[v0] Missing POSTGRES_URL_NON_POOLING / POSTGRES_URL");

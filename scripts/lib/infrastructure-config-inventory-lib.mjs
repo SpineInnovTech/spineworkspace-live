@@ -23,7 +23,7 @@ export async function loadInventoryManifest(root) {
 }
 
 export async function listInfrastructureConfigYaml(root) {
-  const base = path.join(root, "infrastructure/config");
+  const base = path.join(root, "infra/config");
   const files = [];
 
   async function walk(dir) {

@@ -1,3 +1,0 @@
-spineworkspace-docs
-mintlify-index
-url

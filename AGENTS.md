@@ -273,7 +273,6 @@ spineworkspace-live/
 │   ├── workbenches/         # Workbench configurations
 │   └── ...
 ├── sql-migrations/          # ALL database migrations (Neon Postgres + D1)
-├── migrations/              # Additional migrations
 ├── docs/                    # Documentation
 ├── scripts/                 # Build, deploy, verification scripts
 └── tests/                   # E2E, functional, edge tests

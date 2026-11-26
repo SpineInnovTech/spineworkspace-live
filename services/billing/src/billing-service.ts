@@ -464,7 +464,7 @@ export type StripeWebhookEvent = (typeof STRIPE_WEBHOOK_EVENTS)[number];
  */
 export const SKU_MIGRATIONS = `
 -- Product SKUs, Payment Transactions, and Tenant Subscriptions
--- See: migrations/20260301_product_skus_and_billing.sql
+-- See: sql-migrations/legacy/postgres/20260301_product_skus_and_billing.sql
 `;
 
 /**

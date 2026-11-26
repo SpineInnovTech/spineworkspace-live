@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { parse } from "yaml";
 import { managedConnectorSeedRows } from "../../packages/connectors/src/managed-provision";
 
-export const LEGACY_CATALOG_PATH = "infrastructure/config/connectors/catalog.yaml";
+export const LEGACY_CATALOG_PATH = "infra/config/connectors/catalog.yaml";
 export const MANAGED_PROVISION_PATH = "packages/connectors/src/managed-provision.ts";
 
 /** First line of every generated seed file. */

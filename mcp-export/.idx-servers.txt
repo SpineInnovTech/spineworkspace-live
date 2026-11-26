@@ -1,4 +1,0 @@
-Perplexity
-args
-command
-env

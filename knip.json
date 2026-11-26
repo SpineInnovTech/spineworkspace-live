@@ -3,10 +3,7 @@
   "entry": [
     "*.{js,mjs,cjs,ts,mts}",
     "scripts/**/*.{js,mjs,cjs,ts,mts}",
-    "tests/**/*.{js,mjs,cjs,ts,mts,tsx}",
-    "configs/**/*.{js,mjs,cjs,ts,mts}",
-    "marketing-kit/**/*.{js,mjs,cjs,ts,mts}",
-    "docs-triage-agent/**/*.{js,mjs,cjs,ts,mts}"
+    "tests/**/*.{js,mjs,cjs,ts,mts,tsx}"
   ],
   "project": ["**/*.{js,mjs,cjs,ts,mts,jsx,tsx}"],
   "ignore": [
@@ -26,17 +23,10 @@
     "packages/lib-backup-*/**",
     "docs/**",
     "sql-migrations/**",
-    "migrations/**",
+    "scripts/adhoc/**",
     "data/**",
     "marketplace/**",
-    "mcp-export/**",
-    "content-lifecycle-bundle/**",
-    "Claude outputs/**",
     "infra/**",
-    "infrastructure/**",
-    "deploy/**",
-    "mcp/**",
-    "supabase/**",
     ".devin/**",
     ".agents/**",
     ".github/**",

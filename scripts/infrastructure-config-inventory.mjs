@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * URL-P2-A: emit infrastructure/config inventory CSV from manifest + live YAML scan.
+ * URL-P2-A: emit infra/config inventory CSV from manifest + live YAML scan.
  */
 
 import { readFile, writeFile } from "node:fs/promises";
