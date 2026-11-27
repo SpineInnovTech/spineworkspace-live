@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-11-27 — Claude sessions continue on OpenRouter at the usage limit; Claude apps share one memory
+
+- When Claude's usage limit is reached, `plugins/iw-continuity/fallback/claude-on-openrouter.sh --continue`
+  resumes the same Claude Code session on OpenRouter.
+  - Tested live: a session started on Claude kept its context after resuming on an OpenRouter model, and
+    fixed a bug with Claude Code's tools.
+  - The default model is free, because the OpenRouter account has no purchased credits (paid models
+    return 402 until it does).
+  - Evidence: `docs/evidence/2026-11-27/claude-continuity-fallback.md`.
+- New Claude plugin `iw-continuity` (`plugins/iw-continuity`). The repository root is now a Claude plugin
+  marketplace, `integratewise` (`.claude-plugin/marketplace.json`).
+- Continuity across claude.ai, Claude desktop, Cowork and Claude Code uses one Supermemory namespace,
+  `integratewise`. Supermemory's official Claude Code plugin and connector and Hermes's Supermemory
+  memory provider do recall and capture; the plugin aligns them on one namespace and writes no memory
+  code of its own.
+- `continuity` skill: load what is known at the start; newer decisions supersede older ones; save a
+  handoff card (objective, decisions, state, next move, references) at milestones.
+- Nous Hermes gateway: an MCP server with two tools, `hermes_ask` and `hermes_status`, that forwards work
+  to the Hermes Agent API server (`POST /v1/responses`, one Hermes conversation per workstream).
+  - Runs over stdio inside the plugin for Claude Code and Claude desktop.
+  - Runs as a Cloudflare Worker template for claude.ai web and mobile; the Worker is not deployed.
+- `nous-hermes` skill: when to delegate to Hermes, how to write a self-contained request, and to confirm
+  outward-facing actions first.
+- Proof: `node --test plugins/iw-continuity/gateway/gateway.test.mjs plugins/iw-continuity/fallback/fallback.test.mjs`
+  passes 20/20, including the stdio server run end to end against a local Hermes-shaped API. Live fallback
+  runs: `docs/evidence/2026-11-27/claude-continuity-fallback.md`. `claude plugin validate` passes for the plugin
+  and the marketplace. Claude Code starts the plugin's MCP server (`claude mcp list`: connected).
+  `wrangler deploy --dry-run` bundles the Worker (13 KiB).
+- Trace: SPINE-OPS
+- Boundary: nothing deployed, uploaded or connected. Paid OpenRouter models, Hugging Face inference and the
+  Hermes gateway against a live Hermes are not tested. The Hermes Cloud agent's address is behind Nous
+  sign-in, so the gateway needs a self-hosted Hermes. Supermemory accepted one handoff card; reading it back
+  is not verified. Connector setup and the account upload are founder steps (`plugins/iw-continuity/README.md`).
+
 ## 2026-11-26 — Public npm packages ready; coding-agent MCP configs rendered from the registry; marketplace in the SDK
 
 - Eight packages are ready to publish to public npm (`config/packages/public-packages.json`):
