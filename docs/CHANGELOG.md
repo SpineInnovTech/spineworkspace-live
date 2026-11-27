@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-27 — Base Schema v1 prerequisites: 081 field_definitions moved aside, one tenant setting (ADR-2026-11-27-01)
+
+- Decisions recorded: Neon Auth is the canonical sign-in; `app.tenant_id` is the one tenant setting.
+- `114_spine_field_definitions_legacy_081.sql` moves the empty 081 `spine.field_definitions` and its constraints aside, so Base Schema v1 can create the table. It refuses if the table holds rows or anything outside it depends on it: a view, a function (including SQL-standard `BEGIN ATOMIC` bodies), a foreign key, or another table's policy, trigger or constraint trigger (both found in review).
+- `115_spine_tenant_context.sql` adds `spine.current_tenant_id()` and rewrites every policy that reads `app.current_tenant`, `app.current_tenant_id` or `app.tenant_id` to call it. `app.current_org_id` is left for the Clerk retirement.
+- Neither file is in the owner-schema manifest yet, so nothing applies them. They are registered with Base Schema v1 in one reviewed change.
+- Proof: `sql-migrations/tests/run-114-115.sh` passes 45 checks on PostgreSQL 16 with pgvector; the owner-schema planner parses both files as re-runnable.
+- Boundary: no database, Worker, secret or deploy change.
+- Trace: SPINE-SCHEMA
+- Evidence: docs/canonical/adr/ADR-2026-11-27-01-neon-auth-and-one-tenant-setting.md
+
 ## 2026-11-26 — Clean main: dead root files removed, dev mirrors main, ui-wire aligned to the six applications
 
 - Removed root files with no consumer:
