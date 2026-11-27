@@ -110,6 +110,25 @@ pnpm run deploy:mcp-pool:test     # deploy + verify bindings (customer-zero)
 pnpm run verify:mcp-pool:test     # verify bindings only
 ```
 
+## Capability contract
+
+The Pool invokes every capability as `POST http://mcp/invoke { capability, version, args, context }` on the bound
+Worker. A pre-wired registration may advertise only names that Worker's `/invoke` dispatcher serves.
+`src/registrations.contract.test.ts` checks every registration against its Worker's source.
+
+| Registration | Bound Worker | Status |
+| --- | --- | --- |
+| `provider-management` (15) | `provider-management-mcp` | Served (`providers.list` and `providers.health` renamed to match the Worker) |
+| `integration-management` (27) | `integration-management-mcp` | Served |
+| `task-management` (16) | `task-management` | Served |
+| `deployment` (5) | `deployment-mcp` | Served |
+| `dev-mcp` (15) | `dev-mcp` | Served |
+| `spine` (22) | `spine` | **Unserved**: Spine has no `/invoke`; its REST API is `/api/v1/spine/*` |
+| `memory-mcp`, `session-mcp`, `tool-mcp` (20) | `continuity` | **Unserved**: Continuity has no `/invoke`; the Continuity Bridge lives in `mcp-connector` |
+
+The unserved registrations are listed in `UNSERVED_PENDING_DECISION`, which may only shrink. Each one needs an owner
+decision: wire its capabilities to the Worker that implements them, or retire the advertisement.
+
 ## Tests
 
 ```bash
