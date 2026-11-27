@@ -99,6 +99,27 @@ export function validateProposedSchema(input: unknown): {
   };
 }
 
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Row id for one workspace's schema version. The id is a table-wide primary
+ * key, so it is derived from the tenant and workspace as well as the content:
+ * two workspaces adopting identical content each get their own version 1, and
+ * neither learns that the other holds it.
+ */
+export async function schemaVersionId(
+  tenantId: string,
+  workspaceId: string,
+  contentHash: string,
+  version: number
+): Promise<string> {
+  const scoped = await sha256Hex(JSON.stringify([tenantId, workspaceId, contentHash]));
+  return `sv_${scoped.slice(0, 24)}_${version}`;
+}
+
 export async function schemaContentHash(schema: ProposedSchema): Promise<string> {
   const canonical = JSON.stringify({
     capabilities: schema.capabilities,
@@ -158,7 +179,7 @@ export async function applySchemaVersion(
     .first<{ max_version: number | null }>();
   const version = (latest?.max_version ?? 0) + 1;
   const row: SchemaVersionRow = {
-    id: `sv_${contentHash.slice(0, 24)}_${version}`,
+    id: await schemaVersionId(input.tenantId, input.workspaceId, contentHash, version),
     tenant_id: input.tenantId,
     workspace_id: input.workspaceId,
     version,

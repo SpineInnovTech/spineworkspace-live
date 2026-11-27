@@ -22,7 +22,11 @@ Browser / Console ──▶ Gateway  /api/v1/onboarding/schema   (signed-in memb
 - **Apply** validates the schema and returns 422 with the issues if it is invalid. A valid schema is stored as the
   next version.
   - Applying the same schema again returns the existing version with `idempotent: true`.
-  - Keys must match `^[a-z][a-z0-9-]{0,63}$`. Entity types may also use underscores.
+  - Entity types are snake_case, matching `^[a-z][a-z0-9_]{0,63}$` (for example `work_item`). Hyphens are rejected.
+  - Domains and capabilities are kebab-case, matching `^[a-z][a-z0-9-]{0,63}$` (for example `customer-success`).
+    Underscores and dots are rejected.
+- Each version's id is derived from the tenant, workspace and content, so two workspaces adopting identical content
+  each get their own version 1.
 - **Current** returns the latest validated version, or 404 `schema_not_applied`.
 - **Without the binding or the token**, the Gateway answers 503 `schema_service_unavailable` (retryable).
 

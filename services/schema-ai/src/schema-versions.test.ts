@@ -41,6 +41,8 @@ function fakeD1() {
         },
         async run() {
           const [id, tenant_id, workspace_id, version, content_hash, status, schema_json, validation_json, applied_by, created_at] = params;
+          // The migration's id PRIMARY KEY is table-wide; the other keys are per workspace.
+          if (rows.some((r) => r.id === id)) throw new Error("UNIQUE constraint failed: schema_versions.id");
           const clash = rows.some(
             (r) =>
               r.tenant_id === tenant_id &&
@@ -121,6 +123,29 @@ describe("applySchemaVersion", () => {
       schema: { ...schema, entityTypes: [...schema.entityTypes, "document"] },
     });
     expect(next.ok && next.record.version).toBe(2);
+  });
+
+  it("gives each tenant and workspace its own version 1 of identical content", async () => {
+    const db = fakeD1();
+    const first = await applySchemaVersion(db as unknown as D1Database, { ...scope, schema });
+    const otherTenant = await applySchemaVersion(db as unknown as D1Database, {
+      ...scope,
+      tenantId: "t2",
+      workspaceId: "w9",
+      schema,
+    });
+    const otherWorkspace = await applySchemaVersion(db as unknown as D1Database, {
+      ...scope,
+      workspaceId: "w2",
+      schema,
+    });
+    for (const result of [first, otherTenant, otherWorkspace]) {
+      expect(result.ok && !result.idempotent && result.record.version).toBe(1);
+    }
+    const ids = [first, otherTenant, otherWorkspace].map((r) => (r.ok ? r.record.schemaId : ""));
+    expect(new Set(ids).size).toBe(3);
+    const read = await getCurrentSchemaVersion(db as unknown as D1Database, "t2", "w9");
+    expect(read?.schemaId).toBe(ids[1]);
   });
 
   it("isolates workspaces and persists nothing for an invalid schema", async () => {
