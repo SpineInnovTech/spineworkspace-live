@@ -37,6 +37,14 @@ import { safeParseJson } from "@spineworkspace/types";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
 import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
 import { claimHostExecution, ownedHostClaim, hostClaimOwner } from "./host-execution-claim";
+import {
+  actionDigest,
+  authorizationExpiry,
+  governanceView,
+  humanApprovalStatements,
+  proposalAuthorizationStatement,
+  readHandoffAuthorization,
+} from "./host-execution-authorization";
 
 export interface HostExecutionActor {
   tenantId: string;
@@ -44,6 +52,10 @@ export interface HostExecutionActor {
   role: string;
   /** Minted adapter identity for host-class actors (customClaims.host_adapter). */
   hostAdapter?: string;
+  /** Submitting OAuth client (token client_id), when the caller is an OAuth client. */
+  oauthClientId?: string;
+  /** Server-resolved workspace scope, when the route resolves one. */
+  workspaceId?: string;
 }
 
 export interface HostExecutionEnv {
@@ -329,41 +341,59 @@ async function handlePrepare(
     })),
   };
 
-  await db
-    .prepare(
-      `INSERT INTO handoff_packages
-         (package_id, proposal_id, tenant_id, tenant_class, adapter_target, payload_json, state, idempotency_key, created_at, updated_at, expires_at)
-       VALUES (?, ?, ?, 'customer_zero', ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO handoff_packages
+           (package_id, proposal_id, tenant_id, tenant_class, adapter_target, payload_json, state, idempotency_key, created_at, updated_at, expires_at)
+         VALUES (?, ?, ?, 'customer_zero', ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        packageId,
+        crypto.randomUUID(),
+        actor.tenantId,
+        `host:${resolved.host}`,
+        JSON.stringify(payload),
+        initialState,
+        `idem_${packageId}`,
+        now,
+        now,
+        expiresAt
+      ),
+    // The governance record travels with the package in the same transaction:
+    // no package exists without its initiator, executor and action digest.
+    proposalAuthorizationStatement(db, {
       packageId,
-      crypto.randomUUID(),
-      actor.tenantId,
-      `host:${resolved.host}`,
-      JSON.stringify(payload),
-      initialState,
-      `idem_${packageId}`,
+      tenantId: actor.tenantId,
+      workspaceId: actor.workspaceId,
+      initiatedByUserId: actor.userId,
+      proposingHostId: actor.hostAdapter,
+      submittedByClientId: actor.oauthClientId,
+      executingHostId: resolved.host,
+      capabilityIds: resolved.routes.map((route) => route.capabilityId),
+      target,
+      actionSha256,
+      autoApproved,
+      authorizationId,
+      authorizationExpiresAt,
       now,
-      now,
-      new Date(Date.now() + 3600_000).toISOString()
-    )
-    .run();
-  await db
-    .prepare(
-      `INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at)
-       VALUES (?, ?, NULL, ?, ?, ?, ?)`
-    )
-    .bind(
-      crypto.randomUUID(),
-      packageId,
-      initialState,
-      autoApproved ? "governance:auto_read" : `principal:${actor.userId}`,
-      autoApproved
-        ? `host-execution prepare: read-class capabilities auto-approved → host:${resolved.host}`
-        : `host-execution prepare: write-class capability requires approval`,
-      now
-    )
-    .run();
+    }),
+    db
+      .prepare(
+        `INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at)
+         VALUES (?, ?, NULL, ?, ?, ?, ?)`
+      )
+      .bind(
+        crypto.randomUUID(),
+        packageId,
+        initialState,
+        autoApproved ? "governance:auto_read" : `principal:${actor.userId}`,
+        autoApproved
+          ? `host-execution prepare: read-class capabilities auto-approved → host:${resolved.host}`
+          : `host-execution prepare: write-class capability requires approval`,
+        now
+      ),
+  ]);
 
   try {
     await db

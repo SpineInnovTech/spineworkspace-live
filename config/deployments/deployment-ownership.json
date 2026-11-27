@@ -36,7 +36,7 @@
       "id": "figma-make",
       "name": "Figma Make",
       "status": "allowed",
-      "note": "No paired workbench yet."
+      "note": "Paired via host-first connector architecture; verified host-client identity (One Auth), MCP Connector gateway forwarding, and Pipeline staging with separation of duties (initiating person / executing host / submitting client). No self-approval bypass."
     },
     {
       "id": "replit",
