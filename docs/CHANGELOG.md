@@ -2,17 +2,22 @@
 
 ## 2026-11-27 — Claude sessions continue on OpenRouter at the usage limit; Claude apps share one memory
 
-- New Claude plugin `iw-fallback` (`plugins/iw-fallback`): when Claude's usage limit is reached, the same
-  Claude Code session continues on OpenRouter.
+- New Claude plugin `iw-fallback` (`plugins/iw-fallback`): Claude Code on OpenRouter model routing instead
+  of Claude models, for any session or the same session after Claude's usage limit.
+  - Founder decision: model routing by default, not always Claude models, with the choice left to the user:
+    `IW_MODEL=<any OpenRouter id>`, `IW_MODEL=ask` (menu at launch), or `/model` in the session. Plain
+    `claude` stays native Claude.
+  - Every Claude Code tier is redirected (opus and subagents → `openrouter/auto-code`, sonnet →
+    `openrouter/pareto-code`, haiku and background tasks → `deepseek/deepseek-v4.1-flash-1017`, fable →
+    `openrouter/free`) and named for what it is in `/model`. Verified live: a routed session asking for the
+    `sonnet` tier used only `openrouter/free` on this credit-less account, and no Claude model.
   - Its `StopFailure` hook shows the exact resume command, with the session ID, when Claude stops on the
     5-hour or weekly limit. Both were tested against real Claude Code with a simulated limit.
   - `bin/claude-on-openrouter --continue` (or `--resume <id>`) reopens the session on OpenRouter's coding
     router `openrouter/auto-code`. While the account has no credits it uses `openrouter/free`, says so,
     and reports the free requests left (50 a day until $10 of credits are bought). When those are used up
-    it stops without starting Claude Code. `IW_FALLBACK_MODEL` picks another model, such as
-    `openrouter/pareto-code` or `deepseek/deepseek-v4.1-flash-1017`. `:batch` models cannot serve a
+    it stops without starting Claude Code. `:batch` models cannot serve a
     session (OpenRouter answers 404 on the chat and messages endpoints).
-  - Founder decision: OpenRouter routers, not Claude models through OpenRouter.
   - Tested live: a session started on Claude kept its context after resuming on OpenRouter, and fixed a
     bug with Claude Code's tools.
   - Evidence: `docs/evidence/2026-11-27/claude-continuity-fallback.md`.
@@ -31,7 +36,7 @@
 - `nous-hermes` skill: when to delegate to Hermes, how to write a self-contained request, and to confirm
   outward-facing actions first.
 - Proof: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`
-  passes 30/30, including the stdio server run end to end against a local Hermes-shaped API. Live fallback
+  passes 33/33, including the stdio server run end to end against a local Hermes-shaped API. Live fallback
   runs: `docs/evidence/2026-11-27/claude-continuity-fallback.md`. `claude plugin validate` passes for the plugin
   and the marketplace. Claude Code starts the plugin's MCP server (`claude mcp list`: connected).
   `wrangler deploy --dry-run` bundles the Worker (13 KiB).

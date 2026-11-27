@@ -22,7 +22,7 @@ export function messageFor(event, pluginRoot) {
   return [
     `Claude stopped (${event.error}). To continue this same session on OpenRouter, run in a terminal:`,
     `  ${where}${command}`,
-    "It needs OPENROUTER_API_KEY; the model is openrouter/auto-code, or openrouter/free while the account has no credits.",
+    "It needs OPENROUTER_API_KEY. Model routing by default (openrouter/auto-code, or openrouter/free without credits); IW_MODEL=ask to choose, or /model in the session.",
   ].join("\n");
 }
 

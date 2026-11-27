@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { messageFor } from "../hooks/on-stop-failure.mjs";
-import { DEFAULT_MODEL, FREE_MODEL, pickModel } from "../scripts/pick-model.mjs";
+import { assignments, DEFAULT_MODEL, FREE_MODEL, PAID_TIERS, pickModel } from "../scripts/pick-model.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BIN = join(ROOT, "bin", "claude-on-openrouter");
@@ -18,9 +18,39 @@ const SESSION = "53717c7c-97c1-4b15-ac0d-a2af3a02ab68";
 const credits = (total, used) => async () =>
   new Response(JSON.stringify({ data: { total_credits: total, total_usage: used } }), { status: 200 });
 
-test("pickModel: IW_FALLBACK_MODEL wins and makes no network call", async () => {
-  const picked = await pickModel({ IW_FALLBACK_MODEL: "openrouter/pareto-code" }, async () => assert.fail("no call"));
+test("pickModel: IW_MODEL wins; the tiers still follow the account's credits", async () => {
+  const picked = await pickModel({ IW_MODEL: "openrouter/pareto-code", OPENROUTER_API_KEY: "k" }, credits(10, 0));
   assert.equal(picked.model, "openrouter/pareto-code");
+  assert.deepEqual(picked.tiers, PAID_TIERS);
+  const legacy = await pickModel({ IW_FALLBACK_MODEL: "openrouter/auto", OPENROUTER_API_KEY: "k" }, credits(10, 0));
+  assert.equal(legacy.model, "openrouter/auto");
+});
+
+test("pickModel: a paid choice on an account with no credits is allowed but warned", async () => {
+  const picked = await pickModel({ IW_MODEL: "openrouter/pareto-code", OPENROUTER_API_KEY: "k" }, credits(0, 0));
+  assert.equal(picked.model, "openrouter/pareto-code");
+  assert.match(picked.notice, /answer 402/);
+  const free = await pickModel({ IW_MODEL: "google/gemma-4-31b-it:free", OPENROUTER_API_KEY: "k" }, credits(0, 0));
+  assert.doesNotMatch(free.notice, /402/);
+});
+
+test("no Claude model anywhere: every tier and the subagent model point at OpenRouter choices", async () => {
+  const lines = assignments(await pickModel({ OPENROUTER_API_KEY: "k" }, credits(10, 0)));
+  const env = Object.fromEntries(lines.map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
+  assert.equal(env.IW_MAIN_MODEL, "openrouter/auto-code");
+  assert.equal(env.ANTHROPIC_MODEL, "openrouter/auto-code");
+  assert.equal(env.CLAUDE_CODE_SUBAGENT_MODEL, "openrouter/auto-code");
+  assert.equal(env.ANTHROPIC_DEFAULT_OPUS_MODEL, "openrouter/auto-code");
+  assert.equal(env.ANTHROPIC_DEFAULT_SONNET_MODEL, "openrouter/pareto-code");
+  assert.equal(env.ANTHROPIC_DEFAULT_HAIKU_MODEL, "deepseek/deepseek-v4.1-flash-1017");
+  assert.equal(env.ANTHROPIC_DEFAULT_FABLE_MODEL, "openrouter/free");
+  assert.equal(env.ANTHROPIC_SMALL_FAST_MODEL, "deepseek/deepseek-v4.1-flash-1017");
+  assert.equal(env.ANTHROPIC_DEFAULT_SONNET_MODEL_NAME, "Pareto Code (OpenRouter router)");
+  for (const [key, value] of Object.entries(env)) {
+    if (key.endsWith("_MODEL")) assert.doesNotMatch(value, /anthropic\/|claude/i, `${key} must not be a Claude model`);
+  }
+  const noCredits = assignments(await pickModel({ OPENROUTER_API_KEY: "k" }, credits(0, 0)));
+  for (const line of noCredits.filter((l) => /_MODEL=/.test(l))) assert.match(line, /=openrouter\/free$/);
 });
 
 test("pickModel: no credits means the free router, and says why", async () => {
@@ -59,7 +89,7 @@ test("pickModel: credits left means Auto Code", async () => {
 test("pickModel: a failed credit check keeps the default and says so", async () => {
   const picked = await pickModel({ OPENROUTER_API_KEY: "k" }, async () => new Response("no", { status: 401 }));
   assert.equal(picked.model, DEFAULT_MODEL);
-  assert.match(picked.notice, /HTTP 401.*IW_FALLBACK_MODEL=openrouter\/free/);
+  assert.match(picked.notice, /HTTP 401.*IW_MODEL=openrouter\/free/);
 });
 
 test("hook message: only usage-limit and billing failures get one", () => {
@@ -92,7 +122,7 @@ function fakeClaude() {
   const bin = join(mkdtempSync(join(tmpdir(), "iw-fallback-")), "claude");
   writeFileSync(
     bin,
-    '#!/usr/bin/env bash\nprintf "BASE=%s\\nTOKEN=%s\\nAPIKEY=[%s]\\nCCR=[%s]\\nARGS=%s\\n" "$ANTHROPIC_BASE_URL" "$ANTHROPIC_AUTH_TOKEN" "$ANTHROPIC_API_KEY" "${CLAUDE_CODE_USE_CCR_V2:-}" "$*"\n'
+    '#!/usr/bin/env bash\nprintf "BASE=%s\\nTOKEN=%s\\nAPIKEY=[%s]\\nCCR=[%s]\\nARGS=%s\\nSONNET=%s\\nSONNET_NAME=%s\\nHAIKU=%s\\nSUBAGENT=%s\\n" "$ANTHROPIC_BASE_URL" "$ANTHROPIC_AUTH_TOKEN" "$ANTHROPIC_API_KEY" "${CLAUDE_CODE_USE_CCR_V2:-}" "$*" "$ANTHROPIC_DEFAULT_SONNET_MODEL" "$ANTHROPIC_DEFAULT_SONNET_MODEL_NAME" "$ANTHROPIC_DEFAULT_HAIKU_MODEL" "$CLAUDE_CODE_SUBAGENT_MODEL"\n'
   );
   chmodSync(bin, 0o755);
   return bin;
@@ -135,15 +165,20 @@ test("bin: an account with no credits resumes on the free router, through the co
   assert.match(result.stdout, new RegExp(`^ARGS=--model openrouter/free --resume ${SESSION}$`, "m"));
 });
 
-test("bin: with credits it uses Auto Code; IW_FALLBACK_MODEL skips the check", async (t) => {
+test("bin: with credits it uses Auto Code and routes every tier; IW_MODEL picks the main model", async (t) => {
   const { server, hits, base } = await creditsServer(20, 1);
   t.after(() => server.close());
   const auto = await runBin(BIN, { OPENROUTER_API_KEY: "k", IW_OPENROUTER_API_BASE: base }, ["--continue"]);
   assert.equal(auto.status, 0, auto.stderr);
   assert.match(auto.stdout, /^ARGS=--model openrouter\/auto-code --continue$/m);
-  const forced = await runBin(BIN, { OPENROUTER_API_KEY: "k", IW_OPENROUTER_API_BASE: base, IW_FALLBACK_MODEL: "deepseek/deepseek-v4.1-flash-1017" }, ["--continue"]);
+  assert.match(auto.stdout, /^SONNET=openrouter\/pareto-code$/m);
+  assert.match(auto.stdout, /^SONNET_NAME=Pareto Code \(OpenRouter router\)$/m);
+  assert.match(auto.stdout, /^HAIKU=deepseek\/deepseek-v4\.1-flash-1017$/m);
+  assert.match(auto.stdout, /^SUBAGENT=openrouter\/auto-code$/m);
+  const forced = await runBin(BIN, { OPENROUTER_API_KEY: "k", IW_OPENROUTER_API_BASE: base, IW_MODEL: "deepseek/deepseek-v4.1-flash-1017" }, ["--continue"]);
   assert.match(forced.stdout, /^ARGS=--model deepseek\/deepseek-v4\.1-flash-1017 --continue$/m);
-  assert.equal(hits.length, 1, "the forced run must not call the credit check");
+  assert.match(forced.stdout, /^SUBAGENT=deepseek\/deepseek-v4\.1-flash-1017$/m);
+  assert.ok(hits.length >= 2);
 });
 
 test("bin: stops before starting Claude Code when no credits and no free requests are left", async (t) => {
@@ -153,6 +188,20 @@ test("bin: stops before starting Claude Code when no credits and no free request
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /free-model requests are used up/);
   assert.equal(result.stdout, "", "Claude Code must not be started");
+});
+
+test("bin: IW_MODEL=ask offers a menu, and any typed model id is accepted", async (t) => {
+  const { server, base } = await creditsServer(20, 1);
+  t.after(() => server.close());
+  const dir = mkdtempSync(join(tmpdir(), "iw-ask-"));
+  for (const [answer, expected] of [["2", "openrouter/pareto-code"], ["", "openrouter/auto-code"], ["x-ai/grok-4.7", "x-ai/grok-4.7"]]) {
+    const tty = join(dir, `answer-${expected.replace(/\W/g, "_")}`);
+    writeFileSync(tty, `${answer}\n`);
+    const result = await runBin(BIN, { OPENROUTER_API_KEY: "k", IW_OPENROUTER_API_BASE: base, IW_MODEL: "ask", IW_TTY: tty }, []);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /Model for this session:/);
+    assert.match(result.stdout, new RegExp(`^ARGS=--model ${expected.replace(/[./]/g, "\\$&")}$`, "m"));
+  }
 });
 
 test("bin: refuses to run without an OpenRouter key", async () => {

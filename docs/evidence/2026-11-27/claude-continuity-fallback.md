@@ -91,3 +91,22 @@ The hook output was read from Claude Code's hook debug log. How the interactive 
 `systemMessage` was not observed (no terminal in the sandbox).
 
 Tests: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`: 30/30.
+
+## Update: model routing by default, with every Claude Code tier redirected
+
+Founder decision: model routing by default, not always Claude models, with the model left to the user.
+`bin/claude-on-openrouter` now also sets `ANTHROPIC_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL`,
+`ANTHROPIC_SMALL_FAST_MODEL` and `ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU,FABLE}_MODEL` (with `_NAME` and
+`_DESCRIPTION`), all read by this Claude Code version (checked in its binary), so that background tasks,
+subagents and the `/model` tiers go to OpenRouter choices too.
+
+Live on this account (no credits), each a fresh `-p` session:
+
+| Run | Every model the session used |
+| --- | --- |
+| Default (no `IW_MODEL`) | `openrouter/free` |
+| `IW_MODEL=sonnet` (Claude Code's own tier alias) | `openrouter/free`, through the redirected sonnet tier |
+
+No Claude model was requested in either run. The interactive `/model` picker was not observed (no terminal).
+
+Tests: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`: 33/33.

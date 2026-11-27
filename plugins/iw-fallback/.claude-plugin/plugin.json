@@ -3,7 +3,7 @@
   "name": "iw-fallback",
   "displayName": "IntegrateWise Fallback",
   "version": "0.1.0",
-  "description": "When Claude's usage limit is reached, continue the same Claude Code session on OpenRouter's coding router (Auto Code by default, Pareto Code on request), or its free router while the account has no credits.",
+  "description": "Run Claude Code on OpenRouter model routing instead of Claude models — any session, or the same session after Claude's 5-hour or weekly limit — with the model left to you (IW_MODEL, a launch menu, or /model).",
   "author": {
     "name": "IntegrateWise"
   },

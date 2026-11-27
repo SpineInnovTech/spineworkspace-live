@@ -70,7 +70,9 @@ session on OpenRouter with its full context (`docs/evidence/2026-11-27/claude-co
 Its `StopFailure` hook shows that command, with the session ID, when Claude stops on the 5-hour or weekly
 limit. The model is OpenRouter's coding router `openrouter/auto-code`, or `openrouter/free` while the
 account has no credits (50 free requests a day until $10 of credits are bought). Founder decision
-2026-11-27: OpenRouter routers, not Claude models through OpenRouter. opencode, below, is the second
+2026-11-27: model routing by default, not always Claude models, with the choice left to the user
+(`IW_MODEL=<id>`, `IW_MODEL=ask`, `/model`). Every Claude Code tier is redirected, so a routed session
+requests no Claude model unless the user picks one; plain `claude` stays native Claude. opencode, below, is the second
 choice: it keeps the work through `/continuity-read`, but not the session.
 
 `opencode.json` at the repository root runs opencode on OpenRouter. The default model is `x-ai/grok-4.7`. This file loads with the existing instructions (`docs/agent-context/AGENT-OPERATING-CONTRACT.md`, `.agents/rules/*.md`).
