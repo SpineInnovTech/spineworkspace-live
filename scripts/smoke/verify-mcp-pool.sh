@@ -56,6 +56,37 @@ if ! (cd "$ROOT_DIR/services/mcp-pool" \
 fi
 
 failed=0
+
+# Production Workers in this account carry bare names (spineworkspace-spine), so
+# a -prod suffix check alone cannot catch a non-prod binding to production.
+# Resolve prod's own targets and refuse any non-prod data-plane binding that
+# shares one. DEPLOYMENT and DEV_MCP are single, operator-only control-plane
+# Workers that serve every environment, so they are not compared here.
+DATA_PLANE_BINDINGS=(PROVIDER_MANAGEMENT INTEGRATION_MANAGEMENT TASK_MANAGEMENT SPINE CONTINUITY)
+PROD_LOG=""
+if [[ "$ENVIRONMENT" != "prod" ]]; then
+  PROD_LOG="$(mktemp "${TMPDIR:-/tmp}/mcp-pool-verify-prod.XXXXXX")"
+  trap 'rm -f "$DRY_LOG" "$PROD_LOG"' EXIT
+  if ! (cd "$ROOT_DIR/services/mcp-pool" \
+    && CLOUDFLARE_API_TOKEN="" npx wrangler deploy -c wrangler.toml --env prod \
+      --dry-run --keep-vars) >"$PROD_LOG" 2>&1; then
+    echo "❌ Wrangler dry-run failed for prod; cannot compare targets:" >&2
+    cat "$PROD_LOG" >&2
+    exit 1
+  fi
+  for binding in "${DATA_PLANE_BINDINGS[@]}"; do
+    line="$(grep -E "env\.${binding} \(" "$DRY_LOG" || true)"
+    prod_line="$(grep -E "env\.${binding} \(" "$PROD_LOG" || true)"
+    [[ -z "$line" || -z "$prod_line" ]] && continue
+    target="$(echo "$line" | sed -E 's/.*\(([^)]+)\).*/\1/')"
+    prod_target="$(echo "$prod_line" | sed -E 's/.*\(([^)]+)\).*/\1/')"
+    if [[ "$target" == "$prod_target" ]]; then
+      echo "❌ ${binding} -> ${target} (the production target; ${ENVIRONMENT} must not route to production)"
+      failed=1
+    fi
+  done
+fi
+
 for binding in "${REQUIRED_BINDINGS[@]}"; do
   # Match a line like: env.SPINE (spineworkspace-spine-test)  Worker
   line="$(grep -E "env\.${binding} \(" "$DRY_LOG" || true)"
