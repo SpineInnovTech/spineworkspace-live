@@ -21,8 +21,9 @@
 -- It refuses, and changes nothing, when the 081 table holds rows or another
 -- object depends on it: a view, a function (whether its body is text or a
 -- SQL-standard BEGIN ATOMIC body bound in the catalog), a foreign key, or another
--- table's policy or trigger. Renaming would leave those attached to the legacy
--- table; that needs a reviewed data migration instead.
+-- table's policy, trigger or constraint trigger (CREATE CONSTRAINT TRIGGER ... FROM
+-- this table). Renaming would leave those attached to the legacy table; that
+-- needs a reviewed data migration instead.
 --
 -- Re-runnable: after the move, or on a database that never had 081, it does
 -- nothing. A spine.field_definitions in any other shape is left alone.
@@ -91,13 +92,23 @@ BEGIN
                  (SELECT 'column default on ' || a.adrelid::regclass::text FROM pg_attrdef a
                    WHERE a.oid = d.objid AND a.adrelid <> d.refobjid)
                WHEN 'pg_class'::regclass THEN
-                 CASE WHEN d.objid <> d.refobjid THEN 'relation ' || d.objid::regclass::text END
+                 -- The table's own indexes and owned sequences move with it.
+                 CASE WHEN d.objid <> d.refobjid
+                       AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indexrelid = d.objid AND i.indrelid = d.refobjid)
+                       AND NOT (d.deptype = 'a' AND (SELECT c.relkind FROM pg_class c WHERE c.oid = d.objid) = 'S')
+                      THEN 'relation ' || d.objid::regclass::text END
+               WHEN 'pg_statistic_ext'::regclass THEN
+                 (SELECT 'statistics ' || s.stxname || ' on ' || s.stxrelid::regclass::text FROM pg_statistic_ext s
+                   WHERE s.oid = d.objid AND s.stxrelid <> d.refobjid)
                ELSE pg_describe_object(d.classid, d.objid, d.objsubid)
              END AS dependent
         FROM pg_depend d
        WHERE d.refclassid = 'pg_class'::regclass
          AND d.refobjid = 'spine.field_definitions'::regclass
-         AND d.deptype = 'n'
+         -- Normal and automatic links. Another table's constraint trigger
+         -- (CREATE CONSTRAINT TRIGGER ... FROM this table) is recorded as automatic.
+         -- Internal links ('i') are parts of the table itself, such as its row type.
+         AND d.deptype IN ('n', 'a')
       UNION ALL
       -- PL/pgSQL and string-bodied SQL functions record no dependency; search their text.
       SELECT 'function ' || p.oid::regprocedure::text

@@ -66,6 +66,15 @@ refuses_with "another table's policy reads the table" \
   "CREATE TABLE spine.fd_reader (field_key text); ALTER TABLE spine.fd_reader ENABLE ROW LEVEL SECURITY; CREATE POLICY fd_reader_known ON spine.fd_reader USING (field_key IN (SELECT field_key FROM spine.field_definitions))"
 refuses_with "another table's foreign key references the table" \
   "CREATE TABLE spine.fd_child (definition_id uuid REFERENCES spine.field_definitions(id))"
+refuses_with "another table's constraint trigger names the table" \
+  "CREATE TABLE spine.fd_watch (x int); CREATE FUNCTION spine.fd_noop() RETURNS trigger LANGUAGE plpgsql AS \$f\$ BEGIN RETURN NEW; END \$f\$; CREATE CONSTRAINT TRIGGER fd_watch_ct AFTER INSERT ON spine.fd_watch FROM spine.field_definitions FOR EACH ROW EXECUTE FUNCTION spine.fd_noop()"
+
+fresh spine_t114_own
+sql spine_t114_own -f "$M081" >/dev/null
+sql spine_t114_own -c "CREATE INDEX field_definitions_entity_idx ON spine.field_definitions (entity_type); CREATE STATISTICS spine.field_definitions_stats ON entity_type, field_key FROM spine.field_definitions; CREATE FUNCTION spine.fd_touch() RETURNS trigger LANGUAGE plpgsql AS \$f\$ BEGIN NEW.updated_at := now(); RETURN NEW; END \$f\$; CREATE TRIGGER field_definitions_touch BEFORE UPDATE ON spine.field_definitions FOR EACH ROW EXECUTE FUNCTION spine.fd_touch()" >/dev/null
+prints spine_t114_own "$M114" 'moved the empty 081' && pass "the table's own index, statistics and trigger do not block the move" || fail "the table's own index, statistics and trigger do not block the move"
+[[ "$(sql spine_t114_own -c "SELECT (SELECT count(*) FROM pg_indexes WHERE tablename = 'field_definitions_legacy_081' AND indexname = 'fd_legacy_081_entity_idx') || ',' || (SELECT count(*) FROM pg_trigger WHERE tgrelid = 'spine.field_definitions_legacy_081'::regclass AND tgname = 'field_definitions_touch')")" == "1,1" ]] \
+  && pass "the table's own index is renamed and its trigger moves with it" || fail "the table's own index is renamed and its trigger moves with it"
 
 fresh spine_t114_ownpolicy
 sql spine_t114_ownpolicy -f "$M081" >/dev/null
@@ -94,7 +103,7 @@ else
   echo "$output" | grep -E '^(PASS|FAIL) |ERROR' ; fail "115 behaviour assertions"
 fi
 
-for db in spine_t114_empty spine_t114_rows spine_t114_view spine_t114_dep spine_t114_ownpolicy spine_t114_none spine_t114_other spine_t115; do dropdb --if-exists "$db" >/dev/null 2>&1 || true; done
+for db in spine_t114_empty spine_t114_rows spine_t114_view spine_t114_dep spine_t114_ownpolicy spine_t114_own spine_t114_none spine_t114_other spine_t115; do dropdb --if-exists "$db" >/dev/null 2>&1 || true; done
 
 if (( failures > 0 )); then echo "$failures check(s) failed"; exit 1; fi
 echo "all checks passed"
