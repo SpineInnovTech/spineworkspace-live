@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { messageFor } from "../hooks/on-stop-failure.mjs";
+import { DEFAULT_MODEL, FREE_MODEL, pickModel } from "../scripts/pick-model.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const BIN = join(ROOT, "bin", "claude-on-openrouter");
+const OLD_PATH = join(ROOT, "..", "iw-continuity", "fallback", "claude-on-openrouter.sh");
+const SESSION = "53717c7c-97c1-4b15-ac0d-a2af3a02ab68";
+
+const credits = (total, used) => async () =>
+  new Response(JSON.stringify({ data: { total_credits: total, total_usage: used } }), { status: 200 });
+
+test("pickModel: IW_FALLBACK_MODEL wins and makes no network call", async () => {
+  const picked = await pickModel({ IW_FALLBACK_MODEL: "openrouter/pareto-code" }, async () => assert.fail("no call"));
+  assert.equal(picked.model, "openrouter/pareto-code");
+});
+
+test("pickModel: no credits means the free router, and says why", async () => {
+  const picked = await pickModel({ OPENROUTER_API_KEY: "k" }, credits(0, 0));
+  assert.equal(picked.model, FREE_MODEL);
+  assert.match(picked.notice, /no credits/);
+});
+
+/** Answers /v1/credits with the given totals and /v1/key with the given free-request allowance. */
+const account = (total, used, freeRemaining) => async (url) => {
+  const body = String(url).endsWith("/v1/key")
+    ? { data: { free_model_daily_requests: { used: 50 - freeRemaining, limit: 50, remaining: freeRemaining } } }
+    : { data: { total_credits: total, total_usage: used } };
+  return new Response(JSON.stringify(body), { status: 200 });
+};
+
+test("pickModel: on the free router it reports today's free requests left", async () => {
+  const picked = await pickModel({ OPENROUTER_API_KEY: "k" }, account(0, 0, 37));
+  assert.equal(picked.model, FREE_MODEL);
+  assert.match(picked.notice, /37 of 50 free requests left today/);
+});
+
+test("pickModel: no credits and no free requests left means no model, with the reason", async () => {
+  const picked = await pickModel({ OPENROUTER_API_KEY: "k" }, account(0, 0, 0));
+  assert.equal(picked.model, null);
+  assert.match(picked.notice, /used up \(50\/50; they reset at 00:00 UTC\)/);
+});
+
+test("pickModel: credits left means Auto Code", async () => {
+  const picked = await pickModel({ OPENROUTER_API_KEY: "k" }, credits(10, 2.5));
+  assert.equal(picked.model, DEFAULT_MODEL);
+  assert.equal(DEFAULT_MODEL, "openrouter/auto-code");
+  assert.match(picked.notice, /\$7\.50/);
+});
+
+test("pickModel: a failed credit check keeps the default and says so", async () => {
+  const picked = await pickModel({ OPENROUTER_API_KEY: "k" }, async () => new Response("no", { status: 401 }));
+  assert.equal(picked.model, DEFAULT_MODEL);
+  assert.match(picked.notice, /HTTP 401.*IW_FALLBACK_MODEL=openrouter\/free/);
+});
+
+test("hook message: only usage-limit and billing failures get one", () => {
+  const message = messageFor({ error: "rate_limit", session_id: SESSION, cwd: "/work/it's here" }, "/plugins/iw-fallback");
+  assert.match(message, /Claude stopped \(rate_limit\)/);
+  assert.match(message, /cd '\/work\/it'\\''s here' && '\/plugins\/iw-fallback\/bin\/claude-on-openrouter' --resume '53717c7c/);
+  assert.ok(messageFor({ error: "billing_error", session_id: SESSION }, "/p"));
+  for (const error of ["overloaded", "server_error", "invalid_request", undefined]) {
+    assert.equal(messageFor({ error, session_id: SESSION }, "/p"), null);
+  }
+});
+
+test("hook script: prints a systemMessage for rate_limit and nothing otherwise", () => {
+  const run = (event) =>
+    spawnSync(process.execPath, [join(ROOT, "hooks", "on-stop-failure.mjs")], {
+      input: JSON.stringify(event),
+      env: { PATH: process.env.PATH, CLAUDE_PLUGIN_ROOT: ROOT },
+      encoding: "utf8",
+    });
+  const hit = run({ hook_event_name: "StopFailure", error: "rate_limit", session_id: SESSION, cwd: "/w" });
+  assert.equal(hit.status, 0);
+  assert.match(JSON.parse(hit.stdout).systemMessage, new RegExp(`--resume '${SESSION}'`));
+  const miss = run({ hook_event_name: "StopFailure", error: "server_error", session_id: SESSION });
+  assert.equal(miss.status, 0);
+  assert.equal(miss.stdout, "");
+});
+
+/** A stand-in `claude` that prints the provider settings and arguments it received. */
+function fakeClaude() {
+  const bin = join(mkdtempSync(join(tmpdir(), "iw-fallback-")), "claude");
+  writeFileSync(
+    bin,
+    '#!/usr/bin/env bash\nprintf "BASE=%s\\nTOKEN=%s\\nAPIKEY=[%s]\\nCCR=[%s]\\nARGS=%s\\n" "$ANTHROPIC_BASE_URL" "$ANTHROPIC_AUTH_TOKEN" "$ANTHROPIC_API_KEY" "${CLAUDE_CODE_USE_CCR_V2:-}" "$*"\n'
+  );
+  chmodSync(bin, 0o755);
+  return bin;
+}
+
+async function creditsServer(total, used, freeRemaining = null) {
+  const hits = [];
+  const server = createServer((req, res) => {
+    hits.push(`${req.method} ${req.url} ${req.headers.authorization}`);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    const quota = freeRemaining === null ? {} : { free_model_daily_requests: { limit: 50, remaining: freeRemaining } };
+    res.end(JSON.stringify({ data: req.url.endsWith("/v1/key") ? quota : { total_credits: total, total_usage: used } }));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return { server, hits, base: `http://127.0.0.1:${server.address().port}/api` };
+}
+
+function runBin(path, env, args) {
+  const child = spawn("bash", [path, ...args], {
+    env: { PATH: process.env.PATH, IW_CLAUDE_BIN: fakeClaude(), NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1", ...env },
+  });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (c) => (stdout += c));
+  child.stderr.on("data", (c) => (stderr += c));
+  return new Promise((resolve) => child.on("close", (status) => resolve({ status, stdout, stderr })));
+}
+
+test("bin: an account with no credits resumes on the free router, through the configured base", async (t) => {
+  const { server, hits, base } = await creditsServer(0, 0);
+  t.after(() => server.close());
+  const result = await runBin(BIN, { OPENROUTER_API_KEY: "sk-or-test", IW_OPENROUTER_API_BASE: base, CLAUDE_CODE_USE_CCR_V2: "1", ANTHROPIC_API_KEY: "sk-ant-x" }, ["--resume", SESSION]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(hits, ["GET /api/v1/credits Bearer sk-or-test", "GET /api/v1/key Bearer sk-or-test"]);
+  assert.match(result.stderr, /\[iw-fallback\] .*no credits/);
+  assert.match(result.stdout, new RegExp(`^BASE=${base}$`, "m"));
+  assert.match(result.stdout, /^TOKEN=sk-or-test$/m);
+  assert.match(result.stdout, /^APIKEY=\[\]$/m, "an Anthropic key must not reach OpenRouter");
+  assert.match(result.stdout, /^CCR=\[\]$/m, "cloud routing must be off for the run");
+  assert.match(result.stdout, new RegExp(`^ARGS=--model openrouter/free --resume ${SESSION}$`, "m"));
+});
+
+test("bin: with credits it uses Auto Code; IW_FALLBACK_MODEL skips the check", async (t) => {
+  const { server, hits, base } = await creditsServer(20, 1);
+  t.after(() => server.close());
+  const auto = await runBin(BIN, { OPENROUTER_API_KEY: "k", IW_OPENROUTER_API_BASE: base }, ["--continue"]);
+  assert.equal(auto.status, 0, auto.stderr);
+  assert.match(auto.stdout, /^ARGS=--model openrouter\/auto-code --continue$/m);
+  const forced = await runBin(BIN, { OPENROUTER_API_KEY: "k", IW_OPENROUTER_API_BASE: base, IW_FALLBACK_MODEL: "deepseek/deepseek-v4.1-flash-1017" }, ["--continue"]);
+  assert.match(forced.stdout, /^ARGS=--model deepseek\/deepseek-v4\.1-flash-1017 --continue$/m);
+  assert.equal(hits.length, 1, "the forced run must not call the credit check");
+});
+
+test("bin: stops before starting Claude Code when no credits and no free requests are left", async (t) => {
+  const { server, base } = await creditsServer(0, 0, 0);
+  t.after(() => server.close());
+  const result = await runBin(BIN, { OPENROUTER_API_KEY: "k", IW_OPENROUTER_API_BASE: base }, ["--continue"]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /free-model requests are used up/);
+  assert.equal(result.stdout, "", "Claude Code must not be started");
+});
+
+test("bin: refuses to run without an OpenRouter key", async () => {
+  const result = await runBin(BIN, {}, ["--continue"]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /OPENROUTER_API_KEY is not set/);
+  assert.equal(result.stdout, "");
+});
+
+test("the old iw-continuity path forwards to this command", async () => {
+  const result = await runBin(OLD_PATH, { OPENROUTER_API_KEY: "k", IW_FALLBACK_MODEL: "openrouter/pareto-code" }, ["--continue"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^ARGS=--model openrouter\/pareto-code --continue$/m);
+});

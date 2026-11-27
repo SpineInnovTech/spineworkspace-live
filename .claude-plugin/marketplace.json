@@ -14,6 +14,14 @@
       "version": "0.1.0",
       "category": "productivity",
       "keywords": ["continuity", "memory", "hermes"]
+    },
+    {
+      "name": "iw-fallback",
+      "source": "./plugins/iw-fallback",
+      "description": "When Claude's usage limit is reached, continue the same Claude Code session on OpenRouter's coding router.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": ["openrouter", "fallback", "usage-limit", "session"]
     }
   ]
 }

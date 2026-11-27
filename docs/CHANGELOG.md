@@ -2,12 +2,19 @@
 
 ## 2026-11-27 — Claude sessions continue on OpenRouter at the usage limit; Claude apps share one memory
 
-- When Claude's usage limit is reached, `plugins/iw-continuity/fallback/claude-on-openrouter.sh --continue`
-  resumes the same Claude Code session on OpenRouter.
-  - Tested live: a session started on Claude kept its context after resuming on an OpenRouter model, and
-    fixed a bug with Claude Code's tools.
-  - The default model is free, because the OpenRouter account has no purchased credits (paid models
-    return 402 until it does).
+- New Claude plugin `iw-fallback` (`plugins/iw-fallback`): when Claude's usage limit is reached, the same
+  Claude Code session continues on OpenRouter.
+  - Its `StopFailure` hook shows the exact resume command, with the session ID, when Claude stops on the
+    5-hour or weekly limit. Both were tested against real Claude Code with a simulated limit.
+  - `bin/claude-on-openrouter --continue` (or `--resume <id>`) reopens the session on OpenRouter's coding
+    router `openrouter/auto-code`. While the account has no credits it uses `openrouter/free`, says so,
+    and reports the free requests left (50 a day until $10 of credits are bought). When those are used up
+    it stops without starting Claude Code. `IW_FALLBACK_MODEL` picks another model, such as
+    `openrouter/pareto-code` or `deepseek/deepseek-v4.1-flash-1017`. `:batch` models cannot serve a
+    session (OpenRouter answers 404 on the chat and messages endpoints).
+  - Founder decision: OpenRouter routers, not Claude models through OpenRouter.
+  - Tested live: a session started on Claude kept its context after resuming on OpenRouter, and fixed a
+    bug with Claude Code's tools.
   - Evidence: `docs/evidence/2026-11-27/claude-continuity-fallback.md`.
 - New Claude plugin `iw-continuity` (`plugins/iw-continuity`). The repository root is now a Claude plugin
   marketplace, `integratewise` (`.claude-plugin/marketplace.json`).
@@ -23,14 +30,15 @@
   - Runs as a Cloudflare Worker template for claude.ai web and mobile; the Worker is not deployed.
 - `nous-hermes` skill: when to delegate to Hermes, how to write a self-contained request, and to confirm
   outward-facing actions first.
-- Proof: `node --test plugins/iw-continuity/gateway/gateway.test.mjs plugins/iw-continuity/fallback/fallback.test.mjs`
-  passes 20/20, including the stdio server run end to end against a local Hermes-shaped API. Live fallback
+- Proof: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`
+  passes 30/30, including the stdio server run end to end against a local Hermes-shaped API. Live fallback
   runs: `docs/evidence/2026-11-27/claude-continuity-fallback.md`. `claude plugin validate` passes for the plugin
   and the marketplace. Claude Code starts the plugin's MCP server (`claude mcp list`: connected).
   `wrangler deploy --dry-run` bundles the Worker (13 KiB).
 - Trace: SPINE-OPS
-- Boundary: nothing deployed, uploaded or connected. Paid OpenRouter models, Hugging Face inference and the
-  Hermes gateway against a live Hermes are not tested. The Hermes Cloud agent's address is behind Nous
+- Boundary: nothing deployed, uploaded or connected. Paid OpenRouter models and routers (402 without
+  credits), Hugging Face inference and the Hermes gateway against a live Hermes are not tested; how the
+  interactive terminal shows the hook's message was not observed. The Hermes Cloud agent's address is behind Nous
   sign-in, so the gateway needs a self-hosted Hermes. Supermemory accepted one handoff card; reading it back
   is not verified. Connector setup and the account upload are founder steps (`plugins/iw-continuity/README.md`).
 

@@ -23,25 +23,19 @@ keep the two apart.
               Cloudflare Worker for claude.ai
 ```
 
-## When Claude's usage limit is reached: continue the same session on OpenRouter
+## When Claude's usage limit is reached
 
-This is the immediate fallback, tested live (`docs/evidence/2026-11-27/claude-continuity-fallback.md`).
-Claude Code keeps every session under `~/.claude/projects`; `--continue` or `--resume <id>` reopens it
-whatever model serves the next turn. Only the provider changes.
+That is the `iw-fallback` plugin (`plugins/iw-fallback`): it continues the same Claude Code session on
+OpenRouter's coding router, and its hook shows the command the moment Claude stops on the 5-hour or
+weekly limit. Inside this repository:
 
 ```bash
 plugins/iw-continuity/fallback/claude-on-openrouter.sh --continue
 ```
 
-- It needs `OPENROUTER_API_KEY`. In a Claude cloud session that has the OpenRouter network secret, set
-  `OPENROUTER_API_KEY=proxy-injected`; the proxy supplies the real key.
-- The default model is free (`nvidia/nemotron-3-ultra-550b-a55b:free`) because the OpenRouter account has
-  no purchased credits: paid models return HTTP 402 until credits are bought. After buying credits, set
-  `IW_FALLBACK_MODEL=anthropic/claude-sonnet-5.5`, which behaves closest to Claude.
-- On your own computer, OpenRouter's Ori does the same with OAuth sign-in and no key to paste:
-  `ori claude --model <model> --continue` (installer: `install-ori-harness` skill of the OpenRouter plugin).
-- Switching to another tool instead (opencode with `opencode.json`, Codex, Hermes) keeps the *work* but not
-  the session: there, start with `/continuity-read` or the latest handoff card.
+That path forwards to `plugins/iw-fallback/bin/claude-on-openrouter`. Switching to another tool instead
+(opencode with `opencode.json`, Codex, Hermes) keeps the *work* but not the session: there, start with
+`/continuity-read` or the latest handoff card.
 
 ## Memory across tools and apps
 
@@ -53,7 +47,7 @@ them on one namespace and adds the one missing piece, the gateway to Hermes.
 
 | Part | Purpose |
 | --- | --- |
-| `fallback/claude-on-openrouter.sh` | Continue the same Claude Code session on OpenRouter when Claude's usage limit is reached |
+| `fallback/claude-on-openrouter.sh` | Forwards to the `iw-fallback` plugin's command (kept for this documented path) |
 | `skills/continuity` | Cross-app protocol: namespace, start-of-conversation recall, handoff card format, conflict rule |
 | `skills/nous-hermes` | When to delegate to Hermes, how to write the request, what to do on failure |
 | `.mcp.json` → `gateway/stdio.mjs` | The `nous-hermes` MCP server for Claude Code and Claude desktop (Node 18+, no dependencies) |

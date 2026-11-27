@@ -51,3 +51,43 @@ OpenRouter key status before the runs: limit 250, remaining 250, usage 0, free t
 - Long agentic sessions on a free model; this was a short session with one edit.
 - Hugging Face inference as a second fallback provider (not tested).
 - The Hermes gateway against a live Hermes API server.
+
+## Update: the `iw-fallback` plugin, OpenRouter routers, and the weekly limit
+
+The founder chose OpenRouter's routers over Claude models through OpenRouter. The fallback became its own
+plugin, `plugins/iw-fallback`.
+
+**Router and model check on this account (no credits ever bought):**
+
+| Model | Result |
+| --- | --- |
+| `openrouter/auto-code`, `openrouter/auto`, `openrouter/pareto-code` | HTTP 402, insufficient credits |
+| `openrouter/free` | Answers (routed to a free model) |
+| `deepseek/deepseek-v4.1-flash-1017:batch` | HTTP 404 on chat and messages endpoints: batch adapter only |
+| `deepseek/deepseek-v4.1-flash-1017` | Listed for interactive use: $0.036/M in, $0.50/M out, 1M context, tools |
+
+`GET /api/v1/credits` returned `total_credits: 0`. `GET /api/v1/key` returned
+`free_model_daily_requests: used 13, limit 50`. OpenRouter's limits page: 20 free requests a minute; 50 a day
+under $10 of credits ever bought, 1,000 a day at $10 or more; paid models have no platform request cap.
+
+**Live runs of the plugin:**
+
+- `pick-model.mjs` read the $0 balance, chose `openrouter/free` and reported `37 of 50 free requests left today`.
+- `bin/claude-on-openrouter --resume 53717c7c… --fork-session` (default selection) answered:
+  `Codeword: ORCHID-7; changed a - b to a + b in add().`
+- First attempt failed the credit check with `fetch failed`: Node's fetch ignores `HTTPS_PROXY` unless
+  `NODE_USE_ENV_PROXY=1`. The command now sets it; the failure was reported, not hidden.
+
+**`StopFailure` hook in real Claude Code** (local server answering 429 `rate_limit_error` with
+`anthropic-ratelimit-unified-*` headers, `CLAUDE_CODE_MAX_RETRIES=0`, plugin loaded with `--plugin-dir`):
+
+| Simulated limit | Claude Code said | Hook |
+| --- | --- | --- |
+| 5-hour (`five_hour`) | "You've hit your 5-hour limit" | Ran on `rate_limit`; message carried `--resume '65f8f2d3-…'`, this run's session ID |
+| Weekly (`seven_day`) | "You've hit your weekly limit" | Ran on `rate_limit`; message carried `--resume 'aaffe0b3-…'`, this run's session ID |
+
+A 429 without those headers is shown as "Server is temporarily limiting requests (not your usage limit)".
+The hook output was read from Claude Code's hook debug log. How the interactive terminal displays the
+`systemMessage` was not observed (no terminal in the sandbox).
+
+Tests: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`: 30/30.

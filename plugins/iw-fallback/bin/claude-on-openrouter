@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Continue a Claude Code session on OpenRouter when Claude's usage limit is reached.
+#
+# Claude Code keeps every session under ~/.claude/projects; --continue and
+# --resume <id> reopen it whatever model serves the next turn. Only the provider
+# changes, for this one run.
+#
+#   claude-on-openrouter --continue                  # latest session in this folder
+#   claude-on-openrouter --resume <session-id>       # a specific session
+#   IW_FALLBACK_MODEL=openrouter/pareto-code claude-on-openrouter --continue
+#
+# Model: IW_FALLBACK_MODEL if set; otherwise openrouter/auto-code, or openrouter/free
+# while the account has no credits (scripts/pick-model.mjs says which and why).
+#
+# Needs OPENROUTER_API_KEY. In a Claude cloud session with the OpenRouter network
+# secret saved, any placeholder (proxy-injected) works: the proxy supplies the key.
+set -euo pipefail
+
+: "${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is not set. Export your OpenRouter key (or a placeholder in a cloud session with the saved network secret).}"
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# NODE_USE_ENV_PROXY: Node's fetch only follows HTTPS_PROXY with it (Node >= 22.21); harmless without a proxy.
+# NODE_NO_WARNINGS: hides Node's "experimental proxy agent" notice for this one helper call.
+model="$(NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 node "${here}/../scripts/pick-model.mjs")"
+base="${IW_OPENROUTER_API_BASE:-https://openrouter.ai/api}"
+
+# Claude Code's own routing variables would otherwise win over the base URL below.
+unset CLAUDE_CODE_USE_CCR_V2 CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX
+
+exec env \
+  ANTHROPIC_BASE_URL="${base}" \
+  ANTHROPIC_AUTH_TOKEN="${OPENROUTER_API_KEY}" \
+  ANTHROPIC_API_KEY="" \
+  "${IW_CLAUDE_BIN:-claude}" --model "${model}" "$@"
