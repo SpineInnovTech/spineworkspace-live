@@ -19,9 +19,10 @@
 -- Nothing is dropped and no row is touched.
 --
 -- It refuses, and changes nothing, when the 081 table holds rows or another
--- object depends on it (a view, a foreign key, a function body). Moving either
--- aside silently would detach them from the new table; that needs a reviewed
--- data migration instead.
+-- object depends on it: a view, a function (whether its body is text or a
+-- SQL-standard BEGIN ATOMIC body bound in the catalog), a foreign key, or another
+-- table's policy or trigger. Renaming would leave those attached to the legacy
+-- table; that needs a reviewed data migration instead.
 --
 -- Re-runnable: after the move, or on a database that never had 081, it does
 -- nothing. A spine.field_definitions in any other shape is left alone.
@@ -63,20 +64,42 @@ BEGIN
     RAISE EXCEPTION '114: spine.field_definitions (081) holds % row(s); migrate them deliberately before Base Schema v1', row_count;
   END IF;
 
+  -- Anything outside the table that the catalog binds to it: views, SQL-standard
+  -- function bodies (BEGIN ATOMIC), foreign keys and other tables' policies or
+  -- triggers. A rename leaves every one of them on the legacy table. The table's
+  -- own constraints, indexes, policies, triggers and defaults move with it and
+  -- are not counted. An unrecognised kind of dependent also blocks the move.
   SELECT string_agg(DISTINCT dependent, ', ')
     INTO dependents
     FROM (
-      SELECT 'view ' || v.oid::regclass::text AS dependent
+      SELECT CASE d.classid
+               WHEN 'pg_rewrite'::regclass THEN
+                 (SELECT 'view ' || r.ev_class::regclass::text FROM pg_rewrite r
+                   WHERE r.oid = d.objid AND r.ev_class <> d.refobjid)
+               WHEN 'pg_proc'::regclass THEN
+                 'function ' || d.objid::regprocedure::text
+               WHEN 'pg_constraint'::regclass THEN
+                 (SELECT 'constraint ' || c.conname || ' on ' || c.conrelid::regclass::text FROM pg_constraint c
+                   WHERE c.oid = d.objid AND c.conrelid <> d.refobjid)
+               WHEN 'pg_policy'::regclass THEN
+                 (SELECT 'policy ' || p.polname || ' on ' || p.polrelid::regclass::text FROM pg_policy p
+                   WHERE p.oid = d.objid AND p.polrelid <> d.refobjid)
+               WHEN 'pg_trigger'::regclass THEN
+                 (SELECT 'trigger ' || t.tgname || ' on ' || t.tgrelid::regclass::text FROM pg_trigger t
+                   WHERE t.oid = d.objid AND t.tgrelid <> d.refobjid)
+               WHEN 'pg_attrdef'::regclass THEN
+                 (SELECT 'column default on ' || a.adrelid::regclass::text FROM pg_attrdef a
+                   WHERE a.oid = d.objid AND a.adrelid <> d.refobjid)
+               WHEN 'pg_class'::regclass THEN
+                 CASE WHEN d.objid <> d.refobjid THEN 'relation ' || d.objid::regclass::text END
+               ELSE pg_describe_object(d.classid, d.objid, d.objsubid)
+             END AS dependent
         FROM pg_depend d
-        JOIN pg_rewrite r ON r.oid = d.objid
-        JOIN pg_class v ON v.oid = r.ev_class
-       WHERE d.refobjid = 'spine.field_definitions'::regclass
-         AND v.oid <> 'spine.field_definitions'::regclass
+       WHERE d.refclassid = 'pg_class'::regclass
+         AND d.refobjid = 'spine.field_definitions'::regclass
+         AND d.deptype = 'n'
       UNION ALL
-      SELECT 'foreign key ' || c.conname || ' on ' || c.conrelid::regclass::text
-        FROM pg_constraint c
-       WHERE c.contype = 'f' AND c.confrelid = 'spine.field_definitions'::regclass
-      UNION ALL
+      -- PL/pgSQL and string-bodied SQL functions record no dependency; search their text.
       SELECT 'function ' || p.oid::regprocedure::text
         FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace

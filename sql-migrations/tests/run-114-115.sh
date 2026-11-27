@@ -48,6 +48,32 @@ sql spine_t114_view -f "$M081" >/dev/null
 sql spine_t114_view -c "CREATE VIEW spine.fd_view AS SELECT field_key FROM spine.field_definitions" >/dev/null
 if sql spine_t114_view -1 -f "$M114" >/dev/null 2>&1; then fail "refuses when a view depends on the table"; else pass "refuses when a view depends on the table"; fi
 
+# Each dependent below is bound to the table; a rename would leave it on the legacy table.
+refuses_with() {
+  local label="$1" ddl="$2"
+  fresh spine_t114_dep
+  sql spine_t114_dep -f "$M081" >/dev/null
+  sql spine_t114_dep -c "$ddl" >/dev/null
+  if sql spine_t114_dep -1 -f "$M114" >/dev/null 2>&1; then fail "refuses when $label"; else pass "refuses when $label"; fi
+  [[ "$(sql spine_t114_dep -c "SELECT to_regclass('spine.field_definitions_legacy_081') IS NULL")" == "t" ]] \
+    && pass "changes nothing when $label" || fail "changes nothing when $label"
+}
+refuses_with "a SQL-standard function body reads the table" \
+  "CREATE FUNCTION spine.fd_count() RETURNS bigint LANGUAGE sql BEGIN ATOMIC SELECT count(*) FROM spine.field_definitions; END"
+refuses_with "a PL/pgSQL function reads the table" \
+  "CREATE FUNCTION spine.fd_count() RETURNS bigint LANGUAGE plpgsql AS \$f\$ BEGIN RETURN (SELECT count(*) FROM spine.field_definitions); END \$f\$"
+refuses_with "another table's policy reads the table" \
+  "CREATE TABLE spine.fd_reader (field_key text); ALTER TABLE spine.fd_reader ENABLE ROW LEVEL SECURITY; CREATE POLICY fd_reader_known ON spine.fd_reader USING (field_key IN (SELECT field_key FROM spine.field_definitions))"
+refuses_with "another table's foreign key references the table" \
+  "CREATE TABLE spine.fd_child (definition_id uuid REFERENCES spine.field_definitions(id))"
+
+fresh spine_t114_ownpolicy
+sql spine_t114_ownpolicy -f "$M081" >/dev/null
+sql spine_t114_ownpolicy -c "ALTER TABLE spine.field_definitions ENABLE ROW LEVEL SECURITY; CREATE POLICY fd_tenant ON spine.field_definitions USING (tenant_id = current_setting('app.tenant_id', true))" >/dev/null
+prints spine_t114_ownpolicy "$M114" 'moved the empty 081' && pass "the table's own policy does not block the move" || fail "the table's own policy does not block the move"
+[[ "$(sql spine_t114_ownpolicy -c "SELECT count(*) FROM pg_policies WHERE tablename = 'field_definitions_legacy_081'")" == "1" ]] \
+  && pass "the table's own policy moves with it" || fail "the table's own policy moves with it"
+
 fresh spine_t114_none
 prints spine_t114_none "$M114" 'nothing to move' && pass "does nothing without 081" || fail "does nothing without 081"
 
@@ -68,7 +94,7 @@ else
   echo "$output" | grep -E '^(PASS|FAIL) |ERROR' ; fail "115 behaviour assertions"
 fi
 
-for db in spine_t114_empty spine_t114_rows spine_t114_view spine_t114_none spine_t114_other spine_t115; do dropdb --if-exists "$db" >/dev/null 2>&1 || true; done
+for db in spine_t114_empty spine_t114_rows spine_t114_view spine_t114_dep spine_t114_ownpolicy spine_t114_none spine_t114_other spine_t115; do dropdb --if-exists "$db" >/dev/null 2>&1 || true; done
 
 if (( failures > 0 )); then echo "$failures check(s) failed"; exit 1; fi
 echo "all checks passed"
