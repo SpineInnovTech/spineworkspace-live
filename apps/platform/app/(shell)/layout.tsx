@@ -21,8 +21,9 @@ export default async function ShellLayout({ children }: { children: React.ReactN
   // Determine the canonical surface from the viewer's profile and tenant context.
   let surface: "customer-platform" | "platform-administration" | "internal-control" | "human-workbench" | "twin-workbench" =
     "customer-platform";
-  if (viewer.platformOwner) surface = "internal-control";
-  else if (
+  // The Control Board left Platform (ADR-2026-11-26-04); a platform owner sees platform administration.
+  if (
+    viewer.platformOwner ||
     viewer.profile?.toLowerCase().includes("admin") ||
     viewer.profile?.toLowerCase().includes("platform")
   )

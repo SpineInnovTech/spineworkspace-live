@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCustomerZeroManifest, buildDevManifest, getEnabledServers } from "../mcp-pool";
@@ -22,7 +22,7 @@ interface CatalogTool {
 }
 
 function loadPublicCatalog(): { name: string; tools: CatalogTool[] } {
-  const raw = readFileSync(resolve(REPO_ROOT, "services/mcp-connector/server.json"), "utf-8");
+  const raw = readFileSync(resolve(REPO_ROOT, "services/mcp-connector/tool-manifest.json"), "utf-8");
   return JSON.parse(raw);
 }
 
@@ -116,9 +116,10 @@ describe("P2.5: external-profile parity and anti-leakage", () => {
     }
   });
 
-  it("deprecated standalone server definition stays quarantined", () => {
-    const raw = readFileSync(resolve(REPO_ROOT, "mcp/server.json"), "utf-8");
-    const standalone = JSON.parse(raw);
-    expect(standalone.deprecated).toBe(true);
+  it("the deprecated standalone server definition is retired; the remote runtime is the one definition", () => {
+    // mcp/server.json (deprecated, quarantined) was archived on 2026-11-26; see docs/operations/archived-folders.md.
+    expect(existsSync(resolve(REPO_ROOT, "mcp/server.json"))).toBe(false);
+    const remote = JSON.parse(readFileSync(resolve(REPO_ROOT, "services/mcp-connector/tool-manifest.json"), "utf-8"));
+    expect(remote.deprecated).not.toBe(true);
   });
 });

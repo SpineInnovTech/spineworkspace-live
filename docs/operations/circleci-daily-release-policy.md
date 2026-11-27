@@ -4,7 +4,7 @@
 fleet. Do not recreate TEST or remote dev Workers, and do not create non-production
 Cloudflare credentials for CircleCI. `deploy_environment=dev` runs dry-run validation
 only; `publish-dev.mjs` refuses live publication. The read-only access preflight
-(`scripts/check-release-target-access.mjs`, Secrets Vault `release-preflight`)
+(`scripts/validate/check-release-target-access.mjs`, Secrets Vault `release-preflight`)
 verifies the production release targets, their bound resources and vault keys.
 Pre-production evidence is fixtures, CI and Vercel Preview on `dev`; hosted
 acceptance happens after the held, reversible production release. See

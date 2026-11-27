@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
 // The workspace carries several React copies. The design-system pins its own,
 // so a design-system component that calls a hook would run against a React
 // that this app's react-dom never initialised ("reading 'useState'" of null).
-// Pin the test run to this app's copies, as apps/platform-console does.
+// Pin the test run to this app's copies, as apps/admin does.
 const require = createRequire(import.meta.url);
 const reactDir = dirname(require.resolve("react/package.json"));
 const reactDomDir = dirname(require.resolve("react-dom/package.json"));

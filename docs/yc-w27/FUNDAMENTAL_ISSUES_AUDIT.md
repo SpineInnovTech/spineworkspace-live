@@ -60,7 +60,7 @@ During system design and runtime inspection, six fundamental architectural quest
   - Reconciled `services/mcp-connector/server.json` and `src/continuity-bridge.ts` with `docs/canonical/38-HOST-CONNECTED-WORKBENCH-AND-MEMORY-CANON.md` §4.1.
   - Exactly 29 ratified tools categorized across 6 semantic dimensions (WHO: 3, WHAT: 10, WHERE: 1, WHY: 4, HOW: 8, WHEN: 3).
   - Verified via `services/mcp-connector/src/server-json-parity.test.ts`: **2/2 tests pass**.
-  - Verified via Rule R9 in `scripts/check-architecture-boundaries.mjs`: asserts exactly 29 tools.
+  - Verified via Rule R9 in `scripts/validate/check-architecture-boundaries.mjs`: asserts exactly 29 tools.
 
 ---
 

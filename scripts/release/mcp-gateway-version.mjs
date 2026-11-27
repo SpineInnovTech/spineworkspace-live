@@ -108,7 +108,7 @@ export async function assertMcpGatewayProductionResources(mcpConfig, accountId, 
 async function main() {
   const { experimental_readRawConfig } = await import("wrangler");
   const action = process.argv[2];
-  const mcpConfig = experimental_readRawConfig({ config: "apps/mcp-servers/wrangler.toml" }).rawConfig;
+  const mcpConfig = experimental_readRawConfig({ config: "services/mcp-gateway/wrangler.toml" }).rawConfig;
   const gatewayConfig = experimental_readRawConfig({ config: "services/gateway/wrangler.toml" }).rawConfig;
   assertMcpGatewaySourceBindings(mcpConfig, gatewayConfig);
   const request = cloudflareClient();

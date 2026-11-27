@@ -33,7 +33,7 @@ function loadJson(rel) {
   }
 }
 
-const localCert = run("node", ["scripts/verify-p0-6-certification.mjs", "--json"]);
+const localCert = run("node", ["scripts/smoke/verify-p0-6-certification.mjs", "--json"]);
 const localReport = JSON.parse(localCert);
 
 let preflight;

@@ -7821,7 +7821,7 @@
       "schema_source": "dynamic_tool_discovery",
       "default_policy": {
         "effect_class": "write",
-        "risk_class": "write",
+        "risk_class": "medium",
         "reversibility": "reversible",
         "requires_approval": true
       },

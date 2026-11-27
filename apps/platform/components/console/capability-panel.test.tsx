@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { SWRConfig } from "swr";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import { CapabilityPanel } from "./capability-panel";
 
 let root: Root;
@@ -109,10 +110,7 @@ it.each(["capabilities", "network"] as const)(
       link.textContent?.includes("Twin")
     );
     expect(links).toHaveLength(2);
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/intelligence/twin",
-      "/intelligence/twin",
-    ]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([TWIN_HOME_ROUTE, TWIN_HOME_ROUTE]);
     if (mode === "capabilities") {
       const provider = [...container.querySelectorAll("p")].find((item) => item.textContent === "hubspot");
       expect(provider?.className).toContain("tracking-[0.16em]");

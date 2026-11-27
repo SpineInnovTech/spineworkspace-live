@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/auth-onboarding-mfe",
+  "private": true,
   "version": "1.0.0",
   "description": "Reusable microfrontend: Login / Signup / Onboarding — separate invokable surface",
   "type": "module",

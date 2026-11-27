@@ -1,10 +1,10 @@
 {
-  "version": "spine-public-packages.v1",
-  "description": "The packages SpineWorkspace publishes to public npm: the shared code that applications outside this repository (Lovable apps, customer workbenches, AI hosts) install instead of copying. Every other package in packages/ stays internal. Checked and published by scripts/release/public-packages.mjs.",
+  "version": "spine-public-packages.v2",
+  "description": "The packages SpineWorkspace publishes to public npm under Apache-2.0: the developer interfaces that applications outside this repository (Lovable apps, customer applications, AI hosts) install instead of copying. Product implementations stay proprietary and private (`private`). Every other package in packages/ stays internal. Decided in ADR-2026-11-26-03, decision 4. Checked and published by scripts/release/public-packages.mjs.",
   "registry": "https://registry.npmjs.org/",
   "scope": "@spineworkspace",
-  "license": "UNLICENSED",
-  "rule": "A package is published only from a clean main checkout, by pnpm publish, after the pack check and the install smoke test pass. A published version is never overwritten.",
+  "license": "Apache-2.0",
+  "rule": "A package is published only from a clean main checkout, by pnpm publish, after the pack check and the install smoke test pass. A published version is never overwritten. A package with a `hold` is checked but never published until the hold is removed. A package in `private` is never published to public npm and carries \"private\": true.",
   "packages": [
     {
       "name": "@spineworkspace/contracts",
@@ -44,14 +44,8 @@
       "path": "packages/projection-contracts",
       "role": "Projection, invalidation, promotion and readiness contracts for workbench views",
       "syncIds": ["projection-contracts"],
-      "smoke": ["."]
-    },
-    {
-      "name": "@spineworkspace/design-system",
-      "path": "packages/design-system",
-      "role": "SpineWorkspace design system: tokens, primitives, components and Twin surfaces. The root entry also re-exports the Next.js-only legacy shell; apps on other frameworks import /primitives",
-      "syncIds": ["design-system"],
-      "smoke": ["./primitives", "./lib/utils", "./core/status", "./twin/invocation"]
+      "smoke": ["."],
+      "hold": "Security review of the published projection types is required before the first publish (ADR-2026-11-26-03, decision 4)."
     },
     {
       "name": "@spineworkspace/sdk",
@@ -61,19 +55,30 @@
       "smoke": [".", "./contracts", "./rules", "./neon-auth", "./browser-session"]
     },
     {
-      "name": "@spineworkspace/spine-schema",
-      "path": "packages/spine-schema",
-      "role": "Canonical Spine v1 schema and workbench data shapes",
-      "syncIds": [],
-      "smoke": ["."]
-    },
-    {
       "name": "iw-spine-network",
       "path": "packages/spine-network",
       "role": "Spine Network MCP: the local stdio client for AI hosts that start a process. Listed in the MCP Registry as com.spineworkspace/spine-network",
       "syncIds": [],
       "mcpServerJson": "packages/spine-network/server.json",
       "smoke": ["."]
+    }
+  ],
+  "private": [
+    {
+      "name": "@spineworkspace/design-system",
+      "path": "packages/design-system",
+      "role": "SpineWorkspace design system: tokens, primitives, components and Twin surfaces. The root entry also re-exports the Next.js-only legacy shell; apps on other frameworks import /primitives",
+      "syncIds": ["design-system"],
+      "distribution": "workspace",
+      "reason": "Proprietary product implementation (ADR-2026-11-26-03, decision 4). External applications reach it only through a private registry, which is not chosen yet."
+    },
+    {
+      "name": "@spineworkspace/spine-schema",
+      "path": "packages/spine-schema",
+      "role": "Canonical Spine v1 schema and workbench data shapes",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary product implementation (ADR-2026-11-26-03, decision 4). External applications reach it only through a private registry, which is not chosen yet."
     }
   ]
 }

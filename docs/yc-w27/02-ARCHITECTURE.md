@@ -214,7 +214,7 @@ Mapping the 14-table *Accounts Intelligence* model onto Spine.
 | `mcp.spineworkspace.com`, `workbench.spineworkspace.com`, `app.spineworkspace.com` | No DNS record (FI-01) |
 
 **Environments:**
-- Local dev mesh (`scripts/local-dev-mesh.sh`)
+- Local dev mesh (`scripts/bootstrap/local-dev-mesh.sh`)
 - dev
 - test
 - staging

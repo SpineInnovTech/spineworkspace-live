@@ -487,7 +487,7 @@ if [[ -f "$MANIFEST" ]]; then
     if (claimed && claimed[1] !== "29") {
       errors.push(`description advertises ${claimed[1]} tools; the contract is 29`);
     }
-    const server = require("./services/mcp-connector/server.json");
+    const server = require("./services/mcp-connector/tool-manifest.json");
     const listed = m.tools.map((name) => name.replace(/^spineworkspace\./, ""));
     const canonical = server.tools.map((tool) => tool.name);
     if (listed.length !== new Set(listed).size || listed.join(",") !== canonical.join(",")) {

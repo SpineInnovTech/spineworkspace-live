@@ -232,7 +232,7 @@ for service in "${TARGET_SERVICES[@]}"; do
   if [[ "$service" == "mcp-pool" ]]; then
     echo
     echo "VERIFY mcp-pool bindings (${ENVIRONMENT})"
-    "$ROOT_DIR/scripts/verify-mcp-pool.sh" "$ENVIRONMENT"
+    "$ROOT_DIR/scripts/smoke/verify-mcp-pool.sh" "$ENVIRONMENT"
     break
   fi
 done

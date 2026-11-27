@@ -29,15 +29,6 @@ const packageRoot = (parent, name) => {
     directory = next;
   }
 };
-const mobile = owner("apps/mobile");
-const native = child(mobile, "react-native");
-const nativeCli = child(native, "@react-native/community-cli-plugin");
-const metro = child(nativeCli, "metro");
-const metroRoot = packageRoot(nativeCli, "metro");
-const router = child(mobile, "expo-router");
-const navigation = child(router, "@react-navigation/native");
-const navigationCore = child(navigation, "@react-navigation/core");
-const query = child(navigationCore, "query-string");
 const descopeOwner = owner("packages/descope-mcp");
 const descope = child(descopeOwner, "@descope/mcp-express");
 const descopeSchemas = join(dirname(descopeOwner.resolve("@descope/mcp-express")), "schemas");
@@ -48,110 +39,6 @@ function denyNetwork(t) {
     throw new Error("Dependency fixtures must not contact external services");
   });
 }
-
-test("patched Metro consumes image-size2 through its real asset reader", (t) => {
-  denyNetwork(t);
-  const assets = metro(join(metroRoot, "src/Assets.js"));
-  const png = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==",
-    "base64"
-  );
-  assert.deepEqual(assets.getAssetSize("png", png, "fixture.png"), { width: 1, height: 1 });
-  assert.throws(() => assets.getAssetSize("png", Buffer.alloc(0), "empty.png"), /empty file/);
-  assert.equal(assets.getAssetSize("text", Buffer.from("fixture"), "fixture.txt"), null);
-});
-
-test("fixed image parsers reject malformed boxes without looping", (t) => {
-  denyNetwork(t);
-  const result = spawnSync(
-    process.execPath,
-    [
-      "--input-type=module",
-      "-e",
-      `
-    import assert from "node:assert/strict";
-    import { createRequire } from "node:module";
-    const { imageSize } = createRequire(${JSON.stringify(metro.resolve("image-size"))})("image-size");
-    for (const hex of [
-      "69636e73000000106963303700000000",
-      "00000018667479706865696300000000686569636d696631000000006d657461",
-      "0000000c4a584c200d0a870a000000006a786c63",
-    ]) assert.throws(() => imageSize(Buffer.from(hex, "hex")));
-  `,
-    ],
-    { timeout: 3000, encoding: "utf8", env: { PATH: process.env.PATH } }
-  );
-  assert.equal(result.error, undefined);
-  assert.equal(result.status, 0, result.stderr);
-});
-
-test("navigation query-string preserves decoding and malformed-link handling", (t) => {
-  denyNetwork(t);
-  const qs = navigationCore("query-string");
-  assert.equal(qs.parse("name=Jane%20Doe").name, "Jane Doe");
-  assert.deepEqual(qs.parse("tag=a&tag=b").tag, ["a", "b"]);
-  assert.equal(qs.stringify({ name: "Jane Doe" }), "name=Jane%20Doe");
-  assert.equal(qs.parse("key=%C0%AF").key, "%C0%AF");
-  const input = Array.from(
-    { length: 3000 },
-    (_, i) => "%C0" + i.toString(16).padStart(4, "0")
-  ).join("");
-  assert.equal(qs.parse("x=" + input).x, input);
-});
-
-test("Metro lowers decoder ESM exports correctly for the patched CommonJS caller", async (t) => {
-  denyNetwork(t);
-  const { getDefaultConfig } = metro("metro-config");
-  const worker = metro("metro-transform-worker");
-  const configuration = await getDefaultConfig(resolve(root, "apps/mobile"));
-  const options = {
-    type: "module",
-    dev: false,
-    minify: false,
-    platform: "ios",
-    hot: false,
-    inlineRequires: false,
-    experimentalImportSupport: true,
-    unstable_transformProfile: "default",
-    customTransformOptions: {},
-  };
-  async function compile(file, load) {
-    const transformed = await worker.transform(
-      configuration.transformer,
-      configuration.projectRoot,
-      file,
-      readFileSync(file),
-      options
-    );
-    let factory;
-    runInNewContext(transformed.output[0].data.code, {
-      __d: (value) => {
-        factory = value;
-      },
-    });
-    assert.equal(typeof factory, "function");
-    const module = { exports: {} };
-    const dependencies = transformed.dependencies.map((dependency) => dependency.name);
-    factory(
-      {},
-      (id) => load(dependencies[id]),
-      undefined,
-      undefined,
-      module,
-      module.exports,
-      dependencies.map((_, index) => index)
-    );
-    return module.exports;
-  }
-  const decoder = await compile(query.resolve("decode-uri-component"), () => {
-    throw new Error("Unexpected decoder dependency");
-  });
-  const qs = await compile(navigationCore.resolve("query-string"), (name) =>
-    name === "decode-uri-component" ? decoder : query(name)
-  );
-  assert.equal(qs.parse("x=hello%20mobile").x, "hello mobile");
-  assert.equal(qs.parse("x=%C0%AF").x, "%C0%AF");
-});
 
 test("tinyify retains its synchronous Terser API after the scoped patch", (t) => {
   denyNetwork(t);
@@ -294,26 +181,4 @@ test("Vitest resolves fixed Vite8 and produces a real bundle", async (t) => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-});
-
-test("Desktop builder family is coherent and retains fixed AppImage startup construction", (t) => {
-  denyNetwork(t);
-  const builder = child(owner("apps/desktop"), "electron-builder");
-  const app = child(builder, "app-builder-lib");
-  for (const [consumer, name, expected] of [
-    [builder, "app-builder-lib", "26.15.0"],
-    [app, "builder-util-runtime", "9.7.0"],
-    [app, "electron-builder-squirrel-windows", "26.15.0"],
-  ]) {
-    assert.equal(
-      JSON.parse(readFileSync(join(packageRoot(consumer, name), "package.json"), "utf8")).version,
-      expected
-    );
-  }
-  const source = readFileSync(
-    join(packageRoot(builder, "app-builder-lib"), "out/targets/appimage/appImageUtil.js"),
-    "utf8"
-  );
-  assert.match(source, /LD_LIBRARY_PATH:\+/);
-  assert.doesNotMatch(source, /usr\/lib:\$LD_LIBRARY_PATH/);
 });

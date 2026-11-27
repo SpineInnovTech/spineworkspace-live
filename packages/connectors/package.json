@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/connectors",
+  "private": true,
   "version": "1.0.0",
   "description": "SpineWorkspace connectors for accounting, compliance, and business systems",
   "main": "src/index.ts",
@@ -76,6 +77,6 @@
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^9.1.0",
     "typescript": "^5.0.0",
-    "vitest": "^1.0.0"
+    "vitest": "^3.2.7"
   }
 }

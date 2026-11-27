@@ -303,8 +303,8 @@
         "Authorization": "Bearer ${MCP_TUNNEL_TOKEN}"
       },
       "state": "available",
-      "activation": "always",
-      "exposed_globally": true,
+      "activation": "on_demand",
+      "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "context",
       "capabilities": [

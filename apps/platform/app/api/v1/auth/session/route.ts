@@ -171,7 +171,7 @@ export async function POST(request: Request) {
   const platformOwner = resolvePlatformOwner(verified.profile, verified.tenantId);
   const response = json({
     authenticated: true,
-    destination: consoleDestination(typeof body.next === "string" ? body.next : null, platformOwner),
+    destination: consoleDestination(typeof body.next === "string" ? body.next : null),
     platformOwner,
     tenantId: verified.tenantId,
     signedInAt,

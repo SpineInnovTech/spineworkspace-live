@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-09-20T11:22:54.161Z",
-  "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
+  "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/inventory/discover-host-estate.mjs --snapshot",
   "hosts": {
     "claude-code": {
       "mcp_servers": 56,

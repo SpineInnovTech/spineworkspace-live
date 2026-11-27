@@ -50,7 +50,7 @@ The only chain with a complete LOCAL corpus is `sql-migrations/d1/` (**12** pure
 
 Recommended target order (deferring to a founder decision): **081 as canonical Neon schema** (matches every mounted read route) → 044 public tables as compatibility layer only while pipeline `canonical-writer` is migrated to `spine.` schema → 080-derived tables as D1 edge cache → per-service D1 caches only for their own cache tables. Add the missing reconciliation migration (035 rows → 044/081 `canonical_id`) and one authoritative `spine_connector_catalog` DDL containing the 17 live columns.
 
-## 5. Where each invariant stands (evidence: `scripts/verify-spine-schema.mjs`)
+## 5. Where each invariant stands (evidence: `scripts/smoke/verify-spine-schema.mjs`)
 
 | Invariant                                 | Status                                                                                                                                                                                             | Evidence                                    |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |

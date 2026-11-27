@@ -274,26 +274,6 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     module: "twin-ai-home",
     destinations: [
       {
-        id: "twin",
-        label: "Twin Home",
-        route: "/intelligence/twin",
-        roles: [],
-        surface: "customer-platform",
-        module: "twin-ai-home",
-        binding: "bound",
-        description: "Select business records, explore objectives, and resume Work",
-      },
-      {
-        id: "twin-agents",
-        label: "Twin › Contributors",
-        route: "/intelligence/twin/agents",
-        roles: ["admin"],
-        surface: "customer-platform",
-        module: "twin-ai-home",
-        binding: "bound",
-        description: "Enroll workspace reasoning helpers with scoped permissions",
-      },
-      {
         id: "domains",
         label: "Domain Intelligence",
         route: "/intelligence/domains",
@@ -322,16 +302,6 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         module: "twin-ai-home",
         binding: "bound",
         description: "Control admitted model routes for this workspace",
-      },
-      {
-        id: "ai-playground",
-        label: "AI Playground",
-        route: "/intelligence/playground",
-        roles: MANAGE,
-        surface: "customer-platform",
-        module: "twin-ai-home",
-        binding: "bound",
-        description: "Review prompt and context preflight without model execution",
       },
     ],
   },
@@ -789,79 +759,6 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** Platform Control Board — rendered only for a server-resolved platform owner. */
-export const CONTROL_NAV_GROUP: NavGroup = {
-  id: "control",
-  label: "Control Board",
-  route: "/control",
-  icon: "terminal",
-  defaultOpen: true,
-  surface: "internal-control",
-  module: "shared",
-  destinations: [
-    { id: "fleet", label: "Fleet", route: "/control/fleet", roles: [], binding: "bound", surface: "internal-control", module: "shared" },
-    {
-      id: "tenants",
-      label: "Tenants",
-      route: "/control/tenants",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Inspect organizations and audit display-name changes",
-    },
-    {
-      id: "releases",
-      label: "Releases",
-      route: "/control/releases",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Review exact release records without publishing",
-    },
-    {
-      id: "registries",
-      label: "Registries",
-      route: "/control/registries",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Inspect source provenance and record exact registry reviews",
-    },
-    {
-      id: "incidents",
-      label: "Drift & Incidents",
-      route: "/control/incidents",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Record, acknowledge and resolve operator incidents",
-    },
-    {
-      id: "control-reconciliation",
-      label: "Reconciliation Failures",
-      route: "/control/reconciliation",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-    },
-    {
-      id: "control-access",
-      label: "One Access Console",
-      route: "/control/access",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Current operator authority and immutable operator events",
-    },
-  ],
-};
-
 export function isDestinationVisible(dest: NavDestination, profile: string, surface?: string): boolean {
   if (dest.roles.length === 0) return true;
   // Role-based visibility (primary gate)
@@ -899,7 +796,7 @@ export function allCustomerRoutes(): string[] {
 }
 
 export function findDestination(route: string): { group: NavGroup; destination: NavDestination } | null {
-  for (const group of [...CUSTOMER_NAV_GROUPS, CONTROL_NAV_GROUP]) {
+  for (const group of CUSTOMER_NAV_GROUPS) {
     const destination = group.destinations.find((d) => d.route === route);
     if (destination) return { group, destination };
   }

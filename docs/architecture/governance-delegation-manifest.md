@@ -61,6 +61,6 @@ Boundary evidence: `services/govern/wrangler.toml:10` `name = "spineworkspace-go
 ## 7. Re-prove
 
 ```bash
-node scripts/verify-intelligence-govern.mjs          # EXIT=1 (honest RED, matrix above)
+node scripts/smoke/verify-intelligence-govern.mjs          # EXIT=1 (honest RED, matrix above)
 NODE_OPTIONS=--experimental-sqlite npx vitest run services/intelligence/src/action-loop.test.ts  # 13/13
 ```

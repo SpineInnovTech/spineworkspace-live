@@ -54,7 +54,7 @@
 
 | Proposed                   | Decision                                                                                                                                                                                              |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `global_mcp_registry`      | **Reuse.** `config/capabilities/mcp-global.json` (92 servers, validated by `scripts/validate-mcp-registry.mjs`), `packages/connectors/src/registry.ts` and `mcp-registry-entry.v1`. No database copy. |
+| `global_mcp_registry`      | **Reuse.** `config/capabilities/mcp-global.json` (92 servers, validated by `scripts/validate/validate-mcp-registry.mjs`), `packages/connectors/src/registry.ts` and `mcp-registry-entry.v1`. No database copy. |
 | `tenant_mcp_servers`       | **Reuse** the Gateway table (`mcp-server-instance.v1`).                                                                                                                                               |
 | `tenant_mcp_bindings`      | **Reuse** `workspace_mcp_inventory` (`mcp-workspace-grant.v1`).                                                                                                                                       |
 | `tenant_mcp_tools`         | **Reuse** discovery evidence (`tools_json`, schema hashes) and the grant's `allowedTools`. Tenant enablement is a policy.                                                                             |

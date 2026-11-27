@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "description": "URL-P2-A classification for infrastructure/config YAML. Do not add unlisted files; run inventory script before changing baselines.",
+  "description": "URL-P2-A classification for infra/config YAML. Do not add unlisted files; run inventory script before changing baselines.",
   "entries": [
     {
-      "path": "infrastructure/config/mcp/tools-registry.yaml",
+      "path": "infra/config/mcp/tools-registry.yaml",
       "kind": "mcp-tools-registry",
       "owner": "SPINE-ECO",
       "runtime_consumer": "docs-only (planned MCP gateway projection); overlaps mcp-global.json tool surface",
@@ -23,10 +23,10 @@
       "reason": "Transitional classified metadata; DEDUPLICATE into mcp-global.json. Identifier overlap gate only—not semantic tool parity."
     },
     {
-      "path": "infrastructure/config/connectors/catalog.yaml",
+      "path": "infra/config/connectors/catalog.yaml",
       "kind": "connector-catalog",
       "owner": "SPINE-ECO",
-      "runtime_consumer": "scripts/lib/connector-seed-catalog.ts (shared by scripts/seed-connector-catalog*.ts; scripts/seed-marketplace-apps.ts; scripts/seed-d1-connector-catalog.ts)",
+      "runtime_consumer": "scripts/lib/connector-seed-catalog.ts (shared by scripts/seed-connector-catalog*.ts; scripts/bootstrap/seed-marketplace-apps.ts; scripts/bootstrap/seed-d1-connector-catalog.ts)",
       "existing_ssot": "services/connector D1 catalog (runtime); config/capabilities/capability-registry.json (semantic)",
       "contains_urls": true,
       "contains_secrets": true,
@@ -43,7 +43,7 @@
       "reason": "Transitional seed input; runtime SSOT is connector D1 + capability registry. Connector id overlap gate only—not semantic capability parity. Managed-provider rows are derived at seed time from packages/connectors/src/managed-provision.ts and are not listed here."
     },
     {
-      "path": "infrastructure/config/models.yaml",
+      "path": "infra/config/models.yaml",
       "kind": "model-router-aliases",
       "owner": "SPINE-TWIN",
       "runtime_consumer": "none (documented in PHASE-1 inventory; no runtime loader)",
@@ -59,7 +59,7 @@
       "reason": "Provider endpoint URLs only (third-party); alias contract should live in fabric services config, not infrastructure tree."
     },
     {
-      "path": "infrastructure/config/adk/manifest.yaml",
+      "path": "infra/config/adk/manifest.yaml",
       "kind": "adk-capability-manifest",
       "owner": "SPINE-ECO",
       "runtime_consumer": "docs-only; ADK discovery narrative overlaps tools-registry + capability registry",
@@ -82,7 +82,7 @@
       "reason": "Transitional ADK narrative manifest; DEDUPLICATE into capability-registry.json. max_parity_gaps=31 is a frozen baseline (31 of 38 extracted tool ids missing from SSOT text)—not resolved parity; see docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md § ADK parity baseline."
     },
     {
-      "path": "infrastructure/config/spine-network/manifest.yaml",
+      "path": "infra/config/spine-network/manifest.yaml",
       "kind": "marketplace-distribution-manifest",
       "owner": "SPINE-OPS",
       "runtime_consumer": "scripts/release/package-iw-spine-network.sh (parallel marketplace/apps JSON); packaging metadata",

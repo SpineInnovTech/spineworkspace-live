@@ -5,16 +5,18 @@ import test from "node:test";
 import {
   exportTargets,
   inspectPackedPackage,
+  inspectPrivatePackages,
   inspectServerJson,
+  inspectUnlistedPackages,
   loadRegistry,
 } from "./public-packages.mjs";
 
-const registry = { license: "UNLICENSED", scope: "@spineworkspace" };
+const registry = { license: "Apache-2.0", scope: "@spineworkspace" };
 const entry = { name: "@spineworkspace/x", smoke: [".", "./sub"] };
 const good = {
   name: "@spineworkspace/x",
   version: "1.0.0",
-  license: "UNLICENSED",
+  license: "Apache-2.0",
   repository: { url: "git+https://github.com/SpineInnovTech/spineworkspace-live.git" },
   publishConfig: { access: "public" },
   main: "./dist/index.cjs",
@@ -30,6 +32,7 @@ const good = {
 const files = [
   "package.json",
   "README.md",
+  "LICENSE",
   "dist/index.cjs",
   "dist/index.js",
   "dist/index.d.ts",
@@ -75,6 +78,38 @@ test("a scoped package without public access, a private flag or a missing licens
   assert.ok(problems.includes("package is private"));
   assert.ok(problems.some((p) => p.startsWith("license is missing")));
   assert.ok(problems.some((p) => p.includes("publish as restricted")));
+});
+
+test("a public package without a LICENSE file is refused", () => {
+  const problems = inspect(
+    good,
+    files.filter((f) => f !== "LICENSE")
+  );
+  assert.ok(problems.includes("no LICENSE file"));
+  assert.deepEqual(inspect(good, [...files.filter((f) => f !== "LICENSE"), "LICENSE.md"]), []);
+});
+
+test("a package with another license than the registry's is refused", () => {
+  const problems = inspect({ ...good, license: "UNLICENSED" });
+  assert.ok(problems.some((p) => p === "license is UNLICENSED, expected Apache-2.0"));
+});
+
+test("a private package must carry private: true and cannot also be listed for publication", () => {
+  const reg = {
+    packages: [{ name: "@spineworkspace/x" }],
+    private: [
+      { name: "@spineworkspace/x", path: "packages/x" },
+      { name: "@spineworkspace/ds", path: "packages/ds" },
+    ],
+  };
+  const manifests = {
+    "packages/x": { name: "@spineworkspace/x", private: true },
+    "packages/ds": { name: "@spineworkspace/ds" },
+  };
+  const problems = inspectPrivatePackages(reg, (path) => manifests[path]);
+  assert.ok(problems.some((p) => p.includes("listed both for publication and as private")));
+  assert.ok(problems.some((p) => p.includes("@spineworkspace/ds is private in the registry")));
+  assert.equal(problems.length, 2);
 });
 
 test("secrets, tests and source next to dist are refused", () => {
@@ -130,6 +165,31 @@ test("the registry is consistent with the repository", () => {
     for (const id of pkg.syncIds)
       assert.ok(syncIds.has(id), `${pkg.name} names unknown sync package ${id}`);
   }
+  assert.equal(live.license, "Apache-2.0");
+  assert.deepEqual(
+    inspectPrivatePackages(live, (path) =>
+      JSON.parse(readFileSync(new URL(`../../${path}/package.json`, import.meta.url), "utf8"))
+    ),
+    []
+  );
+  assert.deepEqual((live.private ?? []).map((p) => p.name).sort(), [
+    "@spineworkspace/design-system",
+    "@spineworkspace/spine-schema",
+  ]);
+  for (const pkg of live.packages) {
+    const json = JSON.parse(
+      readFileSync(new URL(`../../${pkg.path}/package.json`, import.meta.url), "utf8")
+    );
+    assert.equal(json.license, live.license, `${pkg.name} license`);
+    assert.ok(
+      readFileSync(new URL(`../../${pkg.path}/LICENSE`, import.meta.url), "utf8").includes(
+        "Apache License"
+      ),
+      `${pkg.name} has no Apache LICENSE file`
+    );
+  }
+  const held = live.packages.filter((p) => p.hold).map((p) => p.name);
+  assert.deepEqual(held, ["@spineworkspace/projection-contracts"]);
   const server = JSON.parse(
     readFileSync(new URL("../../packages/spine-network/server.json", import.meta.url), "utf8")
   );
@@ -137,4 +197,25 @@ test("the registry is consistent with the repository", () => {
     readFileSync(new URL("../../packages/spine-network/package.json", import.meta.url), "utf8")
   );
   assert.deepEqual(inspectServerJson(network, server), []);
+});
+
+test("a workspace package off the public list must be private", () => {
+  const listed = { packages: [{ name: "@spineworkspace/sdk" }] };
+  const manifests = [
+    { path: "packages/sdk", manifest: { name: "@spineworkspace/sdk" } },
+    { path: "packages/kernel", manifest: { name: "@spineworkspace/kernel" } },
+    { path: "packages/db", manifest: { name: "@spineworkspace/db", private: true } },
+  ];
+  assert.deepEqual(inspectUnlistedPackages(listed, manifests), [
+    '@spineworkspace/kernel (packages/kernel) is not on the public list but its package.json lacks "private": true',
+  ]);
+});
+
+test("every workspace package in this repository is either public-listed or private", async () => {
+  const { readdirSync, existsSync } = await import("node:fs");
+  const registryFile = loadRegistry();
+  const manifests = readdirSync("packages")
+    .filter((name) => existsSync(`packages/${name}/package.json`))
+    .map((name) => ({ path: `packages/${name}`, manifest: JSON.parse(readFileSync(`packages/${name}/package.json`, "utf8")) }));
+  assert.deepEqual(inspectUnlistedPackages(registryFile, manifests), []);
 });

@@ -176,7 +176,7 @@ jobs:
       # this gate blocks rather than reporting.
       - name: Architecture boundaries
         run: |
-          node --test scripts/check-architecture-boundaries-r18.test.mjs
+          node --test scripts/validate/check-architecture-boundaries-r18.test.mjs
           pnpm run check:architecture
 
       - name: Governed execution chain tests

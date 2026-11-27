@@ -94,11 +94,9 @@ describe("navigation catalog", () => {
     expect(byPath.get("/context/sources")).toMatchObject({ kind: "redirect", redirectsTo: "/context" });
     expect(byPath.get("/marketplace")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });
     expect(byPath.get("/governance")).toMatchObject({ kind: "redirect", redirectsTo: "/govern/approvals" });
-    expect(byPath.get("/architecture")?.kind).toBe("page");
-    expect(byPath.get("/tailadmin-architecture")).toMatchObject({
-      kind: "redirect",
-      redirectsTo: "/architecture",
-    });
+    // Architecture and estate moved to the Monitor section of apps/admin (ADR-2026-11-26-05).
+    expect(byPath.has("/architecture")).toBe(false);
+    expect(byPath.has("/estate")).toBe(false);
   });
 
   it("sends retired platform urls to the catalog owner, and keeps MCP Pool off the connector catalog", async () => {

@@ -31,10 +31,10 @@ function run(cmd, args, { allowFail = false } = {}) {
 
 const checks = [];
 
-const gateway = run("node", ["scripts/verify-gateway-bindings.mjs"]);
+const gateway = run("node", ["scripts/smoke/verify-gateway-bindings.mjs"]);
 checks.push({ id: "gateway-bindings", status: "PASS", tail: gateway.tail });
 
-const agentRuntime = run("node", ["scripts/verify-agent-runtime-bindings.mjs"]);
+const agentRuntime = run("node", ["scripts/smoke/verify-agent-runtime-bindings.mjs"]);
 checks.push({ id: "agent-runtime-bindings", status: "PASS", tail: agentRuntime.tail });
 
 const c00 = run("node", ["scripts/p0-6-c00-environment-freeze.mjs"], { allowFail: true });

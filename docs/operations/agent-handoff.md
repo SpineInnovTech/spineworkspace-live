@@ -59,7 +59,7 @@ Later slices: 3 connectivity probe; 4 per-user authorization on Composio; 5 firs
 - `apps/platform/lib/platform-route-manifest.test.ts`: `/customer-success`, `/customer-success/accounts/[accountId]` and `/technical-operations` have page files but no manifest entry.
 - `apps/platform/lib/catalog/provisioned-catalog.test.ts`: "matches the canonical registries it is generated from" fails.
 - `apps/platform` typecheck: three errors in `components/shell/session-renewal.tsx` (`@spineworkspace/sdk/browser-session` not built).
-- `scripts/check-architecture-boundaries.mjs`: one R25 violation, `apps/web/components/workbench/workbench-client-wrapper.tsx` → `@spineworkspace/context-contracts`.
+- `scripts/validate/check-architecture-boundaries.mjs`: one R25 violation, `apps/web/components/workbench/workbench-client-wrapper.tsx` → `@spineworkspace/context-contracts`.
 - CircleCI has no credits, so CI gates do not run. Vercel checks on pull requests are not evidence.
 
 ## Fallback runtime when Claude limits are reached

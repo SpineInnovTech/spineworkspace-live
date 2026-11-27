@@ -28,4 +28,4 @@ Implementation:
 
 Legacy `workspace-landing.tsx`, `marketing-route.tsx`, and `workspace-homepage.tsx` remain in tree but are **not** routed from apex.
 
-Continuity: `node scripts/marketing-sync-supermemory.mjs` when configured.
+Continuity: `node scripts/maintenance/marketing-sync-supermemory.mjs` when configured.

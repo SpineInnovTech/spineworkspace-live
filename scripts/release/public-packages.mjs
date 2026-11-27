@@ -10,7 +10,7 @@
  * replaces the source entry points used inside this repository. A published version is never overwritten.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -94,10 +94,57 @@ export function inspectPackedPackage(entry, manifest, files, { registry, publicN
       problems.push(`ships source next to dist: ${file}`);
   }
   if (!fileSet.has("README.md")) problems.push("no README.md");
+  if (!files.some((file) => /^LICEN[CS]E(\.(md|txt))?$/i.test(file)))
+    problems.push("no LICENSE file");
+  return problems;
+}
+
+/**
+ * Packages kept out of public npm (`private` in the registry) must say so in their own manifest, so that a stray
+ * `npm publish` is refused by npm itself, and must not also be listed for publication.
+ */
+export function inspectPrivatePackages(registry, readManifest) {
+  const problems = [];
+  const publicNames = new Set(registry.packages.map((p) => p.name));
+  for (const entry of registry.private ?? []) {
+    if (publicNames.has(entry.name))
+      problems.push(`${entry.name} is listed both for publication and as private`);
+    const manifest = readManifest(entry.path);
+    if (manifest.name !== entry.name)
+      problems.push(`${entry.path}/package.json is ${manifest.name}, not ${entry.name}`);
+    if (manifest.private !== true)
+      problems.push(
+        `${entry.name} is private in the registry but its package.json lacks "private": true`
+      );
+  }
   return problems;
 }
 
 /** The MCP Registry requires server.json name == package.json mcpName, and the npm package and version to match. */
+/**
+ * Every package under packages/ that the registry does not list for publication must carry "private": true, so that
+ * only the public list can ever reach npm. `manifests` is [{ path, manifest }], one per package.json directly under packages/.
+ */
+export function inspectUnlistedPackages(registry, manifests) {
+  const listed = new Set(registry.packages.map((entry) => entry.name));
+  return manifests
+    .filter(({ manifest }) => !listed.has(manifest.name) && manifest.private !== true)
+    .map(
+      ({ path, manifest }) =>
+        `${manifest.name} (${path}) is not on the public list but its package.json lacks "private": true`
+    );
+}
+
+function workspacePackageManifests() {
+  const dir = join(ROOT, "packages");
+  return readdirSync(dir)
+    .filter((name) => existsSync(join(dir, name, "package.json")))
+    .map((name) => ({
+      path: `packages/${name}`,
+      manifest: JSON.parse(readFileSync(join(dir, name, "package.json"), "utf8")),
+    }));
+}
+
 export function inspectServerJson(manifest, server) {
   const problems = [];
   if (manifest.mcpName !== server.name)
@@ -212,6 +259,21 @@ async function main(argv = process.argv.slice(2)) {
   let failed = false;
 
   try {
+    const privateProblems = inspectPrivatePackages(registry, (path) =>
+      JSON.parse(readFileSync(join(ROOT, path, "package.json"), "utf8"))
+    );
+    for (const entry of registry.private ?? [])
+      process.stdout.write(`private ${entry.name}: not published to public npm\n`);
+    if (privateProblems.length) {
+      failed = true;
+      for (const problem of privateProblems) process.stdout.write(`FAIL ${problem}\n`);
+    }
+    const unlistedProblems = inspectUnlistedPackages(registry, workspacePackageManifests());
+    if (unlistedProblems.length) {
+      failed = true;
+      for (const problem of unlistedProblems) process.stdout.write(`FAIL ${problem}\n`);
+    }
+
     const packed = [];
     for (const entry of registry.packages) {
       const result = pack(entry, destination);
@@ -238,7 +300,7 @@ async function main(argv = process.argv.slice(2)) {
       packed.push(result);
       if (problems.length) failed = true;
       process.stdout.write(
-        `${problems.length ? "FAIL" : "ok  "} ${entry.name}@${row.version} (${row.files} files)${row.onNpm ? " already on npm" : ""}\n`
+        `${problems.length ? "FAIL" : "ok  "} ${entry.name}@${row.version} (${row.files} files)${row.onNpm ? " already on npm" : ""}${entry.hold ? " (held)" : ""}\n`
       );
       for (const problem of problems) process.stdout.write(`       - ${problem}\n`);
     }
@@ -275,6 +337,10 @@ async function main(argv = process.argv.slice(2)) {
       );
 
     for (const [index, entry] of registry.packages.entries()) {
+      if (entry.hold) {
+        process.stdout.write(`held ${entry.name}@${report[index].version}: ${entry.hold}\n`);
+        continue;
+      }
       if (report[index].onNpm) {
         process.stdout.write(`skip ${entry.name}@${report[index].version}: already on npm\n`);
         continue;

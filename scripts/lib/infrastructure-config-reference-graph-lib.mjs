@@ -12,8 +12,7 @@ export const REFERENCE_SCAN_DIRS = [
   "services",
   "scripts",
   "marketplace",
-  "deploy",
-  "infrastructure",
+  "infra",
 ];
 
 export const REFERENCE_GLOB_SKIP = ["/node_modules/", "/.next/", "/dist/", "/docs/"];
@@ -83,7 +82,7 @@ export async function buildInfrastructureConfigReferenceGraph(root) {
     } catch (error) {
       entries.push({
         path: row.path,
-        layer: "infrastructure/config",
+        layer: "infra/config",
         disposition: row.disposition,
         existing_ssot: row.existing_ssot ?? "",
         target_path: row.target_path ?? "",
@@ -101,7 +100,7 @@ export async function buildInfrastructureConfigReferenceGraph(root) {
       path: row.path,
       kind: row.kind ?? "",
       owner: row.owner ?? "",
-      layer: "infrastructure/config",
+      layer: "infra/config",
       disposition: row.disposition,
       existing_ssot: row.existing_ssot ?? "",
       runtime_consumer: row.runtime_consumer ?? "",

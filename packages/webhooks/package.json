@@ -1,5 +1,6 @@
 {
   "name": "spineworkspace-webhooks",
+  "private": true,
   "version": "1.0.0",
   "description": "SpineWorkspace Webhook Ingress - Cloudflare Worker",
   "main": "src/worker.ts",

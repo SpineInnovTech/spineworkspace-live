@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Banner, Button } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, ConsoleTextarea, consoleRecordClass, consoleRecordTitleClass } from "@/components/console/console-fields";
+import { twinHomeHref } from "@/lib/console-navigation";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 
 interface WorkPlan {
@@ -56,9 +57,7 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ error?: boolean; text: string } | null>(null);
   const inFlight = useRef(false);
-  const twinHref = plan ? `/intelligence/twin?${new URLSearchParams({
-    grantId, workId: plan.work.id, planId: plan.planId,
-  })}` : null;
+  const twinHref = plan ? twinHomeHref({ grantId, workId: plan.work.id, planId: plan.planId }) : null;
 
   async function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -161,7 +160,7 @@ export function PersonalHubSpotCompanyWork({ path, scope, grantId, companyId, po
 
         {plan && busy ? <p role="status" className="text-sm leading-6">Checking approval, execution, and readback…</p> : null}
         {feedback ? <p role={feedback.error ? "alert" : "status"} className="text-sm leading-6">{feedback.text}</p> : null}
-        {twinHref ? <Button asChild variant="link" className="h-auto px-0"><Link href={twinHref} prefetch={false}>Open this Work in Twin</Link></Button> : null}
+        {twinHref ? <Button asChild variant="link" className="h-auto px-0"><Link href={twinHref} prefetch={false}>Open Twin in the Workbench</Link></Button> : null}
       </div>
     </details>
   );

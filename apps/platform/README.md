@@ -20,4 +20,4 @@ The controls that seat operates. Tenants, connectors, marketplace, MCP network, 
 
 ## Application boundary
 
-This is the customer Spine Intelligence Platform. Internal fleet and cross-tenant operations belong to `apps/platform-console`, which resolves operator authority independently. Server-only `PLATFORM_CONSOLE_URL` enables the owner-visible handoff to its `/overview`; missing or invalid configuration hides it. No credentials or customer scope are forwarded. Existing `/control` routes remain guarded compatibility surfaces with operator-only navigation. Shared presentation imports use `@spineworkspace/design-system/primitives`.
+This is the customer Spine Intelligence Platform. Internal fleet and cross-tenant operations belong to `apps/admin`, which resolves operator authority independently. Server-only `PLATFORM_CONSOLE_URL` enables the owner-visible handoff to its `/overview`; missing or invalid configuration hides it. No credentials or customer scope are forwarded. Existing `/control` routes remain guarded compatibility surfaces with operator-only navigation. Shared presentation imports use `@spineworkspace/design-system/primitives`.

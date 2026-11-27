@@ -70,7 +70,7 @@ Background:
 11. **Evidence**
     - Write `docs/evidence/<date>/platform-console-release.md`: SHA, `PREV`, `NEW`, every check, and the
       rollback command.
-    - Add a `docs/CHANGELOG.md` entry and run `node scripts/check-evidence.mjs`.
+    - Add a `docs/CHANGELOG.md` entry and run `node scripts/validate/check-evidence.mjs`.
     - Commit.
     - Fast-forward `main` and `dev` only if both are still at `SHA`; otherwise push a branch.
 

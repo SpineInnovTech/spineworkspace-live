@@ -62,7 +62,7 @@ function readOperatorTemplate() {
   }
 }
 
-const localCert = runJson("scripts/verify-p0-6-certification.mjs", ["--json"]);
+const localCert = runJson("scripts/smoke/verify-p0-6-certification.mjs", ["--json"]);
 const preflight = runJson("scripts/p0-6-preflight-validate.mjs", ["--json"], { allowFail: true });
 const blockers = runJson(
   "scripts/p0-6-preflight-blockers.mjs",

@@ -32,7 +32,7 @@ Authority today is **split** across YAML slice, JSON registries, TOML, TypeScrip
 | Tenant spine config (runtime bind) | `services/gateway/src/workspace-spine.ts`, D1 `tenant_spine_config` |
 | Server env discipline | `packages/config/src/env.ts` |
 | URL / domain estate (marketing vs work) | `packages/workbench-config`, apps/marketing middleware |
-| Registry cross-check (partial) | `scripts/validate-capability-registry.mjs` |
+| Registry cross-check (partial) | `scripts/validate/validate-capability-registry.mjs` |
 | Architecture direction (docs) | ADR-2026-10-06-01, `CONFIGURATION-FABRIC-CONTRACT.md` |
 
 ---

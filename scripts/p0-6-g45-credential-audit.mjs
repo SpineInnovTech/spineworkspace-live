@@ -60,7 +60,7 @@ function isTestOrDocPath(rel) {
 
 const FAIL_CLOSED_FILES = [
   "packages/coda-pack/sync-org-memory.ts",
-  "scripts/sync-memory-vault.ts",
+  "scripts/maintenance/sync-memory-vault.ts",
 ];
 
 function walk(dir, files = []) {

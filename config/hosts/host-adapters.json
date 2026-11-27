@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Host adapter registry — declarative per-host discovery. A host exists only when its probe paths exist on the machine; nothing here assumes a specific user, machine, or org. Paths: ~ = user home, {repo} = this repository root, ${env:VAR} = environment. Custom extractors are named functions in scripts/discover-host-estate.mjs; extend the set there or drop an additional adapter file via IW_HOST_ADAPTERS=<path>.",
+  "_comment": "Host adapter registry — declarative per-host discovery. A host exists only when its probe paths exist on the machine; nothing here assumes a specific user, machine, or org. Paths: ~ = user home, {repo} = this repository root, ${env:VAR} = environment. Custom extractors are named functions in scripts/inventory/discover-host-estate.mjs; extend the set there or drop an additional adapter file via IW_HOST_ADAPTERS=<path>.",
   "extractor_docs": {
     "serverMap": "generic { <key>: { name: {command|url|serverUrl|endpoint} } }",
     "opencode": "opencode.json .mcp map (url or command)",

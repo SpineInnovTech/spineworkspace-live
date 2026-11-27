@@ -44,24 +44,19 @@ it("uses the console body for a model route admission", async () => {
   expect(admission?.className).toContain("leading-6");
   expect(admission?.className).not.toContain("text-xs");
 });
-it("uses the panel title for contributor and memory records", async () => {
-  await render("contributors");
-  const title = [...container.querySelectorAll("strong")].find((item) => item.textContent === "analyst");
-  expect(title?.className).toContain("text-sm");
-  expect(title?.className).toContain("font-semibold");
-  expect(title?.className).toContain("leading-6");
+it("uses the panel title for memory records", async () => {
   await render("memory");
   const memory = [...container.querySelectorAll("strong")].find((item) => item.textContent === "Supermemory");
   expect(memory?.className).toContain("font-semibold");
   expect(memory?.className).toContain("tracking-tight");
 });
-it.each(["routing", "contributors", "memory", "playground"] as const)("renders usable %s controls backed by owner evidence", async mode => {
+it.each(["routing", "memory"] as const)("renders usable %s controls backed by owner evidence", async mode => {
   await render(mode); expect(container.textContent).toContain("Intelligence owner"); expect(container.textContent).not.toContain("evidence unavailable");
   const intelligenceView = container.querySelector('[aria-label="Intelligence controls"] [aria-current="page"]');
-  const labels = { routing: "Model routing", playground: "Playground", contributors: "Contributors", memory: "Memory providers" };
+  const labels = { routing: "Model routing", memory: "Memory providers" };
   expect(intelligenceView?.textContent).toBe(labels[mode]);
   expect(intelligenceView?.className).toContain("bg-primary");
-  expect(container.querySelectorAll(mode === "playground" ? "textarea" : "input, select").length).toBeGreaterThan(0);
+  expect(container.querySelectorAll("input, select").length).toBeGreaterThan(0);
 });
 it("requires independent changed-policy GET before confirming save", async () => {
   await render(); await act(async () => container.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
@@ -79,9 +74,4 @@ it.each([401, 403, 409, 503])("hides prior settings and routes after HTTP%s", as
 });
 it.each(["tenantId", "workspaceId", "userId"] as const)("clears private data when %s changes", async field => {
   await render(); respond = () => new Promise(() => {}); await render("routing", { ...scope, [field]: "other" }); expect(container.textContent).not.toContain("Private fixture model");
-});
-it("records a preflight only after independent history readback and reports no model usage", async () => {
-  await render("playground"); const prompt = container.querySelector("textarea")!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(prompt, "Fixture prompt"); prompt.dispatchEvent(new Event("input", { bubbles: true })); });
-  const id = `ipr_${"a".repeat(64)}`; const methods: string[] = []; respond = async (_path, init) => { methods.push(init?.method ?? "GET"); if (init?.method === "POST") { data.previews = [{ id, createdAt: "2026-11-10T12:02:00Z", policyRevision: 0, intent: "chat", contributor: null, promptHash: "b".repeat(64), promptCharacters: 14, contextCharacters: 0, disposition: "blocked", reason: "Routing disabled", routeId: null, providerId: null, modelId: null, inferencePerformed: false }]; return Response.json({ accepted: true, id }); } return Response.json({ scope: boardScopeKey(scope), data }); };
-  await act(async () => button("Run preflight").click()); expect(methods).toEqual(["POST", "GET"]); expect(container.textContent).toContain("preflight was independently verified"); expect(container.textContent).toContain("No inference performed"); expect(container.querySelector("article")?.className).toContain("rounded-lg"); expect(container.querySelector("article")?.className).toContain("shadow-sm"); expect(container.querySelector("article strong")?.className).toContain("text-sm"); expect(container.querySelector("article strong")?.className).toContain("font-semibold");
 });

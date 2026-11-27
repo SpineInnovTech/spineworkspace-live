@@ -803,7 +803,7 @@ Map abstract checks to these real commands where possible. Prefer the repo's own
 | Total end-state contract | `pnpm run verify:total-end-state` |
 | Govern wiring | `pnpm run verify:intelligence-govern` |
 | MCP pool | `pnpm run verify:mcp-pool:dev` / `:test` / `:prod` |
-| Capability/MCP registry | `node scripts/validate-mcp-registry.mjs` (registry + profile + secrets scan) |
+| Capability/MCP registry | `node scripts/validate/validate-mcp-registry.mjs` (registry + profile + secrets scan) |
 | Release gate | `pnpm run release:check`, `pnpm run release:verify` |
 | Env declarations | `pnpm run verify-env` |
 

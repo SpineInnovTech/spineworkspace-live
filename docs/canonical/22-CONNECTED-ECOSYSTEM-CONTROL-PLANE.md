@@ -576,7 +576,7 @@ daemon Vault → read session material inside process
 → healthy → activate | failed → degraded → OmniRoute fallback
 ```
 
-Implemented: `scripts/pplx-web-resync.mjs`. Permissible output:
+Implemented: `scripts/maintenance/pplx-web-resync.mjs`. Permissible output:
 
 ```json
 {

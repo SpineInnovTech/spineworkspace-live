@@ -3,9 +3,10 @@
   "note": "Source ownership only. Deployment, host routing and authenticated acceptance are separate evidence.",
   "surfaces": [
     { "id": "headless-platform", "source": "services", "authority": "shared-platform", "owns": ["identity resolution", "memberships", "connection registry", "Business Context", "capabilities", "governance", "execution", "readback", "continuity"], "consumers": ["platform", "platform-console", "workbench", "AI hosts", "external API clients"] },
-    { "id": "platform", "source": "apps/platform", "authority": "tenant-workspace", "entry": "/", "owns": ["customer Platform navigation", "Integration Manager", "capability and configuration presentation", "tenant administration", "Twin Home"], "operatorHandoff": { "environment": "PLATFORM_CONSOLE_URL", "credentialTransfer": false, "unconfigured": "hidden" }, "legacyCompatibility": "/control" },
-    { "id": "platform-console", "source": "apps/platform-console", "authority": "operator", "entry": "/overview", "owns": ["fleet", "tenant operations", "registries", "incidents", "reconciliation", "releases", "security operations"], "customerContent": "requires separate tenant-scoped support grant" },
-    { "id": "workbench", "source": "apps/web", "authority": "membership-projection", "entry": "/workspace/home", "owns": ["Human Workbench", "Application Mode", "Canvas Mode", "first-class role-aware Twin Home", "authorized domain projections"] },
+    { "id": "platform", "source": "apps/platform", "authority": "tenant-workspace", "entry": "/", "owns": ["customer Platform navigation", "Integration Manager", "capability and configuration presentation", "AI controls (models, routing, domain enablement)", "tenant administration"], "operatorHandoff": { "environment": "PLATFORM_CONSOLE_URL", "credentialTransfer": false, "unconfigured": "hidden" } },
+    { "id": "platform-console", "source": "apps/admin", "authority": "operator", "entry": "/overview", "owns": ["fleet", "tenant operations", "Monitor: architecture and estate planning reference (read-only)", "registries", "incidents", "reconciliation", "releases", "security operations"], "customerContent": "requires separate tenant-scoped support grant" },
+    { "id": "agentic-home", "source": "apps/agentic-home", "authority": "membership-projection", "entry": "/", "owns": ["Twin conversations", "agents", "models", "plugins and tools", "skills and workflows", "organization, personal and agentic memory", "plans, evidence, executions and traces"], "customerContent": "none until surfaces move from apps/web (ADR-2026-11-26-05)" },
+    { "id": "workbench", "source": "apps/web", "authority": "membership-projection", "entry": "/workspace/home", "owns": ["Human Workbench", "Application Mode", "Canvas Mode", "contextual Twin interactions (the Twin Home moves to apps/agentic-home)", "authorized domain projections"] },
     { "id": "identity", "source": "services/gateway", "authority": "shared-platform", "owns": ["One Auth issuer at auth.spineworkspace.com", "identity entry and consent decisions"], "presentation": "apps/web", "runtimeOwner": "services/gateway" },
     { "id": "design-system", "source": "packages/design-system", "authority": "none", "owns": ["tokens", "primitives", "brand assets", "status and receipt presentation", "accessibility"] },
     { "id": "marketing", "source": "apps/marketing", "authority": "public", "owns": ["public company and product presentation", "solution doors"] },
@@ -24,6 +25,7 @@
     { "repository": "SpineInnovTech/DesignSystem", "role": "reference-or-explicit-platform-client", "canonicalAuthority": false },
     { "repository": "SpineInnovTech/platform-spine", "role": "preserved-lineage", "canonicalAuthority": false },
     { "repository": "SpineInnovTech/platform-spine-bdc7856e", "role": "preserved-lineage", "canonicalAuthority": false },
-    { "repository": "SpineInnovTech/platform-spine-4b48d588", "role": "reference-or-explicit-platform-client", "canonicalAuthority": false }
+    { "repository": "SpineInnovTech/platform-spine-4b48d588", "role": "reference-or-explicit-platform-client", "canonicalAuthority": false },
+    { "repository": "NirmalPrinceJ/Spineworkspace-ui-wire", "role": "figma-make-ui-build-source", "canonicalAuthority": false }
   ]
 }

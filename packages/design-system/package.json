@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/design-system",
+  "private": true,
   "version": "1.0.0",
   "description": "SpineWorkspace design system — UI primitives, shell components, and shared hooks. One visual system. Multiple product surfaces. One interaction grammar.",
   "type": "module",

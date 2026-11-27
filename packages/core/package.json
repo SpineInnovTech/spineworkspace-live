@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/core",
+  "private": true,
   "version": "1.0.0",
   "description": "SpineWorkspace Capability Fabric - Runtime execution layer for organizational capabilities",
   "main": "index.ts",

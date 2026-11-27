@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/db",
+  "private": true,
   "version": "1.0.0",
   "description": "Shared Supabase database connector for all SpineWorkspace services",
   "main": "src/index.ts",

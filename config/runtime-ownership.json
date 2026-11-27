@@ -7,12 +7,10 @@
     "gateway"
   ],
   "excludedFromPreview": [
-    "apps/platform-console",
+    "apps/admin",
+    "apps/agentic-home",
     "apps/platform",
-    "apps/docs",
-    "apps/desktop",
-    "apps/mobile",
-    "apps/mcp-servers"
+    "apps/docs"
   ],
   "hosts": [
     {
@@ -95,10 +93,10 @@
     },
     {
       "hostname": "mcp-gateway.spineworkspace.com",
-      "declaredOwner": "apps/mcp-servers",
+      "declaredOwner": "services/mcp-gateway",
       "previewRuntime": "none",
       "productionRuntime": "spineworkspace-mcp-gateway",
-      "backend": "apps/mcp-servers",
+      "backend": "services/mcp-gateway",
       "releaseLane": "production",
       "authBoundary": "separate-worker",
       "implementationStatus": "implemented",
@@ -131,7 +129,7 @@
     },
     {
       "hostname": "console.spineworkspace.com",
-      "declaredOwner": "apps/platform-console",
+      "declaredOwner": "apps/admin",
       "previewRuntime": "none",
       "productionRuntime": "unmapped",
       "backend": "services/gateway",

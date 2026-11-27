@@ -193,7 +193,7 @@ export function runVerification(
   try {
     if (scope === "candidate-fixtures") {
       rmSync(join(output, "browser.json"), { force: true });
-      requireFile("scripts/check-full-stack-wiring-proofs.mjs");
+      requireFile("scripts/validate/check-full-stack-wiring-proofs.mjs");
       requireFile("tests/playwright/playwright.config.ts");
       for (const file of BROWSER_SUITES) requireFile(`tests/playwright/suites/${file}`);
       // Same package preparation as cloud-agent-install.sh; no remote fleet.
@@ -204,7 +204,7 @@ export function runVerification(
           "build",
         ]);
       }
-      run("Local full-stack wiring proofs", "node", ["scripts/check-full-stack-wiring-proofs.mjs"]);
+      run("Local full-stack wiring proofs", "node", ["scripts/validate/check-full-stack-wiring-proofs.mjs"]);
       run(
         "Fixture browser journeys and governed approval",
         "pnpm",

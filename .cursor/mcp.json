@@ -57,12 +57,6 @@
         "stdio"
       ]
     },
-    "Perplexity": {
-      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${env:MCP_TUNNEL_TOKEN}"
-      }
-    },
     "cloudflare-docs": {
       "url": "https://docs.mcp.cloudflare.com/mcp"
     },

@@ -56,28 +56,6 @@
       "notes": "Customer-facing Platform application."
     },
     {
-      "id": "runtime-vercel-gateway",
-      "source": "apps/vercel-gateway",
-      "class": "product-runtime",
-      "group": "Gateway Proxy",
-      "runtime": "vercel-gateway",
-      "release": "registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Vercel edge proxy stub registered in deployment ownership."
-    },
-    {
-      "id": "runtime-vercel-connect",
-      "source": "apps/vercel-connect",
-      "class": "product-runtime",
-      "group": "Gateway Proxy",
-      "runtime": "vercel-connect",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Hono Worker for Vercel organization installations. Replacement by a Cloudflare service is an open owner decision (ADR-2026-11-26-01)."
-    },
-    {
       "id": "domain-executive-strategy",
       "source": "apps/web",
       "class": "domain-app",
@@ -247,17 +225,30 @@
       "notes": "Platform Administration Workbench module inside apps/web."
     },
     {
-      "id": "operator-platform-console",
-      "source": "apps/platform-console",
+      "id": "operator-admin",
+      "source": "apps/admin",
       "class": "operator-app",
       "group": "Platform Operations",
-      "runtime": "platform-console",
+      "runtime": "admin",
       "release": "not-registered",
       "hosts": [
         "console.spineworkspace.com"
       ],
       "lifecycle": "gap",
-      "notes": "Internal operator console; console.spineworkspace.com currently lacks DNS record."
+      "notes": "Internal operator admin console; console.spineworkspace.com currently lacks DNS record."
+    },
+    {
+      "id": "runtime-agentic-home",
+      "source": "apps/agentic-home",
+      "class": "product-runtime",
+      "group": "Agentic Home",
+      "runtime": "agentic-home",
+      "release": "not-registered",
+      "hosts": [
+        "ai.spineworkspace.com"
+      ],
+      "lifecycle": "gap",
+      "notes": "Agentic AI Workspace (ADR-2026-11-26-05): Twin, agents, tools, skills, workflows and memory. Established before its surfaces move from apps/web; ai.spineworkspace.com has no route and the app has no One Auth session yet."
     },
     {
       "id": "public-marketing",
@@ -299,28 +290,6 @@
       ],
       "lifecycle": "active",
       "notes": "External repository spinemarketing; Cloudflare deploy pending."
-    },
-    {
-      "id": "client-desktop",
-      "source": "apps/desktop",
-      "class": "client-app",
-      "group": "Desktop Client",
-      "runtime": "desktop",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Electron desktop wrapper stub."
-    },
-    {
-      "id": "client-mobile",
-      "source": "apps/mobile",
-      "class": "client-app",
-      "group": "Mobile Client",
-      "runtime": "mobile",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Expo mobile wrapper stub."
     },
     {
       "id": "paired-platform-spine",
@@ -967,17 +936,6 @@
       "hosts": [],
       "lifecycle": "active",
       "notes": "Local development harness for macOS."
-    },
-    {
-      "id": "tooling-mcp-servers",
-      "source": "apps/mcp-servers",
-      "class": "tooling",
-      "group": "MCP Servers",
-      "runtime": "none",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Bundled MCP server packages."
     },
     {
       "id": "tooling-pkg-api",

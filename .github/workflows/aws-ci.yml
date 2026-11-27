@@ -45,7 +45,7 @@ jobs:
         continue-on-error: true
 
       - name: Architecture boundary check
-        run: node scripts/check-architecture-boundaries.mjs
+        run: node scripts/validate/check-architecture-boundaries.mjs
         continue-on-error: true
 
   # Verify Docker builds (no push) for the primary web app
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build web image (no push)
-        run: docker build -f deploy/docker/web.Dockerfile -t iw-web:verify .
+        run: docker build -f infra/docker/web.Dockerfile -t iw-web:verify .
 
       - name: Verify image starts
         run: |

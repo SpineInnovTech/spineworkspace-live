@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/omni-router",
+  "private": true,
   "version": "0.1.0",
   "description": "Provider-agnostic tool execution layer — routes any agent call to the correct connector",
   "type": "module",
@@ -24,6 +25,6 @@
   },
   "devDependencies": {
     "typescript": "^5.4.0",
-    "vitest": "^1.0.0"
+    "vitest": "^3.2.7"
   }
 }

@@ -85,7 +85,7 @@ L requires several services or external live certification. Access waits are sep
 
 | Order / ID | Deliverable and owning files | Size | Closure evidence |
 | --- | --- | --- | --- |
-| 1 / ACCESS | Apply secure Infisical requirements; verify the actual vault and Cloudflare/Neon account through `scripts/check-infisical-access.mjs` and provider tools | S + external access | Read-only authorized metadata; no credential values in artifacts |
+| 1 / ACCESS | Apply secure Infisical requirements; verify the actual vault and Cloudflare/Neon account through `scripts/validate/check-infisical-access.mjs` and provider tools | S + external access | Read-only authorized metadata; no credential values in artifacts |
 | 2 / IDENTITY | Align `apps/web/wrangler.jsonc` TEST vars with `config/environments/test.yaml`, gateway and browser build | S | Configuration parity; fresh identity exchange on deployed TEST |
 | 3 / RELEASE | Reconcile main/dev divergence; review `scripts/cloudflare-workers-build.sh` settings, nine gateway binding warnings and pending trace migration | M + external deployment | Native TEST build/version/bindings; correct database branch; recorded rollback |
 | 4 / PERSISTENCE | Repair manual Work recovery in `services/gateway/src/canonical-registration.ts`, its gateway ingress and owning durable pipeline path | M | Failure after edge write survives restart; retry deduplicates; canonical readback agrees |

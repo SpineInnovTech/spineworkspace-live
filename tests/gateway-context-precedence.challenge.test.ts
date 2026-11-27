@@ -1,7 +1,7 @@
 /**
  * Empirical Challenge: Gateway Context Resolution & Token Claim Precedence
  *
- * Stress-tests apps/mcp-servers/src/gateway/request-context.ts:
+ * Stress-tests services/mcp-gateway/src/gateway/request-context.ts:
  * 1. Token claim vs header extraction precedence (tenantId, orgId, accountId, clientId, workId)
  * 2. Spoofing resilience (header attempting to override token tenant or org)
  * 3. Access profile resolution (dev, customerzero, external) and external permission filtering
@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { resolveRequestContext, resolveAccessProfile } from "../apps/mcp-servers/src/gateway/request-context";
+import { resolveRequestContext, resolveAccessProfile } from "../services/mcp-gateway/src/gateway/request-context";
 
 const TEST_SECRET = "super-secret-key-for-testing-only-123456";
 
