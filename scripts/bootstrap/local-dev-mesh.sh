@@ -24,7 +24,8 @@
 #     discovery otherwise — finding F-V01)
 #   - .dev.vars per service for local secrets (SERVICE_SECRET,
 #     APPROVAL_SIGNING_SECRET, GATEWAY_CONNECTOR_AUTH_SECRET,
-#     MCP_CONNECTOR_API_KEY)
+#     MCP_CONNECTOR_API_KEY, SCHEMA_AI_INTERNAL_TOKEN, OAUTH_HS256_SECRET);
+#     local-only values, never used by a deployed Worker
 # =============================================================================
 set -uo pipefail
 
@@ -73,6 +74,8 @@ SERVICE_SECRET=local-dev-service-secret
 APPROVAL_SIGNING_SECRET=local-dev-approval-secret
 GATEWAY_CONNECTOR_AUTH_SECRET=local-dev-connector-secret
 MCP_CONNECTOR_API_KEY=local-dev-mcp-key
+SCHEMA_AI_INTERNAL_TOKEN=local-dev-schema-ai-token
+OAUTH_HS256_SECRET=local-dev-oauth-hs256-secret-not-for-any-deployed-worker
 VARS
   echo "  provisioned $dir/.dev.vars (local-only secrets)"
 }
@@ -156,11 +159,21 @@ case "$cmd" in
     ;;
   migrate)
     echo "Applying D1 migration set to shared state $IW_LOCAL_STATE ..."
-    apply() { # file, config
-      npx wrangler d1 execute spineworkspace-spine-cache --local \
-        --persist-to "$IW_LOCAL_STATE" -c "$2" --file="$1" 2>&1 | grep -q "✘" \
-        && echo "  (conflict/skip) $1" || echo "  ok $1"
+    # Report each file honestly. A pipe into `grep -q` under pipefail takes
+    # wrangler's exit status, so a failed file used to print "ok". A file can
+    # still fail on a re-run (objects that already exist); the line says so.
+    migrate_failures=0
+    run_d1() { # database, config, file, label
+      local out
+      if out="$(npx wrangler d1 execute "$1" --local --persist-to "$IW_LOCAL_STATE" -c "$2" --file="$3" 2>&1)" \
+         && ! grep -q "✘" <<<"$out"; then
+        echo "  ok $4"
+      else
+        echo "  FAILED $4: $(grep -m1 -o 'ERROR.*' <<<"$out" | sed -E 's/\x1b\[[0-9;]*m//g' | cut -c1-160)"
+        migrate_failures=$((migrate_failures + 1))
+      fi
     }
+    apply() { run_d1 spineworkspace-spine-cache "$2" "$1" "$1"; } # file, config
     apply sql-migrations/d1/0001_unified_schema.sql          services/gateway/wrangler.toml
     apply sql-migrations/d1/016_gateway_auth_tables.sql      services/gateway/wrangler.toml
     apply sql-migrations/080_canonical_spine_entities.sql    services/gateway/wrangler.toml
@@ -183,27 +196,42 @@ case "$cmd" in
     apply services/tenants/migrations/0008_rbac_tables.sql    services/gateway/wrangler.toml
     apply services/tenants/migrations/0009_tenant_integrations.sql services/gateway/wrangler.toml
     apply services/tenants/migrations/0010_tenant_spine_config_align_v1.sql services/gateway/wrangler.toml
+    # Local shape only: tenant_users here comes from d1/0001_unified_schema,
+    # which has no avatar_url; 0011 copies that column from the tenants-service
+    # shape. Add it when missing so 0011 (principal membership) applies.
+    npx wrangler d1 execute spineworkspace-spine-cache --local --persist-to "$IW_LOCAL_STATE" \
+      -c services/gateway/wrangler.toml --command "SELECT name FROM pragma_table_info('tenant_users')" 2>/dev/null \
+      | grep -q '"avatar_url"' || npx wrangler d1 execute spineworkspace-spine-cache --local \
+      --persist-to "$IW_LOCAL_STATE" -c services/gateway/wrangler.toml \
+      --command "ALTER TABLE tenant_users ADD COLUMN avatar_url TEXT" >/dev/null 2>&1
     apply services/tenants/migrations/0011_tenant_users_principal_membership.sql services/gateway/wrangler.toml
     apply services/tenants/migrations/0012_workspace_activations.sql services/gateway/wrangler.toml
+    # Schema AI keeps its own D1 (SCHEMA_DB): the AI entity projection and the
+    # versioned workspace schemas behind the Gateway's /api/v1/onboarding/schema.
+    apply_schema_ai() { run_d1 spineworkspace-schema-ai services/schema-ai/wrangler.toml "$1" "$1"; }
+    apply_schema_ai services/schema-ai/migrations/0003_ai_entity_projection.sql
+    apply_schema_ai services/schema-ai/migrations/0004_schema_versions.sql
     # 080's partial index needs the WHERE clause stripped for D1 batch mode (F-V08)
     python3 - <<'EOF'
 src = "sql-migrations/080_canonical_spine_entities.sql"
 fixed = open(src).read().replace("\n    WHERE valid_until IS NULL;", ";")
 open("/tmp/080_fixed.sql", "w").write(fixed)
 EOF
-    npx wrangler d1 execute spineworkspace-spine-cache --local \
-      --persist-to "$IW_LOCAL_STATE" -c services/gateway/wrangler.toml \
-      --file=/tmp/080_fixed.sql 2>&1 | grep -q "✘" && echo "  (conflict/skip) 080-fixed" || echo "  ok 080-fixed"
+    run_d1 spineworkspace-spine-cache services/gateway/wrangler.toml /tmp/080_fixed.sql 080-fixed
     # Seed Customer Zero tenant + test user (password hash = sha256("TestPass123!" + "iw-salt-2026"))
     npx wrangler d1 execute spineworkspace-spine-cache --local \
       --persist-to "$IW_LOCAL_STATE" -c services/gateway/wrangler.toml --command "
       INSERT OR IGNORE INTO tenants (id, name, slug, plan, status, settings, metadata)
         VALUES ('tenant-iw-customer-zero','SpineWorkspace (Customer Zero)','iw-customer-zero','enterprise','active','{}','{}');
-      INSERT OR IGNORE INTO tenant_users (id, tenant_id, email, name, role, status, department, plan, metadata)
-        VALUES ('user-cz-test-c0','tenant-iw-customer-zero','test+c0@spineworkspace.com','test-c0','admin','active','platform','enterprise',
+      INSERT OR IGNORE INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, department, plan, metadata)
+        VALUES ('user-cz-test-c0','tenant-iw-customer-zero','user-cz-test-c0','test+c0@spineworkspace.com','test-c0','admin','active','platform','enterprise',
           '{\"password_hash\":\"03c20cd61727d4b3b904ebe3c69cf18f13017df72523653901cfa6d67fde0b39\"}');
       SELECT 'seeded' AS s;" 2>&1 | grep -q '"s"' && echo "  ok seed customer-zero"
-    echo "done."
+    if (( migrate_failures > 0 )); then
+      echo "done, with $migrate_failures file(s) not applied (on a re-run, files whose objects already exist fail here)."
+    else
+      echo "done."
+    fi
     ;;
   *)
     echo "usage: $0 {up [svc...]|down|status|migrate}"

@@ -300,9 +300,12 @@ service = "spineworkspace-integration-management-mcp"
 # binding = "PROVIDER_MANAGEMENT_MCP"
 # service = "spineworkspace-provider-management-mcp"
 
-# [[services]]
-# binding = "SCHEMA_AI"
-# service = "spineworkspace-schema-ai"
+# Onboarding schema route (/api/v1/onboarding/schema) -> Schema AI's
+# /schema/versions endpoints, authenticated with SCHEMA_AI_INTERNAL_TOKEN on both
+# Workers. Locally the dev mesh runs schema-ai under this top-level name.
+[[services]]
+binding = "SCHEMA_AI"
+service = "spineworkspace-schema-ai"
 
 # [[services]]
 # binding = "TASK_MANAGEMENT"
@@ -572,6 +575,12 @@ service = "twin-orchestrator-test"
 [[env.test.services]]
 binding = "CONTEXT_FETCH"
 service = "context-fetch-test"
+
+# SCHEMA_AI -> spineworkspace-schema-ai-test (services/schema-ai [env.test]).
+# Must NOT target the prod worker spineworkspace-schema-ai.
+[[env.test.services]]
+binding = "SCHEMA_AI"
+service = "spineworkspace-schema-ai-test"
 
 # PROJECTION_AUTHORITY / PROJECTION_AUDIENCE: co-hosted on gateway-test via
 # enable_ctx_exports + PROJECTION_INLINE_RESOLVERS (no self-service binding;
@@ -872,9 +881,16 @@ service = "spineworkspace-integration-management-mcp"
 binding = "PROVIDER_MANAGEMENT_MCP"
 service = "spineworkspace-provider-management-mcp"
 
-# [[env.prod.services]] — SCHEMA_AI unbound: spineworkspace-schema-ai-prod not deployed (only -test deployed)
+# SCHEMA_AI (onboarding schema route) is bound in local dev and test. In prod it
+# stays commented until spineworkspace-schema-ai (services/schema-ai [env.prod])
+# is deployed, as this file does for every binding to an undeployed Worker
+# (TASK_MANAGEMENT below is the same). Until then the route answers
+# 503 schema_service_unavailable. Go-live order, in services/schema-ai/README.md:
+# D1 migrations, SCHEMA_AI_INTERNAL_TOKEN on both Workers, deploy schema-ai,
+# then uncomment this block and release the Gateway.
+# [[env.prod.services]]
 # binding = "SCHEMA_AI"
-# service = "spineworkspace-schema-ai-prod"
+# service = "spineworkspace-schema-ai"
 
 # [[env.prod.services]] — TASK_MANAGEMENT unbound: spineworkspace-task-management not deployed (only -test deployed)
 # binding = "TASK_MANAGEMENT"
