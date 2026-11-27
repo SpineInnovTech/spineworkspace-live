@@ -65,7 +65,7 @@ Later slices: 3 connectivity probe; 4 per-user authorization on Composio; 5 firs
 ## Fallback runtime when Claude limits are reached
 
 **First choice, tested 2026-11-27: keep the same Claude Code session and change only the provider.**
-`plugins/iw-fallback/bin/claude-on-openrouter --continue` (plugin `iw-fallback`) resumes the latest
+`plugins/iw-fallback/scripts/claude-on-openrouter --continue` (plugin `iw-fallback`) resumes the latest
 session on OpenRouter with its full context (`docs/evidence/2026-11-27/claude-continuity-fallback.md`).
 Its `StopFailure` hook shows that command, with the session ID, when Claude stops on the 5-hour or weekly
 limit. The model is OpenRouter's coding router `openrouter/auto-code`, or `openrouter/free` while the

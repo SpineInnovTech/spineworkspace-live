@@ -12,7 +12,7 @@ state carry over. Evidence of the live runs: `docs/evidence/2026-11-27/claude-co
 
 | Part | When | What |
 | --- | --- | --- |
-| `bin/claude-on-openrouter` | Any session, or after a stop | Runs Claude Code on OpenRouter; every model tier routed (below) |
+| `scripts/claude-on-openrouter` | Any session, or after a stop | Runs Claude Code on OpenRouter; every model tier routed (below) |
 | `hooks/` (`StopFailure`) | Claude stops on the 5-hour or weekly limit (`rate_limit`) or a billing error | Shows the exact command to continue this session, with its ID and folder |
 | `/iw-fallback:fallback` | Any time | Says which models a routed run would use now and why |
 
@@ -22,7 +22,7 @@ claude-on-openrouter --continue             # the latest session in this folder
 claude-on-openrouter --resume <session-id>  # a specific session
 ```
 
-Inside this repository the command is `plugins/iw-fallback/bin/claude-on-openrouter` (the old
+Inside this repository the command is `plugins/iw-fallback/scripts/claude-on-openrouter` (the old
 `plugins/iw-continuity/fallback/claude-on-openrouter.sh` forwards to it). The hook's message and
 `/iw-fallback:fallback` print the full path for an installed plugin.
 
@@ -78,7 +78,7 @@ claude plugin install iw-fallback@integratewise
 
 Put your OpenRouter key in your shell profile: `export OPENROUTER_API_KEY=sk-or-...`. In a Claude cloud
 session with the OpenRouter network secret saved, any placeholder works, for example `proxy-injected`.
-To make routing your everyday default, alias it, for example `alias cr='<plugin path>/bin/claude-on-openrouter'`,
+To make routing your everyday default, alias it, for example `alias cr='<plugin path>/scripts/claude-on-openrouter'`,
 and keep `claude` for native Claude.
 
 On your own computer, OpenRouter's Ori does the same with OAuth sign-in:

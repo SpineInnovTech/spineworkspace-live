@@ -45,7 +45,7 @@ fi
 
 # NODE_USE_ENV_PROXY: Node's fetch only follows HTTPS_PROXY with it (Node >= 22.21); harmless without a proxy.
 # NODE_NO_WARNINGS: hides Node's "experimental proxy agent" notice for this one helper call.
-assignments="$(NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 node "${here}/../scripts/pick-model.mjs")"
+assignments="$(NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 node "${here}/pick-model.mjs")"
 while IFS='=' read -r key value; do
   [[ -n "${key}" ]] && export "${key}=${value}"
 done <<< "${assignments}"

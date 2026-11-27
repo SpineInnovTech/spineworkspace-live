@@ -17,7 +17,7 @@ function shellQuote(value) {
 
 export function messageFor(event, pluginRoot) {
   if (!event || !LIMIT_ERRORS.has(event.error)) return null;
-  const command = `${shellQuote(`${pluginRoot}/bin/claude-on-openrouter`)} --resume ${shellQuote(event.session_id)}`;
+  const command = `${shellQuote(`${pluginRoot}/scripts/claude-on-openrouter`)} --resume ${shellQuote(event.session_id)}`;
   const where = event.cwd ? `cd ${shellQuote(event.cwd)} && ` : "";
   return [
     `Claude stopped (${event.error}). To continue this same session on OpenRouter, run in a terminal:`,

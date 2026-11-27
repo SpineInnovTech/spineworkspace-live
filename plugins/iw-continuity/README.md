@@ -33,7 +33,7 @@ weekly limit. Inside this repository:
 plugins/iw-continuity/fallback/claude-on-openrouter.sh --continue
 ```
 
-That path forwards to `plugins/iw-fallback/bin/claude-on-openrouter`. Switching to another tool instead
+That path forwards to `plugins/iw-fallback/scripts/claude-on-openrouter`. Switching to another tool instead
 (opencode with `opencode.json`, Codex, Hermes) keeps the *work* but not the session: there, start with
 `/continuity-read` or the latest handoff card.
 

@@ -110,3 +110,5 @@ Live on this account (no credits), each a fresh `-p` session:
 No Claude model was requested in either run. The interactive `/model` picker was not observed (no terminal).
 
 Tests: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`: 33/33.
+
+Note: `bin/claude-on-openrouter` above moved to `scripts/claude-on-openrouter` in the same PR. claude.ai and Cowork refuse any plugin with a top-level `bin/` directory ([platform support](https://claude.com/docs/plugins/platform-support.md)).

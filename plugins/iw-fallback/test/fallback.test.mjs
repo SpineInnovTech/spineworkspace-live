@@ -11,7 +11,7 @@ import { messageFor } from "../hooks/on-stop-failure.mjs";
 import { assignments, DEFAULT_MODEL, FREE_MODEL, PAID_TIERS, pickModel } from "../scripts/pick-model.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BIN = join(ROOT, "bin", "claude-on-openrouter");
+const BIN = join(ROOT, "scripts", "claude-on-openrouter");
 const OLD_PATH = join(ROOT, "..", "iw-continuity", "fallback", "claude-on-openrouter.sh");
 const SESSION = "53717c7c-97c1-4b15-ac0d-a2af3a02ab68";
 
@@ -95,7 +95,7 @@ test("pickModel: a failed credit check keeps the default and says so", async () 
 test("hook message: only usage-limit and billing failures get one", () => {
   const message = messageFor({ error: "rate_limit", session_id: SESSION, cwd: "/work/it's here" }, "/plugins/iw-fallback");
   assert.match(message, /Claude stopped \(rate_limit\)/);
-  assert.match(message, /cd '\/work\/it'\\''s here' && '\/plugins\/iw-fallback\/bin\/claude-on-openrouter' --resume '53717c7c/);
+  assert.match(message, /cd '\/work\/it'\\''s here' && '\/plugins\/iw-fallback\/scripts\/claude-on-openrouter' --resume '53717c7c/);
   assert.ok(messageFor({ error: "billing_error", session_id: SESSION }, "/p"));
   for (const error of ["overloaded", "server_error", "invalid_request", undefined]) {
     assert.equal(messageFor({ error, session_id: SESSION }, "/p"), null);
@@ -211,8 +211,37 @@ test("bin: refuses to run without an OpenRouter key", async () => {
   assert.equal(result.stdout, "");
 });
 
+test("the old iw-continuity path also works from installed plugins, and says what is missing otherwise", async () => {
+  const cache = join(mkdtempSync(join(tmpdir(), "iw-cache-")), "integratewise");
+  const continuity = join(cache, "iw-continuity", "0.1.1", "fallback");
+  spawnSync("mkdir", ["-p", continuity, join(cache, "iw-fallback", "0.1.0")]);
+  spawnSync("cp", [OLD_PATH, continuity]);
+  spawnSync("cp", ["-r", join(ROOT, "scripts"), join(cache, "iw-fallback", "0.1.0")]);
+  const shim = join(continuity, "claude-on-openrouter.sh");
+  const ok = await runBin(shim, { OPENROUTER_API_KEY: "k", IW_MODEL: "openrouter/free", IW_OPENROUTER_API_BASE: "http://127.0.0.1:9" }, ["--continue"]);
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /^ARGS=--model openrouter\/free --continue$/m);
+  spawnSync("rm", ["-rf", join(cache, "iw-fallback")]);
+  const missing = await runBin(shim, { OPENROUTER_API_KEY: "k" }, ["--continue"]);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /claude plugin install iw-fallback@integratewise/);
+});
+
 test("the old iw-continuity path forwards to this command", async () => {
   const result = await runBin(OLD_PATH, { OPENROUTER_API_KEY: "k", IW_FALLBACK_MODEL: "openrouter/pareto-code" }, ["--continue"]);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /^ARGS=--model openrouter\/pareto-code --continue$/m);
+});
+
+test("no plugin in this marketplace has a top-level bin/ (claude.ai and Cowork refuse such plugins)", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const repo = join(ROOT, "..", "..");
+  const marketplace = JSON.parse(readFileSync(join(repo, ".claude-plugin", "marketplace.json"), "utf8"));
+  for (const plugin of marketplace.plugins) {
+    const dir = join(repo, plugin.source);
+    assert.ok(existsSync(join(dir, ".claude-plugin", "plugin.json")), `${plugin.name}: manifest missing`);
+    assert.equal(existsSync(join(dir, "bin")), false, `${plugin.name}: top-level bin/ blocks installing on claude.ai and Cowork`);
+    const manifest = JSON.parse(readFileSync(join(dir, ".claude-plugin", "plugin.json"), "utf8"));
+    assert.equal(manifest.version, plugin.version, `${plugin.name}: marketplace and manifest versions differ`);
+  }
 });

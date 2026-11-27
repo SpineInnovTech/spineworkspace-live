@@ -13,7 +13,7 @@
     `sonnet` tier used only `openrouter/free` on this credit-less account, and no Claude model.
   - Its `StopFailure` hook shows the exact resume command, with the session ID, when Claude stops on the
     5-hour or weekly limit. Both were tested against real Claude Code with a simulated limit.
-  - `bin/claude-on-openrouter --continue` (or `--resume <id>`) reopens the session on OpenRouter's coding
+  - `scripts/claude-on-openrouter --continue` (or `--resume <id>`) reopens the session on OpenRouter's coding
     router `openrouter/auto-code`. While the account has no credits it uses `openrouter/free`, says so,
     and reports the free requests left (50 a day until $10 of credits are bought). When those are used up
     it stops without starting Claude Code. `:batch` models cannot serve a

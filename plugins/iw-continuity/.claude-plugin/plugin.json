@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "iw-continuity",
   "displayName": "IntegrateWise Continuity",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One memory and one always-on agent across every Claude app: continuity through a shared Supermemory namespace, and a gateway that hands work to the founder's Hermes agent on Nous Portal.",
   "author": {
     "name": "IntegrateWise"

@@ -11,17 +11,26 @@
       "name": "iw-continuity",
       "source": "./plugins/iw-continuity",
       "description": "One memory and one always-on agent across every Claude app: Supermemory continuity and a gateway to the founder's Hermes agent.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "productivity",
-      "keywords": ["continuity", "memory", "hermes"]
+      "keywords": [
+        "continuity",
+        "memory",
+        "hermes"
+      ]
     },
     {
       "name": "iw-fallback",
       "source": "./plugins/iw-fallback",
       "description": "Run Claude Code on OpenRouter model routing instead of Claude models, for any session or after Claude's usage limit; the model is your choice.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "productivity",
-      "keywords": ["openrouter", "fallback", "usage-limit", "session"]
+      "keywords": [
+        "openrouter",
+        "fallback",
+        "usage-limit",
+        "session"
+      ]
     }
   ]
 }
