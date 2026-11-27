@@ -1,7 +1,5 @@
 import type { SpineEvent } from "@spineworkspace/types";
 import OpenAI from "openai";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 // Neon/Postgres database utilities
 // Note: Actual implementation would use @neondatabase/serverless or pg
@@ -45,51 +43,6 @@ export function neonAIGateway(): OpenAI {
   }
   return _neonAIGateway;
 }
-
-// ─── Neon Object Storage ─────────────────────────────────────────────────────
-// S3-compatible bucket storage that branches with the project.
-// Env pulled by `neon env pull`: AWS_ENDPOINT_URL_S3, AWS_REGION,
-// AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY.
-
-export const NEON_ASSETS_BUCKET = "assets";
-
-export function createNeonStorageClient(env: NodeJS.ProcessEnv = process.env): S3Client {
-  const endpoint = env.AWS_ENDPOINT_URL_S3;
-  const region = env.AWS_REGION;
-  const accessKeyId = env.AWS_ACCESS_KEY_ID;
-  const secretAccessKey = env.AWS_SECRET_ACCESS_KEY;
-  if (!endpoint || !region || !accessKeyId || !secretAccessKey) {
-    throw new Error(
-      "AWS_ENDPOINT_URL_S3, AWS_REGION, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY must be set (run `neon env pull`)"
-    );
-  }
-  return new S3Client({
-    endpoint,
-    region,
-    credentials: { accessKeyId, secretAccessKey },
-    forcePathStyle: true,
-  });
-}
-
-export async function putAsset(
-  key: string,
-  body: string | Uint8Array,
-  bucket: string = NEON_ASSETS_BUCKET,
-  client: S3Client = createNeonStorageClient()
-): Promise<void> {
-  await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body }));
-}
-
-/** Presigned GET URL for viewing/downloading an object. */
-export async function getAssetViewUrl(
-  key: string,
-  expiresIn = 3600,
-  bucket: string = NEON_ASSETS_BUCKET,
-  client: S3Client = createNeonStorageClient()
-): Promise<string> {
-  return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn });
-}
-
 
 export interface DatabaseConfig {
   connectionString: string;

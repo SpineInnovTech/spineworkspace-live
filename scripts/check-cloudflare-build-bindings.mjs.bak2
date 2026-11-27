@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
+
+export function circleCiConfigPresent(root) {
+  return ["config.yml", "config.yaml", "deploy.yml", "rollback.yml", "cci-agent-setup.yml"]
+    .some(file => existsSync(path.join(root, ".circleci", file)));
+}
+
+export function validateBindings(manifest, root) {
+  const errors = [];
+  if (manifest.schema !== "spineworkspace/cloudflare-workers-builds/v1") errors.push("Unsupported native binding schema");
+  if (manifest.repository !== "SpineInnovTech/spineworkspace-live") errors.push("Unexpected repository binding");
+  if (!Array.isArray(manifest.bindings) || !manifest.bindings.length) return [...errors, "No native build bindings"];
+  
+  // Check required service/environment combinations
+  // Using logical environment names: test, prod, staging, production
+  const requiredBindings = new Set([
+    "gateway/test", "gateway/prod",
+    "context-fetch/test", "context-fetch/prod",
+    "pipeline/test", "pipeline/prod",
+    "web/test", "web/prod",
+    "connector/test", "connector/prod",
+    "loader/test", "loader/prod",
+    "mcp-connector/test", "mcp-connector/prod",
+    "store/test", "store/prod",
+    "store/staging", "store/production"
+  ]);
+  
+  const allowedServices = new Set(["gateway", "context-fetch", "pipeline", "web", "connector", "loader", "mcp-connector", "store"]);
+  
+  // Environment name mapping: logical -> wrangler section name
+  const envSectionMap = {
+    "test": "test",
+    "prod": "production",
+    "staging": "staging",
+    "production": "production"
+  };
+  
+  for (const binding of manifest.bindings) {
+    const { worker, service, environment } = binding;
+    
+    // Check service is allowed
+    if (!allowedServices.has(service)) {
+      errors.push(`${worker}: unsupported service "${service}"`);
+      continue;
+    }
+    
+    // Check environment is valid (logical name)
+    if (!["test", "prod", "staging", "production"].includes(environment)) {
+      errors.push(`${worker}: invalid environment "${environment}"`);
+      continue;
+    }
+    
+    // Resolve to actual wrangler section name
+    const wranglerEnv = envSectionMap[environment] || environment;
+    
+    // Check the service's own Wrangler config for the environment section
+    const workerFile = path.join(root, `services/${service}/wrangler.toml`);
+    if (existsSync(workerFile)) {
+      const source = readFileSync(workerFile, "utf8");
+      // Check that the wrangler config contains the environment section
+      const envSectionRegex = new RegExp(\`\\\\[env\\.${wranglerEnv}\\\\]\`, "m");
+      if (!envSectionRegex.test(source)) {
+        errors.push(`${worker}: Wrangler config for ${service} missing [env.${wranglerEnv}] section (environment=${environment})`);
+      }
+      
+      // Check for exact worker name match, accounting for environment-specific naming
+      const expectedName = getExpectedWorkerName(service, environment);
+      const nameMatches = source.includes(`name = "${expectedName}"`);
+      if (!nameMatches) {
+        // Try partial match - check if any "name = " line contains the service name
+        const hasServiceName = source.includes(`name = "${service}"`);
+        if (!hasServiceName) {
+          errors.push(`${worker}: worker name "${worker}" not found in Wrangler config for ${service}/${environment} (expected: ${expectedName})`);
+        }
+      }
+    } else {
+      errors.push(`${worker}: Wrangler config not found for service ${service}`);
+    }
+    
+    // Record this binding as found using logical key
+    const key = `${service}/${environment}`;
+    if (requiredBindings.has(key)) {
+      requiredBindings.delete(key);
+    }
+  }
+  
+  // Check for missing required bindings
+  for (const missing of requiredBindings) {
+    errors.push(`Missing native build binding: ${missing}`);
+  }
+  
+  return errors;
+}
+
+function getExpectedWorkerName(service, environment) {
+  // Map (service, environment) to the expected worker name in wrangler.toml
+  const nameMap = {
+    "connector/test": "connector-test",
+    "connector/prod": "spineworkspace-connector",
+    "loader/test": "loader-test",
+    "loader/prod": "spineworkspace-loader",
+    "mcp-connector/test": "mcp-connector-test",
+    "mcp-connector/prod": "spineworkspace-mcp-connector",
+    "store/test": "spineworkspace-store-staging",
+    "store/prod": "spineworkspace-store",
+    "store/staging": "spineworkspace-store-staging",
+    "store/production": "spineworkspace-store",
+    "gateway/test": "gateway-test",
+    "gateway/prod": "spineworkspace-gateway",
+    "context-fetch/test": "context-fetch-test",
+    "context-fetch/prod": "spineworkspace-context-fetch",
+    "pipeline/test": "pipeline-test",
+    "pipeline/prod": "spineworkspace-pipeline",
+    "web/test": "spineworkspace-web-test",
+    "web/prod": "spineworkspace-web",
+  };
+  return nameMap[`${service}/${environment}`] || worker;
+}
+
+function checkRepository(root) {
+  const manifest = JSON.parse(readFileSync(path.join(root, "config/deployments/cloudflare-workers-builds.json"), "utf8"));
+  const errors = validateBindings(manifest, root);
+  const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  
+  // Check web Wrangler env definitions - only for services that use the web Wrangler config
+  // The web app defines test/prod; other services have their own wrangler.toml
+  const webWranglerSource = readFileSync(path.join(root, "apps/web/wrangler.jsonc"), "utf8");
+  for (const environment of ["test", "prod"]) {
+    const definitions = [...webWranglerSource.matchAll(new RegExp(`^ {4}\"${environment}\"\\s*:`, "gm"))];
+    if (definitions.length !== 1) errors.push(`Web Wrangler must define env.${environment} exactly once (found ${definitions.length})`);
+  }
+  
+  // Check package manager and node version
+  if (manifest.packageManager !== pkg.packageManager) errors.push("Native package-manager pin differs from repository");
+  if (manifest.nodeVersion !== readFileSync(path.join(root, ".node-version"), "utf8").trim()) errors.push("Native Node version differs from repository");
+  
+  if (errors.length) {
+    for (const error of errors) console.error(error);
+    process.exitCode = 1;
+  } else console.log(`Cloudflare build binding specification passed (${manifest.bindings.length} workers); live connection not checked.`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  checkRepository(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
+}

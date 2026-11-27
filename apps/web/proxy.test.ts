@@ -279,9 +279,9 @@ describe("workspace entry onboarding gate", () => {
   });
 
   it("allows guarded workspace when session exists and strict onboarding is false", async () => {
-    const prevNeonAuthUrl = process.env.NEXT_PUBLIC_NEON_AUTH_URL;
+    const prevClerk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
     const prevStrict = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
-    process.env.NEXT_PUBLIC_NEON_AUTH_URL = "https://auth.test.spineworkspace.com/neondb/auth";
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_fixture";
     process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = "false";
 
     const response = await proxy(
@@ -296,8 +296,8 @@ describe("workspace entry onboarding gate", () => {
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.headers.get("location")).toBeNull();
 
-    if (prevNeonAuthUrl === undefined) delete process.env.NEXT_PUBLIC_NEON_AUTH_URL;
-    else process.env.NEXT_PUBLIC_NEON_AUTH_URL = prevNeonAuthUrl;
+    if (prevClerk === undefined) delete process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+    else process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = prevClerk;
     if (prevStrict === undefined) delete process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
     else process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = prevStrict;
   });

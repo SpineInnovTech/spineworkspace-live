@@ -1,5 +1,6 @@
 import { ConsolePage } from "@/components/console/module-page";
 import { ContractRoutesTable } from "@/components/developers/contract-routes-table";
+import { OpenRouterConnect } from "@/components/intelligence/openrouter-connect";
 import { readPublishedContract } from "@/lib/server/console/intelligence";
 
 /**
@@ -11,6 +12,9 @@ export default async function ModelsPage() {
   const contract = await readPublishedContract();
   return (
     <ConsolePage route="/intelligence/models" description="Published model capabilities from /v1/contract.">
+      <div className="mb-6">
+        <OpenRouterConnect />
+      </div>
       <ContractRoutesTable
         state={contract}
         filterTags={["ai", "intelligence", "models", "twin", "cognitive"]}

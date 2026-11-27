@@ -167,6 +167,8 @@ import { handlePersonalActivation } from "./personal-activation";
 import { handleInvitationEntry } from "./invitation-entry";
 import { handleAccessGrantsGateway } from "./access-grants";
 import { handleApiKeysGateway, handleApiKeyAccessGateway } from "./api-keys";
+import { OPENROUTER_OAUTH_PATH, handleOpenRouterCredentialGateway } from "./openrouter-model-credential";
+import { createD1ModelCredentialVault, importModelCredentialKek } from "./model-credential-vault";
 import { handleRegistryConsoleGateway } from "./registry-console";
 import { handleDomainRolesGateway } from "./domain-roles";
 import { enforceDomainAccess, isDomainAccessControlledPath } from "./domain-access-enforcement";
@@ -318,6 +320,8 @@ export interface Env {
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   /** Must match Tenants' CONTEXT_GATEWAY_ASSERTION_SECRET; no browser credentials. */
   TENANTS_GATEWAY_ASSERTION_SECRET?: string | { get(): Promise<string> };
+  /** BYOK vault key-encryption key (base64, 32 bytes). Unset = no vault; model credential intake answers 503. */
+  MODEL_CREDENTIAL_KEK?: string | { get(): Promise<string> };
   DEVELOPER_DELIVERY?: DeveloperDeliveryBinding;
   DEVELOPER_WEBHOOK_ENCRYPTION_KEY?: string | { get(): Promise<string> };
   DEVELOPER_WEBHOOK_ALLOWED_ORIGINS?: string;
@@ -3521,6 +3525,17 @@ const handler = {
         tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
       }, { tenants: env.TENANTS, assertionSecret: await resolveSecretString(env.TENANTS_GATEWAY_ASSERTION_SECRET).catch(() => "") }), request, allowedOrigins);
+    }
+
+    if (path === OPENROUTER_OAUTH_PATH) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const kekSecret = await resolveSecretString(env.MODEL_CREDENTIAL_KEK).catch(() => "");
+      const kek = kekSecret ? await importModelCredentialKek(kekSecret).catch(() => undefined) : undefined;
+      return withAllowlistedCors(await handleOpenRouterCredentialGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { vault: kek ? createD1ModelCredentialVault(env.DB, kek) : undefined }), request, allowedOrigins);
     }
 
     if (path === "/api/v1/keys" || path.startsWith("/api/v1/keys/")) {

@@ -1,10 +1,6 @@
 /**
- * @deprecated Clerk authentication adapter is DEPRECATED. Neon Auth is the
- * product login authority (ADR-2026-11-03-01); Descope is scoped to
- * host-credential exchange only, not login. Retained temporarily as an
- * archived compatibility stub. Do not use for new endpoints or routing.
- * Canonical session verification in Gateway is Neon Auth principal handling
- * (`auth.ts`) plus `@spineworkspace/types`.
+ * Clerk authentication adapter. Gateway session verification uses this module.
+ * Principal mapping still lands on the shared verified-principal shape.
  *
  * Frontend/vis-ui ownership: browser session acquisition is handled elsewhere.
  * This module owns server-side session validation and principal mapping only.

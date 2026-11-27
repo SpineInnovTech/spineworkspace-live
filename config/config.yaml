@@ -123,7 +123,7 @@ secrets:
 infra_tool_wiring:
   # Wiring between registered infra adapters. Changing adapter id is YAML if the type is registered.
   identity:
-    adapter: descope
+    adapter: one-auth
     projectId: ${AUTH_PROVIDER_PROJECT_ID}
     managementKey: secrets.identity-management
     one_auth: one-auth

@@ -122,14 +122,16 @@ export async function proxy(request: NextRequest) {
 
     if (!isQaMode) {
       // 1. Session gate: evaluate FIRST.
-      // Guarded surfaces require the platform session cookie. A Descope DS cookie
-      // is not a product session. Unauthenticated requests fail closed.
+      // When the identity authority is configured (production, test, or Clerk key set),
+      // guarded surfaces require a session credential (iw_session or the Clerk __session cookie).
+      // Unauthenticated requests fail closed with a redirect (HTTP 307) to /login?next=... (never /onboarding).
       const identityConfigured =
         process.env.NODE_ENV === "production" ||
         process.env.NODE_ENV === "test" ||
-        Boolean(process.env.NEXT_PUBLIC_NEON_AUTH_URL);
+        Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
       const hasSession = Boolean(
         request.cookies.get("iw_session")?.value ||
+          request.cookies.get("__session")?.value ||
           request.headers.get("authorization")
       );
       if (identityConfigured && !hasSession) {

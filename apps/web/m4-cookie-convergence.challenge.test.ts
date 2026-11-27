@@ -38,9 +38,14 @@ import {
 } from "@/lib/onboarding/server-state";
 import { proxy } from "@/proxy";
 
-// Mock gateway for route tests
+// Mock Clerk verification and gateway for route tests
 const dependencies = vi.hoisted(() => ({
+  validate: vi.fn(),
   gatewayFetch: vi.fn(),
+}));
+
+vi.mock("@clerk/nextjs/server", () => ({
+  verifyToken: dependencies.validate,
 }));
 
 vi.mock("@/lib/server/gateway-transport", async (original) => ({
@@ -102,6 +107,7 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
   const originalEnv = { ...process.env };
   let credential: string;
   let signingKey: CryptoKey;
+  let verifyKey: CryptoKey;
   const neonBase = "https://auth.test.spineworkspace.com/neondb/auth";
   const signFixture = async (claims: Record<string, unknown>) => {
     const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -116,8 +122,9 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     vi.stubEnv("NEON_AUTH_URL", neonBase);
     vi.stubEnv("NEON_AUTH_BASE_URL", neonBase);
     vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", neonBase);
+    vi.stubEnv("CLERK_SECRET_KEY", "m4-challenge-clerk-secret");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-production-signing-key-with-no-authority");
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
 
     // Exercise real Neon JWT verification against local fixture keys. No
@@ -125,6 +132,7 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     clearNeonAuthJwksCache();
     const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
     signingKey = pair.privateKey;
+    verifyKey = pair.publicKey;
     const publicKey = { ...await crypto.subtle.exportKey("jwk", pair.publicKey), kid: "cookie-convergence-fixture", alg: "EdDSA" };
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
       const url = input instanceof Request ? input.url : String(input);
@@ -132,6 +140,24 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
       return Response.json({ keys: [publicKey] });
     }));
     credential = await signFixture({ iss: neonBase, aud: neonBase, sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 });
+
+    // Fixture at the verification boundary: verifyToken checks the Ed25519
+    // signature against the fixture key, then standard claims. No provider
+    // requests or decode-only authentication shortcut is permitted.
+    dependencies.validate.mockImplementation(async (token: string) => {
+      const parts = String(token).split(".");
+      if (parts.length !== 3) throw new Error("malformed token");
+      const signature = Buffer.from(parts[2], "base64url");
+      const data = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+      const signatureOk = await crypto.subtle.verify({ name: "Ed25519" }, verifyKey, signature, data);
+      if (!signatureOk) throw new Error("invalid signature");
+      const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as {
+        iss?: string; aud?: string; exp?: number;
+      };
+      if (payload.iss !== neonBase || payload.aud !== neonBase) throw new Error("invalid claims");
+      if (typeof payload.exp !== "number" || payload.exp <= Math.floor(Date.now() / 1000)) throw new Error("expired");
+      return token;
+    });
   });
 
   afterEach(() => {
@@ -483,13 +509,13 @@ describe("Milestone 4 Empirical Challenge: Start-Workspace Route Cookie Minting"
     expect(decoded?.profile?.role).toBe("founder");
   });
 
-  it("expires onboarding, session, tenant selection, and legacy cookies on DELETE /api/auth/session with root path and secure flag", async () => {
+  it("expires onboarding, session, tenant selection, Clerk, and legacy cookies on DELETE /api/auth/session with root path and secure flag", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const res = await sessionDELETE(new NextRequest("https://app.spineworkspace.com/api/auth/session", { method: "DELETE" }));
     expect(res.status).toBe(200);
 
     const cookieNames = res.cookies.getAll().map((c) => c.name).sort();
-    expect(cookieNames).toEqual(["DS", "DSR", "iw_onboarding", "iw_session", TENANT_SELECTION_COOKIE].sort());
+    expect(cookieNames).toEqual(["DS", "DSR", "__client", "__session", "iw_onboarding", "iw_session", TENANT_SELECTION_COOKIE].sort());
 
     for (const cookie of res.cookies.getAll()) {
       expect(cookie.value).toBe("");

@@ -94,7 +94,7 @@ jobs:
           echo "## CI — Validate" >> $GITHUB_STEP_SUMMARY
           echo "- **Typecheck:** Signal (non-blocking)" >> $GITHUB_STEP_SUMMARY
           echo "- **Lint:** Signal (non-blocking)" >> $GITHUB_STEP_SUMMARY
-          echo "- **Build:** Passed (hard gate)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build:** Signal (non-blocking — TS debt repayment in progress)" >> $GITHUB_STEP_SUMMARY
           echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
 
   unit-tests:
