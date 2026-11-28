@@ -187,6 +187,38 @@ test("platform production needs exactly one primary and no push publisher", () =
   assert.deepEqual(validateOwnership(pushed.manifest, pushed.repo).errors, []);
 });
 
+test("direct Cloudflare Git Linking is accepted as primary only when prod bindings use version upload", () => {
+  const { manifest, repo, files } = fixture();
+  files.add("config/deployments/cloudflare-workers-builds.json");
+  deployer(manifest, "circleci-release").status = "fallback";
+  manifest.deployers.push({
+    id: "cloudflare-workers-builds",
+    platform: "cloudflare",
+    trigger: "push",
+    status: "primary",
+    environments: ["test", "production"],
+    targets: "release-registry",
+    evidence: ["config/deployments/cloudflare-workers-builds.json"],
+  });
+  repo.workersBuilds = {
+    bindings: [
+      {
+        worker: "spineworkspace-gateway",
+        service: "gateway",
+        environment: "prod",
+        deployCommand: "bash scripts/cloudflare-workers-build.sh gateway prod upload",
+      },
+    ],
+  };
+  assert.deepEqual(validateOwnership(manifest, repo).errors, []);
+
+  repo.workersBuilds.bindings[0].deployCommand = "bash scripts/cloudflare-workers-build.sh gateway prod deploy";
+  expectError(
+    validateOwnership(manifest, repo),
+    /cloudflare-workers-builds: gateway cannot be published automatically on push/
+  );
+});
+
 test("a frontend lane keeps one automatic deployer", () => {
   const { manifest, repo } = fixture();
   manifest.deployers.push({
@@ -323,5 +355,5 @@ test("the repository manifest matches the repository", async () => {
   const manifest = JSON.parse(readFileSync(new URL(`../../${MANIFEST}`, import.meta.url), "utf8"));
   const result = validateOwnership(manifest, await loadRepository());
   assert.deepEqual(result.errors, []);
-  assert.equal(result.summary.platformUnits, 19);
+  assert.equal(result.summary.platformUnits, 23);
 });

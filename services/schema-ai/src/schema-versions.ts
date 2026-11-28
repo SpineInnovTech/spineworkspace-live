@@ -5,6 +5,13 @@
  * Gateway-verified identity, never from the request body.
  */
 
+import {
+  createInitialBaseTenantSchema,
+  propagateDataAndAdaptTenantSchema,
+  type DataPropagationInput,
+  type TenantAdaptiveSchemaState,
+} from "@spineworkspace/spine-schema";
+
 export interface ProposedSchema {
   entityTypes: string[];
   domains: string[];
@@ -233,6 +240,102 @@ export async function getCurrentSchemaVersion(
     .bind(tenantId, workspaceId)
     .first<SchemaVersionRow>();
   return row ? toRecord(row) : null;
+}
+
+/**
+ * Canonical Phase 1 Base Spine Schema v1 proposal derived from @spineworkspace/spine-schema.
+ * Identical for every newly created user or organization before data propagates.
+ */
+export function createBaseSpineProposal(tenantId = "base"): ProposedSchema {
+  const base = createInitialBaseTenantSchema({ tenantId });
+  return {
+    entityTypes: [...base.entityTypes],
+    domains: [...base.domains],
+    capabilities: [...base.capabilities],
+  };
+}
+
+/**
+ * Phase 1: Ensures a tenant/workspace has the identical Base Spine Schema v1 provisioned.
+ */
+export async function ensureInitialBaseSchemaVersion(
+  db: D1Database,
+  input: { tenantId: string; workspaceId: string; actorId: string },
+  now: () => string = () => new Date().toISOString()
+): Promise<ApplySchemaResult> {
+  const current = await getCurrentSchemaVersion(db, input.tenantId, input.workspaceId);
+  if (current) {
+    return { ok: true, idempotent: true, record: current };
+  }
+  return applySchemaVersion(
+    db,
+    {
+      tenantId: input.tenantId,
+      workspaceId: input.workspaceId,
+      actorId: input.actorId,
+      schema: createBaseSpineProposal(input.tenantId),
+    },
+    now
+  );
+}
+
+/**
+ * Phase 2: Adapts a tenant/workspace's Spine schema as data propagates from a
+ * connector, webhook, MCP tool, or domain write, preserving Base Spine invariance.
+ */
+export async function propagateAndPersistSchemaVersion(
+  db: D1Database,
+  input: {
+    tenantId: string;
+    workspaceId: string;
+    actorId: string;
+    propagation: DataPropagationInput;
+  },
+  now: () => string = () => new Date().toISOString()
+): Promise<ApplySchemaResult & { adaptiveState?: TenantAdaptiveSchemaState }> {
+  const existing = await getCurrentSchemaVersion(db, input.tenantId, input.workspaceId);
+  const timestamp = now();
+  const baseState = createInitialBaseTenantSchema({
+    tenantId: input.tenantId,
+    workspaceId: input.workspaceId,
+    now: existing?.createdAt ?? timestamp,
+  });
+
+  const currentState: TenantAdaptiveSchemaState = existing
+    ? {
+        ...baseState,
+        schemaVersion: `1.0.${Math.max(0, existing.version - 1)}`,
+        adaptationStage: existing.version > 1 ? "adapted" : "base_v1",
+        adaptationCount: Math.max(0, existing.version - 1),
+        entityTypes: [...existing.schema.entityTypes],
+        domains: [...existing.schema.domains],
+        capabilities: [...existing.schema.capabilities],
+        updatedAt: existing.createdAt,
+      }
+    : baseState;
+
+  const adapted = propagateDataAndAdaptTenantSchema(currentState, {
+    ...input.propagation,
+    propagatedAt: input.propagation.propagatedAt ?? timestamp,
+  });
+
+  const persisted = await applySchemaVersion(
+    db,
+    {
+      tenantId: input.tenantId,
+      workspaceId: input.workspaceId,
+      actorId: input.actorId,
+      schema: {
+        entityTypes: adapted.entityTypes,
+        domains: adapted.domains,
+        capabilities: adapted.capabilities,
+      },
+    },
+    now
+  );
+
+  if (!persisted.ok) return persisted;
+  return { ...persisted, adaptiveState: adapted };
 }
 
 /** Constant-time comparison for the Gateway → schema-ai internal token. */

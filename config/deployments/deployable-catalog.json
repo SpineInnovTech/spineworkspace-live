@@ -414,12 +414,12 @@
       "class": "platform-service",
       "group": "Spine Fabric / Gateway",
       "runtime": "projection",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Domain projection compiler and view builder."
+      "lifecycle": "active",
+      "notes": "Domain projection compiler, invalidation state, and authoritative Context Bundle assembler."
     },
     {
       "id": "service-core-engine",
@@ -739,12 +739,12 @@
       "class": "platform-service",
       "group": "Automation / Pipelines",
       "runtime": "task-management",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Task creation, assignment, and status updates."
+      "lifecycle": "active",
+      "notes": "Task creation, assignment, scheduling, and status updates."
     },
     {
       "id": "service-normalizer",
@@ -817,12 +817,12 @@
       "class": "platform-service",
       "group": "Intelligence & models",
       "runtime": "schema-ai",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "AI-assisted schema mapping service."
+      "lifecycle": "active",
+      "notes": "Workspace versioned schema authority and AI-assisted schema adaptation service."
     },
     {
       "id": "service-iw-agent-runtime",
@@ -856,12 +856,12 @@
       "class": "platform-service",
       "group": "Agents & Twin",
       "runtime": "agent-registry",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Registry for role definitions and agent skills."
+      "lifecycle": "active",
+      "notes": "Tenant-scoped registry for agent role definitions and skills."
     },
     {
       "id": "service-admin",

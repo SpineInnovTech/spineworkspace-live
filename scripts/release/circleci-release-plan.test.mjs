@@ -88,20 +88,36 @@ describe("circleci-release-plan", () => {
   }
 
   for (const service of [
+    "projection",
+    "schema-ai",
+    "agent-registry",
+    "task-management",
+  ]) {
+    test(`${service} is a registered Pure Platform backend release target`, () => {
+      assert.deepEqual(selectTargets([`services/${service}/src/index.ts`]), [service]);
+      assert.deepEqual(releaseTarget(service), {
+        type: "backend",
+        config: `services/${service}/wrangler.toml`,
+      });
+    });
+  }
+
+  test("schema-ai precedes gateway when both are selected for release", () => {
+    assert.deepEqual(explicitReleaseTargets("gateway,schema-ai"), ["schema-ai", "gateway"]);
+  });
+
+  for (const service of [
     "admin",
     "billing",
     "normalizer",
     "context",
-    "task-management",
     "twin-orchestrator",
     "twin-local",
-    "schema-ai",
     "webhook-ingress",
     "provider-management-mcp",
     "integration-management-mcp",
     "ai-provider-mcp",
     "deployment-mcp",
-    "projection",
     "one-access",
     "capability",
     "folder-watcher",
@@ -111,7 +127,6 @@ describe("circleci-release-plan", () => {
     "store",
     "telemetry",
     "workbench",
-    "agent-registry",
     "core-engine",
   ]) {
     test(`${service} cannot disappear behind a consumer or shared dependency release`, () => {
@@ -243,7 +258,7 @@ test("actual production planner accepts prod-only configs without provisioning T
     "commit", "--quiet", "-m", "candidate");
   const result = spawnSync(process.execPath,
     [join(root, "scripts/release/circleci-release-plan.mjs"), "--output", join(directory, "plan.json")], {
-      cwd: directory, encoding: "utf8", env: { PATH: process.env.PATH,
+      cwd: directory, encoding: "utf8", env: { HOME: directory, PATH: process.env.PATH,
         RELEASE_MODE: "release", RELEASE_SERVICES: "signals", RELEASE_REASON: "reviewed candidate",
         CIRCLE_BRANCH: "main", CIRCLE_SHA1: git("rev-parse", "HEAD") },
     });

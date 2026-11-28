@@ -23,6 +23,10 @@ export const BACKEND_SERVICES = [
   "workflow",
   "mcp-pool",
   "context-fetch",
+  "projection",
+  "schema-ai",
+  "agent-registry",
+  "task-management",
   "mcp-gateway",
   "tenants",
   "gateway",
@@ -43,7 +47,7 @@ export const RELEASE_DEPENDENCIES = Object.freeze({
   "context-fetch": ["pipeline"],
   web: ["pipeline", "gateway"],
   marketing: ["web"],
-  gateway: ["connector", "tenants"],
+  gateway: ["connector", "tenants", "schema-ai"],
   connector: ["loader"],
 });
 

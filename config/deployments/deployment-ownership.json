@@ -165,6 +165,34 @@
       "releaseTarget": true
     },
     {
+      "id": "projection",
+      "tier": "platform",
+      "path": "services/projection",
+      "config": "services/projection/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "schema-ai",
+      "tier": "platform",
+      "path": "services/schema-ai",
+      "config": "services/schema-ai/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "agent-registry",
+      "tier": "platform",
+      "path": "services/agent-registry",
+      "config": "services/agent-registry/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "task-management",
+      "tier": "platform",
+      "path": "services/task-management",
+      "config": "services/task-management/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
       "id": "mcp-gateway",
       "tier": "platform",
       "path": "services/mcp-gateway",
@@ -233,7 +261,7 @@
       "id": "circleci-release",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "primary",
+      "status": "fallback",
       "configured": "repository",
       "environments": ["production"],
       "targets": "release-registry",
@@ -242,18 +270,18 @@
         "scripts/release/circleci-release-plan.mjs",
         "docs/operations/circleci-daily-release-policy.md"
       ],
-      "note": "On-demand release from main with an approval hold, explicit reviewed targets and one production serial group."
+      "note": "Non-primary fallback validation, recovery, and manual release promotion executor from main with an approval hold and one production serial group."
     },
     {
       "id": "github-release-production",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "fallback",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["production"],
-      "targets": "release-registry",
+      "environments": [],
+      "targets": [],
       "evidence": [".github/workflows/release-production.yml"],
-      "note": "Same executor through the protected main-only production environment. Never run it while a CircleCI publisher runs."
+      "note": "Retired GitHub Actions production workflow; direct Cloudflare Git Linking is primary and CircleCI is fallback."
     },
     {
       "id": "github-bootstrap-platform",
@@ -270,65 +298,45 @@
       "id": "github-deploy-workers",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["test", "production"],
-      "targets": [
-        "pipeline",
-        "connector",
-        "mcp-connector",
-        "connector-sync",
-        "knowledge",
-        "continuity",
-        "intelligence",
-        "iw-agent-runtime",
-        "hermes",
-        "workflow",
-        "mcp-pool"
-      ],
+      "environments": [],
+      "targets": [],
       "evidence": [".github/workflows/deploy-workers.yml", "scripts/release/deploy-platform.sh"],
-      "note": "Core profile and single services through release:deploy. The TEST fleet it offers was removed."
+      "note": "Retired GitHub Actions workflow."
     },
     {
       "id": "github-deploy-services",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["test", "production"],
-      "targets": [
-        "pipeline",
-        "connector",
-        "mcp-connector",
-        "connector-sync",
-        "loader",
-        "knowledge",
-        "continuity",
-        "intelligence",
-        "workflow"
-      ],
-      "evidence": [".github/workflows/deploy-services.yml"]
+      "environments": [],
+      "targets": [],
+      "evidence": [".github/workflows/deploy-services.yml"],
+      "note": "Retired GitHub Actions workflow."
     },
     {
       "id": "github-deploy-gateway",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["test", "production"],
-      "targets": ["gateway"],
-      "evidence": [".github/workflows/deploy-gateway.yml"]
+      "environments": [],
+      "targets": [],
+      "evidence": [".github/workflows/deploy-gateway.yml"],
+      "note": "Retired GitHub Actions workflow."
     },
     {
       "id": "github-deploy-pages",
       "platform": "cloudflare-pages",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["preview", "production"],
-      "targets": ["web", "marketing"],
+      "environments": [],
+      "targets": [],
       "evidence": [".github/workflows/deploy-cloudflare.yml"],
-      "note": "Cloudflare Pages path; not the Worker release path."
+      "note": "Retired GitHub Actions Pages workflow."
     },
     {
       "id": "github-ci-cd-disabled",
@@ -345,12 +353,12 @@
       "id": "github-aws-dev-deploy",
       "platform": "aws",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["development"],
-      "targets": ["web"],
+      "environments": [],
+      "targets": [],
       "evidence": [".github/workflows/aws-dev-deploy.yml"],
-      "note": "Legacy ECS path; its service input is free-form and defaults to web."
+      "note": "Retired legacy ECS workflow."
     },
     {
       "id": "vercel-git",
@@ -378,15 +386,15 @@
       "platform": "vercel",
       "tool": "vercel",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["preview"],
-      "targets": ["web", "marketing"],
+      "environments": [],
+      "targets": [],
       "evidence": [
         ".circleci/config.yml#jobs.deploy-vercel-dev",
         ".circleci/config.yml#jobs.assign-vercel-dev-domain"
       ],
-      "note": "Runs only from the v0/vercel-preview-ignore branch."
+      "note": "Retired CircleCI Vercel preview job; trigger branch v0/vercel-preview-ignore no longer exists."
     },
     {
       "id": "vercel-git-platform",
@@ -405,15 +413,16 @@
       "id": "cloudflare-workers-builds",
       "platform": "cloudflare",
       "trigger": "push",
-      "status": "retired",
-      "configured": "dashboard",
+      "status": "primary",
+      "configured": "repository",
       "environments": ["test", "production"],
-      "targets": ["gateway", "context-fetch", "pipeline", "web"],
+      "targets": "release-registry",
       "evidence": [
         "config/deployments/cloudflare-workers-builds.json",
-        "docs/operations/circleci-daily-release-policy.md"
+        "scripts/cloudflare-workers-build.sh",
+        "docs/operations/deployment-ownership.md"
       ],
-      "note": "Replaced by the on-demand CircleCI release (2026-10-28). Disconnect only after ownership and the replacement are verified."
+      "note": "Primary deployment authority via Direct Cloudflare Git Linking. Branch dev deploys to test; branch main runs application build gates and uploads candidate versions (wrangler versions upload) for gated production promotion."
     },
     {
       "id": "mintlify",
@@ -486,10 +495,6 @@
         "reason": "Bundled into the Gateway Worker (scripts/detect-deploy-targets.sh); not deployed separately."
       },
       {
-        "config": "services/agent-registry/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
         "config": "services/ai-provider-mcp/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
       },
@@ -550,15 +555,7 @@
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
-        "config": "services/projection/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
         "config": "services/provider-management-mcp/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/schema-ai/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
@@ -572,10 +569,6 @@
       {
         "config": "services/store/wrangler.toml",
         "reason": "Bundled into the Connector Worker (scripts/detect-deploy-targets.sh); not deployed separately."
-      },
-      {
-        "config": "services/task-management/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
       },
       {
         "config": "services/telemetry/wrangler.toml",

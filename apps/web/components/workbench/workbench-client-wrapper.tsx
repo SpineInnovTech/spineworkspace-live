@@ -1,18 +1,18 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
-import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import { UnifiedWorkbench } from "@/components/workbench/unified-workbench";
 
 interface WorkbenchClientWrapperProps {
   payload: AuthorizedProjectionPayload | null;
-  activeContext: ActiveContextBundle | null;
+  activeContext: ComponentProps<typeof ProjectionDataProvider>["activeContext"];
   projectionId: string | null;
   initialSurface: "workbench" | "canvas" | "twin" | "library";
   initialDomainId?: string;
   initialViewId?: string;
-  goalsContext?: import("@spineworkspace/context-contracts").GoalsCanvasSlice | null;
+  goalsContext?: ComponentProps<typeof UnifiedWorkbench>["goalsContext"];
 }
 
 export function WorkbenchClientWrapper({

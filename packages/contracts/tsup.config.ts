@@ -5,7 +5,7 @@ import { defineConfig } from "tsup";
  * dist. The internal @spineworkspace/context-contracts and @spineworkspace/types packages are not published: their
  * code and declarations are bundled in, so the published package installs on its own.
  */
-const subpaths = ["surfaces", "projections", "commands", "events", "capabilities", "availability", "errors", "runtime-status", "infrastructure"];
+const subpaths = ["surfaces", "projections", "commands", "events", "capabilities", "availability", "errors", "runtime-status", "infrastructure", "platform-runtime"];
 
 export default defineConfig({
   entry: {

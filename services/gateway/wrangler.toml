@@ -874,6 +874,10 @@ binding = "TWIN_ORCHESTRATOR"
 service = "spineworkspace-twin-orchestrator"
 
 [[env.prod.services]]
+binding = "SCHEMA_AI"
+service = "spineworkspace-schema-ai"
+
+[[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
 service = "spineworkspace-integration-management-mcp"
 

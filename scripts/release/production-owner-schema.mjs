@@ -54,6 +54,8 @@ export const MANIFEST = Object.freeze([
   entry("pg-113-canonical-intake-receipts", "sql-migrations/113_canonical_intake_event_receipts.sql", "1587d244799b1aafb8fde8ae82b27b5757a701fa0630ad3f93db90a6a895266f", "pg", ["pipeline", "gateway"]),
   entry("pg-112-managed-connection-intents", "sql-migrations/112_managed_connection_intents.sql", "ddd648bde1eaff04657882b1c00add6416b59f03b55892caf8a96a25ed2532e2", "pg", ["connector", "gateway"]),
   entry("pg-113-managed-connection-revocations", "sql-migrations/113_managed_connection_revocations.sql", "d9794b0701414251ac2e49001c2dddf96ce44a1de78861bd223f8be34806dc71", "pg", ["connector", "gateway"], { after: ["pg-112-managed-connection-intents"] }),
+  // Note: 114_spine_field_definitions_legacy_081.sql is a conditional pre-Base-Schema-v1 move of 081 (no-op if 081 absent; run manually/via run-114-115.sh before Base Schema v1).
+  entry("pg-115-spine-tenant-context", "sql-migrations/115_spine_tenant_context.sql", "f0e888663dc2f7d3541138d8752dc113af99aec6770f8f2a9b6555bf04a6e672", "pg", ["pipeline", "gateway", "spine"]),
   entry("d1-100-pipeline-outbox", "sql-migrations/100_pipeline_outbox_and_tenant_promotion_policy.sql", "c54583c3fef14cdeea27a9967a0fe96c31fc58f7a0815f2847a37123fcbf5682", "spine-cache", ["pipeline"]),
   entry("d1-103-work-retry-outbox", "sql-migrations/103_work_canonical_retry_outbox.sql", "f3be031e1bfcadf437a0b72dc9c51f029589306fc95a2dc3b686308df3167f71", "spine-cache", ["pipeline"]),
   entry("d1-109-work-retry-revisions", "sql-migrations/109_work_retry_revisions.sql", "d99bbfe13ce2176153cd185d470f288737c87abaf1c4d05d360e4e069e4bff60", "spine-cache", ["pipeline"], { after: ["d1-103-work-retry-outbox"] }),

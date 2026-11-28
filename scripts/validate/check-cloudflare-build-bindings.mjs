@@ -9,12 +9,43 @@ export function circleCiConfigPresent(root) {
     .some(file => existsSync(path.join(root, ".circleci", file)));
 }
 
+const FRONTEND_WORKERS = new Set(["web", "marketing"]);
+const REGISTERED_SERVICES = [
+  "spine",
+  "govern",
+  "signals",
+  "pipeline",
+  "connector",
+  "mcp-connector",
+  "loader",
+  "connector-sync",
+  "knowledge",
+  "continuity",
+  "intelligence",
+  "iw-agent-runtime",
+  "hermes",
+  "workflow",
+  "mcp-pool",
+  "context-fetch",
+  "projection",
+  "schema-ai",
+  "agent-registry",
+  "task-management",
+  "mcp-gateway",
+  "tenants",
+  "gateway",
+  "marketing",
+  "web",
+];
+
 export function validateBindings(manifest) {
   const errors = [];
   if (manifest.schema !== "spineworkspace/cloudflare-workers-builds/v1") errors.push("Unsupported native binding schema");
   if (manifest.repository !== "SpineInnovTech/spineworkspace-live") errors.push("Unexpected repository binding");
   if (!Array.isArray(manifest.bindings) || !manifest.bindings.length) return [...errors, "No native build bindings"];
-  const requiredBindings = new Set(["gateway/test", "gateway/prod", "context-fetch/test", "context-fetch/prod", "pipeline/test", "pipeline/prod", "web/test", "web/prod"]);
+  const requiredBindings = new Set(
+    REGISTERED_SERVICES.flatMap((service) => [`${service}/test`, `${service}/prod`])
+  );
   const workers = new Set();
   for (const binding of manifest.bindings) {
     const { worker, service, environment, branch, rootDirectory, buildCommand, deployCommand, pathIncludes } = binding;
@@ -22,15 +53,16 @@ export function validateBindings(manifest) {
     if (!requiredBindings.delete(key)) errors.push(`${worker}: duplicate or unsupported service/environment binding`);
     if (workers.has(worker)) errors.push(`Duplicate worker binding: ${worker}`);
     workers.add(worker);
-    if (!["gateway", "context-fetch", "pipeline", "web"].includes(service)) errors.push(`${worker}: unsupported service`);
+    if (!REGISTERED_SERVICES.includes(service)) errors.push(`${worker}: unsupported service`);
     if (!["test", "prod"].includes(environment)) errors.push(`${worker}: explicit environment required`);
     if (branch !== (environment === "test" ? "dev" : "main")) errors.push(`${worker}: invalid build branch`);
     if (rootDirectory !== ".") errors.push(`${worker}: build must use repository root`);
-    const expectedBuild = service === "web"
-      ? `pnpm --filter @spineworkspace/web build:cf:${environment}`
+    const isFrontend = FRONTEND_WORKERS.has(service);
+    const expectedBuild = isFrontend
+      ? `pnpm --filter @spineworkspace/${service} build:cf:${environment}`
       : `bash scripts/cloudflare-workers-build.sh ${service} ${environment} build`;
-    const expectedDeploy = service === "web"
-      ? `pnpm --filter @spineworkspace/web exec opennextjs-cloudflare ${environment === "prod" ? "upload" : "deploy"} --env ${environment}`
+    const expectedDeploy = isFrontend
+      ? `pnpm --filter @spineworkspace/${service} exec opennextjs-cloudflare ${environment === "prod" ? "upload" : "deploy"} --env ${environment}`
       : `bash scripts/cloudflare-workers-build.sh ${service} ${environment} ${environment === "prod" ? "upload" : "deploy"}`;
     if (buildCommand !== expectedBuild) errors.push(`${worker}: service-scoped build command required`);
     if (deployCommand !== expectedDeploy) errors.push(`${worker}: explicit TEST or inactive production command required`);
@@ -38,7 +70,7 @@ export function validateBindings(manifest) {
       if (!Array.isArray(pathIncludes) || !pathIncludes.includes(required)) errors.push(`${worker}: missing trigger ${required}`);
     }
     if (pathIncludes?.includes(".circleci/**")) errors.push(`${worker}: retired CircleCI trigger is not allowed`);
-    const ownPath = service === "web" ? "apps/web/**" : `services/${service}/**`;
+    const ownPath = isFrontend ? `apps/${service}/**` : `services/${service}/**`;
     if (!pathIncludes?.includes(ownPath)) errors.push(`${worker}: missing service trigger`);
   }
   for (const missing of requiredBindings) errors.push(`Missing native build binding: ${missing}`);
@@ -49,18 +81,20 @@ function checkRepository(root) {
   const manifest = JSON.parse(readFileSync(path.join(root, "config/deployments/cloudflare-workers-builds.json"), "utf8"));
   const errors = validateBindings(manifest);
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-  const webWranglerSource = readFileSync(path.join(root, "apps/web/wrangler.jsonc"), "utf8");
-  for (const environment of ["test", "prod"]) {
-    const definitions = [...webWranglerSource.matchAll(new RegExp(`^ {4}"${environment}"\\s*:`, "gm"))];
-    if (definitions.length !== 1) errors.push(`Web Wrangler must define env.${environment} exactly once (found ${definitions.length})`);
+  for (const frontend of FRONTEND_WORKERS) {
+    const wranglerSource = readFileSync(path.join(root, `apps/${frontend}/wrangler.jsonc`), "utf8");
+    for (const environment of ["test", "prod"]) {
+      const definitions = [...wranglerSource.matchAll(new RegExp(`^ {4}"${environment}"\\s*:`, "gm"))];
+      if (definitions.length !== 1) errors.push(`${frontend} Wrangler must define env.${environment} exactly once (found ${definitions.length})`);
+    }
   }
   if (manifest.packageManager !== pkg.packageManager) errors.push("Native package-manager pin differs from repository");
   if (manifest.nodeVersion !== readFileSync(path.join(root, ".node-version"), "utf8").trim()) errors.push("Native Node version differs from repository");
   for (const binding of manifest.bindings) {
     let actual;
-    if (binding.service === "web") {
-      const config = ts.parseConfigFileTextToJson("web", readFileSync(path.join(root, "apps/web/wrangler.jsonc"), "utf8"));
-      if (config.error) errors.push("Invalid web Wrangler JSONC");
+    if (FRONTEND_WORKERS.has(binding.service)) {
+      const config = ts.parseConfigFileTextToJson(binding.service, readFileSync(path.join(root, `apps/${binding.service}/wrangler.jsonc`), "utf8"));
+      if (config.error) errors.push(`Invalid ${binding.service} Wrangler JSONC`);
       actual = config.config?.env?.[binding.environment]?.name;
     } else {
       const source = readFileSync(path.join(root, `services/${binding.service}/wrangler.toml`), "utf8");

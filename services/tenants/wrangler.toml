@@ -68,6 +68,22 @@ database_name = "spineworkspace-spine-cache"
 database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 migrations_dir = "migrations"
 
+[env.prod]
+name = "spineworkspace-tenants"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+kv_namespaces = []
+services = []
+
+[env.prod.vars]
+ENVIRONMENT = "production"
+NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+migrations_dir = "migrations"
+
 [dev]
 inspector_port = 9257
 port = 8797
