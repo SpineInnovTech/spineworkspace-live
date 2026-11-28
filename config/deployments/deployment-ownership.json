@@ -193,6 +193,41 @@
       "releaseTarget": true
     },
     {
+      "id": "webhook-ingress",
+      "tier": "platform",
+      "path": "services/webhook-ingress",
+      "config": "services/webhook-ingress/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "marketplace-installation",
+      "tier": "platform",
+      "path": "services/marketplace-installation",
+      "config": "services/marketplace-installation/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "integration-management-mcp",
+      "tier": "platform",
+      "path": "services/integration-management-mcp",
+      "config": "services/integration-management-mcp/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "provider-management-mcp",
+      "tier": "platform",
+      "path": "services/provider-management-mcp",
+      "config": "services/provider-management-mcp/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "twin-orchestrator",
+      "tier": "platform",
+      "path": "services/twin-orchestrator",
+      "config": "services/twin-orchestrator/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
       "id": "mcp-gateway",
       "tier": "platform",
       "path": "services/mcp-gateway",
@@ -539,23 +574,11 @@
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
-        "config": "services/integration-management-mcp/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/marketplace-installation/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
         "config": "services/normalizer/wrangler.toml",
         "reason": "Bundled into the Pipeline Worker (scripts/detect-deploy-targets.sh); not deployed separately."
       },
       {
         "config": "services/one-access/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/provider-management-mcp/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
@@ -572,14 +595,6 @@
       },
       {
         "config": "services/telemetry/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/twin-orchestrator/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/webhook-ingress/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {

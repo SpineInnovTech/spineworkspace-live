@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 case "$SERVICE" in
-  spine|govern|signals|pipeline|connector|mcp-connector|loader|connector-sync|knowledge|continuity|intelligence|iw-agent-runtime|hermes|workflow|mcp-pool|context-fetch|projection|schema-ai|agent-registry|task-management|mcp-gateway|tenants|gateway) ;;
+  spine|govern|signals|pipeline|connector|mcp-connector|loader|connector-sync|knowledge|continuity|intelligence|iw-agent-runtime|hermes|workflow|mcp-pool|context-fetch|projection|schema-ai|agent-registry|task-management|webhook-ingress|marketplace-installation|integration-management-mcp|provider-management-mcp|twin-orchestrator|mcp-gateway|tenants|gateway) ;;
   *) echo "Unsupported service: $SERVICE" >&2; exit 2 ;;
 esac
 case "$ENVIRONMENT" in test|prod) ;; *) echo "Explicit test or prod environment required" >&2; exit 2 ;; esac
@@ -41,7 +41,7 @@ if [[ "$ACTION" == build ]]; then
   pnpm exec wrangler deploy -c "$CONFIG" --env "$ENVIRONMENT" --dry-run
 elif [[ "$ACTION" == deploy ]]; then
   # Workers Builds runs this only after its build command succeeds.
-  if [[ "$SERVICE" == context-fetch || "$SERVICE" == projection || "$SERVICE" == schema-ai || "$SERVICE" == agent-registry || "$SERVICE" == task-management ]]; then
+  if [[ "$SERVICE" == context-fetch || "$SERVICE" == projection || "$SERVICE" == schema-ai || "$SERVICE" == agent-registry || "$SERVICE" == task-management || "$SERVICE" == webhook-ingress || "$SERVICE" == marketplace-installation || "$SERVICE" == integration-management-mcp || "$SERVICE" == provider-management-mcp || "$SERVICE" == twin-orchestrator ]]; then
     # Direct Wrangler test deploy for services outside the legacy core release orchestrator.
     pnpm exec wrangler deploy -c "$CONFIG" --env test --keep-vars
   else

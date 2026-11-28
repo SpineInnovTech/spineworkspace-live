@@ -20,6 +20,44 @@ function fnv1aHex(input: string): string {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
+export const REGISTERED_INTERNAL_SERVICES = [
+  "spine",
+  "govern",
+  "signals",
+  "pipeline",
+  "connector",
+  "mcp-connector",
+  "loader",
+  "connector-sync",
+  "knowledge",
+  "continuity",
+  "intelligence",
+  "iw-agent-runtime",
+  "hermes",
+  "workflow",
+  "mcp-pool",
+  "context-fetch",
+  "projection",
+  "schema-ai",
+  "agent-registry",
+  "task-management",
+  "webhook-ingress",
+  "marketplace-installation",
+  "integration-management-mcp",
+  "provider-management-mcp",
+  "twin-orchestrator",
+  "mcp-gateway",
+  "tenants",
+  "gateway",
+] as const;
+
+export const BUNDLED_INTERNAL_SERVICES = [
+  { id: "admin", bundledInto: "gateway" },
+  { id: "billing", bundledInto: "gateway" },
+  { id: "normalizer", bundledInto: "pipeline" },
+  { id: "store", bundledInto: "connector" },
+] as const;
+
 export async function buildAdminMonitorRuntimeSnapshot(fetchImpl: typeof fetch = fetch) {
   const [readiness, configHealth, repoCatalogRes] = await Promise.all([
     getReadiness(),
@@ -105,6 +143,23 @@ export async function buildAdminMonitorRuntimeSnapshot(fetchImpl: typeof fetch =
       totalServices: readiness.services.length,
       services: readiness.services,
       error: readiness.error ?? null,
+    },
+    internalServices: {
+      registeredCount: REGISTERED_INTERNAL_SERVICES.length,
+      workersBuildsBindingsCount: (REGISTERED_INTERNAL_SERVICES.length + 2) * 2,
+      registered: REGISTERED_INTERNAL_SERVICES.map((serviceId) => {
+        const probe = readiness.services.find(
+          (entry) => entry.name.toLowerCase() === serviceId || entry.name.toLowerCase() === `spineworkspace-${serviceId}`
+        );
+        return {
+          id: serviceId,
+          probed: Boolean(probe),
+          healthy: probe ? probe.healthy : null,
+          httpStatus: probe?.httpStatus ?? null,
+          latencyMs: probe?.latencyMs ?? null,
+        };
+      }),
+      bundled: BUNDLED_INTERNAL_SERVICES,
     },
     configHealth,
     marketplace: {

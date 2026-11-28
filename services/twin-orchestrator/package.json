@@ -9,7 +9,8 @@
     "deploy:test": "wrangler deploy --env test",
     "deploy:prod": "wrangler deploy --env prod",
     "tail": "wrangler tail",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "hono": "^4.13.11",

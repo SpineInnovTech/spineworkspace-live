@@ -355,5 +355,5 @@ test("the repository manifest matches the repository", async () => {
   const manifest = JSON.parse(readFileSync(new URL(`../../${MANIFEST}`, import.meta.url), "utf8"));
   const result = validateOwnership(manifest, await loadRepository());
   assert.deepEqual(result.errors, []);
-  assert.equal(result.summary.platformUnits, 23);
+  assert.equal(result.summary.platformUnits, 28);
 });

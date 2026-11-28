@@ -816,6 +816,206 @@
       ]
     },
     {
+      "worker": "webhook-ingress-test",
+      "service": "webhook-ingress",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress test deploy",
+      "pathIncludes": [
+        "services/webhook-ingress/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-webhook-ingress",
+      "service": "webhook-ingress",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress prod upload",
+      "pathIncludes": [
+        "services/webhook-ingress/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-marketplace-installation-test",
+      "service": "marketplace-installation",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation test deploy",
+      "pathIncludes": [
+        "services/marketplace-installation/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-marketplace-installation",
+      "service": "marketplace-installation",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation prod upload",
+      "pathIncludes": [
+        "services/marketplace-installation/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-integration-management-mcp-test",
+      "service": "integration-management-mcp",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp test deploy",
+      "pathIncludes": [
+        "services/integration-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-integration-management-mcp",
+      "service": "integration-management-mcp",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp prod upload",
+      "pathIncludes": [
+        "services/integration-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-provider-management-mcp-test",
+      "service": "provider-management-mcp",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp test deploy",
+      "pathIncludes": [
+        "services/provider-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-provider-management-mcp",
+      "service": "provider-management-mcp",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp prod upload",
+      "pathIncludes": [
+        "services/provider-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "twin-orchestrator-test",
+      "service": "twin-orchestrator",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator test deploy",
+      "pathIncludes": [
+        "services/twin-orchestrator/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-twin-orchestrator",
+      "service": "twin-orchestrator",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator prod upload",
+      "pathIncludes": [
+        "services/twin-orchestrator/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
       "worker": "spine-mcp-gateway-test",
       "service": "mcp-gateway",
       "environment": "test",

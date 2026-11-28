@@ -479,11 +479,11 @@
       "class": "platform-service",
       "group": "One Auth / One Access",
       "runtime": "provider-management-mcp",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "MCP interface for identity provider management."
     },
     {
@@ -531,11 +531,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "integration-management-mcp",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Integration Manager MCP endpoint."
     },
     {
@@ -544,11 +544,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "marketplace-installation",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Handles Marketplace app activations and bindings."
     },
     {
@@ -557,11 +557,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "webhook-ingress",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Inbound webhook gateway for third-party events."
     },
     {
@@ -843,12 +843,12 @@
       "class": "platform-service",
       "group": "Agents & Twin",
       "runtime": "twin-orchestrator",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "twin.spineworkspace.com"
       ],
-      "lifecycle": "live-unmanaged",
-      "notes": "Live unmanaged deployment at twin.spineworkspace.com."
+      "lifecycle": "active",
+      "notes": "Cognitive Twin orchestration runtime registered in governed release pipeline."
     },
     {
       "id": "service-agent-registry",
