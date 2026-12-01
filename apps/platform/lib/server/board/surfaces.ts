@@ -424,6 +424,13 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
 
 export const SURFACE_IDS = Object.keys(SURFACE_DEFINITIONS);
 
+const BILLING_CONTRACT_GAP_REASON =
+  "No billing or metering operation is published in spineworkspace-platform-contract.v2. Pricing is not locked (O6). This surface will not call undeclared Gateway paths.";
+
+function contractGapSurface(ctx: SurfaceContext, definition: SurfaceDefinition, reason: string): BoardSurface {
+  return baseSurface(definition, "unavailable", new Date().toISOString(), ctx.actor.traceId, { reason });
+}
+
 function baseSurface(
   definition: SurfaceDefinition,
   state: BoardSurfaceState,
@@ -1249,43 +1256,9 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
         }),
       });
     case "usage":
-      return loadGatewayList(ctx, definition, {
-        path: `/api/v1/billing/usage/${encodeURIComponent(ctx.actor.tenantId)}`,
-        listKeys: ["usage"],
-        mapRow: (entry, index) => ({
-          id: text(entry.metric_key, `meter-${index}`),
-          cells: {
-            meter: text(entry.metric_key, `Meter ${index + 1}`),
-            used: text(entry.total, "not reported"),
-            count: text(entry.count, "not reported"),
-          },
-          tone: "neutral",
-        }),
-        facts: (body) => {
-          const record = asRecord(body);
-          if (record?.fixture !== true) return [];
-          return [
-            {
-              label: "Sample",
-              value: "Labeled fixture. This meter is not a live charge.",
-              tone: "warning",
-            },
-          ];
-        },
-      });
+      return contractGapSurface(ctx, definition, BILLING_CONTRACT_GAP_REASON);
     case "billing":
-      return loadGatewayList(ctx, definition, {
-        path: "/api/v1/billing/subscriptions",
-        listKeys: ["subscriptions", "items", "data"],
-        mapRow: (entry, index) => ({
-          id: text(entry.id, `subscription-${index}`),
-          cells: {
-            field: text(entry.plan, text(entry.name, "Plan")),
-            value: text(entry.status, "not reported"),
-          },
-          tone: "neutral",
-        }),
-      });
+      return contractGapSurface(ctx, definition, BILLING_CONTRACT_GAP_REASON);
     case "adaptation":
       return loadGatewayList(ctx, definition, {
         path: "/api/v1/continuity",

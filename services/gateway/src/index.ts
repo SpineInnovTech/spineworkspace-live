@@ -2407,7 +2407,6 @@ const handler = {
           authority: {
             tenantId: authority.tenantId as string,
             userId: authority.userId,
-            workspaceId: authority.workspaceId,
             role: authority.role,
           },
         };

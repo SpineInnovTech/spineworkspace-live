@@ -1,5 +1,7 @@
 # ADR-2026-11-26-05: Six applications and the canonical repository structure
 
+> **Deployment supersession (2026-12-02):** Decision 1’s separate deploy rows for marketing, platform, agentic-home, and docs are superseded for **publish** by [ADR-2026-12-02-01](ADR-2026-12-02-01-estate-unified-frontend-deployable.md). Module names and hosts remain the routing contract; one Worker serves those four hostnames after merge.
+
 **Status:** Accepted
 **Date:** 2026-11-26
 **Decider:** Founder. The founder set the six applications and the canonical repository structure on 2026-11-26, and

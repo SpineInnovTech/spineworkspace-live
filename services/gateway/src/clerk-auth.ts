@@ -26,6 +26,7 @@ nwt6mRnE6t8ydqVxNtVmzz5nbOJyhmSakZ2epmy4Hd9y+kzcHCtD3oaPSHDiVsPU
 QQIDAQAB
 -----END PUBLIC KEY-----`;
 
+/** Spine-owned production origins only. External previews (e.g. Lovable) belong in CLERK_AUTHORIZED_PARTIES env — non-prod only. */
 export const DEFAULT_CLERK_AUTHORIZED_PARTIES = [
   "https://clerk.spineworkspace.com",
   "https://auth.spineworkspace.com",
@@ -35,10 +36,8 @@ export const DEFAULT_CLERK_AUTHORIZED_PARTIES = [
   "https://gateway.spineworkspace.com",
   "https://mcp.spineworkspace.com",
   "https://spine.spineworkspace.com",
-  "https://archive-to-app-bridge-85.lovable.app",
-  "https://account-success.lovable.app",
-  "https://id-preview--801cd4e6-d812-43c6-809c-4a0bbb6bc210.lovable.app",
-  "https://id-preview--7961e42c-9b6e-465a-aaa1-e798fdba1f14.lovable.app",
+  "https://spineworkspace.com",
+  "https://www.spineworkspace.com",
 ] as const;
 
 export function resolveClerkAuthorizedParties(raw?: string): string[] {

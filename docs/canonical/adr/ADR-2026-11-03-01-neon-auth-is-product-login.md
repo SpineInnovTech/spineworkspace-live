@@ -1,7 +1,7 @@
 # ADR-2026-11-03-01 — Neon Auth is product login; Descope is host-credential scope; Clerk path retires
 
-- **Status:** Accepted (2026-11-04) — founder-confirmed during the platform
-  publish-readiness pass; see `docs/plans/2026-11-04-platform-publish-readiness-scope.md`
+- **Status:** Accepted (2026-11-04) — **decision 1 superseded** by [ADR-2026-12-01-01](ADR-2026-12-01-01-one-auth-clerk-single-sign-in-and-migration.md) (Clerk / One Auth migration). Descope host-credential scope (decision 2) unchanged.
+- **Prior note:** founder-confirmed during the platform publish-readiness pass; see `docs/plans/2026-11-04-platform-publish-readiness-scope.md`
 - **Date:** 2026-11-03
 - **Resolves:** register Q-1 / G-28 (`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`)
 - **Related:** `00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` ("One Auth", plane 1), no-stub rule (`08-STUB-AND-VERIFICATION-POLICY.md`), `docs/evidence/2026-11-03/gap-analysis.md` §5

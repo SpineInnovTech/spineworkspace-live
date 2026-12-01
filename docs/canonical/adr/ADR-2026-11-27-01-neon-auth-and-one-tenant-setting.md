@@ -1,6 +1,6 @@
 # ADR-2026-11-27-01: Neon Auth is the canonical sign-in; `app.tenant_id` is the one tenant setting
 
-**Status:** Accepted
+**Status:** Accepted — sign-in decision **superseded** by [ADR-2026-12-01-01](ADR-2026-12-01-01-one-auth-clerk-single-sign-in-and-migration.md) (2026-12-01). **`app.tenant_id` decision below remains in force.**
 **Date:** 2026-11-27
 **Decider:** Founder, on 2026-11-27: "Neon Auth is canonical" and "use app.tenant_id".
 

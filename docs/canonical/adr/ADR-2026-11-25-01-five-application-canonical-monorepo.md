@@ -1,5 +1,7 @@
 # ADR-2026-11-25-01: One canonical monorepo with five frontend applications
 
+> **Deployment supersession (2026-12-02):** Decision 2’s “each independently deployable” rule for marketing, platform, agentic-home, and docs is superseded for **publish** by [ADR-2026-12-02-01](ADR-2026-12-02-01-estate-unified-frontend-deployable.md) (one estate Worker). Monorepo folders and admin / web / One Auth boundaries here remain authoritative unless a later ADR says otherwise.
+
 **Status:** Accepted (direction). Supersedes the repository allocation only. Nothing moved, renamed or deployed by this ADR.
 **Date:** 2026-11-25
 **Amended:** 2026-11-26 by [ADR-2026-11-26-01](ADR-2026-11-26-01-consolidation-and-final-state.md): decision 7 (onboarding is a Platform capability; `apps/web` holds its default screens) and the final disposition of the other folders in `apps/`.
