@@ -115,6 +115,19 @@ export {
   ContextProjectionDeniedError,
   type ComposeGovernedContextProjectionInput,
 } from "./governed-context-projection";
+export {
+  deriveFounderExecutionProjection,
+  type CanonicalContinuityEnvelopeView,
+  type DecisionLineageEntry,
+  type DeriveFounderExecutionProjectionInput,
+  type DerivedDimensionScore,
+  type DimensionEvidenceInput,
+  type EvidenceTier,
+  type FounderExecutionProjection,
+  type PaxelDimensionId,
+  type RegressionFinding,
+  type UnresolvedCommitmentEntry,
+} from "./founder-execution-projection";
 
 export type {
   // Core contracts

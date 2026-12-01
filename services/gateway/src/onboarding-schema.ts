@@ -58,17 +58,41 @@ export async function handleOnboardingSchema(
   let upstream: Response;
   try {
     if (request.method === "GET") {
-      upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/current", {
+      const reqUrl = new URL(request.url);
+      const provision = reqUrl.searchParams.get("provision");
+      const targetUrl =
+        provision === "base"
+          ? "https://schema-ai/schema/versions/current?provision=base"
+          : "https://schema-ai/schema/versions/current";
+      upstream = await deps.schemaAi.fetch(targetUrl, {
         method: "GET",
         headers,
       });
     } else {
-      const body = (await request.json().catch(() => null)) as { schema?: unknown } | null;
-      upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/apply", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ schema: body?.schema }),
-      });
+      const body = (await request.json().catch(() => null)) as {
+        action?: string;
+        schema?: unknown;
+        propagation?: unknown;
+      } | null;
+      if (body?.action === "bootstrap") {
+        upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/bootstrap", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({}),
+        });
+      } else if (body?.action === "propagate") {
+        upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/propagate", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ propagation: body.propagation }),
+        });
+      } else {
+        upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/apply", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ schema: body?.schema }),
+        });
+      }
     }
   } catch {
     return respond({ error: "schema_service_unavailable", retryable: true }, 503, corsOrigin);

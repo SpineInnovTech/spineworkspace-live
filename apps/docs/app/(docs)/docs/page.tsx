@@ -19,6 +19,7 @@ export default function DocsPage() {
         { label: "Installation", href: "/docs/installation" },
         { label: "First Workflow", href: "/docs/first-workflow" },
         { label: "Configuration", href: "/docs/configuration" },
+        { label: "Frontend Beacon Pairing", href: "/docs/frontend-beacon-pairing" },
       ],
     },
     {

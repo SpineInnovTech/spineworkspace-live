@@ -54,13 +54,12 @@ function workflowEnabled(name, supplied, trigger = "api") {
 
 test("manual Vercel requests choose exactly one Preview deployment workflow", () => {
   const workflows = ["deploy-vercel-dev", "assign-vercel-dev-domain"];
+  assert.equal(config.workflows.ci, undefined, "pushes build on Cloudflare, not CircleCI");
   for (const trigger of ["webhook", "api", "schedule"]) {
-    assert.equal(workflowEnabled("ci", {}, trigger), true);
     assert.deepEqual(workflows.filter(name => workflowEnabled(name, {}, trigger)), []);
   }
   for (const assign of [false, true]) {
     const parameters = { deploy_vercel_dev: true, vercel_dev_assign_domain: assign };
-    assert.equal(workflowEnabled("ci", parameters), false);
     assert.deepEqual(workflows.filter(name => workflowEnabled(name, parameters)), [workflows[assign ? 1 : 0]]);
     assert.deepEqual(workflows.filter(name => workflowEnabled(name, parameters, "schedule")), []);
     for (const release_mode of ["release", "hotfix", "rollback"]) {

@@ -1,7 +1,7 @@
 {
   "schema": "spineworkspace/product-release-topology/v1",
   "repository": "SpineInnovTech/spineworkspace-live",
-  "releaseAuthority": "circleci",
+  "releaseAuthority": "cloudflare-workers-builds",
   "surfaces": [
     {
       "id": "product-marketing",

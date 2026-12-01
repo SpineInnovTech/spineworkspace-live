@@ -105,11 +105,11 @@ claude plugin install supermemory@supermemory-plugins
 ```
 
 ```bash
-claude plugin marketplace add SpineInnovTech/spineworkspace-live --sparse .claude-plugin plugins
+claude plugin marketplace add SpineInnovTech/spineworkspace-live --sparse .claude-plugin plugins skills
 ```
 
 ```bash
-claude plugin install iw-continuity@integratewise
+claude plugin install iw-continuity@spine-network
 ```
 
 Add to `~/.claude/settings.json`:

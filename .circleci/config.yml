@@ -1,18 +1,16 @@
 # ────────────────────────────────────────────────────────────────────────────
-# CircleCI — automated tests + manual release pipelines (dev / prod)
+# CircleCI config is retained for the release-plan tests. It is not the builder.
 #
-# Why CircleCI: GitHub Actions is unusable for this org's private repos
-# (Actions billing lock since 2026-07-22 — every run dies as startup_failure
-# with zero jobs). This config is the working CI/CD surface meanwhile.
+# 2026-12-02: the CircleCI project is disabled (disable-running) and does not
+# report GitHub status. Builds run on Cloudflare Workers Builds:
+#   dev  -> test deploy
+#   main -> inactive production version upload
+# See config/deployments/cloudflare-workers-builds.json
+# and scripts/cloudflare-workers-build.sh.
 #
-# Pipeline 1 — `ci` (automatic): the test gate, runs on every push/PR.
-#   Hard gates: deployment policy, frozen install, configured build, evidence,
-#               architecture boundaries and governed execution chain.
-#   Soft signals: broad typecheck, lint and active-package unit tests retain
-#                 separately tracked debt; a green CI gate does not certify
-#                 production or waive affected-package and live acceptance.
+# There is no automatic `ci` workflow. A push does not start a CircleCI job.
 #
-# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): dev and dry runs.
+# Pipeline — `deploy-*` (MANUAL ONLY, parameterized): dev and dry runs.
 #   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
 #   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
 #   Push-triggered publishing is deliberately impossible — the repo's
@@ -773,17 +771,6 @@ jobs:
             echo "Assigned ${VERCEL_DEV_DOMAIN} -> ${url}"
 
 workflows:
-  ci:
-    when:
-      and:
-        - equal: ["", << pipeline.parameters.verification_scope >>]
-        - equal: ["", << pipeline.parameters.deploy_component >>]
-        - equal: [ci, << pipeline.parameters.release_mode >>]
-        - equal: [false, << pipeline.parameters.deploy_vercel_dev >>]
-        - equal: [false, << pipeline.parameters.schema_prerequisites >>]
-    jobs:
-      - gate
-
   requested-verification:
     when:
       not:

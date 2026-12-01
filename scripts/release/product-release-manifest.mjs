@@ -19,7 +19,8 @@ export function validateProductReleaseTopology(topology) {
     errors.push("unsupported topology schema");
   if (topology?.repository !== "SpineInnovTech/spineworkspace-live")
     errors.push("unexpected source repository");
-  if (topology?.releaseAuthority !== "circleci") errors.push("unexpected release authority");
+  if (topology?.releaseAuthority !== "cloudflare-workers-builds")
+    errors.push("unexpected release authority");
   if (!Array.isArray(topology?.surfaces) || !topology.surfaces.length)
     errors.push("surfaces required");
 

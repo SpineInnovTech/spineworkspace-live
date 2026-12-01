@@ -212,7 +212,7 @@ test("bin: refuses to run without an OpenRouter key", async () => {
 });
 
 test("the old iw-continuity path also works from installed plugins, and says what is missing otherwise", async () => {
-  const cache = join(mkdtempSync(join(tmpdir(), "iw-cache-")), "integratewise");
+  const cache = join(mkdtempSync(join(tmpdir(), "iw-cache-")), "spine-network");
   const continuity = join(cache, "iw-continuity", "0.1.1", "fallback");
   spawnSync("mkdir", ["-p", continuity, join(cache, "iw-fallback", "0.1.0")]);
   spawnSync("cp", [OLD_PATH, continuity]);
@@ -224,7 +224,7 @@ test("the old iw-continuity path also works from installed plugins, and says wha
   spawnSync("rm", ["-rf", join(cache, "iw-fallback")]);
   const missing = await runBin(shim, { OPENROUTER_API_KEY: "k" }, ["--continue"]);
   assert.equal(missing.status, 1);
-  assert.match(missing.stderr, /claude plugin install iw-fallback@integratewise/);
+  assert.match(missing.stderr, /claude plugin install iw-fallback@spine-network/);
 });
 
 test("the old iw-continuity path forwards to this command", async () => {
@@ -239,9 +239,12 @@ test("no plugin in this marketplace has a top-level bin/ (claude.ai and Cowork r
   const marketplace = JSON.parse(readFileSync(join(repo, ".claude-plugin", "marketplace.json"), "utf8"));
   for (const plugin of marketplace.plugins) {
     const dir = join(repo, plugin.source);
-    assert.ok(existsSync(join(dir, ".claude-plugin", "plugin.json")), `${plugin.name}: manifest missing`);
+    assert.ok(existsSync(dir), `${plugin.name}: source ${plugin.source} missing`);
     assert.equal(existsSync(join(dir, "bin")), false, `${plugin.name}: top-level bin/ blocks installing on claude.ai and Cowork`);
-    const manifest = JSON.parse(readFileSync(join(dir, ".claude-plugin", "plugin.json"), "utf8"));
+    // Skills-only entries (such as spine-network, "skills": "./") carry no manifest of their own.
+    const manifestPath = join(dir, ".claude-plugin", "plugin.json");
+    if (!existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     assert.equal(manifest.version, plugin.version, `${plugin.name}: marketplace and manifest versions differ`);
   }
 });

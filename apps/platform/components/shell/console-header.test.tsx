@@ -74,7 +74,8 @@ it("renders the enterprise shell bar with the Platform identity and no scope con
   });
 
   const header = host.querySelector("header");
-  expect(header?.className).toContain("bg-shell");
+  expect(header?.className).toContain("bg-white");
+  expect(header?.className).not.toContain("bg-shell");
   expect(header?.className).toContain("h-12");
   const home = host.querySelector("a[aria-label='Spine Intelligence Platform home']");
   expect(home?.getAttribute("href")).toBe("/");

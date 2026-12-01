@@ -69,11 +69,11 @@ says so and does not start Claude Code.
 ## Install
 
 ```bash
-claude plugin marketplace add SpineInnovTech/spineworkspace-live --sparse .claude-plugin plugins
+claude plugin marketplace add SpineInnovTech/spineworkspace-live --sparse .claude-plugin plugins skills
 ```
 
 ```bash
-claude plugin install iw-fallback@integratewise
+claude plugin install iw-fallback@spine-network
 ```
 
 Put your OpenRouter key in your shell profile: `export OPENROUTER_API_KEY=sk-or-...`. In a Claude cloud

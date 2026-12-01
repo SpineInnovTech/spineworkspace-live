@@ -14,12 +14,12 @@ import type { ViewerFacts } from "./console-shell";
 /** Opens the header's page search. The header owns the command list and its keyboard grammar. */
 export const OPEN_PAGE_SEARCH_EVENT = "iw:open-page-search";
 
-const item = "flex h-9 w-full items-center gap-2 rounded-sm px-3 text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const item = "flex h-7 w-full items-center gap-2 rounded px-2 text-[13px] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-const idle = "text-muted-foreground hover:bg-accent hover:text-foreground";
-const selected = "bg-primary/10 font-semibold text-link";
-/** The Figma Make active marker: a 3 px primary bar inside the left edge. */
-const marker = "shadow-[inset_3px_0_0_var(--iw-primary)]";
+const idle = "text-slate-600 hover:bg-slate-100 hover:text-[#0B1B3A]";
+const selected = "bg-[#EFF6FF] font-medium text-link";
+/** UX Pilot flagship uses a filled brand row, not an inset bar. */
+const marker = "";
 
 /**
  * Platform navigation, following the scratch-built Figma Make shell

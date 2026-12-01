@@ -1,12 +1,19 @@
 {
-  "name": "integratewise",
+  "name": "spine-network",
   "owner": {
-    "name": "IntegrateWise"
+    "name": "Spine InnovTech"
   },
   "metadata": {
-    "description": "IntegrateWise plugins for Claude apps."
+    "description": "Core Spine Network MCP bootstrap and SpineWorkspace multi-host agent skills.",
+    "version": "0.1.0"
   },
   "plugins": [
+    {
+      "name": "spine-network",
+      "source": "./skills/spine-network",
+      "skills": "./",
+      "description": "Bootstrap Spine Network MCP (https://mcp.spineworkspace.com/mcp), OAuth protected-resource discovery, and host registration."
+    },
     {
       "name": "iw-continuity",
       "source": "./plugins/iw-continuity",

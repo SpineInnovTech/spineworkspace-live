@@ -22,7 +22,7 @@
     bug with Claude Code's tools.
   - Evidence: `docs/evidence/2026-11-27/claude-continuity-fallback.md`.
 - New Claude plugin `iw-continuity` (`plugins/iw-continuity`). The repository root is now a Claude plugin
-  marketplace, `integratewise` (`.claude-plugin/marketplace.json`).
+  marketplace, `spine-network` (`.claude-plugin/marketplace.json`), alongside the `spine-network` product plugin.
 - Continuity across claude.ai, Claude desktop, Cowork and Claude Code uses one Supermemory namespace,
   `integratewise`. Supermemory's official Claude Code plugin and connector and Hermes's Supermemory
   memory provider do recall and capture; the plugin aligns them on one namespace and writes no memory

@@ -64,3 +64,4 @@ export * from "./plan-domain-authority";
 export type { ExecutionRefusal } from "./execution-refusal";
 
 export * from "./registry-validation";
+export * from "./unified-mcp-registry";

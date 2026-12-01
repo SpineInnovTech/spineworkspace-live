@@ -102,13 +102,9 @@
         // company-contact pointer and keeps the visitor's input, so deploy
         // order cannot break it.
         //
-        // BLOCKER (separate gateway change, NOT this PR): production
-        // ALLOWED_ORIGINS (services/gateway/wrangler.toml:587, [env.prod]) does
-        // NOT list https://spineworkspace.com or https://www.spineworkspace.com,
-        // so a browser POST from this site is CORS-blocked and the honest
-        // fallback shows until the allowlist is updated and the gateway
-        // redeployed. See
-        // docs/evidence/2026-10-22/marketing-content-master-batch-5-forms.md.
+        // Verified: production PUBLIC_FORM_ORIGINS in services/gateway/wrangler.toml
+        // ([env.prod.vars]) includes https://spineworkspace.com, https://www.spineworkspace.com,
+        // and the canonical product domain doors for credential-less public contact forms.
       }
     }
   }

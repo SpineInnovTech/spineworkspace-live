@@ -24,6 +24,9 @@ export default defineConfig({
     dedupe: ["react", "react-dom"],
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@spineworkspace/config/runtime-url-binding": fileURLToPath(
+        new URL("../../packages/config/src/runtime-url-binding.ts", import.meta.url),
+      ),
       "server-only": fileURLToPath(new URL("./src/test/server-only-stub.ts", import.meta.url)),
       react: reactDir,
       "react-dom": reactDomDir,

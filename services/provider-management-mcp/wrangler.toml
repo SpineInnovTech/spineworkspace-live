@@ -39,5 +39,6 @@ secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
 # Prod environment
 [env.prod]
+name = "spineworkspace-provider-management-mcp"
 vars = { ENVIRONMENT = "production", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
 

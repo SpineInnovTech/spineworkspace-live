@@ -8,5 +8,5 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 for candidate in "${here}/../../iw-fallback/scripts/claude-on-openrouter" "${here}"/../../../iw-fallback/*/scripts/claude-on-openrouter; do
   if [[ -x "${candidate}" ]]; then exec "${candidate}" "$@"; fi
 done
-echo "claude-on-openrouter now lives in the iw-fallback plugin, which is not installed here. Install it: claude plugin install iw-fallback@integratewise" >&2
+echo "claude-on-openrouter now lives in the iw-fallback plugin, which is not installed here. Install it: claude plugin install iw-fallback@spine-network" >&2
 exit 1

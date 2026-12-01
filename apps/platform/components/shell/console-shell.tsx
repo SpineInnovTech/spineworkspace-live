@@ -11,6 +11,7 @@ import { ConsoleSidebar } from "./console-sidebar";
 import { ConsoleHeader } from "./console-header";
 import { TwinRail } from "./twin-rail";
 import { PlatformSessionRenewal } from "./session-renewal";
+import { RuntimeSyncPill } from "./runtime-sync-pill";
 
 /** Serialisable facts resolved on the server. These are not client-editable grants. */
 export interface ViewerFacts {
@@ -110,6 +111,7 @@ export function ConsoleContextBar({ groups, controlGroup, surface, environment }
         </ol>
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <RuntimeSyncPill />
         <PlatformBadge variant={production ? "success" : "warning"} className="capitalize">
           <span className={`size-1.5 rounded-full ${production ? "bg-success" : "bg-warning"}`} aria-hidden="true" />
           {environment}

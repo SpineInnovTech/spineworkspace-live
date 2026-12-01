@@ -5,6 +5,7 @@ import {
   createMcpApi,
 } from "./governed/ecosystem.js";
 import { createIntegrationsApi } from "./governed/integrations.js";
+import { createRegistryApi } from "./governed/registry.js";
 import { createSessionApi } from "./governed/session.js";
 import { createTwinApi } from "./governed/twin.js";
 import { createWorkApi } from "./governed/work.js";
@@ -73,6 +74,9 @@ export class SpineWorkspace {
   readonly spineNetwork: ReturnType<typeof createSpineNetworkApi>;
   readonly mcp: ReturnType<typeof createMcpApi>;
   readonly continuity: ReturnType<typeof createContinuityApi>;
+  /** Unified MCP Registry discovery and capability-level invocation (`spine.invoke`). */
+  readonly registry: ReturnType<typeof createRegistryApi>;
+  readonly invoke: ReturnType<typeof createRegistryApi>["invoke"];
 
   /**
    * The published marketplace: external apps and how each connects, AI hosts, third-party MCP servers, and what
@@ -139,6 +143,8 @@ export class SpineWorkspace {
     this.spineNetwork = createSpineNetworkApi(transport);
     this.mcp = createMcpApi(transport);
     this.continuity = createContinuityApi(transport);
+    this.registry = createRegistryApi(this, transport);
+    this.invoke = this.registry.invoke;
     this.marketplace = async () =>
       (await transport.requestPublic<{ marketplace: Marketplace }>("/api/v1/connectors/catalog")).marketplace;
     this.platform = {
