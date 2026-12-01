@@ -3,9 +3,12 @@
   "repository": "SpineInnovTech/spineworkspace-live",
   "principle": "The Spine Platform stays central: one governed release path deploys every platform unit, and identity, business context, the Twin and governance stay in the Platform. Workbenches and other frontends are portable: any declared frontend tool may build, host and deploy them, and they reach the Platform only through its published contract.",
   "sharedGate": {
-    "authority": ".circleci/config.yml#jobs.gate",
-    "mirrors": ["scripts/vercel-ci/gates.json", ".github/workflows/gate.yml"],
-    "note": "The same hard gates run for every unit, whichever tool deploys it."
+    "authority": "scripts/cloudflare-workers-build.sh",
+    "mirrors": [
+      "scripts/validate/check-cloudflare-build-bindings.mjs",
+      "config/deployments/cloudflare-workers-builds.json"
+    ],
+    "note": "Cloudflare Workers Builds is the build path. dev deploys the test environment. main uploads an inactive production version. CircleCI does not run."
   },
   "frontendTools": [
     {
@@ -296,16 +299,15 @@
       "id": "circleci-release",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "fallback",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["production"],
-      "targets": "release-registry",
+      "environments": [],
+      "targets": [],
       "evidence": [
-        ".circleci/config.yml#jobs.deploy-release",
-        "scripts/release/circleci-release-plan.mjs",
+        "scripts/cloudflare-workers-build.sh",
         "docs/operations/circleci-daily-release-policy.md"
       ],
-      "note": "Non-primary fallback validation, recovery, and manual release promotion executor from main with an approval hold and one production serial group."
+      "note": "Retired 2026-12-02. The CircleCI project is disabled and does not report GitHub status. Cloudflare Workers Builds builds this repository."
     },
     {
       "id": "github-release-production",

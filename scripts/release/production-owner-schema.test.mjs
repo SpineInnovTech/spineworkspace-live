@@ -223,7 +223,7 @@ test("owner schema is changed only by an approval-gated, main-only workflow", ()
     { equal: ["ci", "<< pipeline.parameters.release_mode >>"] },
     { equal: [false, "<< pipeline.parameters.deploy_vercel_dev >>"] },
   ]) assert.ok(workflow.when.and.some(c => JSON.stringify(c) === JSON.stringify(condition)), JSON.stringify(condition));
-  assert.ok(config.workflows.ci.when.and.some(c => JSON.stringify(c) === JSON.stringify({ equal: [false, "<< pipeline.parameters.schema_prerequisites >>"] })));
+  assert.equal(config.workflows.ci, undefined, "pushes build on Cloudflare, not CircleCI");
   // CircleCI 2.1 treats an unescaped `<<` as a parameter tag; the here-string must be escaped.
   const command = config.jobs["owner-schema"].steps.find(s => s.run?.name?.startsWith("Owner schema")).run.command;
   assert.doesNotMatch(command.replaceAll("\\<<", ""), /<<(?! parameters\.| pipeline\.)/);

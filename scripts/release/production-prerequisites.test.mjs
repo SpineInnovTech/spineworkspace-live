@@ -91,12 +91,11 @@ test("ordinary pushes validate every promotion lane; requested releases are sepa
     if (condition.equal) return value(condition.equal[0]) === value(condition.equal[1]);
     throw new Error("Unknown CircleCI predicate");
   };
-  assert.deepEqual(config.workflows.ci.jobs, ["gate"]); // no branch exclusions
+  assert.equal(config.workflows.ci, undefined, "pushes build on Cloudflare, not CircleCI");
   assert.equal(config.workflows["daily-production"], undefined);
   assert.ok(!config.parameters.release_mode.enum.includes("daily"));
   for (const trigger of ["webhook", "api", "schedule"]) {
     const params = {verification_scope:"", release_mode:"ci", deploy_component:"", dry_run:false};
-    assert.equal(evaluate(config.workflows.ci.when, params, trigger), true);
     assert.equal(evaluate(config.workflows["on-demand-production"].when, params, trigger), false);
   }
   for (const dry_run of [true, false]) {
