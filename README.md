@@ -367,7 +367,7 @@ The current canonical source is:
 Prerequisites: Node.js 20+, pnpm 9+ and the environment/secrets required by the selected application or service.
 
 ```bash
-git clone https://github.com/SpineInnovTech/spineworkspace-live.git
+git clone git@bitbucket.org:iworg/spineworkspace-live.git
 cd spineworkspace-live
 pnpm install
 cp .env.example .env.local

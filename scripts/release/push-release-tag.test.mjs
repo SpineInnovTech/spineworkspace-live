@@ -10,8 +10,7 @@ const helper = join(root, "scripts/release/push-release-tag.sh");
 const production = join(root, "scripts/release/circleci-production.sh");
 const realGit = execFileSync("bash", ["-lc", "command -v git"], { encoding: "utf8" }).trim();
 const token = "fixture-release-tag-token";
-const origin = "https://x-access-token:checkout-marker@github.com/SpineInnovTech/spineworkspace-live.git";
-const cleanOrigin = "https://github.com/SpineInnovTech/spineworkspace-live.git";
+const origin = "git@bitbucket.org:iworg/spineworkspace-live.git";
 
 function gitRepo() {
   const directory = mkdtempSync(join(tmpdir(), "push-release-tag-"));
@@ -76,27 +75,38 @@ function headers(fixture, scope) {
   }).trim().split("\n");
 }
 
-test("a token push sends one header to a credential-free origin and restores checkout headers", () => {
+test("a bitbucket origin pushes without adding a GitHub authorization header", () => {
   const fixture = gitRepo();
   try {
     const result = runPush(fixture, { GITHUB_TOKEN: token });
     assert.equal(result.status, 0, result.stderr);
-    const args = readFileSync(fixture.pushLog, "utf8").trim().split("\n");
-    const headersOnCommand = args.filter((arg) => arg.includes("extraheader="));
-    assert.equal(headersOnCommand.length, 1);
-    const encoded = headersOnCommand[0].split("AUTHORIZATION: basic ")[1];
-    assert.equal(Buffer.from(encoded, "base64").toString("utf8"), `x-access-token:${token}`);
-    assert.equal(args.includes("origin"), false);
-    assert.equal(args.includes(cleanOrigin), true);
-    assert.equal(args.includes(origin), false);
-    const storedDuringPush = readFileSync(fixture.during, "utf8");
-    assert.equal(storedDuringPush.includes("CHECKOUT"), false);
-    assert.equal(storedDuringPush.includes("GLOBALCHECKOUT"), false);
+    assert.deepEqual(readFileSync(fixture.pushLog, "utf8").trim().split("\n"), [
+      "push",
+      "--dry-run",
+      "origin",
+      "refs/tags/spine-release-test",
+    ]);
+    assert.equal(readFileSync(fixture.pushLog, "utf8").includes("extraheader="), false);
     assert.deepEqual(headers(fixture, "local"), [
       "AUTHORIZATION: basic CHECKOUT",
       "AUTHORIZATION: basic CHECKOUT-2",
     ]);
     assert.deepEqual(headers(fixture, "global"), ["AUTHORIZATION: basic GLOBALCHECKOUT"]);
+  } finally {
+    rmSync(fixture.directory, { recursive: true, force: true });
+  }
+});
+
+test("a github origin is blocked", () => {
+  const fixture = gitRepo();
+  try {
+    execFileSync(realGit, ["remote", "set-url", "origin", "https://github.com/SpineInnovTech/spineworkspace-live.git"], {
+      cwd: fixture.directory,
+      env: fixture.env,
+    });
+    const result = runPush(fixture, { GITHUB_TOKEN: token });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /bitbucket\.org origin/);
   } finally {
     rmSync(fixture.directory, { recursive: true, force: true });
   }

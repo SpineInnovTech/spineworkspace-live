@@ -17,7 +17,7 @@ const good = {
   name: "@spineworkspace/x",
   version: "1.0.0",
   license: "Apache-2.0",
-  repository: { url: "git+https://github.com/SpineInnovTech/spineworkspace-live.git" },
+  repository: { url: "git+https://bitbucket.org/iworg/spineworkspace-live.git" },
   publishConfig: { access: "public" },
   main: "./dist/index.cjs",
   types: "./dist/index.d.ts",
