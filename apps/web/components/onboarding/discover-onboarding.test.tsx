@@ -59,7 +59,7 @@ describe("automatic workbench entry", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Where would you like to work?" })).toBeNull();
   });
-  it("asks which Account Success responsibility applies, then opens that workbench", async () => {
+  it("asks which Account Success responsibility applies, then opens guided setup", async () => {
     const fetcher = vi.fn(async (url: string, init?: RequestInit) =>
       url.endsWith("/state")
         ? ready("technical-account-success")
@@ -81,9 +81,10 @@ describe("automatic workbench entry", () => {
     expect(fetcher.mock.calls.some((call) => call[1]?.method === "POST")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "TAM" }));
     await waitFor(() =>
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/technical-account-success/dashboard")
+      expect(navigation.replace).toHaveBeenCalledWith(
+        `/workspace/setup?${new URLSearchParams({ next: "/workspace/work/technical-account-success/dashboard" })}`,
+      )
     );
-    expect(navigation.replace.mock.calls.some((call) => String(call[0]).startsWith("/workspace/setup"))).toBe(false);
     expect(JSON.parse(fetcher.mock.calls.find((call) => call[1]?.method === "POST")![1]!.body as string)).toEqual({
       role: "tam",
       entryDomain: "technical-account-success",

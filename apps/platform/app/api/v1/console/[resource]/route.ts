@@ -10,6 +10,7 @@ import {
   platformReply,
 } from "@/lib/server/platform-api";
 import { isSameOriginMutation } from "@/lib/server/request-origin";
+import { resolveConsoleResourceCapability } from "@/lib/capability-registry/platform-capability-client";
 
 export const dynamic = "force-dynamic";
 type Route = { params: Promise<{ resource: string }> };
@@ -27,9 +28,11 @@ async function forward(request: Request, route: Route) {
   const { resource } = await route.params;
   let path = Object.hasOwn(paths, resource) ? paths[resource] : undefined;
   const mutation = request.method === "POST";
+  const capabilityId = resolveConsoleResourceCapability(resource, mutation ? "POST" : "GET");
   const url = new URL(request.url);
   if (
     !path ||
+    !capabilityId ||
     (mutation && resource !== "mcp-servers") ||
     (resource !== "knowledge-search" && url.search)
   )

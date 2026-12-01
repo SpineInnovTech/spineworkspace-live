@@ -103,6 +103,23 @@ export const SHARED_SHELL_ROUTES = {
   settings: "/workspace/settings?tab={slug}",
 } as const;
 
+/**
+ * Pure Platform apps. Domain workbenches are separate repositories.
+ * Account Success stays the live Human Workbench and is not edited here.
+ */
+export const PURE_PLATFORM_APPS = [
+  { id: "platform", directory: "apps/platform", host: "platform.spineworkspace.com" },
+  { id: "agentic-home", directory: "apps/agentic-home", host: "ai.spineworkspace.com" },
+  { id: "admin", directory: "apps/admin", host: "admin.spineworkspace.com" },
+] as const;
+
+export const DOMAIN_WORKBENCH_CONSUMER = {
+  id: "account-success",
+  repository: "NirmalPrinceJ/account-success",
+  host: "cs.spineworkspace.com",
+  editable: false,
+} as const;
+
 export const CANONICAL_DOMAIN_SHELL_IDS = [
   "account-success",
   "technical-account-success",

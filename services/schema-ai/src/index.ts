@@ -27,9 +27,12 @@ import {
 import { detectDrift, isDriftSignificant } from "./drift.js";
 import {
   applySchemaVersion,
+  ensureInitialBaseSchemaVersion,
   getCurrentSchemaVersion,
   internalTokenMatches,
+  propagateAndPersistSchemaVersion,
 } from "./schema-versions.js";
+import type { DataPropagationInput } from "@spineworkspace/spine-schema";
 import { adaptSchemaForTenant } from "./tenant-adapter.js";
 import type {
   Env,
@@ -62,7 +65,12 @@ export default {
 
     try {
       // ─── Versioned schema application (Gateway-only, ADR-2026-11-02-01) ───
-      if (path === "/schema/versions/apply" || path === "/schema/versions/current") {
+      if (
+        path === "/schema/versions/apply" ||
+        path === "/schema/versions/current" ||
+        path === "/schema/versions/bootstrap" ||
+        path === "/schema/versions/propagate"
+      ) {
         if (!internalTokenMatches(env.SCHEMA_AI_INTERNAL_TOKEN, request.headers.get("x-iw-internal-token"))) {
           return json({ error: "forbidden" }, 403);
         }
@@ -74,7 +82,51 @@ export default {
         }
         if (path === "/schema/versions/current" && request.method === "GET") {
           const current = await getCurrentSchemaVersion(env.SCHEMA_DB, tenantId, workspaceId);
-          return current ? json({ record: current }) : json({ error: "schema_not_applied" }, 404);
+          if (current) return json({ record: current });
+          if (searchParams.get("provision") === "base") {
+            const bootstrapped = await ensureInitialBaseSchemaVersion(env.SCHEMA_DB, {
+              tenantId,
+              workspaceId,
+              actorId,
+            });
+            if (!bootstrapped.ok) {
+              return json({ error: "schema_invalid", validation: bootstrapped.validation }, 422);
+            }
+            return json({ bootstrapped: true, record: bootstrapped.record });
+          }
+          return json({ error: "schema_not_applied" }, 404);
+        }
+        if (path === "/schema/versions/bootstrap" && request.method === "POST") {
+          const result = await ensureInitialBaseSchemaVersion(env.SCHEMA_DB, {
+            tenantId,
+            workspaceId,
+            actorId,
+          });
+          if (!result.ok) return json({ error: "schema_invalid", validation: result.validation }, 422);
+          return json({ idempotent: result.idempotent, record: result.record }, result.idempotent ? 200 : 201);
+        }
+        if (path === "/schema/versions/propagate" && request.method === "POST") {
+          const body = (await request.json().catch(() => null)) as {
+            propagation?: DataPropagationInput;
+          } | null;
+          if (!body?.propagation || typeof body.propagation.connectorId !== "string") {
+            return json({ error: "propagation_connector_required" }, 400);
+          }
+          const result = await propagateAndPersistSchemaVersion(env.SCHEMA_DB, {
+            tenantId,
+            workspaceId,
+            actorId,
+            propagation: body.propagation,
+          });
+          if (!result.ok) return json({ error: "schema_invalid", validation: result.validation }, 422);
+          return json(
+            {
+              idempotent: result.idempotent,
+              record: result.record,
+              adaptiveState: result.adaptiveState,
+            },
+            result.idempotent ? 200 : 201
+          );
         }
         if (path === "/schema/versions/apply" && request.method === "POST") {
           const body = (await request.json().catch(() => null)) as { schema?: unknown } | null;

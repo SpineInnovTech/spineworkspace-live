@@ -269,7 +269,7 @@ test("verification selection excludes every publisher even with mixed release pa
 
 test("default CI and explicit release modes retain their existing workflow selection", () => {
   for (const [parameters, expected] of [
-    [{}, ["ci"]],
+    [{}, []],
     [{ deploy_component: "bootstrap" }, ["bootstrap-environments"]],
     [
       { deploy_component: "services", deploy_environment: "dev", dry_run: true },
@@ -328,11 +328,7 @@ test("both CI providers expose the same manual verification scopes without crede
       '"not":{"equal":["","<< pipeline.parameters.verification_scope >>"]}'
     )
   );
-  assert.ok(
-    JSON.stringify(circle.workflows.ci.when).includes(
-      '"equal":["","<< pipeline.parameters.verification_scope >>"]'
-    )
-  );
+  assert.equal(circle.workflows.ci, undefined, "pushes build on Cloudflare, not CircleCI");
 });
 for (const [name, command] of [
   ["GitHub", github.jobs.verify.steps.find((step) => step.env?.VERIFICATION_SCOPE).run],

@@ -3,7 +3,11 @@
  * Gateway-backed Board overview or the approval queue; nothing here is data.
  */
 
-export const PLATFORM_HOME_IDS = { screen: "S026", page: "PL01" } as const;
+export const PLATFORM_HOME_IDS = {
+  screen: "S026",
+  page: "PL01",
+  approvalReviewScreen: "S233",
+} as const;
 
 export const quickStart = [
   { href: "/integrate", label: "Connect a system" },

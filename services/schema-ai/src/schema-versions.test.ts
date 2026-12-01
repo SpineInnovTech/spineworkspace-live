@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   applySchemaVersion,
+  createBaseSpineProposal,
+  ensureInitialBaseSchemaVersion,
   getCurrentSchemaVersion,
   internalTokenMatches,
+  propagateAndPersistSchemaVersion,
   validateProposedSchema,
 } from "./schema-versions";
 
@@ -167,5 +170,124 @@ describe("internalTokenMatches", () => {
     expect(internalTokenMatches("secret", null)).toBe(false);
     expect(internalTokenMatches("secret", "secreT")).toBe(false);
     expect(internalTokenMatches("secret", "secret")).toBe(true);
+  });
+});
+
+describe("Two-Phase Adaptive Spine Schema Lifecycle in schema-ai", () => {
+  it("provisions the exact same Base Spine Schema v1 for every new user or org", async () => {
+    const db = fakeD1() as unknown as D1Database;
+
+    const tenantA = await ensureInitialBaseSchemaVersion(db, {
+      tenantId: "user-tenant-1",
+      workspaceId: "ws-user-1",
+      actorId: "actor-1",
+    });
+    const tenantB = await ensureInitialBaseSchemaVersion(db, {
+      tenantId: "org-tenant-2",
+      workspaceId: "ws-org-2",
+      actorId: "actor-2",
+    });
+
+    expect(tenantA.ok && tenantB.ok).toBe(true);
+    if (!tenantA.ok || !tenantB.ok) return;
+
+    expect(tenantA.record.version).toBe(1);
+    expect(tenantB.record.version).toBe(1);
+    expect(tenantA.record.schema).toEqual(createBaseSpineProposal("user-tenant-1"));
+    expect(tenantA.record.schema).toEqual(tenantB.record.schema);
+    expect(tenantA.record.contentHash).toBe(tenantB.record.contentHash);
+    expect(tenantA.record.schemaId).not.toBe(tenantB.record.schemaId);
+  });
+
+  it("adapts a tenant schema dynamically as connector data propagates", async () => {
+    const db = fakeD1() as unknown as D1Database;
+
+    const first = await propagateAndPersistSchemaVersion(db, {
+      tenantId: "org-tenant-3",
+      workspaceId: "ws-org-3",
+      actorId: "actor-3",
+      propagation: {
+        connectorId: "hubspot",
+        entityTypes: ["deal", "opportunity"],
+        domains: ["sales", "customer-success"],
+        capabilities: ["crm-sync"],
+      },
+    });
+
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    expect(first.record.version).toBe(1);
+    expect(first.record.schema.entityTypes).toEqual(
+      expect.arrayContaining(["account", "contact", "deal", "opportunity"])
+    );
+    expect(first.record.schema.domains).toEqual(
+      expect.arrayContaining(["personal", "sales", "customer-success"])
+    );
+    expect(first.adaptiveState?.adaptationStage).toBe("adapted");
+    expect(first.adaptiveState?.propagatedConnectors).toEqual(["hubspot"]);
+
+    const second = await propagateAndPersistSchemaVersion(db, {
+      tenantId: "org-tenant-3",
+      workspaceId: "ws-org-3",
+      actorId: "actor-3",
+      propagation: {
+        connectorId: "zendesk",
+        entityTypes: ["ticket"],
+        domains: ["customer-support"],
+        capabilities: ["ticket-triage"],
+      },
+    });
+
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.record.version).toBe(2);
+    expect(second.record.schema.entityTypes).toContain("ticket");
+    expect(second.record.schema.domains).toContain("customer-support");
+    expect(second.record.schema.capabilities).toEqual(["crm-sync", "ticket-triage"]);
+  });
+
+  it("lets a joining organization member inherit the evolved schema without resetting to Base v1", async () => {
+    const db = fakeD1() as unknown as D1Database;
+
+    const initial = await ensureInitialBaseSchemaVersion(db, {
+      tenantId: "tenant_acme",
+      workspaceId: "ws_main",
+      actorId: "actor_founder",
+    });
+    expect(initial.ok).toBe(true);
+    if (!initial.ok) return;
+    expect(initial.record.version).toBe(1);
+
+    const evolved = await propagateAndPersistSchemaVersion(db, {
+      tenantId: "tenant_acme",
+      workspaceId: "ws_main",
+      actorId: "actor_founder",
+      propagation: {
+        connectorId: "hubspot",
+        entityTypes: ["deal", "subscription"],
+        domains: ["customer-success", "sales"],
+        capabilities: ["crm-deal-read"],
+      },
+    });
+    expect(evolved.ok).toBe(true);
+    if (!evolved.ok) return;
+    expect(evolved.record.version).toBe(2);
+
+    const joined = await ensureInitialBaseSchemaVersion(db, {
+      tenantId: "tenant_acme",
+      workspaceId: "ws_main",
+      actorId: "actor_joining_member",
+    });
+    expect(joined.ok).toBe(true);
+    if (!joined.ok) return;
+    expect(joined.idempotent).toBe(true);
+    expect(joined.record.version).toBe(2);
+    expect(joined.record.schema.entityTypes).toEqual(
+      expect.arrayContaining(["account", "deal", "subscription"])
+    );
+    expect(joined.record.schema.domains).toEqual(
+      expect.arrayContaining(["personal", "customer-success", "sales"])
+    );
+    expect(joined.record.schema.capabilities).toEqual(["crm-deal-read"]);
   });
 });

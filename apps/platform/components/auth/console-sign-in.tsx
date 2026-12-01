@@ -1,11 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Fingerprint } from "lucide-react";
 import { LogoMark } from "@spineworkspace/design-system/primitives";
 
+type SocialProvider = "google" | "github" | "microsoft" | "cloudflare-one";
 type TenantChoice = { id: string; name: string };
 type Problem = { title: string; detail?: string; workbench?: boolean };
+
+const SOCIAL_PROVIDERS: ReadonlyArray<{ id: SocialProvider; label: string; shortLabel: string }> = [
+  { id: "google", label: "Continue with Google", shortLabel: "Google" },
+  { id: "github", label: "Continue with GitHub", shortLabel: "GitHub" },
+  { id: "microsoft", label: "Continue with Microsoft", shortLabel: "Microsoft" },
+  { id: "cloudflare-one", label: "Continue with Cloudflare One SSO", shortLabel: "Cloudflare One" },
+];
 
 const SIGN_IN_PROBLEMS: Record<string, Problem> = {
   INVALID_EMAIL_OR_PASSWORD: { title: "That email and password don't match an account." },
@@ -114,6 +122,36 @@ async function openConsoleSession(credential: string, next: string | undefined, 
   throw new SignInProblem(SESSION_PROBLEMS[code] ?? SESSION_PROBLEMS.identity_unavailable);
 }
 
+async function startSocialWithOneAuth(
+  authUrl: string,
+  provider: Exclude<SocialProvider, "cloudflare-one">,
+  callbackURL: string
+): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(`${authUrl}/sign-in/social`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ provider, callbackURL }),
+    });
+  } catch {
+    throw new SignInProblem(UNREACHABLE);
+  }
+  const body = (await response.json().catch(() => null)) as { url?: unknown; code?: unknown; error?: unknown } | null;
+  if (response.ok && typeof body?.url === "string") {
+    return body.url;
+  }
+  if (body?.code === "PROVIDER_NOT_SUPPORTED") {
+    throw new SignInProblem({
+      title: `${provider.charAt(0).toUpperCase() + provider.slice(1)} sign-in is not enabled on this identity instance yet.`,
+      detail: "Use Google sign-in or work email while OAuth client credentials are provisioned.",
+    });
+  }
+  throw new SignInProblem({ title: "Social sign-in failed.", detail: "Try Google sign-in or your work email." });
+}
+
 export function ConsoleSignIn({
   authUrl,
   next,
@@ -126,8 +164,10 @@ export function ConsoleSignIn({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
+  const [activeSocial, setActiveSocial] = useState<SocialProvider | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [tenants, setTenants] = useState<TenantChoice[]>([]);
+  const callbackHandled = useRef(false);
 
   async function complete(run: () => Promise<string>) {
     setPending(true);
@@ -141,7 +181,33 @@ export function ConsoleSignIn({
         setProblem(error instanceof SignInProblem ? error.problem : UNREACHABLE);
       }
       setPending(false);
+      setActiveSocial(null);
     }
+  }
+
+  useEffect(() => {
+    if (!authUrl || callbackHandled.current || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.get("social_callback")) return;
+    callbackHandled.current = true;
+    void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next));
+  }, [authUrl, next]);
+
+  function startSocial(provider: SocialProvider) {
+    if (pending) return;
+    setActiveSocial(provider);
+    if (provider === "cloudflare-one") {
+      window.location.assign("/cdn-cgi/access/login");
+      return;
+    }
+    if (!authUrl) {
+      setActiveSocial(null);
+      setProblem(SESSION_PROBLEMS.sign_in_unconfigured);
+      return;
+    }
+    const returnUrl = new URL(window.location.href);
+    returnUrl.searchParams.set("social_callback", provider);
+    void complete(() => startSocialWithOneAuth(authUrl, provider, returnUrl.toString()));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -241,7 +307,39 @@ export function ConsoleSignIn({
               ))}
             </div>
           ) : (
-            <form className="mt-6 space-y-4" onSubmit={submit} aria-labelledby="console-sign-in-title">
+            <div className="mt-6 space-y-5" data-social-login-enabled="true">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--cs-muted)]">
+                    Social &amp; Cloudflare One sign-in
+                  </span>
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                    Social login enabled
+                  </span>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {SOCIAL_PROVIDERS.map((provider) => (
+                    <button
+                      key={provider.id}
+                      type="button"
+                      disabled={pending}
+                      data-social-provider={provider.id}
+                      onClick={() => startSocial(provider.id)}
+                      className="cs-control w-full justify-center border border-[var(--cs-line)] bg-white font-medium text-[var(--cs-ink)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-[var(--cs-canvas)] disabled:opacity-60"
+                    >
+                      {pending && activeSocial === provider.id
+                        ? `Connecting ${provider.shortLabel}…`
+                        : provider.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-[var(--cs-muted)]">
+                <div className="h-px flex-1 bg-[var(--cs-line)]" />
+                <span>or continue with work email</span>
+                <div className="h-px flex-1 bg-[var(--cs-line)]" />
+              </div>
+              <form className="space-y-4" onSubmit={submit} aria-labelledby="console-sign-in-title">
               <label className="block space-y-1.5">
                 <span className="text-sm font-medium">Work email</span>
                 <input
@@ -276,6 +374,7 @@ export function ConsoleSignIn({
                 {pending ? "Signing in…" : "Sign in"}
               </button>
             </form>
+            </div>
           )}
 
           {problem ? (

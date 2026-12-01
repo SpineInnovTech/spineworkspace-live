@@ -771,6 +771,87 @@ export async function routeProjectionRequest(
       });
     }
 
+    if (path === "/context-bundle" || path === "/context-bundle/") {
+      const payload =
+        request.method === "POST"
+          ? ((await request.json().catch(() => null)) as {
+              domain?: unknown;
+              workId?: unknown;
+              sourceVersion?: unknown;
+              freshnessSlaSeconds?: unknown;
+              dependencies?: unknown;
+            } | null)
+          : null;
+      const requestedBundleDomain =
+        typeof payload?.domain === "string" && payload.domain.trim()
+          ? payload.domain.trim()
+          : explicitProjection ?? authenticated.departmentIds[0] ?? "platform";
+      if (
+        requestedBundleDomain !== "platform" &&
+        !matchesTrustedDepartment(requestedBundleDomain, authenticated.departmentIds)
+      ) {
+        return domainNotPermitted();
+      }
+      const freshnessSlaSeconds =
+        typeof payload?.freshnessSlaSeconds === "number" && payload.freshnessSlaSeconds > 0
+          ? Math.min(payload.freshnessSlaSeconds, 86_400)
+          : 300;
+      const sourceVersion =
+        typeof payload?.sourceVersion === "string" && payload.sourceVersion.trim()
+          ? payload.sourceVersion.trim()
+          : "spine-base-v1";
+      const dependencies =
+        Array.isArray(payload?.dependencies) && payload.dependencies.every((d) => typeof d === "string")
+          ? [...new Set(payload.dependencies as string[])].sort()
+          : [
+              `spine.entities:${authenticated.tenantId}:${requestedBundleDomain}`,
+              `context.frame:${authenticated.workspaceId}`,
+            ];
+      const now = new Date();
+      const generatedAt = now.toISOString();
+      const expiresAt = new Date(now.getTime() + freshnessSlaSeconds * 1000).toISOString();
+      const seed = [
+        authenticated.tenantId,
+        authenticated.workspaceId,
+        requestedBundleDomain,
+        sourceVersion,
+        authenticated.policySnapshotId,
+        dependencies.join(","),
+      ].join("|");
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < seed.length; i += 1) {
+        hash ^= seed.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193);
+      }
+      const fingerprint = (hash >>> 0).toString(16).padStart(8, "0");
+
+      return json({
+        ok: true,
+        bundle: {
+          contractVersion: "2026-11-28.context-bundle.v1",
+          bundleId: `ctxb_${fingerprint}`,
+          tenantId: authenticated.tenantId,
+          workspaceId: authenticated.workspaceId,
+          domain: requestedBundleDomain,
+          actorId: authenticated.principalId,
+          workId: typeof payload?.workId === "string" ? payload.workId : authenticated.activeWorkId ?? null,
+          sourceVersion,
+          freshnessSlaSeconds,
+          generatedAt,
+          expiresAt,
+          invalidationCheckpoint: `cp:${sourceVersion}:${fingerprint}`,
+          dependencies,
+          surfaces: ["platform", "agentic-home", "mcp", "workbench"],
+          provenance: {
+            owner: "services/projection",
+            gatewayResolved: true,
+            policySnapshotId: authenticated.policySnapshotId,
+            authoritative: true,
+          },
+        },
+      });
+    }
+
     return json({ error: "Unknown projection" }, 404);
   } catch (error) {
     if (error instanceof ProjectionCompositionError) {

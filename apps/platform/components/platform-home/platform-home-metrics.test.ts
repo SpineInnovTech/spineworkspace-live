@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { platformHomeMetrics, trustedBoardSummariesForKpis } from "./platform-home-metrics";
+import {
+  platformHomeMetrics,
+  s026ExtendedPlatformHomeMetrics,
+  trustedBoardSummariesForKpis,
+} from "./platform-home-metrics";
+import { PLATFORM_HOME_IDS } from "./platform-home-content";
 import type { BoardSummary } from "@/lib/board-client";
 
 const summary = (
@@ -56,5 +61,36 @@ describe("platformHomeMetrics", () => {
     ]);
     expect(metrics.find((m) => m.id === "pending-decisions")?.value).toBe("—");
     expect(metrics.find((m) => m.id === "connections")?.value).toBe("—");
+  });
+
+  it("includes context-coverage and active-twin-sessions in S026 extended metrics and tracks S233 review id", () => {
+    expect(PLATFORM_HOME_IDS.approvalReviewScreen).toBe("S233");
+    const metrics = s026ExtendedPlatformHomeMetrics(
+      [summary("connections", "2 of 5")],
+      [
+        {
+          id: "context-coverage",
+          label: "Context coverage",
+          value: "84%",
+          state: "ready",
+          asOf: "2026-11-28T00:00:00.000Z",
+          detail: "Across 4 active domains",
+          drilldown: { href: "/context", label: "Open context" },
+          source: "gateway",
+        },
+        {
+          id: "active-twin-sessions",
+          label: "Active Twin sessions",
+          value: "3",
+          state: "ready",
+          asOf: "2026-11-28T00:00:00.000Z",
+          detail: "Role-aware Twin runs",
+          drilldown: { href: "/intelligence/twin", label: "Open Twin" },
+          source: "gateway",
+        },
+      ]
+    );
+    expect(metrics.find((m) => m.id === "context-coverage")?.value).toBe("84%");
+    expect(metrics.find((m) => m.id === "active-twin-sessions")?.value).toBe("3");
   });
 });

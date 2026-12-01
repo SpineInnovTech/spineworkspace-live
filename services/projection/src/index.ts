@@ -6,6 +6,7 @@
 import type { ContextFrame } from "@spineworkspace/context";
 import { DOMAIN_WORKBENCH_MAP, type WorkbenchDomain } from "@spineworkspace/workbenches";
 
+import { buildContextBundle, type ContextBundleRequest } from "./context-bundle";
 import { routeProjectionState } from "./invalidation-routes";
 
 export interface Env {
@@ -64,6 +65,44 @@ export default {
           headers: { "Content-Type": "application/json" },
         }
       );
+    }
+
+    // Authoritative Context Bundle assembly (shared across Platform, Agentic Home, MCP, Workbench)
+    if (url.pathname === "/context-bundle" && request.method === "POST") {
+      try {
+        const body = (await request.json()) as Partial<ContextBundleRequest>;
+        if (!body?.tenantId || !body?.workspaceId || !body?.domain) {
+          return new Response(
+            JSON.stringify({
+              error: "tenantId, workspaceId, and domain are required to assemble a Context Bundle",
+            }),
+            { status: 400, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        const bundle = buildContextBundle({
+          tenantId: body.tenantId,
+          workspaceId: body.workspaceId,
+          domain: body.domain,
+          actorId: body.actorId,
+          workId: body.workId,
+          sourceVersion: body.sourceVersion,
+          freshnessSlaSeconds: body.freshnessSlaSeconds,
+          entities: body.entities,
+          dependencies: body.dependencies,
+        });
+        return new Response(JSON.stringify({ ok: true, bundle }), {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          },
+        });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        return new Response(
+          JSON.stringify({ error: "Failed to assemble Context Bundle", details: message }),
+          { status: 500, headers: { "Content-Type": "application/json" } }
+        );
+      }
     }
 
     // Assemble projection

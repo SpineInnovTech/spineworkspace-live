@@ -5,7 +5,13 @@ import {
   SchemaInvarianceViolationError,
 } from "./account-base-schema.js";
 import { DomainInteractionEngine, DomainEvent } from "./domain-interaction-graph.js";
-import { AdaptiveSchemaManager } from "./adaptive-schema-manager.js";
+import {
+  AdaptiveSchemaManager,
+  BASE_SPINE_ENTITY_TYPES,
+  BASE_SPINE_SCHEMA_VERSION,
+  createInitialBaseTenantSchema,
+  propagateDataAndAdaptTenantSchema,
+} from "./adaptive-schema-manager.js";
 
 describe("Fixed Base Account Schema & Invariants", () => {
   it("creates a valid BaseAccount conforming to all invariants", () => {
@@ -233,5 +239,70 @@ describe("Inter-Domain Interaction & Cascading Signal Contracts", () => {
 
     const supSignal = result.cascading_signals.find((s) => s.target_domain === "Support");
     expect(supSignal?.signal_name).toBe("SUPPORT_BACKLOG_DEFLECTION");
+  });
+});
+
+describe("Two-Phase Adaptive Spine Tenant Lifecycle", () => {
+  it("provisions the exact same Base Spine Schema v1 for every newly created user or org", () => {
+    const userTenant = createInitialBaseTenantSchema({
+      tenantId: "ten_user_1",
+      workspaceId: "ws_1",
+      ownerType: "user",
+      now: "2026-11-27T00:00:00Z",
+    });
+    const orgTenant = createInitialBaseTenantSchema({
+      tenantId: "ten_org_2",
+      workspaceId: "ws_2",
+      ownerType: "organization",
+      now: "2026-11-27T00:00:00Z",
+    });
+
+    expect(userTenant.schemaVersion).toBe(BASE_SPINE_SCHEMA_VERSION);
+    expect(orgTenant.schemaVersion).toBe(BASE_SPINE_SCHEMA_VERSION);
+    expect(userTenant.adaptationStage).toBe("base_v1");
+    expect(orgTenant.adaptationStage).toBe("base_v1");
+    expect(userTenant.entityTypes).toEqual([...BASE_SPINE_ENTITY_TYPES]);
+    expect(orgTenant.entityTypes).toEqual([...BASE_SPINE_ENTITY_TYPES]);
+    expect(userTenant.domains).toEqual(orgTenant.domains);
+    expect(userTenant.capabilities).toEqual(orgTenant.capabilities);
+  });
+
+  it("adapts tenant schema dynamically as data propagates while protecting base invariants", () => {
+    const initial = createInitialBaseTenantSchema({
+      tenantId: "ten_org_adapt",
+      workspaceId: "ws_adapt",
+      now: "2026-11-27T00:00:00Z",
+    });
+
+    const afterHubSpot = propagateDataAndAdaptTenantSchema(initial, {
+      connectorId: "hubspot",
+      entityTypes: ["Deal", "Opportunity", "Company"],
+      domains: ["Sales", "CustomerSuccess"],
+      capabilities: ["crm-sync", "deal-stage-update"],
+      industryVertical: "saas",
+      attributes: { pipeline_count: 3 },
+      rawPayloadId: "hs_evt_1",
+      confidenceScore: 0.96,
+      propagatedAt: "2026-11-27T01:00:00Z",
+    });
+
+    expect(afterHubSpot.adaptationStage).toBe("adapted");
+    expect(afterHubSpot.adaptationCount).toBe(1);
+    expect(afterHubSpot.schemaVersion).toBe("1.0.1");
+    expect(afterHubSpot.entityTypes).toEqual(
+      expect.arrayContaining([...BASE_SPINE_ENTITY_TYPES, "company", "deal", "opportunity"])
+    );
+    expect(afterHubSpot.domains).toEqual(
+      expect.arrayContaining(["personal", "sales", "customer-success"])
+    );
+    expect(afterHubSpot.propagatedConnectors).toEqual(["hubspot"]);
+    expect(afterHubSpot.extensions.hubspot?.attributes.pipeline_count).toBe(3);
+
+    expect(() =>
+      propagateDataAndAdaptTenantSchema(afterHubSpot, {
+        connectorId: "bad-connector",
+        namespace: "tenant_id",
+      })
+    ).toThrow(SchemaInvarianceViolationError);
   });
 });

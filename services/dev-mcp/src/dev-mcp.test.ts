@@ -425,6 +425,10 @@ describe("delegation and contract evidence tools", () => {
     expect(discovered.isError).toBe(false);
     expect(discovered.structuredContent.result.agents.length).toBe(3);
 
+    const listed = await callTool("agent_list", {});
+    expect(listed.isError).toBe(false);
+    expect(listed.structuredContent.result.agents.length).toBe(3);
+
     const delegated = await callTool("agent_delegate", {
       repo: REPO,
       ref: "main",
@@ -436,6 +440,17 @@ describe("delegation and contract evidence tools", () => {
     expect(delegated.isError).toBe(false);
     const taskId = delegated.structuredContent.result.taskId;
     expect(taskId).toMatch(/^devtask_/);
+
+    const taskDelegated = await callTool("task_delegate", {
+      repo: REPO,
+      ref: "main",
+      branch: "dev-mcp/fix-tests-2",
+      task: "Run typecheck via task_delegate alias cleanly",
+      targetPaths: ["services/dev-mcp/src/tools.ts"],
+      checks: ["typecheck"],
+    });
+    expect(taskDelegated.isError).toBe(false);
+    expect(taskDelegated.structuredContent.result.taskId).toMatch(/^devtask_/);
 
     const status = await callTool("task_status", { taskId });
     expect(status.isError).toBe(false);

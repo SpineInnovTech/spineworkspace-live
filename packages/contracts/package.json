@@ -60,6 +60,11 @@
       "types": "./dist/infrastructure/index.d.ts",
       "import": "./dist/infrastructure/index.mjs",
       "require": "./dist/infrastructure/index.js"
+    },
+    "./platform-runtime": {
+      "types": "./dist/platform-runtime/index.d.ts",
+      "import": "./dist/platform-runtime/index.mjs",
+      "require": "./dist/platform-runtime/index.js"
     }
   },
   "scripts": {

@@ -26,6 +26,7 @@
     { "repository": "SpineInnovTech/platform-spine", "role": "preserved-lineage", "canonicalAuthority": false },
     { "repository": "SpineInnovTech/platform-spine-bdc7856e", "role": "preserved-lineage", "canonicalAuthority": false },
     { "repository": "SpineInnovTech/platform-spine-4b48d588", "role": "reference-or-explicit-platform-client", "canonicalAuthority": false },
-    { "repository": "NirmalPrinceJ/Spineworkspace-ui-wire", "role": "figma-make-ui-build-source", "canonicalAuthority": false }
+    { "repository": "NirmalPrinceJ/Spineworkspace-ui-wire", "role": "figma-make-ui-build-source", "canonicalAuthority": false },
+    { "repository": "NirmalPrinceJ/Platform-ui-wireframe", "role": "figma-make-platform-wireframe-source", "canonicalAuthority": false }
   ]
 }

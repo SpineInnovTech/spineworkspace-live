@@ -1828,6 +1828,22 @@ describe("Gateway", () => {
       expect(env.HUB_CONTROLLER.fetch).toHaveBeenCalledTimes(1);
       expect(res.status).toBe(200);
     });
+
+    it("returns 410 Gone for retired legacy /api/auth/{register,login,me} routes without calling HUB_CONTROLLER", async () => {
+      const env = createMockEnv();
+      for (const [method, path] of [
+        ["POST", "/api/auth/login"],
+        ["POST", "/api/auth/register"],
+        ["GET", "/api/auth/me"],
+      ] as const) {
+        const req = new Request(`https://gateway.spineworkspace.com${path}`, { method });
+        const res = await gateway.fetch(req, env, createMockCtx());
+        expect(res.status).toBe(410);
+        const body = (await res.json()) as { error: string };
+        expect(body.error).toBe("legacy_auth_retired");
+      }
+      expect(env.HUB_CONTROLLER.fetch).not.toHaveBeenCalled();
+    });
   });
 
   // ─── Webhooks ─────────────────────────────────────────────

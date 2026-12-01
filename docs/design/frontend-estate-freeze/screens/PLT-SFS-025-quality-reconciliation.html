@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Quality and Reconciliation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { primary: ["Inter", "sans-serif"] },
+      colors: { spine: "#0176D3" }
+    } } };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+<div class="flex min-h-screen min-w-[1280px]"><aside class="flex w-60 shrink-0 flex-col bg-slate-950">
+  <div class="border-b border-slate-800 px-4 py-4">
+    <div class="flex items-center gap-2">
+      <div class="flex h-8 w-8 items-center justify-center rounded bg-spine text-sm font-bold text-white">S</div>
+      <div class="text-sm font-semibold text-white">Platform Console</div>
+    </div>
+    <div class="mt-4 flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-3">
+      <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-700 text-xs font-semibold text-white">MC</div>
+      <div>
+        <div class="text-xs font-semibold text-white">Maya Chen</div>
+        <div class="text-[10px] text-slate-500">Northwind Commerce</div>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 px-2 pb-6"><div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Home</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-house w-4 text-center text-[11px] text-slate-500"></i><span>Overview</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-wave-square w-4 text-center text-[11px] text-slate-500"></i><span>Activity</span>
+    </div>
+<div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Context</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-database w-4 text-center text-[11px] text-slate-500"></i><span>Spine Fabric</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-book w-4 text-center text-[11px] text-slate-500"></i><span>Knowledge</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-brain w-4 text-center text-[11px] text-slate-500"></i><span>Memory Providers</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-clock-rotate-left w-4 text-center text-[11px] text-slate-500"></i><span>Memory & Continuity</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-share-nodes w-4 text-center text-[11px] text-slate-500"></i><span>Entity Graph</span>
+    </div>
+<div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Fabric Store</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-timeline w-4 text-center text-[11px] text-slate-500"></i><span>Event Store</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-diagram-project w-4 text-center text-[11px] text-slate-500"></i><span>Data Lineage</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] bg-spine text-white">
+      <i class="fa-solid fa-scale-balanced w-4 text-center text-[11px] text-white"></i><span>Quality & Reconciliation</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-shield w-4 text-center text-[11px] text-slate-500"></i><span>Storage Policies</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-chart-simple w-4 text-center text-[11px] text-slate-500"></i><span>Usage & Health</span>
+    </div>
+<div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Pipelines</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-code-branch w-4 text-center text-[11px] text-slate-500"></i><span>Pipelines</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-play w-4 text-center text-[11px] text-slate-500"></i><span>Runs</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-list-check w-4 text-center text-[11px] text-slate-500"></i><span>Workflows</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-not-equal w-4 text-center text-[11px] text-slate-500"></i><span>Reconciliation</span>
+    </div></nav>
+</aside><div class="flex min-w-0 flex-1 flex-col"><header class="flex items-start justify-between gap-6 border-b border-slate-200 bg-white px-6 py-4">
+  <div>
+    <div class="text-[11px] font-semibold uppercase tracking-wide text-spine">Fabric Store · PLT-SFS-025 · PLT-SFS-026</div>
+    <h1 class="mt-1 text-xl font-bold">Data Quality and Reconciliation</h1>
+  </div>
+  <div class="flex items-center gap-2"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-sky-50 text-sky-800">Two queues</span></div>
+</header>
+<main class="space-y-4 p-6">
+  <p class="max-w-3xl text-sm text-slate-600">Quality findings and reconciliation items stay in separate queues. A variance waits for approval. This screen does not post a ledger entry.</p>
+  <section class="grid grid-cols-4 gap-3">
+    <article class="rounded-xl border border-slate-200 bg-white p-4"><div class="text-[11px] font-bold uppercase text-slate-500">Quality open</div><div class="mt-1 text-2xl font-bold">4</div></article>
+    <article class="rounded-xl border border-slate-200 bg-white p-4"><div class="text-[11px] font-bold uppercase text-slate-500">Quality passed today</div><div class="mt-1 text-2xl font-bold">36</div></article>
+    <article class="rounded-xl border border-slate-200 bg-white p-4"><div class="text-[11px] font-bold uppercase text-slate-500">Reconciliation waiting</div><div class="mt-1 text-2xl font-bold">3</div></article>
+    <article class="rounded-xl border border-slate-200 bg-white p-4"><div class="text-[11px] font-bold uppercase text-slate-500">Matched today</div><div class="mt-1 text-2xl font-bold">11</div></article>
+  </section>
+  <section class="grid grid-cols-2 gap-4">
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="border-b border-slate-100 px-4 py-3"><h2 class="text-sm font-semibold">Quality queue</h2></div>
+      <ul>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">Invoice amount missing</div>
+          <div class="mt-1 text-xs text-slate-500">12 billing records · high</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-rose-50 text-rose-700">Open</span>
+      </div>
+    </li>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">Duplicate account keys</div>
+          <div class="mt-1 text-xs text-slate-500">CRM · steward review</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-800">Waiting</span>
+      </div>
+    </li>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">Support notes past preview window</div>
+          <div class="mt-1 text-xs text-slate-500">Retention preview only</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-800">Open</span>
+      </div>
+    </li>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">Seat count present</div>
+          <div class="mt-1 text-xs text-slate-500">Helix Biotech usage</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Passed</span>
+      </div>
+    </li>
+      </ul>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="border-b border-slate-100 px-4 py-3"><h2 class="text-sm font-semibold">Reconciliation queue</h2></div>
+      <ul>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">INV-7731 variance</div>
+          <div class="mt-1 text-xs text-slate-500">Billing and contract · no write yet</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-800">Needs approval</span>
+      </div>
+    </li>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">Acme renewal unmatched</div>
+          <div class="mt-1 text-xs text-slate-500">Support signal has no contract row</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-rose-50 text-rose-700">Open</span>
+      </div>
+    </li>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">Helix seat count</div>
+          <div class="mt-1 text-xs text-slate-500">Usage and quote agree</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Matched</span>
+      </div>
+    </li>
+        <li class="border-t border-slate-100 px-4 py-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-medium">EMEA cohort total</div>
+          <div class="mt-1 text-xs text-slate-500">CRM rollup agrees with the objective</div>
+        </div>
+        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Matched</span>
+      </div>
+    </li>
+      </ul>
+    </div>
+  </section>
+</main>
+  <footer class="mt-auto border-t border-slate-200 bg-white px-6 py-3 text-[11px] text-slate-500">
+    Design specimen. Names, counts, and balances are not a live meter, an invoice, or a contract. Product type maps to Atkinson Hyperlegible, Fraunces, and IBM Plex Mono.
+  </footer>
+</div></div>
+</body>
+</html>

@@ -414,12 +414,12 @@
       "class": "platform-service",
       "group": "Spine Fabric / Gateway",
       "runtime": "projection",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Domain projection compiler and view builder."
+      "lifecycle": "active",
+      "notes": "Domain projection compiler, invalidation state, and authoritative Context Bundle assembler."
     },
     {
       "id": "service-core-engine",
@@ -479,11 +479,11 @@
       "class": "platform-service",
       "group": "One Auth / One Access",
       "runtime": "provider-management-mcp",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "MCP interface for identity provider management."
     },
     {
@@ -531,11 +531,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "integration-management-mcp",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Integration Manager MCP endpoint."
     },
     {
@@ -544,11 +544,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "marketplace-installation",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Handles Marketplace app activations and bindings."
     },
     {
@@ -557,11 +557,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "webhook-ingress",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Inbound webhook gateway for third-party events."
     },
     {
@@ -739,12 +739,12 @@
       "class": "platform-service",
       "group": "Automation / Pipelines",
       "runtime": "task-management",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Task creation, assignment, and status updates."
+      "lifecycle": "active",
+      "notes": "Task creation, assignment, scheduling, and status updates."
     },
     {
       "id": "service-normalizer",
@@ -817,12 +817,12 @@
       "class": "platform-service",
       "group": "Intelligence & models",
       "runtime": "schema-ai",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "AI-assisted schema mapping service."
+      "lifecycle": "active",
+      "notes": "Workspace versioned schema authority and AI-assisted schema adaptation service."
     },
     {
       "id": "service-iw-agent-runtime",
@@ -843,12 +843,12 @@
       "class": "platform-service",
       "group": "Agents & Twin",
       "runtime": "twin-orchestrator",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "twin.spineworkspace.com"
       ],
-      "lifecycle": "live-unmanaged",
-      "notes": "Live unmanaged deployment at twin.spineworkspace.com."
+      "lifecycle": "active",
+      "notes": "Cognitive Twin orchestration runtime registered in governed release pipeline."
     },
     {
       "id": "service-agent-registry",
@@ -856,12 +856,12 @@
       "class": "platform-service",
       "group": "Agents & Twin",
       "runtime": "agent-registry",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Registry for role definitions and agent skills."
+      "lifecycle": "active",
+      "notes": "Tenant-scoped registry for agent role definitions and skills."
     },
     {
       "id": "service-admin",

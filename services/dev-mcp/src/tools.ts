@@ -30,6 +30,7 @@ export interface DevTool {
   name: string;
   capability: string;
   tier: Tier;
+  isAlias?: boolean;
   description: string;
   input: z.ZodType;
   run(args: any, context: ToolContext): Promise<unknown>;
@@ -906,6 +907,30 @@ export const TOOLS: DevTool[] = [
     },
   },
 ];
+
+// Canonical orchestration lifecycle aliases expected by host callers (agent_list -> agent_discover, task_delegate -> agent_delegate).
+const DISCOVER_TOOL = TOOLS.find((t) => t.name === "agent_discover")!;
+const DELEGATE_TOOL = TOOLS.find((t) => t.name === "agent_delegate")!;
+TOOLS.push(
+  {
+    name: "agent_list",
+    capability: DISCOVER_TOOL.capability,
+    tier: DISCOVER_TOOL.tier,
+    isAlias: true,
+    description: DISCOVER_TOOL.description,
+    input: DISCOVER_TOOL.input,
+    run: DISCOVER_TOOL.run,
+  },
+  {
+    name: "task_delegate",
+    capability: DELEGATE_TOOL.capability,
+    tier: DELEGATE_TOOL.tier,
+    isAlias: true,
+    description: DELEGATE_TOOL.description,
+    input: DELEGATE_TOOL.input,
+    run: DELEGATE_TOOL.run,
+  }
+);
 
 export function toolByName(name: string): DevTool | undefined {
   return TOOLS.find((tool) => tool.name === name);

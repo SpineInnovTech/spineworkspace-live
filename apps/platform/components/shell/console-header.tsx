@@ -8,6 +8,7 @@ import { Activity, Bot, ChevronDown, HelpCircle, Menu, Search, UserRound } from 
 import { CommandBar, LogoMark, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
+import { WORKSPACE_DOMAIN } from "@/lib/runtime-url-bindings";
 import type { ViewerFacts } from "./console-shell";
 import { OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
 
@@ -81,12 +82,13 @@ export function ConsoleHeader({
     );
   }, [groups, controlGroup, router]);
 
-  const onShell = "text-shell-foreground hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  const onShell = "text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]";
   const initials = viewer.userId.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase();
+  const live = viewer.environment === "production";
 
-  // Shell bar of the scratch-built Figma Make shell (SpineInnovTech/DesignSystem src/App.tsx).
+  // Shell from the UX Pilot Platform Console batch (flagship 0bff10f3): white bar, ink wordmark, brand blue.
   return (
-    <header className="relative z-40 flex h-12 shrink-0 items-center gap-2 bg-shell px-3 text-shell-foreground shadow-md">
+    <header className="relative z-40 flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 text-[#0B1B3A]">
       <button
         id="console-navigation-toggle"
         type="button"
@@ -102,17 +104,36 @@ export function ConsoleHeader({
       <Link
         href="/"
         aria-label="Spine Intelligence Platform home"
-        className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="flex min-w-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-white" aria-hidden="true">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded bg-white ring-1 ring-slate-200" aria-hidden="true">
           <LogoMark size="sm" aria-label="" />
         </span>
         <span className="text-sm font-semibold tracking-tight">SpineWorkspace</span>
-        <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />
-        <span className="hidden truncate text-xs text-white/70 sm:block">
-          Intelligence Platform
+        <span className="text-slate-300" aria-hidden="true">/</span>
+        <span className="hidden truncate text-[13px] font-medium sm:block">
+          {surface === "internal-control" ? "Control Board" : "Platform Console"}
         </span>
+        <span className="sr-only">Intelligence Platform</span>
       </Link>
+      <nav aria-label="Applications" className="hidden items-center gap-1 md:flex">
+        <span aria-current="page" className="rounded bg-[#EFF6FF] px-2 py-1 text-[13px] font-medium text-[#1D4ED8]">Platform</span>
+        <a href={`https://ai.${WORKSPACE_DOMAIN}`} className="rounded px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Agentic Home</a>
+        {viewer.platformOwner ? (
+          <a href={`https://admin.${WORKSPACE_DOMAIN}`} className="rounded px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Admin</a>
+        ) : null}
+      </nav>
+      <span className="hidden items-center gap-2 lg:inline-flex">
+        <span className="inline-flex h-7 max-w-40 items-center gap-1.5 truncate rounded border border-slate-200 px-2 text-[13px]">
+          <span className="flex size-4 shrink-0 items-center justify-center rounded bg-[#1D4ED8] text-[11px] font-bold text-white">{(viewer.tenantId || "O").slice(0, 1).toUpperCase()}</span>
+          <span className="truncate">{viewer.tenantId}</span>
+        </span>
+        <span className="hidden h-7 max-w-40 items-center truncate rounded border border-slate-200 px-2 text-[13px] xl:inline-flex">{viewer.workspaceId}</span>
+        <span className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-[11px] font-medium ${live ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+          <span className={`size-1.5 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden="true" />
+          {live ? "Production" : "Development"}
+        </span>
+      </span>
 
       {surface === "internal-control" ? (
         <PlatformBadge variant="primary" className="hidden lg:inline-flex">Control Board</PlatformBadge>
@@ -122,7 +143,7 @@ export function ConsoleHeader({
         type="button"
         onClick={() => setCommandOpen(true)}
         aria-label="Go to a page (⌘K)"
-        className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-sm border border-white/20 bg-white/5 px-3 text-sm text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:flex"
+        className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-md border border-slate-200 bg-slate-100 px-3 text-[13px] text-slate-500 hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] md:flex"
       >
         <Search className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">Search workspace</span>
@@ -160,13 +181,13 @@ export function ConsoleHeader({
             aria-label="Toggle Twin"
             aria-expanded={twinOpen}
             aria-controls="console-twin"
-            className={`flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium ${twinOpen ? "bg-white/15 text-white" : onShell}`}
+            className={`flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium ${twinOpen ? "bg-[#EFF6FF] text-[#1D4ED8]" : onShell}`}
           >
             <Bot className="size-4" aria-hidden="true" />
             <span className="hidden lg:inline">Twin</span>
           </button>
         ) : null}
-        <span className="contents [&_button]:size-8 [&_button]:rounded-sm [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-shell-foreground [&_button]:shadow-none [&_button:hover]:bg-white/10">
+        <span className="contents [&_button]:size-8 [&_button]:rounded-sm [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-slate-600 [&_button]:shadow-none [&_button:hover]:bg-slate-100">
           <ThemeToggle />
         </span>
         <a
@@ -187,7 +208,7 @@ export function ConsoleHeader({
             className={`flex h-8 items-center gap-2 rounded-sm px-1.5 ${onShell}`}
           >
             <span className="sr-only">{viewer.userId}</span>
-            <span className="flex size-7 items-center justify-center rounded-full bg-white/15 text-[11px] font-semibold" aria-hidden="true">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#EFF6FF] text-[11px] font-semibold text-[#1D4ED8]" aria-hidden="true">
               {initials || <UserRound className="size-4" />}
             </span>
             <span className="hidden text-xs sm:inline">My workspace</span>

@@ -1,0 +1,48 @@
+{
+  "name": "spine-network",
+  "owner": {
+    "name": "Spine InnovTech"
+  },
+  "metadata": {
+    "description": "Full Spine Network skills catalog for multi-host discovery and Skills-over-MCP.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "spine-connectors",
+      "source": "./skills/spine-connectors",
+      "skills": "./",
+      "description": "Verify external application connections and inspect the eight Spine readiness dimensions (Connection, Discovery, Authorization, Execution, Ingestion, Persistence, Continuity, Verification). Use when auditing Integration Manager connections, running live provider probes, or distinguishing catalog listings from verified connections."
+    },
+    {
+      "name": "spine-context",
+      "source": "./skills/spine-context",
+      "skills": "./",
+      "description": "Read and organize verified business context, provider snapshots, and provenance metadata in Spine Fabric and Business Context. Use when inspecting records returned by live reads, mapping accounts/contacts/deals with sourceTool and rawId provenance, or auditing entity coverage and freshness."
+    },
+    {
+      "name": "spine-continuity",
+      "source": "./skills/spine-continuity",
+      "skills": "./",
+      "description": "Coordinate cross-host context handoff and session continuity across Claude, Cursor, Gemini CLI, Codex, ChatGPT, and SpineWorkspace Workbench via IW-Continuity-bridge. Use when resuming multi-host work, inspecting memory retention scopes, or handing off state safely."
+    },
+    {
+      "name": "spine-governance",
+      "source": "./skills/spine-governance",
+      "skills": "./",
+      "description": "Submit governed action proposals to the Human Approval Queue and enforce role-checked decisions without autonomous writes. Use when proposing external mutations (twin.plan / propose_action), checking pending approvals, or auditing approval decisions."
+    },
+    {
+      "name": "spine-network",
+      "source": "./skills/spine-network",
+      "skills": "./",
+      "description": "Core Spine Network MCP bootstrap, OAuth protected-resource discovery, host registration, and multi-host skill installation for Claude Code, Cursor, Codex, and Gemini CLI. Use when connecting an AI host to https://mcp.spineworkspace.com/mcp, checking host authorization status, or adding Spine skills."
+    },
+    {
+      "name": "spine-twin",
+      "source": "./skills/spine-twin",
+      "skills": "./",
+      "description": "Interact with the role-aware Spine Twin across ask, assign, and plan proposal workflows inside SpineWorkspace Workbench and Platform. Use when asking Twin to analyze tenant context, draft governed next steps, or inspect domain-scoped Workbench views."
+    }
+  ]
+}
