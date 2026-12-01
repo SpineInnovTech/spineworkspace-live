@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-02 — Bitbucket Required gates: match CircleCI preconditions
+
+- **CI:** `bitbucket-pipelines.yml` adds disposable **Postgres** service, `SPINE_LOCAL_STORAGE_TEST_OWNED`, full `pnpm exec turbo build` before runtime boundaries, and estate **external-hosting** checks; local mirror `ci:bitbucket` / `scripts/bitbucket/run-required-gates.sh`.
+- **Gateway:** typecheck fixes for projection `interaction` fixture and platform closure authority shape.
+- **Docs:** `bitbucket-ci.md`, Pipeline #5 failure evidence, decommission doc points required gates at Bitbucket.
+
+Proof: `pnpm run test:bitbucket` — pass
+Proof: `pnpm --filter @spineworkspace/gateway typecheck` — pass (after `turbo build --filter=@spineworkspace/contracts`)
+Boundary: `pnpm run ci:bitbucket` not run end-to-end here (no Docker on agent VM); Bitbucket main not pushed (workspace quota).
+Trace: SPINE-OPS
+Evidence: docs/evidence/2026-12-02/bitbucket-pipeline-5-required-gates.md
+
 ## 2026-12-02 — Decommission doc aligned to estate Netlify / Vercel-off policy
 
 - **Ops:** `DECOMMISSION_VERCEL_NETLIFY.md` matches ADR-2026-12-02-01 and explains legacy Vercel/Netlify PR check noise.

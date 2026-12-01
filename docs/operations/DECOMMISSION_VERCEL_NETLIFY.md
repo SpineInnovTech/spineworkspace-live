@@ -7,7 +7,7 @@ GitHub PR checks from **Vercel** and **Netlify** are **not** deploy truth. They 
 
 `pnpm run check:external-hosting` in Netlify estate mode requires `git.deploymentEnabled` all-false in root `vercel.json`, allows only deployable-aligned `apps/*/netlify.toml` (admin today; estate unified when `apps/estate` exists), and **forbids** split configs under `apps/marketing`, `apps/platform`, `apps/agentic-home`, and `apps/docs`. Root `netlify.toml` stays forbidden.
 
-**Required PR gates:** CircleCI and in-repo policy scripts — **not** Vercel/Netlify status names (`get_ci_status` / branch protection should show zero required failures on legacy host checks).
+**Required PR gates:** [Bitbucket Pipelines](bitbucket-ci.md) **Required gates** on `iworg/spineworkspace-live` — **not** GitHub Vercel/Netlify status names. CircleCI is retained for manual release workflows only (see `.circleci/config.yml` header).
 
 ---
 

@@ -5,15 +5,34 @@ image: node:22
 definitions:
   caches:
     pnpm: .pnpm-store
+  services:
+    postgres:
+      image: postgres:16
+      variables:
+        POSTGRES_HOST_AUTH_METHOD: trust
+        POSTGRES_DB: postgres
   steps:
     - step: &required-gates
         name: Required gates
         caches:
           - pnpm
+        services:
+          - postgres
         script:
+          - export SPINE_LOCAL_STORAGE_TEST_OWNED=true
+          - export SPINE_STORAGE_TEST_PORT=5432
+          - export TURBO_TELEMETRY_DISABLED=1
+          - |
+            for i in $(seq 1 30); do
+              if node -e "const n=require('net');const s=n.createConnection(5432,'127.0.0.1',()=>{s.end();process.exit(0)});s.on('error',()=>process.exit(1));"; then
+                break
+              fi
+              sleep 2
+            done
           - corepack enable
           - corepack prepare pnpm@10.4.1 --activate
           - pnpm install --frozen-lockfile
+          - pnpm exec turbo build
           - pnpm run test:repository-boundary
           - pnpm run check:architecture
           - bash scripts/validate/check-runtime-boundaries.sh
@@ -21,6 +40,8 @@ definitions:
           - pnpm --filter @spineworkspace/signals typecheck
           - pnpm --filter @spineworkspace/signals test
           - pnpm run test:governed-chain
+          - pnpm run check:external-hosting
+          - pnpm run test:external-hosting
           - node scripts/validate/check-deployment-policy.mjs
           - node scripts/validate/check-deployment-ownership.mjs
           - node scripts/validate/check-cloudflare-build-bindings.mjs
