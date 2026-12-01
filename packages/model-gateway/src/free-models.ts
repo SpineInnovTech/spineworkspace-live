@@ -68,7 +68,7 @@ export function estimateTokens(request: FreeChatRequest): number {
     (request.maxOutputTokens ?? 1024);
 }
 async function getJson(fetchImpl: Fetch, url: string, init?: RequestInit): Promise<any> {
-  const response = await fetchImpl(url, { ...init, redirect: "error", signal: AbortSignal.timeout(20_000) });
+  const response = await fetchImpl(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(20_000) });
   if (!response.ok) throw new Error(`catalog_http_${response.status}`);
   return response.json();
 }
@@ -163,7 +163,7 @@ export class FreeModelRouter {
       let response: Response;
       try {
         response = await this.fetchImpl(chatUrl(endpoint), {
-          method: "POST", redirect: "error",
+          method: "POST", redirect: "manual",
           headers: { "content-type": "application/json", ...(endpoint.apiKey ? { authorization: `Bearer ${endpoint.apiKey}` } : {}) },
           body: JSON.stringify({ model: candidate.model, messages: request.messages,
             ...(request.tools?.length ? { tools: request.tools } : {}),

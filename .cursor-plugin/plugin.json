@@ -1,0 +1,22 @@
+{
+  "name": "spine-network",
+  "skills": "skills",
+  "mcpServers": ".mcp.json",
+  "description": "Core Spine Network MCP bootstrap, connector readiness, verified Business Context, human-in-the-loop Governance, Cross-Host Continuity, and Role-Aware Twin skills.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Spine InnovTech"
+  },
+  "homepage": "https://spineworkspace.com",
+  "repository": "https://github.com/NirmalPrinceJ/spineplatform",
+  "license": "Apache-2.0",
+  "keywords": [
+    "spineworkspace",
+    "spine-network",
+    "mcp",
+    "context-fabric",
+    "governance",
+    "continuity",
+    "role-aware-twin"
+  ]
+}

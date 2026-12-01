@@ -1,7 +1,12 @@
 import type { BoardSummary } from "@/lib/board-client";
 
+export type PlatformHomeExtendedMetricId =
+  | BoardSummary["id"]
+  | "context-coverage"
+  | "active-twin-sessions";
+
 export type PlatformHomeMetric = {
-  id: BoardSummary["id"];
+  id: PlatformHomeExtendedMetricId;
   label: string;
   /** Board overview value, or `—` when it cannot be read. Never a sample. */
   value: string;
@@ -17,6 +22,16 @@ const KPI_ROWS: { id: BoardSummary["id"]; label: string }[] = [
   { id: "pending-decisions", label: "Pending approvals" },
   { id: "readiness", label: "Activation readiness" },
   { id: "context-freshness", label: "Context freshness" },
+];
+
+/** Extended S026 KPI definitions including Context coverage and Active Twin sessions. */
+export const S026_EXTENDED_KPI_ROWS: ReadonlyArray<{
+  id: PlatformHomeExtendedMetricId;
+  label: string;
+}> = [
+  ...KPI_ROWS,
+  { id: "context-coverage", label: "Context coverage" },
+  { id: "active-twin-sessions", label: "Active Twin sessions" },
 ];
 
 const UNREADABLE = "Not readable right now";
@@ -39,7 +54,26 @@ export function trustedBoardSummariesForKpis(
 
 /** KPIs from the Board overview only. A summary that is missing, denied or unreadable shows a dash. */
 export function platformHomeMetrics(summaries: BoardSummary[] | undefined): PlatformHomeMetric[] {
-  return KPI_ROWS.map(({ id, label }) => {
+  return projectPlatformHomeKpis(KPI_ROWS, summaries);
+}
+
+/**
+ * Extended S026 Platform Home KPIs adding Context coverage and Active Twin sessions
+ * alongside the 5 core Board overview KPIs without fabricating values.
+ */
+export function s026ExtendedPlatformHomeMetrics(
+  summaries: BoardSummary[] | undefined,
+  extraSummaries?: ReadonlyArray<Omit<BoardSummary, "id"> & { id: PlatformHomeExtendedMetricId }>
+): PlatformHomeMetric[] {
+  const merged = extraSummaries ? [...(summaries ?? []), ...extraSummaries] : summaries;
+  return projectPlatformHomeKpis(S026_EXTENDED_KPI_ROWS, merged);
+}
+
+function projectPlatformHomeKpis(
+  rows: ReadonlyArray<{ id: PlatformHomeExtendedMetricId; label: string }>,
+  summaries: ReadonlyArray<Omit<BoardSummary, "id"> & { id: PlatformHomeExtendedMetricId }> | undefined
+): PlatformHomeMetric[] {
+  return rows.map(({ id, label }) => {
     const summary = summaries?.find((row) => row.id === id);
     if (!summary || summary.value === "—" || summary.state === "denied") {
       return { id, label, value: "—", delta: summary?.detail ? shortDetail(summary.detail) : UNREADABLE, tone: "neutral" };

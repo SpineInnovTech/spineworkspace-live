@@ -186,3 +186,6 @@ export * from "./personal-continuity";
 
 // Build and deployment markers (ADR-2026-11-26-02)
 export * from "./build-marker";
+
+// Shared Platform Runtime Projection & Marketplace Provenance Contract
+export * from "./platform-runtime";

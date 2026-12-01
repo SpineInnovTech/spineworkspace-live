@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Stores</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { primary: ["Inter", "sans-serif"] },
+      colors: { spine: "#0176D3" }
+    } } };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+<div class="flex min-h-screen min-w-[1280px]"><aside class="flex w-60 shrink-0 flex-col bg-slate-950">
+  <div class="border-b border-slate-800 px-4 py-4">
+    <div class="flex items-center gap-2">
+      <div class="flex h-8 w-8 items-center justify-center rounded bg-indigo-600 text-sm font-bold tracking-widest text-white">A</div>
+      <div class="text-sm font-semibold text-white">Agentic Home</div>
+    </div>
+    <div class="mt-4 flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-3">
+      <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-700 text-xs font-semibold text-white">MC</div>
+      <div>
+        <div class="text-xs font-semibold text-white">Maya Chen</div>
+        <div class="text-[10px] text-slate-500">RevOps Lead</div>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 px-2 pb-6"><div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Home</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-house w-4 text-center text-[11px] text-slate-500"></i><span>Twin Home</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-sun w-4 text-center text-[11px] text-slate-500"></i><span>Today</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-bullseye w-4 text-center text-[11px] text-slate-500"></i><span>Objectives</span>
+    </div>
+<div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Context</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-building w-4 text-center text-[11px] text-slate-500"></i><span>Business Context</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-book w-4 text-center text-[11px] text-slate-500"></i><span>Knowledge</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] bg-spine text-white">
+      <i class="fa-solid fa-layer-group w-4 text-center text-[11px] text-white"></i><span>Memory Stores</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-clock-rotate-left w-4 text-center text-[11px] text-slate-500"></i><span>Continuity</span>
+    </div>
+<div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Execution</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-file-signature w-4 text-center text-[11px] text-slate-500"></i><span>Proposals</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-check w-4 text-center text-[11px] text-slate-500"></i><span>Approvals</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-rotate-left w-4 text-center text-[11px] text-slate-500"></i><span>Readback</span>
+    </div>
+<div class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-slate-600">Settings</div>
+    <div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-sliders w-4 text-center text-[11px] text-slate-500"></i><span>Memory Preferences</span>
+    </div>
+<div class="flex items-center gap-2 rounded px-3 py-1.5 text-[13px] text-slate-400">
+      <i class="fa-solid fa-key w-4 text-center text-[11px] text-slate-500"></i><span>Permissions</span>
+    </div></nav>
+</aside><div class="flex min-w-0 flex-1 flex-col"><header class="flex items-start justify-between gap-6 border-b border-slate-200 bg-white px-6 py-4">
+  <div>
+    <div class="text-[11px] font-semibold uppercase tracking-wide text-spine">Context · AI-MEM-010</div>
+    <h1 class="mt-1 text-xl font-bold">Memory Stores</h1>
+  </div>
+  <div class="flex items-center gap-2"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-700">Specimen</span><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-sky-50 text-sky-800">Three stores</span></div>
+</header>
+<main class="space-y-4 p-6">
+  <p class="max-w-3xl text-sm text-slate-600">Organization, Personal, and Agentic memory open in one browser. Organization memory is shared in the org. Personal memory stays with the person. Agentic memory is working state and does not become a Book of Records fact.</p>
+  <section class="grid grid-cols-3 gap-3">
+    <article class="rounded-xl border-2 border-spine bg-white p-4">
+      <div class="text-[11px] font-bold uppercase tracking-wide text-spine">Organization</div>
+      <div class="mt-2 text-2xl font-bold">128</div>
+      <p class="mt-1 text-xs text-slate-500">Shared in Northwind Commerce. Selected.</p>
+    </article>
+    <article class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Personal</div>
+      <div class="mt-2 text-2xl font-bold">46</div>
+      <p class="mt-1 text-xs text-slate-500">Private to Maya Chen. Visible in this browser only to her.</p>
+    </article>
+    <article class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Agentic</div>
+      <div class="mt-2 text-2xl font-bold">19</div>
+      <p class="mt-1 text-xs text-slate-500">Twin working notes. Not canonical.</p>
+    </article>
+  </section>
+  <section class="grid grid-cols-[1fr_320px] gap-4">
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <h2 class="text-sm font-semibold">Entries</h2>
+        <div class="text-xs text-slate-500">Store · source · freshness</div>
+      </div>
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+          <tr><th class="px-4 py-2 font-semibold">Entry</th><th class="px-4 py-2 font-semibold">Store</th><th class="px-4 py-2 font-semibold">Source</th><th class="px-4 py-2 font-semibold">Age</th><th class="px-4 py-2 font-semibold">Who can recall</th><th class="px-4 py-2 font-semibold">State</th></tr>
+        </thead>
+        <tbody><tr class="border-t border-slate-100 bg-sky-50">
+      <td class="px-4 py-3 font-medium">EMEA renewal cohort summary</td>
+      <td class="px-4 py-3">Organization</td>
+      <td class="px-4 py-3">CRM</td>
+      <td class="px-4 py-3">4 min</td>
+      <td class="px-4 py-3">Shared with RevOps</td>
+      <td class="px-4 py-3"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Fresh</span></td>
+    </tr><tr class="border-t border-slate-100 ">
+      <td class="px-4 py-3 font-medium">Helix Biotech expansion note</td>
+      <td class="px-4 py-3">Organization</td>
+      <td class="px-4 py-3">Conversation</td>
+      <td class="px-4 py-3">2 h</td>
+      <td class="px-4 py-3">Shared with RevOps</td>
+      <td class="px-4 py-3"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-sky-50 text-sky-800">Recalled</span></td>
+    </tr><tr class="border-t border-slate-100 ">
+      <td class="px-4 py-3 font-medium">INV-7731 contract term</td>
+      <td class="px-4 py-3">Organization</td>
+      <td class="px-4 py-3">Contracts</td>
+      <td class="px-4 py-3">2 days</td>
+      <td class="px-4 py-3">Restricted</td>
+      <td class="px-4 py-3"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-800">Stale</span></td>
+    </tr><tr class="border-t border-slate-100 ">
+      <td class="px-4 py-3 font-medium">Acme escalation pattern</td>
+      <td class="px-4 py-3">Organization</td>
+      <td class="px-4 py-3">Support</td>
+      <td class="px-4 py-3">1 h</td>
+      <td class="px-4 py-3">Shared with RevOps</td>
+      <td class="px-4 py-3"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">Fresh</span></td>
+    </tr><tr class="border-t border-slate-100 ">
+      <td class="px-4 py-3 font-medium">Draft forecast wording</td>
+      <td class="px-4 py-3">Personal</td>
+      <td class="px-4 py-3">You</td>
+      <td class="px-4 py-3">18 min</td>
+      <td class="px-4 py-3">Only you</td>
+      <td class="px-4 py-3"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-sky-50 text-sky-800">Private</span></td>
+    </tr><tr class="border-t border-slate-100 ">
+      <td class="px-4 py-3 font-medium">Working comparison of two quotes</td>
+      <td class="px-4 py-3">Agentic</td>
+      <td class="px-4 py-3">Twin</td>
+      <td class="px-4 py-3">9 min</td>
+      <td class="px-4 py-3">Working state</td>
+      <td class="px-4 py-3"><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-700">Not canonical</span></td>
+    </tr></tbody>
+      </table>
+    </div>
+    <aside class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Inspector</div>
+      <h2 class="mt-2 text-base font-bold">EMEA renewal cohort summary</h2>
+      <dl class="mt-4 space-y-2 text-sm">
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">Store</dt><dd>Organization</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">Source</dt><dd>CRM</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">Freshness</dt><dd>4 min</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">Retention</dt><dd>90 days</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">Recall</dt><dd>RevOps and Twin</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">Canonical</dt><dd>No</dd></div>
+      </dl>
+      <p class="mt-4 text-xs leading-5 text-slate-600">Recall reads this entry. A retention change is a proposal. This frame does not delete the store.</p>
+      <div class="mt-4 flex flex-col gap-2">
+        <button class="rounded-lg bg-spine px-3 py-2 text-sm font-semibold text-white" type="button">Recall</button>
+        <button class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" type="button">Propose retention change</button>
+      </div>
+    </aside>
+  </section>
+</main>
+  <footer class="mt-auto border-t border-slate-200 bg-white px-6 py-3 text-[11px] text-slate-500">
+    Design specimen. Names, counts, and balances are not a live meter, an invoice, or a contract. Product type maps to Atkinson Hyperlegible, Fraunces, and IBM Plex Mono.
+  </footer>
+</div></div>
+</body>
+</html>

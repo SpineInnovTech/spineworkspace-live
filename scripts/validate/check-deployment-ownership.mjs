@@ -289,7 +289,13 @@ export function validateOwnership(manifest, repo) {
           fail(
             `${deployer.id}: ${target} accepts only the central release path (primary, fallback, bootstrap, legacy or retired)`
           );
-        if (deployer.trigger === "push" && deployer.status !== "retired")
+        const prodBindings = bindings.filter((binding) => binding.environment === "prod");
+        const isGatedWorkersBuilds =
+          deployer.id === "cloudflare-workers-builds" &&
+          deployer.platform === "cloudflare" &&
+          prodBindings.length > 0 &&
+          prodBindings.every((binding) => /\bupload\b/.test(binding.deployCommand ?? ""));
+        if (deployer.trigger === "push" && deployer.status !== "retired" && !isGatedWorkersBuilds)
           fail(`${deployer.id}: ${target} cannot be published automatically on push`);
       }
       const primaries = laneDeployers.filter((deployer) => deployer.status === "primary");

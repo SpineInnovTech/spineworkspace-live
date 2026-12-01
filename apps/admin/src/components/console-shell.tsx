@@ -47,7 +47,7 @@ export function ConsoleShell({
             Spine InnovTech
           </p>
           <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Platform Console
+            Platform Admin
           </p>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 py-4">

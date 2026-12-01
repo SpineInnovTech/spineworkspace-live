@@ -42,12 +42,12 @@ const PRE_WIRED: PreWiredRegistration[] = [
       healthEndpoint: "/health",
       capabilities: [
         {
-          name: "provider.list",
+          name: "providers.list",
           version: "1.0.0",
           description: "List all registered provider backends",
         },
         {
-          name: "provider.health",
+          name: "providers.health",
           version: "1.0.0",
           description: "Check health of a specific provider backend",
         },

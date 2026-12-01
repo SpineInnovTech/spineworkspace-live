@@ -18,6 +18,13 @@ import {
 } from "@spineworkspace/operator-auth/support-access";
 import { loadIncidentTrace } from "@/lib/surfaces/incident-trace";
 import { SURFACE_BY_ID } from "@/lib/surfaces/registry";
+import {
+  buildAdminMonitorRuntimeSnapshot,
+  PLATFORM_RUNTIME_CONTRACT_VERSION,
+  SPINE_MARKETPLACE_REPO_URL,
+} from "@/lib/estate/monitor-runtime";
+
+export { PLATFORM_RUNTIME_CONTRACT_VERSION, SPINE_MARKETPLACE_REPO_URL };
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -57,6 +64,13 @@ async function handleGet(request: Request, segments: string[]): Promise<Response
       },
       support,
     });
+  }
+
+  // ── Runtime & Monitor Sync ────────────────────────────────────────────────
+  if (segments.length === 1 && segments[0] === "runtime") {
+    const denial = requireScope(resolution, "estate:read");
+    if (denial) return denialResponse(denial);
+    return json(await buildAdminMonitorRuntimeSnapshot());
   }
 
   // ── Incident trace ────────────────────────────────────────────────────────

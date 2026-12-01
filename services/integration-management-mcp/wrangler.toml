@@ -43,6 +43,7 @@ secret_name = "SERVICE_SECRET"
 # customer-zero profile. Deploys as spineworkspace-integration-management-mcp-test
 # and is the INTEGRATION_MANAGEMENT target for spineworkspace-mcp-pool-test.
 [env.test]
+name = "spineworkspace-integration-management-mcp-test"
 vars = { ENVIRONMENT = "test" }
 # env.test uses plain Worker secrets (wrangler secret put). The secrets-store
 # bindings below do not resolve at runtime under wrangler 4.76 beta — store

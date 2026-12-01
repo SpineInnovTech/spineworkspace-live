@@ -42,6 +42,22 @@ export type DomainAppId =
 /** How an app reaches customers. Only the unified runtime exists today. */
 export type DomainAppDelivery = "unified-runtime" | "independent";
 
+/** Template family for remixing standalone domain human workbenches. */
+export type WorkbenchTemplateId = "account-success-tam" | "business-intelligence";
+
+export interface DomainRemixBlueprint {
+  readonly template: WorkbenchTemplateId;
+  /** Target standalone workbench repo (only customer-success exists as active consumer today). */
+  readonly workbenchRepository: string;
+  readonly repositoryStatus: "active" | "planned";
+  /** Canonical hostname when surfaced independently or via unified Solution Entry. */
+  readonly targetHost: string;
+  /** Core Unified MCP Registry capabilities consumed via `@spineworkspace/sdk` (`spine.invoke`). */
+  readonly registeredCapabilities: readonly string[];
+  /** Shared Platform capabilities surfaced inside the workbench Platform Drawer / links. */
+  readonly platformCapabilities: readonly string[];
+}
+
 export interface DomainApp {
   readonly id: DomainAppId;
   readonly title: string;
@@ -58,7 +74,28 @@ export interface DomainApp {
   /** Domain packages under `packages/workbenches/src`. Empty means none exists yet. */
   readonly domainPackages: readonly string[];
   readonly delivery: DomainAppDelivery;
+  readonly remixBlueprint: DomainRemixBlueprint;
 }
+
+const SHARED_PLATFORM_CAPABILITIES: readonly string[] = [
+  "integration.list",
+  "connector.catalog.list",
+  "capability.activate",
+  "mcp.pool.list",
+  "host.connections.list",
+  "schema.adaptive.get",
+];
+
+const SHARED_CORE_WORKBENCH_CAPABILITIES: readonly string[] = [
+  "governance.approvals.list",
+  "governance.approvals.decide",
+  "twin.session.create",
+  "twin.propose",
+  "knowledge.search",
+  "continuity.context.get",
+  "work.items.list",
+  "work.items.create",
+];
 
 export const DOMAIN_APPS: readonly DomainApp[] = [
   {
@@ -70,6 +107,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["founderops", "founder"],
     domainPackages: ["founder"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "business-intelligence",
+      workbenchRepository: "SpineInnovTech/workbench-executive",
+      repositoryStatus: "planned",
+      targetHost: "founderops.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "sales",
@@ -80,6 +125,19 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["sales"],
     domainPackages: ["sales"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "account-success-tam",
+      workbenchRepository: "SpineInnovTech/workbench-sales",
+      repositoryStatus: "planned",
+      targetHost: "sales.spineworkspace.com",
+      registeredCapabilities: [
+        "account.context.get",
+        "account.portfolio.list",
+        "account.risks.list",
+        ...SHARED_CORE_WORKBENCH_CAPABILITIES,
+      ],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "revenue-operations",
@@ -90,6 +148,18 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["revops"],
     domainPackages: ["revops"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "account-success-tam",
+      workbenchRepository: "SpineInnovTech/workbench-revops",
+      repositoryStatus: "planned",
+      targetHost: "revops.spineworkspace.com",
+      registeredCapabilities: [
+        "account.portfolio.list",
+        "account.risks.list",
+        ...SHARED_CORE_WORKBENCH_CAPABILITIES,
+      ],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "customer-success",
@@ -100,6 +170,21 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["account-success", "cs", "technical-account-success"],
     domainPackages: ["account-success", "cs", "technical-account-success"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "account-success-tam",
+      workbenchRepository: "NirmalPrinceJ/account-success",
+      repositoryStatus: "active",
+      targetHost: "cs.spineworkspace.com",
+      registeredCapabilities: [
+        "account.context.get",
+        "account.portfolio.list",
+        "account.health.get",
+        "account.success_plan.get",
+        "account.risks.list",
+        ...SHARED_CORE_WORKBENCH_CAPABILITIES,
+      ],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "customer-support",
@@ -110,6 +195,18 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["support", "service"],
     domainPackages: ["support"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "account-success-tam",
+      workbenchRepository: "SpineInnovTech/workbench-support",
+      repositoryStatus: "planned",
+      targetHost: "support.spineworkspace.com",
+      registeredCapabilities: [
+        "account.context.get",
+        "account.risks.list",
+        ...SHARED_CORE_WORKBENCH_CAPABILITIES,
+      ],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "marketing",
@@ -120,6 +217,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["marketing", "content", "campaigns", "brandstore"],
     domainPackages: ["marketing", "campaigns", "brandstore"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "account-success-tam",
+      workbenchRepository: "SpineInnovTech/workbench-marketing",
+      repositoryStatus: "planned",
+      targetHost: "marketing.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "finance",
@@ -130,6 +235,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["finance"],
     domainPackages: ["finance"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "business-intelligence",
+      workbenchRepository: "SpineInnovTech/workbench-finance",
+      repositoryStatus: "planned",
+      targetHost: "finance.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "operations",
@@ -140,6 +253,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["operations", "ops", "businessops"],
     domainPackages: ["operations", "ops"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "business-intelligence",
+      workbenchRepository: "SpineInnovTech/workbench-operations",
+      repositoryStatus: "planned",
+      targetHost: "operations.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "product",
@@ -150,6 +271,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["product"],
     domainPackages: ["product"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "business-intelligence",
+      workbenchRepository: "SpineInnovTech/workbench-product",
+      repositoryStatus: "planned",
+      targetHost: "product.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "engineering",
@@ -160,6 +289,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["productengineering", "engineering"],
     domainPackages: ["engineering"],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "business-intelligence",
+      workbenchRepository: "SpineInnovTech/workbench-engineering",
+      repositoryStatus: "planned",
+      targetHost: "engineering.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "people",
@@ -170,6 +307,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["humanresources"],
     domainPackages: [],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "account-success-tam",
+      workbenchRepository: "SpineInnovTech/workbench-people",
+      repositoryStatus: "planned",
+      targetHost: "people.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "legal",
@@ -180,6 +325,17 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: ["legal"],
     domainPackages: [],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "account-success-tam",
+      workbenchRepository: "SpineInnovTech/workbench-legal",
+      repositoryStatus: "planned",
+      targetHost: "legal.spineworkspace.com",
+      registeredCapabilities: [
+        "account.context.get",
+        ...SHARED_CORE_WORKBENCH_CAPABILITIES,
+      ],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
   {
     id: "platform-administration",
@@ -190,6 +346,14 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     projections: [],
     domainPackages: [],
     delivery: "unified-runtime",
+    remixBlueprint: {
+      template: "business-intelligence",
+      workbenchRepository: "SpineInnovTech/spineworkspace-live",
+      repositoryStatus: "active",
+      targetHost: "platform.spineworkspace.com",
+      registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
+      platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
+    },
   },
 ];
 
