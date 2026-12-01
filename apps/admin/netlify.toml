@@ -1,0 +1,10 @@
+# Netlify site base directory must be `apps/admin`. See docs/operations/netlify-frontend-estate.md
+
+[build]
+  command = "cd ../.. && corepack enable && pnpm install --frozen-lockfile && pnpm exec turbo run build --filter=@spineworkspace/admin^... && pnpm run build"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "22"

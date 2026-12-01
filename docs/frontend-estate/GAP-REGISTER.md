@@ -22,6 +22,13 @@ States: `open` | `platform-debt` | `backend` | `blocked-o6` | `closed`
 | PD-PROVIDER | Composio / HubSpot authorization flows | `apps/platform` integrate paths | Same |
 | PD-CUST-OP | Customer `operator` board role | `board/policy.ts`, `surfaces.ts` | UI hide only; gateway enforces; not Admin `operator_*` |
 
+## Hosting / previews
+
+| ID | Item | Status |
+|---|---|---|
+| G-HOST-NETLIFY-UI | Link six Netlify sites (base `apps/*`) on SpineInnovTech team; unlink legacy `integratewise*` | **open** (org UI; configs in repo per ADR-2026-12-01-02) |
+| G-HOST-VERCEL-NOISE | Vercel checks from blocked/legacy projects | **platform-debt** — `vercel.json` Git deploy off; unlink stale Vercel GitHub app projects |
+
 ## Package / overlap
 
 | ID | Item | Action |

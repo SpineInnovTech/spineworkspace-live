@@ -33,18 +33,34 @@ test("fails when Git deployment is disabled", async () => {
   assert.ok(violations.some((v) => v.includes("dev/main-only automatic Git deployments")));
 });
 
-test("fails when netlify.toml is present", async () => {
+test("fails when root netlify.toml is present", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "hosting-bindings-"));
   await writeFile(
     path.join(root, "vercel.json"),
-    JSON.stringify({ git: { deploymentEnabled: { "**": false, main: true, dev: true } } }),
+    JSON.stringify({ git: { deploymentEnabled: { "**": false, main: false, dev: false } } }),
     "utf8"
   );
   await writeFile(path.join(root, "netlify.toml"), "[build]\n", "utf8");
   await mkdir(path.join(root, ".github", "workflows"), { recursive: true });
 
   const violations = await checkExternalHostingBindings(root);
-  assert.ok(violations.some((v) => v.includes("netlify.toml")));
+  assert.ok(violations.some((v) => v.includes("repository root")));
+});
+
+test("passes Netlify estate mode when Vercel Git is fully disabled", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "hosting-bindings-"));
+  await writeFile(
+    path.join(root, "vercel.json"),
+    JSON.stringify({ git: { deploymentEnabled: { "**": false, main: false, dev: false } } }),
+    "utf8"
+  );
+  await mkdir(path.join(root, "apps", "platform"), { recursive: true });
+  await writeFile(path.join(root, "apps", "platform", "netlify.toml"), "[build]\n", "utf8");
+  await mkdir(path.join(root, ".github", "workflows"), { recursive: true });
+  await writeFile(path.join(root, ".github", "workflows", "ci.yml"), "on:\n  push:\njobs:\n  x:\n    steps: []\n", "utf8");
+
+  const violations = await checkExternalHostingBindings(root);
+  assert.deepEqual(violations, []);
 });
 
 for (const [name, deploymentEnabled] of [

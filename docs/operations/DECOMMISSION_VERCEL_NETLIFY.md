@@ -1,7 +1,7 @@
 # Decommission Vercel and Netlify for `spineworkspace-live`
 
 **Trace:** SPINE-OPS  
-**Status:** Netlify stays disconnected. The root Vercel project deploys from Git.
+**Status (updated 2026-12-01):** **Frontend estate Git previews** use per-app Netlify ([ADR-2026-12-01-02](../canonical/adr/ADR-2026-12-01-02-frontend-estate-netlify-git-host.md)). Vercel Git auto-deploy is **off**. **Legacy** org-wide Netlify sites (`integratewise*`) must still be unlinked. Production frontends publish via Cloudflare, not Netlify.
 
 > **2026-11-03.** `git.deploymentEnabled` is `true` for `spineinnovtech-4270/spineworkspace-live`. Marketing, Web, and the private Vercel gateway transport deploy from the linked repository. `main` is production. Cloudflare Workers remain the backend publish path. The full-backend migration plan stays unselected. See [vercel-services.md](vercel-services.md).
 

@@ -1,7 +1,7 @@
 # §13 Progress report — frontend estate
 
 **Report date:** 2026-12-01
-**Phase completed this run:** **P0** + partial **P3/P4** (canonical gaps: billing surfaces, docs API/pairing)
+**Phase completed this run:** **P0** + partial **P3/P4** + **hosting:** Netlify estate configs (ADR-2026-12-01-02)
 **Make / Figma:** not accessed on this run — no UI port, no Make compile.
 
 | App | UI implemented | Backend connected | Build verified (Make / CI) | Deployed URL | Live auth verification | Blocked |

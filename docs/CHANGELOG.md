@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-01 — Frontend estate: Netlify Git previews (Vercel Git off)
+
+- **ADR-2026-12-01-02:** Six apps carry `netlify.toml`; `vercel.json` disables all Git auto-deploy.
+- **Ops:** `docs/operations/netlify-frontend-estate.md`; decommission doc status updated (legacy `integratewise*` sites still require org unlink).
+- **Policy:** `check:external-hosting` allows `apps/*/netlify.toml`, forbids root `netlify.toml`.
+
+Proof: `pnpm run test:external-hosting` — pass
+Proof: `pnpm run check:external-hosting` — pass
+Boundary: Netlify dashboard site wiring not performed in-repo; production still Cloudflare.
+Trace: SPINE-OPS, SPINE-UI
+
 ## 2026-12-01 — ADR: One Auth = Clerk migration; gateway Clerk allowlist hardened
 
 - **ADR-2026-12-01-01** supersedes Neon-only sign-in decisions in ADR-2026-11-27-01 and ADR-2026-11-03-01; retains `app.tenant_id`; defines migration M1–M7 (membership, operators, MCP consent, Neon retirement).
