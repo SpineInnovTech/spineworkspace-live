@@ -1,0 +1,36 @@
+# Required gates for iworg/spineworkspace-live.
+# This pipeline does not publish. Production upload stays a separate manual action.
+image: node:22
+
+definitions:
+  caches:
+    pnpm: .pnpm-store
+  steps:
+    - step: &required-gates
+        name: Required gates
+        caches:
+          - pnpm
+        script:
+          - corepack enable
+          - corepack prepare pnpm@10.4.1 --activate
+          - pnpm install --frozen-lockfile
+          - pnpm run test:repository-boundary
+          - pnpm run check:architecture
+          - bash scripts/validate/check-runtime-boundaries.sh
+          - bash scripts/validate/check-web-authority.sh
+          - pnpm --filter @spineworkspace/signals typecheck
+          - pnpm --filter @spineworkspace/signals test
+          - pnpm run test:governed-chain
+          - node scripts/validate/check-deployment-policy.mjs
+          - node scripts/validate/check-deployment-ownership.mjs
+          - node scripts/validate/check-cloudflare-build-bindings.mjs
+
+pipelines:
+  default:
+    - step: *required-gates
+  pull-requests:
+    "**":
+      - step: *required-gates
+  custom:
+    required-gates:
+      - step: *required-gates
