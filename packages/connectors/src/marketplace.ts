@@ -17,6 +17,15 @@ import {
   CURATED_MCP_SERVERS,
   type CuratedConnector,
 } from "./curated-catalog";
+export {
+  SPINE_PLATFORM_MCP_URL,
+  VERIFIED_DYNAMIC_OAUTH_HOSTS,
+  CustomerByoAgentRegistrationSchema,
+  buildCustomerByoAgentRegistration,
+  findVerifiedDynamicHostByClientId,
+  type CustomerByoAgentRegistrationSpec,
+  type DynamicOAuthHostClient,
+} from "./dynamic-hosts";
 
 export const MARKETPLACE_VERSION = "spine-marketplace.v1" as const;
 

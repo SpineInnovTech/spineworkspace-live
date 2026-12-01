@@ -2209,8 +2209,6 @@ const handler = {
         { name: "bff", binding: "BFF", fetcher: env.BFF },
         { name: "webhook-ingress", binding: "WEBHOOK_INGRESS", fetcher: env.WEBHOOK_INGRESS },
         { name: "folder-watcher", binding: "FOLDER_WATCHER", fetcher: env.FOLDER_WATCHER },
-
-        { name: "hub-controller", binding: "HUB_CONTROLLER", fetcher: env.HUB_CONTROLLER },
       ];
 
       const results = await Promise.all(
@@ -2679,6 +2677,30 @@ const handler = {
         authHeader = `Bearer ${tokenParam}`;
       }
     }
+    const isRetiredLegacyAuthPath =
+      path === "/api/auth/register" ||
+      path === "/api/auth/login" ||
+      path === "/api/auth/register/" ||
+      path === "/api/auth/login/" ||
+      path === "/api/auth/me";
+
+    if (isRetiredLegacyAuthPath) {
+      if (request.method === "OPTIONS") {
+        return corsPreflight(request, allowedOrigins, { credentials: true });
+      }
+      return withAllowlistedCors(
+        new Response(
+          JSON.stringify({
+            error: "legacy_auth_retired",
+            message: "Legacy Hub Controller auth routes are retired. Use Neon Auth / One Auth at /api/v1/auth/*.",
+          }),
+          { status: 410, headers: { "Content-Type": "application/json" } }
+        ),
+        request,
+        allowedOrigins
+      );
+    }
+
     const isAuthApiPath =
       path === "/api/v1/auth/signup" ||
       path === "/api/v1/auth/login" ||
@@ -2686,11 +2708,6 @@ const handler = {
       path === "/api/v1/auth/login/" ||
       path === "/api/v1/auth/me" ||
       path === "/api/v1/auth/update" ||
-      path === "/api/auth/register" ||
-      path === "/api/auth/login" ||
-      path === "/api/auth/register/" ||
-      path === "/api/auth/login/" ||
-      path === "/api/auth/me" ||
       // Social OAuth (Google/GitHub) start + callback — public browser navigations.
       /^\/api\/v1\/auth\/oauth\/(google|github)\/(start|callback)$/.test(path);
     const isPublicAuthRoute =

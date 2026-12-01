@@ -1,0 +1,25 @@
+{
+  "manifestVersion": "spineworkspace-frontend-environment.v1",
+  "recorded": "2026-12-02",
+  "experience": "Human Workbench",
+  "tool": "repository",
+  "project": {
+    "name": "human-workbench",
+    "note": "Independently servable Human Workbench. Presentation only. Platform authority stays in this repository."
+  },
+  "repository": {
+    "github": "SpineInnovTech/human-workbench",
+    "branch": "main",
+    "note": "Consumes SpineInnovTech/spineworkspace-live through spineworkspace-frontend-pairing.v1. No local identity, database, connector platform, MCP registry, or Twin runtime."
+  },
+  "platform": {
+    "repository": "SpineInnovTech/spineworkspace-live",
+    "ref": "main",
+    "commit": "8e774a4e22bf20918067afe293a55006597fe913",
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "platformContract": "spineworkspace-platform-contract.v2",
+    "pairingProfile": "spineworkspace-frontend-pairing.v1",
+    "identityHandoff": "one-auth-session",
+    "browserCallsGateway": false
+  }
+}

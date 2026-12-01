@@ -21,7 +21,7 @@ export function DenialScreen({ denial }: { denial: OperatorDenial }) {
     <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center gap-4 px-6 py-16">
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          Spine InnovTech · Platform Console
+          Spine InnovTech · Platform Admin
         </p>
         <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground">
           {heading}
@@ -35,7 +35,7 @@ export function DenialScreen({ denial }: { denial: OperatorDenial }) {
       <Panel title="Why this is separate from your product account">
         <div className="space-y-2 text-sm leading-6 text-muted-foreground">
           <p>
-            The Platform Console is an internal operations surface. It resolves an operator grant
+            Platform Admin is an internal operations surface. It resolves an operator grant
             from the verified identity record on the server, before any estate data is read.
           </p>
           <p>

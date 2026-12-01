@@ -225,7 +225,6 @@ inbound	scripts/run-live-partner-journey-staging.mjs	apps/web/app/api/capability
 inbound	scripts/run-live-partner-journey-staging.mjs	apps/web/app/api/capability/execute/route.ts
 inbound	scripts/run-live-partner-journey-staging.mjs	apps/web/app/api/capability/prepare/route.ts
 inbound	scripts/run-live-partner-journey-staging.mjs	apps/web/lib/capability/receipt-verifier.ts
-inbound	scripts/test-challenger-11-2-adversarial.mjs	apps/web/lib/capability/receipt-verifier.ts
 inbound	scripts/smoke/verify-cross-host-continuity-transaction.mjs	apps/web/app/api/capability/approve/route.ts
 inbound	scripts/smoke/verify-cross-host-continuity-transaction.mjs	apps/web/app/api/capability/execute/route.ts
 inbound	scripts/smoke/verify-cross-host-continuity-transaction.mjs	apps/web/app/api/capability/prepare/route.ts
@@ -264,6 +263,7 @@ inbound	scripts/smoke/verify-user-lifecycle-journey.mjs	apps/web/app/api/onboard
 inbound	scripts/smoke/verify-user-lifecycle-journey.mjs	apps/web/app/api/onboarding/start-workspace/route.ts
 inbound	scripts/smoke/verify-user-lifecycle-journey.mjs	apps/web/app/api/twin/work/route.ts
 inbound	scripts/smoke/verify-user-lifecycle-journey.mjs	apps/web/app/api/workbench/tool/[tool]/route.ts
+inbound	scripts/test-challenger-11-2-adversarial.mjs	apps/web/lib/capability/receipt-verifier.ts
 inbound	tests/mcp-bridge-and-proxy.challenge.test.ts	apps/web/app/api/mcp/openapi.json/route
 inbound	tests/mcp-bridge-and-proxy.challenge.test.ts	apps/web/app/api/mcp/route
 inbound	tools/workbench-integration/coverage-reconcile.ts	apps/web/components/l1/domain-view-runtime-index

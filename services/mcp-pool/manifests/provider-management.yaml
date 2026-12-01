@@ -13,11 +13,11 @@ healthEndpoint: /health
 
 capabilities:
   # Provider management
-  - name: provider.list
+  - name: providers.list
     version: 1.0.0
     description: List all registered provider backends
 
-  - name: provider.health
+  - name: providers.health
     version: 1.0.0
     description: Check health of a specific provider backend
 
@@ -54,6 +54,14 @@ capabilities:
   - name: connections.status
     version: 1.0.0
     description: Check connection status
+
+  - name: connections.invoke
+    version: 1.0.0
+    description: Invoke an external API through an existing connection
+
+  - name: connections.health
+    version: 1.0.0
+    description: Check health of a connection
 
   # OAuth flow
   - name: oauth.start

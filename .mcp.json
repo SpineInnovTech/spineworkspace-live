@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "spine-network": {
+      "type": "http",
+      "url": "https://mcp.spineworkspace.com/mcp"
+    },
     "iw-spine": {
       "type": "http",
       "url": "https://mcp.spineworkspace.com/mcp"
@@ -30,6 +34,10 @@
     "deepwiki": {
       "type": "http",
       "url": "https://mcp.deepwiki.com/mcp"
+    },
+    "Figma": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
     },
     "filesystem": {
       "type": "stdio",

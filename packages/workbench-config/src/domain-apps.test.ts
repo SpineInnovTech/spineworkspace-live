@@ -95,4 +95,13 @@ describe("thirteen domain apps (ADR-2026-11-17-01)", () => {
       { id: "platform-administration", missing: ["entry", "domain-package"] },
     ]);
   });
+
+  it("declares capability-first remix blueprints for all 13 domain apps", () => {
+    expect(DOMAIN_APPS.every((app) => app.remixBlueprint.registeredCapabilities.length >= 8)).toBe(true);
+    expect(DOMAIN_APPS.every((app) => app.remixBlueprint.platformCapabilities.includes("integration.list"))).toBe(true);
+    const cs = DOMAIN_APPS.find((app) => app.id === "customer-success");
+    expect(cs?.remixBlueprint.workbenchRepository).toBe("NirmalPrinceJ/account-success");
+    expect(cs?.remixBlueprint.repositoryStatus).toBe("active");
+    expect(cs?.remixBlueprint.template).toBe("account-success-tam");
+  });
 });

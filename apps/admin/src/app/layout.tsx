@@ -51,7 +51,7 @@ const plexMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Spine InnovTech Platform Console",
+  title: "Spine InnovTech Platform Admin",
   description:
     "Internal operations console for the Spine InnovTech platform: fleet, tenant and runtime operations with server-side operator authority.",
   robots: { index: false, follow: false },

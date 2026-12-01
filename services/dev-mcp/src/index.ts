@@ -179,7 +179,14 @@ async function handleInvoke(request: Request, env: Env): Promise<Response> {
   const candidates = toolsForCapability(capability);
   if (candidates.length === 0)
     return Response.json({ error: "capability_not_found" }, { status: 404, headers: NO_STORE });
-  const toolName = args.tool ?? (candidates.length === 1 ? candidates[0].name : undefined);
+  const primaryCandidates = candidates.filter((tool) => !tool.isAlias);
+  const toolName =
+    args.tool ??
+    (candidates.length === 1
+      ? candidates[0].name
+      : primaryCandidates.length === 1
+        ? primaryCandidates[0].name
+        : undefined);
   if (!toolName || !candidates.some((tool) => tool.name === toolName))
     return Response.json(
       { error: "tool_required", tools: candidates.map((tool) => tool.name) },

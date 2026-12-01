@@ -58,4 +58,5 @@ export * from "./tenant-authority";
 export * from "./tenant-membership";
 export * from "./neon-auth";
 export * from "./memory-planes";
+export * from "./multimodal-fabric";
 export { z } from "zod";

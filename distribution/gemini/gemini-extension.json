@@ -1,0 +1,11 @@
+{
+  "name": "spine-network",
+  "version": "0.1.0",
+  "description": "Spine Network MCP, connector readiness, verified business context, governance approvals, continuity bridge, and role-aware Twin extension for Gemini CLI.",
+  "contextFileName": "agentsmd/AGENTS.md",
+  "mcpServers": {
+    "spine-network": {
+      "httpUrl": "https://mcp.spineworkspace.com/mcp"
+    }
+  }
+}

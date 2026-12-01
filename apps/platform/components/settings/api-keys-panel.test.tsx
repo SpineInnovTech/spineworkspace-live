@@ -40,8 +40,38 @@ const inventory = () => ({
   truncated: false,
   records,
 });
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return [...store.keys()][index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+}
+
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  if (typeof globalThis.localStorage?.length !== "number") {
+    vi.stubGlobal("localStorage", createMemoryStorage());
+  }
+  if (typeof globalThis.sessionStorage?.length !== "number") {
+    vi.stubGlobal("sessionStorage", createMemoryStorage());
+  }
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
