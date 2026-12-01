@@ -47,12 +47,108 @@ function Fact({ value }: { value?: string }) {
   return <span className="inline-flex items-center gap-1.5 font-medium"><CircleHelp aria-hidden className="size-3.5 text-muted-foreground"/>Not verified</span>;
 }
 function label(value?: string) { const v=value?.trim(); return v ? v.replace(/_/g," ").replace(/^./, c=>c.toUpperCase()) : "Not checked"; }
-export function ConnectionRegistryTable({ rows }: { rows: readonly BoardRow[] }) {
-  return <div className="space-y-2"><div className="overflow-x-auto rounded-lg border bg-card shadow-sm"><table className="w-full min-w-[56rem] text-sm leading-6">
-    <caption className="sr-only">Governed connections. Authorization and every lifecycle fact are reported separately.</caption>
-    <thead className="border-b bg-muted/40"><tr><th className={`${consoleFieldLabelClass} px-3 py-2 text-left`}>Connection</th><th className={`${consoleFieldLabelClass} px-3 py-2 text-left`}>Authorization</th>{FACTS.map(([key,name])=><th key={key} className={`${consoleFieldLabelClass} px-3 py-2 text-left`}>{name}</th>)}<th><span className="sr-only">Review</span></th></tr></thead>
-    <tbody>{rows.map(row => { const name=row.cells.connection||row.id; return <tr key={row.id} className="border-b align-top last:border-0"><th scope="row" className="px-3 py-2.5 text-left font-normal"><strong className="block">{name}</strong><span className="block text-xs text-muted-foreground">{row.cells.provider||"Provider not reported"}</span>{row.cells.reference?<span className="block font-mono text-[11px] text-muted-foreground">{row.cells.reference}</span>:null}</th><td className="px-3 py-2.5"><StatusPill tone={row.tone??"neutral"} contrast="aa">{label(row.cells.authorization)}</StatusPill></td>{FACTS.map(([key])=><td key={key} className="px-3 py-2.5"><Fact value={row.cells[key]}/></td>)}<td className="px-3 py-2.5"><Button asChild variant="link" className="h-auto px-0"><Link href={row.href||`/integrate/connections/${encodeURIComponent(row.id)}`}>Review<span className="sr-only"> {name}</span><ArrowUpRight aria-hidden className="size-4"/></Link></Button></td></tr>; })}</tbody>
-  </table></div><p className="text-xs leading-5 text-muted-foreground">Health, granted scopes, evidence source and observation time are reported on connection detail. This list does not infer them.</p></div>;
+export function ConnectionRegistryTable({
+  rows,
+  selectedId,
+  onSelect,
+}: {
+  rows: readonly BoardRow[];
+  selectedId?: string;
+  onSelect?: (id: string) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="overflow-x-auto rounded-lg border bg-card shadow-sm">
+        <table className="w-full min-w-[56rem] text-sm leading-6">
+          <caption className="sr-only">
+            Governed connections. Authorization and every lifecycle fact are reported separately.
+          </caption>
+          <thead className="border-b bg-muted/40">
+            <tr>
+              <th className={`${consoleFieldLabelClass} px-3 py-2 text-left`}>Connection</th>
+              <th className={`${consoleFieldLabelClass} px-3 py-2 text-left`}>Authorization</th>
+              {FACTS.map(([key, name]) => (
+                <th key={key} className={`${consoleFieldLabelClass} px-3 py-2 text-left`}>
+                  {name}
+                </th>
+              ))}
+              <th>
+                <span className="sr-only">Review</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const name = row.cells.connection || row.id;
+              const selected = selectedId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`border-b align-top last:border-0 ${selected ? "bg-muted/50" : ""} ${onSelect ? "cursor-pointer" : ""}`}
+                  onClick={onSelect ? () => onSelect(row.id) : undefined}
+                  onKeyDown={
+                    onSelect
+                      ? (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onSelect(row.id);
+                          }
+                        }
+                      : undefined
+                  }
+                  tabIndex={onSelect ? 0 : undefined}
+                  aria-selected={onSelect ? selected : undefined}
+                >
+                  <th scope="row" className="px-3 py-2.5 text-left font-normal">
+                    <strong className="block">{name}</strong>
+                    <span className="block text-xs text-muted-foreground">
+                      {row.cells.provider || "Provider not reported"}
+                    </span>
+                    {row.cells.reference ? (
+                      <span className="block font-mono text-[11px] text-muted-foreground">
+                        {row.cells.reference}
+                      </span>
+                    ) : null}
+                  </th>
+                  <td className="px-3 py-2.5">
+                    <StatusPill tone={row.tone ?? "neutral"} contrast="aa">
+                      {label(row.cells.authorization)}
+                    </StatusPill>
+                  </td>
+                  {FACTS.map(([key]) => (
+                    <td key={key} className="px-3 py-2.5">
+                      <Fact value={row.cells[key]} />
+                    </td>
+                  ))}
+                  <td className="px-3 py-2.5">
+                    <Button
+                      asChild
+                      variant="link"
+                      className="h-auto px-0"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <Link
+                        href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
+                      >
+                        Review
+                        <span className="sr-only"> {name}</span>
+                        <ArrowUpRight aria-hidden className="size-4" />
+                      </Link>
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs leading-5 text-muted-foreground">
+        Health, granted scopes, evidence source and observation time are reported on connection
+        detail. This list does not infer them.
+        {onSelect ? " Select a row to preview its reference." : null}
+      </p>
+    </div>
+  );
 }
 export type EvidenceState = "confirmed"|"pending"|"blocked"|"unknown";
 export interface ProviderLifecycleItem { stage: string; state: EvidenceState; value: string }
