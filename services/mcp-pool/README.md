@@ -114,7 +114,14 @@ pnpm run verify:mcp-pool:test     # verify bindings only
 
 The Pool invokes every capability as `POST http://mcp/invoke { capability, version, args, context }` on the bound
 Worker. A pre-wired registration may advertise only names that Worker's `/invoke` dispatcher serves.
-`src/registrations.contract.test.ts` checks every registration against its Worker's source.
+`src/registrations.contract.test.ts` checks every registration against its Worker's source, parsed with the TypeScript
+compiler:
+
+- the Worker registers `POST /invoke` (`app.post("/invoke", …)` or `pathname === "/invoke"`);
+- every advertised name is a key of the dispatcher that route calls, declared per binding in `WORKERS`.
+
+Comments, other strings, tests, specs and fixtures do not count. A new Worker or a moved dispatcher needs its entry in
+`WORKERS`.
 
 | Registration | Bound Worker | Status |
 | --- | --- | --- |

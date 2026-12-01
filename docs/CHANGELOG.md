@@ -4,10 +4,13 @@
 
 - `providers.list` and `providers.health` replace `provider.list` and `provider.health`, the names the Provider Management Worker serves. Nothing else used the old names.
 - `services/mcp-pool/src/registrations.contract.test.ts` checks every pre-wired registration against its bound Worker's `/invoke` dispatcher, and checks that no two serving registrations share a name.
+  - It parses each Worker with the TypeScript compiler. The Worker must register `POST /invoke`, and each advertised name must be a key of the dispatcher that route calls (`toolMap`, `handlers` or dev-mcp's `TOOLS`).
+  - Comments, other strings, tests, specs and fixtures do not count.
 - Recorded, not changed: the `spine` registration (22 capabilities) and the three Continuity registrations (20) bind Workers without `/invoke`, so none of their capabilities can be served in any environment. They are listed as pending an owner decision; the list may only shrink.
 - Proof:
   - the contract test fails on the old names and passes after;
-  - `services/mcp-pool` vitest passes 42 tests;
+  - it also fails when a dispatcher key is only in a comment, and when a Worker loses its `/invoke` route;
+  - `services/mcp-pool` vitest passes 46 tests;
   - `verify-mcp-pool.sh` passes for dev, test and prod.
 - Boundary: Pool registration names, a test and docs; no deploy, secret or DNS change.
 - Trace: SPINE-MCP → SPINE-INTEGRATIONS
