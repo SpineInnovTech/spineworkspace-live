@@ -28,6 +28,9 @@ describe("Unified Clerk One Auth adapter & principal resolution", () => {
     expect(DEFAULT_CLERK_AUTHORIZED_PARTIES).toContain("https://platform.spineworkspace.com");
     expect(DEFAULT_CLERK_AUTHORIZED_PARTIES).toContain("https://app.spineworkspace.com");
     expect(DEFAULT_CLERK_AUTHORIZED_PARTIES).toContain("https://gateway.spineworkspace.com");
+    for (const origin of DEFAULT_CLERK_AUTHORIZED_PARTIES) {
+      expect(origin).not.toContain("lovable.app");
+    }
 
     const extended = resolveClerkAuthorizedParties("https://custom.spineworkspace.com/");
     expect(extended).toContain("https://custom.spineworkspace.com");

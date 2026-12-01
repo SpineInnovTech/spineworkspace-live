@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-01 — ADR: One Auth = Clerk migration; gateway Clerk allowlist hardened
+
+- **ADR-2026-12-01-01** supersedes Neon-only sign-in decisions in ADR-2026-11-27-01 and ADR-2026-11-03-01; retains `app.tenant_id`; defines migration M1–M7 (membership, operators, MCP consent, Neon retirement).
+- **Gateway:** removed Lovable preview origins from `DEFAULT_CLERK_AUTHORIZED_PARTIES`; external hosts via env in non-prod only.
+- **Estate:** `FIGMA-MAKE-v6-ONE-AUTH.md`, gap register migration rows, supersession S-10.
+
+Proof: `pnpm exec vitest run src/clerk-auth.test.ts` in `services/gateway` — pass
+Boundary: no Clerk Dashboard apply; no membership migration in this commit.
+Trace: SPINE-AUTH SPINE-SEC
+Evidence: docs/evidence/2026-12-01/one-auth-clerk-migration/ (pending M2+)
+
 ## 2026-12-01 — Frontend estate: One Auth = Clerk (docs alignment)
 
 - Founder confirmation: **One Auth is Clerk** — estate docs (`OPEN-DECISIONS` O2, `GAP-REGISTER`, inventory, defects) updated; P2 carve-out targets Clerk-backed `apps/one-auth`, not a parallel Neon-only login.

@@ -42,10 +42,13 @@ States: `open` | `platform-debt` | `backend` | `blocked-o6` | `closed`
 | G-DOCS-API | Hand-written API endpoint list | **closed:** `/resources/api` renders contract-generated operations |
 | G-DOCS-ARCHIVE | `_archive/` / `internal-docs/` in build | **closed (TS):** excluded in `apps/docs/tsconfig.json`; not in App Router |
 
-## One Auth carve-out (Clerk-backed)
-
-**Naming:** *One Auth* = the single product sign-in authority; **implementation is Clerk**, not a second identity store (`skills/spine-network/SKILL.md`).
+## One Auth — Clerk migration (ADR-2026-12-01-01)
 
 | ID | Item | Action |
 |---|---|---|
-| G-ONE-AUTH | `apps/one-auth` missing | P2: host Clerk/One Auth UI at `auth.` — carve routes from `apps/web` per §8.6; wire `@clerk/nextjs` (or Console pairing entry) instead of inventing a parallel auth app |
+| G-ONE-AUTH | `apps/one-auth` missing | P2 + Make v6: Clerk UI at `auth.`; canonical carve-out from `apps/web` after membership cutover (M3) |
+| G-AUTH-MIG-MEM | Neon membership IDs vs Clerk `userId` | M3: email-verified link + confirmation; Customer Zero first |
+| G-AUTH-MIG-OPS | Operator roles on Neon user table | M4: move to Clerk metadata or platform table; fix `operator-auth` |
+| G-AUTH-MIG-MCP | Host consent requires Neon session today | M5: Clerk session for AI-host consent |
+| G-AUTH-CLERK-CFG | Production Clerk misconfig (orgs, providers, MFA) | M2: founder-approved Dashboard changes |
+| G-AUTH-GW-AZP | Third-party origins in Clerk `azp` allowlist | **closed (default):** Lovable removed from `DEFAULT_CLERK_AUTHORIZED_PARTIES`; env-only for non-prod |

@@ -15,4 +15,4 @@ Authoritative program brief: the user-supplied **Frontend Estate** specification
 
 **Phase order:** P0 inventory → P1 Admin + Agentic Home → P2 **One Auth (Clerk-backed)** → P3 Platform → P4 Marketing → P5 Docs → P6 cross-app → P7 independent builds and Cloudflare previews.
 
-**Identity:** *One Auth* is the product name; **Clerk** is the live identity store (`auth.spineworkspace.com` / `clerk.spineworkspace.com`) — see `skills/spine-network/SKILL.md`.
+**Identity (migration, not a wording change):** [ADR-2026-12-01-01](../canonical/adr/ADR-2026-12-01-01-one-auth-clerk-single-sign-in-and-migration.md) supersedes Neon-only sign-in ADRs. *One Auth* = product surface; **Clerk** = sole target identity store. Neon paths stay until cutover M6. Make **v6:** [`FIGMA-MAKE-v6-ONE-AUTH.md`](FIGMA-MAKE-v6-ONE-AUTH.md).
