@@ -13,4 +13,6 @@ Authoritative program brief: the user-supplied **Frontend Estate** specification
 
 **Delivery rule (LOCKED):** Make does not push to GitHub. Each phase ends with a recorded Make version; a repo agent verifies `SOURCE-PARITY.md` / `EXPORT-MAP.md` and opens one PR per app into `spineworkspace-live`.
 
-**Phase order:** P0 inventory → P1 Admin + Agentic Home → P2 One Auth → P3 Platform → P4 Marketing → P5 Docs → P6 cross-app → P7 independent builds and Cloudflare previews.
+**Phase order:** P0 inventory → P1 Admin + Agentic Home → P2 **One Auth (Clerk-backed)** → P3 Platform → P4 Marketing → P5 Docs → P6 cross-app → P7 independent builds and Cloudflare previews.
+
+**Identity:** *One Auth* is the product name; **Clerk** is the live identity store (`auth.spineworkspace.com` / `clerk.spineworkspace.com`) — see `skills/spine-network/SKILL.md`.

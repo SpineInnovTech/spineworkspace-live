@@ -27,7 +27,7 @@ States: `open` | `platform-debt` | `backend` | `blocked-o6` | `closed`
 | ID | Item | Action |
 |---|---|---|
 | G-UI-DS | `@spineworkspace/ui` vs `design-system` | Use design-system; retire ui overlap in port |
-| G-LEGACY-ID | Descope `DS`/`DSR`, Clerk `__session` cleanup | §8.6 gap — do not port legacy cookie paths |
+| G-LEGACY-ID | Descope `DS`/`DSR` and other pre–One Auth cookies | §8.6 — do not port; Clerk `__session` is **in scope** for One Auth |
 
 ## Admin surface coverage
 
@@ -42,8 +42,10 @@ States: `open` | `platform-debt` | `backend` | `blocked-o6` | `closed`
 | G-DOCS-API | Hand-written API endpoint list | **closed:** `/resources/api` renders contract-generated operations |
 | G-DOCS-ARCHIVE | `_archive/` / `internal-docs/` in build | **closed (TS):** excluded in `apps/docs/tsconfig.json`; not in App Router |
 
-## One Auth carve-out
+## One Auth carve-out (Clerk-backed)
+
+**Naming:** *One Auth* = the single product sign-in authority; **implementation is Clerk**, not a second identity store (`skills/spine-network/SKILL.md`).
 
 | ID | Item | Action |
 |---|---|---|
-| G-ONE-AUTH | `apps/one-auth` missing | P2: move routes from `apps/web` per §8.6 list |
+| G-ONE-AUTH | `apps/one-auth` missing | P2: host Clerk/One Auth UI at `auth.` — carve routes from `apps/web` per §8.6; wire `@clerk/nextjs` (or Console pairing entry) instead of inventing a parallel auth app |

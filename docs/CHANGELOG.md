@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 — Frontend estate: One Auth = Clerk (docs alignment)
+
+- Founder confirmation: **One Auth is Clerk** — estate docs (`OPEN-DECISIONS` O2, `GAP-REGISTER`, inventory, defects) updated; P2 carve-out targets Clerk-backed `apps/one-auth`, not a parallel Neon-only login.
+
+Proof: docs-only change; no runtime affected.
+Trace: SPINE-AUTH, SPINE-DOC
+
 ## 2026-12-01 — Frontend estate: close billing board gap and wire docs to platform contract
 
 - **Platform Board:** `usage` and `billing` surfaces stop calling undeclared `/api/v1/billing/*` paths; they return `unavailable` with an explicit contract-gap reason (G-BILL / O6).

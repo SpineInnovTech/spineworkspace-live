@@ -6,7 +6,7 @@
 
 | Screen | App | Backing operations (contract) | Verification (2026-12-01) |
 |---|---|---|---|
-| Sign In and Sign Up | one-auth | session mint via `apps/web` `/api/auth/session` today | not-tested — app missing |
+| Sign In and Sign Up | one-auth (Clerk) | session via One Auth / Clerk; today partly `apps/web` + platform login | not-tested — `apps/one-auth` missing |
 | Workspace Onboarding | one-auth (target) | `onboarding_schema` dev/test only | unavailable-by-design in prod |
 | Platform Overview | platform | `platform_services`, integrations, approvals, governance activity | not-tested |
 | Organization & Workspaces | platform | `session_me`, `domain_roles_*`, `invitation_*`, `access_grants_*` | not-tested |

@@ -13,7 +13,7 @@
 | Agentic Home | `apps/agentic-home` | workspace package | `ai.spineworkspace.com` (ADR) | yes |
 | Marketing | `apps/marketing` | `@spineworkspace/marketing` | `spineworkspace.com`, `www` | yes |
 | Docs | `apps/docs` | docs app | `docs.spineworkspace.com` (O5) | yes |
-| One Auth | `apps/one-auth` | — | `auth.spineworkspace.com` (§8.6) | **no** — still `apps/web` + `apps/platform/login` |
+| One Auth (Clerk) | `apps/one-auth` | — | `auth.spineworkspace.com` OAuth AS; Clerk at `clerk.spineworkspace.com` | **no** — still `apps/web` + `apps/platform/login` |
 
 ## Shared packages (LOCKED — use existing only)
 
@@ -43,7 +43,7 @@ Platform **customer** operator confusion risk: board `policy.ts` maps membership
 | `apps/platform/app/login` | `ConsoleSignIn` — password + social (Neon Auth paths) |
 | `apps/web` | session mint `iw_session`, onboarding gate |
 
-Target: all sign-in in `apps/one-auth`; Platform `/login` removed only after §8.6 acceptance gate.
+Target: all human sign-in in `apps/one-auth` (Clerk-backed One Auth); Platform `/login` removed only after §8.6 acceptance gate.
 
 ## Reference material in repo (not production)
 
@@ -54,6 +54,6 @@ Target: all sign-in in `apps/one-auth`; Platform `/login` removed only after §8
 ## Reported conflicts (canonical vs brief)
 
 1. **main SHA:** brief pins `41ce4cf8`; inventory SHA is `5a4579625` (Bitbucket-only remote record). Re-pin contract op count when branching for port work.
-2. **`apps/one-auth`:** specified but absent; identity still split across `apps/web` and Platform login.
+2. **`apps/one-auth`:** specified but absent; One Auth is Clerk — identity still split across `apps/web` and Platform login until P2 carve-out.
 3. **D1 / D3 / D6 in Make:** defects named in §7 target Make / `Platform-ui-wireframe` sources (`one-access.ts`, password auth, mock `internal-operator`). **Not found** under those names in `spineworkspace-live` at P0 — verify during Make parity ingest.
 4. **Contract operations vs §14.3:** table in `SCREEN-OPERATION-BINDINGS.md` uses pin-era ids; current contract on `main` has 137 operations (no `unified_registry_*` until headless PR merges).
