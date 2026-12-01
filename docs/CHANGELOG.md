@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01 — Frontend estate: close billing board gap and wire docs to platform contract
+
+- **Platform Board:** `usage` and `billing` surfaces stop calling undeclared `/api/v1/billing/*` paths; they return `unavailable` with an explicit contract-gap reason (G-BILL / O6).
+- **Docs:** `/resources/api` lists operations from `services/gateway/src/platform-contract.json`; frontend-beacon pairing steps read `contracts/frontend-pairing/pairing-profile.v1.json`; `_archive` and `internal-docs` excluded from `apps/docs` TypeScript project (G-DOCS-API, G-DOCS-ARCHIVE, G-PAIR-REG partial).
+- **Program docs:** `GAP-REGISTER.md`, `DEFECT-STATUS.md`, `PROGRESS-REPORT.md` updated.
+
+Proof: `pnpm --filter @spineworkspace/docs run type-check` — clean
+Proof: `apps/platform` `pnpm run typecheck` — 0 new errors (4 pre-existing in unrelated modules)
+Boundary: no deploy, no Make ingest, no One Auth carve-out.
+Trace: SPINE-UI, SPINE-DOC
+Evidence: n/a — gap closures only; frontend-estate register is evidence
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**
@@ -679,37 +691,37 @@ Evidence: `docs/evidence/2026-11-25/platform-console-knowledge-search-mock-chain
 
 Mock gateway serves `GET /api/v1/workspace/discovery` (`workspace-discovery.v1`) so Configure → Discovery renders Gateway-published navigation and capability findings under the fixture admin session.
 
-Proof: `node --test .cursor/mock-platform-console.test.mjs` — 16/16 pass  
-Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 1/1 pass  
-Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 16/16 pass  
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 16/16 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 16/16 pass
 
-Boundary: mock-only; live fan-out to BFF/Knowledge/Spine unchanged.  
-Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
+Boundary: mock-only; live fan-out to BFF/Knowledge/Spine unchanged.
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS
 Evidence: `docs/evidence/2026-11-25/platform-console-workspace-discovery-mock-chain.md`; demo path step 13.
 
 ## 2026-11-25 — Configuration lifecycle mock chain (`/configuration`)
 
 Mock gateway serves `GET /api/v1/configuration-lifecycle/*` read paths so the Configuration board lists workspace versions through the Board BFF without violating strict `configuration-lifecycle.v1` envelope parsing.
 
-Proof: `node --test .cursor/mock-configuration-lifecycle.test.mjs` — 3/3 pass  
-Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-configuration-chain.test.ts` — 1/1 pass  
-Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 15/15 pass  
-Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK  
+Proof: `node --test .cursor/mock-configuration-lifecycle.test.mjs` — 3/3 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-configuration-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 15/15 pass
+Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK
 
-Boundary: mock-only; durable tenant configuration owner and production D1 unchanged.  
-Trace: SPINE-UI, SPINE-CTX, SPINE-OPS  
+Boundary: mock-only; durable tenant configuration owner and production D1 unchanged.
+Trace: SPINE-UI, SPINE-CTX, SPINE-OPS
 Evidence: `docs/evidence/2026-11-25/platform-console-configuration-lifecycle-mock-chain.md`; demo path step 12.
 
 ## 2026-11-25 — Activation runs mock chain (`/integrate/activate`)
 
 Mock gateway serves `GET /api/v1/activation/runs`, run detail, and `sources` for the activation hub and Board `surfaces/activation` list→detail hop.
 
-Proof: `node --test .cursor/mock-platform-console.test.mjs` — 14/14 pass  
-Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-activation-chain.test.ts` — 1/1 pass  
-Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 14/14 pass  
+Proof: `node --test .cursor/mock-platform-console.test.mjs` — 14/14 pass
+Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-activation-chain.test.ts` — 1/1 pass
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 14/14 pass
 
-Boundary: mock-only; production `activation-run` D1 state unchanged.  
-Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
+Boundary: mock-only; production `activation-run` D1 state unchanged.
+Trace: SPINE-ECO, SPINE-UI, SPINE-OPS
 Evidence: `docs/evidence/2026-11-25/platform-console-activation-mock-chain.md`; demo path step 11.
 
 ## 2026-11-25 — Govern observability + activity local proofs (matrix 14)

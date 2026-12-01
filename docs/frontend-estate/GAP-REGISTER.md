@@ -6,13 +6,13 @@ States: `open` | `platform-debt` | `backend` | `blocked-o6` | `closed`
 
 | ID | Gap | Spec ref | Canonical behaviour today |
 |---|---|---|---|
-| G-BILL | Billing, metering, quotas | §8.1, O6 | No v2 operations — render `unavailable` |
+| G-BILL | Billing, metering, quotas | §8.1, O6 | **closed (UI):** Platform board `billing` + `usage` surfaces return `unavailable` without undeclared Gateway calls |
 | G-FILES | Files, documents, media | §8.1, §14.3 | No operation — `unavailable` |
 | G-MKT-PKG | Marketplace packages (plugins, skills) | §8.1, §14.3 | No operation — `unavailable` |
 | G-MEM-TRI | Memory triage / promotion queue | §8.1 | Personal memory only — triage `unavailable` |
 | G-SUPPORT | Support cases, TTL grants | §8.1 | Not in catalogue |
 | G-ONBOARD-PROD | Workspace onboarding schema in prod | §14.3 | `onboarding_schema` bound dev/test; prod schema-ai per ops docs |
-| G-PAIR-REG | Pairing registry placement | O3 | `contracts/frontend-pairing/` only — no runtime registry package |
+| G-PAIR-REG | Pairing registry placement | O3 | Docs pairing page generated from `pairing-profile.v1.json`; runtime package placement still open |
 
 ## Platform debt (belongs in gateway, not console BFF)
 
@@ -34,6 +34,13 @@ States: `open` | `platform-debt` | `backend` | `blocked-o6` | `closed`
 | ID | Item | Action |
 |---|---|---|
 | G-ADMIN-SCREENS | 1 of 14 Admin surface groups has design (Estate) | Build remaining from `apps/admin/README.md` groups |
+
+## Docs (public build)
+
+| ID | Item | Action |
+|---|---|---|
+| G-DOCS-API | Hand-written API endpoint list | **closed:** `/resources/api` renders contract-generated operations |
+| G-DOCS-ARCHIVE | `_archive/` / `internal-docs/` in build | **closed (TS):** excluded in `apps/docs/tsconfig.json`; not in App Router |
 
 ## One Auth carve-out
 

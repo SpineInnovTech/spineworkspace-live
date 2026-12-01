@@ -9,6 +9,6 @@ Assessment on **canonical `spineworkspace-live` @ `5a4579625`**. Make-sourced de
 | **D3** | App handles passwords / direct Neon Auth | **partial** | `apps/platform/components/auth/console-sign-in.tsx` still has email/password + social — **LOCKED** until One Auth gate (§8.6). Remove in same PR as Platform redirect to `auth.` |
 | **D4** | GitHub UI branch incomplete | **N/A in repo** | Complete UI only in Make file (§10.0) |
 | **D5** | Security claim overstatement | **documentation** | Gateway already 401 anonymous control-registry; Playground listing change only — report accurately in port PRs |
-| **D6** | Operator test uses mock `internal-operator` | **verify in tests** | Search harness when merging Make tests; use `operator-auth` model |
+| **D6** | Operator test uses mock `internal-operator` | **not in canonical repo** | No `internal-operator` in TS tests at inventory SHA; re-check when Make tests merge |
 
 **D3 Make note (brief):** Make password flow removed 2026-12-01; canonical Platform login remains until acceptance gate.
