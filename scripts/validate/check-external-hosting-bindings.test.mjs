@@ -47,6 +47,23 @@ test("fails when root netlify.toml is present", async () => {
   assert.ok(violations.some((v) => v.includes("repository root")));
 });
 
+test("fails when split-estate netlify.toml is present under apps/marketing", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "hosting-bindings-"));
+  await writeFile(
+    path.join(root, "vercel.json"),
+    JSON.stringify({ git: { deploymentEnabled: { "**": false, main: false, dev: false } } }),
+    "utf8"
+  );
+  await mkdir(path.join(root, "apps", "admin"), { recursive: true });
+  await writeFile(path.join(root, "apps", "admin", "netlify.toml"), "[build]\n", "utf8");
+  await mkdir(path.join(root, "apps", "marketing"), { recursive: true });
+  await writeFile(path.join(root, "apps", "marketing", "netlify.toml"), "[build]\n", "utf8");
+  await mkdir(path.join(root, ".github", "workflows"), { recursive: true });
+
+  const violations = await checkExternalHostingBindings(root);
+  assert.ok(violations.some((v) => v.includes("apps/marketing/netlify.toml")));
+});
+
 test("passes Netlify estate mode when Vercel Git is fully disabled", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "hosting-bindings-"));
   await writeFile(
@@ -54,8 +71,8 @@ test("passes Netlify estate mode when Vercel Git is fully disabled", async () =>
     JSON.stringify({ git: { deploymentEnabled: { "**": false, main: false, dev: false } } }),
     "utf8"
   );
-  await mkdir(path.join(root, "apps", "platform"), { recursive: true });
-  await writeFile(path.join(root, "apps", "platform", "netlify.toml"), "[build]\n", "utf8");
+  await mkdir(path.join(root, "apps", "admin"), { recursive: true });
+  await writeFile(path.join(root, "apps", "admin", "netlify.toml"), "[build]\n", "utf8");
   await mkdir(path.join(root, ".github", "workflows"), { recursive: true });
   await writeFile(path.join(root, ".github", "workflows", "ci.yml"), "on:\n  push:\njobs:\n  x:\n    steps: []\n", "utf8");
 

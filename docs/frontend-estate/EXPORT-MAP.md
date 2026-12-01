@@ -12,8 +12,8 @@ Maps Figma Make module paths (§4) to `spineworkspace-live` destinations. Rows a
 | `src/apps/one-auth/` | `apps/one-auth/` | **not created** — carve-out from `apps/web` (§8.6) |
 | `src/lib/spine-sdk/*` | delete or fold into `@spineworkspace/sdk`, `@spineworkspace/gateway-sdk`, `@spineworkspace/contracts` | pending Make inventory |
 
-**Preview mounts (Make only):** marketing `/`, platform `/platform`, admin `/ops`, agentic-home `/ai`, docs `/docs`, one-auth `/auth`.
+**Preview mounts (Make only):** one app — `/`, `/platform`, `/ai`, `/docs`; admin `/ops` (separate deployable in target shape); one-auth `/auth`.
 
-**Production hosts (LOCKED):** each app serves at the root of its worker custom domain (`wrangler.jsonc` per app).
+**Production hosts (ADR-2026-12-02-01):** one worker for `spineworkspace.com` + `www`, `platform`, `ai`, `docs`; separate workers for `admin` and `auth`; `apps/web` workbench hosts unchanged until O8/program close.
 
 Do not import across `src/apps/*` modules in Make; same rule in monorepo via package boundaries (§5, ADR repository boundary).

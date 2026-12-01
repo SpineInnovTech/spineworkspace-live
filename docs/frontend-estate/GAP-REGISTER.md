@@ -26,7 +26,8 @@ States: `open` | `platform-debt` | `backend` | `blocked-o6` | `closed`
 
 | ID | Item | Status |
 |---|---|---|
-| G-HOST-NETLIFY-UI | Link six Netlify sites (base `apps/*`) on SpineInnovTech team; unlink legacy `integratewise*` | **open** (org UI; configs in repo per ADR-2026-12-01-02) |
+| G-HOST-NETLIFY-UI | Link deployable Netlify sites (estate unified when `apps/estate` exists, plus `apps/admin`, plus One Auth when created); unlink legacy `integratewise*` | **open** (org UI; ADR-2026-12-02-01) |
+| G-ESTATE-UNIFY | Merge marketing/platform/agentic-home/docs into one Next package + worker | **open** (code; ADR-2026-12-02-01) |
 | G-HOST-VERCEL-NOISE | Vercel checks from blocked/legacy projects | **platform-debt** — `vercel.json` Git deploy off; unlink stale Vercel GitHub app projects |
 
 ## Package / overlap

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Enforces the hosting split:
- * - Netlify: per-app netlify.toml under apps/ for Git previews (ADR-2026-12-01-02).
+ * - Netlify: deployable-aligned netlify.toml (admin; estate unified when present) — ADR-2026-12-02-01.
  * - Vercel Git auto-deploy off when Netlify estate configs are present.
  * - Root `netlify.toml` stays forbidden (single accidental whole-repo site).
  * - Netlify and a second GitHub Actions Vercel publisher stay forbidden in workflows.
@@ -14,7 +14,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-const NETLIFY_ESTATE_SENTINEL = path.join("apps", "platform", "netlify.toml");
+const NETLIFY_ESTATE_SENTINEL = path.join("apps", "admin", "netlify.toml");
+
+/** Split Netlify configs for surfaces that must publish inside one estate worker (ADR-2026-12-02-01). */
+const FORBIDDEN_SPLIT_ESTATE_NETLIFY = [
+  path.join("apps", "marketing", "netlify.toml"),
+  path.join("apps", "platform", "netlify.toml"),
+  path.join("apps", "agentic-home", "netlify.toml"),
+  path.join("apps", "docs", "netlify.toml"),
+];
 
 const FORBIDDEN_WORKFLOW_PATTERNS = [
   /\bnetlify\s+deploy\b/i,
@@ -48,8 +56,16 @@ export async function checkExternalHostingBindings(root = repositoryRoot) {
 
   if (await fileExists(path.join(root, "netlify.toml"))) {
     violations.push(
-      "Forbidden file present: netlify.toml at repository root (use per-app apps/*/netlify.toml; see docs/operations/netlify-frontend-estate.md)"
+      "Forbidden file present: netlify.toml at repository root (use deployable apps/*/netlify.toml; see docs/operations/netlify-frontend-estate.md)"
     );
+  }
+
+  for (const relative of FORBIDDEN_SPLIT_ESTATE_NETLIFY) {
+    if (await fileExists(path.join(root, relative))) {
+      violations.push(
+        `Forbidden split-estate Netlify config: ${relative} (one deployable for marketing/platform/agentic-home/docs per ADR-2026-12-02-01)`
+      );
+    }
   }
 
   const netlifyEstate = await fileExists(path.join(root, NETLIFY_ESTATE_SENTINEL));

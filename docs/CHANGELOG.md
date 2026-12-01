@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 — Estate unified deployable ADR; Netlify split rolled back
+
+- **ADR-2026-12-02-01:** One publishable for marketing + platform + agentic-home + docs; admin and One Auth stay isolated (operator/Clerk secrets); supersession S-11.
+- **Netlify:** removed split `netlify.toml` under four estate modules + web; keep `apps/admin/netlify.toml`; ops doc updated for deployable-aligned previews.
+- **Policy:** `check:external-hosting` forbids split-estate Netlify configs; admin toml is estate-preview sentinel.
+
+Proof: `node scripts/validate/check-external-hosting-bindings.test.mjs` — pass
+Proof: `pnpm run check:external-hosting` — pass
+Boundary: no `apps/estate` package yet; unified code merge and One Auth netlify planned.
+Trace: SPINE-OPS, SPINE-UI, SPINE-SEC
+
 ## 2026-12-01 — Frontend estate: Netlify Git previews (Vercel Git off)
 
 - **ADR-2026-12-01-02:** Six apps carry `netlify.toml`; `vercel.json` disables all Git auto-deploy.
