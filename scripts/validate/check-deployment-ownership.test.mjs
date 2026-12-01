@@ -24,7 +24,7 @@ function fixture() {
   ]);
   const manifest = {
     schema: SCHEMA,
-    repository: "SpineInnovTech/spineworkspace-live",
+    repository: "iworg/spineworkspace-live",
     sharedGate: {
       authority: ".circleci/config.yml#jobs.gate",
       mirrors: ["scripts/vercel-ci/gates.json", ".github/workflows/gate.yml"],

@@ -1,6 +1,6 @@
 {
   "schema": "spineworkspace/deployment-ownership/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
+  "repository": "iworg/spineworkspace-live",
   "principle": "The Spine Platform stays central: one governed release path deploys every platform unit, and identity, business context, the Twin and governance stay in the Platform. Workbenches and other frontends are portable: any declared frontend tool may build, host and deploy them, and they reach the Platform only through its published contract.",
   "sharedGate": {
     "authority": "scripts/cloudflare-workers-build.sh",

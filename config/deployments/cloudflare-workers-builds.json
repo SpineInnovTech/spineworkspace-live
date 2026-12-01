@@ -1,6 +1,6 @@
 {
   "schema": "spineworkspace/cloudflare-workers-builds/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
+  "repository": "iworg/spineworkspace-live",
   "nodeVersion": "22",
   "packageManager": "pnpm@10.4.1",
   "branchPolicy": {

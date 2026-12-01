@@ -1,6 +1,6 @@
 {
   "$schema": "spineworkspace/deployable-catalog/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
+  "repository": "iworg/spineworkspace-live",
   "classes": [
     "product-runtime",
     "domain-app",

@@ -46,7 +46,7 @@ const REGISTERED_SERVICES = [
 export function validateBindings(manifest) {
   const errors = [];
   if (manifest.schema !== "spineworkspace/cloudflare-workers-builds/v1") errors.push("Unsupported native binding schema");
-  if (manifest.repository !== "SpineInnovTech/spineworkspace-live") errors.push("Unexpected repository binding");
+  if (manifest.repository !== "iworg/spineworkspace-live") errors.push("Unexpected repository binding");
   if (!Array.isArray(manifest.bindings) || !manifest.bindings.length) return [...errors, "No native build bindings"];
   const requiredBindings = new Set(
     REGISTERED_SERVICES.flatMap((service) => [`${service}/test`, `${service}/prod`])

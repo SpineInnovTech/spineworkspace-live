@@ -1,6 +1,6 @@
 {
   "schema": "spineworkspace/product-release-topology/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
+  "repository": "iworg/spineworkspace-live",
   "releaseAuthority": "cloudflare-workers-builds",
   "surfaces": [
     {
