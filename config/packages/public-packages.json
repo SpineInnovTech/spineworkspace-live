@@ -3,11 +3,13 @@
   "description": "The packages SpineWorkspace publishes to public npm under Apache-2.0: the developer interfaces that applications outside this repository (Lovable apps, customer applications, AI hosts) install instead of copying. Product implementations stay proprietary and private (`private`). Every other package in packages/ stays internal. Decided in ADR-2026-11-26-03, decision 4. Checked and published by scripts/release/public-packages.mjs.",
   "registry": "https://registry.npmjs.org/",
   "scope": "@spineworkspace",
+  "npmScope": "@integratewise",
   "license": "Apache-2.0",
-  "rule": "A package is published only from a clean main checkout, by pnpm publish, after the pack check and the install smoke test pass. A published version is never overwritten. A package with a `hold` is checked but never published until the hold is removed. A package in `private` is never published to public npm and carries \"private\": true.",
+  "rule": "A package is published only from a clean main checkout, by pnpm publish (or packed tarball publish under npmScope @integratewise), after the pack check and the install smoke test pass. A published version is never overwritten. A package with a `hold` is checked but never published until the hold is removed. A package in `private` is never published to public npm and carries \"private\": true.",
   "packages": [
     {
       "name": "@spineworkspace/contracts",
+      "npmName": "@integratewise/contracts",
       "path": "packages/contracts",
       "role": "Frozen platform and integration contracts: surfaces, projections, commands, events, capabilities, errors, MCP provisioning",
       "syncIds": ["contracts", "mcp-registry-contracts"],
@@ -22,11 +24,13 @@
         "./errors",
         "./runtime-status",
         "./tenant-mcp-pool",
-        "./infrastructure"
+        "./infrastructure",
+        "./platform-runtime"
       ]
     },
     {
       "name": "@spineworkspace/gateway-sdk",
+      "npmName": "@integratewise/gateway-sdk",
       "path": "packages/gateway-sdk",
       "role": "Typed Gateway client and the frozen Spine tool contract",
       "syncIds": ["gateway-sdk"],
@@ -34,6 +38,7 @@
     },
     {
       "name": "@spineworkspace/connector-contracts",
+      "npmName": "@integratewise/connector-contracts",
       "path": "packages/connector-contracts",
       "role": "Connector and marketplace connection contracts: the four independent connection facts",
       "syncIds": ["integration-contracts"],
@@ -41,6 +46,7 @@
     },
     {
       "name": "@spineworkspace/projection-contracts",
+      "npmName": "@integratewise/projection-contracts",
       "path": "packages/projection-contracts",
       "role": "Projection, invalidation, promotion and readiness contracts for workbench views",
       "syncIds": ["projection-contracts"],
@@ -49,6 +55,7 @@
     },
     {
       "name": "@spineworkspace/sdk",
+      "npmName": "@integratewise/sdk",
       "path": "packages/sdk",
       "role": "Governed client for workbenches built anywhere: session, capability, memory and accounts",
       "syncIds": [],
@@ -56,6 +63,7 @@
     },
     {
       "name": "iw-spine-network",
+      "npmName": "iw-spine-network",
       "path": "packages/spine-network",
       "role": "Spine Network MCP: the local stdio client for AI hosts that start a process. Listed in the MCP Registry as com.spineworkspace/spine-network",
       "syncIds": [],

@@ -156,4 +156,91 @@ describe("handleOnboardingSchema", () => {
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "workspace_unavailable", retryable: true });
   });
+
+  it("supports ?provision=base on GET and action=bootstrap/propagate on POST", async () => {
+    const upstream = schemaAi(Response.json({ bootstrapped: true, record: { version: 1 } }));
+    const getRes = await handleOnboardingSchema(
+      new Request("https://gateway/api/v1/onboarding/schema?provision=base"),
+      scope,
+      deps({ schemaAi: upstream.fetcher }),
+      cors
+    );
+    expect(getRes.status).toBe(200);
+    expect(upstream.calls[0].url).toBe("https://schema-ai/schema/versions/current?provision=base");
+
+    const propUpstream = schemaAi(Response.json({ idempotent: false, record: { version: 2 } }, { status: 201 }));
+    const propRes = await handleOnboardingSchema(
+      new Request("https://gateway/api/v1/onboarding/schema", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "propagate",
+          propagation: { connectorId: "hubspot", entityTypes: ["deal"] },
+        }),
+      }),
+      scope,
+      deps({ schemaAi: propUpstream.fetcher }),
+      cors
+    );
+    expect(propRes.status).toBe(201);
+    expect(propUpstream.calls[0].url).toBe("https://schema-ai/schema/versions/propagate");
+  });
+
+  it("returns an existing organization's evolved v2 schema when a second member joins", async () => {
+    const evolvedRecord = {
+      schemaId: "sv_acme_2",
+      tenantId: "tenant-acme",
+      workspaceId: "ws-tenant-acme",
+      version: 2,
+      status: "validated",
+      schema: {
+        entityTypes: ["account", "contact", "deal", "subscription"],
+        domains: ["customer-success", "personal", "sales"],
+        capabilities: ["crm-deal-read"],
+      },
+    };
+    const upstream = schemaAi(
+      Response.json({ bootstrapped: false, idempotent: true, record: evolvedRecord })
+    );
+    const joiningScope = { tenantId: "tenant-acme", actorId: "joining-member-2" };
+
+    const getRes = await handleOnboardingSchema(
+      new Request("https://gateway/api/v1/onboarding/schema?provision=base"),
+      joiningScope,
+      deps({ schemaAi: upstream.fetcher }),
+      cors
+    );
+    expect(getRes.status).toBe(200);
+    expect(await getRes.json()).toEqual({
+      bootstrapped: false,
+      idempotent: true,
+      record: evolvedRecord,
+    });
+    expect(upstream.calls[0].url).toBe("https://schema-ai/schema/versions/current?provision=base");
+    expect(upstream.calls[0].init.headers).toMatchObject({
+      "x-iw-tenant-id": "tenant-acme",
+      "x-iw-workspace-id": "ws-tenant-acme",
+      "x-iw-actor-id": "joining-member-2",
+    });
+
+    const postUpstream = schemaAi(
+      Response.json({ idempotent: true, record: evolvedRecord })
+    );
+    const postRes = await handleOnboardingSchema(
+      new Request("https://gateway/api/v1/onboarding/schema", {
+        method: "POST",
+        body: JSON.stringify({ action: "bootstrap" }),
+      }),
+      joiningScope,
+      deps({ schemaAi: postUpstream.fetcher }),
+      cors
+    );
+    expect(postRes.status).toBe(200);
+    expect(await postRes.json()).toEqual({ idempotent: true, record: evolvedRecord });
+    expect(postUpstream.calls[0].url).toBe("https://schema-ai/schema/versions/bootstrap");
+    expect(postUpstream.calls[0].init.headers).toMatchObject({
+      "x-iw-tenant-id": "tenant-acme",
+      "x-iw-workspace-id": "ws-tenant-acme",
+      "x-iw-actor-id": "joining-member-2",
+    });
+  });
 });

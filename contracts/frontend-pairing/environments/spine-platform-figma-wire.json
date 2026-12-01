@@ -1,0 +1,44 @@
+{
+  "manifestVersion": "spineworkspace-frontend-environment.v1",
+  "recorded": "2026-11-28",
+  "experience": "SpinePlatform-Figma-Wire (Unified Full Platform UI, Social Login, Marketplace 7-State Runtime, Live Backend Sync)",
+  "tool": "nextjs-payload-bff",
+  "project": {
+    "name": "SpinePlatform-Figma-Wire",
+    "stack": "Next.js, React 19, Payload BFF, @spineworkspace/design-system",
+    "note": "Primary full-platform frontend integrated with Gateway runtime projections, One Auth social login, and NirmalPrinceJ/spine-marketplace."
+  },
+  "repository": {
+    "github": "SpineInnovTech/SpinePlatform-Figma-Wire",
+    "branch": "main",
+    "companionCatalog": "https://github.com/NirmalPrinceJ/spine-marketplace"
+  },
+  "platform": {
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "platformContract": "spineworkspace-platform-contract.v2",
+    "runtimeProjectionContract": "2026-11-28.platform-runtime.v1",
+    "pairingProfile": "spineworkspace-frontend-pairing.v1",
+    "identityHandoff": "one-auth-session",
+    "socialProviders": ["google", "github", "microsoft", "cloudflare-one"],
+    "marketplaceLifecycleStates": [
+      "available",
+      "installed",
+      "bound",
+      "enabled",
+      "healthy",
+      "authorized",
+      "executable"
+    ],
+    "syncTriggers": [
+      "mount",
+      "manual",
+      "mutation",
+      "navigation",
+      "focus",
+      "online",
+      "poll",
+      "broadcast"
+    ],
+    "browserCallsGateway": false
+  }
+}

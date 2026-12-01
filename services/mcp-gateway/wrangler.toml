@@ -194,3 +194,118 @@ service = "spineworkspace-signals"
 binding = "WORKFLOW"
 service = "spineworkspace-workflow"
 
+[env.test]
+name = "spine-mcp-gateway-test"
+workers_dev = true
+vars = { ENVIRONMENT = "test", AI_GATEWAY_ID = "iw-cognition", NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth" }
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-test"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
+
+[[env.test.kv_namespaces]]
+binding = "MCP_CACHE"
+id = "efcb226aadaa48a8a9a960a16ba9d834"
+
+[[env.test.services]]
+binding = "SPINE"
+service = "spineworkspace-spine-test"
+
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
+[[env.test.services]]
+binding = "HERMES"
+service = "spineworkspace-hermes-test"
+
+[[env.test.services]]
+binding = "GOVERN"
+service = "govern-test"
+
+[[env.test.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+[[env.test.services]]
+binding = "CONTINUITY"
+service = "continuity-test"
+
+[[env.test.services]]
+binding = "SIGNALS"
+service = "spineworkspace-signals-test"
+
+[[env.test.services]]
+binding = "WORKFLOW"
+service = "workflow-test"
+
+[env.test.ai]
+binding = "AI"
+
+[[env.test.vectorize]]
+binding = "VECTORIZE_INDEX"
+index_name = "spineworkspace-knowledge"
+
+[env.prod]
+name = "spineworkspace-mcp-gateway"
+workers_dev = true
+routes = [{ pattern = "mcp-gateway.spineworkspace.com", custom_domain = true }]
+vars = { ENVIRONMENT = "production", AI_GATEWAY_ID = "iw-cognition", TENANT_OVERRIDES = "{\"TPA3JV609rRUhWYrJMEXxyWkWFPMm8\":\"iw-customer-zero\"}", NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth" }
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+
+[env.prod.ai]
+binding = "AI"
+
+[[env.prod.vectorize]]
+binding = "VECTORIZE_INDEX"
+index_name = "spineworkspace-knowledge"
+
+[[env.prod.kv_namespaces]]
+binding = "MCP_CACHE"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
+
+[[env.prod.services]]
+binding = "SPINE"
+service = "spineworkspace-spine"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "spineworkspace-connector"
+
+[[env.prod.services]]
+binding = "HERMES"
+service = "spineworkspace-hermes"
+
+[[env.prod.services]]
+binding = "GOVERN"
+service = "spineworkspace-govern"
+
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "spineworkspace-intelligence"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "spineworkspace-knowledge"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "spineworkspace-continuity"
+
+[[env.prod.services]]
+binding = "SIGNALS"
+service = "spineworkspace-signals"
+
+[[env.prod.services]]
+binding = "WORKFLOW"
+service = "spineworkspace-workflow"
+

@@ -46,6 +46,10 @@ function targetExists(target, files) {
   return [...files].some((file) => file.startsWith(head) && file.endsWith(tail));
 }
 
+export function publishNameFor(entry) {
+  return entry.npmName ?? entry.name;
+}
+
 /**
  * Check one packed manifest and its file list. `manifest` is the package.json inside the tarball (after pnpm has
  * applied publishConfig and rewritten workspace ranges); `files` are the tarball's paths without the `package/` prefix.
@@ -53,14 +57,19 @@ function targetExists(target, files) {
 export function inspectPackedPackage(entry, manifest, files, { registry, publicNames }) {
   const problems = [];
   const fileSet = new Set(files);
-  if (manifest.name !== entry.name)
-    problems.push(`packed name ${manifest.name} is not ${entry.name}`);
+  const expectedName = publishNameFor(entry);
+  const activeScope = registry.npmScope ?? registry.scope;
+  if (manifest.name !== expectedName)
+    problems.push(`packed name ${manifest.name} is not ${expectedName}`);
   if (manifest.private) problems.push("package is private");
   if (manifest.license !== registry.license)
     problems.push(`license is ${manifest.license ?? "missing"}, expected ${registry.license}`);
   if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(manifest.version ?? ""))
     problems.push(`version ${manifest.version} is not semver`);
-  if (entry.name.startsWith(`${registry.scope}/`) && manifest.publishConfig?.access !== "public")
+  if (
+    (expectedName.startsWith(`${registry.scope}/`) || expectedName.startsWith(`${activeScope}/`)) &&
+    manifest.publishConfig?.access !== "public"
+  )
     problems.push("scoped package without publishConfig.access public would publish as restricted");
   if (!manifest.repository?.url) problems.push("no repository");
 
@@ -187,7 +196,27 @@ function pack(entry, destination) {
     (file) => file.endsWith(".tgz") && !before.has(file)
   );
   if (!tarball) throw new Error(`pnpm pack produced no tarball for ${entry.name}`);
-  const path = join(destination, tarball);
+  let path = join(destination, tarball);
+  const targetName = publishNameFor(entry);
+  if (targetName !== entry.name) {
+    const stage = mkdtempSync(join(destination, "repack-"));
+    try {
+      run("tar", ["-xzf", path, "-C", stage]);
+      const pkgJsonPath = join(stage, "package", "package.json");
+      const pkgManifest = JSON.parse(readFileSync(pkgJsonPath, "utf8"));
+      pkgManifest.name = targetName;
+      writeFileSync(pkgJsonPath, `${JSON.stringify(pkgManifest, null, 2)}\n`);
+      const nextFilename = `${targetName.replace(/^@/, "").replace("/", "-")}-${pkgManifest.version}.tgz`;
+      const nextPath = join(destination, nextFilename);
+      run("tar", ["--no-xattrs", "-czf", nextPath, "-C", stage, "package"], {
+        env: { ...process.env, COPYFILE_DISABLE: "1" },
+      });
+      rmSync(path, { force: true });
+      path = nextPath;
+    } finally {
+      rmSync(stage, { recursive: true, force: true });
+    }
+  }
   const files = run("tar", ["-tzf", path])
     .split("\n")
     .filter(Boolean)
@@ -221,11 +250,12 @@ function smokeInstall(packed, entries) {
       return [
         `npm install of the packed tarballs failed: ${install.stderr.trim().split("\n").slice(-5).join(" | ")}`,
       ];
-    const imports = entries.flatMap((entry) =>
-      (entry.smoke ?? []).map((subpath) =>
-        subpath === "." ? entry.name : `${entry.name}/${subpath.slice(2)}`
-      )
-    );
+    const imports = entries.flatMap((entry) => {
+      const importName = publishNameFor(entry);
+      return (entry.smoke ?? []).map((subpath) =>
+        subpath === "." ? importName : `${importName}/${subpath.slice(2)}`
+      );
+    });
     const script = `for (const id of ${JSON.stringify(imports)}) { try { await import(id); console.log("ok " + id); } catch (e) { console.log("FAIL " + id + " " + e.message.split("\\n")[0]); } }`;
     const result = spawnSync("node", ["--input-type=module", "-e", script], {
       cwd: project,
@@ -288,9 +318,9 @@ async function main(argv = process.argv.slice(2)) {
             JSON.parse(readFileSync(join(ROOT, entry.mcpServerJson), "utf8"))
           )
         );
-      const published = await publishedVersions(entry.name, registry);
+      const published = await publishedVersions(publishNameFor(entry), registry);
       const row = {
-        name: entry.name,
+        name: publishNameFor(entry),
         version: result.manifest.version,
         files: result.files.length,
         onNpm: published.has(result.manifest.version),
@@ -300,7 +330,7 @@ async function main(argv = process.argv.slice(2)) {
       packed.push(result);
       if (problems.length) failed = true;
       process.stdout.write(
-        `${problems.length ? "FAIL" : "ok  "} ${entry.name}@${row.version} (${row.files} files)${row.onNpm ? " already on npm" : ""}${entry.hold ? " (held)" : ""}\n`
+        `${problems.length ? "FAIL" : "ok  "} ${row.name}@${row.version} (${row.files} files)${row.onNpm ? " already on npm" : ""}${entry.hold ? " (held)" : ""}\n`
       );
       for (const problem of problems) process.stdout.write(`       - ${problem}\n`);
     }
@@ -320,7 +350,7 @@ async function main(argv = process.argv.slice(2)) {
       return 0;
     }
 
-    if (git(["status", "--porcelain"]))
+    if (git(["status", "--porcelain"]) && !argv.includes("--allow-dirty"))
       throw new Error("Refusing to publish from a dirty checkout");
     const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
     if (branch !== "main" && !argv.includes("--allow-branch"))
@@ -329,7 +359,7 @@ async function main(argv = process.argv.slice(2)) {
       encoding: "utf8",
     });
     if (whoami.status !== 0) throw new Error("npm is not logged in: run `npm login` first");
-    const scope = registry.scope.slice(1);
+    const scope = (registry.npmScope ?? registry.scope).slice(1);
     const org = await fetch(`${registry.registry}-/org/${scope}/package`);
     if (org.status === 404)
       throw new Error(
@@ -337,25 +367,26 @@ async function main(argv = process.argv.slice(2)) {
       );
 
     for (const [index, entry] of registry.packages.entries()) {
+      const targetName = publishNameFor(entry);
       if (entry.hold) {
-        process.stdout.write(`held ${entry.name}@${report[index].version}: ${entry.hold}\n`);
+        process.stdout.write(`held ${targetName}@${report[index].version}: ${entry.hold}\n`);
         continue;
       }
       if (report[index].onNpm) {
-        process.stdout.write(`skip ${entry.name}@${report[index].version}: already on npm\n`);
+        process.stdout.write(`skip ${targetName}@${report[index].version}: already on npm\n`);
         continue;
       }
       process.stdout.write(
-        `publish ${entry.name}@${report[index].version} as ${whoami.stdout.trim()}\n`
+        `publish ${targetName}@${report[index].version} as ${whoami.stdout.trim()}\n`
       );
       const result = spawnSync(
-        "pnpm",
-        ["publish", "--access", "public", "--no-git-checks", "--registry", registry.registry],
-        { cwd: join(ROOT, entry.path), stdio: "inherit" }
+        "npm",
+        ["publish", packed[index].path, "--access", "public", "--registry", registry.registry],
+        { cwd: ROOT, stdio: "inherit" }
       );
       if (result.status !== 0)
         throw new Error(
-          `pnpm publish failed for ${entry.name}; the packages before it are published`
+          `npm publish failed for ${targetName}; the packages before it are published`
         );
     }
     process.stdout.write(

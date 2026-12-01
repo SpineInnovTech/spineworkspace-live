@@ -93,7 +93,8 @@ check("R1", "Gateway cannot import connector internals", () => {
         line.includes('from "@spineworkspace/connectors') &&
         !line.includes("/catalog") &&
         !line.includes("/registry") &&
-        !line.includes("/catalog-types")
+        !line.includes("/catalog-types") &&
+        !line.includes("/marketplace")
       ) {
         violations.push(`${relative(ROOT, file)}: imports connector internals: ${line.trim()}`);
       }

@@ -1,4 +1,5 @@
 import { handlePersonalContinuityGateway } from "./personal-continuity";
+import { handlePlatformClosureRoute } from "./platform-closure-routes";
 import { readBuildMarker, type BuildMarkerEnv } from "@spineworkspace/contracts";
 import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
@@ -2375,6 +2376,7 @@ const handler = {
 
       return new Response(
         JSON.stringify({
+          contract: "capability-fabric.list",
           tier,
           capabilities: available.map((c: any) => ({
             name: c.name,
@@ -2391,6 +2393,29 @@ const handler = {
         }
       );
     }
+
+    const platformClosureResponse = await handlePlatformClosureRoute({
+      request,
+      pathname: url.pathname,
+      env,
+      corsOrigin,
+      resolveAuthority: async () => {
+        const authority = await resolveRequestAuthority(request, env);
+        if (!authority.ok) {
+          return { ok: false, response: authorityDenialResponse(authority, corsOrigin) };
+        }
+        return {
+          ok: true,
+          authority: {
+            tenantId: authority.tenantId as string,
+            userId: authority.userId,
+            workspaceId: authority.workspaceId,
+            role: authority.role,
+          },
+        };
+      },
+    });
+    if (platformClosureResponse) return platformClosureResponse;
 
     // LEGACY INTROSPECTION — not a canonical capability path.
     //
