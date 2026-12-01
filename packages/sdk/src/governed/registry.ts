@@ -1,62 +1,122 @@
+import {
+  UNIFIED_MCP_REGISTRY_CATALOG,
+  type RegistryCategory,
+  type RegistryProfile,
+} from "@spineworkspace/capability";
+import { ApiError } from "../errors.js";
 import type { GovernedTransport, JsonBody } from "../transport.js";
 import type { SpineWorkspace } from "../platform-client.js";
 
-export type SdkRegistryProfile = "dev" | "runtime";
+export type SdkRegistryProfile = RegistryProfile;
 
 export interface RegisteredCapabilityDescriptor {
   id: string;
   title: string;
   profile: SdkRegistryProfile;
-  category:
-    | "tool"
-    | "resource"
-    | "prompt"
-    | "connector"
-    | "host_connector"
-    | "internal_service"
-    | "skill"
-    | "workflow"
-    | "schema"
-    | "projection"
-    | "capability"
-    | "policy";
+  category: RegistryCategory;
   requiresApproval: boolean;
+  description?: string;
+  riskClass?: string;
+  route?: string;
 }
 
-export const SDK_REGISTERED_CAPABILITIES: readonly RegisteredCapabilityDescriptor[] = [
-  { id: "account.context.get", title: "Account 360 Context", profile: "runtime", category: "resource", requiresApproval: false },
-  { id: "account.portfolio.list", title: "Account Portfolio List", profile: "runtime", category: "projection", requiresApproval: false },
-  { id: "account.health.get", title: "Customer Health", profile: "runtime", category: "projection", requiresApproval: false },
-  { id: "account.success_plan.get", title: "Account Success Plan", profile: "runtime", category: "resource", requiresApproval: false },
-  { id: "account.risks.list", title: "Account Risks", profile: "runtime", category: "resource", requiresApproval: false },
-  { id: "integration.list", title: "Integration Manager", profile: "runtime", category: "connector", requiresApproval: false },
-  { id: "connector.catalog.list", title: "Connector Marketplace", profile: "runtime", category: "connector", requiresApproval: false },
-  { id: "capability.activate", title: "Capability Activation", profile: "runtime", category: "capability", requiresApproval: true },
-  { id: "mcp.pool.list", title: "Tenant MCP Pool", profile: "runtime", category: "tool", requiresApproval: false },
-  { id: "host.connections.list", title: "Connected AI Hosts", profile: "runtime", category: "host_connector", requiresApproval: false },
-  { id: "governance.approvals.list", title: "Approval Queue", profile: "runtime", category: "policy", requiresApproval: false },
-  { id: "governance.approvals.decide", title: "Approval Decision", profile: "runtime", category: "policy", requiresApproval: true },
-  { id: "twin.session.create", title: "Twin Home / Ask", profile: "runtime", category: "workflow", requiresApproval: false },
-  { id: "twin.propose", title: "Twin Proposal", profile: "runtime", category: "workflow", requiresApproval: true },
-  { id: "knowledge.search", title: "Knowledge Search", profile: "runtime", category: "resource", requiresApproval: false },
-  { id: "continuity.context.get", title: "Continuity Context", profile: "runtime", category: "resource", requiresApproval: false },
-  { id: "work.items.list", title: "Spine Work List", profile: "runtime", category: "tool", requiresApproval: false },
-  { id: "work.items.create", title: "Create Spine Work", profile: "runtime", category: "tool", requiresApproval: false },
-  { id: "actor.session.get", title: "One Auth Actor Scope", profile: "runtime", category: "internal_service", requiresApproval: false },
-  { id: "workspace.discovery.get", title: "Workspace Discovery", profile: "runtime", category: "resource", requiresApproval: false },
-  { id: "projection.profile.get", title: "Permitted Projection Profile", profile: "runtime", category: "projection", requiresApproval: false },
-  { id: "schema.adaptive.get", title: "Adaptive Spine Schema State", profile: "runtime", category: "schema", requiresApproval: false },
-  { id: "schema.adaptive.propagate", title: "Propagate Adaptive Spine Schema", profile: "runtime", category: "schema", requiresApproval: true },
-];
+/** Registry capabilities with headless invoke wiring in this SDK release. */
+export const SDK_INVOKE_CAPABILITY_IDS = [
+  "account.context.get",
+  "account.portfolio.list",
+  "account.health.get",
+  "account.success_plan.get",
+  "account.risks.list",
+  "integration.list",
+  "connector.catalog.list",
+  "capability.activate",
+  "mcp.pool.list",
+  "host.connections.list",
+  "governance.approvals.list",
+  "governance.approvals.decide",
+  "twin.session.create",
+  "twin.propose",
+  "knowledge.search",
+  "continuity.context.get",
+  "work.items.list",
+  "work.items.create",
+  "actor.session.get",
+  "workspace.discovery.get",
+  "projection.profile.get",
+  "schema.adaptive.get",
+  "schema.adaptive.propagate",
+] as const;
+
+const catalogById = new Map(UNIFIED_MCP_REGISTRY_CATALOG.map((entry) => [entry.id, entry]));
+
+export const SDK_REGISTERED_CAPABILITIES: readonly RegisteredCapabilityDescriptor[] =
+  SDK_INVOKE_CAPABILITY_IDS.map((id) => {
+    const entry = catalogById.get(id);
+    if (!entry) throw new Error(`Missing unified registry catalog entry for ${id}`);
+    return {
+      id: entry.id,
+      title: entry.title,
+      description: entry.description,
+      profile: entry.profile,
+      category: entry.category,
+      requiresApproval: entry.requiresApproval,
+      riskClass: entry.riskClass,
+      route: entry.route,
+    };
+  });
+
+const INVOKE_IDS = new Set<string>(SDK_INVOKE_CAPABILITY_IDS);
+
+type GatewayDiscoverResponse = {
+  capabilities?: RegisteredCapabilityDescriptor[];
+};
+
+function filterDescriptors(
+  capabilities: RegisteredCapabilityDescriptor[],
+  filter: { profile?: SdkRegistryProfile; category?: RegisteredCapabilityDescriptor["category"] }
+) {
+  return capabilities.filter((cap) => {
+    if (filter.profile && cap.profile !== filter.profile) return false;
+    if (filter.category && cap.category !== filter.category) return false;
+    return true;
+  });
+}
+
+function localDiscover(filter: {
+  profile?: SdkRegistryProfile;
+  category?: RegisteredCapabilityDescriptor["category"];
+} = {}) {
+  return filterDescriptors([...SDK_REGISTERED_CAPABILITIES], filter);
+}
 
 export function createRegistryApi(client: SpineWorkspace, transport: GovernedTransport) {
   return {
-    discover: (filter: { profile?: SdkRegistryProfile; category?: RegisteredCapabilityDescriptor["category"] } = {}) =>
-      SDK_REGISTERED_CAPABILITIES.filter((cap) => {
-        if (filter.profile && cap.profile !== filter.profile) return false;
-        if (filter.category && cap.category !== filter.category) return false;
-        return true;
-      }),
+    discover: async (
+      filter: { profile?: SdkRegistryProfile; category?: RegisteredCapabilityDescriptor["category"] } = {}
+    ): Promise<RegisteredCapabilityDescriptor[]> => {
+      try {
+        const response = await transport.request<GatewayDiscoverResponse>(
+          "/api/v1/registry/discover",
+          {
+            method: "POST",
+            body: {
+              ...(filter.profile ? { profile: filter.profile } : {}),
+              ...(filter.category ? { category: filter.category } : {}),
+            },
+          }
+        );
+        const remote = response.capabilities ?? [];
+        if (remote.length > 0) return filterDescriptors(remote, filter);
+      } catch (error) {
+        if (
+          !(error instanceof ApiError) ||
+          (error.status !== 404 && error.status !== 503 && error.status !== 501)
+        ) {
+          throw error;
+        }
+      }
+      return localDiscover(filter);
+    },
 
     invoke: async <T = unknown>(capabilityId: string, input: Record<string, unknown> = {}): Promise<T> => {
       switch (capabilityId) {
@@ -85,15 +145,21 @@ export function createRegistryApi(client: SpineWorkspace, transport: GovernedTra
         case "host.connections.list":
           return (await client.integrations.hostEstate()) as T;
         case "governance.approvals.list":
-          return (await client.work.list()) as T;
+          return (await transport.request<T>("/api/v1/govern/approvals"));
         case "governance.approvals.decide": {
-          const packageId = String(input.packageId ?? input.handoffId ?? "");
+          const planId = String(input.planId ?? input.packageId ?? input.handoffId ?? "");
+          if (!planId) throw new Error("governance.approvals.decide requires input.planId or input.packageId");
           const reason = typeof input.reason === "string" ? input.reason : undefined;
-          return (
-            input.decision === "reject"
-              ? await client.execution.reject(packageId, reason)
-              : await client.execution.approve(packageId, reason)
-          ) as T;
+          if (input.decision === "reject") {
+            if (input.planId != null && String(input.planId).trim()) {
+              return (await client.capability.cancel(planId)) as T;
+            }
+            return (await client.execution.reject(planId, reason)) as T;
+          }
+          if (input.planId != null && String(input.planId).trim()) {
+            return (await client.capability.approve(planId)) as T;
+          }
+          return (await client.execution.approve(planId, reason)) as T;
         }
         case "twin.session.create":
           return (await client.twin.ask({
@@ -137,8 +203,24 @@ export function createRegistryApi(client: SpineWorkspace, transport: GovernedTra
               propagation: (input.propagation ?? input) as JsonBody,
             },
           })) as T;
-        default:
-          return (await client.capability.prepare(capabilityId, input as JsonBody)) as T;
+        default: {
+          if (!INVOKE_IDS.has(capabilityId)) {
+            throw new ApiError(
+              `Unknown registry capability: ${capabilityId}`,
+              404,
+              "registry_capability_unknown"
+            );
+          }
+          const descriptor = SDK_REGISTERED_CAPABILITIES.find((c) => c.id === capabilityId);
+          if (descriptor?.requiresApproval) {
+            return (await client.capability.prepare(capabilityId, input as JsonBody)) as T;
+          }
+          throw new ApiError(
+            `Registry capability ${capabilityId} is not wired for headless invoke.`,
+            501,
+            "registry_invoke_unwired"
+          );
+        }
       }
     },
   };

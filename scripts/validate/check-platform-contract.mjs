@@ -220,6 +220,7 @@ const SDK_SOURCES = [
   "packages/sdk/src/governed/ecosystem.ts",
   "packages/sdk/src/governed/workspace.ts",
   "packages/sdk/src/governed/integrations.ts",
+  "packages/sdk/src/governed/registry.ts",
 ];
 
 function collectSdkRoutes() {

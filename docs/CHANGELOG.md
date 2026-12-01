@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-01 — Headless platform: unified MCP registry Gateway + SDK registry client (Wave 2)
+
+- **Gateway** exposes `POST /api/v1/registry/discover` and `POST /api/v1/registry/{capabilityId}/invoke` backed by `UnifiedMcpRegistry`, with role normalization and governed-cap 409 `governed_prepare_required`.
+- **SDK** `registry.discover()` calls the Gateway discover route with catalog fallback; `registry.invoke()` wires read-class capabilities, Govern approval queue listing, and explicit errors for unknown IDs instead of blind `capability.prepare()`.
+- **Capability catalog** adds `actor.session.get`, `workspace.discovery.get`, and `projection.profile.get` registry entries.
+- **Platform contract** adds schemas, verification, onboarding schema operations, and operations doc rows for the new routes.
+
+Proof: `pnpm --filter @spineworkspace/sdk test` — 90/90 pass  
+Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/unified-registry-gateway.test.ts` — 4/4 pass  
+Proof: `node scripts/validate/check-platform-contract.mjs` — passed  
+
+Boundary: local implementation and contract gate; no production deploy or hosted readback.  
+Trace: SPINE-CAP, SPINE-ECO  
+Evidence: docs/evidence/2026-12-01/headless-unified-registry-wave2.md
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**

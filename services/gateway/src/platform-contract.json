@@ -11121,6 +11121,96 @@
         "observedAt"
       ],
       "additionalProperties": false
+    },
+    "UnifiedRegistryDiscoverResponse": {
+      "type": "object",
+      "required": [
+        "registry",
+        "tenantId",
+        "workspaceId",
+        "capabilities"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "const": "unified-mcp-registry"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "UnifiedRegistryInvokeResponse": {
+      "type": "object",
+      "required": [
+        "registry",
+        "tenantId",
+        "workspaceId",
+        "capabilityId",
+        "mode"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "const": "unified-mcp-registry"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "capabilityId": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "runtimeTarget": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "client_invoke"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "WorkspaceApprovalQueue": {
+      "type": "object",
+      "required": [
+        "approvals"
+      ],
+      "properties": {
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "OnboardingWorkspaceSchemaResponse": {
+      "type": "object",
+      "additionalProperties": true
     }
   },
   "operations": [
@@ -13134,6 +13224,185 @@
       }
     },
     {
+      "operationId": "unified_registry_discover",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/registry/discover",
+      "summary": "Discover Unified MCP Registry capabilities for the active workspace.",
+      "description": "Server-owned Unified MCP Registry discovery with role and Adaptive Spine filters. Headless clients and workbenches use this instead of embedding a duplicate capability catalog.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "contentType": "application/json",
+        "body": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "UnifiedRegistryDiscoverResponse"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_request"
+          },
+          {
+            "status": 401,
+            "code": "product_session_required"
+          },
+          {
+            "status": 403,
+            "code": "forbidden"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.1",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/unified-registry-gateway.ts#handleUnifiedRegistryGateway",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/registry/discover",
+        "projection": "unified capability registry discovery"
+      },
+      "sdk": {
+        "namespace": "registry",
+        "method": "discover"
+      }
+    },
+    {
+      "operationId": "unified_registry_invoke",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/registry/{capabilityId}/invoke",
+      "summary": "Resolve registry routing metadata for a capability.",
+      "description": "Read-class registry capabilities return client_invoke routing metadata. Governed capabilities return governed_prepare_required so callers use the workbench prepare path.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "pathParams": {
+          "capabilityId": {
+            "type": "string"
+          }
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "UnifiedRegistryInvokeResponse"
+        },
+        "errors": [
+          {
+            "status": 404,
+            "code": "capability_not_found"
+          },
+          {
+            "status": 403,
+            "code": "capability_not_authorized"
+          },
+          {
+            "status": 409,
+            "code": "governed_prepare_required"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.1",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/unified-registry-gateway.ts#handleUnifiedRegistryGateway",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "POST /api/v1/registry/{capabilityId}/invoke",
+        "projection": "unified capability registry invoke routing"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "workspace_approval_queue",
+      "serviceId": "capabilities",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/govern/approvals",
+      "summary": "List workspace-wide govern approvals awaiting decision.",
+      "description": "Owner/admin evidence for the Govern workspace approval queue. Exposed to headless clients through registry capability governance.approvals.list.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {},
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "WorkspaceApprovalQueue"
+        },
+        "errors": [
+          {
+            "status": 403,
+            "code": "workspace_approval_read_forbidden"
+          },
+          {
+            "status": 503,
+            "code": "workspace_approval_queue_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.1",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/index.ts",
+        "owner": "capabilities",
+        "stateWriter": "none (read)",
+        "readback": "GET /api/v1/govern/approvals",
+        "projection": "workspace approval queue"
+      },
+      "sdk": {
+        "namespace": "registry",
+        "method": "invoke"
+      }
+    },
+    {
       "operationId": "capability_prepare",
       "serviceId": "capabilities",
       "audience": "workbench",
@@ -14047,6 +14316,114 @@
         "namespace": "mcp",
         "method": "pool"
       }
+    },
+    {
+      "operationId": "onboarding_schema",
+      "serviceId": "spine",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "GET",
+      "path": "/api/v1/onboarding/schema",
+      "summary": "Read the current validated Adaptive Spine schema for the workspace.",
+      "description": "Gateway proxy to schema-ai for the tenant's primary workspace. Used by headless registry capabilities schema.adaptive.get.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {},
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "OnboardingWorkspaceSchemaResponse"
+        },
+        "errors": [
+          {
+            "status": 409,
+            "code": "tenant_required"
+          },
+          {
+            "status": 503,
+            "code": "schema_service_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "read",
+        "idempotency": "safe",
+        "approval": "none"
+      },
+      "compatibility": {
+        "since": "1.2.1",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/onboarding-schema.ts#handleOnboardingSchema",
+        "owner": "spine",
+        "stateWriter": "schema-ai",
+        "readback": "GET /api/v1/onboarding/schema",
+        "projection": "adaptive spine schema record"
+      },
+      "sdk": null
+    },
+    {
+      "operationId": "onboarding_schema_apply",
+      "serviceId": "spine",
+      "audience": "workbench",
+      "stability": "additive",
+      "method": "POST",
+      "path": "/api/v1/onboarding/schema",
+      "summary": "Apply or propagate an Adaptive Spine schema version.",
+      "description": "Gateway proxy to schema-ai for governed schema bootstrap, apply, and propagation. Used by headless registry capability schema.adaptive.propagate.",
+      "access": {
+        "authentication": "bearer",
+        "tenantScoped": true
+      },
+      "request": {
+        "contentType": "application/json",
+        "body": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "response": {
+        "success": {
+          "status": 200,
+          "schema": "OnboardingWorkspaceSchemaResponse"
+        },
+        "errors": [
+          {
+            "status": 400,
+            "code": "invalid_request"
+          },
+          {
+            "status": 503,
+            "code": "schema_service_unavailable"
+          }
+        ]
+      },
+      "behavior": {
+        "kind": "sync",
+        "sideEffects": "write",
+        "idempotency": "unsafe",
+        "approval": "contextual"
+      },
+      "compatibility": {
+        "since": "1.2.1",
+        "deprecatedAt": null,
+        "replacedBy": null,
+        "breakingChangePolicy": "Additive only within apiVersion v1."
+      },
+      "evidence": {
+        "handler": "services/gateway/src/onboarding-schema.ts#handleOnboardingSchema",
+        "owner": "spine",
+        "stateWriter": "schema-ai",
+        "readback": "POST /api/v1/onboarding/schema",
+        "projection": "adaptive spine schema record"
+      },
+      "sdk": null
     },
     {
       "operationId": "connector_catalog",
@@ -23342,6 +23719,41 @@
       "deployment": "unverified",
       "runtime": "unverified",
       "evidence": "Local owner fixtures; hosted acceptance is held."
+    },
+    "unified_registry_discover": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "packages/sdk/src/governed/registry.test.ts + services/gateway/src/unified-registry-gateway.test.ts"
+    },
+    "unified_registry_invoke": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "services/gateway/src/unified-registry-gateway.test.ts"
+    },
+    "workspace_approval_queue": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "Gateway handler proxies Govern workspace-queue; live govern binding not verified."
+    },
+    "onboarding_schema": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "services/gateway/src/onboarding-schema.test.ts"
+    },
+    "onboarding_schema_apply": {
+      "implementation": "verified",
+      "integration": "unverified",
+      "deployment": "unverified",
+      "runtime": "unverified",
+      "evidence": "services/gateway/src/onboarding-schema.test.ts"
     }
   }
 }
