@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 — Decommission doc aligned to estate Netlify / Vercel-off policy
+
+- **Ops:** `DECOMMISSION_VERCEL_NETLIFY.md` matches ADR-2026-12-02-01 and explains legacy Vercel/Netlify PR check noise.
+
+Proof: docs-only
+Trace: SPINE-OPS
+
 ## 2026-12-02 — Estate unified deployable ADR; Netlify split rolled back
 
 - **ADR-2026-12-02-01:** One publishable for marketing + platform + agentic-home + docs; admin and One Auth stay isolated (operator/Clerk secrets); supersession S-11.
