@@ -49,6 +49,8 @@
     "test:deployment-policy": "node --test scripts/validate/check-deployment-policy.test.mjs scripts/validate/check-deployment-ownership.test.mjs",
     "test:deployment-ownership": "node --test scripts/validate/check-deployment-ownership.test.mjs",
     "test:external-hosting": "node --test scripts/validate/check-external-hosting-bindings.test.mjs",
+    "test:bitbucket": "node --test scripts/bitbucket/required-gates.test.mjs",
+    "ci:bitbucket": "bash scripts/bitbucket/run-required-gates.sh",
     "test:governed-url-literals": "node --test scripts/validate/check-governed-url-literals.test.mjs",
     "test:infrastructure-config-fabric": "node --test scripts/validate/check-infrastructure-config-fabric.test.mjs",
     "test:developer-entry-points-alignment": "node --test scripts/validate/check-developer-entry-points-alignment.test.mjs",

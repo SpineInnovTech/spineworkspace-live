@@ -15,6 +15,8 @@
 > and requires an org owner** — see
 > [evidence/2026-10-22/remove-vercel-netlify-bindings.md](../evidence/2026-10-22/remove-vercel-netlify-bindings.md).
 
+**Required PR gates:** [Bitbucket Pipelines](bitbucket-ci.md) **Required gates** on `iworg/spineworkspace-live` — **not** GitHub Vercel/Netlify status names. CircleCI is retained for manual release workflows only (see `.circleci/config.yml` header).
+
 GitHub PR checks from **Vercel** and **Netlify** are **not** deploy truth for this monorepo. They fire when those vendors’ **GitHub Apps** remain installed on the repository, even if builds are skipped in config.
 
 `pnpm run check:external-hosting` requires root `git.deploymentEnabled: true` and rejects Netlify plus a second Vercel publisher in GitHub Actions. Disconnect the Netlify GitHub App so its checks stop.

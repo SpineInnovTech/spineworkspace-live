@@ -1,5 +1,76 @@
 # Changelog
 
+## 2026-12-02 — Bitbucket Required gates: match CircleCI preconditions
+
+- **CI:** `bitbucket-pipelines.yml` adds disposable **Postgres** service, `SPINE_LOCAL_STORAGE_TEST_OWNED`, full `pnpm exec turbo build` before runtime boundaries, and estate **external-hosting** checks; local mirror `ci:bitbucket` / `scripts/bitbucket/run-required-gates.sh`.
+- **Gateway:** typecheck fixes for projection `interaction` fixture and platform closure authority shape.
+- **Docs:** `bitbucket-ci.md`, Pipeline #5 failure evidence, decommission doc points required gates at Bitbucket.
+
+Proof: `pnpm run test:bitbucket` — pass
+Proof: `pnpm --filter @spineworkspace/gateway typecheck` — pass (after `turbo build --filter=@spineworkspace/contracts`)
+Boundary: `pnpm run ci:bitbucket` not run end-to-end here (no Docker on agent VM); Bitbucket main not pushed (workspace quota).
+Trace: SPINE-OPS
+Evidence: docs/evidence/2026-12-02/bitbucket-pipeline-5-required-gates.md
+
+## 2026-12-02 — Decommission doc aligned to estate Netlify / Vercel-off policy
+
+- **Ops:** `DECOMMISSION_VERCEL_NETLIFY.md` matches ADR-2026-12-02-01 and explains legacy Vercel/Netlify PR check noise.
+
+Proof: docs-only
+Trace: SPINE-OPS
+
+## 2026-12-02 — Estate unified deployable ADR; Netlify split rolled back
+
+- **ADR-2026-12-02-01:** One publishable for marketing + platform + agentic-home + docs; admin and One Auth stay isolated (operator/Clerk secrets); supersession S-11.
+- **Netlify:** removed split `netlify.toml` under four estate modules + web; keep `apps/admin/netlify.toml`; ops doc updated for deployable-aligned previews.
+- **Policy:** `check:external-hosting` forbids split-estate Netlify configs; admin toml is estate-preview sentinel.
+
+Proof: `node scripts/validate/check-external-hosting-bindings.test.mjs` — pass
+Proof: `pnpm run check:external-hosting` — pass
+Boundary: no `apps/estate` package yet; unified code merge and One Auth netlify planned.
+Trace: SPINE-OPS, SPINE-UI, SPINE-SEC
+
+## 2026-12-01 — Frontend estate: Netlify Git previews (Vercel Git off)
+
+- **ADR-2026-12-01-02:** Six apps carry `netlify.toml`; `vercel.json` disables all Git auto-deploy.
+- **Ops:** `docs/operations/netlify-frontend-estate.md`; decommission doc status updated (legacy `integratewise*` sites still require org unlink).
+- **Policy:** `check:external-hosting` allows `apps/*/netlify.toml`, forbids root `netlify.toml`.
+
+Proof: `pnpm run test:external-hosting` — pass
+Proof: `pnpm run check:external-hosting` — pass
+Boundary: Netlify dashboard site wiring not performed in-repo; production still Cloudflare.
+Trace: SPINE-OPS, SPINE-UI
+
+## 2026-12-01 — ADR: One Auth = Clerk migration; gateway Clerk allowlist hardened
+
+- **ADR-2026-12-01-01** supersedes Neon-only sign-in decisions in ADR-2026-11-27-01 and ADR-2026-11-03-01; retains `app.tenant_id`; defines migration M1–M7 (membership, operators, MCP consent, Neon retirement).
+- **Gateway:** removed Lovable preview origins from `DEFAULT_CLERK_AUTHORIZED_PARTIES`; external hosts via env in non-prod only.
+- **Estate:** `FIGMA-MAKE-v6-ONE-AUTH.md`, gap register migration rows, supersession S-10.
+
+Proof: `pnpm exec vitest run src/clerk-auth.test.ts` in `services/gateway` — pass
+Boundary: no Clerk Dashboard apply; no membership migration in this commit.
+Trace: SPINE-AUTH SPINE-SEC
+Evidence: docs/evidence/2026-12-01/one-auth-clerk-migration/ (pending M2+)
+
+## 2026-12-01 — Frontend estate: One Auth = Clerk (docs alignment)
+
+- Founder confirmation: **One Auth is Clerk** — estate docs (`OPEN-DECISIONS` O2, `GAP-REGISTER`, inventory, defects) updated; P2 carve-out targets Clerk-backed `apps/one-auth`, not a parallel Neon-only login.
+
+Proof: docs-only change; no runtime affected.
+Trace: SPINE-AUTH, SPINE-DOC
+
+## 2026-12-01 — Frontend estate: close billing board gap and wire docs to platform contract
+
+- **Platform Board:** `usage` and `billing` surfaces stop calling undeclared `/api/v1/billing/*` paths; they return `unavailable` with an explicit contract-gap reason (G-BILL / O6).
+- **Docs:** `/resources/api` lists operations from `services/gateway/src/platform-contract.json`; frontend-beacon pairing steps read `contracts/frontend-pairing/pairing-profile.v1.json`; `_archive` and `internal-docs` excluded from `apps/docs` TypeScript project (G-DOCS-API, G-DOCS-ARCHIVE, G-PAIR-REG partial).
+- **Program docs:** `GAP-REGISTER.md`, `DEFECT-STATUS.md`, `PROGRESS-REPORT.md` updated.
+
+Proof: `pnpm --filter @spineworkspace/docs run type-check` — clean
+Proof: `apps/platform` `pnpm run typecheck` — 0 new errors (4 pre-existing in unrelated modules)
+Boundary: no deploy, no Make ingest, no One Auth carve-out.
+Trace: SPINE-UI, SPINE-DOC
+Evidence: n/a — gap closures only; frontend-estate register is evidence
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**

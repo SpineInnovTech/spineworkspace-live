@@ -21,10 +21,9 @@ const AUTHORIZED_CONTEXT: AuthenticatedProjectionContext = {
     maxContextBytes: 131072,
   },
   interaction: {
-    placement: "contextual",
-    globalSticky: false,
-    twinState: "silent",
-    controls: [],
+    materialSignal: false,
+    pendingProposalId: null,
+    canApprovePendingProposal: false,
   },
   executableBindings: [],
   policySnapshotId: "policy-snap-v1",
