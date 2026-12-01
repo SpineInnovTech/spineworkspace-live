@@ -3,7 +3,7 @@
  * Authorized Canonical Repository Sync Runner
  *
  * Implements one-way synchronization from:
- *   SpineInnovTech/spineworkspace-live (main)
+ *   iworg/spineworkspace-live on Bitbucket (main)
  * to:
  *   - NirmalPrinceJ/archive-to-app-bridge-85 (Lovable platform UI)
  *   - NirmalPrinceJ/account-success (Account Success & TAM)

@@ -10,7 +10,7 @@ const helper = join(root, "scripts/release/push-release-tag.sh");
 const production = join(root, "scripts/release/circleci-production.sh");
 const realGit = execFileSync("bash", ["-lc", "command -v git"], { encoding: "utf8" }).trim();
 const token = "fixture-release-tag-token";
-const origin = "git@bitbucket.org:iworg/spineworkspace-live.git";
+const origin = "git@ssh.bitbucket.org:iworg/spineworkspace-live.git";
 
 function gitRepo() {
   const directory = mkdtempSync(join(tmpdir(), "push-release-tag-"));

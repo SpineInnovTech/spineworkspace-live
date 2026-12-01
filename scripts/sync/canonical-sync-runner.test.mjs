@@ -50,7 +50,7 @@ test("syncToTargetDir exports frontend-safe contract lock & detects post-sync ed
         {
           version: "spine-sync-consumer.v1",
           consumer: "NirmalPrinceJ/archive-to-app-bridge-85",
-          canonicalSource: "SpineInnovTech/spineworkspace-live",
+          canonicalSource: "iworg/spineworkspace-live",
           canonicalBranch: "main",
           direction: "one-way-from-canonical",
           lockManifestPath: "spine-sync.lock.json",
@@ -78,7 +78,7 @@ test("syncToTargetDir exports frontend-safe contract lock & detects post-sync ed
     assert.ok(lock.packages["mcp-registry-contracts"]);
 
     const syncLock = JSON.parse(readFileSync(join(targetDir, "spine-sync.lock.json"), "utf8"));
-    assert.equal(syncLock.source, "SpineInnovTech/spineworkspace-live");
+    assert.equal(syncLock.source, "iworg/spineworkspace-live");
     assert.equal(syncLock.branch, "main");
     assert.equal(syncLock.sourceCommit, res.commit);
     assert.equal(syncLock.packages["backend-runtime"], undefined);
