@@ -94,8 +94,16 @@ The Pool is part of the canonical release surface (`CORE_SERVICES` in
 `scripts/release/deploy-platform.sh`), deployed after the services it binds to
 and before the Gateway. After deploy, binding attachment is verified by
 `scripts/smoke/verify-mcp-pool.sh <env>` (also run automatically inside the deploy
-script). Worker names are `spineworkspace-mcp-pool` (dev),
-`spineworkspace-mcp-pool-test`, and `spineworkspace-mcp-pool-prod`.
+script). Worker names are `spineworkspace-mcp-pool-dev` (`[env.dev]` sets no name,
+so Wrangler appends the environment), `spineworkspace-mcp-pool-test`, and
+`spineworkspace-mcp-pool` (prod).
+
+Development and test never route to production. For dev and test, the verifier
+also resolves prod's bindings and fails if a data-plane binding
+(`PROVIDER_MANAGEMENT`, `INTEGRATION_MANAGEMENT`, `TASK_MANAGEMENT`, `SPINE`,
+`CONTINUITY`) shares prod's target. Dev and test bind the `-test` workers.
+`DEPLOYMENT` and `DEV_MCP` are single, operator-only control-plane workers that
+serve every environment, so they are not compared.
 
 ```bash
 pnpm run deploy:mcp-pool:test     # deploy + verify bindings (customer-zero)

@@ -47,6 +47,27 @@
   sign-in, so the gateway needs a self-hosted Hermes. Supermemory accepted one handoff card; reading it back
   is not verified. Connector setup and the account upload are founder steps (`plugins/iw-continuity/README.md`).
 
+## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
+
+- **MCP Pool.**
+  - `[env.dev]` no longer binds production or retired Workers. Spine, provider management and continuity now use the `-test` workers.
+  - `verify-mcp-pool.sh` compares dev and test data-plane bindings with prod's targets, not just a `-prod` suffix.
+- **Onboarding schema route.** `Gateway /api/v1/onboarding/schema → SCHEMA_AI → Schema AI` is bound in local dev and test.
+  - Prod stays commented until `spineworkspace-schema-ai` is deployed, following the go-live order in `services/schema-ai/README.md`.
+  - The route was proven end to end on the local mesh, and Gateway unit tests were added for it.
+- **Dev mesh.**
+  - Migration results are reported honestly; a failed file used to print `ok`.
+  - Tenants 0011 applies, and the Customer Zero seed sets `principal_id`.
+  - The mesh provisions local-only `OAUTH_HS256_SECRET` and `SCHEMA_AI_INTERNAL_TOKEN`, and applies Schema AI's D1 migrations.
+- Proof:
+  - `verify-mcp-pool.sh` fails on the old dev config and passes for dev, test and prod;
+  - the Gateway passes 1787 tests, including the 9 new route tests;
+  - `verify-gateway-bindings` goes from 4 missing bindings to 2;
+  - step-1 config gates, release-plan 379/379, product surfaces, `fabric:check`, `validate:config` and evidence pass.
+- Boundary: config, verifiers, tests and docs; no deploy, secret or DNS change.
+- Trace: SPINE-DEV-PROFILE → SPINE-SCHEMA
+- Evidence: docs/evidence/2026-11-27/schema-ai-route-local-proof.md
+
 ## 2026-11-27 — Base Schema v1 prerequisites: 081 field_definitions moved aside, one tenant setting (ADR-2026-11-27-01)
 
 - Decisions recorded: Neon Auth is the canonical sign-in; `app.tenant_id` is the one tenant setting.
