@@ -185,10 +185,28 @@ for service in "${TARGET_SERVICES[@]}"; do
     continue
   fi
 
-  if ! grep -Eq '^main[[:space:]]*=[[:space:]]*"' "$config"; then
+  entry="$(node scripts/release/entry-point.mjs "$config" 2>/dev/null || true)"
+  if [[ -z "$entry" ]]; then
     echo "FAIL  ${service}: missing Worker entry point"
     failed=1
     continue
+  fi
+
+  # Source stage for OpenNext units: configuration and build script must exist. The generated entry point
+  # (.open-next/worker.js) is produced by build:cf during the deploy step and is never committed.
+  if [[ "$entry" == .open-next/* ]]; then
+    unit_dir="$(dirname "$config")"
+    if [[ ! -f "$unit_dir/open-next.config.ts" ]]; then
+      echo "FAIL  ${service}: OpenNext entry point without open-next.config.ts"
+      failed=1
+      continue
+    fi
+    if ! node -e 'const p=require(process.argv[1]);process.exit(Object.keys(p.scripts||{}).some((k)=>k.startsWith("build:cf"))?0:1)' "$unit_dir/package.json" 2>/dev/null; then
+      echo "FAIL  ${service}: OpenNext unit without a build:cf script"
+      failed=1
+      continue
+    fi
+    echo "OK    ${service} OpenNext source (artifacts produced by build:cf at deploy)"
   fi
 
   name="$(environment_worker_name "$config" "$ENVIRONMENT")"
