@@ -122,6 +122,8 @@
     "test:product-surfaces": "node --experimental-strip-types --test scripts/product-surfaces/*.test.mjs scripts/design-system/*.test.mjs",
     "check:screen-registry": "node scripts/screens/registry.mjs",
     "test:screen-registry": "node --test scripts/screens/*.test.mjs",
+    "build:service-inventory": "node scripts/services/build-service-inventory.mjs",
+    "check:service-inventory": "node scripts/services/build-service-inventory.mjs --check",
     "test:experience-packages": "node --test scripts/packages/*.test.mjs",
     "design-system:export": "node scripts/design-system/export.mjs export",
     "design-system:verify": "node scripts/design-system/export.mjs verify",

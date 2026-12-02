@@ -551,6 +551,18 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         binding: "bound",
         description: "Outcomes in the current bounded workflow evidence",
       },
+      {
+        id: "service-manager",
+        label: "Service Manager",
+        route: "/operations/services",
+        roles: ADMIN,
+        surface: "platform-administration",
+        module: "governance-operations",
+        binding: "contract",
+        contractName: "operations.service.inventory — GET /api/v1/operations/services",
+        adminOnly: true,
+        description: "Platform services, their source, environments and release status",
+      },
     ],
   },
   {

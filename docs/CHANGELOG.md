@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-02 — Service Manager: the service estate, generated from repository truth
+
+- New Console page `/operations/services` (Govern → Service Manager, administrators only) lists all 44 services that carry a `wrangler.toml`: worker name, source path, declared environments, binding blocks, release-unit status and MCP registry state.
+- The data is generated, not typed: `scripts/services/build-service-inventory.mjs` reads `services/*/wrangler.toml`, `config/deployments/deployment-ownership.json` and `config/capabilities/mcp-global.json` into `apps/platform/lib/services/service-inventory.generated.json`. `pnpm check:service-inventory` fails when the committed file is stale, and a test pins it.
+- No runtime claim: health, deployed version, logs and metrics read "Unverified" because `GET /api/v1/operations/services` does not exist. The page renders no button at all rather than a control that cannot act, and the navigation entry declares its missing contract (`binding: "contract"`).
+- A member who opens the route sees a refusal naming the restriction and no infrastructure detail; an unverified session sees session recovery. The page has no frozen UX Pilot frame, so it uses the Console's existing language instead of inventing one.
+- `apps/platform/docs/service-manager.md` maps the other management modules the instruction names to the contract each still needs.
+- Proof: `pnpm check:service-inventory` OK (44 services); platform vitest 27 passed across the Service Manager page, the inventory generator, the route manifest, platform-ux and the sidebar; `apps/platform` `next build --webpack` succeeds and emits `/operations/services`; `tsc --noEmit` in `apps/platform` reports 0 errors after the workspace packages are built; screen registry OK (1159 screens) and its 5 tests pass.
+- Unproven: no Gateway contract, no deployed Console, no Cloudflare read. The page's inventory is configuration; nothing on it was observed at runtime.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: no deployment, secret or Console redirect; no new backend service; no screen added to the founder's freeze inventory.
+- Evidence: apps/platform/docs/service-manager.md
+
 ## 2026-12-02 — Spine Fabric Home reads through one seam and holds no fixtures
 
 - Fabric Home no longer renders from module-level constants. One loader (`apps/spine-fabric/src/lib/fabric-overview.ts`) reads the Gateway for a verified session and maps `GET /api/v1/context-graph` (`context-graph.v1`, PL22) into a typed overview; the component takes that result and renders "Not connected" for every id the Gateway did not fill. The design's sample figures remain absent by construction, not by omission.
