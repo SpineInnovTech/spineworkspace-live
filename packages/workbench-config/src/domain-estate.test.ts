@@ -47,6 +47,9 @@ describe("domain-estate inventory", () => {
     expect(estateProjectionIdForLabel("contracts")).toBe("legal");
     expect(estateProjectionIdForLabel("compliance")).toBe("legal");
     expect(estateProjectionIdForLabel("counsel")).toBe("legal");
+    expect(estateProjectionIdForLabel("executive")).toBe("founderops");
+    expect(estateProjectionIdForLabel("people")).toBe("humanresources");
+    expect(estateProjectionIdForLabel("marketing-workbench")).toBe("marketing");
   });
 
   it("includes founder department hosts as work projections", () => {

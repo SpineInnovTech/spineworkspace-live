@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-02 — Domain-based Workbench entry
+
+- **A domain host now opens its domain Workbench.** `apps/web/lib/root-entry.ts` resolves the
+  validated public origin through the canonical host→projection map and redirects to
+  `/workspace/work/<projection>/dashboard`; shared doors keep their destinations, and unknown or
+  lookalike hosts still fall back to `/workspace/my-work`. Authorization is unchanged — the work
+  route still checks the session and the domain grant.
+- **All 13 canonical domain hosts resolve.** `packages/workbench-config/src/domain-estate.ts` adds
+  the three missing work aliases: `executive → founderops`, `people → humanresources`,
+  `marketing-workbench → marketing`. `platform` stays the Platform Console surface.
+- Proof:
+  - `packages/workbench-config` vitest — 264/264 pass (23 files);
+  - `apps/web` `app/page.test.tsx` — 49/49 pass;
+  - `tsc --noEmit` in `packages/workbench-config` — exit 0;
+  - ESLint on the changed files — exit 0.
+- Boundary: no host attachment, Netlify/Vercel deploy or production acceptance. Production domain
+  hosts still attach to `spineworkspace-marketing`; the placeholder `apps/workbench` runtime
+  remains unused.
+- Trace: SPINE-UI → SPINE-PROJ
+- Evidence: docs/evidence/2026-12-02/domain-workbench-entry.md
+
 ## 2026-12-02 — Gateway release closure and the whole observed estate as context
 
 - **Both release-blocking Gateway type errors are cleared.** `39695d981`'s test-literal fix is taken
