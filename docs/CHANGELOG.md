@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-02 — Handoff references are bound to a credential and revalidated at redemption
+
+- **The reference is bound to the credential.** `packages/session/src/handoff.ts` now carries
+  `credentialBinding` (SHA-256 hex) on the record, requires it at issue, and requires the destination
+  to present the same digest at redemption. A valid reference plus a cookie for a different
+  credential is refused `credential-binding-mismatch`, and the attempt consumes the reference rather
+  than leaving it as a probe.
+- **Redemption revalidates membership and entitlement.** `redeemHandoff` requires a trusted-authority
+  callback; `revoked-membership`, `missing-entitlement` and `credential-invalid` refuse, an answer
+  that is not an affirmation is `unavailable`, and an authority that throws is `unavailable` too.
+  The reference is consumed before revalidation, so a failed or unreachable authority burns it.
+- **Tenant is checked, not assumed.** Redemption must present the destination's own verified tenant;
+  a mismatch is `wrong-tenant`.
+- **Migration 286** adds `credential_binding` forward-only (`DEFAULT ''`), because 285 may already be
+  applied. An empty binding never matches a digest, so a pre-286 row is unredeemable rather than
+  accepted. `purgeExpired(now)` sweeps unredeemable rows without a new Worker or cron.
+- Proof:
+  - `cd packages/session && npx vitest run` — 25/25, 3 files;
+  - `src/handoff.test.ts` — 16/16, including binding mismatch, cross-tenant, revoked membership, missing entitlement and unavailable authority;
+  - `src/handoff.d1.test.ts` — 4/4 against SQLite with the shipped 285/286 migrations: one-winner concurrent redemption, expiry guard, sweep, replay refusal;
+  - `npx tsc --noEmit` in `packages/session` — clean.
+- Boundary: no Gateway route issues or redeems a handoff, no credential transport, no live Clerk
+  acceptance and no D1 database was migrated. Migration 286 is a file, not an applied change. The
+  launcher and destination session readers remain unconnected by design.
+- Trace: SPINE-SEC → SPINE-OPS
+- Evidence: docs/evidence/2026-12-02/cross-app-handoff-binding-and-revalidation.md
+
 ## 2026-12-02 — Netlify apps/web environment
 
 - **The Netlify site now builds the Workbench.** `spineworkspace-live` uses `apps/web` as its

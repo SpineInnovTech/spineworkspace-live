@@ -1,5 +1,17 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-12-02 Handoff credential binding and redemption revalidation
+
+**Proven locally** for the cross-application handoff contract: the reference is bound to the
+credential's SHA-256 at issue and must be presented at redemption, the destination's tenant is
+compared rather than assumed, and membership/entitlement are revalidated by a required
+trusted-authority callback that fails closed when it answers "no" or cannot answer. 25 tests pass in
+`packages/session`, including 4 that run the shipped 285/286 migrations against SQLite to prove
+one-winner concurrent redemption, the expiry guard, the sweep and replay refusal. **Not implemented**
+for the runtime: no Gateway route issues or redeems a handoff, there is no credential transport, and
+no D1 database was migrated — the launcher and destination session readers stay unconnected until a
+handoff can actually be redeemed end to end. [Evidence](evidence/2026-12-02/cross-app-handoff-binding-and-revalidation.md)
+
 ## 2026-12-02 Gateway release closure and estate-wide infrastructure context
 
 **Proven locally** for the two release-blocking Gateway type errors (typecheck 0 errors, 1798 tests

@@ -54,16 +54,29 @@ credential, and never a bearer in a URL.
 | Audience | exact origin, regex-constrained to `https://<label>.spineworkspace.com`; compared as an exact string |
 | Single use | `DELETE ... RETURNING` in one D1 statement, so two concurrent redemptions cannot both succeed |
 | Reference | 32 random bytes, hex — no actor, tenant or token encoded in it |
+| Credential binding | the reference is bound to the credential's SHA-256 at issue; redemption must present the same digest, so a cookie carrying a different credential cannot be redeemed (`credential-binding-mismatch`) |
+| Tenant | redemption must present the destination's own verified tenant; a different one is `wrong-tenant` |
+| Revalidation | redemption **requires** a trusted-authority callback for membership and entitlement; `revoked-membership`, `missing-entitlement` and `credential-invalid` refuse, and an authority that throws is `unavailable` |
 | Human only | `subject: "human"`; a host credential is refused at issue and at redemption |
 | Failure | every refusal throws a typed `HandoffError`; nothing degrades to a default tenant |
-| Storage | operational D1 (`auth_handoffs`, migration 285) — no new database or Worker |
+| Storage | operational D1 (`auth_handoffs`, migrations 285 and 286) — no new database or Worker |
+| Housekeeping | `purgeExpired(now)` sweeps unredeemable references; an expired lookup does not consume a row |
 
-11 tests cover expiry, replay, concurrent redemption, wrong destination, wrong audience, unknown reference, non-human
-subject, credential expiry at issue and at redemption, and tenant binding to the record rather than the caller.
+25 tests, in two files. `handoff.test.ts` covers expiry, replay, concurrent redemption, wrong destination, wrong
+audience, unknown reference, non-human subject, malformed binding, credential expiry at issue and at redemption,
+tenant binding to the record, credential-binding mismatch, cross-tenant redemption, revoked membership, missing
+entitlement, an authority that answers "no", and an authority that cannot answer. `handoff.d1.test.ts` runs the
+shipped 285/286 migrations against SQLite and proves the binding round-trip, one-winner concurrent redemption, the
+expiry guard and the sweep against real SQL rather than a mock.
 
 ### The gap the contract cannot close
 
 A valid reference does not by itself give the destination a usable credential. Redemption yields
-`{actorId, tenantId, workspaceId}`; the credential must arrive through Clerk's supported multi-domain mechanism or an
-approved server-side exchange. Until one of those is configured, the handoff is a **correct contract with no credential
-transport** - stated rather than papered over.
+`{actorId, tenantId, workspaceId, credentialBinding}`; the credential must arrive through Clerk's supported
+multi-domain mechanism or an approved server-side exchange. Until one of those is configured, the handoff is a
+**correct contract with no credential transport** - stated rather than papered over.
+
+Two consequences worth stating plainly. The reference is consumed **before** revalidation runs, so a failed or
+unreachable authority burns it: the destination must start a new handoff rather than retry. And the revalidation
+callback is supplied by the caller, so a caller that passes a permissive one has not implemented this contract - the
+Gateway route must be the thing that constructs it.
