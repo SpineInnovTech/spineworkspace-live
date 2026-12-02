@@ -967,8 +967,151 @@
       "runtime": "none",
       "release": "not-registered",
       "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Carries independent Worker configuration; decision-pending."
+      "lifecycle": "gap",
+      "notes": "Package-only after 2026-12-02: no importer and no runtime owner. Its wrangler.toml (dist/worker.js + a DATABASE_URL secret nothing supplies) was removed so it cannot be mistaken for a deployable Worker; ownership stays with services/mcp-connector and services/mcp-pool. Retire the package or give it an owner."
+    },
+    {
+      "id": "app-activation",
+      "source": "apps/activation",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-auth",
+      "source": "apps/auth",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-connector",
+      "source": "apps/connector",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-desktop",
+      "source": "apps/desktop",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-mcp-servers",
+      "source": "apps/mcp-servers",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-mobile",
+      "source": "apps/mobile",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-one-access",
+      "source": "apps/one-access",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-one-access-console",
+      "source": "apps/one-access-console",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-platform-console",
+      "source": "apps/platform-console",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-portfolio",
+      "source": "apps/portfolio",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-spine-fabric",
+      "source": "apps/spine-fabric",
+      "class": "product-runtime",
+      "group": "Unclassified Applications",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (@spineworkspace/spine-fabric): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-vercel-connect",
+      "source": "apps/vercel-connect",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
+    },
+    {
+      "id": "app-vercel-gateway",
+      "source": "apps/vercel-gateway",
+      "class": "tooling",
+      "group": "Unclassified Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Automatically classified 2026-12-02 from package.json (unnamed): no description Owner and deployment target still to confirm."
     }
   ]
 }
