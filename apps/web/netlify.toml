@@ -1,0 +1,16 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# apps/web on Netlify — full environment for the Workbench.
+# Base directory is `apps/web` (site setting); commands run from the repo root.
+# Production frontends remain on Cloudflare; this site is configured for the
+# founder-directed Netlify delivery of the same app.
+
+[build]
+  command = "cd ../.. && corepack enable && pnpm install --frozen-lockfile && pnpm exec turbo run build --filter=@spineworkspace/web^... && cd apps/web && pnpm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

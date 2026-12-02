@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-02 — Netlify apps/web environment
+
+- **The Netlify site now builds the Workbench.** `spineworkspace-live` uses `apps/web` as its
+  base, runs the monorepo install/build, and publishes `.next`; `apps/web/netlify.toml` installs
+  `@netlify/plugin-nextjs`. Without the runtime the deploy published `.next` as static files and
+  served 404.
+- Proof:
+  - Netlify build `6b104f2abba0c9c6f8aed340` — done, no error;
+  - deploy `6b104f2abba0c9c6f8aed342` — `ready`, `framework: next`, `functions: null` before the runtime;
+  - `node scripts/validate/check-external-hosting-bindings.mjs` — pass.
+- Boundary: production frontends remain on Cloudflare; `spineworkspace.com` is Cloudflare-served.
+  No DNS, TLS, Worker or production publish changed.
+- Trace: SPINE-UI
+- Evidence: docs/evidence/2026-12-02/netlify-apps-web-environment.md
+
 ## 2026-12-02 — Netlify secrets-scan fixture fix
 
 - **Secret-shaped test fixtures are assembled at runtime.** Four redaction/quarantine tests
