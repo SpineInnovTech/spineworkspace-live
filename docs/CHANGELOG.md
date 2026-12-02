@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-02 — Spine Fabric becomes an application (`apps/spine-fabric`)
+
+- **New app.** It runs on the shared shell (Spine Fabric current in the application switcher, light sidebar) with your 28 modules grouped by area, one route each.
+  - The module list must match the Master Screen Registry (`config/screens/fab.yaml`); a test enforces it.
+  - An unknown module is a 404.
+- **No session yet** (ADR-2026-12-02-02, founder decision 3): every page shows the signed-out state and reads nothing.
+- **Still served by the Console.** Each module page shows where the Platform Console still serves it. Those Console pages redirect here only once Spine Fabric has a live host (plan step 12, founder approval).
+- Registered as a product surface (`config/product-surfaces.json` and the ownership check).
+- Proof:
+  - spine-fabric vitest 6/6; `tsc` clean.
+  - `next build --webpack` produces 30 static pages.
+  - At 1440×900 the browser shows Inter, canvas `#F5F7FA`, context `#EAF4FF`, navy text, no overflow, and a 404 for an unknown module.
+  - The product-surface (14/14), governed-URL, architecture, screen-registry and experience-package checks pass.
+- Boundary: a new app, product surfaces, lockfile. No deploy, Worker or DNS change.
+- Trace: SPINE-PLATFORM → Pure Platform step 6a → Spine Fabric application
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
 ## 2026-12-02 — Domain products compose from NPM and Marketplace packages; one domain identity D01–D13
 
 - **ADR-2026-12-02-03 accepted.**

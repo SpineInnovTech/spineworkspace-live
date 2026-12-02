@@ -87,6 +87,7 @@ is a port of its UX Pilot design of record.
 | 4 | Done | One React 19 catalog; lockfile pruned of React 18 types; Platform build passes. |
 | 5 | Done | `@spineworkspace/app-shell` with the `workspace` appearance; Agentic Home is the first consumer. Spine Fabric and the Console adopt it in steps 6 and 7. |
 | — | Done | ADR-2026-12-02-03: six experience packages as boundaries, D01–D13 domain identity; product packages publish privately under `@integratewise` once release builds exist. |
+| 6a | Done | `apps/spine-fabric` on the shared shell, 28 module routes matching the registry, signed-out state. Next: 6b ports the UX Pilot screens; 6c redirects the Console's context pages once Spine Fabric is deployed. |
 
 Found during step 3, for later steps:
 - `app/(shell)/govern/approvals/page.tsx` still returns 404 to members. ADR-2026-12-02-01 decision 6 lets members see the queue; step 6 fixes this together with the admin-only decision card.
