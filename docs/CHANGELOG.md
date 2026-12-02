@@ -17,6 +17,12 @@
   names are bound, 12 of them absent from the vault. `MCP_CONNECTOR_API_KEY` is bound on
   `spineworkspace-mcp-connector` while missing from Infisical, so absence from the vault cannot be
   read as absence at runtime.
+- **Hermes governed execution is blocked by an unbound secret.** `spineworkspace-hermes` holds 17
+  bindings but not `APPROVAL_SIGNING_SECRET`, which its source reads to verify execution authority.
+  The service therefore reports `status: degraded` with `missing_bindings: ["APPROVAL_SIGNING_SECRET"]`
+  and refuses `POST /execute` with `503 governance_unavailable`. The value is present in the Infisical
+  prod vault; binding it is a secret-deployment action, not a code change. `MCP_POOL_API_KEY`, which
+  gates the governed outward MCP-plan path, is likewise absent from that Worker.
 - **OAuth cause not isolated.** A token carrying matching `iss`, accepted `aud`, future `exp` and
   non-empty `sub`/`tenant_id`/`scope` was rejected `401 invalid_token`. The deployed validator, its
   algorithm allowlist and the connector's non-secret bindings were inspected; the failing check is

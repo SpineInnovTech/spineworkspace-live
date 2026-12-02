@@ -75,6 +75,36 @@ Union of names bound across those eight: **15** — `CLERK_JWT_KEY`, `CLERK_SECR
 6. No value was read. No secret was written, synchronised or rotated. The temporary credential file
    used for the probe was deleted after use.
 
+## Hermes and Govern — full binding inventory
+
+Added because Hermes is the governed-execution service, and its bindings decide whether any approved
+action can run at all.
+
+`spineworkspace-hermes` holds 17 bindings: service bindings to **CONNECTOR, CONTINUITY, GOVERN,
+KNOWLEDGE, MCP_POOL, PIPELINE, SPINE, WORKFLOW**; Durable Object namespaces **EXECUTION_ENGINE** and
+**STREAM_HUB**; KV **EXECUTION_META** and **RATE_LIMIT**; the **OUTCOMES_QUEUE** producer; plain-text
+`ENVIRONMENT`, `N8N_API_VERSION`, `N8N_FALLBACK_MODE`; and one secret, **SERVICE_SECRET**.
+
+`spineworkspace-govern` holds 8: D1 **DB** and **CONNECTIONS_DB**, service bindings **INTEGRATION_MANAGEMENT**,
+**PIPELINE** and **SPINE**, plain-text `ENVIRONMENT` and `SERVICE_NAME`, and the secret **SERVICE_SECRET**.
+
+Two names the Hermes source reads are **not bound on that Worker**:
+
+| Name                      | Read at                                    | Bound on `spineworkspace-hermes`            | Consequence                                                                                                                                                                            |
+| ------------------------- | ------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APPROVAL_SIGNING_SECRET` | `services/hermes/src/index.ts:137,176,359` | No — present in the Infisical prod vault    | `/health` reports `status: degraded` with `missing_bindings: ["APPROVAL_SIGNING_SECRET"]`, and `POST /execute` returns **503 `governance_unavailable`** before verifying any authority |
+| `MCP_POOL_API_KEY`        | `services/hermes/src/index.ts:328,340`     | No — bound on `gateway` and `mcp-pool` only | The governed outward MCP-plan path is fail-closed; `wrangler.toml` states it plainly: plans routed here 503 unless this binding and key exist                                          |
+
+The Hermes source is explicit that this is intentional: "No authority source means no authority.
+Refusing is the only safe answer." So the service is behaving correctly — **the deployment is
+incomplete**. Governed execution in production is therefore unavailable until
+`APPROVAL_SIGNING_SECRET` is bound on `spineworkspace-hermes`, which is a secret-deployment action
+requiring approval and the existing vault value, not a code change.
+
+No public route exists for the Worker (`hermes.spineworkspace.com` does not resolve); the Gateway
+exposes a Hermes path that answers 401 unauthenticated, so the health result above is derived from the
+binding inventory and the source contract, not from an authenticated read.
+
 ## What this does not establish
 
 - Whether each Worker can actually use the secret it holds: that is an authenticated request, not an
