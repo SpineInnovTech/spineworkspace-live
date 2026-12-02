@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-02 — Platform Console serves only Console pages: domain work moves to the Workbench, duplicates redirect, screen catalog moves to Admin
+
+- **Domain work.** Every Customer Success and Technical Operations URL in `apps/platform` now redirects to its Workbench view (`/workspace/work/account-success…`, `/workspace/work/technical-account-success`) through one helper, `redirectToWorkbench`, which uses the validated Workbench origin. The fixture workbenches behind those pages are deleted.
+- **Retired Workbench routes.** `/my-work`, `/workspace`, `/workbench` and `/communications` read an unset `NEXT_PUBLIC_WORKBENCH_URL` and always landed on `/`. They now open the Workbench, or return 404 when no Workbench origin is configured.
+- **Duplicates.** `/overview`, `/platform`, `/audit`, `/billing`, `/organization`, `/workspaces`, `/knowledge`, `/developer`, `/context/quality` and `/screens` redirect, through `next.config.mjs`, to their canonical pages. `/` is the canonical Overview, and sign-in now lands there. Console and Admin links point at canonical pages, never at a redirect.
+- **Unreachable pages.** Two redirect stubs that `next.config.mjs` already shadowed are deleted. A new test keeps a page file from sitting behind a config redirect.
+- **Screen catalog.** The S001–S400 registry moves from the Platform Console, where every member could read it, to Admin Monitor (`/monitor/screens`, operator-only). Its links now open the owning app's origin: Console pages on the Console, personal and domain work on the Workbench. The inventory script reads its new location.
+- Proof:
+  - apps/platform vitest: 147 of 151 files and 916 of 918 tests pass. The 4 failing files fail on `1e804798` too: unbuilt `@spineworkspace/contracts`, the SDK capability client, and a sidebar token check.
+  - apps/admin vitest: 14/14 files and 95/95 tests pass.
+  - `tsc --noEmit`: admin is clean; platform shows the same 5 errors as before, all in untouched files.
+  - `check:governed-url-literals` and `check:architecture --strict` pass.
+- Boundary: apps/platform, apps/admin and one inventory script. No deploy, Workbench or Gateway change.
+- Trace: SPINE-PLATFORM → Pure Platform step 3 → apps/platform routes, apps/admin Monitor
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
 ## 2026-12-02 — Platform Console admits every organization member, read-only unless owner or admin (ADR-2026-12-02-01)
 
 - Members get a Console session. Every change by a non-admin is refused in one place (`verifyRequest`) with 403 `change_authority_required`; admins still need a sign-in within 15 minutes.

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { allCustomerRoutes, CUSTOMER_NAV_GROUPS } from "./navigation-catalog";
-import { legacyPlatformRedirects, platformSectionRedirects } from "./legacy-platform-redirects";
+import { legacyPlatformRedirects, platformSectionRedirects, retiredConsoleRedirects } from "./legacy-platform-redirects";
 import { platformRouteManifest } from "./platform-route-manifest";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
 import nextConfig from "../next.config.mjs";
@@ -27,11 +27,14 @@ function pagePatterns(dir: string, segments: string[] = []): string[] {
 }
 
 function toMatcher(pattern: string): RegExp {
-  const source = pattern
-    .split("/")
-    .map((segment) => (/^\[.+\]$/.test(segment) ? "[^/]+" : segment.replace(/[.*+?^${}()|\\]/g, "\\$&")))
-    .join("/");
-  return new RegExp(`^${source}$`);
+  let source = "";
+  for (const segment of pattern.split("/").slice(1)) {
+    if (/^\[\[\.\.\..+\]\]$/.test(segment)) source += "(?:/[^/]+)*";
+    else if (/^\[\.\.\..+\]$/.test(segment)) source += "(?:/[^/]+)+";
+    else if (/^\[.+\]$/.test(segment)) source += "/[^/]+";
+    else source += `/${segment.replace(/[.*+?^${}()|\\]/g, "\\$&")}`;
+  }
+  return new RegExp(`^${source === "/" ? "/" : source}$`);
 }
 
 describe("platform route manifest", () => {
@@ -46,11 +49,20 @@ describe("platform route manifest", () => {
     expect(uncovered).toEqual([]);
   });
 
-  it("lists no URL that no page file serves", () => {
+  it("lists no URL that neither a page file nor a next.config redirect serves", () => {
+    const configRedirects = new Set(legacyPlatformRedirects().map(([source]) => source));
     const orphans = manifest.filter(
-      (entry) => !patterns.some((pattern) => toMatcher(pattern).test(entry.path))
+      (entry) =>
+        !configRedirects.has(entry.path) && !patterns.some((pattern) => toMatcher(pattern).test(entry.path))
     );
     expect(orphans.map((entry) => entry.path)).toEqual([]);
+  });
+
+  it("keeps no page file behind a next.config redirect, where it could never render", () => {
+    const shadowed = legacyPlatformRedirects()
+      .map(([source]) => source)
+      .filter((source) => patterns.some((pattern) => !pattern.includes("[") && pattern === source));
+    expect(shadowed).toEqual([]);
   });
 
   it("never lists the same URL twice", () => {
@@ -101,7 +113,21 @@ describe("navigation catalog", () => {
 
   it("sends retired platform urls to the catalog owner, and keeps MCP Pool off the connector catalog", async () => {
     const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
-    expect(byPath.get("/platform")).toMatchObject({ kind: "redirect", redirectsTo: "/overview" });
+    expect(byPath.get("/platform")).toMatchObject({ kind: "redirect", redirectsTo: "/" });
+    for (const [source, destination] of Object.entries(retiredConsoleRedirects)) {
+      expect(byPath.get(source), source).toMatchObject({ kind: "redirect", redirectsTo: destination });
+    }
+    expect(retiredConsoleRedirects).toEqual({
+      "/overview": "/",
+      "/audit": "/govern/audit",
+      "/billing": "/admin/billing",
+      "/organization": "/admin/organizations",
+      "/workspaces": "/admin/organizations",
+      "/knowledge": "/context/knowledge",
+      "/developer": "/developers",
+      "/context/quality": "/context",
+      "/screens": "/",
+    });
     expect(byPath.get("/platform/api-keys")).toMatchObject({
       kind: "redirect",
       redirectsTo: "/developers/keys",

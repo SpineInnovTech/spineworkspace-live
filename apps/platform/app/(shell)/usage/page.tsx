@@ -21,7 +21,7 @@ export default async function UsagePage() {
         title="Usage"
         description="Metered usage reported by the billing service."
         drilldowns={[
-          { href: "/billing", label: "Billing" },
+          { href: "/admin/billing", label: "Billing" },
           { href: "/health", label: "Health" },
         ]}
       />

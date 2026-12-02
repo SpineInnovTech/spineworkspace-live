@@ -56,6 +56,18 @@ Order of work on this branch: 1 -> 3 -> 4 -> 2 -> 5 -> 6 -> 7 -> 8 -> 9, one rev
 (DeepSeek V4.1 Flash through opencode) implement from written briefs; every change is reviewed and tested here
 before it is committed.
 
+## Progress
+
+| Step | State | Notes |
+| --- | --- | --- |
+| 1 | Done (`1e804798`) | Role-scoped sessions, central change rule, admin-only reads. |
+| 3 | Done | Domain routes redirect to the Workbench through `redirectToWorkbench`; duplicates redirect through `next.config.mjs`; `/` is the canonical Overview; the screen catalog is Admin `/monitor/screens`. |
+| 4 | Next | React alignment, its own commit. |
+
+Found during step 3, for later steps:
+- `app/(shell)/govern/approvals/page.tsx` still returns 404 to members. ADR-2026-12-02-01 decision 6 lets members see the queue; step 6 fixes this together with the admin-only decision card.
+- `components/shell/console-sidebar.tsx` reads `NEXT_PUBLIC_WORKBENCH_URL`, which no environment sets, so the sidebar's Workbench link never shows. Step 5 passes the server-validated Workbench origin instead.
+
 ## Page contracts: the build-prompt pack, reconciled
 
 `docs/build-prompts/` holds the founder's component build specifications (edition 2026-11-05) and the 42-page

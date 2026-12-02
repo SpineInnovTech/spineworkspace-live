@@ -94,7 +94,7 @@ interface AuthorizedSidebarProps {
 }
 
 function activeNavRoute(pathname: string, routes: string[]): string | null {
-  const current = pathname === "/" ? "/platform" : pathname;
+  const current = pathname;
   let best: string | null = null;
   for (const route of routes) {
     const matches = current === route || current.startsWith(`${route}/`);
@@ -147,7 +147,7 @@ export function AuthorizedSidebar({
       }`}
     >
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4">
-        <Link href="/platform" aria-label="SpineWorkspace Platform overview" onClick={onClose}>
+        <Link href="/" aria-label="SpineWorkspace Platform overview" onClick={onClose}>
           <LogoPrimaryInline
             variant="mono"
             size="sm"

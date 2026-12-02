@@ -21,7 +21,7 @@ export default async function SecurityPage() {
         title="Security"
         description="Session provenance, enforced policy version and recent denied actions."
         drilldowns={[
-          { href: "/audit", label: "Audit trail" },
+          { href: "/govern/audit", label: "Audit trail" },
           { href: "/roles", label: "Roles" },
         ]}
       />

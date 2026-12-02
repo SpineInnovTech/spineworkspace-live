@@ -108,7 +108,7 @@ export function PricingStrategy() {
         links={[
           { href: "/monitor/estate", label: "Estate" },
           { href: "/monitor/estate/capabilities", label: "Capabilities" },
-          { href: platformHref("/overview"), label: "Platform Console" },
+          { href: platformHref("/"), label: "Platform Console" },
         ]}
       />
 
@@ -312,7 +312,7 @@ export function PricingStrategy() {
                 Recorded label: {tier.cta}. Checkout is not on this page.
               </p>
               <Button asChild className="mt-3 w-full">
-                <a href={platformHref("/billing")}>Open billing</a>
+                <a href={platformHref("/admin/billing")}>Open billing</a>
               </Button>
               <div className="mt-3 text-center text-sm leading-6 text-muted-foreground">Unlimited connectors · pay for flow</div>
             </div>
@@ -398,7 +398,7 @@ export function PricingStrategy() {
                 </div>
                 <p className="mt-4 text-sm leading-6 text-muted-foreground">Checkout is not on this page. The figures above are arithmetic on the sliders.</p>
                 <Button asChild className="mt-3 w-full">
-                  <a href={platformHref("/billing")}>Open billing</a>
+                  <a href={platformHref("/admin/billing")}>Open billing</a>
                 </Button>
               </div>
               <div className="mt-3 rounded-lg border border-border bg-muted p-4">

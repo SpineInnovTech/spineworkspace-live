@@ -43,7 +43,7 @@ export function IntelligenceMemory() {
         links={[
           { href: "/monitor/estate", label: "Estate" },
           { href: "/monitor/estate/pricing", label: "Pricing" },
-          { href: platformHref("/overview"), label: "Platform Console" },
+          { href: platformHref("/"), label: "Platform Console" },
         ]}
       />
 

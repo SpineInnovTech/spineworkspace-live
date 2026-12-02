@@ -1,5 +1,6 @@
 /**
- * Retired `/platform/*` urls open the catalog screen that owns that capability.
+ * Retired `/platform/*` urls open the catalog screen that owns that capability, and
+ * retired Console pages that duplicated a canonical page open that page.
  * The table lives in `lib/legacy-platform-redirects.json` so the route manifest
  * and the section page use the same destinations.
  */
@@ -9,6 +10,7 @@ function legacyPlatformRedirects() {
   return [
     redirects.root,
     redirects.apiKeys,
+    ...Object.entries(redirects.retired),
     ...Object.entries(redirects.sections).map(([section, destination]) => [
       `/platform/${section}`,
       destination,

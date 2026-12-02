@@ -292,7 +292,7 @@ export function CapabilityArchitecture() {
         links={[
           { href: "/monitor/estate", label: "Estate" },
           { href: "/monitor/estate/commercial", label: "Playbook" },
-          { href: platformHref("/overview"), label: "Platform Console" },
+          { href: platformHref("/"), label: "Platform Console" },
         ]}
       />
 
@@ -548,7 +548,7 @@ export function CapabilityArchitecture() {
                   </div>
                   <p className={`mt-4 text-sm leading-6 ${tier.popular ? "text-foreground" : "text-muted-foreground"}`}>Recorded label: {tier.cta}. Checkout is not on this page.</p>
                   <Button asChild className="mt-3 w-full">
-                    <a href={platformHref("/billing")}>Open billing</a>
+                    <a href={platformHref("/admin/billing")}>Open billing</a>
                   </Button>
                 </div>
               ))}
