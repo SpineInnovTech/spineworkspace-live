@@ -12,7 +12,10 @@
       "npmName": "@integratewise/contracts",
       "path": "packages/contracts",
       "role": "Frozen platform and integration contracts: surfaces, projections, commands, events, capabilities, errors, MCP provisioning",
-      "syncIds": ["contracts", "mcp-registry-contracts"],
+      "syncIds": [
+        "contracts",
+        "mcp-registry-contracts"
+      ],
       "smoke": [
         ".",
         "./surfaces",
@@ -33,24 +36,36 @@
       "npmName": "@integratewise/gateway-sdk",
       "path": "packages/gateway-sdk",
       "role": "Typed Gateway client and the frozen Spine tool contract",
-      "syncIds": ["gateway-sdk"],
-      "smoke": ["."]
+      "syncIds": [
+        "gateway-sdk"
+      ],
+      "smoke": [
+        "."
+      ]
     },
     {
       "name": "@spineworkspace/connector-contracts",
       "npmName": "@integratewise/connector-contracts",
       "path": "packages/connector-contracts",
       "role": "Connector and marketplace connection contracts: the four independent connection facts",
-      "syncIds": ["integration-contracts"],
-      "smoke": ["."]
+      "syncIds": [
+        "integration-contracts"
+      ],
+      "smoke": [
+        "."
+      ]
     },
     {
       "name": "@spineworkspace/projection-contracts",
       "npmName": "@integratewise/projection-contracts",
       "path": "packages/projection-contracts",
       "role": "Projection, invalidation, promotion and readiness contracts for workbench views",
-      "syncIds": ["projection-contracts"],
-      "smoke": ["."],
+      "syncIds": [
+        "projection-contracts"
+      ],
+      "smoke": [
+        "."
+      ],
       "hold": "Security review of the published projection types is required before the first publish (ADR-2026-11-26-03, decision 4)."
     },
     {
@@ -59,7 +74,13 @@
       "path": "packages/sdk",
       "role": "Governed client for workbenches built anywhere: session, capability, memory and accounts",
       "syncIds": [],
-      "smoke": [".", "./contracts", "./rules", "./neon-auth", "./browser-session"]
+      "smoke": [
+        ".",
+        "./contracts",
+        "./rules",
+        "./neon-auth",
+        "./browser-session"
+      ]
     },
     {
       "name": "iw-spine-network",
@@ -68,7 +89,9 @@
       "role": "Spine Network MCP: the local stdio client for AI hosts that start a process. Listed in the MCP Registry as com.spineworkspace/spine-network",
       "syncIds": [],
       "mcpServerJson": "packages/spine-network/server.json",
-      "smoke": ["."]
+      "smoke": [
+        "."
+      ]
     }
   ],
   "private": [
@@ -76,7 +99,9 @@
       "name": "@spineworkspace/design-system",
       "path": "packages/design-system",
       "role": "SpineWorkspace design system: tokens, primitives, components and Twin surfaces. The root entry also re-exports the Next.js-only legacy shell; apps on other frameworks import /primitives",
-      "syncIds": ["design-system"],
+      "syncIds": [
+        "design-system"
+      ],
       "distribution": "workspace",
       "reason": "Proprietary product implementation (ADR-2026-11-26-03, decision 4). External applications reach it only through a private registry, which is not chosen yet."
     },
@@ -84,6 +109,14 @@
       "name": "@spineworkspace/spine-schema",
       "path": "packages/spine-schema",
       "role": "Canonical Spine v1 schema and workbench data shapes",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary product implementation (ADR-2026-11-26-03, decision 4). External applications reach it only through a private registry, which is not chosen yet."
+    },
+    {
+      "name": "@spineworkspace/app-shell",
+      "path": "packages/app-shell",
+      "role": "Shared customer application shell for Human Workbench, Agentic Home, Spine Fabric and Platform Console (ADR-2026-12-02-02)",
       "syncIds": [],
       "distribution": "workspace",
       "reason": "Proprietary product implementation (ADR-2026-11-26-03, decision 4). External applications reach it only through a private registry, which is not chosen yet."

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-02 — One shared shell for the customer applications, in the Spine Workspace design system
+
+- **`@spineworkspace/app-shell` (new, private).** One shell for Human Workbench, Agentic Home, Spine Fabric and the Platform Console. It follows the UX Pilot designs WB-SHELL-001 and PLT-HOME-003:
+  - a top bar with the four-application switcher (an application without an address is shown but not linked), organization and workspace, search, the Application/Canvas mode switch, approvals, notifications and profile;
+  - a context bar with organization, workspace, domain, role and account;
+  - an ink or light sidebar;
+  - breadcrumbs, a skip link and the Gateway status bar.
+  It reads no session. With no verified context it shows the signed-out state and no organization data (ADR-2026-12-02-02, founder decision 3).
+- **Design system.** A `workspace` appearance in `@spineworkspace/design-system` carries the founder's tokens: primary `#0176D3`, hover `#0B5CAB`, navy `#032D60`, ice `#EAF4FF`, canvas `#F5F7FA`, white and Inter, with link text at `#0B5CAB` for AA contrast. It is self-contained, so it applies wherever the shell is used without changing other apps' defaults.
+- **Agentic Home is the first consumer.** Its page runs inside the shell with the ink sidebar, type and colours from tokens instead of hard-coded slate and hex, Inter, and no forced dark mode. It still opens Twin in the Workbench and shows no specimen data.
+- Proof:
+  - app-shell vitest 8/8; agentic-home vitest 5/5 and `tsc` clean.
+  - A browser check at 1440×900 measures canvas `#F5F7FA`, sidebar `#032D60`, context bar `#EAF4FF`, navy text, primary `#0176D3` and Inter, with no horizontal overflow.
+  - The public-package, governed-URL, architecture, screen-registry and product-surface checks pass.
+- Boundary: a new private package, design-system tokens, apps/agentic-home and the package registry. Nothing is published or deployed.
+- Trace: SPINE-PLATFORM → Pure Platform step 5 → shared application shell
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
 ## 2026-12-02 — One React 19 for every application and shared package
 
 - **One catalog.** `pnpm-workspace.yaml` declares React and React DOM 19.2.8, `@types/react` 19.3.3 and `@types/react-dom` 19.3.0. Every app and React package refers to it. apps/docs moves from React 18 to 19, and shared packages accept React 18 or 19 as peers. The root type overrides follow the catalog instead of forcing React 18 types.

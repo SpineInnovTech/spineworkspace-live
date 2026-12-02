@@ -85,6 +85,7 @@ is a port of its UX Pilot design of record.
 | 1 | Done (`1e804798`) | Role-scoped sessions, central change rule, admin-only reads. |
 | 3 | Done | Domain routes redirect to the Workbench through `redirectToWorkbench`; duplicates redirect through `next.config.mjs`; `/` is the canonical Overview; the screen catalog is Admin `/monitor/screens`. |
 | 4 | Done | One React 19 catalog; lockfile pruned of React 18 types; Platform build passes. |
+| 5 | Done | `@spineworkspace/app-shell` with the `workspace` appearance; Agentic Home is the first consumer. Spine Fabric and the Console adopt it in steps 6 and 7. |
 
 Found during step 3, for later steps:
 - `app/(shell)/govern/approvals/page.tsx` still returns 404 to members. ADR-2026-12-02-01 decision 6 lets members see the queue; step 6 fixes this together with the admin-only decision card.
