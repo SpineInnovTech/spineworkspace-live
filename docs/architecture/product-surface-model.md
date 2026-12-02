@@ -17,7 +17,7 @@ the same product. It does not replace the ADRs; it indexes them.
 | Platform Console | Customer product | yes | no | Integrations, connectors, capabilities, agents, configuration |
 | Spine Fabric | Customer product | yes | no | Business Context, Adaptive Schema, data, knowledge, memory, continuity (ADR-2026-12-02-02) |
 | Internal Admin | Internal operations | no | no | Physical infrastructure, deployments, privileged operations |
-| One Auth | Identity authority | yes (as auth) | — | **Neon Auth** — ADR-2026-11-03-01 supersedes Clerk; Clerk survives only as a transitional compatibility path. Establishes sessions, never authorization |
+| One Auth | Identity authority | yes (as auth) | — | **Clerk-backed** (`ADR-2026-12-02-04`); Neon Auth is transitional compatibility pending an approved migration. Establishes sessions, never authorization |
 | Marketplace | Distribution | yes | no | Catalog and install; a listing never grants executable trust |
 | Marketing, Documentation | Public surfaces | yes | no | Positioning and guidance |
 
