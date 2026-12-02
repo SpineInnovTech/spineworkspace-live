@@ -106,6 +106,16 @@ must satisfy:
 | Billing & Metering | PL36, PL37 | `/admin/billing`, `/usage` |
 | Settings, Help Center | PL42 | partial / missing |
 
+**Spine Fabric Store module.** The design freeze adds a Spine Fabric Store module to `apps/platform`
+(`PLT-SFS-001` to `PLT-SFS-023`: store overview, JSONB collections and records, entity and relationship stores,
+adaptive schema registry and evolution review, projection store, object storage and buckets, vector indexes,
+semantic search, storage policies, usage and health). It sits under Context & Memory, beside Book of Records &
+Spine Fabric, and serves PL22, PL23 and PL25.
+
+**Design reference.** `docs/design/master-design-freeze/` holds the frozen UX Pilot screens for every page above
+(51 screens across Platform, Admin, Agentic Home, Marketing and Docs). Contracts decide behaviour; designs decide
+presentation.
+
 Not yet placed: PL21 Adaptive Tuning (`/adaptation` exists), PL38 Data Lifecycle, Export & Retention, and PL39
 Goals, Objectives & Metric Definitions. Step 2 proposes their place before building them.
 

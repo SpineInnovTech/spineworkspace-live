@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform Overview – Spine Console</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{brand:{DEFAULT:'#1D4ED8',50:'#EFF6FF',100:'#DBEAFE',ice:'#E0F2FE'},ink:'#0B1B3A'}}}}</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans text-[13px] antialiased">
+<header id="header" class="h-12 bg-white border-b border-slate-200 flex items-center gap-2 px-3 sticky top-0 z-30">
+  <div class="flex items-center gap-2 pr-2">
+    <div class="w-6 h-6 rounded bg-ink flex items-center justify-center"><i class="fa-solid fa-diagram-project text-sky-300 text-[11px]"></i></div>
+    <span class="font-semibold text-ink">Spine</span>
+    <span class="text-slate-300">/</span>
+    <button class="flex items-center gap-1.5 px-2 h-7 rounded hover:bg-slate-100 font-medium">Platform Console <i class="fa-solid fa-grip text-slate-400 text-[10px]"></i></button>
+  </div>
+  <button class="hidden lg:flex items-center gap-2 h-7 px-2 border border-slate-200 rounded hover:bg-slate-50"><span class="w-4 h-4 rounded bg-brand text-white text-[9px] flex items-center justify-center font-bold">N</span>Northwind Industries <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i></button>
+  <button class="hidden xl:flex items-center gap-2 h-7 px-2 border border-slate-200 rounded hover:bg-slate-50"><i class="fa-regular fa-folder text-slate-400"></i>Revenue Operations <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i></button>
+  <span class="hidden md:inline-flex items-center gap-1.5 h-6 px-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Production · Live Gateway</span>
+  <div class="flex-1 max-w-md mx-auto hidden md:block">
+    <button class="w-full h-8 flex items-center gap-2 px-3 rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200/70"><i class="fa-solid fa-magnifying-glass text-[11px]"></i>Search connectors, MCP servers, entities, approvals…<kbd class="ml-auto text-[10px] border border-slate-300 rounded px-1 bg-white">⌘K</kbd></button>
+  </div>
+  <div class="ml-auto flex items-center gap-1">
+    <button class="h-7 px-2 rounded hover:bg-slate-100 flex items-center gap-1.5 text-amber-700"><i class="fa-solid fa-shield-halved"></i><span class="font-semibold">7</span><span class="hidden xl:inline text-slate-600">approvals</span></button>
+    <button class="h-7 px-2 rounded hover:bg-slate-100 flex items-center gap-1.5 text-slate-600"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="hidden xl:inline">All systems operational</span></button>
+    <button class="w-7 h-7 rounded hover:bg-slate-100 relative text-slate-600"><i class="fa-regular fa-bell"></i><span class="absolute top-1 right-1 w-1.5 h-1.5 bg-brand rounded-full"></span></button>
+    <button class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600"><i class="fa-regular fa-circle-question"></i></button>
+    <img data-avatar="South Asian woman, 30s, black hair, smiling; studio photo" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/948d56638e5ee2dc950bc15eccf20ae6-f28e871a.jpg" alt="Priya Raman" class="w-7 h-7 rounded-full object-cover ml-1">
+  </div>
+</header>
+
+<div class="flex">
+<aside id="sidebar" class="hidden lg:block w-60 shrink-0 bg-white border-r border-slate-200 h-[calc(100vh-48px)] sticky top-12 overflow-y-auto">
+  <div class="p-2"><div class="h-7 flex items-center gap-2 px-2 rounded bg-slate-100 text-slate-500"><i class="fa-solid fa-magnifying-glass text-[10px]"></i>Filter navigation</div></div>
+  <nav class="px-2 pb-6 space-y-3">
+    <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Home</p>
+      <a class="flex items-center gap-2 px-2 h-7 rounded bg-brand-50 text-brand font-medium"><i class="fa-solid fa-gauge-high w-4"></i>Platform Overview</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-circle-check w-4"></i>Setup and Readiness<span class="ml-auto text-[10px] bg-amber-100 text-amber-700 px-1.5 rounded">3</span></a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-clock w-4"></i>Recent Activity</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-bell w-4"></i>Notifications</a></div>
+    <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex justify-between">Ecosystem <i class="fa-solid fa-chevron-down"></i></p>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-plug w-4"></i>Connector Marketplace</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-server w-4"></i>MCP Marketplace</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-puzzle-piece w-4"></i>Plugins &amp; Skills</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-robot w-4"></i>Connected AI Hosts</a></div>
+    <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex justify-between">Integration Management <i class="fa-solid fa-chevron-down"></i></p>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-arrows-rotate w-4"></i>Integration Manager</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-toggle-on w-4"></i>Activation Manager</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-sliders w-4"></i>Configuration Manager</a></div>
+    <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex justify-between">Capability Fabric <i class="fa-solid fa-chevron-down"></i></p>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-cubes w-4"></i>Tenant MCP Pool</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-share-nodes w-4"></i>Network Map</a></div>
+    <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex justify-between">Spine Fabric <i class="fa-solid fa-chevron-down"></i></p>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-database w-4"></i>Adaptive Schema</a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-book w-4"></i>Book of Records</a></div>
+    <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex justify-between">Governance <i class="fa-solid fa-chevron-down"></i></p>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-scale-balanced w-4"></i>Approvals<span class="ml-auto text-[10px] bg-brand text-white px-1.5 rounded">7</span></a>
+      <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-clipboard-list w-4"></i>Audit</a></div>
+    <p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Knowledge · Pipelines · Developers · Organization · Observability</p>
+  </nav>
+</aside>
+
+<main class="flex-1 min-w-0">
+  <div id="context-bar" class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+    <span><i class="fa-regular fa-building mr-1"></i>Org <b class="text-slate-800">Northwind Industries</b></span>
+    <span><i class="fa-regular fa-folder mr-1"></i>Workspace <b class="text-slate-800">Revenue Operations</b></span>
+    <span><i class="fa-solid fa-user-shield mr-1"></i>Role <b class="text-slate-800">Org Admin</b></span>
+    <span>Scope <b class="text-slate-800">All workspaces</b></span>
+    <span class="text-emerald-700"><i class="fa-solid fa-circle text-[6px] mr-1 align-middle"></i>Connected</span>
+    <span>Data fresh · synced <b class="text-slate-800">2 min ago</b></span>
+    <span class="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded bg-brand-50 text-brand border border-brand-100"><i class="fa-solid fa-satellite-dish"></i>Live Gateway data</span>
+  </div>
+
+  <div class="p-4 space-y-4 max-w-[1400px]">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div><p class="text-[11px] text-slate-400">Home / Platform Overview</p><h1 class="text-xl font-semibold text-ink">Platform Overview</h1></div>
+      <div class="flex gap-2"><button class="h-8 px-3 rounded-md border border-slate-200 bg-white hover:bg-slate-50"><i class="fa-solid fa-rotate mr-1.5 text-slate-400"></i>Refresh</button><button class="h-8 px-3 rounded-md bg-brand text-white hover:bg-blue-800"><i class="fa-solid fa-plus mr-1.5"></i>Add connector</button></div>
+    </div>
+
+    <section id="kpis" class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+      <div class="bg-white border border-slate-200 rounded-lg p-3 xl:col-span-2 flex items-center gap-4">
+        <div class="relative w-16 h-16 shrink-0"><svg viewBox="0 0 36 36" class="w-16 h-16 -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke="#E2E8F0" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1D4ED8" stroke-width="4" stroke-dasharray="80 100" stroke-linecap="round" pathLength="100"/></svg><span class="absolute inset-0 flex items-center justify-center font-semibold text-ink text-base">80</span></div>
+        <div><p class="text-slate-500 text-[11px]">Organization readiness</p><p class="font-semibold text-ink">Almost ready</p><p class="text-[11px] text-slate-500">3 setup actions remaining</p></div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Active integrations</p><p class="text-2xl font-semibold text-ink mt-1">14</p><p class="text-[11px] text-emerald-600">12 healthy · 2 degraded</p></div>
+      <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">MCP servers active</p><p class="text-2xl font-semibold text-ink mt-1">9</p><p class="text-[11px] text-slate-500">212 tools · Pool healthy</p></div>
+      <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Execution success</p><p class="text-2xl font-semibold text-ink mt-1">98.4%</p><p class="text-[11px] text-slate-500">Readback-verified, 7d</p></div>
+      <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Pending approvals</p><p class="text-2xl font-semibold text-amber-600 mt-1">7</p><p class="text-[11px] text-slate-500">2 expire today</p></div>
+    </section>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <section id="architecture-map" class="xl:col-span-2 bg-white border border-slate-200 rounded-lg">
+        <div class="flex items-center justify-between px-4 h-11 border-b border-slate-200">
+          <h2 class="font-semibold text-ink">Platform architecture map</h2>
+          <div class="flex items-center gap-1 text-[11px]"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500"><i class="fa-regular fa-globe mr-1"></i>Public metadata</span><span class="px-2 py-0.5 rounded bg-brand-50 text-brand border border-brand-100"><i class="fa-solid fa-lock mr-1"></i>Org live data</span><button class="w-7 h-7 rounded hover:bg-slate-100"><i class="fa-solid fa-expand"></i></button></div>
+        </div>
+        <div class="p-3 overflow-x-auto">
+          <svg viewBox="0 0 900 330" class="w-full min-w-[640px] h-auto font-sans">
+            <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94A3B8"/></marker></defs>
+            <g stroke="#94A3B8" stroke-width="1.2" fill="none" marker-end="url(#ar)">
+              <path d="M150 60H215"/><path d="M150 165H215"/><path d="M150 270H215"/>
+              <path d="M335 60H395"/><path d="M335 165H395"/><path d="M335 270H395"/>
+              <path d="M515 100L575 150" /><path d="M515 165H575"/><path d="M515 230L575 180"/>
+              <path d="M695 165H745"/>
+            </g>
+            <path d="M455 20V310" stroke="#BFDBFE" stroke-dasharray="3 4" opacity="0"/>
+            <rect x="560" y="22" width="165" height="286" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-dasharray="4 3"/>
+            <text x="572" y="40" font-size="10" fill="#1D4ED8" font-weight="600">TENANT BOUNDARY · northwind</text>
+            <g font-size="11" font-weight="500">
+              <rect x="30" y="40" width="120" height="40" rx="5" fill="#fff" stroke="#CBD5E1"/><text x="90" y="64" text-anchor="middle" fill="#334155">Salesforce CRM</text>
+              <rect x="30" y="145" width="120" height="40" rx="5" fill="#fff" stroke="#CBD5E1"/><text x="90" y="169" text-anchor="middle" fill="#334155">Google Workspace</text>
+              <rect x="30" y="250" width="120" height="40" rx="5" fill="#fff" stroke="#CBD5E1"/><text x="90" y="274" text-anchor="middle" fill="#334155">Jira · Zendesk</text>
+              <text x="90" y="22" text-anchor="middle" font-size="10" fill="#94A3B8">CONNECTED SYSTEMS</text>
+              <rect x="215" y="40" width="120" height="40" rx="5" fill="#fff" stroke="#93C5FD"/><text x="275" y="64" text-anchor="middle" fill="#1E3A8A">Connectors · 14</text>
+              <rect x="215" y="145" width="120" height="40" rx="5" fill="#fff" stroke="#93C5FD"/><text x="275" y="169" text-anchor="middle" fill="#1E3A8A">MCP servers · 9</text>
+              <rect x="215" y="250" width="120" height="40" rx="5" fill="#fff" stroke="#FCD34D"/><text x="275" y="274" text-anchor="middle" fill="#92400E">Pipelines · 6 (1 warn)</text>
+              <text x="275" y="22" text-anchor="middle" font-size="10" fill="#94A3B8">INTEGRATION</text>
+              <rect x="395" y="40" width="120" height="60" rx="5" fill="#0B1B3A"/><text x="455" y="66" text-anchor="middle" fill="#fff">Spine Fabric</text><text x="455" y="82" text-anchor="middle" fill="#7DD3FC" font-size="10">42k entities · v3.2</text>
+              <rect x="395" y="145" width="120" height="40" rx="5" fill="#fff" stroke="#93C5FD"/><text x="455" y="169" text-anchor="middle" fill="#1E3A8A">Intelligence · Twin</text>
+              <rect x="395" y="230" width="120" height="40" rx="5" fill="#fff" stroke="#93C5FD"/><text x="455" y="254" text-anchor="middle" fill="#1E3A8A">Knowledge &amp; Memory</text>
+              <text x="455" y="22" text-anchor="middle" font-size="10" fill="#94A3B8">CONTEXT</text>
+              <rect x="575" y="145" width="135" height="40" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/><text x="642" y="162" text-anchor="middle" fill="#1D4ED8"><tspan>Governance · Hermes</tspan></text><text x="642" y="176" text-anchor="middle" fill="#64748B" font-size="9">approval before action</text>
+              <rect x="745" y="130" width="125" height="70" rx="5" fill="#fff" stroke="#CBD5E1"/><text x="807" y="158" text-anchor="middle" fill="#334155">Frontend apps</text><text x="807" y="174" text-anchor="middle" fill="#64748B" font-size="10">3 paired · AI hosts 4</text>
+              <text x="807" y="22" text-anchor="middle" font-size="10" fill="#94A3B8">CONSUMERS</text>
+            </g>
+          </svg>
+        </div>
+        <div class="px-4 py-2 border-t border-slate-200 flex flex-wrap gap-4 text-[11px] text-slate-500"><span><i class="fa-solid fa-circle text-emerald-500 text-[7px] mr-1"></i>Healthy</span><span><i class="fa-solid fa-circle text-amber-500 text-[7px] mr-1"></i>Degraded</span><span>Solid = org data flow · Dashed = security boundary</span></div>
+      </section>
+
+      <section id="approvals" class="bg-white border border-slate-200 rounded-lg">
+        <div class="flex items-center justify-between px-4 h-11 border-b border-slate-200"><h2 class="font-semibold text-ink">Pending approvals</h2><a class="text-brand text-[12px]">View all</a></div>
+        <ul class="divide-y divide-slate-100">
+          <li class="p-3 hover:bg-slate-50"><div class="flex items-start gap-2"><span class="w-6 h-6 rounded bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></span><div class="min-w-0 flex-1"><p class="font-medium text-slate-800 truncate">Update 12 opportunity stages</p><p class="text-[11px] text-slate-500">Twin · salesforce.update_opportunity · write</p></div><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 h-fit">Medium</span></div><div class="flex gap-1.5 mt-2 ml-8"><button class="h-6 px-2 rounded bg-brand text-white text-[11px]">Review</button><span class="text-[11px] text-slate-400 self-center">expires in 3h</span></div></li>
+          <li class="p-3 hover:bg-slate-50"><div class="flex items-start gap-2"><span class="w-6 h-6 rounded bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-envelope text-[10px]"></i></span><div class="min-w-0 flex-1"><p class="font-medium truncate">Send renewal notices (48)</p><p class="text-[11px] text-slate-500">Coworker agent · gmail.send · write</p></div><span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 h-fit">High</span></div><div class="flex gap-1.5 mt-2 ml-8"><button class="h-6 px-2 rounded bg-brand text-white text-[11px]">Review</button><span class="text-[11px] text-slate-400 self-center">escalated</span></div></li>
+          <li class="p-3 hover:bg-slate-50"><div class="flex items-start gap-2"><span class="w-6 h-6 rounded bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-database text-[10px]"></i></span><div class="min-w-0 flex-1"><p class="font-medium truncate">Schema extension: Contract.renewal_tier</p><p class="text-[11px] text-slate-500">Schema agent · inferred · not yet canonical</p></div><span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 h-fit">Proposed</span></div></li>
+        </ul>
+        <div class="p-3 border-t border-slate-200 bg-slate-50 rounded-b-lg text-[11px] text-slate-500"><i class="fa-solid fa-circle-info mr-1"></i>AI builds the context. Humans stay in control.</div>
+      </section>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <section id="spine-status" class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+        <h2 class="font-semibold text-ink">Adaptive Spine &amp; ingestion</h2>
+        <div class="grid grid-cols-3 gap-2 text-center"><div class="bg-slate-50 rounded p-2"><p class="font-semibold text-ink text-base">42.1k</p><p class="text-[10px] text-slate-500">Entities</p></div><div class="bg-slate-50 rounded p-2"><p class="font-semibold text-ink text-base">118k</p><p class="text-[10px] text-slate-500">Relationships</p></div><div class="bg-slate-50 rounded p-2"><p class="font-semibold text-ink text-base">v3.2</p><p class="text-[10px] text-slate-500">Org schema</p></div></div>
+        <div><div class="flex justify-between text-[11px] mb-1"><span>Knowledge freshness</span><span class="font-medium">91%</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-brand rounded w-[91%]"></div></div></div>
+        <div><div class="flex justify-between text-[11px] mb-1"><span>Synchronization health</span><span class="font-medium">12 / 14</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-emerald-500 rounded w-[86%]"></div></div></div>
+        <div><div class="flex justify-between text-[11px] mb-1"><span>Data ingestion (24h)</span><span class="font-medium">1.2M events</span></div>
+          <div class="flex items-end gap-1 h-12"><div class="flex-1 bg-brand-100 h-[40%] rounded-sm"></div><div class="flex-1 bg-brand-100 h-[55%] rounded-sm"></div><div class="flex-1 bg-brand-100 h-[48%] rounded-sm"></div><div class="flex-1 bg-brand-100 h-[70%] rounded-sm"></div><div class="flex-1 bg-brand-100 h-[62%] rounded-sm"></div><div class="flex-1 bg-brand-100 h-[85%] rounded-sm"></div><div class="flex-1 bg-brand-100 h-[75%] rounded-sm"></div><div class="flex-1 bg-brand h-[95%] rounded-sm"></div></div></div>
+      </section>
+
+      <section id="activity" class="bg-white border border-slate-200 rounded-lg">
+        <div class="px-4 h-11 flex items-center justify-between border-b border-slate-200"><h2 class="font-semibold text-ink">Recent activity</h2><a class="text-brand text-[12px]">Audit</a></div>
+        <ol class="p-4 space-y-3 text-[12px]">
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-emerald-500"></span><div><p><b>Hermes</b> verified readback on <span class="font-mono text-[11px] bg-slate-100 px-1 rounded">EX-4821</span></p><p class="text-slate-400 text-[11px]">4 min ago · reconciled</p></div></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-brand"></span><div><p><b>Zendesk</b> connector activated</p><p class="text-slate-400 text-[11px]">22 min · Priya Raman</p></div></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-amber-500"></span><div><p><b>Jira sync</b> degraded: rate limited</p><p class="text-slate-400 text-[11px]">41 min · retry scheduled</p></div></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-brand"></span><div><p><b>Claude</b> host discovered capabilities (38)</p><p class="text-slate-400 text-[11px]">1 h · Spine Network MCP</p></div></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-slate-300"></span><div><p>Role <b>Analyst</b> bound to 12 capabilities</p><p class="text-slate-400 text-[11px]">3 h · Access policy</p></div></li>
+        </ol>
+      </section>
+
+      <section id="setup-quotas" class="bg-white border border-slate-200 rounded-lg p-4 space-y-4">
+        <div><h2 class="font-semibold text-ink mb-2">Recommended setup</h2>
+          <ul class="space-y-1.5">
+            <li class="flex items-center gap-2 p-2 border border-slate-200 rounded hover:bg-slate-50"><i class="fa-solid fa-plug text-brand"></i><span class="flex-1">Reauthorize Jira connection</span><i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i></li>
+            <li class="flex items-center gap-2 p-2 border border-slate-200 rounded hover:bg-slate-50"><i class="fa-solid fa-robot text-brand"></i><span class="flex-1">Connect Cursor as AI host</span><i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i></li>
+            <li class="flex items-center gap-2 p-2 border border-slate-200 rounded hover:bg-slate-50"><i class="fa-solid fa-user-plus text-brand"></i><span class="flex-1">Invite 4 pending teammates</span><i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i></li>
+          </ul></div>
+        <div><h2 class="font-semibold text-ink mb-2">Usage vs quotas</h2>
+          <div class="space-y-2 text-[11px]">
+            <div><div class="flex justify-between"><span>API calls</span><span>62%</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-brand rounded w-[62%]"></div></div></div>
+            <div><div class="flex justify-between"><span>Connected tools</span><span>78%</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-brand rounded w-[78%]"></div></div></div>
+            <div><div class="flex justify-between"><span>Operator seats</span><span>93%</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-amber-500 rounded w-[93%]"></div></div></div>
+          </div></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<aside id="inspector" class="hidden 2xl:block w-72 shrink-0 bg-white border-l border-slate-200 h-[calc(100vh-48px)] sticky top-12 overflow-y-auto">
+  <div class="h-11 px-4 flex items-center justify-between border-b border-slate-200"><span class="font-semibold text-ink">Inspector</span><i class="fa-solid fa-xmark text-slate-400"></i></div>
+  <div class="p-4 space-y-3">
+    <div class="flex items-center gap-2"><span class="w-8 h-8 rounded bg-ink text-sky-300 flex items-center justify-center"><i class="fa-solid fa-diagram-project"></i></span><div><p class="font-semibold">Spine Fabric</p><p class="text-[11px] text-slate-500">Canonical context layer</p></div></div>
+    <dl class="text-[12px] space-y-2">
+      <div class="flex justify-between"><dt class="text-slate-500">Schema</dt><dd>v3.2 (canonical 3.0)</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Sources</dt><dd>14 connected</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Pending proposals</dt><dd class="text-amber-600">2 review</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Last verified</dt><dd>2 min ago</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Isolation</dt><dd class="text-emerald-600"><i class="fa-solid fa-lock mr-1"></i>Tenant-scoped</dd></div>
+    </dl>
+    <div class="border-t border-slate-200 pt-3"><p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Activity</p><p class="text-[12px] text-slate-600">Schema v3.2 approved by Priya Raman<br><span class="text-slate-400 text-[11px]">Yesterday</span></p></div>
+    <button class="w-full h-8 rounded-md border border-slate-200 hover:bg-slate-50">Open Spine Overview</button>
+  </div>
+</aside>
+</div>
+</body></html>
