@@ -128,7 +128,8 @@
     "check:external-coverage": "node scripts/validate/check-external-coverage.mjs --check",
     "test:verification-attestation": "node --test scripts/verification/attestation.test.mjs",
     "check:applications": "node scripts/applications/validate-registry.mjs",
-    "test:applications": "node --test scripts/applications/validate-registry.test.mjs"
+    "test:applications": "node --test scripts/applications/validate-registry.test.mjs",
+    "test:developer-surfaces": "node --test services/dev-mcp/runner/source/source-provider.test.mjs config/hosts/registry.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

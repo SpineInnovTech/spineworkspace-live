@@ -53,29 +53,19 @@
       "kind": "ai-agent",
       "host_family": "claude",
       "mcp": {
-        "paths": [
-          "~/.claude.json"
-        ],
+        "paths": ["~/.claude.json"],
         "extractor": "serverMap",
         "key": "mcpServers"
       },
-      "skills": [
-        "~/.claude/skills",
-        "{repo}/.claude/skills"
-      ],
+      "skills": ["~/.claude/skills", "{repo}/.claude/skills"],
       "plugins": [
         {
           "extractor": "claudePlugins",
           "path": "~/.claude/plugins/installed_plugins.json"
         }
       ],
-      "context_files": [
-        "~/.claude/CLAUDE.md",
-        "{repo}/CLAUDE.md"
-      ],
-      "agents": [
-        "~/.claude/agents"
-      ],
+      "context_files": ["~/.claude/CLAUDE.md", "{repo}/CLAUDE.md"],
+      "agents": ["~/.claude/agents"],
       "chat_stores": [
         {
           "name": "sessions",
@@ -103,18 +93,14 @@
         }
       ],
       "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CLAUDE_CODE",
-      "requiredSecretRefs": [
-        "DESCOPE_HOST_KEY_CLAUDE_CODE"
-      ]
+      "requiredSecretRefs": ["DESCOPE_HOST_KEY_CLAUDE_CODE"]
     },
     {
       "id": "claude-desktop",
       "kind": "ai-agent",
       "host_family": "claude",
       "mcp": {
-        "paths": [
-          "~/Library/Application Support/Claude/claude_desktop_config.json"
-        ],
+        "paths": ["~/Library/Application Support/Claude/claude_desktop_config.json"],
         "extractor": "serverMap",
         "key": "mcpServers"
       },
@@ -133,10 +119,7 @@
       "host_family": "cursor",
       "name": "Cursor",
       "mcp": {
-        "paths": [
-          "~/.cursor/mcp.json",
-          "{repo}/.cursor/mcp.json"
-        ],
+        "paths": ["~/.cursor/mcp.json", "{repo}/.cursor/mcp.json"],
         "extractor": "serverMap",
         "key": "mcpServers"
       },
@@ -146,14 +129,8 @@
           "path": "~/Library/Application Support/Cursor/User/settings.json"
         }
       ],
-      "skills": [
-        "~/.cursor/skills",
-        "{repo}/.agents/skills"
-      ],
-      "rules_dirs": [
-        "~/.cursor/rules",
-        "{repo}/.cursor/rules"
-      ],
+      "skills": ["~/.cursor/skills", "{repo}/.agents/skills"],
+      "rules_dirs": ["~/.cursor/rules", "{repo}/.cursor/rules"],
       "context_files": [
         "{repo}/.cursorrules",
         "{repo}/AGENTS.md",
@@ -180,16 +157,11 @@
       "kind": "ai-agent",
       "host_family": "windsurf",
       "mcp": {
-        "paths": [
-          "~/.codeium/windsurf/mcp_config.json"
-        ],
+        "paths": ["~/.codeium/windsurf/mcp_config.json"],
         "extractor": "serverMap",
         "key": "mcpServers"
       },
-      "rules_dirs": [
-        "~/.windsurf/rules",
-        "{repo}/.windsurf/rules"
-      ],
+      "rules_dirs": ["~/.windsurf/rules", "{repo}/.windsurf/rules"],
       "memory_stores": [
         {
           "name": "global-rules",
@@ -204,20 +176,12 @@
       "kind": "ai-agent",
       "host_family": "opencode",
       "mcp": {
-        "paths": [
-          "~/.config/opencode/opencode.json"
-        ],
+        "paths": ["~/.config/opencode/opencode.json"],
         "extractor": "opencode"
       },
-      "skills": [
-        "~/.config/opencode/skills"
-      ],
-      "commands": [
-        "~/.config/opencode/command"
-      ],
-      "agents": [
-        "~/.config/opencode/agent"
-      ],
+      "skills": ["~/.config/opencode/skills"],
+      "commands": ["~/.config/opencode/command"],
+      "agents": ["~/.config/opencode/agent"],
       "chat_stores": [
         {
           "name": "sessions",
@@ -237,17 +201,13 @@
         }
       ],
       "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_OPENCODE",
-      "requiredSecretRefs": [
-        "DESCOPE_HOST_KEY_OPENCODE"
-      ]
+      "requiredSecretRefs": ["DESCOPE_HOST_KEY_OPENCODE"]
     },
     {
       "id": "codex",
       "kind": "ai-agent",
       "mcp": {
-        "paths": [
-          "~/.codex/config.toml"
-        ],
+        "paths": ["~/.codex/config.toml"],
         "extractor": "codexToml"
       },
       "chat_stores": [
@@ -271,34 +231,22 @@
       "id": "zed",
       "kind": "editor",
       "mcp": {
-        "paths": [
-          "~/.config/zed/settings.json"
-        ],
+        "paths": ["~/.config/zed/settings.json"],
         "extractor": "zedContextServers"
       },
       "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_ZED",
-      "requiredSecretRefs": [
-        "DESCOPE_HOST_KEY_ZED"
-      ]
+      "requiredSecretRefs": ["DESCOPE_HOST_KEY_ZED"]
     },
     {
       "id": "devin",
       "kind": "ai-agent",
       "mcp": {
-        "paths": [
-          "{repo}/.mcp.json"
-        ],
+        "paths": ["{repo}/.mcp.json"],
         "extractor": "serverMap",
         "key": "servers"
       },
-      "skills": [
-        "~/.devin/skills",
-        "{repo}/.devin/skills"
-      ],
-      "rules_dirs": [
-        "~/.devin/rules",
-        "{repo}/.devin/rules"
-      ],
+      "skills": ["~/.devin/skills", "{repo}/.devin/skills"],
+      "rules_dirs": ["~/.devin/rules", "{repo}/.devin/rules"],
       "plugins": [
         {
           "extractor": "devinPluginCache",
@@ -325,9 +273,7 @@
         }
       ],
       "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_DEVIN (input:descope_host_key_devin in .mcp.json)",
-      "requiredSecretRefs": [
-        "DESCOPE_HOST_KEY_DEVIN"
-      ],
+      "requiredSecretRefs": ["DESCOPE_HOST_KEY_DEVIN"],
       "oauth_store": {
         "extractor": "devinOAuthRecords",
         "path": "~/.local/share/devin/mcp/oauth"
@@ -336,10 +282,7 @@
     {
       "id": "agents-shared",
       "kind": "shared-root",
-      "skills": [
-        "~/.agents/skills",
-        "{repo}/.agents/skills"
-      ],
+      "skills": ["~/.agents/skills", "{repo}/.agents/skills"],
       "auth": "none — file-scope only",
       "requiredSecretRefs": []
     },
@@ -359,17 +302,9 @@
     {
       "id": "workspace",
       "kind": "repo",
-      "context_files": [
-        "{repo}/AGENTS.md",
-        "{repo}/CLAUDE.md",
-        "{repo}/README.md"
-      ],
-      "workflows": [
-        "{repo}/.github/workflows"
-      ],
-      "model_routing": [
-        "{repo}/config/model-routing.toml"
-      ],
+      "context_files": ["{repo}/AGENTS.md", "{repo}/CLAUDE.md", "{repo}/README.md"],
+      "workflows": ["{repo}/.github/workflows"],
+      "model_routing": ["{repo}/config/model-routing.toml"],
       "auth": "none — file-scope only",
       "requiredSecretRefs": []
     },
@@ -378,15 +313,11 @@
       "kind": "ai-agent",
       "provider": "google",
       "mcp": {
-        "paths": [
-          "~/.jules/config.json"
-        ],
+        "paths": ["~/.jules/config.json"],
         "extractor": "serverMap",
         "key": "mcpServers"
       },
-      "skills": [
-        "~/.jules/skills"
-      ],
+      "skills": ["~/.jules/skills"],
       "chat_stores": [
         {
           "name": "sessions",
@@ -492,10 +423,7 @@
       "host_family": "grok",
       "name": "Grok",
       "mcp": {
-        "paths": [
-          "~/.grok/mcp.json",
-          "{repo}/.grok/mcp.json"
-        ],
+        "paths": ["~/.grok/mcp.json", "{repo}/.grok/mcp.json"],
         "extractor": "serverMap",
         "key": "mcpServers"
       },
@@ -521,9 +449,7 @@
       "host_family": "antigravity",
       "name": "Google Antigravity",
       "mcp": {
-        "paths": [
-          "{repo}/.mcp.json"
-        ],
+        "paths": ["{repo}/.mcp.json"],
         "extractor": "serverMap",
         "key": "servers"
       },
@@ -532,9 +458,7 @@
         "~/.gemini/config/skills",
         "{repo}/.agents/skills"
       ],
-      "rules_dirs": [
-        "{repo}/.agents/rules"
-      ],
+      "rules_dirs": ["{repo}/.agents/rules"],
       "context_files": [
         "{repo}/GEMINI.md",
         "{repo}/AGENTS.md",
@@ -568,24 +492,13 @@
       "host_family": "kiro",
       "name": "AWS Kiro",
       "mcp": {
-        "paths": [
-          "{repo}/.kiro/settings/mcp.json",
-          "~/.kiro/settings/mcp.json"
-        ],
+        "paths": ["{repo}/.kiro/settings/mcp.json", "~/.kiro/settings/mcp.json"],
         "extractor": "serverMap",
         "key": "mcpServers"
       },
-      "skills": [
-        "{repo}/.agents/skills"
-      ],
-      "rules_dirs": [
-        "{repo}/.kiro/steering",
-        "~/.kiro/steering"
-      ],
-      "context_files": [
-        "{repo}/AGENTS.md",
-        "{repo}/docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md"
-      ],
+      "skills": ["{repo}/.agents/skills"],
+      "rules_dirs": ["{repo}/.kiro/steering", "~/.kiro/steering"],
+      "context_files": ["{repo}/AGENTS.md", "{repo}/docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md"],
       "chat_stores": [
         {
           "name": "sessions",
@@ -626,9 +539,7 @@
         "801cd4e6-d812-43c6-809c-4a0bbb6bc210"
       ],
       "notes": "Connected Lovable projects (Account Success & Platform Console). Claude, Cursor, ChatGPT, and any other registered host can complete login. The token does not choose the host.",
-      "requiredSecretRefs": [
-        "DESCOPE_HOST_KEY_LOVABLE"
-      ]
+      "requiredSecretRefs": ["DESCOPE_HOST_KEY_LOVABLE"]
     }
   ]
 }

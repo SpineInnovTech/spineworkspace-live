@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { resolveSourceProvider } from "./source/index.mjs";
 /**
  * Spine Dev MCP sandboxed runner.
  *
@@ -17,7 +18,13 @@
  *   RUNNER_WORKSPACE     directory for worktrees (required)
  *   RUNNER_REPOS         JSON {"owner/name": {"source": "/path/to/clone"}} (required)
  *   RUNNER_BRANCH_PREFIX dev-branch prefix (default dev-mcp/)
- *   GITHUB_TOKEN         optional; enables pull request creation (least privilege: pull requests + contents on allowlisted repos)
+ *   DEV_SOURCE_PROVIDER  bitbucket | github (default: bitbucket when a Bitbucket
+ *                        credential is present, else github for compatibility)
+ *   BITBUCKET_ACCESS_TOKEN / BITBUCKET_API_TOKEN + BITBUCKET_USERNAME
+ *                        Bitbucket OAuth token or Atlassian API token. App
+ *                        Passwords are deprecated and unsupported.
+ *   GITHUB_TOKEN         mirror role: distribution pull requests and build
+ *                        status only (never delivery)
  *   PORT                 default 8788
  */
 import { spawn } from "node:child_process";
@@ -220,6 +227,56 @@ export function createRunner(config) {
       fail(403, "branch_not_allowed", `Only ${prefix}* branches are written`);
     return ref;
   }
+  // ---- source providers (Bitbucket canonical, GitHub mirror) ----------------
+  function sourceProviderName() {
+    if (config.sourceProvider) return config.sourceProvider;
+    if (config.bitbucketAccessToken || config.bitbucketApiToken) return "bitbucket";
+    if (config.githubToken) return "github";
+    return "bitbucket";
+  }
+
+  function sourceProvider() {
+    return resolveSourceProvider({ name: sourceProviderName(), config, fetchImpl });
+  }
+
+  function compareUrlFor(provider, repo, target, source) {
+    if (provider === "bitbucket") {
+      const ref = (branch) => encodeURIComponent(`${repo}::${branch}`);
+      return `https://bitbucket.org/${repo}/pull-requests/new?source=${ref(source)}&dest=${ref(target)}&t=1`;
+    }
+    return `https://github.com/${repo}/compare/${encodeURIComponent(target)}...${encodeURIComponent(source)}?expand=1`;
+  }
+
+  function checkQuery(query) {
+    if (query === undefined || query === null || query === "") return "";
+    if (typeof query !== "string" || !/^\?[A-Za-z0-9_%&=.,:+-]{0,200}$/u.test(query))
+      fail(400, "query_not_allowed", "Pipeline queries are limited to a plain query string");
+    return query;
+  }
+
+  function checkUuid(value) {
+    if (typeof value !== "string" || !/^\{?[0-9a-fA-F-]{8,40}\}?$/u.test(value))
+      fail(400, "invalid_identifier", "A pipeline or step identifier is required");
+    return value;
+  }
+
+  function checkVariables(variables) {
+    if (variables === undefined) return [];
+    if (!Array.isArray(variables) || variables.length > 20)
+      fail(400, "invalid_variables", "At most 20 pipeline variables are accepted");
+    return variables.map((variable) => {
+      if (
+        !variable ||
+        typeof variable.key !== "string" ||
+        !/^[A-Z][A-Z0-9_]{1,40}$/u.test(variable.key)
+      )
+        fail(400, "invalid_variables", "Pipeline variable keys are upper-case identifiers");
+      if (typeof variable.value !== "string" || variable.value.length > 500)
+        fail(400, "invalid_variables", "Pipeline variable values are strings up to 500 characters");
+      return { key: variable.key, value: variable.value, secured: Boolean(variable.secured) };
+    });
+  }
+
   const slug = (value) => value.replace(/[^A-Za-z0-9._-]+/g, "__");
   const worktreePath = (repo, branch) => resolve(config.workspace, slug(repo), slug(branch));
 
@@ -537,27 +594,61 @@ export function createRunner(config) {
       repoSource(repo);
       const name = devBranch(branch);
       const target = checkRef(base);
-      const compareUrl = `https://github.com/${repo}/compare/${encodeURIComponent(target)}...${encodeURIComponent(name)}?expand=1`;
-      if (!config.githubToken)
-        return { created: false, reason: "pr_backend_unavailable", compareUrl };
-      const response = await fetchImpl(`https://api.github.com/repos/${repo}/pulls`, {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${config.githubToken}`,
-          accept: "application/vnd.github+json",
-          "content-type": "application/json",
-          "user-agent": "spine-dev-mcp-runner",
-        },
-        body: JSON.stringify({ title, head: name, base: target, body, draft: true }),
-      });
-      const reply = await response.json().catch(() => ({}));
-      if (!response.ok)
+      const provider = sourceProvider();
+      const compareUrl = compareUrlFor(provider.name, repo, target, name);
+      try {
+        const result = await provider.openPullRequest({
+          repo,
+          source: name,
+          target,
+          title,
+          description: body,
+        });
+        return { created: true, provider: provider.name, number: result.id, url: result.url };
+      } catch (error) {
+        if (error?.code === "missing_credential")
+          return { created: false, reason: "pr_backend_unavailable", compareUrl };
         fail(
-          response.status === 422 ? 409 : 502,
+          error?.status === 403 || error?.status === 401 ? 403 : 502,
           "pr_failed",
-          reply?.message || `GitHub answered ${response.status}`
+          error?.message || "pull request failed"
         );
-      return { created: true, number: reply.number, url: reply.html_url, draft: reply.draft };
+      }
+    },
+    async pipelines_list({ repo, query }) {
+      repoSource(repo);
+      return sourceProvider().listPipelines({ repo, query: checkQuery(query) });
+    },
+    async pipeline_get({ repo, uuid, steps }) {
+      repoSource(repo);
+      return sourceProvider().getPipeline({ repo, uuid: checkUuid(uuid), steps: Boolean(steps) });
+    },
+    async pipeline_log({ repo, uuid, step }) {
+      repoSource(repo);
+      const provider = sourceProvider();
+      if (typeof provider.getStepLog !== "function")
+        fail(501, "unsupported", `${provider.name} does not expose pipeline logs`);
+      return {
+        log: await provider.getStepLog({ repo, uuid: checkUuid(uuid), stepUuid: checkUuid(step) }),
+      };
+    },
+    async pipeline_trigger({ repo, ref, selector, variables }) {
+      repoSource(repo);
+      const provider = sourceProvider();
+      if (provider.role !== "canonical")
+        fail(
+          409,
+          "not_canonical",
+          `${provider.name} is the ${provider.role}; delivery builds run in Bitbucket Pipelines`
+        );
+      return provider.triggerPipeline({
+        repo,
+        target: {
+          refName: checkRef(ref || "main"),
+          selector: selector ? String(selector) : undefined,
+        },
+        variables: checkVariables(variables),
+      });
     },
   };
 
@@ -627,11 +718,27 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(1);
   }
   await mkdir(workspace, { recursive: true });
-  const githubToken = process.env.GITHUB_TOKEN;
-  for (const key of ["RUNNER_SECRET", "GITHUB_TOKEN"]) delete process.env[key];
+  const sourceConfig = {
+    sourceProvider: process.env.DEV_SOURCE_PROVIDER || undefined,
+    githubToken: process.env.GITHUB_TOKEN || undefined,
+    bitbucketAccessToken: process.env.BITBUCKET_ACCESS_TOKEN || undefined,
+    bitbucketApiToken: process.env.BITBUCKET_API_TOKEN || undefined,
+    bitbucketUsername: process.env.BITBUCKET_USERNAME || undefined,
+    bitbucketWorkspace: process.env.BITBUCKET_WORKSPACE || undefined,
+  };
+  for (const key of [
+    "RUNNER_SECRET",
+    "GITHUB_TOKEN",
+    "BITBUCKET_ACCESS_TOKEN",
+    "BITBUCKET_API_TOKEN",
+    "BITBUCKET_USERNAME",
+    "BITBUCKET_WORKSPACE",
+    "DEV_SOURCE_PROVIDER",
+  ])
+    delete process.env[key];
   const port = Number(process.env.PORT || 8788);
   serve(
-    { secret, workspace, repos, branchPrefix: process.env.RUNNER_BRANCH_PREFIX, githubToken },
+    { secret, workspace, repos, branchPrefix: process.env.RUNNER_BRANCH_PREFIX, ...sourceConfig },
     port
   );
   console.log(JSON.stringify({ event: "dev_mcp_runner.listening", port }));
