@@ -40,6 +40,7 @@ definitions:
           - node scripts/validate/check-deployment-ownership.mjs
           - node scripts/validate/check-cloudflare-build-bindings.mjs
           - node scripts/validate/check-external-coverage.mjs --check
+          - pnpm run check:applications
           # Fails only when this branch introduces a secret-shaped name that is not
           # registered in Infisical, so it cannot block unrelated changes. Requires the
           # INFISICAL_TOKEN secured repository variable.
