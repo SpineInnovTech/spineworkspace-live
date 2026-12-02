@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 — Platform management coverage matrix
+
+- The proposed management model (16 areas, 121 views) is now reconciled against the Console's actual navigation catalogue and kept as a generated artifact: `docs/operations/platform-management-views.json` holds the proposal, `scripts/platform/coverage.mjs` joins it with `apps/platform/lib/navigation-catalog.ts`, and `docs/operations/platform-management-coverage.md` is the report. `pnpm check:platform-management-coverage` fails when it is stale.
+- Today's reconciliation: **63 of 121 proposed views are served by an existing Console route** (61 with a wired contract, 2 awaiting one — Service Manager and its inventory contract), and **58 have no route at all**. The largest gaps are Agents (0/9), Infrastructure & Deployment (1/9), Observability (3/8), Marketplace & Distribution (3/7) and Developer Center (3/8).
+- The report states what it does not establish: a route is not a data binding, a wired contract is not a deployed page, and no per-screen API/permission/verification audit was performed.
+- Proof: `pnpm check:platform-management-coverage` OK; `apps/platform` vitest `lib/services` 5 passed (inventory generator + coverage report pinned); `apps/platform` `tsc --noEmit` 0 errors.
+- Unproven: nothing live. No page was opened in a browser, no Gateway contract exists for the 58 missing views.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: documentation and generation only; no route, deployment or backend change.
+- Evidence: docs/operations/platform-management-coverage.md
+
 ## 2026-12-02 — Service Manager: the service estate, generated from repository truth
 
 - New Console page `/operations/services` (Govern → Service Manager, administrators only) lists all 44 services that carry a `wrangler.toml`: worker name, source path, declared environments, binding blocks, release-unit status and MCP registry state.
