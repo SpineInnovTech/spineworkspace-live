@@ -14,6 +14,12 @@ definitions:
           - corepack enable
           - corepack prepare pnpm@10.4.1 --activate
           - pnpm install --frozen-lockfile
+          # The typecheck gates resolve workspace packages through their built
+          # dist (e.g. @spineworkspace/spine-schema main/types are ./dist/*), so
+          # the package layer must be built before those gates run. Without this
+          # step a clean clone fails with TS2307 on @spineworkspace/spine-schema
+          # and @spineworkspace/contracts before reaching any real check.
+          - pnpm -r --filter './packages/*' build
           - pnpm run test:repository-boundary
           - pnpm run check:architecture
           - bash scripts/validate/check-runtime-boundaries.sh
