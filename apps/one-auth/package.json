@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --config vitest.config.mts",
     "build:cf:test": "opennextjs-cloudflare build --env test",
     "build:cf:prod": "opennextjs-cloudflare build --env prod"
   },
