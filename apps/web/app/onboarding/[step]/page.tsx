@@ -58,7 +58,9 @@ export default async function OnboardingStepPage({
       </main>
     );
   const flowMode = Array.isArray(query.flow) ? query.flow[0] : query.flow;
-  if (step !== "welcome" || flowMode === "guided") {
+  // Guided flow keeps the step container. Legacy segment links recover into
+  // automatic entry and keep the original destination.
+  if (flowMode === "guided") {
     return (
       <OnboardingContainer
         userId={identity.user.userId}

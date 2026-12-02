@@ -749,6 +749,14 @@ export async function recordExecutionReconciliation(options: {
         resultPayload.providerEvidence ||
         {}) as Record<string, unknown>;
 
+      const commentUrl =
+        typeof providerEv.commentHtmlUrl === "string" ? providerEv.commentHtmlUrl : undefined;
+      const issueUrl =
+        typeof providerEv.issueUrl === "string"
+          ? providerEv.issueUrl
+          : typeof providerEv.issueHtmlUrl === "string"
+            ? providerEv.issueHtmlUrl
+            : undefined;
       const outcomeRef = {
         execution_id: executionId,
         action_id: actionId,
@@ -756,13 +764,16 @@ export async function recordExecutionReconciliation(options: {
         capability_id: capabilityId,
         provider: providerEv.provider || undefined,
         comment_id: providerEv.commentId || undefined,
-        comment_url: providerEv.commentHtmlUrl || undefined,
-        issue_url: providerEv.issueUrl || providerEv.issueHtmlUrl || undefined,
+        comment_url: commentUrl,
+        issue_url: issueUrl,
         verified_in_source_provider: Boolean(
           providerEv.readbackHttpStatus === 200 || providerEv.commentId
         ),
         reconciled_at: metadataPayload.reconciled_at,
       };
+      const outcomeRefs = [executionId, commentUrl, issueUrl].filter(
+        (value): value is string => typeof value === "string" && value.length > 0
+      );
 
       // Fetch existing work record and merge updates for Pipeline canonical write
       const existingWork = await fetchAuthoritativeWork(tenantId, workId);
@@ -796,7 +807,7 @@ export async function recordExecutionReconciliation(options: {
           continuity_thread_id: existingWork.continuity_thread_id as string || undefined,
           proposal_refs: existingWork.proposal_refs as string[] || [],
           execution_plan_refs: existingWork.execution_plan_refs as string[] || [],
-          outcome_refs: [outcomeRef],
+          outcome_refs: outcomeRefs,
           verification_state: "verified_in_source_provider",
           reconciliation_state: "reconciled",
           next_action: existingWork.next_action as string || undefined,

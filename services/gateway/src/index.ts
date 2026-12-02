@@ -2402,12 +2402,27 @@ const handler = {
         if (!authority.ok) {
           return { ok: false, response: authorityDenialResponse(authority, corsOrigin) };
         }
+        if (!authority.tenantId) {
+          return {
+            ok: false,
+            response: authorityDenialResponse(
+              {
+                ok: false,
+                status: 403,
+                code: "TENANT_REQUIRED",
+                message: "No active tenant membership",
+              },
+              corsOrigin
+            ),
+          };
+        }
+        // Request authority verifies tenant and principal. It does not carry a
+        // workspace id, and the closure routes treat workspace as optional.
         return {
           ok: true,
           authority: {
-            tenantId: authority.tenantId as string,
+            tenantId: authority.tenantId,
             userId: authority.userId,
-            workspaceId: authority.workspaceId,
             role: authority.role,
           },
         };

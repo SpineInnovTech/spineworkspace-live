@@ -230,8 +230,13 @@ export async function advanceContinuityRunStageViaPipeline(
     return false;
   }
   
-  const result = await response.json();
-  return result.success === true;
+  const result: unknown = await response.json();
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    "success" in result &&
+    result.success === true
+  );
 }
 
 /**

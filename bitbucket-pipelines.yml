@@ -5,17 +5,28 @@ image: node:22
 definitions:
   caches:
     pnpm: .pnpm-store
+  services:
+    postgres:
+      image: postgres:16-alpine
+      variables:
+        POSTGRES_HOST_AUTH_METHOD: trust
+        POSTGRES_USER: postgres
   steps:
     - step: &required-gates
         name: Required gates
         caches:
           - pnpm
+        services:
+          - postgres
         script:
           - corepack enable
           - corepack prepare pnpm@10.4.1 --activate
           - pnpm install --frozen-lockfile
           - pnpm run test:repository-boundary
           - pnpm run check:architecture
+          # Disposable local Postgres for the runtime storage proof. No production database.
+          - export SPINE_LOCAL_STORAGE_TEST_OWNED=true
+          - export SPINE_STORAGE_TEST_PORT=5432
           - bash scripts/validate/check-runtime-boundaries.sh
           - bash scripts/validate/check-web-authority.sh
           - pnpm --filter @spineworkspace/signals typecheck

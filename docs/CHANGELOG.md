@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-01 — Required gates typecheck on the Bitbucket main tip
+
+- Gateway context-bundle fixture matches `AuthenticatedProjectionContext.interaction`.
+- Platform closure authority uses the verified tenant and principal. Request authority does not carry a workspace id, so the optional closure field stays unset.
+- Neon session lookup passes the required `query` object.
+- Reconciliation `outcome_refs` are string references. The structured provider evidence stays on the work record metadata.
+- Unused Clerk components stay in the tree and stay out of the web typecheck. `@clerk/nextjs` is not installed. Nothing in the app imports them. One Auth remains the identity path.
+- Legacy onboarding segment links recover into automatic entry and keep the original destination. Guided flow still uses the step container.
+- The required-gates pipeline step starts a disposable Postgres service for the runtime storage proof. It does not publish and it does not use a production database.
+- Proof: `check-runtime-boundaries.sh` exits 0, including the local storage proof (80 passed). `check-web-authority.sh` exits 0 (1428 passed). Signals typecheck and tests pass. `test:governed-chain` exits 0 (16 tasks).
+- Boundary: no publish, no Worker deploy, no identity or operator secret, Admin and One Auth stay separate deployables.
+- Trace: SPINE-OPS
+- Evidence: n/a
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**
