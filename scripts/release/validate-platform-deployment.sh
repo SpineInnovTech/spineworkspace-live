@@ -107,6 +107,20 @@ contains_core_service() {
   return 1
 }
 
+# A named service is releasable when config/deployments/deployment-ownership.json marks it a release
+# target. Reading that manifest keeps the validator from drifting behind the ownership ledger: a unit
+# added there becomes deployable without a second hardcoded list.
+is_release_target() {
+  local candidate="$1"
+  node -e '
+    const fs = require("node:fs");
+    const file = "config/deployments/deployment-ownership.json";
+    const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+    const unit = (manifest.units || []).find((entry) => entry.id === process.argv[1]);
+    process.exit(unit && unit.releaseTarget ? 0 : 1);
+  ' "$candidate" 2>/dev/null
+}
+
 if [[ "$SERVICE" == "all" ]]; then
   echo '"all" is intentionally not a release target. Use "core" or one named core service.' >&2
   exit 2
@@ -114,11 +128,11 @@ fi
 
 if [[ "$SERVICE" == "core" ]]; then
   TARGET_SERVICES=("${CORE_SERVICES[@]}")
-elif [[ "$SERVICE" == "$GATEWAY_SERVICE" || "$SERVICE" == "loader" || "$SERVICE" == "spine" || "$SERVICE" == "govern" || "$SERVICE" == "signals" ]] || contains_core_service "$SERVICE"; then
+elif [[ "$SERVICE" == "$GATEWAY_SERVICE" ]] || contains_core_service "$SERVICE" || is_release_target "$SERVICE"; then
   TARGET_SERVICES=("$SERVICE")
 else
   echo "Unknown core release service: $SERVICE" >&2
-  printf 'Allowed services: core, gateway, loader, spine, govern, signals, %s\n' "${CORE_SERVICES[*]}" >&2
+  printf 'Allowed services: core, gateway, or any named release target in config/deployments/deployment-ownership.json (previous explicit list: %s)\n' "${CORE_SERVICES[*]}" >&2
   exit 2
 fi
 
