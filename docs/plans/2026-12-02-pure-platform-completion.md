@@ -56,6 +56,13 @@ Order of work on this branch: 1 -> 3 -> 4 -> 2 -> 5 -> 6 -> 7 -> 8 -> 9, one rev
 (DeepSeek V4.1 Flash through opencode) implement from written briefs; every change is reviewed and tested here
 before it is committed.
 
+## Proposed re-baseline
+
+ADR-2026-12-02-02 (proposed) makes **Spine Fabric** its own application (`apps/spine-fabric`): the context modules
+listed below under Context & Memory, and the Spine Fabric Store module, move out of the Console, and domain packages
+compose Human Workbench, Agentic Home, Spine Fabric and the Console. The step list re-baselines once its open
+decisions are settled; steps 1, 3 and 4 are unaffected.
+
 ## Progress
 
 | Step | State | Notes |
