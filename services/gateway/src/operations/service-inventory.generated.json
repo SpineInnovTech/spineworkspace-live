@@ -643,8 +643,8 @@
         "test"
       ],
       "bindings": {
-        "total": 28,
-        "service": 28
+        "total": 26,
+        "service": 26
       },
       "releaseUnit": true,
       "ownershipNote": "Release unit (platform)",
