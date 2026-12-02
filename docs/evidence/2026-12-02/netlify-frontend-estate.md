@@ -42,3 +42,36 @@ approved cutover — and `spineworkspace.com`'s DNS, TLS and `server: cloudflare
 2. Trigger one candidate build (marketing) and verify a rendered page — not just `state: ready`.
 3. Only after a rendered candidate exists: decide hostname ownership per host (Cloudflare Worker vs Netlify), and
    record the cutover with rollback.
+
+## Result — seven candidates deployed and rendering (2026-12-02, later the same day)
+
+All seven shared frontend applications were created in `integratewise-llp` (names `spineworkspace-live-<app>`,
+Bitbucket `main`, base `apps/<app>`, the deploy key already used by the `spineworkspace-live` site) and built from
+commit `3a36def9` / `fca1ce52`:
+
+| Candidate | Deploy | Build | Page |
+|---|---|---|---|
+| `spineworkspace-live-marketing.netlify.app` | `6b1078b1329ed14ec7d2c408` | 136 s | 200 · "SpineWorkspace — Humans Govern. AI Helps." |
+| `spineworkspace-live-platform.netlify.app` | ready | 230 s | 200 · "SpineWorkspace Platform" |
+| `spineworkspace-live-admin.netlify.app` | `6b107be3b6f501a2e2a374f1` | 117 s | 200 · "Spine InnovTech Platform Admin" |
+| `spineworkspace-live-spine-fabric.netlify.app` | ready | 93 s | 200 · "Spine Fabric | SpineWorkspace" |
+| `spineworkspace-live-agentic-home.netlify.app` | `6b107be3c5506f8ab511f4cd` | 95 s | 200 · "Agentic Home | SpineWorkspace" |
+| `spineworkspace-live-one-auth.netlify.app` | `6b107be382e78f4261bef2cb` | 109 s | 200 · "Spine Workspace — Sign in" |
+| `spineworkspace-live-docs.netlify.app` | ready | 96 s | 200 · "SpineWorkspace Docs" |
+
+No DNS record, custom domain or Worker was changed by this work; these are `.netlify.app` candidates only.
+
+### Defects this exposed and fixed
+
+1. **The frozen install was broken on `main`.** `apps/one-auth` had no lockfile importer, so
+   `pnpm install --frozen-lockfile` failed for every consumer — Bitbucket required gates and Netlify installs alike
+   (`fca1ce52` fixes it).
+2. **`admin` and `agentic-home` could not build at all**: both re-exported `PLATFORM_RUNTIME_CONTRACT_VERSION` from a
+   Next route module, which Next 16's generated route types reject (TS2344). Removed the re-export; importers of the
+   constant still resolve it from each app's lib module (`3a36def9`).
+3. **`one-auth` could not build**: `lib/gateway.ts` re-exported `GatewayActor` without importing it locally, so
+   `resolveActor`'s return type was unresolved (TS2304) (`3a36def9`).
+
+Without a Netlify credential in this session the same defects would not have surfaced: they are canonical-main build
+failures, not hosting failures.
+
