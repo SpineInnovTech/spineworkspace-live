@@ -6,11 +6,12 @@
 # founder-directed Netlify delivery of the same app.
 
 [build]
-  command = "cd ../.. && corepack enable && pnpm install --frozen-lockfile && pnpm exec turbo run build --filter=@spineworkspace/web^... && cd apps/web && pnpm run build"
+  command = "cd ../.. && pnpm install --frozen-lockfile && pnpm exec turbo run build --filter=@spineworkspace/web^... && cd apps/web && pnpm run build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
+  PNPM_VERSION = "10.4.1"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
