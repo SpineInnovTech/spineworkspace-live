@@ -960,17 +960,6 @@
       "notes": "Carries independent Worker configuration; decision-pending."
     },
     {
-      "id": "tooling-pkg-mcp-tool-connector",
-      "source": "packages/spineworkspace-mcp-tool-connector",
-      "class": "tooling",
-      "group": "Package Tooling",
-      "runtime": "none",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "gap",
-      "notes": "Package-only after 2026-12-02: no importer and no runtime owner. Its wrangler.toml (dist/worker.js + a DATABASE_URL secret nothing supplies) was removed so it cannot be mistaken for a deployable Worker; ownership stays with services/mcp-connector and services/mcp-pool. Retire the package or give it an owner."
-    },
-    {
       "id": "app-activation",
       "source": "apps/activation",
       "class": "tooling",
