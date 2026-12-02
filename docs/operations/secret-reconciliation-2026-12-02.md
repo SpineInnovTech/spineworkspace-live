@@ -89,6 +89,25 @@ claims to be.
 - Environment parity is unproven: `staging` is empty and `test` has no `/` folder, so any service
   promoted through those environments has no vault backing at all.
 
+## Status after this change
+
+- **Done:** the 38 credential-shaped names from Finding C are registered in
+  `infra/secrets/registry.yaml` with `classification`, `provider`, `scope`, `used_by`,
+  `observed`, `verification` and `rotation`. Names and metadata only; no values.
+- **Done:** `SPINE_VERIFICATION_PASSWORD`, read by the verification-account bootstrap and never
+  present in `prod` by design, is registered as `conditional` so the coverage gate stops flagging
+  it.
+- **Done:** the external-coverage baseline ratchet shrank from 101 to 84 credentials, because a
+  newly declared credential must be removed from the baseline. `check:external-coverage` is green:
+  "External coverage OK. Baseline still to declare: 5 hosts, 84 credentials."
+- **Already enforced, not newly wired:** `scripts/vault-check.mjs` runs in
+  `.github/workflows/secrets-vault.yml` on pull requests that touch `.env*`, `*.dev.vars`,
+  `wrangler.*` or `package.json`; `scripts/validate/check-external-coverage.mjs` runs as
+  `check:external-coverage`. CircleCI has no equivalent, and adding a third checker would duplicate
+  both.
+- **Still open:** the 84 credentials and 5 hosts left in the baseline; Finding A's 26 names are
+  registered but not verified in any runtime; nothing was synchronised into any environment.
+
 ## Recommended next actions
 
 1. Register the 38 names above in `infra/secrets/registry.yaml` with provider, scope and `used_by`
