@@ -15,7 +15,8 @@ vi.mock("@/lib/server/session", () => ({
 }));
 vi.mock("server-only", () => ({}));
 
-import { GET, PLATFORM_RUNTIME_CONTRACT_VERSION } from "./route";
+import { GET } from "./route";
+import { PLATFORM_RUNTIME_CONTRACT_VERSION } from "@spineworkspace/contracts/platform-runtime";
 
 const actor = {
   userId: "user-a",

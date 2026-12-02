@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-02 — One React 19 for every application and shared package
+
+- **One catalog.** `pnpm-workspace.yaml` declares React and React DOM 19.2.8, `@types/react` 19.3.3 and `@types/react-dom` 19.3.0. Every app and React package refers to it. apps/docs moves from React 18 to 19, and shared packages accept React 18 or 19 as peers. The root type overrides follow the catalog instead of forcing React 18 types.
+- **Lockfile.** It is regenerated from the previous lockfile.
+  - The only version changes are the React family.
+  - 753 orphaned package entries are pruned; they had kept React 18 types reachable and broke every design-system consumer.
+  - All 115 overrides are kept.
+  - apps/web's `@supabase/supabase-js` is pinned from `latest` to its locked 2.119.2, so touching the lockfile can't upgrade it silently.
+- **Platform build.** The runtime route no longer re-exports constants (Next route files export handlers only). `next.config.mjs` aliases the SDK and Spine schema to their built ESM entries for server page-data collection.
+- Based on the alignment patch prepared in the Lovable app (`docs/operations/upstream-react-19-alignment.patch`), with its scoped lockfile replaced and its build-worker limit dropped.
+- Proof:
+  - `tsc --noEmit` per directory:
+    - apps/web keeps its 7 existing errors;
+    - apps/platform goes from 5 to 0 once `@spineworkspace/contracts` and `@spineworkspace/sdk` are built;
+    - the other 12 React consumers stay at 0.
+  - apps/platform vitest: 150/151 files and 925/926 tests pass; the one failure is the sidebar token check that fails on `main`.
+  - apps/admin 95/95, apps/agentic-home 5/5 and apps/marketing 531/531 unit tests pass. Six Marketing Playwright specs are not vitest tests.
+  - `next build --webpack` for apps/platform passes.
+- Boundary: manifests, lockfile, two Platform files; no deploy.
+- Trace: SPINE-PLATFORM → Pure Platform step 4 → React alignment
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
 ## 2026-12-02 — Platform Console serves only Console pages: domain work moves to the Workbench, duplicates redirect, screen catalog moves to Admin
 
 - **Domain work.** Every Customer Success and Technical Operations URL in `apps/platform` now redirects to its Workbench view (`/workspace/work/account-success…`, `/workspace/work/technical-account-success`) through one helper, `redirectToWorkbench`, which uses the validated Workbench origin. The fixture workbenches behind those pages are deleted.
