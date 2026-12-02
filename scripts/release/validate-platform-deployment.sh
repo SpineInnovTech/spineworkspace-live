@@ -154,22 +154,9 @@ if [[ "$ENVIRONMENT" != "dev" && ( "$SERVICE" == "loader" || "$SERVICE" == "conn
 fi
 
 environment_worker_name() {
-  local config="$1"
-  local environment="$2"
-
-  if [[ "$environment" == "dev" ]]; then
-    awk '
-      /^\[/ { exit }
-      $1 == "name" { gsub(/"/, "", $3); print $3; exit }
-    ' "$config"
-    return
-  fi
-
-  awk -v header="[env.${environment}]" '
-    $0 == header { in_section = 1; next }
-    in_section && /^\[/ { exit }
-    in_section && $1 == "name" { gsub(/"/, "", $3); print $3; exit }
-  ' "$config"
+  # One reader for TOML and JSONC (scripts/release/wrangler-config.mjs). The env name is per environment;
+  # only dev falls back to the top-level name, which is Wrangler's own rule.
+  node scripts/release/wrangler-config.mjs "$1" "$2" --name 2>/dev/null
 }
 
 failed=0
