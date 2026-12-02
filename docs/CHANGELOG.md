@@ -44,6 +44,8 @@
   - `node --test scripts/release/circleci-release-plan.test.mjs` — 79/79;
   - `pnpm install --frozen-lockfile` — exit 0 (4.1 s);
   - `pnpm --filter @spineworkspace/docs exec opennextjs-cloudflare --version` — 1.20.14;
+  - `pnpm --filter @spineworkspace/docs build` — Next build passes (20 static routes plus one dynamic);
+  - `pnpm --filter @spineworkspace/docs build:cf:test` — `Worker saved in .open-next/worker.js` (2,278 bytes);
   - `node scripts/validate/check-evidence.mjs` — clean.
 - Boundary: nothing deployed, no route or DNS changed, no build executed — only the tool resolves for
   docs. `GET /workers/domains` returns 401 with the approved token, so host → Worker attachment was

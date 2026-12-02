@@ -83,11 +83,18 @@ nothing about ownership. The ownership record also notes docs as deployed on `cl
 `docs.spineworkspace.com` may currently be Mintlify-hosted; pointing it at a new Worker is a DNS/cutover decision,
 not a registry change.
 
+## Build proof
+
+`pnpm --filter @spineworkspace/docs build` completed (Next build, 20 static routes plus dynamic
+`/resources/blog/[slug]`), and `pnpm --filter @spineworkspace/docs build:cf:test` completed with
+`Worker saved in .open-next/worker.js` — a 2,278-byte Worker plus bundled assets. Documentation is therefore
+independently buildable for Workers, not merely registered.
+
 ## Not done
 
-- **Nothing deployed.** No Worker created, no route attached, no DNS changed, no build executed.
-- `pnpm --filter @spineworkspace/docs build:cf:test` was **not** run; only the tool resolves. A real `next build`
-  and OpenNext bundle for Documentation remain unverified.
+- **Nothing deployed.** No Worker created, no route attached, no DNS changed.
+- ~~A real `next build` and OpenNext bundle for Documentation remain unverified.~~ Both now run and produce
+  `.open-next/worker.js`; see Build proof above. What remains unverified is *deployment*.
 - Platform Console remains at **0** build bindings by ADR. Overturning ADR-2026-11-26-02 is a founder decision.
 - Application → One Auth, → One Access, → Entitlements and → shared session bindings are untouched by this change;
   the handoff contract they depend on was proven only as a contract and a store.
