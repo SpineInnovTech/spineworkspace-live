@@ -21,8 +21,12 @@ export const VIEWS_PATH = "docs/operations/platform-management-views.json";
 export const REPORT_PATH = "docs/operations/platform-management-coverage.md";
 
 const routes = new Map();
+const byLabel = new Map();
 for (const group of CUSTOMER_NAV_GROUPS) {
-  for (const destination of group.destinations) routes.set(destination.route, { group: group.label, ...destination });
+  for (const destination of group.destinations) {
+    routes.set(destination.route, { group: group.label, ...destination });
+    byLabel.set(destination.label.toLowerCase(), { group: group.label, ...destination });
+  }
 }
 
 export function buildReport(root = ROOT) {
@@ -30,7 +34,8 @@ export function buildReport(root = ROOT) {
   const rows = [];
   for (const area of model.areas) {
     for (const view of area.views) {
-      const route = view.match ? routes.get(view.match) : undefined;
+      // An explicit match wins; otherwise a destination named exactly like the proposed view serves it.
+      const route = view.match ? routes.get(view.match) : byLabel.get(String(view.view).toLowerCase());
       if (view.match && !route) throw new Error(`${area.area} / ${view.view}: ${view.match} is not a Console route`);
       rows.push({ area: area.area, view: view.view, note: view.note ?? null, route });
     }

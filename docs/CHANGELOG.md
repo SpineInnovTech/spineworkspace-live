@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-02 — Full management surface: every proposed view has a route, 60 state their contract
+
+- The Console now serves all **121** views in the proposed management model: the 63 that already had a route, plus **57 new routes** across Govern, Admin, Integrate, Capabilities, Intelligence, Pipelines, Context and Developers. Navigation entries and page files are generated from one list (`PROPOSED_MANAGEMENT_DESTINATIONS` in `apps/platform/lib/navigation-catalog.ts`) and scaffolded by `scripts/platform/scaffold-management-routes.mjs`, so the catalogue, the route manifest and the coverage report cannot drift.
+- **None of the 57 new screens shows a value.** Each renders `ModuleUnbound` with the contract it needs and no control: `unsupported` where no backend capability exists, `contract` where a service exists without an authorized read. Examples: Operations Center (`operations.center`), Agent Manager (`agents.registry.list`), Deployment Manager (`operations.deployments`), Metrics (`observability.metrics`), Verification Center (`marketplace.verification`), Developer Workbench (`dev.workbench` — Dev MCP has no runner or ingress).
+- One route was renamed before it shipped: `/context/quality` is a retired redirect to `/context`, so Data Quality lives at `/context/data-quality`.
+- Reconciliation after the change: **121/121 views served — 61 bound, 60 awaiting a contract, 0 missing**. `docs/operations/platform-management-coverage.md` is regenerated and pinned by `pnpm check:platform-management-coverage`.
+- Proof: `apps/platform` `tsc --noEmit` 0 errors; vitest 29 passed (route manifest, platform-ux, sidebar, service inventory, coverage report, Service Manager page); `apps/platform` `next build --webpack` succeeds with the new routes; `pnpm check:service-inventory` and `pnpm check:platform-management-coverage` both OK.
+- Unproven: no page was opened in a browser; no Gateway contract was added, so 60 screens remain unbound by design; nothing was deployed.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: UI surface and navigation only; no backend service, contract, secret, deployment or founder design-freeze entry.
+- Evidence: docs/operations/platform-management-coverage.md, apps/platform/docs/service-manager.md
+
 ## 2026-12-02 — Platform management coverage matrix
 
 - The proposed management model (16 areas, 121 views) is now reconciled against the Console's actual navigation catalogue and kept as a generated artifact: `docs/operations/platform-management-views.json` holds the proposal, `scripts/platform/coverage.mjs` joins it with `apps/platform/lib/navigation-catalog.ts`, and `docs/operations/platform-management-coverage.md` is the report. `pnpm check:platform-management-coverage` fails when it is stale.

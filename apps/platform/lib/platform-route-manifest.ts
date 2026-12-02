@@ -1,5 +1,5 @@
 import { FABRIC_SCREENS } from "./fabric-screens";
-import { allCustomerRoutes } from "./navigation-catalog";
+import { allCustomerRoutes, PROPOSED_MANAGEMENT_DESTINATIONS } from "./navigation-catalog";
 import { retiredConsoleRedirects } from "./legacy-platform-redirects";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
 
@@ -71,6 +71,9 @@ export function platformRouteManifest(): PlatformRouteEntry[] {
   const entries: PlatformRouteEntry[] = [];
 
   for (const [path, area] of PAGES) entries.push({ path, kind: "page", area });
+
+  for (const destination of Object.values(PROPOSED_MANAGEMENT_DESTINATIONS).flat())
+    entries.push({ path: destination.route, kind: "page", area: "Operations" });
 
   for (const [path, redirectsTo] of REDIRECTS) {
     entries.push({ path, kind: "redirect", redirectsTo, area: "Redirects" });
