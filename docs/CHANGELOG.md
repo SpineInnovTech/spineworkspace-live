@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-02 — Platform Console admits every organization member, read-only unless owner or admin (ADR-2026-12-02-01)
+
+- Members get a Console session. Every change by a non-admin is refused in one place (`verifyRequest`) with 403 `change_authority_required`; admins still need a sign-in within 15 minutes.
+- Organization Admin, Billing and Usage, API keys, webhooks and the Configuration Fabric stay admin-only even for reading: members see a lock in the navigation and a locked page, never the data. Signed-out visitors get the sign-in recovery screen.
+- Sign-in copy: "Sign in to the Platform Console".
+- Proof: apps/platform vitest (lib/server, app/api/v1/auth, components/shell, app/(shell)) 55 of 56 files, 283 tests; the one failing file (`lib/server/board/config.integration.test.ts`) fails on `main` too. `tsc --noEmit` shows only 5 errors in two untouched files that also appear on `main`.
+- Boundary: apps/platform code and tests; no deploy, Gateway or role-model change.
+- Trace: SPINE-PLATFORM → Console access (ADR-2026-12-02-01) → apps/platform session
+- Evidence: docs/canonical/adr/ADR-2026-12-02-01-platform-console-role-scoped-access.md
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**

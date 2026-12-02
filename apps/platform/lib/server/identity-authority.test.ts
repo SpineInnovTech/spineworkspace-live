@@ -31,7 +31,12 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { getGatewaySessionCredential, reauthenticationRequired, resolveActor } from "./session";
+import {
+  changeAuthorityRequired,
+  getGatewaySessionCredential,
+  reauthenticationRequired,
+  resolveActor,
+} from "./session";
 import { resolveBoardActor } from "./board/authority";
 import { getViewer, requirePlatformOwner } from "./viewer";
 import { callGateway } from "./board/upstream";
@@ -148,7 +153,7 @@ describe("Platform identity authority", () => {
     expect(verifyCredential).toHaveBeenCalledTimes(2);
   });
 
-  it("gives a verified member no Console session", async () => {
+  it("gives a verified member a read-only Console session", async () => {
     cookieValue = "member-token";
     verifyCredential.mockResolvedValue({
       ok: true,
@@ -156,6 +161,38 @@ describe("Platform identity authority", () => {
       tenantId: "tenant-a",
       workspaceId: "workspace-a",
       profile: "member",
+    });
+    expect(await resolveActor(request())).toMatchObject({ userId: "user-1", profile: "member", via: "session" });
+    expect(await getViewer()).toMatchObject({ userId: "user-1", profile: "member" });
+    expect(await getGatewaySessionCredential()).toBe("member-token");
+  });
+
+  it("refuses a member's change by role, independent of sign-in age", async () => {
+    cookieValue = "member-token";
+    verifyCredential.mockResolvedValue({
+      ok: true,
+      userId: "user-1",
+      tenantId: "tenant-a",
+      workspaceId: "workspace-a",
+      profile: "member",
+    });
+    const change = new Request("https://platform.test/api/v1/members", { method: "POST" });
+    const read = new Request("https://platform.test/api/v1/members", { method: "GET" });
+    expect(await resolveActor(change)).toBeNull();
+    expect(await changeAuthorityRequired(change)).toBe(true);
+    expect(await changeAuthorityRequired(read)).toBe(false);
+    expect(await reauthenticationRequired(change)).toBe(false);
+    expect(await resolveActor(read)).toMatchObject({ profile: "member" });
+  });
+
+  it("never gives a guest a Console session", async () => {
+    cookieValue = "guest-token";
+    verifyCredential.mockResolvedValue({
+      ok: true,
+      userId: "user-1",
+      tenantId: "tenant-a",
+      workspaceId: "workspace-a",
+      profile: "guest",
     });
     expect(await resolveActor(request())).toBeNull();
     expect(await getViewer()).toBeNull();

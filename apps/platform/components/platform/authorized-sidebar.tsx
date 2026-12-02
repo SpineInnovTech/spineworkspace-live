@@ -21,6 +21,7 @@ import {
   KeyRound,
   LayoutDashboard,
   ListChecks,
+  Lock,
   MessageSquare,
   Network,
   PanelsTopLeft,
@@ -217,7 +218,12 @@ export function AuthorizedSidebar({
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between px-2 pb-1 pt-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <span>{group.label}</span>
+                  <span className="flex items-center gap-1.5">
+                    {group.label}
+                    {role !== "admin" && group.destinations.every((destination) => destination.adminOnly) ? (
+                      <Lock className="size-3 shrink-0" aria-hidden />
+                    ) : null}
+                  </span>
                   <ChevronDown
                     className={`size-3.5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
                     aria-hidden
@@ -243,6 +249,12 @@ export function AuthorizedSidebar({
                         >
                           <Icon className="size-4 shrink-0" aria-hidden />
                           <span className="flex-1 truncate">{destination.label}</span>
+                          {role !== "admin" && destination.adminOnly ? (
+                            <>
+                              <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                              <span className="sr-only">Organization owners and admins only</span>
+                            </>
+                          ) : null}
                           {destination.binding !== "bound" ? (
                             <>
                               <span

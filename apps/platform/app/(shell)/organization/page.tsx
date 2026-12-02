@@ -1,11 +1,14 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
 import { ConsolePage } from "@/components/console/module-page";
+import { isConsoleViewer, requireConsoleAdmin } from "@/lib/server/viewer";
 
 export const metadata = {
   title: "Organization — SpineWorkspace Platform",
 };
 
-export default function OrganizationPage() {
+export default async function OrganizationPage() {
+  const access = await requireConsoleAdmin();
+  if (!isConsoleViewer(access)) return access;
   return (
     <ConsolePage
       route="/organization"

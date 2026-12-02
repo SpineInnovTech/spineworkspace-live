@@ -140,8 +140,22 @@ describe("Console administrator sign-in", () => {
     }
   });
 
-  it("gives an ordinary member no Console session", async () => {
+  it("gives an ordinary member a Console session exactly like an admin", async () => {
     mocks.verifyCredential.mockResolvedValue({ ...admin("customer-tenant"), profile: "member" });
+    const response = await signIn({ credential: "a.b.c" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ authenticated: true, tenantId: "customer-tenant", platformOwner: false });
+    const cookies = cookiesOf(response);
+    for (const name of [CONSOLE_CREDENTIAL_COOKIE, CONSOLE_STATE_COOKIE]) {
+      const line = cookies[name].toLowerCase();
+      expect(line).toContain("httponly");
+      expect(line).toContain("secure");
+      expect(line).toContain("samesite=strict");
+    }
+  });
+
+  it("never gives a guest a Console session", async () => {
+    mocks.verifyCredential.mockResolvedValue({ ...admin("customer-tenant"), profile: "guest" });
     const response = await signIn({ credential: "a.b.c" });
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ error: "console_admin_required" });
@@ -209,12 +223,13 @@ describe("Console session renewal", () => {
     expect(await response.json()).toEqual({ error: "console_session_ended" });
   });
 
-  it("ends the session when the person is no longer an administrator", async () => {
+  it("keeps a demoted member signed in, read-only", async () => {
     await existingSession();
     mocks.verifyCredential.mockResolvedValue({ ...admin("customer-tenant"), profile: "member" });
     const response = await signIn({ credential: "new.cred.ential", intent: "renewal" });
-    expect(response.status).toBe(403);
-    expect(cookiesOf(response)[CONSOLE_STATE_COOKIE].toLowerCase()).toContain("max-age=0");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ authenticated: true, tenantId: "customer-tenant" });
+    expect(cookiesOf(response)[CONSOLE_STATE_COOKIE].toLowerCase()).not.toContain("max-age=0");
   });
 });
 

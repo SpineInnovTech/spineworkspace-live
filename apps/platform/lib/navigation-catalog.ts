@@ -40,6 +40,11 @@ export interface NavDestination {
   binding: Binding;
   /** Name of the contract that would bind this module, when `binding !== "bound"`. */
   contractName?: string;
+  /**
+   * Admin-only read area (ADR-2026-12-02-01, decision 4). Members see the entry
+   * with a lock and can open the page, which renders the locked state.
+   */
+  adminOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -575,6 +580,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "governance-operations",
         binding: "bound",
+        adminOnly: true,
         description: "Issue expiring scoped read keys, review usage and revoke access",
       },
       {
@@ -595,6 +601,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "governance-operations",
         binding: "bound",
+        adminOnly: true,
         description: "Register receivers and review durable delivery attempts",
       },
       {
@@ -636,6 +643,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "organization-admin",
         binding: "bound",
+        adminOnly: true,
       },
       {
         id: "members",
@@ -645,6 +653,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "organization-admin",
         binding: "bound",
+        adminOnly: true,
       },
       {
         id: "security",
@@ -654,13 +663,19 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "organization-admin",
         binding: "bound",
+        adminOnly: true,
       },
-      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound", surface: "platform-administration", module: "organization-admin" },
+      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound", surface: "platform-administration", module: "organization-admin", adminOnly: true },
     ],
   },
 ];
 
 export function isDestinationVisible(dest: NavDestination, profile: string, surface?: string): boolean {
+  if (dest.adminOnly) {
+    // Admin-only areas stay in the navigation for members, with a lock. The
+    // page enforces the boundary; the entry never grants it.
+    return profile !== "guest" && (surface === undefined || dest.surface === surface);
+  }
   if (dest.roles.length === 0) return true;
   // Role-based visibility (primary gate)
   const roleMatch = dest.roles.includes(profile as PlatformRole);
