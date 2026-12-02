@@ -134,13 +134,10 @@ service = "spineworkspace-spine-test"
 binding = "CONTINUITY"
 service = "continuity-test"
 
-[[env.test.services]]
-binding = "DEPLOYMENT"
-service = "spineworkspace-deployment-mcp"
-
-[[env.test.services]]
-binding = "DEV_MCP"
-service = "spineworkspace-dev-mcp"
+# Developer-only services are not bound in the customer-zero (test) pool: neither
+# spineworkspace-dev-mcp nor spineworkspace-deployment-mcp has a test-family Worker, so any
+# binding here would point the test pool at the production runtime (Platform Lock isolation).
+# The developer profile uses the production pool, where both bindings remain.
 
 [env.prod]
 name = "spineworkspace-mcp-pool"
