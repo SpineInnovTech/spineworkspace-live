@@ -128,8 +128,9 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
             const groupLocked = lockedForMember && group.destinations.every((destination) => destination.adminOnly);
             const label = groupLocked ? `${group.label} (organization owners and admins only)` : group.label;
             return <Link key={group.id} href={group.route} title={label} aria-label={label} aria-current={active ? "page" : undefined} onClick={onClose}
-              className={`${item} mb-0.5 justify-center px-0 ${active ? `${selected} ${marker}` : idle}`}>
+              className={`${item} relative mb-0.5 justify-center px-0 ${active ? `${selected} ${marker}` : idle}`}>
               <Icon className="size-4" aria-hidden="true" />
+              {groupLocked ? <Lock className="absolute bottom-1 right-2 size-2.5" aria-hidden="true" /> : null}
             </Link>;
           }
           const open = isOpenGroup(group);

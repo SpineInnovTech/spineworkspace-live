@@ -42,6 +42,8 @@ describe("requireConsoleAdmin", () => {
     const html = renderToStaticMarkup(access as ReactElement);
     expect(html).toContain("Organization owners and admins only");
     expect(html).toContain("Ask an owner or admin of tenant-a for access.");
+    expect(html.match(/Organization owners and admins only/g)).toHaveLength(1);
+    expect(html).toContain('href="/"');
   });
 
   it("offers sign-in, not the admin lock, when there is no verified session", async () => {
