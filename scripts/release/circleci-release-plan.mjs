@@ -38,7 +38,7 @@ export const BACKEND_SERVICES = [
 ];
 import { FRONTEND_TARGETS } from "./frontend-targets.mjs";
 
-export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "admin", "agentic-home", "spine-fabric"];
+export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "admin", "agentic-home", "spine-fabric", "one-auth"];
 
 // platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02). apps/platform deploys to
 // the same Worker, so releasing it would overwrite the live console. It stays frozen until it is retired.
@@ -254,6 +254,10 @@ export function selectTargets(changedPaths) {
     }
     if (name.startsWith("apps/spine-fabric/")) {
       targets.add("spine-fabric");
+      continue;
+    }
+    if (name.startsWith("apps/one-auth/")) {
+      targets.add("one-auth");
       continue;
     }
     const match = name.match(/^services\/([^/]+)\//);

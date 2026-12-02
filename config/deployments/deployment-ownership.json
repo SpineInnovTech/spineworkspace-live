@@ -288,6 +288,13 @@
       "releaseTarget": true
     },
     {
+      "id": "one-auth",
+      "tier": "workbench",
+      "path": "apps/one-auth",
+      "config": "apps/one-auth/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
       "id": "platform",
       "tier": "control-app",
       "path": "apps/platform",

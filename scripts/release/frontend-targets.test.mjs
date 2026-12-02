@@ -61,8 +61,9 @@ test("targets without an app directory or config are reported, not dropped", () 
   const present = targetsPresent(fs, ROOT);
   const missing = missingTargets(fs, ROOT);
   assert.equal(new Set([...present, ...missing]).size, FRONTEND_ORDER.length);
-  for (const target of ["marketing", "web", "platform", "admin", "agentic-home", "spine-fabric"]) {
+  for (const target of ["marketing", "web", "platform", "admin", "agentic-home", "spine-fabric", "one-auth"]) {
     assert.ok(present.includes(target), target + " should be present");
   }
-  assert.ok(missing.includes("one-auth"), "one-auth has no app directory yet and must be reported");
+  // docs is the only product application still without a Worker config, and must be reported rather than dropped.
+  assert.ok(missing.includes("docs"), "docs has no wrangler config yet and must be reported");
 });

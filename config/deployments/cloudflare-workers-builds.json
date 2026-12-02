@@ -1342,6 +1342,46 @@
         ".node-version",
         "scripts/**"
       ]
+    },
+    {
+      "worker": "spineworkspace-one-auth-test",
+      "service": "one-auth",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/one-auth build:cf:test",
+      "deployCommand": "pnpm --filter @spineworkspace/one-auth exec opennextjs-cloudflare deploy --env test",
+      "pathIncludes": [
+        "apps/one-auth/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-one-auth",
+      "service": "one-auth",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/one-auth build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/one-auth exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/one-auth/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
     }
   ]
 }
