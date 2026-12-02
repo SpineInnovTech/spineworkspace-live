@@ -2410,16 +2410,18 @@ export async function dispatchBridgeTool(
       // INV-38-9 / INV-38-3 / FI-03: an AI host can never approve over MCP.
       // The host acts with the person's delegated OAuth session, so anything it can
       // send here (including a claim that a human is present) is the host speaking,
-      // not the person. Approval happens only in an interactive Workbench session
-      // (apps/web /api/capability/approve), bound to the exact plan version.
-      // There is deliberately no "presence" flag that unlocks approval here.
+      // not the person. Approval happens only in an interactive Human Workbench
+      // session, bound to the exact plan version. There is deliberately no
+      // "presence" flag that unlocks approval here.
       const query = new URLSearchParams({ plan: input.execution_plan_ref });
       if (input.governance_decision_ref) query.set("decision", input.governance_decision_ref);
       const approvalPath = `/workspace/approvals?${query.toString()}`;
-      // Workbench origin comes from the config fabric (platform-bindings web_url →
-      // WEB_APP_URL deployment var). No hardcoded host: if it is not configured the
-      // relative path is still returned and the gap is visible.
-      const webAppUrl = String((env as Record<string, unknown>).WEB_APP_URL ?? "")
+      // The Human Workbench origin is its own deployment var, separate from
+      // WEB_APP_URL (One Auth sign-in): approvals move to the Human Workbench host
+      // by changing this value alone (docs/plans/2026-12-01-one-auth-handoff-destinations.md).
+      // No hardcoded host and no fallback: if it is not configured the relative path
+      // is still returned and the gap is visible.
+      const workbenchUrl = String((env as Record<string, unknown>).HUMAN_WORKBENCH_URL ?? "")
         .trim()
         .replace(/\/$/, "");
 
@@ -2431,9 +2433,9 @@ export async function dispatchBridgeTool(
             ? { governance_decision_ref: input.governance_decision_ref }
             : {}),
           approval_required: true,
-          approval_url: webAppUrl ? `${webAppUrl}${approvalPath}` : null,
+          approval_url: workbenchUrl ? `${workbenchUrl}${approvalPath}` : null,
           approval_path: approvalPath,
-          ...(webAppUrl ? {} : { approval_url_unconfigured: true }),
+          ...(workbenchUrl ? {} : { approval_url_unconfigured: true }),
           message:
             "Approval must be given by a person in the SpineWorkspace Workbench. Nothing runs until then.",
           proposed_by: actor.host_adapter || "mcp_host",

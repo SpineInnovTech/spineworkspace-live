@@ -81,6 +81,9 @@ type Bindings = OAuthAuthServerEnv & {
   // Public URL bindings rendered from config/platform-bindings.yaml
   // (deployment_env_map). Never hardcode these hosts in code.
   WEB_APP_URL?: string;
+  // Human Workbench origin for approval links (approve_action). Not in the
+  // config fabric yet: it gets a binding once the Human Workbench host exists.
+  HUMAN_WORKBENCH_URL?: string;
   GATEWAY_URL?: string;
   MCP_GATEWAY_URL?: string;
   AUTH_ORIGIN?: string;

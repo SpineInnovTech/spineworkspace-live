@@ -887,7 +887,7 @@ describe("G-18 browser-bound consent flow", () => {
     const html = await login.text();
     expect(html).toContain("/oauth/login");
     expect(html).toContain(txnId);
-    expect(html).toContain('href="https://app.test.spineworkspace.com/signup"');
+    expect(html).toContain(`href="https://app.test.spineworkspace.com/signup?next=%2Fauth%2Fhost%3Ftxn%3D${txnId}"`);
     expect(html).not.toContain('href="https://app.spineworkspace.com/signup"');
     expect(html).not.toContain("descope");
   });

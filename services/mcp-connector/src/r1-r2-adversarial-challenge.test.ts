@@ -32,7 +32,7 @@ describe("Empirical Challenge R2: Non-Autonomous Approval Guard (FI-03 / INV-38-
   };
 
   const dummyEnv = {
-    WEB_APP_URL: "https://app.spineworkspace.com",
+    HUMAN_WORKBENCH_URL: "https://app.spineworkspace.com",
     GOVERN: { fetch: vi.fn() },
     HERMES: { fetch: vi.fn() },
     PIPELINE: { fetch: vi.fn() },
@@ -143,7 +143,7 @@ describe("Empirical Challenge R2: Non-Autonomous Approval Guard (FI-03 / INV-38-
     const governSpy = vi.fn();
     const hermesSpy = vi.fn();
     const spyEnv = {
-      WEB_APP_URL: "https://app.spineworkspace.com",
+      HUMAN_WORKBENCH_URL: "https://app.spineworkspace.com",
       GOVERN: { fetch: governSpy },
       HERMES: { fetch: hermesSpy },
     };

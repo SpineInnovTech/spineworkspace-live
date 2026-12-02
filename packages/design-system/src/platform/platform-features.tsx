@@ -14,7 +14,7 @@ const PATH = [
  * MuleSoft supplies the experience → process → system API path.
  * App marks load from the icon CDN.
  */
-export function PlatformFeatures() {
+export function PlatformFeatures({ connectHref }: { connectHref?: string }) {
   const salesforce = DESIGN_PLANES[0];
   const mulesoft = DESIGN_PLANES[1];
 
@@ -78,10 +78,23 @@ export function PlatformFeatures() {
             <ul className="iw-app-grid">
               {appsForLayer(layer.id).map((app) => (
                 <li key={app.id}>
-                  <span className="iw-app-tile">
-                    <AppLogo id={app.id} name={app.name} />
-                    <span>{app.name}</span>
-                  </span>
+                  {connectHref ? (
+                    <a
+                      href={connectHref}
+                      aria-label={`Connect ${app.name} in the Connector Marketplace`}
+                      style={{ display: "block", color: "inherit", textDecoration: "none" }}
+                    >
+                      <span className="iw-app-tile">
+                        <AppLogo id={app.id} name={app.name} />
+                        <span>{app.name}</span>
+                      </span>
+                    </a>
+                  ) : (
+                    <span className="iw-app-tile">
+                      <AppLogo id={app.id} name={app.name} />
+                      <span>{app.name}</span>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

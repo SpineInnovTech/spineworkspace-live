@@ -5,6 +5,7 @@
  */
 
 import { safeReturnTo as contractSafeReturnTo } from "@spineworkspace/contracts";
+import { onboardingHandoffPath } from "@/lib/auth/handoff-destinations";
 import { platformHandoffPath } from "@/lib/auth/platform-handoff";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
@@ -52,7 +53,7 @@ export async function resolvePostAuthDestination(
   options: { allowProvisioning?: boolean } = {}
 ): Promise<PostAuthDestinationResult> {
   const platformEntry = platformHandoffPath(requested);
-  const next = platformEntry ?? workspaceEntryPath(safeReturnTo(requested));
+  const next = platformEntry ?? onboardingHandoffPath(requested) ?? workspaceEntryPath(safeReturnTo(requested));
   const destination = (identity: GatewayIdentity) => platformEntry ?? (identity.needs_work_profile || !identity.work_profile
     ? `/onboarding/welcome?next=${encodeURIComponent(next)}` : next);
   try {

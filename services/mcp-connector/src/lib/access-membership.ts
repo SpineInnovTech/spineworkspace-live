@@ -45,3 +45,32 @@ export async function resolveAccessMembership(
     return null;
   }
 }
+
+/**
+ * True only when no membership row of any status exists for this person: a new person who has
+ * never onboarded. A revoked, ambiguous (several workspaces) or shared-email person has a record,
+ * and onboarding would not resolve that, so only a new person is sent to web onboarding.
+ * A missing store or a failed read counts as having a record (fail closed).
+ */
+export async function hasNoMembershipRecord(
+  db: MembershipDb | undefined,
+  identity: { subject: string; email?: string }
+): Promise<boolean> {
+  if (!db || !identity.subject.trim()) return false;
+  try {
+    const byPrincipal = await db.prepare(
+      `SELECT 1 AS present FROM tenant_users WHERE ${PRINCIPAL_MATCH} LIMIT 1`
+    ).bind(identity.subject, identity.subject).all();
+    if ((byPrincipal.results ?? []).length) return false;
+    const email = identity.email?.trim().toLowerCase();
+    if (email) {
+      const byEmail = await db.prepare(
+        `SELECT 1 AS present FROM tenant_users WHERE lower(trim(email)) = ? LIMIT 1`
+      ).bind(email).all();
+      if ((byEmail.results ?? []).length) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -6,7 +6,7 @@ vi.mock("@spineworkspace/types", async original => ({
 import { handleOAuthAuthorize, handleOAuthLogin, type OAuthAuthServerEnv } from "./lib/oauth-auth-server";
 
 const origin = "https://auth.example.test", provider = "https://identity.example.test/auth";
-let store: Map<string, string>, env: OAuthAuthServerEnv, fetcher: ReturnType<typeof vi.fn>, members: Array<{ user_id: string; tenant_id: string; role: string }>;
+let store: Map<string, string>, env: OAuthAuthServerEnv, fetcher: ReturnType<typeof vi.fn>, members: Array<{ user_id: string; tenant_id: string; role: string }>, records: unknown[] | null;
 const time = Date.parse("2026-11-01T12:00:00Z");
 function seed(id = "txn-fixture") {
   store.set(`oauth_txn:${id}`, JSON.stringify({ txn_id: id, client_id: "registered-client", redirect_uri: "https://client.example.test/callback",
@@ -17,10 +17,11 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(time); store = new Map();
   identity.claims = { sub: "verified-member", email: "member@example.test", exp: Math.floor(Date.now() / 1000) + 900 };
   members = [{ user_id: "verified-member", tenant_id: "existing-tenant", role: "member" }];
+  records = null; // null: every membership row is active (records = members)
   env = { OAUTH_ISSUER: origin, WEB_APP_URL: "https://app.example.test", NEON_AUTH_URL: provider, OAUTH_HS256_SECRET: "local-fixture-cookie-signing-key",
     MCP_EXTERNAL_OAUTH_ENABLED: "true", OAUTH_STATE_KV: { get: async key => store.get(key) ?? null,
       put: async (key, value) => { store.set(key, value); }, delete: async key => { store.delete(key); } },
-    DB: { prepare: vi.fn(() => ({ bind: vi.fn(() => ({ all: async () => ({ results: members }) })) })) } as unknown as D1Database };
+    DB: { prepare: vi.fn((sql: string) => ({ bind: vi.fn(() => ({ all: async () => ({ results: sql.includes("status = 'active'") ? members : (records ?? members) }) })) })) } as unknown as D1Database };
   fetcher = vi.fn(async (url: string) => {
     if (url.endsWith("/send-verification-otp") || url.endsWith("/check-verification-otp")) return Response.json({ success: true });
     if (url.endsWith("/sign-in/email-otp") || url.endsWith("/sign-in/email")) return new Response(JSON.stringify({ user: { emailVerified: true }, token: "opaque-provider-session" }), {
@@ -152,10 +153,13 @@ describe("OAuth email-code login transaction", () => {
     const binding = await sent();
     if (mode === "invalid-jwt") identity.claims = null;
     if (mode === "wrong-email") identity.claims!.email = "different@example.test";
-    if (mode === "revoked") members = [];
+    if (mode === "revoked") { records = [...members]; members = []; }
     if (mode === "multiple-memberships") members.push({ ...members[0], tenant_id: "another-tenant" });
     const response = await post(binding, { action: "verify-code", code: "123456" });
-    expect([401, 403]).toContain(response.status); expect(response.headers.get("set-cookie")).toBeNull();
+    // Revoked and ambiguous people keep the guidance page: web onboarding would not resolve them.
+    expect([401, 403]).toContain(response.status);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
   it("keeps password sign-in available with the same browser and transaction binding", async () => {
     const binding = await open("txn-fixture", "password");

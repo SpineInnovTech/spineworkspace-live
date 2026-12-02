@@ -10,9 +10,16 @@
 
 import { launchSolutionNavChildren } from "./launch-solutions";
 import { MARKETING_POSITIONING } from "./marketing-positioning";
+import { PLATFORM_APP_LINKS } from "./platform-app-links";
 import { SITE_LINKS } from "./site-links";
 
 const SOLUTION_NAV_CHILDREN = launchSolutionNavChildren();
+
+function platformAppHref(id: string): string {
+  const app = PLATFORM_APP_LINKS.find((candidate) => candidate.id === id);
+  if (!app?.href) throw new Error(`Missing platform app link: ${id}`);
+  return app.href;
+}
 
 export type NavChild = { label: string; href: string };
 export type NavGroup = { label: string; href?: string; children?: NavChild[] };
@@ -125,6 +132,8 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
       { label: "Twin", href: "/platform/twin" },
       { label: "Runtime", href: "/platform/runtime" },
       { label: "Spine Network", href: "/platform/spine-network" },
+      { label: "Open Platform Console", href: platformAppHref("platform-console") },
+      { label: "Open Human Workbench", href: platformAppHref("human-workbench") },
     ],
   },
   {

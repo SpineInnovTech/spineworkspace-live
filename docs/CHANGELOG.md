@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 — One Auth hand-off destinations: AI host sign-up resumes, approvals get their own origin, marketing reaches every app
+
+- **AI host sign-up.** A new person who signs in to the MCP authorization server without a workspace is sent to web sign-in and onboarding and comes back to the same pending authorization (`/auth/host?txn=…`, one-hour window). Revoked, ambiguous and shared-email sign-ins keep the 403 guidance so the redirect cannot loop.
+- **Hand-off destinations.** `apps/web` resolves `/auth/platform` (unchanged), `/auth/workbench` and `/auth/host` through one handler; each destination's origin comes only from server config (`PLATFORM_CONSOLE_URL`, `HUMAN_WORKBENCH_URL`, `MCP_OAUTH_ISSUER_URL`). `/auth/platform` also resumes the live Console frontend's `/platform/…` pages.
+- **Approval links.** `approve_action` builds its link from `HUMAN_WORKBENCH_URL`, set to today's value, so moving approvals to the Human Workbench is a configuration change.
+- **Marketing.** spineworkspace.com links the Human Workbench, Platform Console, Connector Marketplace, Spine Network and documentation through One Auth; Agentic Home shows as coming soon; Admin is not offered. Integration logos open the Connector Marketplace.
+- Proof: mcp-connector 504/504; apps/web sign-in and onboarding 330/330; marketing 536/536 and `tsc --noEmit` clean; `check-governed-url-literals` OK.
+- Boundary: code, tests, config files and docs; no deploy, secret, DNS or production variable change.
+- Trace: SPINE-ONE-AUTH → MCP connector OAuth → Human Workbench pairing → marketing entry
+- Evidence: docs/plans/2026-12-01-one-auth-handoff-destinations.md
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**

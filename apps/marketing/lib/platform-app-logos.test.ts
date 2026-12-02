@@ -39,7 +39,7 @@ describe("platform app CDN logos", () => {
 
   it("renders the platform features section on the home page", () => {
     const home = readFileSync(new URL("../components/product-home.tsx", import.meta.url), "utf8");
-    expect(home).toContain("<PlatformFeatures />");
+    expect(home).toContain("<PlatformFeatures connectHref={CONNECTOR_MARKETPLACE_URL} />");
     expect(home).toContain("@spineworkspace/design-system");
   });
 });

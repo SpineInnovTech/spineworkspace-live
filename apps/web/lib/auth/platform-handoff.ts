@@ -1,3 +1,5 @@
+import { configuredOrigin } from "@/lib/auth/handoff-destinations";
+
 const TARGETS = {
   integrations: "/integrate",
   marketplace: "/integrate/marketplace",
@@ -5,7 +7,8 @@ const TARGETS = {
 
 export type PlatformTarget = keyof typeof TARGETS;
 
-const RESUME_ROOTS = new Set(["overview", "integrate", "configure", "context", "capabilities", "govern", "executions", "audit", "intelligence", "knowledge", "developers", "account", "admin", "pipelines", "runtime", "control", "my-work", "workspace"]);
+// "platform": the live Console frontend serves its pages under /platform/… (NirmalPrinceJ/archive-to-app-bridge-85).
+const RESUME_ROOTS = new Set(["platform", "overview", "integrate", "configure", "context", "capabilities", "govern", "executions", "audit", "intelligence", "knowledge", "developers", "account", "admin", "pipelines", "runtime", "control", "my-work", "workspace"]);
 
 /** Bounded Console page paths only. Identity credentials never belong in a return URL. */
 export function platformResumePath(value: string | null): string | null {
@@ -37,19 +40,9 @@ export function platformConsoleDestination(
   configured: string | undefined,
   production: boolean
 ): string | null {
-  if (!platformHandoffPath(handoff) || !configured) return null;
+  const origin = configuredOrigin(configured, production);
+  if (!platformHandoffPath(handoff) || !origin) return null;
   try {
-    const origin = new URL(configured);
-    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
-    if (
-      origin.username ||
-      origin.password ||
-      origin.search ||
-      origin.hash ||
-      origin.pathname !== "/" ||
-      (origin.protocol !== "https:" && !(origin.protocol === "http:" && loopback && !production))
-    )
-      return null;
     const parameters = new URL(handoff, "https://entry.invalid").searchParams;
     const target = parameters.get("target") as PlatformTarget | "resume";
     const path = target === "resume" ? platformResumePath(parameters.get("path")) : TARGETS[target];

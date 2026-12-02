@@ -20,7 +20,7 @@ import {
   resolveScopes,
   validateUserTenantAccess,
 } from "./oauth-clients";
-import { resolveAccessMembership } from "./access-membership";
+import { hasNoMembershipRecord, resolveAccessMembership } from "./access-membership";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
 import { renderOAuthLogin, type OAuthLoginView } from "./oauth-login-view";
 
@@ -78,6 +78,16 @@ function webAppUrl(env: OAuthAuthServerEnv, path = ""): string | null {
 function onboardingGuidance(env: OAuthAuthServerEnv): string {
   const appUrl = webAppUrl(env);
   return `No active workspace membership. Sign in${appUrl ? ` at ${appUrl}` : " to the workbench"} and complete onboarding, then restart this host connection.`;
+}
+
+// The host-facing path that resumes the same pending authorization after web
+// onboarding. It is deliberately host-agnostic: the web app resolves the txn.
+function hostHandoffPath(txn: OAuthTxn): string {
+  return `/auth/host?txn=${txn.txn_id}`;
+}
+
+function onboardingHandoffUrl(env: OAuthAuthServerEnv, txn: OAuthTxn, entry: "login" | "signup"): string | null {
+  return webAppUrl(env, `/${entry}?next=${encodeURIComponent(hostHandoffPath(txn))}`);
 }
 
 function jwtFromUnknown(value: unknown): string | null {
@@ -297,6 +307,7 @@ const CODE_COOLDOWN_SECONDS = 30;
 const MAX_CODE_SENDS = 3;
 const MAX_CODE_ATTEMPTS = 5;
 const TXN_TTL_SECONDS = 600; // 10 min — long enough for a human SSO hop
+const TXN_HANDOFF_TTL_SECONDS = 3600; // 1 h — survives web sign-up and onboarding before returning to the host
 const SESSION_TTL_SECONDS = 900; // 15 min — only needs to survive consent
 
 function randId(prefix: string): string {
@@ -388,6 +399,7 @@ interface OAuthTxn {
   oidc_nonce?: string;
   pkce_verifier?: string;
   created_at: number;
+  handoff_until?: number;
   login_nonce?: string;
   email_code?: { email: string; last_sent_at: number; sends: number; attempts: number };
 }
@@ -400,6 +412,13 @@ interface OAuthBrowserSession {
   exp: number;
 }
 
+// A transaction lives at least for the base TTL, and longer while a web
+// onboarding hand-off is open so the person can return to the same pending
+// authorization after signing up.
+function txnDeadline(txn: OAuthTxn): number {
+  return Math.max(txn.created_at + TXN_TTL_SECONDS, txn.handoff_until ?? 0);
+}
+
 async function txnStore(env: OAuthAuthServerEnv): Promise<{
   put(txn: OAuthTxn): Promise<void>;
   get(id: string): Promise<OAuthTxn | null>;
@@ -408,13 +427,18 @@ async function txnStore(env: OAuthAuthServerEnv): Promise<{
   const store = oauthStore(env);
   if (!store) return null;
   return {
-    put: (txn) => store.put(`oauth_txn:${txn.txn_id}`, JSON.stringify(txn), { expirationTtl: TXN_TTL_SECONDS }),
+    put: (txn) => {
+      const now = Math.floor(Date.now() / 1000);
+      return store.put(`oauth_txn:${txn.txn_id}`, JSON.stringify(txn), {
+        expirationTtl: Math.max(60, txnDeadline(txn) - now),
+      });
+    },
     get: async (id) => {
       const raw = await store.get(`oauth_txn:${id}`);
       if (!raw) return null;
       try {
         const txn = JSON.parse(raw) as OAuthTxn;
-        if (Date.now() / 1000 > txn.created_at + TXN_TTL_SECONDS) return null;
+        if (Date.now() / 1000 > txnDeadline(txn)) return null;
         return txn;
       } catch { return null; }
     },
@@ -542,6 +566,8 @@ export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServe
 
   // A consent cookie can outlive membership revocation; check D1 on each view.
   const membership = await activeNeonMembership(env, session.sub, session.tenant_id);
+  // A browser session exists only after a verified membership, so no membership here means it was
+  // revoked: web onboarding would not restore it.
   if (!membership) return new Response("Workspace membership is no longer active. Sign in to the app and complete workspace onboarding.", { status: 403 });
 
   return new Response(
@@ -605,7 +631,8 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
   catch { return new Response("Invalid form", { status: 400 }); }
   const txn = txns ? await txns.get(txnId) : null;
   const page = (view: Partial<OAuthLoginView> = {}, status = 200, extra: Record<string, string> = {}) => new Response(renderOAuthLogin({
-    txnId, signupUrl: webAppUrl(env, "/signup"), loginNonce: txn?.login_nonce,
+    txnId, signupUrl: txn ? (onboardingHandoffUrl(env, txn, "signup") ?? webAppUrl(env, "/signup")) : webAppUrl(env, "/signup"),
+    loginNonce: txn?.login_nonce,
     email: txn?.email_code?.email, ...view,
   }), { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "same-origin", ...extra } });
   if (!txn || !txns) return page({ expired: true }, 400);
@@ -614,13 +641,18 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
   const now = Math.floor(Date.now() / 1000);
   const remaining = () => Math.max(0, (txn.email_code?.last_sent_at ?? 0) + CODE_COOLDOWN_SECONDS - Math.floor(Date.now() / 1000));
   if (request.method !== "POST") {
-    if (!txn.login_nonce) { txn.login_nonce = randId("login"); await txns.put(txn); }
+    let dirty = false;
+    if (!txn.login_nonce) { txn.login_nonce = randId("login"); dirty = true; }
+    // Open the web-onboarding hand-off window on first view so a person who
+    // chooses "sign up" can finish onboarding and return to this transaction.
+    if (txn.handoff_until === undefined) { txn.handoff_until = now + TXN_HANDOFF_TTL_SECONDS; dirty = true; }
+    if (dirty) await txns.put(txn);
     const binding = await sealCookie(env, `${txn.txn_id}:${txn.login_nonce}`);
     if (!binding) return page({ error: "Sign-in is unavailable right now. Try again later." }, 503);
     const requested = url.searchParams.get("method");
     const method = requested === "password" ? "password" : requested === "email" ? "email" : txn.email_code ? "code" : "email";
     return page({ method, retryAfter: remaining() }, 200, {
-      "Set-Cookie": cookieHeader(COOKIE_LOGIN, binding, Math.max(0, txn.created_at + TXN_TTL_SECONDS - now), url.protocol === "https:"),
+      "Set-Cookie": cookieHeader(COOKIE_LOGIN, binding, Math.max(0, txnDeadline(txn) - now), url.protocol === "https:"),
     });
   }
   const form = await request.formData();
@@ -681,7 +713,22 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
   const claims = await verifyNeonAuthJwt(signedIn.jwt, baseUrl);
   if (!claims || (action === "verify-code" && claims.email?.trim().toLowerCase() !== email)) return failed();
   const membership = await activeNeonMembership(env, claims.sub, claims.tenantId);
-  if (!membership) return page({ method, email, error: onboardingGuidance(env), retryAfter: remaining() }, 403);
+  if (!membership) {
+    // Only a new person (no membership record of any status) goes to web onboarding and back;
+    // revoked, ambiguous or shared-email sign-ins keep the guidance page, which would otherwise loop.
+    const handoffUrl = await hasNoMembershipRecord(env.DB, { subject: claims.sub, email: claims.email })
+      ? onboardingHandoffUrl(env, txn, "login")
+      : null;
+    if (handoffUrl) {
+      txn.handoff_until = now + TXN_HANDOFF_TTL_SECONDS;
+      await txns.put(txn);
+      return new Response(null, {
+        status: 303,
+        headers: { Location: handoffUrl, "Cache-Control": "no-store" },
+      });
+    }
+    return page({ method, email, error: onboardingGuidance(env), retryAfter: remaining() }, 403);
+  }
   return openVerifiedBrowserSession(env, url, txn.txn_id, {
     sub: membership.user_id, email: claims.email, tenantId: membership.tenant_id,
   });

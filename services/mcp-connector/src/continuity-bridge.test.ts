@@ -960,7 +960,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
       const result = (await dispatchBridgeTool(
         "approve_action",
         { execution_plan_ref: "plan-999", governance_decision_ref: "dec-1" },
-        { ...env, WEB_APP_URL: "https://workbench.test/" },
+        { ...env, HUMAN_WORKBENCH_URL: "https://workbench.test/" },
         ownerActor,
         log as any
       )) as any;
@@ -970,6 +970,19 @@ describe("get_context_continuity scoped baseline (G49)", () => {
       );
       expect(result.result.approval_url_unconfigured).toBeUndefined();
       expect(governFetch).not.toHaveBeenCalled();
+
+      // One Auth's WEB_APP_URL is not the approval surface: without HUMAN_WORKBENCH_URL
+      // the link stays relative and the gap is reported, never guessed.
+      const signInOnly = (await dispatchBridgeTool(
+        "approve_action",
+        { execution_plan_ref: "plan-999" },
+        { ...env, WEB_APP_URL: "https://app.test/" },
+        ownerActor,
+        log as any
+      )) as any;
+      expect(signInOnly.result.approval_url).toBeNull();
+      expect(signInOnly.result.approval_url_unconfigured).toBe(true);
+      expect(signInOnly.result.approval_path).toBe("/workspace/approvals?plan=plan-999");
     });
   });
 });

@@ -74,6 +74,9 @@ MCP_EXTERNAL_OAUTH_ENABLED = "true"
 # SpineWorkspace long-lake-80169625, branch main br-shiny-cake-aw351ziq.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 WEB_APP_URL = "https://app.spineworkspace.com"
+# Approval links (approve_action). Same host as WEB_APP_URL until the Human
+# Workbench serves /workspace/approvals; then only this value changes.
+HUMAN_WORKBENCH_URL = "https://app.spineworkspace.com"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 # TENANT_ID, ORG_ID, CLIENT_ID: set per-environment in [env.test.vars] / [env.prod.vars]
 
@@ -278,6 +281,9 @@ MCP_EXTERNAL_OAUTH_ENABLED = "true"
 # SpineWorkspace long-lake-80169625, branch main br-shiny-cake-aw351ziq.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 WEB_APP_URL = "https://app.test.spineworkspace.com"
+# Approval links (approve_action). Same host as WEB_APP_URL until the Human
+# Workbench serves /workspace/approvals; then only this value changes.
+HUMAN_WORKBENCH_URL = "https://app.test.spineworkspace.com"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 ORG_ID = "spineworkspace"
 CLIENT_ID = "mcp-connector-test"
@@ -398,6 +404,9 @@ MCP_EXTERNAL_OAUTH_ENABLED = "true"
 # SpineWorkspace long-lake-80169625, branch main br-shiny-cake-aw351ziq.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 WEB_APP_URL = "https://app.spineworkspace.com"
+# Approval links (approve_action). Same host as WEB_APP_URL until the Human
+# Workbench serves /workspace/approvals; then only this value changes.
+HUMAN_WORKBENCH_URL = "https://app.spineworkspace.com"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 ORG_ID = "spineworkspace"
 CLIENT_ID = "mcp-connector-private-alpha"

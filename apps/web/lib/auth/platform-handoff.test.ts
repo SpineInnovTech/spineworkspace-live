@@ -55,3 +55,15 @@ it.each(["//evil.test", "/\\evil.test", "/api/auth/logout", "/auth/platform", "/
   const handoff = `/auth/platform?${new URLSearchParams({ target: "resume", path })}`;
   expect(platformHandoffPath(handoff)).toBeNull();
 });
+it("resumes the live Console frontend's /platform pages, with a provider filter, on the configured origin", () => {
+  const path = "/platform/integrate/connections?provider=salesforce";
+  const handoff = `/auth/platform?${new URLSearchParams({ target: "resume", path })}`;
+  expect(platformHandoffPath(handoff)).toBe(handoff);
+  expect(platformConsoleDestination(handoff, "https://console.fixture.test", true)).toBe(
+    `https://console.fixture.test${path}`
+  );
+  for (const rejected of ["/platformx", "/platform/../admin", "/platform/x?token=abc"]) {
+    const bad = `/auth/platform?${new URLSearchParams({ target: "resume", path: rejected })}`;
+    expect(platformHandoffPath(bad)).toBeNull();
+  }
+});

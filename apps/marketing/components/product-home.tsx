@@ -9,6 +9,7 @@ import {
 } from "@/components/marketing/visual-sections";
 import { ClaimNote } from "@/components/product-sections";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import { CONNECTOR_MARKETPLACE_URL } from "@/lib/platform-app-links";
 
 export function ProductHome() {
   const { platform } = MARKETING_POSITIONING;
@@ -65,7 +66,7 @@ export function ProductHome() {
       </section>
 
       <HomeMarquee />
-      <PlatformFeatures />
+      <PlatformFeatures connectHref={CONNECTOR_MARKETPLACE_URL} />
       <FeatureBento />
       <SolutionLinks />
       <MarketingClose />

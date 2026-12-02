@@ -19,6 +19,7 @@ import {
   type WorkRole,
 } from "@spineworkspace/workbench-config";
 import { domainFromWorkspaceEntryPath } from "@/lib/auth/marketing-entry";
+import { onboardingHandoffPath } from "@/lib/auth/handoff-destinations";
 import { Button } from "@/components/ui/button";
 import { OnboardingShell, type OnboardingShellStep } from "./onboarding-shell";
 import { Loader2, ArrowRight, Building2 } from "lucide-react";
@@ -195,7 +196,7 @@ export function DiscoverOnboarding({
   const [retry, setRetry] = useState(0);
   const sequence = useRef(0);
   const signInHref = `/login?${new URLSearchParams({
-    next: safeWorkspacePath(nextPath) || "/workspace/my-work",
+    next: (onboardingHandoffPath(nextPath) ?? safeWorkspacePath(nextPath)) || "/workspace/my-work",
     ...(explicitDomain ? { entry_domain: explicitDomain } : {}),
   })}`;
 
@@ -275,7 +276,7 @@ export function DiscoverOnboarding({
           canonical === "personal"
             ? "/workspace/personal/notes"
             : `/workspace/work/${canonical}/${resolveSolutionEntry(canonical)?.defaultView ?? "dashboard"}`;
-        const safeNext = safeWorkspacePath(nextPath);
+        const safeNext = onboardingHandoffPath(nextPath) ?? safeWorkspacePath(nextPath);
         const requestedDomain = domainFromWorkspaceEntryPath(safeNext);
         const next =
           safeNext && (!requestedDomain || requestedDomain === canonical) ? safeNext : fallback;
@@ -397,7 +398,7 @@ export function DiscoverOnboarding({
             </a>
           ) : null}
           <a
-            href={`/onboarding/connect?next=${encodeURIComponent(destination || safeWorkspacePath(nextPath) || "/workspace/my-work")}`}
+            href={`/onboarding/connect?next=${encodeURIComponent(destination || (onboardingHandoffPath(nextPath) ?? safeWorkspacePath(nextPath)) || "/workspace/my-work")}`}
             className="mt-4 block min-h-11 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Open full onboarding and integrations setup
@@ -427,7 +428,7 @@ export function DiscoverOnboarding({
                     setPhase("preparing");
                     const projectionId = item.projectionId;
                     const fallback = `/workspace/work/${projectionId}/${resolveSolutionEntry(projectionId)?.defaultView ?? "dashboard"}`;
-                    const safeNext = safeWorkspacePath(nextPath);
+                    const safeNext = onboardingHandoffPath(nextPath) ?? safeWorkspacePath(nextPath);
                     const requestedDomain = domainFromWorkspaceEntryPath(safeNext);
                     const next =
                       safeNext && (!requestedDomain || requestedDomain === projectionId)

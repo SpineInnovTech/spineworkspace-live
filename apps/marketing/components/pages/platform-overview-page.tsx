@@ -14,6 +14,7 @@ import { ContextVisual } from "@/components/marketing/context-visual";
 import { MarketingClose, SectionIntro } from "@/components/marketing/visual-sections";
 import { BentoGrid, BentoCard } from "@/components/ui/bento-grid";
 import { ClaimNote } from "@/components/product-sections";
+import { PLATFORM_APP_LINKS } from "@/lib/platform-app-links";
 
 const LAYERS = [
   {
@@ -112,6 +113,29 @@ export function PlatformOverviewPage() {
             Explore security and access
             <ArrowRight size={14} />
           </Link>
+        </div>
+      </section>
+      <section id="platform-apps" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24">
+        <div className="mx-auto max-w-[1180px]">
+          <SectionIntro eyebrow="Start here" title="Open the platform apps" />
+          <BentoGrid>
+            {PLATFORM_APP_LINKS.map((app) => (
+              <BentoCard
+                key={app.id}
+                name={app.name}
+                description={app.summary}
+                href={app.href ?? undefined}
+                cta={app.href ? `Open ${app.name}` : undefined}
+                className="!border-[#e0e8f1] !shadow-none"
+              >
+                {app.status === "coming" ? (
+                  <span className="inline-flex items-center rounded-full border border-[#D5E5F5] bg-[#F7FAFD] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5E738B]">
+                    Coming soon
+                  </span>
+                ) : null}
+              </BentoCard>
+            ))}
+          </BentoGrid>
         </div>
       </section>
       <MarketingClose title="Start with the work. Build on one foundation." />
