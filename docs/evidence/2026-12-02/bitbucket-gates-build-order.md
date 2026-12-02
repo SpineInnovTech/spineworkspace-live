@@ -38,6 +38,28 @@ Two gates fail on genuine type errors:
 is empty, and the failing lines (`authority.workspaceId`, the `@clerk/nextjs` import) exist verbatim
 on `origin/main`. These are pre-existing on the branch's base, not introduced here.
 
+## Gates added to the canonical pipeline
+
+Four validations that existed as scripts but were not enforced by the Bitbucket `required-gates` step
+are now part of it, each verified locally on this branch:
+
+| Gate               | Command                                                     | Local result                         |
+| ------------------ | ----------------------------------------------------------- | ------------------------------------ |
+| Commit proof       | `node scripts/validate/check-commit-proof.mjs HEAD`         | ✓ 5 verification entries             |
+| Evidence           | `node scripts/validate/check-evidence.mjs`                  | ✓ clean                              |
+| External coverage  | `node scripts/validate/check-external-coverage.mjs --check` | ✓ External coverage OK (baseline 73) |
+| Vault registration | `node scripts/vault-check.mjs`                              | ✓ 0 secret-like keys unregistered    |
+
+`vault-check` is diff-scoped: it fails only when the branch introduces a secret-shaped name that is not
+registered in Infisical, so it cannot block unrelated changes. It requires the `INFISICAL_TOKEN`
+secured repository variable, and the step now declares `clone: depth: full` because it diffs against
+`origin/main`.
+
+Registering the runtime-only credentials also required shrinking
+`config/providers/external-coverage.baseline.json` from 84 to 73 entries — the ratchet fails when a
+declared name is still listed as undeclared. Note that this checker writes its violations to **stderr**;
+capturing only stdout reports a false clean.
+
 ## CircleCI
 
 `.circleci/` was **not** removed. Nineteen files still reference it, including two gates this pipeline
