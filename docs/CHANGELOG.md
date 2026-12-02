@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-02 — Evidence attestations, credential registry completion, runtime binding inventory
+
+- **Attestations.** `scripts/verification/attestation.mjs` maps a verification report onto the six
+  evidence levels and six predicates the Marketplace gate consumes. A candidate-fixture run attests
+  level 1; a production entry smoke attests level 2; nothing reaches level 3 unless the report
+  records a verified authenticated journey. A predicate needs an authenticated journey, an evidence
+  reference and the profile it was evidenced for. Credential-shaped values are refused, and every
+  attestation carries a validated expiry.
+- **Secrets registry.** `infra/secrets/registry.yaml` grows from 23 to 74 entries: the 38
+  credential-shaped names the codebase referenced without a registry entry, one conditional
+  bootstrap password, and 12 names that exist only as deployed Worker secrets. Entries carry
+  classification, provider, scope, `used_by`, `observed` and a `not_verified` verification status —
+  declarations only, no values.
+- **Runtime bindings.** Eight Workers were inspected through the Cloudflare API: 15 distinct secret
+  names are bound, 12 of them absent from the vault. `MCP_CONNECTOR_API_KEY` is bound on
+  `spineworkspace-mcp-connector` while missing from Infisical, so absence from the vault cannot be
+  read as absence at runtime.
+- **OAuth cause not isolated.** A token carrying matching `iss`, accepted `aud`, future `exp` and
+  non-empty `sub`/`tenant_id`/`scope` was rejected `401 invalid_token`. The deployed validator, its
+  algorithm allowlist and the connector's non-secret bindings were inspected; the failing check is
+  not identified. The earlier conclusion that the vault signing secret is stale is withdrawn.
+- Proof:
+  - `node --test scripts/verification/attestation.test.mjs` — 8/8 pass;
+  - `npx prettier@3.10.1 --check` on every changed file — clean;
+  - `node scripts/validate/check-external-coverage.mjs --check` — green, 34 credential names declared;
+  - `npx js-yaml infra/secrets/registry.yaml` — parses, 74 entries.
+- Boundary: no authenticated MCP session, no secret synchronised or rotated, no Marketplace listing
+  above level 1. Staging and test vault environments remain unconfigured.
+- Trace: SPINE-VERIFY → SPINE-SEC
+- Evidence: docs/evidence/2026-12-02/verification-attestations-and-secrets.md
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**
@@ -266,6 +297,7 @@
   - **Internal:** Spine Network MCP (OAuth endpoint), Spine's accelerators and MCP tool bundles. Capabilities are resolved per workspace for a signed-in member and are not listed publicly.
 
   Every frontend reads this one catalog: the Lovable Platform console, the Workbench, docs and customer apps. A listing is never a connection.
+
 - `scripts/connectors/curate-catalog.py` also emits `CURATED_AI_HOSTS` and `CURATED_MCP_SERVERS` into `packages/connectors/src/curated-catalog.ts`. Regenerated; the JSON and the review document are unchanged byte for byte.
 - Contract: `ConnectorCatalogResponse` was published as an array but has always been an object. It now lists its sections, including `marketplace`.
 - Contract: the platform contract check was failing on `main`, because `/api/v1/recovery/memberships` (one-time membership recovery, 22 Nov) was unclassified. It is now classified as an internal pre-auth route.
@@ -287,6 +319,7 @@
   - the build variables are `BUILD_COMMIT`, `BUILD_BRANCH`, `BUILD_ID` and `BUILD_RUNNER`.
 
   It recognises Workers Builds, CircleCI, GitHub Actions, Bitbucket Pipelines and a clean local checkout, and refuses a deploy without a valid commit. `readBuildMarker(env)` in `@spineworkspace/contracts` reads the markers back, and Gateway `/health` now reports them as `build`. Standard and Workers Builds settings: `docs/operations/deploy-markers.md`.
+
 - Fix: #844 had replaced D1 migration 044 (`managed_connection_revocations`) with a different audit table and re-pinned its hash. The Composio revocation code from #840 and #841 writes `state`, `report`, `started_at` and `expires_at`, so 44 Gateway tests failed on `main`. The migration and its pin (`670f079d…`) are restored to #840's version. The table is not yet in production, so nothing deployed changes.
 - Proof:
   - vitest `services/gateway`: 1,774 passed, 0 failed (was 44 failed);
@@ -681,7 +714,7 @@ Mock gateway serves `GET /api/v1/workspace/discovery` (`workspace-discovery.v1`)
 
 Proof: `node --test .cursor/mock-platform-console.test.mjs` — 16/16 pass  
 Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/gateway-mock-workspace-discovery-chain.test.ts` — 1/1 pass  
-Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 16/16 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 16/16 pass
 
 Boundary: mock-only; live fan-out to BFF/Knowledge/Spine unchanged.  
 Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
@@ -694,7 +727,7 @@ Mock gateway serves `GET /api/v1/configuration-lifecycle/*` read paths so the Co
 Proof: `node --test .cursor/mock-configuration-lifecycle.test.mjs` — 3/3 pass  
 Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-configuration-chain.test.ts` — 1/1 pass  
 Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 15/15 pass  
-Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK  
+Proof: `node scripts/check-platform-console-local-proofs.mjs` — OK
 
 Boundary: mock-only; durable tenant configuration owner and production D1 unchanged.  
 Trace: SPINE-UI, SPINE-CTX, SPINE-OPS  
@@ -706,7 +739,7 @@ Mock gateway serves `GET /api/v1/activation/runs`, run detail, and `sources` for
 
 Proof: `node --test .cursor/mock-platform-console.test.mjs` — 14/14 pass  
 Proof: `pnpm --filter ./apps/platform exec vitest run lib/server/board/gateway-mock-activation-chain.test.ts` — 1/1 pass  
-Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 14/14 pass  
+Proof: `pnpm exec playwright test --config tests/playwright/platform-console.config.ts` — 14/14 pass
 
 Boundary: mock-only; production `activation-run` D1 state unchanged.  
 Trace: SPINE-ECO, SPINE-UI, SPINE-OPS  
@@ -1017,6 +1050,7 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - Unproven: an empty `live_signals` currently cannot be told apart from an unavailable signal source. `get_history` has the same latent `null` defect. No Workbench or Twin surface was exercised.
 - Trace: SPINE-MEM, SPINE-CTX, SPINE-SIG, SPINE-OPS
 - Boundary: no schema, migration, binding, DNS or other Worker changed. `spineworkspace-continuity` was redeployed from unchanged `main` (`321b825a`).
+
 ## 2026-11-17 — Browser hosts land on their applications
 
 - A live read-only audit of every declared host found three availability gaps. `spineinnovtech.com/login` redirects to `auth.spineworkspace.com/login`, which returned 404 because the OAuth issuer had no browser page. `admin.spineworkspace.com` served only the Admin Service JSON. The live Platform build predates the operator Console, so `/control` returns 404. The `console.`, `api.` and `admin-api.` hosts have no DNS records. [Evidence](evidence/2026-11-17/browser-host-availability.md)
@@ -1098,6 +1132,7 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - Proposed ADR-2026-11-15-02 records the Platform-central decision and the Spine Beacon Discovery & Pairing Protocol. Nothing in it is implemented.
 - Proof: ownership tests 11/11, and removing any of three rules fails its own test; `test:deployment-policy` 17/17; `check:deployment-policy` passes with 13 open items printed. [Evidence](evidence/2026-11-15/deployment-ownership-gate.md).
 - Boundary: repository declarations only. No deployment, workflow, CI config or dashboard changed. Vercel, Cloudflare, Lovable and Mintlify settings are declared, not verified. Path: SPINE-OPS → SPINE-GOV.
+
 ## 2026-11-15 — Canonical documentation reconciled with the archive; Workbench Master Registry
 
 - Reconcile the 2026-07-27 canonical update pack (38 files) with current canon and code. The archive's own authority order (pack above ADRs) is superseded by a dated record, not rewritten; 18 archive specifications are imported byte-identical with banners under `docs/canonical/archive/2026-07-27-canonical-update-pack/`. [Decision and Supersession Register](canonical/DECISION-AND-SUPERSESSION-REGISTER.md), [Documentation Update Register](canonical/DOCUMENTATION-UPDATE-REGISTER.md), [ADR-2026-11-15-02 (proposed)](canonical/adr/ADR-2026-11-15-02-canonical-documentation-reconciliation.md).
@@ -1171,6 +1206,7 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - Signup records a creamy load plan and asks connector sync to admit one bounded extract when a unique authorized connection exists. Opening the workspace still succeeds when nothing can be admitted. The full sync waits 12 hours after the creamy extract, and a sweep before that does not start another sync.
 - The schedule is ingestion. It does not write a projection, and provider sync completion is not business truth.
 - Local proof: connector-sync admission and readiness, gateway signup, the journey plan, the initial-data banner, and workspace start. No Worker was deployed. [Evidence](evidence/2026-11-13/signup-creamy-full-sync.md).
+
 ## 2026-11-14 — Empty table sentences use the console body
 
 - An empty shared table now uses the 14px console sentence. The cell said “No rows.” and “The Gateway published no findings for this workspace.” at 12px. Row cells stay at 12px. [Ledger](evidence/2026-11-13/platform-pixel-ledger.md).
@@ -1637,12 +1673,14 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - The home page shows those planes and the connector catalog. App marks load from the Simple Icons 15.22.0 CDN, with the Google favicon CDN for apps that release does not publish. A listed app is a catalog entry, not a live connection.
 - Trace: SPINE-UI, SPINE-ECO
 - Boundary: no connector credentials, no new provider adapters, and no claim that MuleSoft or Salesforce is installed in a workspace.
+
 ## 2026-11-13 — Spine Network MCP in the marketplace catalog
 
 - The published Spine Network MCP connector (`iw-spine-network`) is now a row in every connector-catalog response, including `view=marketplace`. Department filters and the 50-item tray no longer drop it. Its status is `available`. Listing it does not mark it authorization-ready and does not open a personal Connect flow.
 - The platform marketplace shows it under Published. The Connect button and the Nango setup steps stay off that card.
 - Production catalog address remains `https://mcp.spineworkspace.com/mcp`. A local gateway can set `SPINE_NETWORK_MCP_URL` to an `http` or `https` address, which is how local Lovable dev points at its own `/mcp` server.
 - No production deploy, seed, or installation was run. [Local proof](evidence/2026-11-13/spine-network-marketplace.md).
+
 ## 2026-11-13 — Homepage account-file layout
 
 - The apex homepage now leads with the canonical lines “Humans govern the business.” and “AI helps the work.” beside the existing workbench preview. The full lead and tagline are on the page. Shared heroes on other routes are unchanged.
@@ -1661,6 +1699,7 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - New seed rows in the transitional connector catalog are `beta`. They are not marked production-available. The YAML catalog is 116 rows because it also keeps API-key and legacy entries. `monday.com` stays on the existing `monday_com` row.
 - No remote seed, D1 write, or production deploy was run. Marketplace cards appear when the gateway returns the catalog; authorization still depends on the managed provider being configured for that account.
 - The catalog id `onedrive` resolves to the configured managed provider `one-drive`, so Connect can use that OAuth app.
+
 ## 2026-11-12 — Console: one platform access client for Integration Manager
 
 - New `apps/platform/lib/server/platform-api.ts` is the Console's one path to the platform (ADR-2026-11-12-04, decision 4). It provides the origin check, verified One Auth scope, the Gateway connection, the Gateway call, and no-store replies.
@@ -1719,6 +1758,7 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - Gateway: D1 041 bindings and resumable cursors; admin routes at `/api/v1/organization-installations`; service routes at `/internal/connect/jobs/*`, accepted only with a Vercel OIDC workload token (exact issuer, audience, subject, project, team). Records enter Pipeline's scoped admission as deterministic `connector_sync` envelopes, so unchanged content replays instead of versioning. 041 is pinned in the owner-schema manifest.
 - New isolated Vercel `connect` service and installation-scoped GitHub extractor (`/installation/repositories`; the old adapter's `/user/repos` cannot work with installation tokens).
 - Proven locally end to end, across the runner, Gateway surface and Pipeline stages, to canonical acceptance. The production readback found no working customer integration; the approved vault-only assertion pair was created. [Evidence](evidence/2026-11-12/integration-chain-readiness.md).
+
 ## 2026-11-11 — Owner-schema release tooling and migration 113 repair
 
 - Migration 113 now follows `public.spine_entities.id`'s actual key type: `uuid` in production (from 001), `text` where 080 created it. It is never converted. A production-shaped UUID-key regression fails 3/3 before the fix; four local PostgreSQL suites pass 30/30 after it.
@@ -1743,10 +1783,12 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - Add Pipeline-owned explicit Personal notes and Twin select/save/reload/resume/export/forget with current membership/context and deletion checks. Constrain the retained registry owner by existing L1 declarations and exact scoped bindings; snapshot reviews grant no execution authority.
 - Resolve all 15 high dependency findings with tested Zod/AI/Desktop/parser compatibility. Audit: zero critical/high, 62 moderate and six low remain. Restore six build exclusions and remove Docs' typecheck bypass.
 - Local proof: 117 typecheck tasks, 19 lint tasks, 51 configured builds, 94 regression tasks, 12 dependency probes, five AI transport fixtures, eight actual PostgreSQL registry tests, and six groups each for Personal and registry browsers. Existing lint warnings and opt-in skipped tests remain. No paid CI, provider writes, hosted migrations or production changes. [Evidence and limits](evidence/2026-11-11/platform-authority-closure.md).
+
 ## 2026-11-12 — Solutions repository split plan (proposed)
 
 - Record the founder decision to move the 13 domain solutions, including their domain configuration, to a new SpineInnovTech repository, leaving this repository as one Spine Intelligence Platform with seven entry hosts. The [split plan](plans/2026-11-12-solutions-repo-split-plan.md) classifies 1,188 paths ([inventory](evidence/2026-11-12/solutions-split-inventory.csv)): about 793 files and 111.5k lines to move, with the authority couplings that must be cut first. It also reconciles the seven hosts against current Worker, Vercel and DNS declarations; `platform` has three conflicting owners and `admin` has no deployment. It proposes building the Workbench as one Lovable app over `@spineworkspace/sdk` instead of porting `apps/web`, starting from the existing Account Success & TAM project, with every app on the common Gateway and One Auth session (founder decision). The blockers it records are: the SDK is not on npm, there is no One Auth return handoff for a Workbench host, and the Lovable apps must be served on a `spineworkspace.com` host to receive the shared session. SDK 1.2.0 already covers projections and entities; memory documents are the remaining gap. Proposed only: no code moved, no route or DNS changed, nothing published.
 - Add Lovable workbench briefs ([index](plans/lovable/README.md), [Sales template](plans/lovable/sales.md)). Founder decisions: Account Success & TAM stays untouched; build the other 11 solution workbenches in Lovable, Sales first as the template, each on the common One Auth session and Gateway. On 2026-11-12 Lovable rejected creation of the Sales project because the workspace is out of credits; no project was created.
+
 ## 2026-11-13 — AI Home uses the supported workspace Twin service
 
 - The chat composer and admitted-record list call `/api/v1/workspace-twin/ask` and `/api/v1/workspace-twin/signals`. The retired `/api/v1/twin` route stays a 410. Session answers are not described as durable run history.
@@ -1757,6 +1799,7 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - The retained Platform Twin Home at `/intelligence/twin` now opens as AI Home: a chat list, conversation, and evidence rail over the existing Twin run API. Saved proposals still go through the workspace Twin service and are labeled as suggestions, not approvals. Work-link readbacks stay on the page when a saved Work reference is present.
 - What this does not prove: a signed-in browser send, a live model route, or governed execution. This environment has no One Access login URL, so the route shows the existing sign-in gate. Next.js client hydration also does not attach in this browser because the dev websocket handshake fails; chat selection and search are proven in the view test. Platform tests: 733 vitest cases and 43 Twin runtime cases passed.
 - Product path: Platform Twin Home → current Twin run history → model result and evidence → separate saved proposal. Trace: SPINE-UI → SPINE-TWIN.
+
 ## 2026-11-13 — Local MCP development through the gateway
 
 - Desktop hosts can call the 29 ratified semantic tools through
@@ -2007,7 +2050,7 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - Founder resolved all three Track A items from the YC-proof implementation plan: lane policy is `main`-first for the V1 window (`ADR-2026-11-03-02-main-first-release-lane-for-v1.md`, Accepted; G-26 moved OPEN → RESOLVED; `AGENTS.md` carries a dated founder-correction note so the drift is not "repaired" by a future agent); demo domain is **Sales**, chosen by `crypto.randomInt` over the 11 of 13 canonical domains (`packages/workbench-config/src/domain-shell-ia.ts`) remaining after the founder excluded Account Success and BizOps; demo SHA is `main` HEAD, re-pinned at rehearsal/demo time rather than fixed now.
 - Investigated all three P8 rehearsal-database access paths the founder authorized ("try all"). Listed all 112 Infisical secret names (`iw-providers`/prod, names only, no values printed) — no Neon control-plane API key exists anywhere in it, so direct API-based branch creation is not possible with any credential available. Fetched and schema-checked `NEON_CZ_TEST_DATABASE_URL` (one value, in-process, never printed): its host is identical to `SPINE_DATABASE_URL`'s (`ep-floral-mode-awdkcrir`) — confirms the 2026-11-02 no-isolation finding with hostnames rather than resolving it. Tool search confirmed `neon_create_branch`/`neon_list_branches` are already callable from this chat but scoped to the connected auth-only project, not the Business Context Spine — connecting the right project (Infisical's `NEON_DATA_SPINE_PROJECT_ID`) is the one remaining concrete action that unblocks P8 without touching any Infisical credential.
 - Receipts (`docs/evidence/2026-11-03/yc-proof-receipts.md`) and the implementation plan updated with the full findings; P1 is DONE, P8 remains BLOCKED on one founder/Ops action (connect the project, or create the branch manually).
-- Boundary: no Neon branch created, no Vercel env var changed, no secret value printed or written to disk; only secret *names* were listed. `dev`/`staging` were not fast-forwarded (not required by the blessed policy).
+- Boundary: no Neon branch created, no Vercel env var changed, no secret value printed or written to disk; only secret _names_ were listed. `dev`/`staging` were not fast-forwarded (not required by the blessed policy).
 - Trace: SPINE-OPS → SPINE-VERIFY.
 
 ## 2026-11-03 — Record the gap analysis against main 696a650a
@@ -2415,13 +2458,10 @@ Evidence: docs/evidence/2026-11-25/platform-console-local-demo-path.md
 - Host handoff is not a completed answer. Agent reasoning and memory synthesis require scoped gateways; web chat and Twin no longer manufacture successful traces for blocked execution.
 - Proof: 161 affected tests, model gateway/adapter/web TypeScript, package builds and all 31 architecture checks pass. Intelligence retains two existing unrelated TypeScript errors; touched-file lint improves without new violations. Verified host inventory, actual dispatch/readback and deployment remain open. The earlier diagnostic billing question is superseded. [Evidence and next blockers](evidence/2026-10-27/admitted-host-and-cloudflare-model-routing.md). Path: SPINE-ECO → SPINE-GOV → SPINE-TWIN → SPINE-EXEC → SPINE-MEM.
 
-
-
 ## 2026-10-27 — Bind direct MCP Access to verified tenant membership
 
 - Direct Cloudflare Access MCP requests now resolve active D1 membership instead of accepting a tenant header or inventing an organization from email. All authentication callers forward the membership database; canonical principal/role are preserved, ambiguous or revoked memberships fail closed, and legacy permission checks understand stored roles without upgrading unknown roles.
 - Proof: 80 affected Access/OAuth/host/context tests, including SQLite and routed MCP initialization, pass; MCP TypeScript and architecture checks pass. Created the private test R2 bucket already referenced by Twin config. The user's GPT-4.1 AI Gateway smoke request reached Cloudflare but failed with HTTP 402; no BYOK provider is configured. No portal, pipeline, Worker publication or successful inference is claimed. [Evidence](evidence/2026-10-27/cloudflare-capabilities-and-access-membership.md). Path: SPINE-AUTH → SPINE-ECO.
-
 
 ## 2026-10-27 — Restore Loader release routing and isolated initial-data test resources
 
@@ -2475,7 +2515,6 @@ architecture decisions
   Proof: 117 web and 48 Gateway checks, web TypeScript, scoped lint and 31 architecture boundaries; 19 browser checks across 16 solution entries and desktop/mobile accessibility.
   Boundary: separate local-only onboarding/backend commits remain unavailable for integration. Schema generation/replication convergence and live host execution remain unproven; no deployment or migration.
   Trace: SPINE-UI, SPINE-AUTH, SPINE-ECO. Evidence: `docs/evidence/2026-10-27/saas-onboarding-continuation.md`.
-
 
 - **[SPINE-UI · SPINE-AUTH · SPINE-TWIN]** Preserve subdomain intent through marketing, onboarding and the contextual Twin UI (2026-10-27). Expose all requested solution doors, derive distinct work profiles without repeated role/domain questions, keep recovery and Twin navigation in the selected domain, and reject mismatched composition context. Preserve existing shared views; document later cross-department expansion in any direction.
   Proof: 396 marketing, 201 web, 36 Gateway and 16 work-profile tests; app TypeScript, scoped lint, architecture boundaries, all 16 host journeys and fixture onboarding checks.
@@ -2575,7 +2614,7 @@ architecture decisions
   - **Evidence:** [marketing-content-master-batch-5-forms.md](evidence/2026-10-22/marketing-content-master-batch-5-forms.md).
 
 - **[SPINE-UI]** Build the SpineWorkspace product-site trust + resource pages, review the forms, convert the Solutions previews to bento grids, and open the single PR into `dev` — batch 4 (2026-10-22).
-  - `apps/marketing` only. Replaces the thin master-hero pages with full bodies, copy verbatim from the *SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)*: `/pricing` (§18, no price table — §26.D), `/security` (§19, incl. "Reporting a concern"), `/faq` (§20, 16 Q&A in the `ws-faq` accordion), `/why` (§21 — the $8M story appears only here, framed as founder experience, with a visible not-a-customer-result note per §26.B), `/insights` (§22) and the three articles `/insights/account-review` (§22A), `/insights/technical-escalation` (§22B), `/insights/continuity-handoff` (§22C) via a shared `InsightArticle` renderer. No invented dates/authors/read times.
+  - `apps/marketing` only. Replaces the thin master-hero pages with full bodies, copy verbatim from the _SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)_: `/pricing` (§18, no price table — §26.D), `/security` (§19, incl. "Reporting a concern"), `/faq` (§20, 16 Q&A in the `ws-faq` accordion), `/why` (§21 — the $8M story appears only here, framed as founder experience, with a visible not-a-customer-result note per §26.B), `/insights` (§22) and the three articles `/insights/account-review` (§22A), `/insights/technical-escalation` (§22B), `/insights/continuity-handoff` (§22C) via a shared `InsightArticle` renderer. No invented dates/authors/read times.
   - **Forms (§26.G).** New `components/inquiry-form.tsx` (client, `<Suspense>`-wrapped) for `/get-started` and `/contact`: editable query preselection (`?workflow=`/`?topic=` preselects but stays editable; unsupported values fall back with no scope change). Forms never fake success and post to no fabricated endpoint — the previous `mailto:hello@spineworkspace.com` had no independent repo/canon source, so it was removed per "never invent an address"; submit now shows an honest visible notice and points to the corporate contact channel. `/thank-you` stays `noindex`.
   - **robots/sitemap (§26.H).** `/get-started` is now crawlable (removed from `robots` disallow; disallow is `/thank-you` + app/auth only) and included in the sitemap; only `/thank-you` is excluded from the sitemap.
   - **Solutions → bento grid (added scope).** The five solution-page Workbench previews changed from the full sidebar+rail+table to a bento of each team's key views: 6 tiles per team, one larger main tile, a "+N more views" tile (real remainder, excluding the workspace-wide "All Work"), exact catalog view names in catalog order, abstract placeholder art only, "Illustrative view" kept, real varied bento ≥960px / clean stack on mobile. Catalog teams read `@spineworkspace/workbench-config` (identical to the IA workbook's `L1 Existing`); the `Experience Matrix`/`Coverage Summary` sheets mark no per-view primary, so tiles cover distinct jobs. Technical Account Success uses the vendor-neutral 18-view Accounts Intelligence list (aligned with `packages/spine-schema/src/account-intelligence.ts`; no MuleSoft wording or sample data), bento = 6 tiles + "+12 more views"; it pairs with the parallel app PR from `feat/tas-views-accounts-intelligence` (task 5). `/demo`'s embedded Account Success view now shows the same 6-view bento, not all 23. The orphaned fabricated-data `components/domain-workbench-preview.tsx` (0 importers) was deleted.
@@ -2586,7 +2625,7 @@ architecture decisions
   - **Evidence:** [marketing-content-master-batch-4.md](evidence/2026-10-22/marketing-content-master-batch-4.md).
 
 - **[SPINE-UI]** Build the SpineWorkspace product-site Solutions, Compare and Demo pages — batch 3 (2026-10-22).
-  - `apps/marketing` only. Replaces the thin master-hero pages with full bodies, copy verbatim from the *SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)*: `/solutions` (§10), `/solutions/account-success` (§11), `/solutions/technical-account-success` (§12), `/solutions/sales` (§13), `/solutions/finance` (§14), `/solutions/operations` (§15), `/compare` (§16) and `/demo` (§17). The Sales/Finance/Operations availability notes stay visible as body copy — no availability badges (§26.E). `/compare`'s contribution matrix renders as a styled grid (same approach task 2 used for the runtime/connections tables).
+  - `apps/marketing` only. Replaces the thin master-hero pages with full bodies, copy verbatim from the _SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)_: `/solutions` (§10), `/solutions/account-success` (§11), `/solutions/technical-account-success` (§12), `/solutions/sales` (§13), `/solutions/finance` (§14), `/solutions/operations` (§15), `/compare` (§16) and `/demo` (§17). The Sales/Finance/Operations availability notes stay visible as body copy — no availability badges (§26.E). `/compare`'s contribution matrix renders as a styled grid (same approach task 2 used for the runtime/connections tables).
   - **Domain Workbench view** on each of the five solution pages: one shared, domain-aware preview (`components/solution-workbench-preview.tsx`) built from the homepage preview shape — fixed Sidebar IA v3 with My Work active and My Twin a full destination, and the eight modes (Workbench, Table, Canvas, Documents, Graph, Analytics, Automations, Twin). Its view list is the domain's REAL L1 views, read from the repo descriptors: the four catalog domains read their shared/existing Workbook views at build time from `@spineworkspace/workbench-config` (`workbookViewsForProjection` over `WORKBOOK_DOMAIN_PROJECTIONS`: account-success→customer_success, sales→sales, finance→finance, operations→operations); Technical Account Success is not a catalog domain, so its L1 list (Dashboard · Accounts · Integration health · Escalations) is mirrored from `apps/web/components/l1/technical-account-success` + `domain-route-manifest.ts`. Only shared/existing views are shown — never proposed/planned/blocked. The content area mirrors each domain's L1 shape (neutral KPI strip + column-header record table) with abstract placeholders only; no L1 fixture data is copied (no company names, people, numbers or metrics). Every preview is labelled "Illustrative view". The homepage preview is unchanged and still works.
   - `/demo` reuses the Account Success domain view for the walkthrough, keeps the Twin preparation and human-review state legible, and shows "Illustrative example · Fictional account scenario" visibly beside the intro, before the workflow (§26.F). Design system kept: light blue/navy/white glass, Plus Jakarta Sans, official logo. No fabricated metrics, logos, prices, certifications, availability or "single source of truth" wording.
   - **Proof:** `pnpm --filter @spineworkspace/contracts build` success (build-order prerequisite). `pnpm --filter @spineworkspace/marketing typecheck` clean, exit 0, 0 errors. `pnpm --filter @spineworkspace/marketing test` 74/74 across 11 files — includes a new `lib/solution-domain-views.test.ts` (7 tests) proving each preview's view labels equal the repo descriptors in order. Dev server (webpack, `Host: spineworkspace.com`): the 8 built routes 200 and all 28 routes 200 (fail=0); exactly one `<h1>` on each of the 8 pages; real domain view labels present (Account 360, Integration health, Pipeline, Invoice Approvals, Operations Center); availability notes on Sales/Finance/Operations; the demo fictional-scenario label and the "Illustrative view" preview labels present; zero two-word "Spine Workspace" and zero fabricated fixture leaks (Acme/Globex/$ figures/metrics) on all 8 pages. Playwright (installed Google Chrome, host-resolver-rules) screenshots of all five solution pages and `/demo` at 1440, plus account-success + finance at 390 — all status 200, h1=1. `git diff --check` clean; first-line scan of changed `.ts`/`.tsx` shows no injected tokens.
@@ -2595,7 +2634,7 @@ architecture decisions
   - **Evidence:** [marketing-content-master-batch-3.md](evidence/2026-10-22/marketing-content-master-batch-3.md).
 
 - **[SPINE-UI]** Build the SpineWorkspace product-site product pages to the refined content master — batch 2 (2026-10-22).
-  - `apps/marketing` only. Replaces task 1's thin master-hero pages with full bodies, copy verbatim from the *SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)*: `/how-it-works` (§02), `/platform` (§03), `/platform/fabric` (§04), `/platform/workbench` (§05), `/platform/twin` (§06), `/platform/runtime` (§07, incl. the Allowed / Approval required / Blocked decision table), `/platform/spine-network` (§08), `/connections` (§09, incl. the read / do / authorize scope table).
+  - `apps/marketing` only. Replaces task 1's thin master-hero pages with full bodies, copy verbatim from the _SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)_: `/how-it-works` (§02), `/platform` (§03), `/platform/fabric` (§04), `/platform/workbench` (§05), `/platform/twin` (§06), `/platform/runtime` (§07, incl. the Allowed / Approval required / Blocked decision table), `/platform/spine-network` (§08), `/connections` (§09, incl. the read / do / authorize scope table).
   - Each page keeps its task-1 hero, CTAs and metadata (`ROUTE_HERO`). A shared `PageHero` was extracted so full pages and the remaining thin pages render the identical hero; `MasterHeroPage` now reuses it. Bodies reuse the homepage primitives (`ws-home-section`, `ws-card-grid`/`ws-content-card`, `ws-point-grid`, `ws-boundary-grid` for the two tables) so the site shares one rhythm — numbered steps, cards and styled tables, no word walls (§26.H). Hero Workbench illustration labelled "Illustrative view" (§26.F). No fabricated metrics, logos, prices, certifications, availability or "single source of truth" wording.
   - **Proof:** `pnpm --filter @spineworkspace/contracts build` success (build-order prerequisite). `pnpm --filter @spineworkspace/marketing typecheck` clean, exit 0, 0 errors. `pnpm --filter @spineworkspace/marketing test` 67/67 across 10 files. Dev server (webpack, `Host: spineworkspace.com`): the 8 built routes 200 and all 28 routes 200 (fail=0); exactly one `<h1>` on each of the 8 pages; verbatim body strings and both tables present; zero two-word "Spine Workspace" leaks. Playwright (installed Google Chrome, host-resolver-rules) screenshots of `/how-it-works`, `/platform`, `/platform/runtime` at 1440 and 390 — all status 200, h1=1. `git diff --cached --check` clean; first-line scan of changed `.ts`/`.tsx` shows no injected tokens.
   - **Boundary:** No PR and no deploy (task 4 opens the PR). `next build` deferred under tight host memory (~2.9 GB free, posture TIGHT) — verification used the webpack dev server; task 4 runs the full build / Cloudflare gate. `/solutions/*`, `/compare`, `/demo`, `/insights/*` remain thin master-hero pages (tasks 3–4).
@@ -2603,7 +2642,7 @@ architecture decisions
   - **Evidence:** [marketing-content-master-batch-2.md](evidence/2026-10-22/marketing-content-master-batch-2.md).
 
 - **[SPINE-UI]** Rebuild the SpineWorkspace product site frame + home to the refined content master (2026-10-22).
-  - `apps/marketing` only. Applies the *SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)*, which supersedes the earlier "One workbench for people and AI" copy and the `/product/*` route cascade.
+  - `apps/marketing` only. Applies the _SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)_, which supersedes the earlier "One workbench for people and AI" copy and the `/product/*` route cascade.
   - Header/footer/closing CTA per section 00: one-word **SpineWorkspace** brand, nav Product · How it works · Platform · Solutions · Pricing · Insights · Company, `Get started` + `Contact for evaluation`, Sign in removed (section 25 defers auth entry). Footer five groups, verbatim copyright, no Privacy/Terms/Cookies.
   - Route map rebuilt to the 28 routes of section 26.H. `/platform` is now a real product page (previously middleware-redirected to the corporate site). Retired routes (`/product`, `/product/*`, `/connect/*`, `/features`, `/marketplace`, `/developers`, `/use-cases`, `/story`, dropped `/solutions/*` slugs) 308 to their closest new route; unknown paths return a real 404 (section 25 copy); `/thank-you` is noindex and out of the sitemap. Non-apex lens/host handling in middleware preserved.
   - Homepage `/` rebuilt with all ten section-01 blocks verbatim; metadata per 26.H (title/description/OG site name/canonical origin). Task 2–4 routes are thin pages showing each page's master hero so no link 404s.
@@ -2614,7 +2653,7 @@ architecture decisions
   - **Evidence:** [marketing-content-master-batch-1.md](evidence/2026-10-22/marketing-content-master-batch-1.md).
 
 - **[SPINE-MEM · SPINE-DOC]** Make continuity mandatory for every agent (2026-10-22).
-  - `AGENTS.md` adds *Continuity first: no agent starts as a silo*; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and a new `.github/copilot-instructions.md` point to it.
+  - `AGENTS.md` adds _Continuity first: no agent starts as a silo_; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and a new `.github/copilot-instructions.md` point to it.
   - Shared session state: the desk `LATEST.md` and the data-only branch `origin/continuity/sessions`, written every 30 minutes by `session-harvest.py` from each agent's own history (read-only, redacted).
   - **Proof:** 72 sessions summarized across 6 sources; 0 secret-pattern hits; 0 home paths on the published branch; shared working tree unchanged during publish.
   - **Boundary:** instruction-level rule (not enforced); product-memory ingestion deferred until session-logs and the evolution route require authentication.
@@ -2824,7 +2863,6 @@ architecture decisions
     - `node scripts/check-deployment-policy.mjs`: passed (exit 0).
     - `git diff --check`: clean (exit 0).
 
-
 - **[SPINE-OPS · SPINE-GATEWAY · SPINE-AUTH]** Gateway integration test resolution, auth-work-profile role-grant alignment, and repository git hygiene (2026-10-16).
   - **Vitest Workspace Resolution & Module Unification**:
     - Resolved `@spineworkspace/spine-schema` and `@neondatabase/serverless` in `services/gateway/vitest.config.mts` for cross-service integration suites importing from `services/pipeline`.
@@ -2875,7 +2913,6 @@ architecture decisions
     - `pnpm run validate:config`: OK (85 persisted integrations, 170 semantic capabilities).
     - `git diff --check`: clean (exit 0).
 
-
 - **[SPINE-OPS · SPINE-UI · SPINE-CAP · SPINE-DOC]** Codebase alignment: Rule R18 brand terminology cleanup and capability registry validator synchronization (2026-10-16).
   - **Rule R18 Brand Terminology Alignment**:
     - Replaced non-compact brand spelling ("Spine Workspace") with canonical compact brand name ("SpineWorkspace") across user-facing surfaces per ADR-2026-09-28-01: `apps/web/app/api/capability/execute/route.ts`, `apps/web/components/settings/settings-surface.tsx`, `apps/web/components/shell/ia-sidebar.tsx`, and `apps/web/components/shell/ia-sidebar-blueprint.test.tsx`.
@@ -2912,7 +2949,6 @@ architecture decisions
     - `pnpm --filter @spineworkspace/capability test`: 32/32 test files, 190/190 tests PASS.
     - `git diff --check`: clean (exit 0).
 
-
 - **[SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-CAP]** Governance fail-closed safety, durable reconciliation state machine, and semantic adapter alignment (P0-1 & P0-2 remediation) (2026-10-16).
   - **P0-1 (Approval Signing Authority & Govern Fail-Closed Safety)**:
     - Removed built-in signing secret fallbacks from runtime code in `apps/web/app/api/capability/approve/route.ts` and `execute/route.ts`. Uses strictly designated signing authority (`APPROVAL_SIGNING_SECRET` or `GOVERN_SERVICE_SECRET`).
@@ -2940,13 +2976,13 @@ architecture decisions
 
 - **[SPINE-ECO · SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-AUTH]** Scripted cross-host infrastructure integration & human authority governance alignment (SN-01 through SN-05 audit remediation) (2026-10-16).
   - **Audit Remediation & Finding Alignment**:
-    - **Finding 1 (Scope & Qualification)**: Explicitly relabeled and qualified certification evidence as *Scripted Cross-Host Infrastructure Integration — PASS*, distinguishing simulated AI-host protocol clients (ChatGPT/Claude Desktop profile sessions) from third-party host OAuth app marketplace consent (handled out-of-band).
+    - **Finding 1 (Scope & Qualification)**: Explicitly relabeled and qualified certification evidence as _Scripted Cross-Host Infrastructure Integration — PASS_, distinguishing simulated AI-host protocol clients (ChatGPT/Claude Desktop profile sessions) from third-party host OAuth app marketplace consent (handled out-of-band).
     - **Finding 2 (Governed Human Authority)**: Built dedicated human authority approval endpoint (`POST /api/capability/approve` in `apps/web/app/api/capability/approve/route.ts`) enforcing Rule GOV-02 and Rule SEC-01. Evaluates approver identity against policy snapshot roles (`owner`, `admin`, `approver`, `manager`, `role:founder`, `role:bizops`). Rejects unauthorized actors with HTTP 403 `approver_not_authorized` and mints cryptographically signed single-use HMAC-SHA256 tokens for authorized actors while updating `spine.decision_records`. Added unit tests in `apps/web/app/api/capability/approve/route.test.ts` (5/5 PASS).
     - **Finding 3 (Semantic Provider Readback Reconciliation)**: Eliminated arbitrary account vertical mutations (`spine.account.industry_vertical`) during GitHub tool execution. Constrained reconciliation strictly to attributes authoritatively verified from provider readback (`spine.decision_records` and `spine.work_records` updated with `verification_state = 'verified_in_source_provider'`, `reconciliation_state = 'reconciled'`, and `outcome_refs` carrying exact comment ID, comment URL, issue URL, and timestamp).
     - **Finding 4 (Assertion & Integration Hardening)**:
-      * Removed direct SQL shortcuts in Step 1: Work record created via runtime API `POST /api/twin/work` and active context posted via deployed Spine Network MCP.
-      * Strictly validated `get_my_continuity` payload in Step 2: verified `workId`, `entityId`, and `metadata.source === "chatgpt"`.
-      * Expanded security drills in Step 9: verified single-use token replay rejection (HTTP 409), expired token denial (HTTP 400), cross-tenant route denial (HTTP 403 `cross_tenant_access_denied`), foreign active work zero-leak isolation, and live MCP tool multi-tenant isolation.
+      - Removed direct SQL shortcuts in Step 1: Work record created via runtime API `POST /api/twin/work` and active context posted via deployed Spine Network MCP.
+      - Strictly validated `get_my_continuity` payload in Step 2: verified `workId`, `entityId`, and `metadata.source === "chatgpt"`.
+      - Expanded security drills in Step 9: verified single-use token replay rejection (HTTP 409), expired token denial (HTTP 400), cross-tenant route denial (HTTP 403 `cross_tenant_access_denied`), foreign active work zero-leak isolation, and live MCP tool multi-tenant isolation.
   - **Cross-Host Continuity & Governed Execution Verification**:
     - Executed full 9-step cross-host infrastructure integration battery in `scripts/verify-cross-host-continuity-transaction.mjs` against live Neon Postgres (`ep-floral-mode-awdkcrir`), remote Cloudflare D1 (`integratewise-spine-test`), deployed MCP Worker (`mcp.test.spineworkspace.com`), and GitHub REST API (`https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/65`).
     - Real GitHub comment verified: `https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6210151559`.
@@ -2994,7 +3030,6 @@ architecture decisions
     - Blueprint Workbench Suite: `pnpm --filter @spineworkspace/web exec vitest run components/workbench/blueprint/blueprint-workbench.test.tsx` $\to$ 11/11 passed.
     - TypeScript: `pnpm --filter @spineworkspace/web exec tsc --noEmit` $\to$ 0 errors.
     - Git Check: `git diff --check` clean.
-
 
 - **[SPINE-AUTH · SPINE-CTX · SPINE-PROJ · SPINE-TWIN · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** Milestone S10 Deployed Service-Orchestrated Customer Zero E2E Certification (10/10 Live Stages) & Server-Authoritative Backend Execution Wiring (2026-10-16).
   - Fixed D1 database identifier drift in `apps/web/lib/capability/authority-store.ts`:
@@ -3137,7 +3172,6 @@ architecture decisions
     - TypeScript typecheck: `pnpm --filter @spineworkspace/web typecheck` clean (0 errors).
     - `git diff --check`: clean (0 errors).
 
-
 - **[SPINE-UI · SPINE-AUTH · SPINE-EXEC · SPINE-VERIFY · SPINE-OPS]** Real Browser Automation E2E Verification & Proof via Playwright + Google Chrome (2026-10-15).
   - Executed the complete end-to-end customer journey using headless Google Chrome 130+ driven by Playwright against the live Next.js application on `http://localhost:3000` connected to deployed workers (`gateway-test`, `integratewise-hermes-test`, `govern-test`, `mcp.test.spineworkspace.com`):
     - Phase 1: Real external customer signup, automatic tenant provisioning (`tenant-<sub_slug>`), interactive onboarding role selection (`sales-manager`, `saas`), active workspace entry, and persistent Twin Work creation (`POST /api/twin/work`) verified with screenshots.
@@ -3220,7 +3254,6 @@ architecture decisions
     - Web Unit & Route Tests: 8/8 passed (`npx vitest run app/api/capability/prepare/route.test.ts components/iw/config/lean-domain-work-coverage.test.ts`).
     - Git formatting: clean (0 errors via `git diff --check`).
     - Evidence Artifacts: `docs/evidence/2026-10-15/e2e-customer-journey/e2e-journey-evidence-report.json` and `docs/evidence/2026-10-15/e2e-customer-journey/README.md`.
-
 
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH]** Milestone S9: Deployed Service-Orchestrated Customer Zero E2E Certification (2026-10-15).
   - Remediated All Review Findings & Established Rigorous Deployed Acceptance:
@@ -3354,9 +3387,9 @@ architecture decisions
 - **[SPINE-DOC · SPINE-CTX · SPINE-UI · SPINE-TWIN · SPINE-GOV]** Three Adaptive Intelligence Layers Canonical Architecture & Target Operating Model (2026-10-15).
   - Adopted ADR-2026-10-15-01 (`docs/canonical/adr/ADR-2026-10-15-01-three-adaptive-intelligence-layers.md`) and canonical document 35 (`docs/canonical/35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md`).
   - Formalized the Three Interconnected Adaptive Systems:
-    1. **Adaptive Spine Fabric**: Business truth and context (*"Context that evolves"*). Adapts to the business without silent schema mutation.
-    2. **Adaptive Workbench**: Human workspace and interaction (*"A workspace that adapts"*). Adapts across 5 dimensions (Role -> Industry -> Business Context -> Current Work -> User Preferences) without overwriting user layout custody.
-    3. **Adaptive Spine Twin**: AI reasoning and coordinated work (*"Intelligence that works with you"*). Orchestrates specialized agents through Agent Harness without bypassing governance, approval gates, or execution budgets.
+    1. **Adaptive Spine Fabric**: Business truth and context (_"Context that evolves"_). Adapts to the business without silent schema mutation.
+    2. **Adaptive Workbench**: Human workspace and interaction (_"A workspace that adapts"_). Adapts across 5 dimensions (Role -> Industry -> Business Context -> Current Work -> User Preferences) without overwriting user layout custody.
+    3. **Adaptive Spine Twin**: AI reasoning and coordinated work (_"Intelligence that works with you"_). Orchestrates specialized agents through Agent Harness without bypassing governance, approval gates, or execution budgets.
   - Specified the closed Eight-Stage Operating Loop: Observe -> Understand -> Adapt -> Propose -> Authorize -> Execute -> Reconcile -> Improve.
   - Defined strict architectural distinction between dynamic UI rendering and true adaptive intelligence (requiring persistent state, feedback, measurement, policy constraints, and continuous improvement).
   - Proof:
@@ -3443,7 +3476,6 @@ architecture decisions
     - Workbench test suite: 18/18 test files (96/96 tests) passed clean (`pnpm --filter @spineworkspace/web test components/workbench`).
     - Architecture boundary checks: 26/26 rules passed clean (`node scripts/check-architecture-boundaries.mjs`).
     - `git diff --check`: clean (0 errors).
-
 
 - **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Live Acceptance Certification & Hermes Reconciliation Hardening (2026-10-14).
   - Twin Work API Fail-Closed Authorization & Genuine Readback (`apps/web/app/api/twin/work/route.ts`):
@@ -3669,7 +3701,6 @@ architecture decisions
   - Proof: `node scripts/check-full-stack-wiring-proofs.mjs` (all 10 in-process test suites passing cleanly); `pnpm --filter @spineworkspace/gateway exec tsc --noEmit` (clean, 0 errors); `node scripts/check-architecture-boundaries.mjs` (clean, 0 errors); `node scripts/check-deployment-policy.mjs` (passed); `git diff --check` (clean).
   - Boundary: Deployed Cloudflare Worker runtime verification remains deferred to manual staging/production release gates.
 
-
 - **[SPINE-ECO · SPINE-CAP · SPINE-UI · SPINE-PROJ · SPINE-GOV · SPINE-AUTH]** Multi-Path Federated Execution Architecture, Parallel AI Work Coordination, Dual-Funnel Host Activation Drawer, and Candidate ACIE RAG Tools (2026-10-14).
   - Multi-Path Federated Execution Architecture (`packages/contracts/src/platform/cross-host-continuity.ts`, `apps/web/lib/workbench/federated-projection.ts`): Replaced linear `Loader → Normalizer → Spine Fabric → Workbench` requirement with a federated 4-path execution model:
     - Path A: Live Host Capabilities (direct read access to host-native tools, connectors, and provider APIs; no Loader, no DB write required).
@@ -3725,7 +3756,7 @@ architecture decisions
   - Boundary: Cloudflare deployment remains intentionally held on test (`1da8ff89-2c32-4d3c-abad-f9456aa71ca2`) until Customer Zero review of corrected views is accepted.
 
 - **[SPINE-UI · SPINE-PROJ · SPINE-WORK]** Elevate all 160+ domain views and 13 business domain workbenches to UI Bakery-grade editable standard and Spine InnovLabs marketing design tokens (2026-10-14).
-  - Replaced 73 boilerplate mock views (previously rendering static Alpha Project X / Beta Migration tables) across apps/web/components/l1/*/views/*.tsx and apps/web/components/domain-views/*/views/*.tsx with EditableDomainView powered by domain-anchored presets (domain-view-presets.ts).
+  - Replaced 73 boilerplate mock views (previously rendering static Alpha Project X / Beta Migration tables) across apps/web/components/l1/_/views/_.tsx and apps/web/components/domain-views/_/views/_.tsx with EditableDomainView powered by domain-anchored presets (domain-view-presets.ts).
   - Upgraded styling across 209 files to eliminate legacy Tailwind tokens (bg-card, text-success, text-danger, bg-danger/15, bg-success/15) in favor of official brand tokens: Primary #0176D3, Brand Navy #032D60, Spine Emerald #1BA784, Canvas #F3F6F9, Border #E8E8E9, Radius 0.75rem (rounded-xl).
   - Implemented and wired full interactive workbenches for all 13 canonical business domains and shared surfaces:
     1. Executive & Strategy (founderops-workbench.tsx)
@@ -3741,7 +3772,7 @@ architecture decisions
     11. People & Talent (hr-workbench.tsx)
     12. Legal & Compliance (legal-workbench.tsx)
     13. Platform & Administration (platform-workbench.tsx & admin-workbench.tsx)
-    Along with Personal (profile-workbench.tsx, personal-activity-workbench.tsx), Communications (activity-feed-workbench.tsx), Recent Work (recent-work-workbench.tsx), and Work (my-work-canvas.tsx, my-work-workbench.tsx).
+        Along with Personal (profile-workbench.tsx, personal-activity-workbench.tsx), Communications (activity-feed-workbench.tsx), Recent Work (recent-work-workbench.tsx), and Work (my-work-canvas.tsx, my-work-workbench.tsx).
   - Full UI Bakery editable standard: interactive status dropdown pills (Needs your review, In progress, Approved, Blocked, Executed), inline title/summary editing, item creation modals ([+ New Item]), decision deliberation modals ([Review plan], [View evidence]), and local-first outbox synchronization (localStorage key iw_outbox_* and background dispatch).
   - Proof: pnpm --filter @spineworkspace/web test components/workbench/domain-workbenches.test.tsx components/projections/canonical-operational-view.test.tsx components/l1/founderops/founderops-workbench.test.tsx components/l1/production-fixture-guard.test.tsx (37/37 tests pass); pnpm --filter @spineworkspace/web typecheck (0 errors); node scripts/check-deployment-policy.mjs (passed); chunk validate remote sidecar verification (3/3 pass in 1m8s).
   - Boundary: Outbox records persist locally in browser storage and queue to pipeline API; upstream relational database changes require verified backend gateway routing.
@@ -3988,10 +4019,10 @@ architecture decisions
 
 ### Ops (earlier) (founder decision): Cloudflare Workers Builds replaces CircleCI as the CI/CD default for both repositories — service-scoped builds only (20-minute timeout), production promotion stays governed (`release:deploy` + confirm-production + evidence; `wrangler versions upload` without activation for protected services); Cloudflare Observability becomes the default platform while governed audit evidence stays in Spine; Datadog is removed only after a proven Cloudflare-native validation and rollback drill; the MCP estate stays discoverable through the single logical Spine entry and never becomes compulsory runtime hops; the raw telemetry store is retired only after native-querying and R2-archive confirmation.
 
-  Proof: `docs/canonical/adr/ADR-2026-10-08-03-cloudflare-native-cicd-and-observability.md` recorded; adoption evidence with the telemetry finding in `docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md`
-  Boundary: dashboard-side Workers Builds connection, Datadog removal, and telemetry retirement are sequenced operator work; no deployment performed
-  Trace: SPINE-OPS · SPINE-SEC · SPINE-DOC
-  Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
+Proof: `docs/canonical/adr/ADR-2026-10-08-03-cloudflare-native-cicd-and-observability.md` recorded; adoption evidence with the telemetry finding in `docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md`
+Boundary: dashboard-side Workers Builds connection, Datadog removal, and telemetry retirement are sequenced operator work; no deployment performed
+Trace: SPINE-OPS · SPINE-SEC · SPINE-DOC
+Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
 
 ### Added
 
@@ -4388,7 +4419,6 @@ architecture decisions
   Proof: pnpm --filter ./services/intelligence exec vitest run src/act/act.test.ts src/govern/proposal.test.ts — 15/15 pass
   Boundary: deployed Twin path not re-run; conformance chain unchanged on this branch.
   Trace: SPINE-GOV → SPINE-EXEC → SPINE-TWIN
-
 
 - **[SPINE-CTX]** Context-assembly drift recorded precisely: `services/context-fetch` runs 40/63 green; the 23 failures are all in the shipped-migration-set D1 authorization-boundary suite, failing on "no such column: id" at the first snapshot lookup — a migration-vs-code drift that must be repaired before the Context assembly block can be proven. Recorded as the block's precise blocker in `docs/engineering/FULL-STACK-WIRING-LEDGER.md`.
 
@@ -5156,7 +5186,6 @@ architecture decisions
   Trace: SPINE-UI
   Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
 
-
 - **[SPINE-UI]** Communications and personal surfaces no longer ship fixture records.
 
   Email, chat, calendar, calls, meetings, documents, notes, knowledge,
@@ -5330,7 +5359,7 @@ architecture decisions
   state; agentic slots remain declaration-gated. Ideology inventory refreshed.
 
   Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 3/3 pass
-  Proof: pnpm --filter ./apps/web exec vitest run lib/__tests__/binding-coverage.test.ts — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/**tests**/binding-coverage.test.ts — 3/3 pass
   Boundary: Memory slot is continuity grammar not live org_memory browser; brandstore stays donor; no DNS
   Trace: SPINE-UI · SPINE-PROJ · SPINE-MEM
   Evidence: docs/evidence/2026-10-03/l1-nest-canvas-memory.md
@@ -5340,7 +5369,7 @@ architecture decisions
 
   Documents every Work host’s L1 view set (13 rich / 3 thin / 6 missing-L1) and
   locks the direction: Work = clean work state (Views + Canvas + org/user memory
-  + agentic workbench) so operators stop juggling tools and tabs.
+  - agentic workbench) so operators stop juggling tools and tabs.
 
   Proof: docs-only change; no runtime behavior affected
   Boundary: inventory only; no L1 deepen / promote / DNS
@@ -5497,7 +5526,6 @@ architecture decisions
   Boundary: live Descope management lookup still optional (needs DESCOPE_* secrets)
   Trace: SPINE-AUTH · SPINE-OPS
   Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-confirm.json
-
 
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Cap-First C01/C10/C14 PRODUCTION PROVEN; G21/G42 closed.
 
@@ -6292,8 +6320,8 @@ architecture decisions
 
 - **[SPINE-OPS / SPINE-TWIN]** iw-agent-runtime prod service bindings + binding gate:
   prod `wrangler.toml` now declares INTELLIGENCE/PIPELINE/CONTINUITY/CONNECTOR/KNOWLEDGE
-  + AI + Durable Objects (C13 Twin recall via CONTINUITY). Added
-  `verify-agent-runtime-bindings.mjs` and `p0-6-preflight-scaffold.mjs`.
+  - AI + Durable Objects (C13 Twin recall via CONTINUITY). Added
+    `verify-agent-runtime-bindings.mjs` and `p0-6-preflight-scaffold.mjs`.
 
   Proof: `node scripts/verify-agent-runtime-bindings.mjs` — default/test/prod PASS
   Proof: `node scripts/verify-p0-6-certification.mjs` — 12 pass, 2 known-fail, 0 fail
@@ -6561,7 +6589,7 @@ architecture decisions
   definitions when tenant observations are missing (`value_state`,
   `evaluation_status: unknown`), persisted Pipeline KPI/goal rows win over
   template configuration, entity-derived metrics carry `provenance.source:
-  derived`, and direction-aware KPI evaluation supports
+derived`, and direction-aware KPI evaluation supports
   `higher_is_better`, `lower_is_better`, `target_range`, `exact_target`,
   and `boolean_state`. Added `GET /v1/spine/goals` Pipeline read route.
 
@@ -6694,7 +6722,7 @@ architecture decisions
 
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git
   checkout as the `node` runtime user with `server certificate verification
-  failed. CAfile: none`. Added `ca-certificates` to `.cursor/Dockerfile` so
+failed. CAfile: none`. Added `ca-certificates` to `.cursor/Dockerfile` so
   install-phase clones succeed after Save.
   - Proof: `environment-build-logs` for `bld-20260930-45efd7d6` — SSL failure on
     node clone after successful Docker build
@@ -6820,7 +6848,7 @@ architecture decisions
   - Proof: `release:deploy -- --environment prod --service gateway --dry-run`
     — no configuration warnings, no Worker published.
   - Proof: `release:deploy -- --environment prod --service gateway
-    --confirm-production` — uploaded spineworkspace-gateway (10.63 sec),
+--confirm-production` — uploaded spineworkspace-gateway (10.63 sec),
     exit 0.
   - Proof: `pnpm run release:verify` — `gateway.spineworkspace.com/health`
     OK, exit 0.
@@ -6834,7 +6862,7 @@ architecture decisions
 
 - **[SPINE-AUTH / SPINE-SEC / SPINE-PROJ / SPINE-UI]** Canonical-read
   projection authority hardened on the Business Context seam (PR #264).
-  Role *category* no longer implies tenant-wide reads — `unrestricted`
+  Role _category_ no longer implies tenant-wide reads — `unrestricted`
   requires an unconditional `full_read`/`write` grant on every activated
   business domain, and the scoped query bounds every read to the granted
   set (an explicit `?domain=` outside grants is 403 even at full
@@ -6866,7 +6894,7 @@ architecture decisions
   on actual membership insert/identity rebind, so role assignment +
   `recompute_user_domain_access` (DELETE+INSERT under unique constraint)
   fire once per change, never per-request or per-parallel-read. Members
-  with zero *accepted* grants (JIT fallback `role-viewer` is partial_read
+  with zero _accepted_ grants (JIT fallback `role-viewer` is partial_read
   everywhere) now get an explicit `403 no_read_authority` instead of a
   silent empty projection — least-privilege scope preserved and honestly
   represented; `mine=true` Work stays owner-scoped (owner authority is
@@ -7709,6 +7737,7 @@ the full evidence-oriented entries each PR wrote on landing live under
   keys carry `host_adapter`. (#261)
 - **[SPINE-OPS]** Ops: drift-set rule locked — classify before
   deactivate, never bulk-delete. (#263)
+
 ## [2026-09-28] — Weekly changelog (Sep 21–27)
 
 Weekly rollup of the 27 pull requests merged to `main` between
