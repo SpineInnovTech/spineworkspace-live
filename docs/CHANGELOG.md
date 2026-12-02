@@ -111,6 +111,184 @@
 - Trace: SPINE-VERIFY → SPINE-SEC
 - Evidence: docs/evidence/2026-12-02/verification-attestations-and-secrets.md
 
+## 2026-12-02 — First P0 contract: `GET /api/v1/operations/services`
+
+- The Gateway now serves the Service Manager's inventory contract. It answers `operations-services.v1` with the same 44-service inventory the Console shows, the scope it resolved, and `runtimeVerification: "unverified"` — the payload carries no health, version or uptime field, and a test fails if one appears.
+- Authorization follows the Console's surface: a verified product session, `owner` or `admin` membership, and `x-expected-workspace-id` must match the resolved workspace (401 / 403 / 409 otherwise). Only `GET` on the exact path with no query answers; anything else is 404 or 405.
+- One generator now writes both copies of the inventory (Console and Gateway) from the same source and `pnpm check:service-inventory` fails if either drifts.
+- The response is deliberately deterministic: no clock, no cache, no per-call state, so two calls are byte-identical and the Console can diff them. Live health/version/deployment fields would be a new contract version, not a silent addition.
+- Proof: `services/gateway` vitest `operations-services.test.ts` 4 passed; `pnpm check:service-inventory` OK for both files; Gateway `tsc --noEmit` shows only two pre-existing branch errors (`context-bundle-route.test.ts` placement, `index.ts` `AuthorityOk.workspaceId`) that this commit does not touch.
+- Unproven: the route is not deployed, so no authenticated call has been made; the Console still reads its bundled copy, and Service Manager stays `contract` until deployment and a verified readback.
+- Trace: SPINE-VERIFY, SPINE-SEC
+- Boundary: no deployment, no secret, no schema change, no change to how the Console renders; the payload asserts nothing about runtime.
+- Evidence: services/gateway/src/operations-services.test.ts
+
+## 2026-12-02 — Full management surface: every proposed view has a route, 60 state their contract
+
+- The Console now serves all **121** views in the proposed management model: the 63 that already had a route, plus **57 new routes** across Govern, Admin, Integrate, Capabilities, Intelligence, Pipelines, Context and Developers. Navigation entries and page files are generated from one list (`PROPOSED_MANAGEMENT_DESTINATIONS` in `apps/platform/lib/navigation-catalog.ts`) and scaffolded by `scripts/platform/scaffold-management-routes.mjs`, so the catalogue, the route manifest and the coverage report cannot drift.
+- **None of the 57 new screens shows a value.** Each renders `ModuleUnbound` with the contract it needs and no control: `unsupported` where no backend capability exists, `contract` where a service exists without an authorized read. Examples: Operations Center (`operations.center`), Agent Manager (`agents.registry.list`), Deployment Manager (`operations.deployments`), Metrics (`observability.metrics`), Verification Center (`marketplace.verification`), Developer Workbench (`dev.workbench` — Dev MCP has no runner or ingress).
+- One route was renamed before it shipped: `/context/quality` is a retired redirect to `/context`, so Data Quality lives at `/context/data-quality`.
+- Reconciliation after the change: **121/121 views served — 61 bound, 60 awaiting a contract, 0 missing**. `docs/operations/platform-management-coverage.md` is regenerated and pinned by `pnpm check:platform-management-coverage`.
+- Proof: `apps/platform` `tsc --noEmit` 0 errors; vitest 29 passed (route manifest, platform-ux, sidebar, service inventory, coverage report, Service Manager page); `apps/platform` `next build --webpack` succeeds with the new routes; `pnpm check:service-inventory` and `pnpm check:platform-management-coverage` both OK.
+- Unproven: no page was opened in a browser; no Gateway contract was added, so 60 screens remain unbound by design; nothing was deployed.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: UI surface and navigation only; no backend service, contract, secret, deployment or founder design-freeze entry.
+- Evidence: docs/operations/platform-management-coverage.md, apps/platform/docs/service-manager.md
+
+## 2026-12-02 — Platform management coverage matrix
+
+- The proposed management model (16 areas, 121 views) is now reconciled against the Console's actual navigation catalogue and kept as a generated artifact: `docs/operations/platform-management-views.json` holds the proposal, `scripts/platform/coverage.mjs` joins it with `apps/platform/lib/navigation-catalog.ts`, and `docs/operations/platform-management-coverage.md` is the report. `pnpm check:platform-management-coverage` fails when it is stale.
+- Today's reconciliation: **63 of 121 proposed views are served by an existing Console route** (61 with a wired contract, 2 awaiting one — Service Manager and its inventory contract), and **58 have no route at all**. The largest gaps are Agents (0/9), Infrastructure & Deployment (1/9), Observability (3/8), Marketplace & Distribution (3/7) and Developer Center (3/8).
+- The report states what it does not establish: a route is not a data binding, a wired contract is not a deployed page, and no per-screen API/permission/verification audit was performed.
+- Proof: `pnpm check:platform-management-coverage` OK; `apps/platform` vitest `lib/services` 5 passed (inventory generator + coverage report pinned); `apps/platform` `tsc --noEmit` 0 errors.
+- Unproven: nothing live. No page was opened in a browser, no Gateway contract exists for the 58 missing views.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: documentation and generation only; no route, deployment or backend change.
+- Evidence: docs/operations/platform-management-coverage.md
+
+## 2026-12-02 — Service Manager: the service estate, generated from repository truth
+
+- New Console page `/operations/services` (Govern → Service Manager, administrators only) lists all 44 services that carry a `wrangler.toml`: worker name, source path, declared environments, binding blocks, release-unit status and MCP registry state.
+- The data is generated, not typed: `scripts/services/build-service-inventory.mjs` reads `services/*/wrangler.toml`, `config/deployments/deployment-ownership.json` and `config/capabilities/mcp-global.json` into `apps/platform/lib/services/service-inventory.generated.json`. `pnpm check:service-inventory` fails when the committed file is stale, and a test pins it.
+- No runtime claim: health, deployed version, logs and metrics read "Unverified" because `GET /api/v1/operations/services` does not exist. The page renders no button at all rather than a control that cannot act, and the navigation entry declares its missing contract (`binding: "contract"`).
+- A member who opens the route sees a refusal naming the restriction and no infrastructure detail; an unverified session sees session recovery. The page has no frozen UX Pilot frame, so it uses the Console's existing language instead of inventing one.
+- `apps/platform/docs/service-manager.md` maps the other management modules the instruction names to the contract each still needs.
+- Proof: `pnpm check:service-inventory` OK (44 services); platform vitest 27 passed across the Service Manager page, the inventory generator, the route manifest, platform-ux and the sidebar; `apps/platform` `next build --webpack` succeeds and emits `/operations/services`; `tsc --noEmit` in `apps/platform` reports 0 errors after the workspace packages are built; screen registry OK (1159 screens) and its 5 tests pass.
+- Unproven: no Gateway contract, no deployed Console, no Cloudflare read. The page's inventory is configuration; nothing on it was observed at runtime.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: no deployment, secret or Console redirect; no new backend service; no screen added to the founder's freeze inventory.
+- Evidence: apps/platform/docs/service-manager.md
+
+## 2026-12-02 — Spine Fabric Home reads through one seam and holds no fixtures
+
+- Fabric Home no longer renders from module-level constants. One loader (`apps/spine-fabric/src/lib/fabric-overview.ts`) reads the Gateway for a verified session and maps `GET /api/v1/context-graph` (`context-graph.v1`, PL22) into a typed overview; the component takes that result and renders "Not connected" for every id the Gateway did not fill. The design's sample figures remain absent by construction, not by omission.
+- Identity is a seam too: `fabric-session.ts` accepts only `Authorization: Bearer …`, verifies it with `GET /api/v1/workbench/actor` and takes its tenant, workspace, actor and roles from that answer. No cookie path, fallback identity or demo tenant exists yet; One Auth's httpOnly cookie lands there in plan step 11.
+- The page is now dynamic (`ƒ /`) because it reads request headers. A signed-out request costs no Gateway call: the loader returns `signed_out` before any fetch. Denied (`403`), unreachable (`503`) and invalid evidence are separate results with their own copy, so a failure can never look like empty data.
+- `apps/spine-fabric/WIRING.md` names the seam, the capability behind each of the remaining panels and the four conditions a wired session must satisfy. The other 14 `PLT-SFS-*` screens stay unported because they have designs but no data contract.
+- Proof: `apps/spine-fabric` vitest 24 passed (5 files; new loader/parser/session cases and a fixture-rendering case), `tsc --noEmit` clean, `next build --webpack` prerenders 27 module routes and marks `/` dynamic.
+- Unproven: no session exists, so no Gateway route was called; `context-graph` mapping is proven against fixtures only. No deployment and no Console redirect (step 6c) was touched.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: no deployment, secret, Console route or registry change; no live Gateway call.
+- Evidence: apps/spine-fabric/WIRING.md
+
+## 2026-12-02 — Spine Fabric becomes an application (`apps/spine-fabric`)
+
+- **New app.** It runs on the shared shell (Spine Fabric current in the application switcher, light sidebar) with your 28 modules grouped by area, one route each.
+  - The module list must match the Master Screen Registry (`config/screens/fab.yaml`); a test enforces it.
+  - An unknown module is a 404.
+- **No session yet** (ADR-2026-12-02-02, founder decision 3): every page shows the signed-out state and reads nothing.
+- **Still served by the Console.** Each module page shows where the Platform Console still serves it. Those Console pages redirect here only once Spine Fabric has a live host (plan step 12, founder approval).
+- Registered as a product surface (`config/product-surfaces.json` and the ownership check).
+- Proof:
+  - spine-fabric vitest 6/6; `tsc` clean.
+  - `next build --webpack` produces 30 static pages.
+  - At 1440×900 the browser shows Inter, canvas `#F5F7FA`, context `#EAF4FF`, navy text, no overflow, and a 404 for an unknown module.
+  - The product-surface (14/14), governed-URL, architecture, screen-registry and experience-package checks pass.
+- Boundary: a new app, product surfaces, lockfile. No deploy, Worker or DNS change.
+- Trace: SPINE-PLATFORM → Pure Platform step 6a → Spine Fabric application
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
+## 2026-12-02 — Domain products compose from NPM and Marketplace packages; one domain identity D01–D13
+
+- **ADR-2026-12-02-03 accepted.**
+  - NPM packages carry code; Marketplace packages carry product definitions.
+  - Developer interfaces stay public under `@integratewise`. Product packages (design system, app shell, experience packages) publish only as private `@integratewise` packages.
+  - Workbenches embed SDK-bound slices; whole applications stay deployed once.
+  - `DomainProductManifest` is extended; no new Marketplace service is added.
+- **Six experience packages** (`platform-ui`, `spine-fabric-ui`, `agentic-home-ui`, `workbench-ui`, `governance-ui`, `marketplace-ui`) exist as private boundaries. Each is filled by moving code out of the application that builds it, never by copying it.
+  - `scripts/packages/experience-packages.test.mjs` keeps them private and free of app and Platform Admin imports.
+  - The same test keeps the design system SDK-free.
+- **One domain identity.** `domain-identity.ts` in `@spineworkspace/workbench-config` gives each of the 13 `DOMAIN_APPS` its code (D01–D13), the founder's slug and its Marketplace pack. `resolveDomainApp` accepts any of these, the app ID, or a solution entry. The Marketplace still lacks a D13 Platform & Administration pack.
+- Proof:
+  - workbench-config vitest 23/23 files, 264 tests; `tsc` clean.
+  - Experience-package test 3/3; all six packages pass `tsc`.
+  - The public-package check and `check:architecture --strict` pass.
+- Boundary: new private packages, workbench-config, package registry, ADR. Nothing is published.
+- Trace: SPINE-PLATFORM → application estate → package-based composition
+- Evidence: docs/canonical/adr/ADR-2026-12-02-03-package-based-domain-composition.md
+
+## 2026-12-02 — One shared shell for the customer applications, in the Spine Workspace design system
+
+- **`@spineworkspace/app-shell` (new, private).** One shell for Human Workbench, Agentic Home, Spine Fabric and the Platform Console. It follows the UX Pilot designs WB-SHELL-001 and PLT-HOME-003:
+  - a top bar with the four-application switcher (an application without an address is shown but not linked), organization and workspace, search, the Application/Canvas mode switch, approvals, notifications and profile;
+  - a context bar with organization, workspace, domain, role and account;
+  - an ink or light sidebar;
+  - breadcrumbs, a skip link and the Gateway status bar.
+  It reads no session. With no verified context it shows the signed-out state and no organization data (ADR-2026-12-02-02, founder decision 3).
+- **Design system.** A `workspace` appearance in `@spineworkspace/design-system` carries the founder's tokens: primary `#0176D3`, hover `#0B5CAB`, navy `#032D60`, ice `#EAF4FF`, canvas `#F5F7FA`, white and Inter, with link text at `#0B5CAB` for AA contrast. It is self-contained, so it applies wherever the shell is used without changing other apps' defaults.
+- **Agentic Home is the first consumer.** Its page runs inside the shell with the ink sidebar, type and colours from tokens instead of hard-coded slate and hex, Inter, and no forced dark mode. It still opens Twin in the Workbench and shows no specimen data.
+- Proof:
+  - app-shell vitest 8/8; agentic-home vitest 5/5 and `tsc` clean.
+  - A browser check at 1440×900 measures canvas `#F5F7FA`, sidebar `#032D60`, context bar `#EAF4FF`, navy text, primary `#0176D3` and Inter, with no horizontal overflow.
+  - The public-package, governed-URL, architecture, screen-registry and product-surface checks pass.
+- Boundary: a new private package, design-system tokens, apps/agentic-home and the package registry. Nothing is published or deployed.
+- Trace: SPINE-PLATFORM → Pure Platform step 5 → shared application shell
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
+## 2026-12-02 — One React 19 for every application and shared package
+
+- **One catalog.** `pnpm-workspace.yaml` declares React and React DOM 19.2.8, `@types/react` 19.3.3 and `@types/react-dom` 19.3.0. Every app and React package refers to it. apps/docs moves from React 18 to 19, and shared packages accept React 18 or 19 as peers. The root type overrides follow the catalog instead of forcing React 18 types.
+- **Lockfile.** It is regenerated from the previous lockfile.
+  - The only version changes are the React family.
+  - 753 orphaned package entries are pruned; they had kept React 18 types reachable and broke every design-system consumer.
+  - All 115 overrides are kept.
+  - apps/web's `@supabase/supabase-js` is pinned from `latest` to its locked 2.119.2, so touching the lockfile can't upgrade it silently.
+- **Platform build.** The runtime route no longer re-exports constants (Next route files export handlers only). `next.config.mjs` aliases the SDK and Spine schema to their built ESM entries for server page-data collection.
+- Based on the alignment patch prepared in the Lovable app (`docs/operations/upstream-react-19-alignment.patch`), with its scoped lockfile replaced and its build-worker limit dropped.
+- Proof:
+  - `tsc --noEmit` per directory:
+    - apps/web keeps its 7 existing errors;
+    - apps/platform goes from 5 to 0 once `@spineworkspace/contracts` and `@spineworkspace/sdk` are built;
+    - the other 12 React consumers stay at 0.
+  - apps/platform vitest: 150/151 files and 925/926 tests pass; the one failure is the sidebar token check that fails on `main`.
+  - apps/admin 95/95, apps/agentic-home 5/5 and apps/marketing 531/531 unit tests pass. Six Marketing Playwright specs are not vitest tests.
+  - `next build --webpack` for apps/platform passes.
+- Boundary: manifests, lockfile, two Platform files; no deploy.
+- Trace: SPINE-PLATFORM → Pure Platform step 4 → React alignment
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
+## 2026-12-02 — Platform Console serves only Console pages: domain work moves to the Workbench, duplicates redirect, screen catalog moves to Admin
+
+- **Domain work.** Every Customer Success and Technical Operations URL in `apps/platform` now redirects to its Workbench view (`/workspace/work/account-success…`, `/workspace/work/technical-account-success`) through one helper, `redirectToWorkbench`, which uses the validated Workbench origin. The fixture workbenches behind those pages are deleted.
+- **Retired Workbench routes.** `/my-work`, `/workspace`, `/workbench` and `/communications` read an unset `NEXT_PUBLIC_WORKBENCH_URL` and always landed on `/`. They now open the Workbench, or return 404 when no Workbench origin is configured.
+- **Duplicates.** `/overview`, `/platform`, `/audit`, `/billing`, `/organization`, `/workspaces`, `/knowledge`, `/developer`, `/context/quality` and `/screens` redirect, through `next.config.mjs`, to their canonical pages. `/` is the canonical Overview, and sign-in now lands there. Console and Admin links point at canonical pages, never at a redirect.
+- **Unreachable pages.** Two redirect stubs that `next.config.mjs` already shadowed are deleted. A new test keeps a page file from sitting behind a config redirect.
+- **Screen catalog.** The S001–S400 registry moves from the Platform Console, where every member could read it, to Admin Monitor (`/monitor/screens`, operator-only). Its links now open the owning app's origin: Console pages on the Console, personal and domain work on the Workbench. The inventory script reads its new location.
+- Proof:
+  - apps/platform vitest: 147 of 151 files and 916 of 918 tests pass. The 4 failing files fail on `1e804798` too: unbuilt `@spineworkspace/contracts`, the SDK capability client, and a sidebar token check.
+  - apps/admin vitest: 14/14 files and 95/95 tests pass.
+  - `tsc --noEmit`: admin is clean; platform shows the same 5 errors as before, all in untouched files.
+  - `check:governed-url-literals` and `check:architecture --strict` pass.
+- Boundary: apps/platform, apps/admin and one inventory script. No deploy, Workbench or Gateway change.
+- Trace: SPINE-PLATFORM → Pure Platform step 3 → apps/platform routes, apps/admin Monitor
+- Evidence: docs/plans/2026-12-02-pure-platform-completion.md
+
+## 2026-12-02 — Platform Console admits every organization member, read-only unless owner or admin (ADR-2026-12-02-01)
+
+- Members get a Console session. Every change by a non-admin is refused in one place (`verifyRequest`) with 403 `change_authority_required`; admins still need a sign-in within 15 minutes.
+- Organization Admin, Billing and Usage, API keys, webhooks and the Configuration Fabric stay admin-only even for reading: members see a lock in the navigation and a locked page, never the data. Signed-out visitors get the sign-in recovery screen.
+- Sign-in copy: "Sign in to the Platform Console".
+- Proof: apps/platform vitest (lib/server, app/api/v1/auth, components/shell, app/(shell)) 55 of 56 files, 283 tests; the one failing file (`lib/server/board/config.integration.test.ts`) fails on `main` too. `tsc --noEmit` shows only 5 errors in two untouched files that also appear on `main`.
+- Boundary: apps/platform code and tests; no deploy, Gateway or role-model change.
+- Trace: SPINE-PLATFORM → Console access (ADR-2026-12-02-01) → apps/platform session
+- Evidence: docs/canonical/adr/ADR-2026-12-02-01-platform-console-role-scoped-access.md
+
+## 2026-11-27 — MCP Pool: capability contract test; Provider Management names aligned
+
+- `providers.list` and `providers.health` replace `provider.list` and `provider.health`, the names the Provider Management Worker serves. Nothing else used the old names.
+- `services/mcp-pool/src/registrations.contract.test.ts` checks every pre-wired registration against its bound Worker's `/invoke` dispatcher, and checks that no two serving registrations share a name.
+  - It parses each Worker with the TypeScript compiler. The Worker must register `POST /invoke`, and each advertised name must be a key of the dispatcher that route calls (`toolMap`, `handlers` or dev-mcp's `TOOLS`).
+  - Comments, other strings, tests, specs and fixtures do not count.
+- Recorded, not changed: the `spine` registration (22 capabilities) and the three Continuity registrations (20) bind Workers without `/invoke`, so none of their capabilities can be served in any environment. They are listed as pending an owner decision; the list may only shrink.
+- Proof:
+  - the contract test fails on the old names and passes after;
+  - it also fails when a dispatcher key is only in a comment, and when a Worker loses its `/invoke` route;
+  - `services/mcp-pool` vitest passes 46 tests;
+  - `verify-mcp-pool.sh` passes for dev, test and prod.
+- Boundary: Pool registration names, a test and docs; no deploy, secret or DNS change.
+- Trace: SPINE-MCP → SPINE-INTEGRATIONS
+- Evidence: services/mcp-pool/README.md
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**

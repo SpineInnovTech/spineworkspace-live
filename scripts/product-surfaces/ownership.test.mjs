@@ -19,6 +19,8 @@ test('keeps headless platform, customer UI, operator Console and Workbench as di
   // Six applications (ADR-2026-11-26-05): Agentic Home is its own app; Monitor is a section of Admin.
   assert.equal(byId['agentic-home'].source, 'apps/agentic-home');
   assert.equal(byId['agentic-home'].authority, 'membership-projection');
+  assert.equal(byId['spine-fabric'].source, 'apps/spine-fabric');
+  assert.equal(byId['spine-fabric'].authority, 'membership-projection');
   assert.equal(byId.monitor, undefined);
   assert.equal(byId.platform.authority, 'tenant-workspace');
 });

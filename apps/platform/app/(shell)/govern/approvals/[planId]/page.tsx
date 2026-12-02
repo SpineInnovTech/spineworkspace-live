@@ -11,7 +11,7 @@ import { ApprovalAuthorityChain } from "@/components/approvals/approval-authorit
 import { ApprovalReviewGlance } from "@/components/approvals/approval-review-glance";
 import { ApprovalDecision } from "@/components/approvals/approval-decision";
 import { boardScopeKey } from "@/lib/board-scope";
-import { catalogDeepLink, GOVERN_APPROVAL_DETAIL_IDS } from "@/lib/govern-console-ids";
+import { GOVERN_APPROVAL_DETAIL_IDS } from "@/lib/govern-console-ids";
 
 export default async function ApprovalReviewPage({
   params,
@@ -36,9 +36,6 @@ export default async function ApprovalReviewPage({
       linkCurrent
       actions={
         <>
-          <Button asChild variant="link" className="h-auto px-0">
-            <Link href={catalogDeepLink(GOVERN_APPROVAL_DETAIL_IDS.screen)}>Screen catalog</Link>
-          </Button>
           <Button asChild variant="link" className="h-auto px-0">
             <Link href="/govern/approvals">Back to approval queue</Link>
           </Button>

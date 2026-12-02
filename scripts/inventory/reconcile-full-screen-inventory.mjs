@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Reconcile the 30-row Platform Screen-to-Capability Matrix against:
- * - All 400 canonical screens (S001–S400) in apps/platform/lib/spine-screen-catalog/screen-registry.json
+ * - All 400 canonical screens (S001–S400) in apps/admin/src/lib/spine-screen-catalog/screen-registry.json
  * - All 611 extracted screens (1,092 variants) in ../SpinePlatform-Figma-Wire/src/screen-gallery/manifest.json
- * - Implemented App Router routes in apps/platform/lib/spine-screen-catalog/implemented-routes.ts
+ * - Implemented App Router routes in apps/admin/src/lib/spine-screen-catalog/implemented-routes.ts
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const FIGMA_WIRE_ROOT = path.resolve(ROOT, "..", "SpinePlatform-Figma-Wire");
 
-const REGISTRY_PATH = path.join(ROOT, "apps/platform/lib/spine-screen-catalog/screen-registry.json");
-const ROUTES_PATH = path.join(ROOT, "apps/platform/lib/spine-screen-catalog/implemented-routes.ts");
+const REGISTRY_PATH = path.join(ROOT, "apps/admin/src/lib/spine-screen-catalog/screen-registry.json");
+const ROUTES_PATH = path.join(ROOT, "apps/admin/src/lib/spine-screen-catalog/implemented-routes.ts");
 const GALLERY_PATH = path.join(FIGMA_WIRE_ROOT, "src/screen-gallery/manifest.json");
 
 const JSON_OUT = path.join(ROOT, "docs/operations/full-screen-inventory-capability-reconciliation-2026-11-28.json");

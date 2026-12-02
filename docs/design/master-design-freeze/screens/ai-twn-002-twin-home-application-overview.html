@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twin Home – Agentic Home</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{brand:{DEFAULT:'#1D4ED8',50:'#EFF6FF',100:'#DBEAFE'},ink:'#0B1B3A'}}}}</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans text-[13px] antialiased">
+<header id="header" class="h-12 bg-white border-b border-slate-200 flex items-center gap-2 px-3 sticky top-0 z-30">
+  <div class="w-6 h-6 rounded bg-ink flex items-center justify-center"><i class="fa-solid fa-diagram-project text-sky-300 text-[11px]"></i></div>
+  <span class="font-semibold text-ink">Spine</span><span class="text-slate-300">/</span>
+  <button class="flex items-center gap-1.5 px-2 h-7 rounded hover:bg-slate-100 font-medium">Agentic Home <i class="fa-solid fa-grip text-slate-400 text-[10px]"></i></button>
+  <button class="hidden lg:flex items-center gap-2 h-7 px-2 border border-slate-200 rounded"><span class="w-4 h-4 rounded bg-brand text-white text-[9px] flex items-center justify-center font-bold">N</span>Northwind Industries <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i></button>
+  <button class="hidden xl:flex items-center gap-2 h-7 px-2 border border-slate-200 rounded"><i class="fa-regular fa-folder text-slate-400"></i>Revenue Operations</button>
+  <span class="hidden md:inline-flex items-center gap-1.5 h-6 px-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Production · Live</span>
+  <button class="mx-auto hidden md:flex w-full max-w-sm h-8 items-center gap-2 px-3 rounded-md bg-slate-100 text-slate-500"><i class="fa-solid fa-magnifying-glass text-[11px]"></i>Search or run a command<kbd class="ml-auto text-[10px] border border-slate-300 rounded px-1 bg-white">⌘K</kbd></button>
+  <div class="ml-auto flex items-center gap-1"><button class="h-7 px-2 rounded hover:bg-slate-100 text-amber-700"><i class="fa-solid fa-shield-halved mr-1"></i><b>3</b></button><button class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600"><i class="fa-regular fa-bell"></i></button><img data-avatar="South Asian woman, 30s, black hair, smiling; studio photo" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/948d56638e5ee2dc950bc15eccf20ae6-f28e871a.jpg" alt="Priya Raman" class="w-7 h-7 rounded-full object-cover"></div>
+</header>
+<div class="flex">
+<aside id="sidebar" class="hidden lg:block w-56 shrink-0 bg-white border-r border-slate-200 h-[calc(100vh-48px)] sticky top-12 overflow-y-auto p-2 space-y-3">
+  <button class="w-full h-8 rounded-md bg-brand text-white flex items-center justify-center gap-2"><i class="fa-solid fa-plus text-[10px]"></i>New conversation</button>
+  <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Home</p>
+    <a class="flex items-center gap-2 px-2 h-7 rounded bg-brand-50 text-brand font-medium"><i class="fa-solid fa-house w-4"></i>Twin Home</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-calendar w-4"></i>Today</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-bullseye w-4"></i>Objectives</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-spinner w-4"></i>Active Work</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-hourglass-half w-4"></i>Pending Decisions<span class="ml-auto text-[10px] bg-amber-100 text-amber-700 px-1.5 rounded">3</span></a></div>
+  <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Intelligence</p>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-robot w-4"></i>Agents</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-microchip w-4"></i>Models</a></div>
+  <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Context</p>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-sitemap w-4"></i>Business Context</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-book-open w-4"></i>Knowledge</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-brain w-4"></i>Memory</a></div>
+  <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Execution</p>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-lightbulb w-4"></i>Proposals</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-list-check w-4"></i>Execution Plans</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-check-double w-4"></i>Readback</a></div>
+</aside>
+
+<main class="flex-1 min-w-0">
+  <div id="context-bar" class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+    <span>Org <b class="text-slate-800">Northwind</b></span><span>Workspace <b class="text-slate-800">Revenue Operations</b></span><span>Twin acting as <b class="text-slate-800">VP Customer Success</b></span><span>Scope <b class="text-slate-800">Accounts: EMEA</b></span><span class="text-emerald-700">Context fresh · 2 min</span>
+    <span class="ml-auto px-2 py-0.5 rounded bg-brand-50 text-brand border border-brand-100">Live Gateway</span>
+  </div>
+  <div class="p-4 max-w-[1300px] space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-2"><div><p class="text-[11px] text-slate-400">Home / Twin Home</p><h1 class="text-xl font-semibold text-ink">Good morning, Priya</h1><p class="text-slate-500">Your Twin has reviewed overnight changes across 14 connected systems.</p></div>
+      <div class="flex items-center gap-1.5 text-[11px] text-slate-500"><i class="fa-solid fa-microchip"></i>Model: Claude Sonnet · authorized</div></div>
+
+    <section id="ooda" class="bg-white border border-slate-200 rounded-lg p-3">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div class="p-3 rounded-md bg-slate-50 border border-slate-200"><p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">1 · Observe</p><p class="font-semibold text-ink mt-1">23 signals</p><p class="text-[11px] text-slate-500">From CRM, email, support</p></div>
+        <div class="p-3 rounded-md bg-slate-50 border border-slate-200"><p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">2 · Orient</p><p class="font-semibold text-ink mt-1">5 accounts at risk</p><p class="text-[11px] text-slate-500">Entity360 context applied</p></div>
+        <div class="p-3 rounded-md bg-brand-50 border border-brand-100"><p class="text-[10px] uppercase tracking-wider text-brand font-semibold">3 · Decide</p><p class="font-semibold text-ink mt-1">3 pending decisions</p><p class="text-[11px] text-slate-500">Waiting for you</p></div>
+        <div class="p-3 rounded-md bg-slate-50 border border-dashed border-slate-300"><p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">4 · Act <i class="fa-solid fa-lock ml-1"></i></p><p class="font-semibold text-ink mt-1">Approval-gated</p><p class="text-[11px] text-slate-500">Permissions + policy apply</p></div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <div class="xl:col-span-2 space-y-4">
+        <section id="proposal" class="bg-white border border-brand-100 rounded-lg ring-1 ring-brand-50">
+          <div class="px-4 h-11 flex items-center gap-2 border-b border-slate-200"><i class="fa-solid fa-wand-magic-sparkles text-brand"></i><h2 class="font-semibold text-ink">Proposed action</h2><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Draft plan · not frozen</span><span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Medium risk</span></div>
+          <div class="p-4 space-y-3">
+            <p class="font-medium text-ink text-sm">Reassign 3 at-risk EMEA renewals and schedule exec outreach</p>
+            <p class="text-slate-500">Usage on Contoso, Fabrikam and Helios dropped over 30% in 21 days while two support escalations remain open.</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
+              <div class="bg-slate-50 rounded p-2"><p class="text-slate-400">Capability</p><p class="font-medium">salesforce.update_account</p></div>
+              <div class="bg-slate-50 rounded p-2"><p class="text-slate-400">Target app</p><p class="font-medium">Salesforce CRM</p></div>
+              <div class="bg-slate-50 rounded p-2"><p class="text-slate-400">Entities</p><p class="font-medium">3 accounts · 5 contacts</p></div>
+              <div class="bg-slate-50 rounded p-2"><p class="text-slate-400">Approver</p><p class="font-medium">You (Org Admin)</p></div>
+            </div>
+            <div class="border border-slate-200 rounded text-[12px]"><div class="grid grid-cols-3 bg-slate-50 text-slate-500 px-3 py-1.5 text-[11px]"><span>Field</span><span>Before</span><span>After</span></div>
+              <div class="grid grid-cols-3 px-3 py-1.5 border-t border-slate-100"><span>Contoso · owner</span><span class="text-rose-600 line-through">M. Hughes</span><span class="text-emerald-700">A. Okafor</span></div>
+              <div class="grid grid-cols-3 px-3 py-1.5 border-t border-slate-100"><span>Fabrikam · stage</span><span class="text-rose-600 line-through">Renewal</span><span class="text-emerald-700">At risk</span></div></div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500"><span class="px-1.5 py-0.5 bg-slate-100 rounded"><i class="fa-regular fa-file-lines mr-1"></i>Usage report Q3</span><span class="px-1.5 py-0.5 bg-slate-100 rounded"><i class="fa-regular fa-file-lines mr-1"></i>Zendesk #4412</span><span class="px-1.5 py-0.5 bg-slate-100 rounded"><i class="fa-regular fa-file-lines mr-1"></i>Entity360 · Contoso</span></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1"><button class="h-8 px-3 rounded-md bg-brand text-white"><i class="fa-solid fa-list-check mr-1.5"></i>Freeze plan &amp; request approval</button><button class="h-8 px-3 rounded-md border border-slate-200">Edit</button><button class="h-8 px-3 rounded-md border border-slate-200">Dismiss</button>
+              <span class="ml-auto text-[11px] text-slate-400"><i class="fa-solid fa-shield-halved mr-1"></i>Executed by Hermes, verified by provider readback</span></div>
+          </div>
+        </section>
+
+        <section id="signals" class="bg-white border border-slate-200 rounded-lg">
+          <div class="px-4 h-11 flex items-center justify-between border-b border-slate-200"><h2 class="font-semibold text-ink">Priority signals</h2><span class="text-[11px] text-slate-400">Updated 2 min ago</span></div>
+          <table class="w-full text-left"><thead class="text-[11px] text-slate-400"><tr><th class="px-4 py-2 font-medium">Signal</th><th class="font-medium">Entity</th><th class="font-medium hidden md:table-cell">Source</th><th class="font-medium">Confidence</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50"><td class="px-4 py-2"><i class="fa-solid fa-arrow-trend-down text-rose-500 mr-2"></i>Usage down 34%</td><td><span class="text-brand">Contoso Ltd</span></td><td class="hidden md:table-cell text-slate-500">Product telemetry</td><td>High</td></tr>
+            <tr class="hover:bg-slate-50"><td class="px-4 py-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i>2 open escalations</td><td><span class="text-brand">Helios AG</span></td><td class="hidden md:table-cell text-slate-500">Zendesk</td><td>High</td></tr>
+            <tr class="hover:bg-slate-50"><td class="px-4 py-2"><i class="fa-solid fa-envelope text-sky-500 mr-2"></i>Exec sponsor changed</td><td><span class="text-brand">Fabrikam</span></td><td class="hidden md:table-cell text-slate-500">Gmail</td><td>Medium</td></tr>
+          </tbody></table>
+        </section>
+      </div>
+
+      <div class="space-y-4">
+        <section id="objectives" class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+          <h2 class="font-semibold text-ink">Current objectives</h2>
+          <div><div class="flex justify-between text-[12px]"><span>Reduce Q4 renewal risk</span><span class="text-slate-500">64%</span></div><div class="h-1.5 bg-slate-100 rounded mt-1"><div class="h-1.5 bg-brand rounded w-[64%]"></div></div></div>
+          <div><div class="flex justify-between text-[12px]"><span>Clear support backlog &gt; 7d</span><span class="text-slate-500">40%</span></div><div class="h-1.5 bg-slate-100 rounded mt-1"><div class="h-1.5 bg-brand rounded w-[40%]"></div></div></div>
+        </section>
+        <section id="active-context" class="bg-white border border-slate-200 rounded-lg p-4 space-y-2">
+          <div class="flex items-center justify-between"><h2 class="font-semibold text-ink">Active context</h2><span class="text-[11px] text-emerald-600">Fresh</span></div>
+          <ul class="text-[12px] space-y-1.5">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-building text-slate-400 w-4"></i>Organization Memory<span class="ml-auto text-[10px] px-1.5 bg-slate-100 rounded">shared</span></li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-user text-slate-400 w-4"></i>Personal Memory<span class="ml-auto text-[10px] px-1.5 bg-slate-100 rounded">private</span></li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-robot text-slate-400 w-4"></i>Agentic Memory<span class="ml-auto text-[10px] px-1.5 bg-slate-100 rounded">read-only</span></li>
+          </ul>
+          <p class="text-[11px] text-slate-500 border-t border-slate-100 pt-2">Why access? Your role and EMEA account scope grant these sources. <a class="text-brand">View grants</a></p>
+        </section>
+        <section id="recent" class="bg-white border border-slate-200 rounded-lg p-4">
+          <h2 class="font-semibold text-ink mb-2">Recent conversations</h2>
+          <ul class="text-[12px] space-y-2 text-slate-600"><li class="flex gap-2"><i class="fa-regular fa-message mt-0.5 text-slate-400"></i>Contoso renewal strategy<span class="ml-auto text-slate-400">2h</span></li><li class="flex gap-2"><i class="fa-regular fa-message mt-0.5 text-slate-400"></i>Q3 churn drivers (continued from Claude)<span class="ml-auto text-slate-400">1d</span></li></ul>
+        </section>
+      </div>
+    </div>
+
+    <div id="composer" class="bg-white border border-slate-200 rounded-xl p-2 shadow-sm sticky bottom-3">
+      <input class="w-full h-9 px-2 outline-none placeholder-slate-400" placeholder="Ask Twin about your business, reference @entities, or propose an action…">
+      <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+        <button class="h-6 px-2 rounded border border-slate-200 text-slate-600"><i class="fa-solid fa-paperclip mr-1"></i>Attach</button>
+        <button class="h-6 px-2 rounded border border-slate-200 text-slate-600"><i class="fa-solid fa-at mr-1"></i>Entity</button>
+        <button class="h-6 px-2 rounded border border-slate-200 text-slate-600"><i class="fa-solid fa-microchip mr-1"></i>Model</button>
+        <button class="h-6 px-2 rounded border border-slate-200 text-slate-600"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Tools · 6</button>
+        <button class="h-6 px-2 rounded border border-slate-200 text-slate-600"><i class="fa-solid fa-layer-group mr-1"></i>Scope: EMEA</button>
+        <button class="h-6 px-2 rounded bg-amber-50 border border-amber-200 text-amber-700"><i class="fa-solid fa-shield-halved mr-1"></i>Mode: Propose only</button>
+        <button class="ml-auto h-7 w-7 rounded-md bg-brand text-white"><i class="fa-solid fa-arrow-up"></i></button>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</body></html>

@@ -10,7 +10,12 @@ import {
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { gatewayBase } from "./board/upstream";
 import { isSameOriginMutation } from "./request-origin";
-import { resolveActor, getGatewaySessionCredential } from "./session";
+import {
+  CHANGE_AUTHORITY_MESSAGE,
+  changeAuthorityRequired,
+  resolveActor,
+  getGatewaySessionCredential,
+} from "./session";
 const reply = (body: unknown, status = 200) =>
   Response.json(body, {
     status,
@@ -29,7 +34,13 @@ export async function apiKeyManagementResponse(
     return reply({ error: "origin_rejected" }, 403);
   try {
     const actor = await resolveActor(request);
-    if (!actor) return reply({ error: "authentication_required" }, 401);
+    if (!actor) {
+      const blocked =
+        typeof changeAuthorityRequired === "function" ? await changeAuthorityRequired(request) : false;
+      if (blocked)
+        return reply({ error: "change_authority_required", message: CHANGE_AUTHORITY_MESSAGE }, 403);
+      return reply({ error: "authentication_required" }, 401);
+    }
     if (actor.via !== "session" || !actor.workspaceId || actor.profile !== "admin")
       return reply({ error: "key_management_forbidden" }, 403);
     const requestedTenant = request.headers.get("x-tenant-id");

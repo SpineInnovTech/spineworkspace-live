@@ -18,7 +18,7 @@ export default function MemoryPage() {
         title="Memory"
         description="Published memory promotions and continuity state."
         drilldowns={[
-          { href: "/knowledge", label: "Knowledge" },
+          { href: "/context/knowledge", label: "Knowledge" },
           { href: "/adaptation", label: "Adaptation" },
         ]}
       />

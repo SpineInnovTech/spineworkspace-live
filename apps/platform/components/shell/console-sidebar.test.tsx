@@ -135,6 +135,29 @@ it("shows icon-only groups when collapsed", async () => {
   expect(container.querySelector("button[aria-label='Expand navigation']")?.getAttribute("aria-pressed")).toBe("true");
 });
 
+it("shows a lock on admin-only destinations for a member and keeps them clickable", async () => {
+  const adminGroups: NavGroup[] = [{
+    ...groups[0],
+    destinations: [{ ...groups[0].destinations[0], adminOnly: true }],
+  }];
+  await renderSidebar({ viewer: { ...viewer, profile: "member" }, groups: adminGroups });
+  const link = container.querySelector("a[href='/integrate']");
+  expect(link).not.toBeNull();
+  expect(link?.textContent).toContain("Organization owners and admins only");
+  expect(link?.querySelector("svg.lucide-lock")).not.toBeNull();
+});
+
+it("keeps the lock visible on a fully admin-only group when the navigation is collapsed", async () => {
+  const adminGroups: NavGroup[] = [{
+    ...groups[0],
+    destinations: groups[0].destinations.map((destination) => ({ ...destination, adminOnly: true })),
+  }];
+  await renderSidebar({ viewer: { ...viewer, profile: "member" }, groups: adminGroups, isOpen: false, collapsed: true });
+  const link = container.querySelector(`a[href='${adminGroups[0].route}']`);
+  expect(link?.getAttribute("aria-label")).toContain("organization owners and admins only");
+  expect(link?.querySelector("svg.lucide-lock")).not.toBeNull();
+});
+
 it("links to the independently authorized operator Console without forwarding customer scope", async () => {
   await act(async () => {
     root.render(<ConsoleSidebar viewer={{ userId: "fixture-user", tenantId: "fixture-tenant", workspaceId: "fixture-workspace", profile: "admin", platformOwner: true, environment: "development" as const, via: "session" as const, surface: "customer-platform" as const }} groups={groups} controlGroup={operatorConsoleNavigation("https://operations.example.com")} surface="customer-platform" isOpen collapsed={false} onToggleCollapsed={() => undefined} onClose={() => undefined} />);

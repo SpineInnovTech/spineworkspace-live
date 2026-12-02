@@ -48,6 +48,7 @@ enumerate which surfaces exist.
 | Trust | `/security`, `/audit` |
 | Delivery | `/environments`, `/releases` |
 | Commercial | `/capacity`, `/commercial` |
+| Monitor (read-only) | `/monitor/estate`, `/monitor/architecture`, `/monitor/screens` (S001–S400 screen catalog, moved from the Platform Console) |
 
 Every surface declares the scope it needs and returns a payload with an explicit
 state (`ok`, `partial`, `empty`, `not-configured`, `unavailable`) plus the

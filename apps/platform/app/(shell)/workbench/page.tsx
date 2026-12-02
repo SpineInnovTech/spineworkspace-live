@@ -1,9 +1,6 @@
-import { redirect } from "next/navigation";
+import { redirectToWorkbench } from "@/lib/server/workbench-redirect";
 
-/**
- * Retired from the console: this is Workbench runtime, not platform management.
- * Redirects to the Workbench when its origin is configured, otherwise home.
- */
+/** The Workbench lives in the Workbench, not the Platform Console. */
 export default function Page() {
-  redirect(process.env.NEXT_PUBLIC_WORKBENCH_URL ?? "/");
+  redirectToWorkbench("/workspace");
 }

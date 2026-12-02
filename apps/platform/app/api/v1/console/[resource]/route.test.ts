@@ -1,11 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 
-const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
+const { resolveActor, getGatewaySessionCredential, changeAuthorityRequired } = vi.hoisted(() => ({
   resolveActor: vi.fn(),
   getGatewaySessionCredential: vi.fn(),
+  changeAuthorityRequired: vi.fn(),
 }));
-vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
+vi.mock("@/lib/server/session", () => ({
+  resolveActor,
+  getGatewaySessionCredential,
+  changeAuthorityRequired,
+  CHANGE_AUTHORITY_MESSAGE: "Requires an organization owner or admin",
+}));
 vi.mock("server-only", () => ({}));
 import { GET, POST } from "./route";
 
@@ -44,6 +50,7 @@ describe("scoped console owner facade", () => {
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.fixture");
     resolveActor.mockResolvedValue(actor);
     getGatewaySessionCredential.mockResolvedValue("fixture-session");
+    changeAuthorityRequired.mockResolvedValue(false);
   });
   afterEach(() => {
     vi.unstubAllEnvs();

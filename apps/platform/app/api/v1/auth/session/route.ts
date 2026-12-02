@@ -69,8 +69,9 @@ function validTenant(value: unknown): value is string {
  *                                          sign-in time and absolute end stay
  *
  * The credential is a Neon Auth JWT, verified here against Neon Auth's keys
- * and then by the Gateway, which alone decides membership and role. Only an
- * organization owner or admin receives a Console session.
+ * and then by the Gateway, which alone decides membership and role. Every
+ * verified organization member receives a Console session; only an owner or
+ * admin may change the organization (ADR-2026-12-02-01).
  */
 export async function POST(request: Request) {
   if (!sameOrigin(request, true) && !allowFixtureProofSessionPost(request)) {
@@ -145,7 +146,7 @@ export async function POST(request: Request) {
     const response = json({ error: "credential_rejected" }, 401);
     return renewal ? ended(response) : response;
   }
-  if (verified.profile !== "admin") {
+  if (verified.profile !== "admin" && verified.profile !== "member") {
     const response = json({ error: "console_admin_required", tenantId: verified.tenantId }, 403);
     return renewal ? ended(response) : response;
   }

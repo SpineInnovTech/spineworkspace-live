@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=IBM%20Plex%20Mono:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              "primary": ["Inter", "sans-serif"],
+              "secondary": ["IBM Plex Mono", "sans-serif"]
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        ::-webkit-scrollbar { display: none; }
+        html, body { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+<div layer-name="Configuration Manager" class="w-full bg-white flex-col justify-start items-start inline-flex">
+  <div layer-name="Header" class="self-stretch h-12 px-4 bg-white border-b border-slate-200 justify-start items-center inline-flex">
+    <div layer-name="Container" class="justify-start items-center flex">
+      <div layer-name="Container" class="justify-start items-center flex">
+        <div layer-name="Background" class="w-6 h-6 pt-1 pb-[5px] bg-slate-900 rounded justify-center items-center flex">
+          <div layer-name="SI" class="whitespace-nowrap relative text-center text-white text-[10px] font-bold font-primary leading-[15px] tracking-[0.06em]">SI</div>
+        </div>
+        <div layer-name="Margin" class="pl-2 flex-col justify-start items-start inline-flex">
+          <div layer-name="Spine InnovTech" class="whitespace-nowrap relative text-slate-900 text-sm font-bold font-primary leading-5">Spine InnovTech</div>
+        </div>
+      </div>
+      <div layer-name="Margin" class="w-[25px] h-6 pl-6 flex-col justify-start items-start inline-flex">
+        <div layer-name="Vertical Divider" class="w-px h-6 relative bg-slate-200"></div>
+      </div>
+      <div layer-name="Margin" class="pl-6 flex-col justify-start items-start inline-flex">
+        <div layer-name="Background" class="px-1 py-1 bg-slate-50 rounded-md justify-start items-center inline-flex">
+          <div layer-name="Background+Border+Shadow" class="px-2 py-0.5 bg-white rounded shadow-sm border border-slate-200 flex-col justify-start items-start inline-flex">
+            <div layer-name="Platform" class="whitespace-nowrap relative text-slate-900 text-[11px] font-medium font-primary leading-4 tracking-[0.01em]">Platform</div>
+          </div>
+          <div layer-name="Margin" class="pl-3 pr-2 pt-[1.50px] pb-0.5 flex-col justify-start items-start inline-flex">
+            <div layer-name="Agentic Home" class="whitespace-nowrap relative text-slate-500 text-[11px] font-medium font-primary leading-4 tracking-[0em]">Agentic Home</div>
+          </div>
+          <div layer-name="Margin" class="pl-3 pr-2 pt-[1.50px] pb-0.5 flex-col justify-start items-start inline-flex">
+            <div layer-name="Admin Console" class="whitespace-nowrap relative text-slate-500 text-[11px] font-medium font-primary leading-4 tracking-[0em]">Admin Console</div>
+          </div>
+        </div>
+      </div>
+      <div layer-name="Margin" class="pl-6 flex-col justify-start items-start inline-flex">
+        <div layer-name="Background+Border" class="px-3 py-1 bg-slate-50 rounded-full border border-slate-100 justify-start items-center inline-flex">
+          <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+            <div layer-name="Acme Corp" class="w-[58.88px] relative text-slate-500 text-[11px] font-normal font-primary leading-4">Aster</div>
+          </div>
+          <div layer-name="Margin" class="px-2 py-0.5 flex-col justify-start items-start inline-flex">
+            <div layer-name="Img" class="w-[5px] h-2 relative">
+              <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-cb2575c1-7e51-4f91-b876-30266a2e1c5a.svg" class="left-[1px] top-[0.50px] absolute w-1 h-[7px]" />
+            </div>
+          </div>
+          <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+            <div layer-name="Production Workspace" class="w-[118.49px] relative text-slate-500 text-[11px] font-normal font-primary leading-4">Production Workspace</div>
+          </div>
+          <div layer-name="Margin" class="px-2 py-0.5 flex-col justify-start items-start inline-flex">
+            <div layer-name="Img" class="w-[5px] h-2 relative">
+              <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-2d595156-d079-43fb-93c4-fc3eee72c756.svg" class="left-[1px] top-[0.50px] absolute w-1 h-[7px]" />
+            </div>
+          </div>
+          <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+            <div layer-name="Production" class="whitespace-nowrap relative text-slate-900 text-[11px] font-semibold font-primary leading-4 tracking-[0.01em]">Production</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div layer-name="Container" class="grow shrink basis-0 min-w-0 max-w-[576px] px-12 flex-col justify-start items-start inline-flex">
+      <div layer-name="Container" class="self-stretch relative flex-col justify-start items-start flex">
+        <div layer-name="Input" class="self-stretch h-8 pl-9 pr-12 py-[7.50px] relative bg-slate-50 rounded-md border border-slate-200 justify-center items-start inline-flex overflow-hidden">
+          <div layer-name="Container" class="grow shrink basis-0 min-w-0 flex-col justify-start items-start inline-flex overflow-hidden">
+            <div layer-name="Search configs, schemas, secrets..." class="self-stretch relative text-gray-400 text-xs font-normal font-primary leading-5">Search configs, schemas, secrets...</div>
+          </div>
+        </div>
+        <div layer-name="Container" class="h-4 pt-[1.50px] pb-[2.50px] left-[12px] top-[8px] absolute flex-col justify-start items-start flex">
+          <div layer-name="Img" class="w-3 h-3 relative">
+            <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-e8e9ae49-c622-423b-9759-059b4d7d2b9c.svg" class="left-0 top-0 absolute w-3 h-3" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div layer-name="Container" class="w-[190.05px] h-7 relative">
+      <div layer-name="Margin" class="pr-2 left-0 top-[5.75px] absolute flex-col justify-start items-start inline-flex">
+        <div layer-name="Container" class="justify-start items-center inline-flex">
+          <div layer-name="Background" class="w-2 h-2 relative bg-emerald-500 rounded-full"></div>
+          <div layer-name="Margin" class="pl-2 flex-col justify-start items-start inline-flex">
+            <div layer-name="7/7 Healthy" class="whitespace-nowrap relative text-slate-600 text-[11px] font-medium font-primary leading-4 tracking-[0.01em]">7/7 Healthy</div>
+          </div>
+        </div>
+      </div>
+      <div layer-name="Margin" class="pl-4 py-1 left-[114.05px] top-[2px] absolute flex-col justify-start items-start inline-flex">
+        <div layer-name="Img" class="w-4 h-4 relative">
+          <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-f8fcf0c8-23eb-40ff-b37b-79130777eced.svg" class="left-0 top-0 absolute w-4 h-4" />
+        </div>
+      </div>
+      <div layer-name="Margin" class="w-11 h-7 pl-4 left-[146.05px] top-0 absolute flex-col justify-start items-start inline-flex">
+        <div layer-name="Border" class="w-7 h-7 rounded-full border border-slate-200 flex-col justify-start items-start flex overflow-hidden">
+          <img layer-name="Avatar" class="w-[26px] max-w-[28px] h-[26px] relative object-cover overflow-hidden" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2%2Fdc39fb35-b056-4688-a565-dd920dbdf33f.png" />
+        </div>
+      </div>
+      <div layer-name="Margin" class="pl-4 left-[84.05px] top-[2px] absolute flex-col justify-start items-start inline-flex">
+        <div layer-name="Container" class="py-1 relative flex-col justify-start items-start flex">
+          <div layer-name="Img" class="w-3.5 h-4 relative">
+            <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-67c5e26b-b2c3-4fe2-a458-1e4a73f127e5.svg" class="left-0 top-0 absolute w-3.5 h-4" />
+          </div>
+          <div layer-name="Background" class="w-3.5 h-3.5 right-[-4px] top-[-4px] absolute justify-center items-center inline-flex bg-red-500 rounded-full">
+            <div layer-name="2" class="w-[5.18px] relative text-center text-white text-[8px] font-bold font-primary leading-3">2</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div layer-name="Container" class="self-stretch justify-start items-start inline-flex overflow-hidden">
+    <div layer-name="Nav" class="w-64 h-[1216.50px] bg-white border-r border-slate-200 flex-col justify-start items-start inline-flex overflow-hidden">
+      <div layer-name="Container" class="self-stretch px-4 py-4 flex-col justify-start items-start gap-6 flex">
+        <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-3 flex">
+          <div layer-name="Heading 3" class="self-stretch px-2 flex-col justify-start items-start flex">
+            <div layer-name="Platform" class="self-stretch relative text-slate-400 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.10em]">Platform</div>
+          </div>
+          <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-1 flex">
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 pl-[0.69px] pr-[0.68px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[14.63px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-cc84fd5f-8c72-4a5f-946f-1a79ebb99b08.svg" class="left-[0.81px] top-0 absolute w-[13px] h-[13px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Overview" class="w-[58.29px] relative text-slate-600 text-[13px] font-normal font-primary leading-5">Overview</div>
+              </div>
+            </div>
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 px-[1.50px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[13px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-755b5e9a-8894-4ed2-b06e-7f75f335a33c.svg" class="left-0 top-[0.81px] absolute w-[13px] h-[11.38px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Activity & Readiness" class="w-[125.23px] relative text-slate-600 text-[13px] font-normal font-primary leading-5">Activity & Readiness</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-3 flex">
+          <div layer-name="Heading 3" class="self-stretch px-2 flex-col justify-start items-start flex">
+            <div layer-name="Ecosystem & Marketplaces" class="self-stretch relative text-slate-400 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.10em]">Ecosystem & Marketplaces</div>
+          </div>
+          <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-1 flex">
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[16.25px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-66a68878-1186-477b-b640-6bb57825c9ab.svg" class="left-0 top-0 absolute w-[16.25px] h-[13px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Connector Marketplace" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5 tracking-[0em]">Connector Marketplace</div>
+              </div>
+            </div>
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 px-[1.50px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[13px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-2e877001-71bb-445e-9f9a-9f646a546af2.svg" class="left-0 top-0 absolute w-[13px] h-[13px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="MCP Marketplace" class="w-[109.61px] relative text-slate-600 text-[13px] font-normal font-primary leading-5">MCP Marketplace</div>
+              </div>
+            </div>
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 pl-[3.13px] pr-[3.12px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[9.75px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-3f2b1d71-6032-49aa-ae27-e89cc8403977.svg" class="left-0 top-0 absolute w-[9.75px] h-[13px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Plugins" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5 tracking-[0.02em]">Plugins</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-3 flex">
+          <div layer-name="Heading 3" class="self-stretch px-2 flex-col justify-start items-start flex">
+            <div layer-name="Integrate & Configure" class="self-stretch relative text-slate-400 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.10em]">Integrate & Configure</div>
+          </div>
+          <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-1 flex">
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[16.25px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-13b80222-3ab3-41d2-9769-406ec0a34a10.svg" class="left-[-0px] top-[-0px] absolute w-[16.25px] h-[13px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Integration Manager" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5 tracking-[0em]">Integration Manager</div>
+              </div>
+            </div>
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 px-[2.31px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[11.38px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-42231ab1-d912-4658-b5e6-3249a88daf52.svg" class="left-[0.81px] top-[-0px] absolute w-[9.76px] h-[13px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Activation Manager" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5 tracking-[0em]">Activation Manager</div>
+              </div>
+            </div>
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 bg-slate-100 border-r-2 border-slate-900 justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 px-[1.50px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[13px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-adeb73a3-ecf4-4170-94b2-880375283637.svg" class="left-0 top-[0.41px] absolute w-[13px] h-[12.19px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Configuration Manager" class="whitespace-nowrap relative text-slate-900 text-[13px] font-medium font-primary leading-5 tracking-[0em]">Configuration Manager</div>
+              </div>
+            </div>
+            <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+              <div layer-name="Container" class="w-4 px-[1.50px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+                <div layer-name="Img" class="w-[13px] h-[13px] relative">
+                  <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-2d36ac60-fdcf-4215-9736-66446659bd0b.svg" class="left-0 top-0 absolute w-[13px] h-[13px]" />
+                </div>
+              </div>
+              <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Integration Routes" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5 tracking-[0em]">Integration Routes</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div layer-name="Margin" class="self-stretch grow shrink basis-0 min-h-0 pt-[683.50px] flex-col justify-end items-start flex">
+        <div layer-name="Background+HorizontalBorder" class="self-stretch px-4 py-4 bg-slate-50 border-t border-slate-200 flex-col justify-start items-start flex">
+          <div layer-name="Link" class="self-stretch px-2 py-1.5 rounded justify-start items-center inline-flex">
+            <div layer-name="Container" class="w-4 px-[1.50px] pt-[2.63px] pb-[3.87px] flex-col justify-start items-start inline-flex">
+              <div layer-name="Img" class="w-[13px] h-[13px] relative">
+                <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-cc1910ac-3b26-47c2-9f05-dc842c79a897.svg" class="left-[0.37px] top-0 absolute w-[12.25px] h-[13px]" />
+              </div>
+            </div>
+            <div layer-name="Margin" class="pl-3 flex-col justify-start items-start inline-flex">
+              <div layer-name="Settings" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5 tracking-[0em]">Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div layer-name="Main" class="grow shrink basis-0 min-w-0 h-[1216.50px] bg-white flex-col justify-start items-start inline-flex overflow-hidden">
+      <div layer-name="HorizontalBorder" class="self-stretch px-6 py-6 border-b border-slate-200 flex-col justify-start items-start flex">
+        <div layer-name="Container" class="self-stretch justify-between items-start inline-flex">
+          <div layer-name="Container" class="flex-col justify-start items-start gap-[3px] inline-flex">
+            <div layer-name="Heading 1" class="flex-col justify-start items-start flex">
+              <div layer-name="Configuration Manager" class="whitespace-nowrap relative text-slate-900 text-2xl font-bold font-primary leading-8">Configuration Manager</div>
+            </div>
+            <div layer-name="Container" class="flex-col justify-start items-start flex">
+              <div layer-name="Environment configuration, drafts, and promotion governed by Plan Freeze and approvals." class="w-[551.61px] relative text-slate-500 text-[13px] font-normal font-primary leading-5">Manage environment drafts and promotions under Plan Freeze and approval controls.</div>
+            </div>
+          </div>
+          <div layer-name="Container" class="justify-start items-center gap-[0px] flex">
+            <div layer-name="Button" class="px-4 py-2 bg-white rounded-md border border-slate-200 flex-col justify-center items-center inline-flex">
+              <div layer-name="Discard Draft" class="whitespace-nowrap relative text-center text-slate-900 text-xs font-medium font-primary leading-[18px] tracking-[0em]">Discard Draft</div>
+            </div>
+            <div layer-name="Button:margin" class="pl-3 flex-col justify-start items-start inline-flex">
+              <div layer-name="Button" class="px-4 py-2 bg-slate-900 rounded-md flex-col justify-center items-center flex">
+                <div layer-name="Create Draft" class="whitespace-nowrap relative text-center text-white text-xs font-medium font-primary leading-[18px]">Create Draft</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div layer-name="Background+HorizontalBorder" class="self-stretch px-6 py-2 bg-amber-50 border-b border-amber-100 justify-start items-center inline-flex">
+        <div layer-name="Background" class="px-2 py-0.5 bg-amber-600 rounded-full flex-col justify-start items-start inline-flex">
+          <div layer-name="Writable" class="whitespace-nowrap relative text-white text-[10px] font-bold font-primary uppercase leading-[15px]">Writable</div>
+        </div>
+        <div layer-name="Margin" class="pl-4 flex-col justify-start items-start inline-flex">
+          <div layer-name="Persistence enabled for Staging drafts. Production writes require a governed promotion." class="whitespace-nowrap relative text-amber-800 text-xs font-normal font-primary leading-[18px]">Persistence enabled for Staging drafts. Production writes require a governed promotion.</div>
+        </div>
+        <div layer-name="Margin" class="pl-4 flex-col justify-start items-start inline-flex">
+          <div layer-name="Background+Border" class="px-2 py-0.5 bg-amber-100 rounded border border-amber-200 justify-start items-center inline-flex">
+            <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+              <div layer-name="Plan Freeze: Inactive" class="whitespace-nowrap relative text-amber-700 text-[10px] font-bold font-primary leading-[15px] tracking-[0em]">Plan Freeze: Inactive</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div layer-name="Overlay" class="self-stretch grow shrink basis-0 min-h-0 px-6 py-6 bg-slate-50/40 flex-col justify-start items-start gap-6 flex">
+        <div layer-name="HorizontalBorder" class="self-stretch pb-px border-b border-slate-200 justify-start items-center inline-flex">
+          <div layer-name="Link" class="w-[147.61px] h-[33.50px] relative border-b-2 border-slate-900">
+            <div layer-name="Environments & Drafts" class="whitespace-nowrap left-[4px] top-[-1px] absolute text-slate-900 text-[13px] font-semibold font-primary leading-5">Environments & Drafts</div>
+          </div>
+          <div layer-name="Link:margin" class="w-[89.30px] h-[31.50px] relative">
+            <div layer-name="Link → Schemas" class="whitespace-nowrap left-[28px] top-[-1px] absolute text-slate-500 text-[13px] font-medium font-primary leading-5 tracking-[0.01em]">Schemas</div>
+          </div>
+          <div layer-name="Link:margin" class="w-[93.48px] h-[31.50px] relative">
+            <div layer-name="Link → Mappings" class="whitespace-nowrap left-[28px] top-[-1px] absolute text-slate-500 text-[13px] font-medium font-primary leading-5 tracking-[0.01em]">Mappings</div>
+          </div>
+          <div layer-name="Link:margin" class="w-[74.86px] h-[31.50px] relative">
+            <div layer-name="Link → Routes" class="whitespace-nowrap left-[28px] top-[-1px] absolute text-slate-500 text-[13px] font-medium font-primary leading-5 tracking-[0.01em]">Routes</div>
+          </div>
+          <div layer-name="Link:margin" class="w-[80.08px] h-[31.50px] relative">
+            <div layer-name="Link → Policies" class="w-[48.23px] left-[28px] top-[-1px] absolute text-slate-500 text-[13px] font-medium font-primary leading-5">Policies</div>
+          </div>
+          <div layer-name="Link:margin" class="w-[148.80px] h-[31.50px] relative">
+            <div layer-name="Link → Compiled Versions" class="whitespace-nowrap left-[28px] top-[-1px] absolute text-slate-500 text-[13px] font-medium font-primary leading-5 tracking-[0em]">Compiled Versions</div>
+          </div>
+        </div>
+        <div layer-name="Container" class="self-stretch justify-center items-start gap-6 inline-flex">
+          <div layer-name="Background+Border+Shadow" class="grow shrink basis-0 min-w-0 px-5 pt-5 pb-[90px] bg-white rounded-xl shadow-sm border border-slate-200 flex-col justify-start items-start gap-4 inline-flex">
+            <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+              <div layer-name="Heading 3" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Production" class="whitespace-nowrap relative text-slate-900 text-sm font-bold font-primary leading-5 tracking-[0em]">Production</div>
+              </div>
+              <div layer-name="Background+Border" class="px-2 py-0.5 bg-emerald-50 rounded border border-emerald-100 flex-col justify-start items-start inline-flex">
+                <div layer-name="Active" class="whitespace-nowrap relative text-emerald-700 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0em]">Active</div>
+              </div>
+            </div>
+            <div layer-name="Container" class="self-stretch pb-2 flex-col justify-start items-start gap-2 flex">
+              <div layer-name="Container" class="self-stretch pr-[0.01px] justify-between inline-flex">
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Version" class="w-[39.28px] relative text-slate-500 text-[11px] font-normal font-primary leading-4">Version</div>
+                </div>
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="v2026.11.18-3" class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-secondary leading-4 tracking-[0.01em]">v2026.11.18-3</div>
+                </div>
+              </div>
+              <div layer-name="Container" class="self-stretch justify-between inline-flex">
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Last Promoted" class="whitespace-nowrap relative text-slate-500 text-[11px] font-normal font-primary leading-4">Last Promoted</div>
+                </div>
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="3 days ago by Priya N." class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-primary leading-4 tracking-[0.01em]">3 days ago by Priya N.</div>
+                </div>
+              </div>
+              <div layer-name="Container" class="self-stretch justify-between inline-flex">
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Snapshot" class="whitespace-nowrap relative text-slate-500 text-[11px] font-normal font-primary leading-4 tracking-[0.01em]">Snapshot</div>
+                </div>
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="31 bindings, 0 drift" class="whitespace-nowrap relative text-slate-900 text-[11px] font-medium font-primary leading-4">31 bindings, 0 drift</div>
+                </div>
+              </div>
+            </div>
+            <div layer-name="Button" class="self-stretch py-2 bg-slate-50 rounded border border-slate-200 justify-center items-center inline-flex">
+              <div layer-name="View Config" class="whitespace-nowrap relative text-center text-slate-700 text-xs font-semibold font-primary leading-[18px] tracking-[0em]">View Config</div>
+            </div>
+          </div>
+          <div layer-name="Background+Border" class="grow shrink basis-0 min-w-0 px-5 py-5 relative bg-white rounded-xl border border-amber-200 flex-col justify-start items-start gap-4 inline-flex">
+            <div layer-name="Overlay+Shadow" class="left-[-1px] right-[-1px] top-[-1px] bottom-[-1px] absolute bg-white/[0.002] rounded-xl shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05),0px_0px_0px_1px_rgba(254,243,199,1.00)]"></div>
+            <div layer-name="Container" class="self-stretch relative justify-between items-center inline-flex">
+              <div layer-name="Heading 3" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Staging" class="whitespace-nowrap relative text-slate-900 text-sm font-bold font-primary leading-5">Staging</div>
+              </div>
+              <div layer-name="Background+Border" class="px-2 py-0.5 bg-amber-50 rounded border border-amber-200 flex-col justify-start items-start inline-flex">
+                <div layer-name="Drifted" class="whitespace-nowrap relative text-amber-700 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.01em]">Drifted</div>
+              </div>
+            </div>
+            <div layer-name="Container" class="self-stretch relative flex-col justify-start items-start gap-2 flex">
+              <div layer-name="Container" class="self-stretch justify-between inline-flex">
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Version" class="w-[39.28px] relative text-slate-500 text-[11px] font-normal font-primary leading-4">Version</div>
+                </div>
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="v2026.11.24-1" class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-secondary leading-4 tracking-[0.01em]">v2026.11.24-1</div>
+                </div>
+              </div>
+              <div layer-name="Container" class="self-stretch flex-col justify-start items-start flex">
+                <div layer-name="Drifted Keys" class="self-stretch relative text-slate-400 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.10em]">Drifted Keys</div>
+              </div>
+              <div layer-name="Container" class="self-stretch flex-col justify-center items-start gap-1.5 flex">
+                <div layer-name="Background+Border" class="h-[19.50px] px-1.5 py-0.5 bg-amber-50 rounded border border-amber-200 flex-col justify-start items-start flex">
+                  <div layer-name="routes.salesforce.timeout_ms" class="whitespace-nowrap relative text-amber-700 text-[9px] font-normal font-secondary leading-[13.50px] tracking-[0em]">routes.salesforce.timeout_ms</div>
+                </div>
+                <div layer-name="Background+Border" class="h-[19.50px] px-1.5 py-0.5 bg-amber-50 rounded border border-amber-200 flex-col justify-start items-start flex">
+                  <div layer-name="policies.approval_ttl_hours" class="whitespace-nowrap relative text-amber-700 text-[9px] font-normal font-secondary leading-[13.50px] tracking-[0em]">policies.approval_ttl_hours</div>
+                </div>
+                <div layer-name="Background+Border" class="h-[19.50px] px-1.5 py-0.5 bg-amber-50 rounded border border-amber-200 flex-col justify-start items-start flex">
+                  <div layer-name="mappings.account.currency" class="w-[135.13px] relative text-amber-700 text-[9px] font-normal font-secondary leading-[13.50px]">mappings.account.currency</div>
+                </div>
+                <div layer-name="Background+Border" class="h-[19.50px] px-1.5 py-0.5 bg-amber-50 rounded border border-amber-200 flex-col justify-start items-start flex">
+                  <div layer-name="secrets.stripe_webhook.rotated_at" class="whitespace-nowrap relative text-amber-700 text-[9px] font-normal font-secondary leading-[13.50px] tracking-[0em]">secrets.stripe_webhook.rotated_at</div>
+                </div>
+              </div>
+            </div>
+            <div layer-name="Button" class="self-stretch py-2 relative bg-amber-600 rounded border border-amber-700 justify-center items-center inline-flex">
+              <div layer-name="Review Drift" class="whitespace-nowrap relative text-center text-white text-xs font-semibold font-primary leading-[18px] tracking-[0em]">Review Drift</div>
+            </div>
+          </div>
+          <div layer-name="Background+Border+Shadow" class="grow shrink basis-0 min-w-0 px-5 pt-5 pb-[114.50px] bg-white rounded-xl shadow-sm border border-slate-200 flex-col justify-start items-start gap-4 inline-flex">
+            <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+              <div layer-name="Heading 3" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Sandbox" class="whitespace-nowrap relative text-slate-900 text-sm font-bold font-primary leading-5 tracking-[0.01em]">Sandbox</div>
+              </div>
+              <div layer-name="Background+Border" class="px-2 py-0.5 bg-slate-100 rounded border border-slate-200 flex-col justify-start items-start inline-flex">
+                <div layer-name="Dev" class="whitespace-nowrap relative text-slate-600 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.01em]">Dev</div>
+              </div>
+            </div>
+            <div layer-name="Container" class="self-stretch pb-2 flex-col justify-start items-start gap-2 flex">
+              <div layer-name="Container" class="self-stretch pr-[0.01px] justify-between inline-flex">
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Version" class="w-[39.28px] relative text-slate-500 text-[11px] font-normal font-primary leading-4">Version</div>
+                </div>
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="v2026.11.26-dev" class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-secondary leading-4 tracking-[0.01em]">v2026.11.26-dev</div>
+                </div>
+              </div>
+              <div layer-name="Container" class="self-stretch justify-between inline-flex">
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Status" class="whitespace-nowrap relative text-slate-500 text-[11px] font-normal font-primary leading-4">Status</div>
+                </div>
+                <div layer-name="Container" class="h-[17px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Experimental" class="whitespace-nowrap relative italic text-slate-900 text-[11px] font-normal font-primary italic leading-4 tracking-[0em]">Experimental</div>
+                </div>
+              </div>
+            </div>
+            <div layer-name="Button" class="self-stretch py-2 bg-white rounded border border-slate-200 justify-center items-center inline-flex">
+              <div layer-name="Reset from Production" class="whitespace-nowrap relative text-center text-slate-600 text-xs font-semibold font-primary leading-[18px] tracking-[0em]">Reset from Production</div>
+            </div>
+          </div>
+        </div>
+        <div layer-name="Container" class="self-stretch h-[383.50px] relative">
+          <div layer-name="Background+Border+Shadow" class="left-0 right-[285.67px] top-0 absolute flex-col justify-between items-start inline-flex bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div layer-name="Background+HorizontalBorder" class="w-[547.33px] py-4 bg-slate-50 border-b border-slate-200 justify-between items-center inline-flex">
+              <div layer-name="Heading 3" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Configuration Diff: Staging vs Production" class="w-[314.75px] relative text-slate-400 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.10em]">Configuration Diff: Staging vs Production</div>
+              </div>
+              <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="5 changes detected" class="whitespace-nowrap relative text-slate-500 text-[11px] font-normal font-primary leading-4">5 changes detected</div>
+              </div>
+            </div>
+            <div layer-name="Table" class="w-[552.34px] flex-col justify-start items-start -space-y-px flex">
+              <div layer-name="Header → Row" class="self-stretch shrink-0 bg-slate-50/50 border-b border-slate-200 justify-center items-start inline-flex">
+                <div layer-name="Cell" class="w-[233.61px] px-4 pt-[19px] pb-[20.50px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Key Path" class="w-[53.50px] relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Key Path</div>
+                </div>
+                <div layer-name="Cell" class="w-[104.50px] py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Production
+                  (Old)" class="whitespace-nowrap relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Production<br/>(Old)</div>
+                </div>
+                <div layer-name="Cell" class="w-[104.02px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Staging
+                  (New)" class="w-[48.25px] relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Staging<br/>(New)</div>
+                </div>
+                <div layer-name="Cell" class="w-[110.22px] px-4 pt-[19px] pb-[20.50px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Type" class="whitespace-nowrap relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Type</div>
+                </div>
+              </div>
+              <div layer-name="Body" class="self-stretch shrink-0 flex-col justify-start items-start -space-y-px flex  -mt-[1px] relative">
+                <div layer-name="Row" class="self-stretch shrink-0 border-b border-slate-50 justify-center items-start inline-flex">
+                  <div layer-name="Data" class="w-[233.61px] pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="routes.salesforce.timeout_ms" class="whitespace-nowrap relative text-slate-600 text-xs font-normal font-secondary leading-[18px] tracking-[0em]">routes.salesforce.timeout_ms</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.50px] px-4 pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="8000" class="whitespace-nowrap relative text-slate-400 text-xs font-normal font-secondary leading-[18px] tracking-[0.03em]">8000</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.02px] px-4 pt-3 pb-[13px] bg-amber-50 flex-col justify-start items-start inline-flex">
+                    <div layer-name="12000" class="w-[36.13px] relative text-amber-700 text-xs font-normal font-secondary leading-[18px]">12000</div>
+                  </div>
+                  <div layer-name="Data" class="w-[110.22px] px-4 py-[13.50px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="Background" class="px-2 py-[0.50px] bg-slate-100 rounded justify-start items-start inline-flex">
+                      <div layer-name="integer" class="whitespace-nowrap relative text-slate-500 text-[10px] font-normal font-primary uppercase leading-[15px] tracking-[0.01em]">integer</div>
+                    </div>
+                  </div>
+                </div>
+                <div layer-name="Row" class="self-stretch shrink-0 border-b border-slate-50 justify-center items-start inline-flex  -mt-[1px] relative">
+                  <div layer-name="Data" class="w-[233.61px] px-4 pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="policies.approval_ttl_hours" class="whitespace-nowrap relative text-slate-600 text-xs font-normal font-secondary leading-[18px] tracking-[0em]">policies.approval_ttl_hours</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.50px] px-4 pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="24" class="whitespace-nowrap relative text-slate-400 text-xs font-normal font-secondary leading-[18px] tracking-[0.05em]">24</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.02px] px-4 pt-3 pb-[13px] bg-amber-50 flex-col justify-start items-start inline-flex">
+                    <div layer-name="48" class="whitespace-nowrap relative text-amber-700 text-xs font-normal font-secondary leading-[18px] tracking-[0.05em]">48</div>
+                  </div>
+                  <div layer-name="Data" class="w-[110.22px] px-4 py-[13.50px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="Background" class="px-2 py-[0.50px] bg-slate-100 rounded justify-start items-start inline-flex">
+                      <div layer-name="integer" class="whitespace-nowrap relative text-slate-500 text-[10px] font-normal font-primary uppercase leading-[15px] tracking-[0.01em]">integer</div>
+                    </div>
+                  </div>
+                </div>
+                <div layer-name="Row" class="self-stretch shrink-0 border-b border-slate-50 justify-center items-start inline-flex  -mt-[1px] relative">
+                  <div layer-name="Data" class="w-[233.61px] px-4 pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="mappings.account.currency" class="w-[180.16px] relative text-slate-600 text-xs font-normal font-secondary leading-[18px]">mappings.account.currency</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.50px] px-4 pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name=""USD"" class="w-[36.13px] relative text-slate-400 text-xs font-normal font-secondary leading-[18px]">"USD"</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.02px] pt-3 pb-[13px] bg-amber-50 flex-col justify-start items-start inline-flex">
+                    <div layer-name=""ISO-4217"" class="w-[72.13px] relative text-amber-700 text-xs font-normal font-secondary leading-[18px]">"ISO-4217"</div>
+                  </div>
+                  <div layer-name="Data" class="w-[110.22px] px-4 py-[13.50px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="Background" class="px-2 py-[0.50px] bg-slate-100 rounded justify-start items-start inline-flex">
+                      <div layer-name="enum" class="w-[30.22px] relative text-slate-500 text-[10px] font-normal font-primary uppercase leading-[15px]">enum</div>
+                    </div>
+                  </div>
+                </div>
+                <div layer-name="Row" class="self-stretch shrink-0 border-b border-slate-50 justify-center items-start inline-flex  -mt-[1px] relative">
+                  <div layer-name="Data" class="w-[233.61px] px-4 pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="features.readback_retry" class="whitespace-nowrap relative text-slate-600 text-xs font-normal font-secondary leading-[18px] tracking-[0em]">features.readback_retry</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.50px] px-4 pt-3 pb-[13px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="false" class="w-[36.13px] relative text-slate-400 text-xs font-normal font-secondary leading-[18px]">false</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.02px] px-4 pt-3 pb-[13px] bg-amber-50 flex-col justify-start items-start inline-flex">
+                    <div layer-name="true" class="whitespace-nowrap relative text-amber-700 text-xs font-normal font-secondary leading-[18px] tracking-[0.03em]">true</div>
+                  </div>
+                  <div layer-name="Data" class="w-[110.22px] px-4 py-[13.50px] flex-col justify-start items-start inline-flex">
+                    <div layer-name="Background" class="px-2 py-[0.50px] bg-slate-100 rounded justify-start items-start inline-flex">
+                      <div layer-name="boolean" class="whitespace-nowrap relative text-slate-500 text-[10px] font-normal font-primary uppercase leading-[15px] tracking-[0.02em]">boolean</div>
+                    </div>
+                  </div>
+                </div>
+                <div layer-name="Row" class="self-stretch shrink-0 justify-center items-start inline-flex  -mt-[1px] relative">
+                  <div layer-name="Data" class="w-[233.61px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                    <div layer-name="secrets.stripe_webhook.ref" class="whitespace-nowrap relative text-slate-600 text-xs font-normal font-secondary leading-[18px] tracking-[0em]">secrets.stripe_webhook.ref</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.50px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                    <div layer-name="vault://v3" class="w-[72.13px] relative text-slate-400 text-xs font-normal font-secondary leading-[18px]">vault://v3</div>
+                  </div>
+                  <div layer-name="Data" class="w-[104.02px] py-3 bg-amber-50 flex-col justify-start items-start inline-flex">
+                    <div layer-name="vault://v4" class="w-[72.13px] relative text-amber-700 text-xs font-normal font-secondary leading-[18px]">vault://v4</div>
+                  </div>
+                  <div layer-name="Data" class="w-[110.22px] py-3 flex-col justify-start items-start inline-flex">
+                    <div layer-name="Background+Border" class="px-2 py-[0.50px] bg-indigo-50 rounded border border-indigo-100 justify-start items-start inline-flex">
+                      <div layer-name="secret ref" class="whitespace-nowrap relative text-indigo-600 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.01em]">secret ref</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div layer-name="Overlay+HorizontalBorder" class="w-[547.33px] py-4 bg-slate-50/50 border-t border-slate-200 justify-between items-center inline-flex">
+              <div layer-name="Button" class="px-3 py-1.5 rounded flex-col justify-center items-center inline-flex">
+                <div layer-name="Discard Changes" class="w-[98.18px] relative text-center text-slate-600 text-xs font-medium font-primary leading-[18px]">Discard Changes</div>
+              </div>
+              <div layer-name="Container" class="justify-start items-center flex">
+                <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                  <div layer-name="Requires Governance approval · Org Admin" class="w-[204.16px] relative italic text-slate-400 text-[10px] font-normal font-primary italic leading-[15px]">Requires Governance approval · Org Admin</div>
+                </div>
+                <div layer-name="Button:margin" class="pl-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Button" class="px-4 py-1.5 bg-slate-900 rounded flex-col justify-center items-center flex">
+                    <div layer-name="Promote to Prod" class="whitespace-nowrap relative text-center text-white text-xs font-bold font-primary leading-[18px] tracking-[0em]">Promote to Prod</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div layer-name="Background+Border+Shadow" class="pb-[11px] left-[573.33px] right-[-0px] top-0 absolute flex-col justify-start items-start inline-flex bg-white rounded-xl shadow-sm border border-slate-200">
+            <div layer-name="HorizontalBorder" class="self-stretch px-4 py-4 border-b border-slate-200 flex-col justify-start items-start flex">
+              <div layer-name="Heading 3" class="self-stretch flex-col justify-start items-start flex">
+                <div layer-name="Secrets Reference Panel" class="self-stretch relative text-slate-400 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.10em]">Secrets Reference Panel</div>
+              </div>
+            </div>
+            <div layer-name="Container" class="self-stretch px-4 py-4 flex-col justify-start items-start gap-4 flex">
+              <div layer-name="Border" class="self-stretch px-3 py-3 rounded-lg border border-slate-100 flex-col justify-start items-start gap-2 flex">
+                <div layer-name="Container" class="self-stretch h-[16.50px] relative">
+                  <div layer-name="Container" class="left-0 top-[-0.25px] absolute flex-col justify-start items-start inline-flex">
+                    <div layer-name="vault://stripe/webhook/v4" class="whitespace-nowrap relative text-slate-900 text-[11px] font-bold font-secondary leading-4 tracking-[0em]">vault://stripe/webhook/v4</div>
+                  </div>
+                </div>
+                <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+                  <div layer-name="Container" class="shrink-0 flex-col justify-start items-start inline-flex">
+                    <div layer-name="••••••••4f2a" class="whitespace-nowrap relative text-slate-400 text-xs font-normal font-secondary leading-[18px]">••••••••4f2a</div>
+                  </div>
+                  <div layer-name="Button" class="shrink-0 px-2 py-0.5 bg-white rounded border border-slate-200 flex-col justify-center items-center inline-flex  -ml-[7.105427357601002e-14px] relative">
+                    <div layer-name="Rotate" class="whitespace-nowrap relative text-center text-slate-900 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.01em]">Rotate</div>
+                  </div>
+                </div>
+                <div layer-name="Margin" class="flex-col justify-start items-start flex">
+                  <div layer-name="Last Rotated 2 days ago" class="whitespace-nowrap relative italic text-slate-400 text-[10px] font-normal font-primary italic leading-[15px]">Last Rotated 2 days ago</div>
+                </div>
+              </div>
+              <div layer-name="Border" class="self-stretch px-3 py-3 rounded-lg border border-slate-100 flex-col justify-start items-start gap-2 flex">
+                <div layer-name="Container" class="self-stretch h-[16.50px] relative">
+                  <div layer-name="Container" class="left-0 top-[-0.25px] absolute flex-col justify-start items-start inline-flex">
+                    <div layer-name="vault://salesforce/client" class="whitespace-nowrap relative text-slate-900 text-[11px] font-bold font-secondary leading-4 tracking-[0em]">vault://salesforce/client</div>
+                  </div>
+                </div>
+                <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+                  <div layer-name="Container" class="shrink-0 flex-col justify-start items-start inline-flex">
+                    <div layer-name="••••••••9x2K" class="whitespace-nowrap relative text-slate-400 text-xs font-normal font-secondary leading-[18px]">••••••••9x2K</div>
+                  </div>
+                  <div layer-name="Button" class="shrink-0 px-2 py-0.5 bg-white rounded border border-slate-200 flex-col justify-center items-center inline-flex  -ml-[7.105427357601002e-14px] relative">
+                    <div layer-name="Rotate" class="whitespace-nowrap relative text-center text-slate-900 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.01em]">Rotate</div>
+                  </div>
+                </div>
+                <div layer-name="Margin" class="flex-col justify-start items-start flex">
+                  <div layer-name="Last Rotated 6 days ago" class="whitespace-nowrap relative italic text-slate-400 text-[10px] font-normal font-primary italic leading-[15px]">Last Rotated 6 days ago</div>
+                </div>
+              </div>
+              <div layer-name="Background+Border" class="self-stretch px-3 py-3 bg-amber-50 rounded-lg border border-amber-200 flex-col justify-start items-start gap-2 flex">
+                <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+                  <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                    <div layer-name="vault://m365/oauth" class="whitespace-nowrap relative text-amber-900 text-[11px] font-bold font-secondary leading-4 tracking-[0.01em]">vault://m365/oauth</div>
+                  </div>
+                  <div layer-name="Background" class="px-1.5 py-0.5 bg-amber-200 rounded flex-col justify-start items-start inline-flex">
+                    <div layer-name="Rotation due" class="whitespace-nowrap relative text-amber-800 text-[9px] font-bold font-primary uppercase leading-[13.50px] tracking-[0em]">Rotation due</div>
+                  </div>
+                </div>
+                <div layer-name="Container" class="self-stretch justify-start items-center -space-x-[0px] inline-flex">
+                  <div layer-name="Container" class="shrink-0 flex-col justify-start items-start inline-flex">
+                    <div layer-name="••••••••7Q2m" class="whitespace-nowrap relative text-amber-600 text-xs font-normal font-secondary leading-[18px]">••••••••7Q2m</div>
+                  </div>
+                  <div layer-name="Margin" class="shrink-0 pl-2 pr-[18.03px] flex-col justify-start items-start inline-flex  -ml-[7.105427357601002e-14px] relative">
+                    <div layer-name="Last Rotated 41 days
+                    ago" class="whitespace-nowrap relative italic text-amber-600 text-[10px] font-normal font-primary italic leading-[15px]">Last Rotated 41 days<br/>ago</div>
+                  </div>
+                </div>
+                <div layer-name="Button" class="self-stretch py-1.5 bg-white rounded border border-amber-200 justify-center items-center inline-flex">
+                  <div layer-name="Rotate Secret" class="whitespace-nowrap relative text-center text-amber-700 text-[11px] font-bold font-primary leading-4">Rotate Secret</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div layer-name="Background+Border+Shadow" class="self-stretch bg-white rounded-xl shadow-sm border border-slate-200 flex-col justify-start items-start flex overflow-hidden">
+          <div layer-name="Background+HorizontalBorder" class="self-stretch px-4 py-3 bg-slate-50 border-b border-slate-200 flex-col justify-start items-start flex">
+            <div layer-name="Heading 3" class="self-stretch flex-col justify-start items-start flex">
+              <div layer-name="Promotion History" class="self-stretch relative text-slate-400 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.10em]">Promotion History</div>
+            </div>
+          </div>
+          <div layer-name="Table" class="self-stretch flex-col justify-start items-start -space-y-px flex">
+            <div layer-name="Header → Row" class="self-stretch shrink-0 bg-slate-50/50 border-b border-slate-200 justify-center items-start inline-flex">
+              <div layer-name="Cell" class="w-[142.44px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Version" class="w-[48.45px] relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Version</div>
+              </div>
+              <div layer-name="Cell" class="w-[311.56px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Change Summary" class="w-[106.64px] relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Change Summary</div>
+              </div>
+              <div layer-name="Cell" class="w-[111.77px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Author" class="w-[46.16px] relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Author</div>
+              </div>
+              <div layer-name="Cell" class="w-[123.73px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Date" class="w-[28.32px] relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Date</div>
+              </div>
+              <div layer-name="Cell" class="w-[144.50px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                <div layer-name="Status" class="w-[42.52px] relative text-slate-500 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.05em]">Status</div>
+              </div>
+            </div>
+            <div layer-name="Body" class="self-stretch shrink-0 flex-col justify-start items-start -space-y-px flex  -mt-[1px] relative">
+              <div layer-name="Row" class="self-stretch shrink-0 border-b border-slate-50 justify-center items-start inline-flex">
+                <div layer-name="Data" class="w-[142.44px] px-4 pt-[13.50px] pb-3.5 flex-col justify-start items-start inline-flex">
+                  <div layer-name="v2026.11.18-3" class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-secondary leading-4 tracking-[0.01em]">v2026.11.18-3</div>
+                </div>
+                <div layer-name="Data" class="w-[311.56px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Raised Salesforce timeout" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5">Raised Salesforce timeout</div>
+                </div>
+                <div layer-name="Data" class="w-[111.77px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Priya N." class="w-[48.37px] relative text-slate-500 text-[13px] font-normal font-primary leading-5">Priya N.</div>
+                </div>
+                <div layer-name="Data" class="w-[123.73px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="2026-11-18" class="whitespace-nowrap relative text-slate-400 text-[13px] font-normal font-primary leading-5">2026-11-18</div>
+                </div>
+                <div layer-name="Data" class="w-[144.50px] px-4 pt-[13.50px] pb-[13px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Background+Border" class="px-2 py-[0.50px] bg-emerald-50 rounded border border-emerald-100 justify-start items-start inline-flex">
+                    <div layer-name="Promoted" class="whitespace-nowrap relative text-emerald-700 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.01em]">Promoted</div>
+                  </div>
+                </div>
+              </div>
+              <div layer-name="Row" class="self-stretch shrink-0 border-b border-slate-50 justify-center items-start inline-flex  -mt-[1px] relative">
+                <div layer-name="Data" class="w-[142.44px] px-4 pt-[13.50px] pb-3.5 flex-col justify-start items-start inline-flex">
+                  <div layer-name="v2026.11.17-2" class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-secondary leading-4 tracking-[0.01em]">v2026.11.17-2</div>
+                </div>
+                <div layer-name="Data" class="w-[311.56px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Added Zendesk routes" class="whitespace-nowrap relative text-slate-600 text-[13px] font-normal font-primary leading-5 tracking-[0em]">Added Zendesk routes</div>
+                </div>
+                <div layer-name="Data" class="w-[111.77px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Marcus L." class="w-[60.64px] relative text-slate-500 text-[13px] font-normal font-primary leading-5">Marcus L.</div>
+                </div>
+                <div layer-name="Data" class="w-[123.73px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="2026-11-17" class="whitespace-nowrap relative text-slate-400 text-[13px] font-normal font-primary leading-5">2026-11-17</div>
+                </div>
+                <div layer-name="Data" class="w-[144.50px] px-4 pt-[13.50px] pb-[13px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Background+Border" class="px-2 py-[0.50px] bg-emerald-50 rounded border border-emerald-100 justify-start items-start inline-flex">
+                    <div layer-name="Promoted" class="whitespace-nowrap relative text-emerald-700 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0.01em]">Promoted</div>
+                  </div>
+                </div>
+              </div>
+              <div layer-name="Row" class="self-stretch shrink-0 border-b border-slate-50 justify-center items-start inline-flex  -mt-[1px] relative">
+                <div layer-name="Data" class="w-[142.44px] px-4 pt-[13.50px] pb-3.5 flex-col justify-start items-start inline-flex">
+                  <div layer-name="v2026.11.24-1" class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-secondary leading-4 tracking-[0.01em]">v2026.11.24-1</div>
+                </div>
+                <div layer-name="Data" class="w-[311.56px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Staging tuning for approval TTL" class="w-[194.32px] relative text-slate-600 text-[13px] font-normal font-primary leading-5">Staging tuning for approval TTL</div>
+                </div>
+                <div layer-name="Data" class="w-[111.77px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Dana R." class="whitespace-nowrap relative text-slate-500 text-[13px] font-normal font-primary leading-5 tracking-[0.01em]">Dana R.</div>
+                </div>
+                <div layer-name="Data" class="w-[123.73px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="2026-11-24" class="whitespace-nowrap relative text-slate-400 text-[13px] font-normal font-primary leading-5">2026-11-24</div>
+                </div>
+                <div layer-name="Data" class="w-[144.50px] px-4 pt-[13.50px] pb-[13px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Background+Border" class="px-2 py-[0.50px] bg-amber-50 rounded border border-amber-200 justify-start items-start inline-flex">
+                    <div layer-name="Pending" class="w-[45.48px] relative text-amber-700 text-[10px] font-bold font-primary uppercase leading-[15px]">Pending</div>
+                  </div>
+                </div>
+              </div>
+              <div layer-name="Row" class="self-stretch shrink-0 justify-center items-start inline-flex  -mt-[1px] relative">
+                <div layer-name="Data" class="w-[142.44px] px-4 py-[13.50px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="v2026.11.12-1" class="whitespace-nowrap relative text-slate-900 text-[11px] font-normal font-secondary leading-4 tracking-[0.01em]">v2026.11.12-1</div>
+                </div>
+                <div layer-name="Data" class="w-[311.56px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Mapping revert for account currency" class="w-[225.88px] relative text-slate-600 text-[13px] font-normal font-primary leading-5">Mapping revert for account currency</div>
+                </div>
+                <div layer-name="Data" class="w-[111.77px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="Priya N." class="w-[48.37px] relative text-slate-500 text-[13px] font-normal font-primary leading-5">Priya N.</div>
+                </div>
+                <div layer-name="Data" class="w-[123.73px] px-4 py-3 flex-col justify-start items-start inline-flex">
+                  <div layer-name="2026-11-12" class="whitespace-nowrap relative text-slate-400 text-[13px] font-normal font-primary leading-5">2026-11-12</div>
+                </div>
+                <div layer-name="Data" class="w-[144.50px] px-4 pt-[13.50px] pb-[12.50px] flex-col justify-start items-start inline-flex">
+                  <div layer-name="Background+Border" class="px-2 py-[0.50px] bg-rose-50 rounded border border-rose-100 justify-start items-start inline-flex">
+                    <div layer-name="Rolled Back" class="whitespace-nowrap relative text-rose-700 text-[10px] font-bold font-primary uppercase leading-[15px] tracking-[0em]">Rolled Back</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div layer-name="Aside" class="w-[300px] h-[1216.50px] bg-white border-l border-slate-200 flex-col justify-start items-start inline-flex overflow-hidden">
+      <div layer-name="Container" class="self-stretch px-4 py-4 flex-col justify-start items-start gap-6 flex">
+        <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-4 flex">
+          <div layer-name="Heading 3" class="self-stretch justify-start items-center gap-2 inline-flex">
+            <div layer-name="Container" class="pt-[2.38px] pb-[3.12px] flex-col justify-start items-start inline-flex">
+              <div layer-name="Img" class="w-[11px] h-[11px] relative">
+                <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-1db9628b-d993-4f19-a991-afd23d4b266d.svg" class="left-[0.34px] top-0 absolute w-[10.31px] h-[10.94px]" />
+              </div>
+            </div>
+            <div layer-name="Governance Queue" class="w-[136.55px] relative text-slate-400 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.10em]">Governance Queue</div>
+          </div>
+          <div layer-name="Background+Border" class="self-stretch px-3 py-3 bg-blue-50 rounded-lg border border-blue-100 flex-col justify-start items-start gap-[2.90px] flex">
+            <div layer-name="Paragraph" class="self-stretch justify-between items-start inline-flex">
+              <div layer-name="Promotion Awaiting" class="whitespace-nowrap relative text-blue-800 text-xs font-bold font-primary leading-[18px]">Promotion Awaiting</div>
+              <div layer-name="Approval" class="whitespace-nowrap relative text-blue-600 text-[10px] font-bold font-secondary uppercase leading-[15px] tracking-[0.01em]">Approval</div>
+            </div>
+            <div layer-name="Container" class="self-stretch pb-[9.91px] flex-col justify-start items-start flex">
+              <div layer-name="Staging to Production: Changes to 4 keys
+              require authorized review." class="self-stretch relative text-blue-700 text-[11px] font-normal font-primary leading-[17.88px]">Staging to Production: Changes to 4 keys<br/>require authorized review.</div>
+            </div>
+            <div layer-name="Button" class="self-stretch py-2 bg-blue-600 rounded justify-center items-center inline-flex">
+              <div layer-name="Review Promotion" class="whitespace-nowrap relative text-center text-white text-[11px] font-bold font-primary leading-4 tracking-[0em]">Review Promotion</div>
+            </div>
+          </div>
+        </div>
+        <div layer-name="Horizontal Divider" class="self-stretch h-px relative bg-slate-200"></div>
+        <div layer-name="Container" class="self-stretch pb-8 flex-col justify-start items-start gap-4 flex">
+          <div layer-name="Heading 3" class="self-stretch justify-start items-center gap-2 inline-flex">
+            <div layer-name="Container" class="pt-[2.38px] pb-[3.12px] flex-col justify-start items-start inline-flex">
+              <div layer-name="Img" class="w-[11px] h-[11px] relative">
+                <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-da4367ac-2b3d-40d2-aa2d-0640b4a09b82.svg" class="left-0 top-0 absolute w-[11px] h-[11px]" />
+              </div>
+            </div>
+            <div layer-name="Environment Health" class="w-[149.53px] relative text-slate-400 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.10em]">Environment Health</div>
+          </div>
+          <div layer-name="Container" class="self-stretch flex-col justify-start items-start gap-4 flex">
+            <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+              <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Schema Integrity" class="whitespace-nowrap relative text-slate-600 text-xs font-normal font-primary leading-[18px] tracking-[0em]">Schema Integrity</div>
+              </div>
+              <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Valid" class="whitespace-nowrap relative text-emerald-600 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.03em]">Valid</div>
+              </div>
+            </div>
+            <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+              <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Vault Reachability" class="whitespace-nowrap relative text-slate-600 text-xs font-normal font-primary leading-[18px] tracking-[0.01em]">Vault Reachability</div>
+              </div>
+              <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Live" class="whitespace-nowrap relative text-emerald-600 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.02em]">Live</div>
+              </div>
+            </div>
+            <div layer-name="Container" class="self-stretch justify-between items-center inline-flex">
+              <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="Active Controllers" class="whitespace-nowrap relative text-slate-600 text-xs font-normal font-primary leading-[18px] tracking-[0em]">Active Controllers</div>
+              </div>
+              <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+                <div layer-name="4/4" class="whitespace-nowrap relative text-slate-900 text-xs font-bold font-secondary leading-[18px] tracking-[0.02em]">4/4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div layer-name="Background" class="self-stretch px-4 py-4 bg-slate-900 rounded-xl flex-col justify-start items-start gap-[6.90px] flex">
+          <div layer-name="Container" class="self-stretch justify-start items-center inline-flex">
+            <div layer-name="Container" class="pt-[1.50px] pb-[2.50px] flex-col justify-start items-start inline-flex">
+              <div layer-name="Img" class="w-[15px] h-3 relative">
+                <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-a21cb89b-f284-4bf6-8f1a-8eedec0de34b.svg" class="left-0 top-0 absolute w-[15px] h-3" />
+              </div>
+            </div>
+            <div layer-name="Margin" class="pl-2 flex-col justify-start items-start inline-flex">
+              <div layer-name="Authority Notice" class="w-32 relative text-slate-400 text-[11px] font-bold font-primary uppercase leading-4 tracking-[0.10em]">Authority Notice</div>
+            </div>
+          </div>
+          <div layer-name="Container" class="self-stretch pt-[1.10px] flex-col justify-start items-start flex">
+            <div layer-name="Viewing as Editor" class="self-stretch relative text-white text-xs font-medium font-primary leading-[18px]">Viewing as Editor</div>
+          </div>
+          <div layer-name="Container" class="self-stretch pb-[0.75px] flex-col justify-start items-start flex">
+            <div layer-name="Draft creation enabled. Promotion to
+            Production requires Org Admin privilege
+            level." class="self-stretch relative italic text-slate-400 text-[11px] font-normal font-primary italic leading-[17.88px]">Draft creation enabled. Promotion to<br/>Production requires Org Admin privilege<br/>level.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div layer-name="Footer" class="self-stretch h-7 px-4 bg-slate-50 border-t border-slate-200 justify-between items-center inline-flex">
+    <div layer-name="Container" class="justify-start items-center flex">
+      <div layer-name="Container" class="justify-start items-center flex">
+        <div layer-name="Background" class="w-1.5 h-1.5 relative bg-emerald-500 rounded-full"></div>
+        <div layer-name="Margin" class="pl-1.5 flex-col justify-start items-start inline-flex">
+          <div layer-name="Sync: Active · 1.2ms latency" class="whitespace-nowrap relative text-slate-500 text-[10px] font-normal font-secondary leading-[15px] tracking-[0em]">Sync: Active · 1.2ms latency</div>
+        </div>
+      </div>
+      <div layer-name="Margin" class="w-[17px] h-3 pl-4 flex-col justify-start items-start inline-flex">
+        <div layer-name="Vertical Divider" class="w-px h-3 relative bg-slate-300"></div>
+      </div>
+      <div layer-name="Margin" class="pl-4 flex-col justify-start items-start inline-flex">
+        <div layer-name="Container" class="justify-start items-center inline-flex">
+          <div layer-name="Container" class="pt-[2.25px] pb-[2.75px] flex-col justify-start items-start inline-flex">
+            <div layer-name="Img" class="w-[8.75px] h-2.5 relative">
+              <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3KO1gDP5TbXrDbrgj3Knio7teYE2/Vector-1f1c25a0-fa07-435d-ad97-165f26f08aa9.svg" class="left-0 top-0 absolute w-[8.75px] h-2.5" />
+            </div>
+          </div>
+          <div layer-name="Margin" class="pl-1.5 flex-col justify-start items-start inline-flex">
+            <div layer-name="Branch: staging/main-v2026.11.24" class="whitespace-nowrap relative text-slate-500 text-[10px] font-normal font-secondary leading-[15px] tracking-[0em]">Branch: staging/main-v2026.11.24</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div layer-name="Container" class="justify-start items-center flex">
+      <div layer-name="Container" class="flex-col justify-start items-start inline-flex">
+        <div layer-name="Context: config-v2" class="whitespace-nowrap relative"><span class="text-slate-400 text-[10px] font-medium font-secondary leading-[15px] tracking-[0.01em]">Context: </span><span class="text-slate-600 text-[10px] font-medium font-secondary leading-[15px] tracking-[0.01em]">config-v2</span></div>
+      </div>
+      <div layer-name="Margin" class="pl-6 flex-col justify-start items-start inline-flex">
+        <div layer-name="Environment: production.v1" class="whitespace-nowrap relative"><span class="text-slate-400 text-[10px] font-medium font-secondary leading-[15px] tracking-[0em]">Environment: </span><span class="text-slate-600 text-[10px] font-medium font-secondary leading-[15px] tracking-[0em]">production.v1</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

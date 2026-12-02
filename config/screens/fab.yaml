@@ -1,0 +1,117 @@
+# Spine Fabric — apps/spine-fabric (new, ADR-2026-12-02-02). Business context, data, knowledge, memory and
+# continuity over the canonical backend; never direct database credentials. Physical storage controls stay in Admin.
+# Its modules are served by apps/platform today (`implementedIn`), and move with redirects (plan step 6).
+application: FAB
+implementedIn: apps/platform
+groups:
+  - name: Fabric Home
+    screens: [Fabric Overview, Context Readiness, Data Estate, Recent Activity]
+    routes: [/context]
+    contracts: [PL22]
+    designs: [PLT-SFS-001]
+  - name: Adaptive Spine
+    screens: [Schema Overview, Canonical Schema, Organization Schema, Schema Explorer, Schema Versions, Schema Diff]
+    routes: [/configure/schemas]
+    contracts: [PL23]
+    designs: [PLT-SFS-007]
+  - name: Schema Evolution
+    screens: [Schema Proposals, Proposed Entities, Proposed Relationships, Validation Results, Schema Approval, Migration History]
+    contracts: [PL23]
+    designs: [PLT-SFS-008]
+  - name: Entity Store
+    screens: [Entity Types, Entity List, Entity360, Entity Details, Entity History, Entity Inspector]
+    contracts: [PL22]
+    designs: [PLT-SFS-004]
+  - name: Relationship Store
+    screens: [Relationship Explorer, Relationship Graph, Relationship Details, Relationship Types]
+    routes: [/context/graph]
+    contracts: [PL22]
+    designs: [PLT-SFS-005]
+  - name: JSONB Store
+    screens: [Collections, Collection Details, JSONB Document Explorer, Record Details, JSON Viewer, Query Explorer]
+    designs: [PLT-SFS-002, PLT-SFS-003]
+  - name: Book of Records
+    screens: [Canonical Records, Record Versions, Record History, Source Evidence, Record Reconciliation]
+    routes: [/context]
+    contracts: [PL22]
+    candidates: [Book of Records & Spine Fabric]
+  - name: Context Bundles
+    screens: [Context Bundle Registry, Bundle Details, Context Composition, Context History]
+    contracts: [PL22]
+    candidates: [Context Bundles & Projections]
+  - name: Projection Store
+    screens: [Projection Registry, Projection Details, Domain Projections, Projection Preview, Projection Refresh History]
+    contracts: [PL22]
+    designs: [PLT-SFS-009]
+  - name: Event Store
+    screens: [Event Streams, Event Explorer, Event Details, Event Timeline, Event Correlation]
+    contracts: [PL31]
+    designs: [uxpilot:7pnhFX5FAXoC6Wwwin2X]
+  - name: Object Store
+    screens: [Object Overview, Logical Buckets, Bucket Details, Object Browser, Object Metadata]
+    designs: [PLT-SFS-010, PLT-SFS-011, PLT-SFS-012]
+  - name: Files
+    screens: [File Explorer, File Details, File Preview, Upload, Processing History]
+    candidates: [Files, Documents & Media]
+  - name: Documents
+    screens: [Document Library, Document Viewer, Extracted Content, Document Metadata, Extraction Status]
+    candidates: [Files, Documents & Media]
+  - name: Media
+    screens: [Media Library, Image Viewer, Audio Viewer, Video Viewer, Media Metadata]
+    candidates: [Files, Documents & Media]
+  - name: Vector Store
+    screens: [Vector Indexes, Index Details, Embedding Records, Embedding Jobs, Index Health]
+    contracts: [PL26]
+    designs: [PLT-SFS-015]
+  - name: Semantic Search
+    screens: [Semantic Search, Hybrid Search, Search Results, Source Evidence, Retrieval Inspector]
+    contracts: [PL26]
+    designs: [PLT-SFS-016]
+  - name: Living Knowledge Base
+    screens: [Knowledge Home, Knowledge Collections, Knowledge Pages, Knowledge Graph, Source Documents]
+    routes: [/context/knowledge]
+    contracts: [PL26]
+    candidates: [Living Context & Memory — Living Knowledge Base]
+  - name: Organization Memory
+    screens: [Memory Overview, Organizational Memory Records, Decisions, Business History]
+    routes: [/memory, /context/memory-providers]
+    contracts: [PL27]
+    designs: [uxpilot:KhfWWAUxoMteAZSZ4iRA]
+  - name: Personal Memory
+    screens: [Personal Memory Records, Preferences, Work Context, Memory History]
+    contracts: [PL27]
+    designs: [uxpilot:KhfWWAUxoMteAZSZ4iRA]
+  - name: Agentic Memory
+    screens: [Agent Observations, Proposals, Execution Context, Outcomes, Agent Memory History]
+    contracts: [PL27]
+    designs: [uxpilot:KhfWWAUxoMteAZSZ4iRA]
+  - name: Continuity
+    screens: [Continuity Overview, Sessions, Checkpoints, Cross-host History, Resume Work, Continuity Timeline]
+    routes: [/context/continuity]
+    contracts: [PL28]
+    candidates: [Continuity & Checkpoints]
+  - name: Triage Queue
+    screens: [Incoming Records, Classification, Validation, Duplicate Detection, Conflict Resolution, Memory Promotion]
+    contracts: [PL27]
+    candidates: [Memory Planes & Triage Queue]
+  - name: Data Quality
+    screens: [Quality Overview, Completeness, Freshness, Consistency, Duplicate Records, Quality Issues]
+    contracts: [PL25]
+    designs: [uxpilot:diiCuJz7H4KNAturPup6]
+  - name: Data Lineage
+    screens: [Lineage Overview, Source-to-Record Graph, Transformation History, Provenance Inspector]
+    contracts: [PL25]
+    designs: [uxpilot:qi8h1V41Jf3ZlEibMmqU]
+  - name: Reconciliation
+    screens: [Conflicts, Reconciliation Queue, Correction Proposals, Resolution History]
+    contracts: [PL25]
+    designs: [uxpilot:diiCuJz7H4KNAturPup6]
+  - name: Storage
+    screens: [Storage Overview, Usage by Store, Usage by Organization, Logical Storage Health]
+    designs: [PLT-SFS-023, uxpilot:7cKTnejXy0WQwGQybdk2]
+  - name: Data Governance
+    screens: [Access Policies, Retention Policies, Classification Policies, Data Export, Deletion Requests]
+    contracts: [PL38]
+    designs: [PLT-SFS-022, uxpilot:KG8omcL5rt0xAd3PPNZK]
+  - name: Fabric Settings
+    screens: [Schema Preferences, Search Preferences, Memory Policies, Processing Configuration]
