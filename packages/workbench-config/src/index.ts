@@ -405,3 +405,14 @@ export type {
   DomainGateEvidence,
   DomainCompletionEvidence,
 } from "./domain-product-manifest";
+
+export {
+  SHARED_APPLICATIONS,
+  assertContextRef,
+  buildSwitchUrl,
+  isDomainWorkbenchHost,
+  parseSwitchQuery,
+  switchTargets,
+  type SharedApplicationId,
+  type SwitchTarget,
+} from "./application-switching";
