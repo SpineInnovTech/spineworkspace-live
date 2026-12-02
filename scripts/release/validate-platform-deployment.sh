@@ -188,7 +188,7 @@ for service in "${TARGET_SERVICES[@]}"; do
       failed=1
       continue
     fi
-    if ! node -e 'const p=require(process.argv[1]);process.exit(Object.keys(p.scripts||{}).some((k)=>k.startsWith("build:cf"))?0:1)' "$unit_dir/package.json" 2>/dev/null; then
+    if ! node -e 'const p=require(require("node:path").resolve(process.argv[1]));process.exit(Object.keys(p.scripts||{}).some((k)=>k.startsWith("build:cf"))?0:1)' "$unit_dir/package.json" 2>/dev/null; then
       echo "FAIL  ${service}: OpenNext unit without a build:cf script"
       failed=1
       continue

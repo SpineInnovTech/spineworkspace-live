@@ -267,6 +267,20 @@
       "releaseTarget": true
     },
     {
+      "id": "admin",
+      "tier": "control-app",
+      "path": "apps/admin",
+      "config": "apps/admin/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
+      "id": "agentic-home",
+      "tier": "workbench",
+      "path": "apps/agentic-home",
+      "config": "apps/agentic-home/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
       "id": "platform",
       "tier": "control-app",
       "path": "apps/platform",
@@ -295,10 +309,11 @@
     },
     {
       "id": "workbench",
-      "tier": "product",
+      "tier": "workbench",
       "path": "apps/workbench",
       "config": "apps/workbench/wrangler.jsonc",
-      "releaseTarget": true
+      "releaseTarget": false,
+      "note": "Host-routed placeholder with no host attachment; not one of the seven independent frontend targets until it gains real views."
     }
   ],
   "deployers": [
@@ -587,10 +602,6 @@
         "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
       },
       {
-        "config": "packages/spineworkspace-mcp-tool-connector/wrangler.toml",
-        "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
-      },
-      {
         "config": "packages/webhooks/wrangler.toml",
         "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
       },
@@ -681,12 +692,8 @@
     ],
     "apps": [
       {
-        "path": "apps/admin",
-        "reason": "Internal admin console app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/agentic-home",
-        "reason": "Agentic AI Workspace (ADR-2026-11-26-05); no deployment configuration or deployer in this repository yet."
+        "path": "apps/spine-fabric",
+        "reason": "Designed customer app (28 modules, 9 areas) with no Worker configuration and no host attachment; not one of the seven independent frontend targets until a release unit exists."
       }
     ]
   }
