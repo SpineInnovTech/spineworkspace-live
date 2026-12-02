@@ -98,6 +98,18 @@ GATEWAY_SERVICE="gateway"
 # Loader and the foundational authorities are explicit standalone targets;
 # the default core fleet is unchanged.
 
+service_config() {
+  local svc="$1"
+  local resolved
+  resolved="$(node -e '
+    const fs = require("node:fs");
+    const m = JSON.parse(fs.readFileSync("config/deployments/deployment-ownership.json", "utf8"));
+    const u = (m.units || []).find((e) => e.id === process.argv[1]);
+    if (u && u.config) process.stdout.write(u.config);
+  ' "$svc" 2>/dev/null)"
+  if [[ -n "$resolved" && -f "$resolved" ]]; then printf '%s' "$resolved"; else printf 'services/%s/wrangler.toml' "$svc"; fi
+}
+
 contains_core_service() {
   local candidate="$1"
   local service
@@ -165,7 +177,7 @@ echo "Validating SpineWorkspace ${CANONICAL_PROFILE} (${ENVIRONMENT}) release su
 echo
 
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
 
   if [[ ! -f "$config" ]]; then
     echo "FAIL  ${service}: missing ${config}"
@@ -226,7 +238,7 @@ section_route_patterns() {
 }
 
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
   [[ -f "$config" ]] || continue
 
   duplicate_routes="$(
@@ -453,7 +465,7 @@ if [[ -f "$GW_CONFIG" ]]; then
 fi
 
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
   [[ -f "$config" ]] || continue
 
   shared="$(comm -12 \
@@ -473,7 +485,7 @@ done
 # An empty or scaffold database_id resolves to nothing at runtime. The guard
 # around it then stays permanently false and the write is silently skipped.
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
   [[ -f "$config" ]] || continue
 
   placeholders="$(grep -nE '^[[:space:]]*(database_id|id)[[:space:]]*=[[:space:]]*(""|"YOUR_.*"|"<.*>"|"CHANGE_ME"|"TODO.*")' "$config" || true)"
