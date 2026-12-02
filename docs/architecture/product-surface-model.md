@@ -17,12 +17,23 @@ the same product. It does not replace the ADRs; it indexes them.
 | Platform Console | Customer product | yes | no | Integrations, connectors, capabilities, agents, configuration |
 | Spine Fabric | Customer product | yes | no | Business Context, Adaptive Schema, data, knowledge, memory, continuity (ADR-2026-12-02-02) |
 | Internal Admin | Internal operations | no | no | Physical infrastructure, deployments, privileged operations |
-| One Auth | Identity authority | yes (as auth) | — | Clerk-backed; establishes sessions, never authorization |
+| One Auth | Identity authority | yes (as auth) | — | **Neon Auth** — ADR-2026-11-03-01 supersedes Clerk; Clerk survives only as a transitional compatibility path. Establishes sessions, never authorization |
 | Marketplace | Distribution | yes | no | Catalog and install; a listing never grants executable trust |
 | Marketing, Documentation | Public surfaces | yes | no | Positioning and guidance |
 
 Every surface consumes the same Gateway, One Access, SDK and Adaptive Spine. None owns a database, a provider
 credential system or a second authentication implementation.
+
+## Naming and identity: what the estate actually shows
+
+The proposed subdomains and the hostnames already in DNS are not two competing conventions — most of both serve
+the Marketing Worker. Verified 2026-12-02: `account-success`, `businessops`, `humanresources`, `productengineering`
+and `ops` all resolve to `spineworkspace-marketing`. The only domain host with a real Workbench behind it is
+`cs.spineworkspace.com` → `spineworkspace-account-success`.
+
+So the naming question is not "keep estate names or provision new ones"; it is "provision a host when there is an
+application to serve it". `cs` is the live Account Success host and the correct target for acceptance. The proposed
+per-domain names can be recorded as intended aliases without pointing them anywhere until their Workbench exists.
 
 ## What this rules out
 
