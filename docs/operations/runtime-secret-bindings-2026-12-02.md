@@ -39,17 +39,40 @@ Union of names bound across those eight: **15** — `CLERK_JWT_KEY`, `CLERK_SECR
    `OAUTH_PRIVATE_KEY`, `MCP_POOL_API_KEY`, `SERVICE_SECRET` and
    `TENANTS_GATEWAY_ASSERTION_SECRET`. They are now registered as `runtime-managed`, sourced from
    `cloudflare-worker-secret`, with the binding recorded per Worker.
-3. **The vault copy of the OAuth signing secret is not the deployed value.** A short-lived HS256
-   token minted with the Infisical `OAUTH_HS256_SECRET` was rejected by
-   `https://mcp.spineworkspace.com/mcp` with `401 invalid_token`, under both the vault's issuer
-   (`auth.integratewise.ai`) and the deployment's (`auth.spineworkspace.com`). Either the deployed
-   secret differs or the Worker verifies with a public JWK. Either way: **do not treat the vault as
-   authoritative for deployed secrets**, and verify before any vault-to-runtime synchronisation.
-4. **Four services hold zero secrets** — `mcp-gateway`, `ai-provider-mcp`, `one-access` among them.
-   That is consistent with them reading configuration at runtime through a binding or a service,
-   but it is also consistent with them not being functional. It cannot be distinguished from the
-   API alone and must not be reported as either.
-5. No value was read. No secret was written, synchronised or rotated. The temporary credential file
+3. **The OAuth signing secret question is open, not proven.** An earlier draft of this note
+   concluded the vault copy was stale. That conclusion was not supported by the evidence, and it is
+   withdrawn. What is actually established:
+
+   - Deployed configuration, read from `/workers/scripts/spineworkspace-mcp-connector/settings`
+     (non-secret bindings only): `OAUTH_ISSUER=https://auth.spineworkspace.com`,
+     `OAUTH_RESOURCE=https://mcp.spineworkspace.com`, `OAUTH_HS256_SECRET` present as
+     `secret_text`, `OAUTH_PRIVATE_KEY` present as `secret_text`, and **no `OAUTH_PUBLIC_JWK`
+     binding**.
+   - The validator (`services/gateway/src/lib/jwt.ts`) accepts `HS256 | RS256 | EdDSA`, requires a
+     numeric `exp`, requires `iss` to match, and accepts `aud` as either a string or an array. For
+     HS256 it requires a non-empty environment secret and compares an HMAC-SHA256 signature.
+   - The token presented carried a matching `iss`, an `aud` array containing both accepted resource
+     values, a future `exp`, and non-empty `sub`, `tenant_id` and `scope`, with `alg: HS256`. It was
+     rejected with `401 {"error":"invalid_token"}`.
+   - That response does not name the failing check, and several layers can produce it: the HMAC
+     signature, the claim allowlist in `mcpAccessTokenClaimsAllowed`, the granted-scope check, or a
+     membership resolution failure. **Root cause is unresolved.** A signature mismatch remains the
+     leading hypothesis given the claim set, but it is not established, and no further token will be
+     minted to probe it.
+   - Resolution requires the supported issuance path (One Auth consent) or confirmation from the
+     owner of the deployed signing material.
+
+4. **Four inspected services hold zero direct secrets** — `mcp-gateway`, `ai-provider-mcp`,
+   `one-access` and (from the earlier probe) `spineworkspace-mcp-gateway`. Zero direct bindings is
+   not evidence of missing credentials; finding 5 shows what each of them binds instead.
+
+5. **The zero-binding Workers are architecturally different, not simply empty.**
+   `/settings` shows why: `spineworkspace-mcp-gateway` holds **9 service bindings**, plus an AI
+   binding, Vectorize, D1 and KV — it is wired to other Workers and needs no direct secrets.
+   `spineworkspace-ai-provider-mcp` holds **only 2 plain-text bindings** and no service bindings,
+   and `spineworkspace-one-access` holds **only a D1 binding**. Those two have neither secrets nor
+   service wiring, which is consistent with an incomplete deployment and cannot be read as healthy.
+6. No value was read. No secret was written, synchronised or rotated. The temporary credential file
    used for the probe was deleted after use.
 
 ## What this does not establish
