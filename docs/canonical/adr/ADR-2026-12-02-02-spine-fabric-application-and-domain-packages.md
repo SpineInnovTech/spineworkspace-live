@@ -1,6 +1,6 @@
 # ADR-2026-12-02-02: Spine Fabric becomes an application; domain packages compose the customer product
 
-**Status:** Proposed (founder direction 2026-12-02; open decisions below must be settled before code moves)
+**Status:** Accepted (founder direction and decisions, 2026-12-02)
 **Evolves:** ADR-2026-11-26-05 (six applications), ADR-2026-11-27-02 decision 3 ("One Domain = Human Workbench +
 Platform"), ADR-2026-11-25-02 (Spine-owned services shown under Platform Capabilities), and the Spine Fabric Store
 placement in `docs/plans/2026-12-02-pure-platform-completion.md` (module of `apps/platform`).
@@ -16,7 +16,7 @@ context, data, knowledge, memory and continuity. The UX Pilot freeze already tre
 separate applications. The founder's direction: build applications independently, package them by domain, distribute
 them through Marketing and the Product Marketplace.
 
-## Decision (proposed)
+## Decision
 
 1. **Seven shared applications plus independent Human Workbenches.**
 
@@ -41,7 +41,8 @@ them through Marketing and the Product Marketplace.
    | --- | --- |
    | Memory & Knowledge, Memory Planes & Triage, Book of Records & Spine Fabric, Context Bundles & Projections, Files & Media, Continuity & Checkpoints, Spine Fabric Store (PLT-SFS-*) | **Spine Fabric** |
    | Connector, MCP and plugin marketplaces; AI hosts; Integration, Activation and Configuration Managers; routes and mappings; Capability Fabric & MCP Pool | Console |
-   | Approvals & Execution, Governance Policies, Hermes Executions, Fortress Audit, Observability & Health (action governance and operations) | Console (open decision 3) |
+   | Approvals & Execution, Governance Policies, Hermes Executions, Fortress Audit | Every customer application, for its own scope (founder decision 3); the Console keeps the organization-wide views |
+   | Observability & Health | Console |
    | Pipelines & Event Backbone | Console runs pipelines; the **Event Store** view of their output is Spine Fabric |
    | Developers (API keys, webhooks, logs), Organization & Workspaces, Members & One Access, Security, Billing & Metering | Console (organization administration) |
 
@@ -72,25 +73,25 @@ them through Marketing and the Product Marketplace.
    `domain-contracts` is `@spineworkspace/workbench-config`'s domain modules; `projection-client` is
    `projection-contracts` + `projection-engine`. Only `app-shell` is new.
 
-## Open decisions (founder)
+## Founder decisions (2026-12-02)
 
-1. **One Auth provider.** The direction says "Clerk authentication". ADR-2026-11-27-01 (accepted) made **Neon Auth**
-   the canonical sign-in and superseded Clerk; the MCP OAuth hand-off and Console sign-in (PR #895, ADR-2026-11-20-01)
-   are built on it. Recommendation: keep Neon Auth behind the One Auth name unless there is a specific reason to
-   switch; the provider is an implementation detail of One Auth.
-2. **`apps/web` after the split.** It hosts One Auth, onboarding and a legacy workbench (`/workspace/...`). Proposal:
-   it becomes `apps/one-auth` (identity, onboarding, launcher); its workbench routes retire in favour of the domain
-   repositories. Consequence: the Console's retired domain URLs (step 3) should resolve the domain package's entry
-   host (for Account Success, `cs.spineworkspace.com`) instead of `apps/web` paths.
-3. **Action governance placement.** Confirm approvals, policies, Hermes executions and audit stay in the Console
-   (recommended: they govern capabilities and actions, the Console's job), with Agentic Home and Workbenches showing
-   only the decision card in context.
-4. **Account Success first, while frozen.** The end-to-end proof starts with Account Success, but
-   `NirmalPrinceJ/account-success` is `editable: false` during the YC demo. Either the proof connects it read-only
-   through the SDK and manifest, or it waits until the freeze lifts.
-5. **One builder per surface.** The Lovable app (`archive-to-app-bridge-85`) is building a combined five-app preview
-   and preparing upstream patches for this repository. Founder decision 1 of the Pure Platform plan already makes it
-   a design reference; confirm it stops producing application code for these surfaces.
+1. **One Auth stays on Neon Auth.** ADR-2026-11-27-01 stands and Clerk stays superseded. "One Auth" is the product;
+   Neon Auth is its provider.
+2. **`apps/web` becomes `apps/one-auth`:** identity, onboarding and the application launcher. Its workbench routes
+   retire in favour of the domain repositories, and the Console's retired domain URLs resolve the domain package's
+   entry host (for Account Success, `cs.spineworkspace.com`) instead of `apps/web` paths.
+3. **Governance in all applications; authentication wiring deferred.** Approvals, policies, Hermes executions and
+   audit are a shared capability: every customer application shows them for its own scope through shared components
+   (approval queue, decision card, audit trail) over the Gateway's governance operations. There is one authority
+   (Govern, Hermes, Fortress behind the Gateway) and no application keeps its own. The Console keeps the
+   organization-wide policy and audit views. Authentication is not wired into the new applications and moved modules
+   now: until it is, they render the signed-out or unavailable states and read no customer data. Nothing bypasses
+   One Auth, and no fixture stands in for live data.
+4. **Account Success is proven read-only now.** Its package manifest is published and One Auth, Agentic Home, Spine
+   Fabric and the Console are wired around it; the frozen Account Success Workbench is linked through the manifest's
+   entry host and not modified until the YC demo freeze lifts.
+5. **One builder per surface.** Unchanged from the Pure Platform plan's decision 1: the Lovable app is a design
+   reference, not a second implementation of these applications.
 
 ## Consequences
 
@@ -100,7 +101,4 @@ them through Marketing and the Product Marketplace.
   Fabric's design of record; its shell note gains Spine Fabric in the application switcher.
 - Deployment: `apps/spine-fabric` and `apps/one-auth` need Worker names, hosts and deployment-ownership entries.
   Nothing deploys and no DNS changes without founder approval.
-- Execution order (founder checklist, mapped): (1) accept this ADR; (2) finish React alignment; (3) shared app shell;
-  (4) scaffold Spine Fabric and move the context modules; (5) extend the domain manifest and publish the Account
-  Success package; (6) Marketing reads it; (7) split One Auth from `apps/web` with entitlement-aware routing;
-  (8) prove the Account Success package end to end; (9) repeat with Business Operations, then the remaining domains.
+- Execution order: `docs/plans/2026-12-02-pure-platform-completion.md`, "Re-baselined steps".

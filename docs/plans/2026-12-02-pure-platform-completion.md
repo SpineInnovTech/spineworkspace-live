@@ -38,7 +38,7 @@ No deploys, DNS or production configuration changes without the founder's approv
 - **Deploy**: `apps/platform` and the Lovable app both target the `spineworkspace-platform` Worker; the
   Lovable app is live.
 
-## Steps
+## Original steps (2, 5–9 replaced by the re-baseline above)
 
 | # | Step | Work | Depends on |
 | --- | --- | --- | --- |
@@ -56,12 +56,27 @@ Order of work on this branch: 1 -> 3 -> 4 -> 2 -> 5 -> 6 -> 7 -> 8 -> 9, one rev
 (DeepSeek V4.1 Flash through opencode) implement from written briefs; every change is reviewed and tested here
 before it is committed.
 
-## Proposed re-baseline
+## Re-baselined steps (ADR-2026-12-02-02, accepted 2026-12-02)
 
-ADR-2026-12-02-02 (proposed) makes **Spine Fabric** its own application (`apps/spine-fabric`): the context modules
-listed below under Context & Memory, and the Spine Fabric Store module, move out of the Console, and domain packages
-compose Human Workbench, Agentic Home, Spine Fabric and the Console. The step list re-baselines once its open
-decisions are settled; steps 1, 3 and 4 are unaffected.
+Spine Fabric is its own application and domain packages compose the product. Steps 1, 3 and 4 stand; the rest of the
+original step list below is replaced by this order. Authentication is not wired into new applications until step 11
+(founder decision 3): until then they render signed-out or unavailable states and read no customer data. Every screen
+is a port of its UX Pilot design of record.
+
+| # | Step | Work |
+| --- | --- | --- |
+| 1 | Role-scoped Console | Done. |
+| 3 | Domain and duplicate routes out of the Console | Done. |
+| 4 | React alignment | One React 19 catalog for every app and package. |
+| 5 | Shared application shell | `packages/app-shell`: one topbar, application and domain switcher (Console, Spine Fabric, Agentic Home, Admin, Docs), organization context and status bar, from the UX Pilot shell note. |
+| 6 | Spine Fabric application | Scaffold `apps/spine-fabric`; move the context modules out of the Console with redirects (as in step 3); port the Spine Fabric Store screens and the 2026-12-02 additions (Memory Stores, Event Store, Data Lineage, Data Quality, Storage Policies, Usage & Health). |
+| 7 | Console pages | Port the Console's UX Pilot screens (Overview, Activity & Readiness, marketplaces, hosts, Integration, Activation and Configuration Managers, routes, Capability Fabric, Organization). |
+| 8 | Shared governance | Approval queue, decision card and audit trail as shared components over the Gateway's governance operations, shown in every customer application for its scope. |
+| 9 | Agentic Home | Twin, agents, models, conversations from its UX Pilot screens. |
+| 10 | Domain packages | Extend `DomainProductManifest` with applications, marketing, commercial and skills; publish the Account Success package through `spine-marketplace`; Marketing reads published packages. |
+| 11 | One Auth | `apps/web` becomes `apps/one-auth` (Neon Auth); entitlement-aware routing; authentication wired into every application. |
+| 12 | Deployment ownership | Workers, hosts and ownership entries for `apps/spine-fabric`, `apps/one-auth`, `apps/agentic-home`, `apps/admin`; the Lovable app off the Console Worker. Founder approval before any deploy or DNS change. |
+| 13 | Account Success proof | Marketing → One Auth → entitlement → the four applications, with the frozen Account Success Workbench linked read-only; then Business Operations. |
 
 ## Progress
 
