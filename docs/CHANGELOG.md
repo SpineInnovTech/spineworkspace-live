@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-02 — Netlify secrets-scan fixture fix
+
+- **Secret-shaped test fixtures are assembled at runtime.** Four redaction/quarantine tests
+  held contiguous `sk-…` and `ghp_…` literals; Netlify's smart scanner failed the build on
+  them. The same values are now built at runtime, so the tests still exercise redaction while
+  the repository and build output carry no secret-shaped literal.
+- Proof:
+  - `services/ai-provider-mcp` vitest — 3/3 pass;
+  - `services/dev-mcp` vitest — 34 passed, 1 skipped;
+  - `services/pipeline` founder-continuity test — 3/3 pass;
+  - `render-agent-configs` literal-secret test — 1/1 pass;
+  - `check-external-hosting-bindings` — pass.
+- Boundary: scanner fix only. The Netlify site remains unconfigured (no base/build/publish) and
+  its custom domain is Cloudflare-served; no Netlify configuration or production code changed.
+- Trace: SPINE-OPS
+- Evidence: docs/evidence/2026-12-02/netlify-secrets-scan-fixture-fix.md
+
 ## 2026-12-02 — Domain-based Workbench entry
 
 - **A domain host now opens its domain Workbench.** `apps/web/lib/root-entry.ts` resolves the

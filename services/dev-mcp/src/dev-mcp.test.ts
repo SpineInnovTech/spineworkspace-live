@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "./index";
 
+// Secret-shaped fixture assembled at runtime: scrub tests still see a ghp_ credential,
+// while the repository and build output never contain a contiguous token literal.
+const GITHUB_TOKEN_FIXTURE = ["ghp_", "testfixture", "0".repeat(20)].join("");
+
 const REPO = "SpineInnovTech/spineworkspace-live";
 const runnerCalls: { op: string; body: any; auth: string | null }[] = [];
 let runnerReplies: Record<string, (body: any) => unknown>;
@@ -152,7 +156,7 @@ describe("authorization and policy", () => {
   it("reads through the runner with its secret and scrubs credentials from results", async () => {
     runnerReplies.read = () => ({
       path: "a.ts",
-      content: "const token = 'ghp_abcdefghijklmnopqrstuvwxyz0123456789';",
+      content: `const token = '${GITHUB_TOKEN_FIXTURE}';`,
     });
     const result = await callTool("file_read", { repo: REPO, ref: "main", path: "a.ts" });
     expect(result.isError).toBe(false);
@@ -418,7 +422,7 @@ describe("delegation and contract evidence tools", () => {
       taskId: body.taskId,
       status: "completed",
       diffSummary: "1 file changed",
-      tokenLeak: "ghp_1234567890abcdefghijklmnop",
+      tokenLeak: GITHUB_TOKEN_FIXTURE,
     });
 
     const discovered = await callTool("agent_discover", {});
@@ -458,7 +462,8 @@ describe("delegation and contract evidence tools", () => {
 
     const result = await callTool("task_result", { taskId });
     expect(result.isError).toBe(false);
-    expect(JSON.stringify(result.structuredContent.result)).not.toContain("ghp_1234567890");
+    expect(result.structuredContent.result.tokenLeak).toBe("[redacted]");
+    expect(JSON.stringify(result.structuredContent.result)).not.toContain(GITHUB_TOKEN_FIXTURE);
 
     const evidence = await callTool("contract_evidence", {
       repo: REPO,
