@@ -416,3 +416,16 @@ export {
   type SharedApplicationId,
   type SwitchTarget,
 } from "./application-switching";
+
+export {
+  ENTITLEMENTS,
+  ROLES,
+  SwitchContextError,
+  resolveSwitchContext,
+  sessionCookieDomain,
+  switchTargetsForActor,
+  type ActorRole,
+  type Entitlement,
+  type GatewayActor,
+  type SwitchContext,
+} from "./switch-context";
