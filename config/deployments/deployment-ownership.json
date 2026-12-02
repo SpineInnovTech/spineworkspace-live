@@ -275,6 +275,22 @@
       "note": "Frozen (ADR-2026-11-26-02): platform.spineworkspace.com is served by the Lovable Platform console (NirmalPrinceJ/archive-to-app-bridge-85) on the same Worker; this app must not be released until it is retired."
     },
     {
+      "id": "agentic-home",
+      "tier": "control-app",
+      "path": "apps/agentic-home",
+      "config": "apps/agentic-home/wrangler.jsonc",
+      "releaseTarget": false,
+      "note": "Worker config only. routes is empty, so ai.spineworkspace.com is not attached. Not a release target."
+    },
+    {
+      "id": "admin",
+      "tier": "control-app",
+      "path": "apps/admin",
+      "config": "apps/admin/wrangler.jsonc",
+      "releaseTarget": false,
+      "note": "Worker config only. routes is empty. admin.spineworkspace.com stays on the live unmanaged services/admin host."
+    },
+    {
       "id": "docs",
       "tier": "site",
       "path": "apps/docs"
@@ -612,15 +628,6 @@
         "reason": "Root orchestration config naming legacy prod, staging and dev Workers; not a registered release target."
       }
     ],
-    "apps": [
-      {
-        "path": "apps/admin",
-        "reason": "Internal admin console app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/agentic-home",
-        "reason": "Agentic AI Workspace (ADR-2026-11-26-05); no deployment configuration or deployer in this repository yet."
-      }
-    ]
+    "apps": []
   }
 }

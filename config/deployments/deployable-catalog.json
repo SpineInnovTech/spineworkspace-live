@@ -235,7 +235,7 @@
         "console.spineworkspace.com"
       ],
       "lifecycle": "gap",
-      "notes": "Internal operator admin console; console.spineworkspace.com currently lacks DNS record."
+      "notes": "Worker config is apps/admin/wrangler.jsonc with no routes and releaseTarget false. console.spineworkspace.com has no DNS record. admin.spineworkspace.com stays on services/admin."
     },
     {
       "id": "runtime-agentic-home",
@@ -248,7 +248,7 @@
         "ai.spineworkspace.com"
       ],
       "lifecycle": "gap",
-      "notes": "Agentic AI Workspace (ADR-2026-11-26-05): Twin, agents, tools, skills, workflows and memory. Established before its surfaces move from apps/web; ai.spineworkspace.com has no route and the app has no One Auth session yet."
+      "notes": "Worker config is apps/agentic-home/wrangler.jsonc with no routes and releaseTarget false. ai.spineworkspace.com is not attached and the app has no One Auth session yet."
     },
     {
       "id": "public-marketing",

@@ -1,0 +1,42 @@
+// Operator Admin Worker config. No custom domain is attached.
+// admin.spineworkspace.com is the live unmanaged services/admin host.
+// This app must not take that hostname from here.
+// releaseTarget stays false in config/deployments/deployment-ownership.json.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spineworkspace-admin-local",
+  "main": ".open-next/worker.js",
+  "keep_names": false,
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
+  "env": {
+    "prod": {
+      "name": "spineworkspace-admin-app",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "IW_GATEWAY_URL": "https://gateway.spineworkspace.com"
+      }
+    },
+    "test": {
+      "name": "spineworkspace-admin-app-test",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [],
+      "vars": {
+        "ENVIRONMENT": "test",
+        "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com"
+      }
+    }
+  }
+}

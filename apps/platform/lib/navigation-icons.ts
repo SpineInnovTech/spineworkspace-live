@@ -33,7 +33,7 @@ const DESTINATION_ICONS: Record<string, Icon> = {
   "capability-manager": Wrench, "mcp-pool": Boxes, "mcp-marketplace": Store, network: Share2,
   assets: Package,
   fabric: Workflow, knowledge: BookOpen, "memory-providers": HardDrive, continuity: RefreshCw,
-  graph: Waypoints,
+  graph: Waypoints, files: FileText, help: BookOpen,
   "pipelines-home": GitBranch, runs: Play, workflows: Workflow, reconciliation: Repeat,
   approvals: CheckCheck, policies: Scale, executions: Activity, audit: ScrollText, traces: Eye,
   observability: Gauge,

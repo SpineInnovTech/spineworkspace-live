@@ -77,12 +77,12 @@
     {
       "id": "platform-control-board",
       "owner": "apps/admin",
-      "reason": "No registered production release target or verified hostname."
+      "reason": "apps/admin/wrangler.jsonc has no routes. No registered production release target or verified hostname."
     },
     {
       "id": "agentic-home",
       "owner": "apps/agentic-home",
-      "reason": "No registered production release target or verified hostname; no One Auth session for ai.spineworkspace.com yet."
+      "reason": "apps/agentic-home/wrangler.jsonc has no routes. No registered production release target or verified hostname; no One Auth session for ai.spineworkspace.com yet."
     }
   ]
 }

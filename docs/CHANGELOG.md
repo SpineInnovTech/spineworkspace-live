@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-01 — Pure Platform presence pass carried onto the gate-fix branch
+
+- The changes from `9b4081df3` are on this branch. Bitbucket refused that commit because the iworg workspace is over its 1 GB limit, so the patch was applied here instead of pushing that SHA.
+- Platform customer-success and technical-operations routes redirect to the workbench. Agentic Home gains read-only presence pages. Admin and Agentic Home have Worker configs with empty routes and `releaseTarget: false`. `admin.spineworkspace.com` stays on the existing admin host.
+- Proof: `pnpm --filter @spineworkspace/agentic-home exec vitest run src/components/agentic-read.test.tsx` — 2 passed. Deployment policy, ownership, and Cloudflare build-binding checks pass. `pnpm install --frozen-lockfile --ignore-scripts` completes.
+- Boundary: does not publish, does not cut over platform.spineworkspace.com, and does not attach admin or One Auth to a shared Worker.
+- Trace: SPINE-OPS
+- Evidence: n/a
+
 ## 2026-12-01 — Required gates typecheck on the Bitbucket main tip
 
 - Gateway context-bundle fixture matches `AuthenticatedProjectionContext.interaction`.

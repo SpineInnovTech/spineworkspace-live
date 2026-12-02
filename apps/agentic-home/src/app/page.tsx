@@ -36,6 +36,15 @@ const NAV = [
   },
 ] as const;
 
+const SURFACES = [
+  { href: "/agents", label: "Agents" },
+  { href: "/models", label: "Models & Routing" },
+  { href: "/tools", label: "Prompts & Tools" },
+  { href: "/skills", label: "Skills" },
+  { href: "/memory", label: "Memory planes" },
+  { href: "/triage", label: "Triage" },
+] as const;
+
 const OODA = [
   ["1 · Observe", "No session is bound."],
   ["2 · Orient", "No account scope is bound."],
@@ -62,6 +71,13 @@ export default function AgenticHomePage() {
           <a href={workbenchHref("/workspace/twin")} className="flex h-8 items-center justify-center rounded-md bg-[#1D4ED8] text-white">
             Open Twin in the Workbench
           </a>
+          <ul className="mt-2">
+            {SURFACES.map((item) => (
+              <li key={item.href}>
+                <a href={item.href} className="flex h-7 items-center rounded px-2 text-slate-700 hover:bg-slate-100">{item.label}</a>
+              </li>
+            ))}
+          </ul>
           {NAV.map((group) => (
             <div key={group.label} className="mt-3">
               <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.label}</p>

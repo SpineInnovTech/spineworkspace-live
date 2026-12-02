@@ -424,6 +424,16 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         binding: "bound",
         description: "Explore admitted entities, relationships and provenance",
       },
+      {
+        id: "files",
+        label: "Files & Media",
+        route: "/context/files",
+        roles: [],
+        surface: "customer-platform",
+        module: "memory-business-context",
+        binding: "unsupported",
+        description: "Binary files and transcripts. Storage is not configured.",
+      },
     ],
   },
   {
@@ -656,6 +666,16 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         binding: "bound",
       },
       { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound", surface: "platform-administration", module: "organization-admin" },
+      {
+        id: "help",
+        label: "Help",
+        route: "/help",
+        roles: [],
+        surface: "platform-administration",
+        module: "organization-admin",
+        binding: "unsupported",
+        description: "Documentation link. Diagnostic export is not configured.",
+      },
     ],
   },
 ];
