@@ -13,6 +13,7 @@
  * runtime.
  */
 export type { GatewayActor } from "@spineworkspace/workbench-config";
+import type { GatewayActor } from "@spineworkspace/workbench-config";
 
 export class GatewayError extends Error {
   constructor(readonly status: number, message: string) {
