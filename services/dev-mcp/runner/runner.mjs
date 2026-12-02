@@ -18,6 +18,9 @@
  *   RUNNER_REPOS         JSON {"owner/name": {"source": "/path/to/clone"}} (required)
  *   RUNNER_BRANCH_PREFIX dev-branch prefix (default dev-mcp/)
  *   GITHUB_TOKEN         optional; enables pull request creation (least privilege: pull requests + contents on allowlisted repos)
+ *   RUNNER_GIT_PROVIDER  "github" (default) or "bitbucket": where pull requests are opened
+ *   BITBUCKET_TOKEN      optional; Bitbucket Cloud access token, or app password with BITBUCKET_USERNAME
+ *   BITBUCKET_USERNAME   optional; with an app password, pull requests use Basic auth instead of Bearer
  *   PORT                 default 8788
  */
 import { spawn } from "node:child_process";
@@ -161,12 +164,24 @@ const tail = (text) => (text.length > MAX_OUTPUT ? `…${text.slice(-MAX_OUTPUT)
 
 const SECRET_PATTERNS = [
   /gh[pousr]_[A-Za-z0-9]{20,}/g,
+  /ATBB[A-Za-z0-9]{10,}/g,
   /github_pat_[A-Za-z0-9_]{20,}/g,
   /sk-or-v1-[A-Za-z0-9]{20,}/g,
   /sk-[A-Za-z0-9_-]{20,}/g,
   /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
   /(https?:\/\/)[^/\s:@]+:[^/\s@]+@/g,
 ];
+/** Bitbucket Cloud workspace/repository slug: two path segments, nothing else. */
+const BITBUCKET_REPO = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+
+/** Bitbucket accepts a workspace/repository access token as Bearer, or an app password as Basic. */
+function bitbucketAuthorization(config) {
+  if (!config.bitbucketToken) return null;
+  if (config.bitbucketUsername)
+    return `Basic ${Buffer.from(`${config.bitbucketUsername}:${config.bitbucketToken}`).toString("base64")}`;
+  return `Bearer ${config.bitbucketToken}`;
+}
+
 function scrubText(text) {
   let clean = text;
   for (const pattern of SECRET_PATTERNS)
@@ -537,9 +552,52 @@ export function createRunner(config) {
       repoSource(repo);
       const name = devBranch(branch);
       const target = checkRef(base);
-      const compareUrl = `https://github.com/${repo}/compare/${encodeURIComponent(target)}...${encodeURIComponent(name)}?expand=1`;
-      if (!config.githubToken)
-        return { created: false, reason: "pr_backend_unavailable", compareUrl };
+      const provider = config.provider === "bitbucket" ? "bitbucket" : "github";
+      const compareUrl =
+        provider === "bitbucket"
+          ? `https://bitbucket.org/${repo}/pull-requests/new?source=${encodeURIComponent(name)}&dest=${encodeURIComponent(target)}`
+          : `https://github.com/${repo}/compare/${encodeURIComponent(target)}...${encodeURIComponent(name)}?expand=1`;
+      if (provider === "bitbucket") {
+        if (!BITBUCKET_REPO.test(repo))
+          fail(403, "repo_not_allowed", "Repository is not a Bitbucket workspace/repository slug");
+        const authorization = bitbucketAuthorization(config);
+        if (!authorization) return { created: false, reason: "pr_backend_unavailable", compareUrl };
+        const response = await fetchImpl(
+          `https://api.bitbucket.org/2.0/repositories/${repo}/pullrequests`,
+          {
+            method: "POST",
+            headers: {
+              authorization,
+              accept: "application/json",
+              "content-type": "application/json",
+              "user-agent": "spine-dev-mcp-runner",
+            },
+            body: JSON.stringify({
+              title,
+              description: body,
+              source: { branch: { name } },
+              destination: { branch: { name: target } },
+              draft: true,
+              close_source_branch: false,
+            }),
+          }
+        );
+        const reply = await response.json().catch(() => ({}));
+        if (!response.ok)
+          fail(
+            response.status === 400 || response.status === 409 ? 409 : 502,
+            "pr_failed",
+            reply?.error?.message || `Bitbucket answered ${response.status}`
+          );
+        return {
+          created: true,
+          provider,
+          number: reply.id,
+          url: reply?.links?.html?.href,
+          draft: reply.draft === true,
+        };
+      }
+      if (!config.githubToken) return { created: false, reason: "pr_backend_unavailable", compareUrl };
       const response = await fetchImpl(`https://api.github.com/repos/${repo}/pulls`, {
         method: "POST",
         headers: {
@@ -557,7 +615,7 @@ export function createRunner(config) {
           "pr_failed",
           reply?.message || `GitHub answered ${response.status}`
         );
-      return { created: true, number: reply.number, url: reply.html_url, draft: reply.draft };
+      return { created: true, provider, number: reply.number, url: reply.html_url, draft: reply.draft };
     },
   };
 
@@ -627,11 +685,28 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(1);
   }
   await mkdir(workspace, { recursive: true });
+  const provider = (process.env.RUNNER_GIT_PROVIDER || "github").toLowerCase();
+  if (provider !== "github" && provider !== "bitbucket") {
+    console.error('RUNNER_GIT_PROVIDER must be "github" or "bitbucket"');
+    process.exit(1);
+  }
   const githubToken = process.env.GITHUB_TOKEN;
-  for (const key of ["RUNNER_SECRET", "GITHUB_TOKEN"]) delete process.env[key];
+  const bitbucketToken = process.env.BITBUCKET_TOKEN;
+  const bitbucketUsername = process.env.BITBUCKET_USERNAME;
+  for (const key of ["RUNNER_SECRET", "GITHUB_TOKEN", "BITBUCKET_TOKEN", "BITBUCKET_USERNAME"])
+    delete process.env[key];
   const port = Number(process.env.PORT || 8788);
   serve(
-    { secret, workspace, repos, branchPrefix: process.env.RUNNER_BRANCH_PREFIX, githubToken },
+    {
+      secret,
+      workspace,
+      repos,
+      branchPrefix: process.env.RUNNER_BRANCH_PREFIX,
+      provider,
+      githubToken,
+      bitbucketToken,
+      bitbucketUsername,
+    },
     port
   );
   console.log(JSON.stringify({ event: "dev_mcp_runner.listening", port }));

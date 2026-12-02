@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-02 — Dev MCP opens Bitbucket pull requests; its deployment state is corrected
+
+- Dev MCP's runner created pull requests only on GitHub (`api.github.com` with `GITHUB_TOKEN`), which contradicts Bitbucket as the canonical source and CI. `RUNNER_GIT_PROVIDER=bitbucket` now opens a draft pull request through the Bitbucket Cloud API with a Bearer access token, or Basic auth when `BITBUCKET_USERNAME` accompanies an app password; `github` stays the default so the mirror flow is unchanged. The repository argument must be a `workspace/repository` slug and is refused otherwise, and `ATBB…` access tokens join the runner's credential scrubber.
+- The "Dev MCP is not deployed" claim was false. `spineworkspace-dev-mcp` has 8 deployments, latest 2026-11-28T09:38Z at 100% traffic, with `DEV_MCP_INGRESS_SECRET`, `OPENROUTER_API_KEY`, `CLOUDFLARE_API_TOKEN` and `SERVICE_SECRET`. The MCP Pool already declares the `DEV_MCP` binding in its top-level, dev, test and prod sections. The registry entry and the deployment-ownership reason now say what is true: no runner (`DEV_RUNNER_URL` empty, `DEV_RUNNER_SECRET` unset) and no ingress, so every runner-backed tool fails closed.
+- All four developer MCP Workers are behind their source: dev-mcp 2026-11-28 (source 2026-12-02), deployment-mcp 2026-11-24 (source 2026-11-26), provider-management-mcp prod 2026-10-23 (source 2026-11-28), integration-management-mcp prod/test 2026-10-25 (source 2026-11-28).
+- Bitbucket cannot be reached from this environment: Infisical holds zero Bitbucket/Atlassian credentials (`dev` 74 names, `prod` 135 names) and the clone's only remotes are GitHub.
+- Proof: dev-mcp `vitest run` 33 passed (2 files), `tsc --noEmit` clean, `node --check runner/runner.mjs` clean; the three new runner cases cover Bitbucket Bearer, Basic plus compare-link fallback, and the slug refusal.
+- Unproven: no Bitbucket request was made (no credential); no tool was invoked through the Pool or an ingress (neither exists); the deployed Worker runs the 2026-11-28 build, not this commit; no deployment or secret was changed.
+- Trace: SPINE-VERIFY, SPINE-SEC
+- Boundary: no deployment, secret, registry state change beyond prose, or Bitbucket/Cloudflare write.
+- Evidence: docs/evidence/2026-12-02/dev-mcp-operational-status.md
+
 ## 2026-11-23 — Connection revocation evidence v1, durable and served by the registry
 
 - `packages/contracts` now defines `connection-revocation-evidence` v1 (`connection-revocation.ts`) with three separate stages. Spine execution is `enabled`, `revocation_pending` or `disabled`. The broker is `connected`, `disconnected` or `unconfirmed`. The provider outcome is `requested`, `broker_reported`, `verified`, `partial`, `unsupported` or `unconfirmed`, with sources `composio_native_revoke`, `composio_revoke_job`, `provider_readback` and `none`. It carries exact timestamps, connection and intent identity, intent version, revocation id, correlation id, `attempts` and `unaccountedAttempts`. Broker and provider counts cover the whole removal across retries (from #840's carried-forward record), so a retry never forgets an account an earlier attempt deleted without a revocation report. `revocationEvidenceViolation()` enforces the invariants: a Composio native REVOKED answer is `broker_reported`, never `verified`; `verified` needs an independent provider readback; `broker_reported` and `unsupported` need every attempt accounted for.

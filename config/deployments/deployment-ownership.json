@@ -528,7 +528,7 @@
       },
       {
         "config": "services/dev-mcp/wrangler.toml",
-        "reason": "Spine Dev MCP: internal Worker behind the MCP Pool (no route). Not yet provisioned; its first deploy, secrets and the Pool's DEV_MCP binding need approval, after which it becomes a release unit."
+        "reason": "Spine Dev MCP: internal Worker behind the MCP Pool (no route, workers_dev false). Deployed 2026-11-28 with DEV_MCP_INGRESS_SECRET, OPENROUTER_API_KEY, CLOUDFLARE_API_TOKEN and SERVICE_SECRET, and the Pool already declares the DEV_MCP binding. Not a release unit yet: no sandboxed runner is configured (DEV_RUNNER_URL is empty, DEV_RUNNER_SECRET unset), so every runner-backed tool fails closed, and no ingress is provisioned."
       },
       {
         "config": "services/folder-watcher/wrangler.toml",

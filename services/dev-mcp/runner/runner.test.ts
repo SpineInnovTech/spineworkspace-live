@@ -222,6 +222,7 @@ describe("runner writes", () => {
     );
     expect(opened.json).toEqual({
       created: true,
+      provider: "github",
       number: 7,
       url: "https://github.com/x/pull/7",
       draft: true,
@@ -232,6 +233,117 @@ describe("runner writes", () => {
       base: "main",
       draft: true,
     });
+  });
+
+  it("opens a Bitbucket Cloud pull request when Bitbucket is the canonical source", async () => {
+    const fetchImpl = vi.fn(async () =>
+      Response.json(
+        {
+          id: 42,
+          draft: true,
+          links: { html: { href: "https://bitbucket.org/iworg/spineworkspace-live/pull-requests/42" } },
+        },
+        { status: 201 }
+      )
+    );
+    const bitbucket = createRunner({
+      secret: SECRET,
+      workspace: join(root, "work"),
+      repos: { "iworg/spineworkspace-live": { source: join(root, "clone") } },
+      provider: "bitbucket",
+      bitbucketToken: "bitbucket-access-token",
+      fetchImpl,
+    });
+    const opened = await bitbucket.handle(
+      "pr_create",
+      {
+        repo: "iworg/spineworkspace-live",
+        branch: "dev-mcp/greeting",
+        base: "main",
+        title: "Greeting",
+        body: "Proposed change",
+      },
+      `Bearer ${SECRET}`
+    );
+    expect(opened.json).toEqual({
+      created: true,
+      provider: "bitbucket",
+      number: 42,
+      url: "https://bitbucket.org/iworg/spineworkspace-live/pull-requests/42",
+      draft: true,
+    });
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.bitbucket.org/2.0/repositories/iworg/spineworkspace-live/pullrequests");
+    expect(init.headers).toMatchObject({
+      authorization: "Bearer bitbucket-access-token",
+      accept: "application/json",
+    });
+    expect(JSON.parse(String(init.body))).toEqual({
+      title: "Greeting",
+      description: "Proposed change",
+      source: { branch: { name: "dev-mcp/greeting" } },
+      destination: { branch: { name: "main" } },
+      draft: true,
+      close_source_branch: false,
+    });
+  });
+
+  it("uses Basic auth for a Bitbucket app password and reports a compare link without one", async () => {
+    const fetchImpl = vi.fn(async () => Response.json({ id: 7, draft: false }, { status: 201 }));
+    const withPassword = createRunner({
+      secret: SECRET,
+      workspace: join(root, "work"),
+      repos: { "iworg/spineworkspace-live": { source: join(root, "clone") } },
+      provider: "bitbucket",
+      bitbucketUsername: "nirmal",
+      bitbucketToken: "app-password",
+      fetchImpl,
+    });
+    await withPassword.handle(
+      "pr_create",
+      { repo: "iworg/spineworkspace-live", branch: "dev-mcp/greeting", base: "main", title: "t", body: "b" },
+      `Bearer ${SECRET}`
+    );
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.headers).toMatchObject({
+      authorization: `Basic ${Buffer.from("nirmal:app-password").toString("base64")}`,
+    });
+
+    const withoutToken = createRunner({
+      secret: SECRET,
+      workspace: join(root, "work"),
+      repos: { "iworg/spineworkspace-live": { source: join(root, "clone") } },
+      provider: "bitbucket",
+      fetchImpl,
+    });
+    const unopened = await withoutToken.handle(
+      "pr_create",
+      { repo: "iworg/spineworkspace-live", branch: "dev-mcp/greeting", base: "main", title: "t", body: "b" },
+      `Bearer ${SECRET}`
+    );
+    expect(unopened.json).toMatchObject({
+      created: false,
+      reason: "pr_backend_unavailable",
+      compareUrl: "https://bitbucket.org/iworg/spineworkspace-live/pull-requests/new?source=dev-mcp%2Fgreeting&dest=main",
+    });
+  });
+
+  it("refuses a Bitbucket repository that is not a workspace/repository slug", async () => {
+    const bitbucket = createRunner({
+      secret: SECRET,
+      workspace: join(root, "work"),
+      repos: { "../../etc/passwd": { source: join(root, "clone") } },
+      provider: "bitbucket",
+      bitbucketToken: "bitbucket-access-token",
+      fetchImpl: vi.fn(),
+    });
+    const refused = await bitbucket.handle(
+      "pr_create",
+      { repo: "../../etc/passwd", branch: "dev-mcp/greeting", base: "main", title: "t", body: "b" },
+      `Bearer ${SECRET}`
+    );
+    expect(refused.status).toBe(403);
+    expect(refused.json.error).toBe("repo_not_allowed");
   });
 });
 
