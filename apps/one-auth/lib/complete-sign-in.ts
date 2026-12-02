@@ -41,7 +41,7 @@ export async function completeSignIn(input: CompleteSignInInput): Promise<SignIn
 
   let context;
   try {
-    context = resolveSwitchContext({ userId: actor.userId, tenantId: actor.tenantId, role: actor.role, entitlements: actor.entitlements });
+    context = resolveSwitchContext(actor);
   } catch (error) {
     return {
       kind: "forbidden",
@@ -51,7 +51,7 @@ export async function completeSignIn(input: CompleteSignInInput): Promise<SignIn
   }
 
   const issuedAt = nowSeconds();
-  const credentialExpiresAt = typeof actor.credentialExpiresAt === "number" ? actor.credentialExpiresAt : issuedAt + 15 * 60;
+  const credentialExpiresAt = typeof actor.credential_expires_at === "number" ? actor.credential_expires_at : issuedAt + 15 * 60;
   if (credentialExpiresAt <= issuedAt) return { kind: "unauthenticated", status: 401, reason: "the credential is already expired" };
 
   const state: SessionState = {

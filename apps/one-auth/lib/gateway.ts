@@ -6,14 +6,13 @@
  * verifier in the identity app would be a second authority, which is exactly what the architecture forbids.
  */
 
-export interface GatewayActor {
-  userId: string;
-  tenantId?: string | null;
-  role?: string | null;
-  entitlements?: readonly string[] | null;
-  /** Epoch seconds at which the presented credential stops being valid, when the Gateway knows it. */
-  credentialExpiresAt?: number | null;
-}
+/**
+ * The Gateway's actor response as it is actually issued by GET /api/v1/workbench/actor:
+ * `actor_id`, `actor_type`, `tenant_id`, `workspace_id`, `roles`. Declared once, in
+ * `@spineworkspace/workbench-config`; this alias exists only so the client is typed without importing the package at
+ * runtime.
+ */
+export type { GatewayActor } from "@spineworkspace/workbench-config";
 
 export class GatewayError extends Error {
   constructor(readonly status: number, message: string) {
@@ -43,10 +42,10 @@ export async function resolveActor(token: string, options: ResolveActorOptions =
     });
     if (response.status === 401 || response.status === 403) throw new GatewayError(response.status, "credential not accepted");
     if (!response.ok) throw new GatewayError(response.status, `gateway returned ${response.status}`);
-    const body = (await response.json()) as Partial<GatewayActor> & { actor?: Partial<GatewayActor> };
-    const actor = body.actor ?? body;
-    if (!actor?.userId) throw new GatewayError(502, "gateway returned no actor");
-    return actor as GatewayActor;
+    const body = (await response.json()) as Record<string, unknown> & { actor?: Record<string, unknown> };
+    const actor = (body.actor ?? body) as Record<string, unknown>;
+    if (typeof actor?.actor_id !== "string" || !actor.actor_id) throw new GatewayError(502, "gateway returned no actor");
+    return actor as never;
   } finally {
     clearTimeout(timer);
   }

@@ -11,10 +11,10 @@ describe("gateway actor resolution", () => {
       gatewayOrigin: "https://gateway.test.spineworkspace.com",
       fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
         calls.push(new Request(input as string, init));
-        return json({ userId: "u1", tenantId: "t1", role: "lead", entitlements: [] });
+        return json({ actor_id: "u1", actor_type: "human", tenant_id: "t1", workspace_id: "ws1", roles: ["lead"] });
       }) as typeof fetch,
     });
-    expect(actor).toMatchObject({ userId: "u1", tenantId: "t1" });
+    expect(actor).toMatchObject({ actor_id: "u1", tenant_id: "t1", roles: ["lead"] });
     expect(calls[0].url).toBe("https://gateway.test.spineworkspace.com/api/v1/workbench/actor");
     expect(calls[0].headers.get("authorization")).toBe("Bearer tok_1");
   });

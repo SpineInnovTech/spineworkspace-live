@@ -6,7 +6,7 @@ import { sessionCodec, SESSION_COOKIE } from "./session";
 const SECRET = "test-secret-at-least-16-chars";
 const codec = sessionCodec({ IW_ONBOARDING_SECRET: SECRET });
 const NOW = 1_800_000_000;
-const actor = { userId: "user_1", tenantId: "tenant_acme", role: "lead", entitlements: ["spine-fabric"], credentialExpiresAt: NOW + 600 };
+const actor = { actor_id: "user_1", actor_type: "human", tenant_id: "tenant_acme", workspace_id: "ws_1", roles: ["lead"], entitlements: ["spine-fabric"], credential_expires_at: NOW + 600 } as const;
 
 const base = {
   cookieName: SESSION_COOKIE,
@@ -41,19 +41,19 @@ describe("complete sign in", () => {
   });
 
   it("refuses an actor with no tenant or an unknown role, without setting a cookie", async () => {
-    const noTenant = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, tenantId: null }) });
+    const noTenant = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, tenant_id: null }) });
     expect(noTenant).toMatchObject({ kind: "forbidden", status: 403 });
-    const badRole = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, role: "superuser" }) });
+    const badRole = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, roles: ["superuser"] }) });
     expect(badRole).toMatchObject({ kind: "forbidden", status: 403 });
   });
 
   it("refuses an already expired credential", async () => {
-    const outcome = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, credentialExpiresAt: NOW - 1 }) });
+    const outcome = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, credential_expires_at: NOW - 1 }) });
     expect(outcome).toMatchObject({ kind: "unauthenticated", status: 401, reason: "the credential is already expired" });
   });
 
   it("never extends the session beyond the credential lifetime", async () => {
-    const outcome = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, credentialExpiresAt: NOW + 120 }) });
+    const outcome = await completeSignIn({ ...base, token: "tok", resolveActor: async () => ({ ...actor, credential_expires_at: NOW + 120 }) });
     if (outcome.kind !== "established") throw new Error("expected a session");
     const decoded = await codec.decode(outcome.cookie.value, "tok", NOW);
     expect(decoded!.expiresAt).toBe(NOW + 120);
