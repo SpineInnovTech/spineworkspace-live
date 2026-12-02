@@ -1,5 +1,20 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-12-02 Adaptive Spine propagation and infrastructure context
+
+**Proven locally** for idempotent tenant propagation (a replay returns the same state and
+provenance), shallow attribute merge inside a namespace, normalised namespace ownership, a guarded
+version insert that survives concurrent connectors, parent-chained adaptive hashes, and a Gateway
+boundary that drops raw payloads and refuses secret-shaped propagation attributes. 222 `spine-schema`
+tests, 15 `schema-ai` tests, 422 `pipeline` tests and 13 `onboarding-schema` tests pass; the storage
+suite runs 4/4 against a disposable local PostgreSQL 17.12. **Verified against a real readback** for
+one Worker: `spineworkspace-hermes` deployment `3b26d866` became 9 `Asset` entities and 8
+`depends_on` edges through the admitted intake path; replay inserted 0 edges and 0 versions, and
+`readContextGraph` returned 9 nodes / 8 edges with tenant isolation intact. **Blocked** for canonical
+landing: no Bitbucket credential exists in Infisical `dev`/`prod` (five names, all 404), HTTPS and SSH
+both refuse, so this is on the GitHub mirror only. Nothing is deployed and no authenticated journey
+was run. [Evidence](evidence/2026-12-02/adaptive-infrastructure-context.md)
+
 ## 2026-12-02 Verification attestations — commit-proof sequencing debt
 
 **In progress** for the engineering record of six commits pushed on `feat/verification-attestations`

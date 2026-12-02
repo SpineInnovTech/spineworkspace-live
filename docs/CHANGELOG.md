@@ -1,5 +1,44 @@
 # Changelog
 
+## 2026-12-02 — Adaptive Spine propagation semantics, an ingestion boundary, and infrastructure as context
+
+- **Propagation is idempotent.** `propagateDataAndAdaptTenantSchema()` returns the same state — same
+  `schemaVersion`, same provenance — when a delivery changes nothing structural. `attributes` merge as
+  a shallow patch instead of replacing what an earlier observation established, and namespace
+  ownership is enforced on the normalised key, so `" Cloudflare "` can no longer open a second
+  namespace beside `cloudflare`.
+- **The version journal stops fabricating versions.** `services/schema-ai` inserts with a guarded
+  `INSERT … SELECT … WHERE max(version) = expected`, so two connectors racing no longer surface
+  `UNIQUE constraint failed` to the caller. Adaptive hashes include the parent hash, so a deliberate
+  `A → B → A` appends rather than colliding with historical `A`. Adaptive metadata is stored inside
+  `schema_json`; the public record shape is unchanged.
+- **Raw payloads cannot reach the schema journal.** `POST /api/v1/onboarding/schema` with
+  `action: "propagate"` now drops unknown keys (payloads, samples, record arrays), bounds attribute
+  keys and values, and refuses a secret-shaped string attribute with `400 propagation_invalid`.
+- **The deployed estate is context.** New `services/pipeline/src/infrastructure/observation.ts` maps
+  a provider readback to canonical `Asset` records (`service`, `worker`, `mcp_server`, `integration`,
+  `agent`) plus `depends_on` edges, with deterministic identity so replay is a replay. A deployment is
+  an attribute of the Asset and a timeline event — no per-provider root type was invented.
+  `CanonicalSpineWriter.upsertRelationship()` inserts an edge only when no identical current edge
+  exists.
+- Proof:
+  - `pnpm --filter @spineworkspace/spine-schema test` — 222/222 pass (4 new propagation tests);
+  - `pnpm --filter @spineworkspace/schema-ai test` — 15/15 pass (2 new journal tests);
+  - `pnpm --filter @spineworkspace/pipeline test` — 422 passed, 246 skipped, 0 failed;
+  - `vitest run src/infrastructure/observation.test.ts` — 8/8;
+  - `vitest run src/infrastructure/observation.postgres.test.ts` on a disposable local PostgreSQL 17.12 — 4/4;
+  - `vitest run src/onboarding-schema.test.ts` — 13/13;
+  - typechecks clean for `spine-schema`, `schema-ai` and `pipeline`; Gateway `tsc` keeps only its 2 known errors and adds none.
+- Observed, not deployed: `spineworkspace-hermes` deployment `3b26d866` serves version `c5495e39` at
+  100% with 18 bindings, 2 secret bindings and 8 service dependencies. Pushed through the canonical
+  path it became 9 `Asset` entities and 8 `depends_on` edges; a replay added 0 edges and 0 versions,
+  and `readContextGraph` read back 9 nodes / 8 edges.
+- Boundary: no deploy, migration or secret change; no governed execution or authenticated journey; the
+  infrastructure mapping has no scheduled producer yet; Bitbucket landing remains blocked — no
+  Bitbucket credential exists in the vault, so this is on the GitHub mirror only.
+- Trace: SPINE-SCHEMA → SPINE-OPS
+- Evidence: docs/evidence/2026-12-02/adaptive-infrastructure-context.md
+
 ## 2026-12-02 — Evidence attestations, credential registry completion, runtime binding inventory
 
 - **Attestations.** `scripts/verification/attestation.mjs` maps a verification report onto the six
