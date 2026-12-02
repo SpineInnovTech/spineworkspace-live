@@ -41,3 +41,29 @@ being echoed back. This is the open-redirect guard for the whole estate's sign-i
 (`next`, `react`, `@spineworkspace/session`) were never linked. Tests run against workspace sources through
 `vitest.config.mts`. Treat the app as compiled-by-test, not built, until an install and `build:cf:test` run somewhere
 that has pnpm.
+
+## Cross-application handoff (`packages/session/src/handoff.ts`)
+
+One application cannot validate another's session: `packages/session` binds each cookie to the credential's SHA-256, so
+the destination needs a credential the Gateway will accept. The handoff contract carries a **reference**, never a
+credential, and never a bearer in a URL.
+
+| Property | Implementation |
+| --- | --- |
+| Lifetime | 60 s default, and never beyond the credential's own expiry (`min(now+60, credentialExpiresAt)`) |
+| Audience | exact origin, regex-constrained to `https://<label>.spineworkspace.com`; compared as an exact string |
+| Single use | `DELETE ... RETURNING` in one D1 statement, so two concurrent redemptions cannot both succeed |
+| Reference | 32 random bytes, hex — no actor, tenant or token encoded in it |
+| Human only | `subject: "human"`; a host credential is refused at issue and at redemption |
+| Failure | every refusal throws a typed `HandoffError`; nothing degrades to a default tenant |
+| Storage | operational D1 (`auth_handoffs`, migration 285) — no new database or Worker |
+
+11 tests cover expiry, replay, concurrent redemption, wrong destination, wrong audience, unknown reference, non-human
+subject, credential expiry at issue and at redemption, and tenant binding to the record rather than the caller.
+
+### The gap the contract cannot close
+
+A valid reference does not by itself give the destination a usable credential. Redemption yields
+`{actorId, tenantId, workspaceId}`; the credential must arrive through Clerk's supported multi-domain mechanism or an
+approved server-side exchange. Until one of those is configured, the handoff is a **correct contract with no credential
+transport** - stated rather than papered over.
