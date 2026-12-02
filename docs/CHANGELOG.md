@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-02 — Documentation registered as an independent build target; Platform Console stays frozen
+
+- **Documentation is now a real Workers Builds target.** `apps/docs` gains a `wrangler.jsonc`
+  (`spineworkspace-docs` on `docs.spineworkspace.com`, `spineworkspace-docs-test` with no route), an
+  OpenNext config, `build:cf:test` / `build:cf:prod`, the `@opennextjs/cloudflare` and `wrangler`
+  devDeps every OpenNext unit declares, two build bindings scoped to `apps/docs/**`, an owned
+  `releaseTarget: true` unit, and a `docs` entry in the release plan's `SERVICES`. Bindings go 68 → 70.
+- **Platform Console is deliberately not registered.** Its unit is `releaseTarget: false` under
+  ADR-2026-11-26-02 because `platform.spineworkspace.com` is served by the Lovable console on the same
+  Worker. A Workers Builds binding would upload a competing artifact on every `main` push. The "7/7"
+  objective is 6/7 in source with the seventh blocked on retiring that console.
+- **The lockfile was already stale on `main`.** `pnpm install --lockfile-only` on a clean `HEAD`
+  changes 197/12 lines before any of these edits; the committed regeneration is 276/13, so ~80 lines
+  are the docs devDeps and the rest is pre-existing drift. `pnpm install --frozen-lockfile` passes.
+- Proof:
+  - `node scripts/validate/check-deployment-ownership.mjs` — exit 0;
+  - `node --test scripts/release/frontend-targets.test.mjs` — 5/5;
+  - `node --test scripts/release/circleci-release-plan.test.mjs` — 79/79;
+  - `pnpm install --frozen-lockfile` — exit 0 (4.1 s);
+  - `pnpm --filter @spineworkspace/docs exec opennextjs-cloudflare --version` — 1.20.14;
+  - `node scripts/validate/check-evidence.mjs` — clean.
+- Boundary: nothing deployed, no route or DNS changed, no build executed — only the tool resolves for
+  docs. `GET /workers/domains` returns 401 with the approved token, so host → Worker attachment was
+  not verified; HTTP status on the ten hosts identifies no owner. `check-cloudflare-build-bindings.mjs`
+  exits 1 on a pre-existing defect that reproduces with these changes stashed.
+- Trace: SPINE-OPS → SPINE-DEV-PROFILE
+- Evidence: docs/evidence/2026-12-02/docs-build-target-and-platform-freeze.md
+
 ## 2026-12-02 — Handoff references are bound to a credential and revalidated at redemption
 
 - **The reference is bound to the credential.** `packages/session/src/handoff.ts` now carries

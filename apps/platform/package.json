@@ -8,6 +8,7 @@
     "start": "next start -p 3002",
     "test": "vitest run --config vitest.config.mts",
     "typecheck": "tsc --noEmit",
+    "build:cf:test": "opennextjs-cloudflare build --env test",
     "build:cf:prod": "opennextjs-cloudflare build --env prod"
   },
   "dependencies": {

@@ -1,5 +1,17 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-12-02 Documentation build target; Platform Console freeze
+
+**Proven locally** for the Documentation application's independent release: a Worker config for
+`docs.spineworkspace.com`, an OpenNext config, build scripts, two Workers Builds bindings scoped to
+`apps/docs/**`, an owned release target and a release-plan entry — with `check-deployment-ownership`
+exiting 0, `frontend-targets` 5/5, the release plan 79/79 and `pnpm install --frozen-lockfile` passing.
+**Deliberately not done** for the Platform Console: ADR-2026-11-26-02 freezes its Worker while
+`platform.spineworkspace.com` is served by the Lovable console, so it keeps zero build bindings and the
+"seven of seven" objective is six of seven in source. **Not verified** for the live estate:
+`GET /workers/domains` answers 401 with the approved token, so host → Worker attachment is unread, and
+nothing was deployed, routed or built. [Evidence](evidence/2026-12-02/docs-build-target-and-platform-freeze.md)
+
 ## 2026-12-02 Handoff credential binding and redemption revalidation
 
 **Proven locally** for the cross-application handoff contract: the reference is bound to the

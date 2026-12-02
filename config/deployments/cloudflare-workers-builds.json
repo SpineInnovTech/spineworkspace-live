@@ -1382,6 +1382,46 @@
         ".node-version",
         "scripts/**"
       ]
+    },
+    {
+      "worker": "spineworkspace-docs-test",
+      "service": "docs",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/docs build:cf:test",
+      "deployCommand": "pnpm --filter @spineworkspace/docs exec opennextjs-cloudflare deploy --env test",
+      "pathIncludes": [
+        "apps/docs/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-docs",
+      "service": "docs",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/docs build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/docs exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/docs/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
     }
   ]
 }
