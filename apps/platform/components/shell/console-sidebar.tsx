@@ -150,7 +150,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
                   <Link href={destination.route} title={destination.description} onClick={onClose} aria-current={current ? "page" : undefined} className={`${item} ${current ? `${selected} ${marker}` : idle}`}>
                     <ItemIcon className="size-4 shrink-0" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate">{destination.label}</span>
-                    {lockedForMember && destination.adminOnly ? <span className="shrink-0 text-muted-foreground" title="Organization owners and admins only"><Lock className="size-3.5" aria-hidden="true" /><span className="sr-only">Organization owners and admins only</span></span> : null}
+                    {lockedForMember && destination.adminOnly ? <span className="shrink-0 text-muted-foreground"><Lock className="size-3.5" aria-hidden="true" /><span className="sr-only">Organization owners and admins only</span></span> : null}
                     {destination.binding !== "bound" ? <span className="inline-flex size-1.5 shrink-0 rounded-full border border-current opacity-60" title={destination.binding === "contract" ? "Binding not verified" : "Unsupported"}><span className="sr-only">{destination.binding === "contract" ? "Binding not verified" : "Unsupported"}</span></span> : null}
                     {current ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
                   </Link>
