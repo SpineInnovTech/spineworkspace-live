@@ -24,7 +24,7 @@ field is proven; this report shows evidence, not claims.
 | AI Agentic Home | `apps/agentic-home` | — | 94 | 20 | 19 | 55 | 5 | 5 | 84 | 58 |
 | ADM Platform Admin | `apps/admin` | — | 119 | 4 | 0 | 115 | 81 | 0 | 38 | 0 |
 | DOC Documentation | `apps/docs` | — | 102 | 4 | 0 | 98 | 17 | 0 | 85 | 0 |
-| WB Human Workbench | `independent domain repositories` | `apps/web` | 403 | 0 | 0 | 107 | 0 | 89 | 18 | 18 |
+| WB Human Workbench | `independent domain repositories` | `apps/web` | 403 | 17 | 0 | 94 | 0 | 89 | 18 | 18 |
 | **All** | | | **1159** | | | | | | | |
 
 Plus 20 shared shell components, 24 screen states and 12 cross-application journeys.
@@ -228,7 +228,7 @@ Plus 20 shared shell components, 24 screen states and 12 cross-application journ
 | Group | Screens | Design | Route | Contract | Evidence |
 | --- | ---: | --- | --- | --- | --- |
 | Home | 8 | missing | elsewhere | unspecified | apps/web: `/workspace/home` |
-| My Work | 8 | missing | elsewhere | unspecified | apps/web: `/workspace/my-work` `/workspace/inbox` `/workspace/tasks` `/workspace/queue` `/workspace/approvals` `/workspace/notifications` |
+| My Work | 8 | missing / frozen | elsewhere | unspecified | `uxpilot:Y3YNXuzQ1MiNydcBOOXR`; apps/web: `/workspace/my-work` `/workspace/inbox` `/workspace/tasks` `/workspace/queue` `/workspace/approvals` `/workspace/notifications` |
 | Work Management | 5 | missing | elsewhere | unspecified | apps/web: `/workspace/tasks` |
 | Activity | 4 | missing | elsewhere | unspecified | apps/web: `/workspace/recent-work` `/workspace/recents` `/workspace/favorites` |
 | Communications | 11 | missing | elsewhere | unspecified | apps/web: `/workspace/communications` `/workspace/communications/email` `/workspace/communications/calendar` `/workspace/communications/meetings` `/workspace/communications/calls` `/workspace/communications/chat` |
@@ -238,32 +238,32 @@ Plus 20 shared shell components, 24 screen states and 12 cross-application journ
 | Application Mode | 9 | missing | elsewhere | unspecified | apps/web: `/workspace/work/[...view]` |
 | Canvas Mode | 10 | missing | elsewhere | unspecified | apps/web: `/workspace/templates` |
 | Collaboration | 6 | missing | absent | unspecified | — |
-| Twin | 6 | missing | elsewhere | unspecified | apps/web: `/workspace/twin` |
-| Governed Actions | 6 | missing | elsewhere | specified | apps/web: `/workspace/approvals`; PL33 |
+| Twin | 6 | frozen | elsewhere | unspecified | `uxpilot:v3h5HYQXKtipB5HRrIju`; apps/web: `/workspace/twin` |
+| Governed Actions | 6 | frozen | elsewhere | specified | `uxpilot:Y3YNXuzQ1MiNydcBOOXR`; apps/web: `/workspace/approvals`; PL33 |
 | Continuity | 4 | missing | absent | specified | PL28 |
 | Settings | 7 | missing | elsewhere | unspecified | apps/web: `/workspace/settings` `/workspace/profile` |
 
 ### Domain screens
 
-| Domain | Screens | Repository | Design | Route |
-| --- | ---: | --- | --- | --- |
-| D01 Executive & Strategy | 19 | not yet verified | external | external |
-| D02 Sales & Pipeline | 23 | not yet verified | external | external |
-| D03 Revenue Operations | 21 | not yet verified | external | external |
-| D04 Account Success & Technical Account Management | 37 | `NirmalPrinceJ/account-success` | external | external |
-| D05 Customer Support | 20 | not yet verified | external | external |
-| D06 Marketing & Demand Generation | 21 | not yet verified | external | external |
-| D07 Finance & Billing | 22 | not yet verified | external | external |
-| D08 Operations & Process — Business Operations | 27 | not yet verified | external | external |
-| D09 Product & Adoption | 21 | not yet verified | external | external |
-| D10 Engineering & Delivery | 23 | not yet verified | external | external |
-| D11 People & Talent | 19 | not yet verified | external | external |
-| D12 Legal & Compliance | 21 | not yet verified | external | external |
-| D13 Platform & Administration | 22 | not yet verified | external | external |
+| Domain | Screens | Repository | Screens with a frozen design | Domain designs (screen not mapped) | Route |
+| --- | ---: | --- | --- | --- | --- |
+| D01 Executive & Strategy | 19 | not yet verified | — | — | external |
+| D02 Sales & Pipeline | 23 | not yet verified | — | — | external |
+| D03 Revenue Operations | 21 | not yet verified | — | — | external |
+| D04 Account Success & Technical Account Management | 37 | `NirmalPrinceJ/account-success` | Account Success Today (`uxpilot:8mafgf14gKSMdBApglol`), Account Portfolio (`uxpilot:xmKEqErAP84mbb9kW44U`), Account360 (`uxpilot:1hEox8EMr4iiyKMcoEtK`), Technical Account Overview (`uxpilot:5RR0plcgaay6wfIKbSkj`) | — | external |
+| D05 Customer Support | 20 | not yet verified | — | — | external |
+| D06 Marketing & Demand Generation | 21 | not yet verified | — | — | external |
+| D07 Finance & Billing | 22 | not yet verified | — | — | external |
+| D08 Operations & Process — Business Operations | 27 | not yet verified | — | `uxpilot:DoV5LdNyde7Fca5qPzSi` `uxpilot:xN2T5koGyenWvXaw7EvD` | external |
+| D09 Product & Adoption | 21 | not yet verified | — | — | external |
+| D10 Engineering & Delivery | 23 | not yet verified | — | — | external |
+| D11 People & Talent | 19 | not yet verified | — | — | external |
+| D12 Legal & Compliance | 21 | not yet verified | — | — | external |
+| D13 Platform & Administration | 22 | not yet verified | — | — | external |
 
 ## Shared application shell
 
-Target `packages/app-shell`; designs `PLT-HOME-003`. The freeze's "04 — Shared Application Shell" note specifies the topbar, application switcher, Live Gateway indicator, actor and tenant context, collapsible sidebar and status bar; organization and workspace selector, universal search, command palette, notifications, inspector slot and breadcrumbs are marked not yet designed.
+Target `packages/app-shell`; designs `PLT-HOME-003`, `uxpilot:quQ9rzRdoxGGaks9cwTY`. The freeze's "04 — Shared Application Shell" note specifies the topbar, application switcher, Live Gateway indicator, actor and tenant context, collapsible sidebar and status bar; organization and workspace selector, universal search, command palette, notifications, inspector slot and breadcrumbs are marked not yet designed.
 
 `SHELL-WORKSPACE-HOME`, `SHELL-APPLICATION-SWITCHER`, `SHELL-DOMAIN-SWITCHER`, `SHELL-ORGANIZATION-SWITCHER`, `SHELL-WORKSPACE-SWITCHER`, `SHELL-ACCOUNT-SELECTOR`, `SHELL-GLOBAL-SEARCH`, `SHELL-COMMAND-PALETTE`, `SHELL-NOTIFICATIONS`, `SHELL-UNIVERSAL-INBOX`, `SHELL-APPROVALS-CENTER`, `SHELL-ACTIVITY-CENTER`, `SHELL-TWIN-INSPECTOR`, `SHELL-CONTEXT-INSPECTOR`, `SHELL-USER-PROFILE`, `SHELL-PERSONAL-SETTINGS`, `SHELL-HELP-CENTER`, `SHELL-ACCESS-DENIED`, `SHELL-SESSION-MANAGEMENT`, `SHELL-CONNECTION-STATUS`
 

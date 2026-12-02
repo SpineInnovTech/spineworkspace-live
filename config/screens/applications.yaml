@@ -49,7 +49,7 @@ applications:
     implementedToday: apps/web          # legacy shared workbench, retiring; Account Success lives in NirmalPrinceJ/account-success
 
 # UX Pilot designs of record that are not in the exported freeze (docs/design/master-design-freeze/), added to
-# page Pm8OPC1phTS2h0BRASEg on 2026-12-02.
+# page Pm8OPC1phTS2h0BRASEg on 2026-12-02 (89 designs: 69 active, 20 archived variants).
 designAdditions:
   - id: uxpilot:KhfWWAUxoMteAZSZ4iRA
     name: Memory Stores
@@ -67,10 +67,20 @@ designAdditions:
     name: Chat Design
   - id: uxpilot:Ty0JpdHKGZthVX8YkmIi
     name: React App
+  # 12 — Human Workbench Foundation, D04 Account Success & TAM, D08 Business Operations (reused designs)
+  - {id: uxpilot:quQ9rzRdoxGGaks9cwTY, code: WB-SHELL-001, name: Shared Workbench Shell}
+  - {id: uxpilot:Y3YNXuzQ1MiNydcBOOXR, code: WB-WRK-007, name: Approval Inbox}
+  - {id: uxpilot:v3h5HYQXKtipB5HRrIju, code: WB-TWN-005, name: Twin Proposal}
+  - {id: uxpilot:8mafgf14gKSMdBApglol, code: CS-001, name: Customer Success Today}
+  - {id: uxpilot:xmKEqErAP84mbb9kW44U, code: CS-003, name: Account Portfolio}
+  - {id: uxpilot:1hEox8EMr4iiyKMcoEtK, code: CS-004, name: Account360}
+  - {id: uxpilot:5RR0plcgaay6wfIKbSkj, code: CS-027, name: Technical Account Overview}
+  - {id: uxpilot:DoV5LdNyde7Fca5qPzSi, code: OPS-001, name: Operations Today}
+  - {id: uxpilot:xN2T5koGyenWvXaw7EvD, code: OPS-002, name: Operations Command Center}
 
 shell:
   target: packages/app-shell
-  designs: [PLT-HOME-003]
+  designs: [PLT-HOME-003, uxpilot:quQ9rzRdoxGGaks9cwTY]
   note: >-
     The freeze's "04 — Shared Application Shell" note specifies the topbar, application switcher, Live Gateway
     indicator, actor and tenant context, collapsible sidebar and status bar; organization and workspace selector,

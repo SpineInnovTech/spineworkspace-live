@@ -186,7 +186,14 @@ export function loadRegistry(root = ROOT) {
       }
     }
     for (const domain of doc.domains ?? []) {
+      const where = `WB / ${domain.code}`;
+      checkDesigns(where, domain.designs ?? []);
+      for (const [name, list] of Object.entries(domain.screenDesigns ?? {})) {
+        if (!domain.screens.includes(name)) errors.push(`${where}: screenDesigns names unknown screen ${name}`);
+        checkDesigns(where, list);
+      }
       for (const name of domain.screens) {
+        const designs = domain.screenDesigns?.[name] ?? [];
         addScreen({
           id: `WB-${domain.code}-${slug(name)}`,
           name,
@@ -194,8 +201,9 @@ export function loadRegistry(root = ROOT) {
           group: `${domain.code} ${domain.name}`,
           domain: domain.code,
           repository: domain.repository ?? null,
-          designs: [],
-          design: "external",
+          domainDesigns: domain.designs ?? [],
+          designs,
+          design: designs.length ? "frozen" : "external",
           candidates: [],
           routes: [],
           targetRoute: null,
@@ -274,12 +282,14 @@ export function renderReport(reg) {
       groupTable(common, out);
       out("### Domain screens");
       out();
-      out("| Domain | Screens | Repository | Design | Route |");
-      out("| --- | ---: | --- | --- | --- |");
+      out("| Domain | Screens | Repository | Screens with a frozen design | Domain designs (screen not mapped) | Route |");
+      out("| --- | ---: | --- | --- | --- | --- |");
       const domains = [...new Set(list.filter((s) => s.domain).map((s) => s.group))];
       for (const d of domains) {
         const ds = list.filter((s) => s.group === d);
-        out(`| ${d} | ${ds.length} | ${ds[0].repository ? `\`${ds[0].repository}\`` : "not yet verified"} | external | external |`);
+        const mapped = ds.filter((s) => s.design === "frozen").map((s) => `${s.name} (${s.designs.map((x) => `\`${x}\``).join(" ")})`);
+        const domainDesigns = ds[0].domainDesigns.map((x) => `\`${x}\``).join(" ");
+        out(`| ${d} | ${ds.length} | ${ds[0].repository ? `\`${ds[0].repository}\`` : "not yet verified"} | ${mapped.join(", ") || "—"} | ${domainDesigns || "—"} | external |`);
       }
       out();
       continue;

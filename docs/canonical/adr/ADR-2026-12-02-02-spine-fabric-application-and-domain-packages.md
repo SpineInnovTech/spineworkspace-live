@@ -101,4 +101,11 @@ them through Marketing and the Product Marketplace.
   Fabric's design of record; its shell note gains Spine Fabric in the application switcher.
 - Deployment: `apps/spine-fabric` and `apps/one-auth` need Worker names, hosts and deployment-ownership entries.
   Nothing deploys and no DNS changes without founder approval.
+- **One design system for every customer application** (founder, 2026-12-02): primary `#0176D3` (hover `#0B5CAB`),
+  navy `#032D60`, ice blue `#EAF4FF`, canvas `#F5F7FA`, white `#FFFFFF`, Inter, applied through tokens only. The
+  shared app shell (plan step 5) puts these into `@spineworkspace/design-system` and supersedes the palette in
+  `docs/canonical/UI-UX-REFERENCE-GUIDE.md` (blue `#00A1E0`, navy `#0F172A`). The UX Pilot freeze's token note still
+  says canvas `#F3F6F9`; the founder's later value `#F5F7FA` is the one implemented.
+- Screens are tracked in the Master Screen Registry (`config/screens/`, report `docs/frontend/screen-registry.md`),
+  which cites the UX Pilot design of record, the page that serves each screen today and its page contract.
 - Execution order: `docs/plans/2026-12-02-pure-platform-completion.md`, "Re-baselined steps".
