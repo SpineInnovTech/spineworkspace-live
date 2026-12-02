@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
-import { FRONTEND_ORDER, FRONTEND_TARGETS, hostsFor, missingTargets, ownerOf, targetsPresent } from "./frontend-targets.mjs";
+import { FRONTEND_ORDER, FRONTEND_TARGETS, PRODUCT_TARGETS, hostsFor, missingTargets, ownerOf, targetsPresent } from "./frontend-targets.mjs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 
-test("all seven applications are declared", () => {
-  assert.deepEqual(FRONTEND_ORDER, ["marketing", "web", "agentic-home", "platform", "admin", "docs", "one-auth"]);
+test("the canonical seven product applications are declared, plus the Human Workbench during migration", () => {
+  assert.deepEqual(PRODUCT_TARGETS, ["marketing", "agentic-home", "platform", "admin", "spine-fabric", "docs", "one-auth"]);
+  assert.equal(PRODUCT_TARGETS.length, 7);
+  assert.deepEqual(FRONTEND_ORDER, ["marketing", "web", "agentic-home", "platform", "admin", "spine-fabric", "docs", "one-auth"]);
+  assert.equal(FRONTEND_TARGETS.web.migration, true, "apps/web stays deployable while work moves to domain repos");
   for (const target of FRONTEND_ORDER) {
     const entry = FRONTEND_TARGETS[target];
     assert.ok(entry.app.startsWith("apps/"), target + " app dir");
@@ -58,7 +61,7 @@ test("targets without an app directory or config are reported, not dropped", () 
   const present = targetsPresent(fs, ROOT);
   const missing = missingTargets(fs, ROOT);
   assert.equal(new Set([...present, ...missing]).size, FRONTEND_ORDER.length);
-  for (const target of ["marketing", "web", "platform", "admin", "agentic-home"]) {
+  for (const target of ["marketing", "web", "platform", "admin", "agentic-home", "spine-fabric"]) {
     assert.ok(present.includes(target), target + " should be present");
   }
   assert.ok(missing.includes("one-auth"), "one-auth has no app directory yet and must be reported");

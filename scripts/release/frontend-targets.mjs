@@ -17,6 +17,10 @@ export const FRONTEND_TARGETS = {
   web: {
     app: "apps/web",
     worker: "spineworkspace-web",
+    // Human Workbench: not one of the seven product applications, but must stay deployable on its own while its
+    // responsibilities move to domain repositories. Migration target, released independently like the rest.
+    role: "human-workbench",
+    migration: true,
     host: "app.spineworkspace.com",
     hosts: ["app.spineworkspace.com"],
     bindings: [
@@ -76,6 +80,18 @@ export const FRONTEND_TARGETS = {
     hosts: ["docs.spineworkspace.com"],
     bindings: [],
   },
+  "spine-fabric": {
+    app: "apps/spine-fabric",
+    worker: "spineworkspace-fabric",
+    host: "fabric.spineworkspace.com",
+    hosts: ["fabric.spineworkspace.com"],
+    bindings: [
+      ["GATEWAY", "service"],
+      ["NEON_AUTH_URL", "plain_text"],
+      ["NEXT_PUBLIC_NEON_AUTH_URL", "plain_text"],
+      ["AUTH_COOKIE_DOMAIN", "plain_text"],
+    ],
+  },
   "one-auth": {
     app: "apps/one-auth",
     worker: "spineworkspace-one-auth",
@@ -90,7 +106,19 @@ export const FRONTEND_TARGETS = {
 };
 
 /** Deterministic order for release plans and CI matrices. */
-export const FRONTEND_ORDER = ["marketing", "web", "agentic-home", "platform", "admin", "docs", "one-auth"];
+export const FRONTEND_ORDER = [
+  "marketing",
+  "web",
+  "agentic-home",
+  "platform",
+  "admin",
+  "spine-fabric",
+  "docs",
+  "one-auth",
+];
+
+/** The seven product applications: everything except the Human Workbench migration target. */
+export const PRODUCT_TARGETS = FRONTEND_ORDER.filter((target) => !FRONTEND_TARGETS[target].migration);
 
 /** The Worker that owns a hostname, per the registry. Independence means exactly one owner per host. */
 export function ownerOf(host) {

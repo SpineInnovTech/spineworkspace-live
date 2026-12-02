@@ -281,6 +281,13 @@
       "releaseTarget": true
     },
     {
+      "id": "spine-fabric",
+      "tier": "workbench",
+      "path": "apps/spine-fabric",
+      "config": "apps/spine-fabric/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
       "id": "platform",
       "tier": "control-app",
       "path": "apps/platform",
@@ -690,11 +697,6 @@
         "reason": "Root orchestration config naming legacy prod, staging and dev Workers; not a registered release target."
       }
     ],
-    "apps": [
-      {
-        "path": "apps/spine-fabric",
-        "reason": "Designed customer app (28 modules, 9 areas) with no Worker configuration and no host attachment; not one of the seven independent frontend targets until a release unit exists."
-      }
-    ]
+    "apps": []
   }
 }
