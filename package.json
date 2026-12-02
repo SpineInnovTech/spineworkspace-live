@@ -120,6 +120,8 @@
     "local:inventory": "node scripts/local-verify/inventory.mjs > docs/local-verification/component-inventory.json",
     "check:product-surfaces": "node scripts/product-surfaces/ownership.mjs",
     "test:product-surfaces": "node --experimental-strip-types --test scripts/product-surfaces/*.test.mjs scripts/design-system/*.test.mjs",
+    "check:screen-registry": "node scripts/screens/registry.mjs",
+    "test:screen-registry": "node --test scripts/screens/*.test.mjs",
     "design-system:export": "node scripts/design-system/export.mjs export",
     "design-system:verify": "node scripts/design-system/export.mjs verify",
     "mcp:agents": "node scripts/mcp/render-agent-configs.mjs",

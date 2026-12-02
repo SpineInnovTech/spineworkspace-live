@@ -1,0 +1,70 @@
+# Human Workbench — independent domain repositories, on one reusable Workbench foundation. Application Mode and
+# Canvas Mode operate on the same authorized context. Common screens are served today by the legacy shared
+# workbench in apps/web (retiring); domain screens live in each domain repository and are not verifiable from
+# this repository. D04 Account Success & TAM and D08 Business Operations are the first priorities; existing
+# detailed Workbench designs are preserved, not regenerated (UX Pilot page "Spine Workspace — Human Workbench").
+application: WB
+implementedIn: apps/web
+groups:
+  - name: Home
+    screens: [Workspace Home, Today, Priority Work, Recent Activity, Quick Actions, Key Context, Goals Progress, Spine Insights]
+    routes: [/workspace/home]
+  - name: My Work
+    screens: [My Work Overview, My Inbox, My Tasks, My Queue, Assigned Work, Follow-ups, Approvals, Notifications]
+    routes: [/workspace/my-work, /workspace/inbox, /workspace/tasks, /workspace/queue, /workspace/approvals, /workspace/notifications]
+  - name: Work Management
+    screens: [Task Details, Create Task, Task Board, Task Timeline, Recurring Tasks]
+    routes: [/workspace/tasks]
+  - name: Activity
+    screens: [Recent Work, Activity Feed, Work History, Favorites]
+    routes: [/workspace/recent-work, /workspace/recents, /workspace/favorites]
+  - name: Communications
+    screens: [Communications Home, Email Inbox, Email Thread, Compose Email, Calendar, Meetings, Meeting Details, Meeting Preparation, Meeting Notes, Calls, Chat]
+    routes: [/workspace/communications, /workspace/communications/email, /workspace/communications/calendar, /workspace/communications/meetings, /workspace/communications/calls, /workspace/communications/chat]
+  - name: Personal
+    screens: [Personal Dashboard, Notes, Note Editor, Knowledge Base, Brainstorming, Bookmarks, Personal Documents]
+    routes: [/workspace/personal, /workspace/personal/notes, /workspace/personal/knowledge, /workspace/personal/brainstorming, /workspace/personal/bookmarks]
+  - name: Goals & Objectives
+    screens: [Goals Overview, Objectives, Key Results, KPIs, Metrics, Target vs Actual, Goal Details, Progress Reviews]
+    contracts: [PL39]
+  - name: Business Context
+    screens: [Context Overview, Accounts, Account360, Entity360, Stakeholders, Relationships, Business Signals, Business Timeline]
+    routes: ["/workspace/accounts/[accountId]", /workspace/work]
+  - name: Application Mode
+    screens: [Dashboard View, Table View, Detail View, Kanban View, Calendar View, Timeline View, Chart View, Form View, Graph View]
+    routes: ["/workspace/work/[...view]"]
+  - name: Canvas Mode
+    screens: [Canvas Home, Documents, Pages, Subpages, Canvas Editor, Templates, Connected Tables, Formulas, Live Context Blocks, Capability Buttons]
+    routes: [/workspace/templates]
+  - name: Collaboration
+    screens: [Comments, Mentions, Sharing, Document History, Decisions, Collaborative Review]
+  - name: Twin
+    screens: [Inline Twin, Contextual Inspector, Suggestions, Proposals, Proposal Details, Source Evidence]
+    routes: [/workspace/twin]
+  - name: Governed Actions
+    screens: [Action Composer, Execution Plan, Approval Review, Execution Status, Readback, Verified Outcome]
+    routes: [/workspace/approvals]
+    contracts: [PL33]
+  - name: Continuity
+    screens: [Resume Work, Work Checkpoints, Session History, Cross-host Context]
+    contracts: [PL28]
+  - name: Settings
+    screens: [Profile, Preferences, Customization, Navigation Settings, Dashboard Settings, Subscription, Connected Applications]
+    routes: [/workspace/settings, /workspace/profile]
+
+# Domain-specific screens (296). IDs follow the founder's form WB-<domain>-<SCREEN>. Repositories: Account Success
+# is NirmalPrinceJ/account-success (frozen during the YC demo); the others are not yet verified from here.
+domains:
+  - {code: D01, name: Executive & Strategy, screens: [Executive Overview, Business Performance, Strategic Objectives, OKR Portfolio, Organization Scorecard, Leadership Dashboard, Financial Performance, Revenue Intelligence, Customer Intelligence, Operational Performance, Market Intelligence, Strategic Initiatives, Business Risks, Decision Register, Board Reporting, Business Reviews, Scenario Planning, Cross-functional Dependencies, Executive Business Context]}
+  - {code: D02, name: Sales & Pipeline, screens: [Sales Today, Pipeline Overview, Accounts, Contacts, Leads, Prospects, Opportunities, Opportunity Details, Deals, Deal Room, Sales Forecast, Forecast Details, Territory Management, Quota Performance, Sales Activities, Meetings, Account Plans, Stakeholders, Competitive Intelligence, Deal Risks, Win/Loss Analysis, Sales Plays, Sales Business Context]}
+  - {code: D03, name: Revenue Operations, screens: [Revenue Overview, Revenue Funnel, Lifecycle Overview, Pipeline Health, Forecast Consolidation, Revenue Attribution, Lead Routing, Lead-to-Cash, Quote-to-Cash, Bookings, ARR & MRR, Revenue Waterfall, Revenue Leakage, Renewal Pipeline, Expansion Pipeline, Revenue Data Quality, CRM Hygiene, Territory & Capacity, Compensation Tracking, Revenue Analytics, Revenue Business Context]}
+  - {code: D04, name: Account Success & Technical Account Management, repository: NirmalPrinceJ/account-success, screens: [Account Success Today, Account Portfolio, Account360, Customer Health, Health Score Details, Customer Lifecycle, Onboarding Tracker, Success Plans, Success Plan Details, Customer Goals, Product Adoption, Usage Analytics, Value Realization, Customer Outcomes, Stakeholders, Relationship Map, Executive Sponsors, Customer Sentiment, Risk Register, Escalations, Support Overview, Renewals, Expansion Opportunities, QBR Workspace, EBR Workspace, Customer Meetings, Technical Account Overview, Technical Architecture, Integration Landscape, Environment Inventory, Technical Health, Technical Debt, Technical Roadmap, Technical Recommendations, Incident History, Change Management, Customer Business Context]}
+  - {code: D05, name: Customer Support, screens: [Support Today, Case Queue, Case Details, Ticket Board, SLA Dashboard, SLA Breaches, Customer Escalations, Priority Incidents, Incident Details, Problem Management, Root Cause Analysis, Knowledge Articles, Resolution Library, Customer Communications, Support Capacity, Agent Performance, CSAT, Support Trends, Defect Escalations, Support Business Context]}
+  - {code: D06, name: Marketing & Demand Generation, screens: [Marketing Overview, Campaign Portfolio, Campaign Details, Marketing Calendar, Audience Segments, Demand Generation, Lead Performance, Lead Scoring, Marketing Funnel, Content Calendar, Content Library, Channel Performance, Campaign Attribution, Marketing Spend, Campaign ROI, Website Performance, Events & Webinars, Brand Intelligence, Market Research, Competitive Intelligence, Marketing Business Context]}
+  - {code: D07, name: Finance & Billing, screens: [Finance Overview, Financial Scorecard, Revenue, Expenses, Cash Flow, Profit & Loss, Accounts Receivable, Accounts Payable, Invoice Directory, Invoice Details, Payment Tracking, Billing Operations, Subscriptions, Recurring Revenue, Budget Planning, Budget vs Actual, Financial Forecast, Cost Centers, Project Profitability, Collections, Financial Risks, Finance Business Context]}
+  - {code: D08, name: Operations & Process — Business Operations, screens: [Business Operations Overview, Business Intelligence, Operational Scorecard, Cross-functional Performance, Process Directory, Process Details, Process Maps, Process Performance, Operational KPIs, Projects, Project Details, Programs, Portfolio Management, Resource Allocation, Capacity Planning, Operational Bottlenecks, Dependency Map, Workflow Performance, Service Delivery, Engagement Management, Milestones, Utilization, Operational Risks, Vendor Management, Operational Decisions, Continuous Improvement, Operations Business Context]}
+  - {code: D09, name: Product & Adoption, screens: [Product Overview, Product Portfolio, Product Roadmap, Feature Directory, Feature Details, Feature Requests, Customer Feedback, Product Analytics, Adoption Overview, Feature Adoption, Usage Trends, User Cohorts, Activation Funnel, Retention Analysis, Product Experiments, Product Releases, Product Health, Product Issues, Opportunity Backlog, Product Objectives, Product Business Context]}
+  - {code: D10, name: Engineering & Delivery, screens: [Engineering Overview, Project Portfolio, Engineering Backlog, Issue Details, Sprint Planning, Sprint Board, Delivery Timeline, Release Management, Deployment Overview, Repository Overview, Pull Requests, Code Review Queue, CI/CD Pipeline, Build History, Architecture Inventory, Service Dependencies, Technical Debt, Engineering Incidents, Reliability Dashboard, Security Findings, Engineering Capacity, Delivery Metrics, Engineering Business Context]}
+  - {code: D11, name: People & Talent, screens: [People Overview, Employee Directory, Employee Details, Organization Chart, Team Directory, Workforce Planning, Recruitment Pipeline, Candidate Details, Hiring Plans, Employee Onboarding, Employee Offboarding, Performance Goals, Performance Reviews, Learning & Development, Skills Inventory, Employee Engagement, Retention Indicators, People Analytics, People Business Context]}
+  - {code: D12, name: Legal & Compliance, screens: [Legal Overview, Contract Directory, Contract Details, Contract Lifecycle, Contract Renewals, Legal Requests, Obligation Register, Compliance Dashboard, Regulatory Requirements, Policy Directory, Policy Reviews, Risk Register, Risk Assessments, Audit Planning, Audit Evidence, Legal Matters, Vendor Compliance, Privacy Requests, Remediation Plans, Compliance Calendar, Legal Business Context]}
+  - {code: D13, name: Platform & Administration, screens: [IT Operations Overview, Application Inventory, Application Details, Integration Portfolio, Integration Dependencies, Enterprise Architecture, Technology Landscape, Service Catalog, Service Health, Identity Overview, Access Requests, Access Reviews, IT Asset Inventory, Vendor Inventory, Technology Costs, License Management, Security Posture, Change Requests, Incident Overview, Infrastructure Dependencies, Technology Roadmap, IT Business Context]}
