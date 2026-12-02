@@ -13,12 +13,14 @@ import FabricModulePage, { generateStaticParams } from "./[module]/page";
 const page = async (slug: string) => renderToStaticMarkup(await FabricModulePage({ params: Promise.resolve({ module: slug }) }));
 
 describe("Spine Fabric pages", () => {
-  it("opens Fabric Home in the shared shell, signed out, with every module one click away", () => {
+  it("opens Fabric Home in the shared shell, signed out, on the PLT-SFS-001 store overview", () => {
     const html = renderToStaticMarkup(<FabricHomePage />);
     expect(html).toContain('data-shell-application="spine-fabric"');
     expect(html).toMatch(/href="\/" aria-current="page"[^>]*>Spine Fabric<\/a>/);
     expect(html).toContain("Not signed in");
     expect(html).toContain("Sign in through One Auth to load your organization");
+    expect(html).toContain("Spine Fabric Store Overview");
+    expect(html).toContain("Storage modules");
     for (const name of ["Entity Store", "Event Store", "Organization Memory", "Data Governance"]) expect(html).toContain(name);
   });
 

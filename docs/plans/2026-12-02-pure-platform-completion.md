@@ -88,6 +88,7 @@ is a port of its UX Pilot design of record.
 | 5 | Done | `@spineworkspace/app-shell` with the `workspace` appearance; Agentic Home is the first consumer. Spine Fabric and the Console adopt it in steps 6 and 7. |
 | — | Done | ADR-2026-12-02-03: six experience packages as boundaries, D01–D13 domain identity; product packages publish privately under `@integratewise` once release builds exist. |
 | 6a | Done | `apps/spine-fabric` on the shared shell, 28 module routes matching the registry, signed-out state. Next: 6b ports the UX Pilot screens; 6c redirects the Console's context pages once Spine Fabric is deployed. |
+| 6b | Done (`PLT-SFS-001`) | Fabric Home is the Store Overview from UX Pilot `PLT-SFS-001`: twelve store cards, consumption, freshness, processing health, data quality and the inspector. Backends follow ADR-2026-09-15-01 (conversational memory on D1, cache on KV) instead of the design's retired CouchDB and Redis; no figure, share or status renders without a verified session. Next: the remaining 14 `PLT-SFS-*` screens in `config/screens/fab.yaml`. |
 
 Found during step 3, for later steps:
 - `app/(shell)/govern/approvals/page.tsx` still returns 404 to members. ADR-2026-12-02-01 decision 6 lets members see the queue; step 6 fixes this together with the admin-only decision card.
