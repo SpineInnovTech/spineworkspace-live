@@ -125,7 +125,8 @@
     "mcp:agents": "node scripts/mcp/render-agent-configs.mjs",
     "mcp:agents:check": "node scripts/mcp/render-agent-configs.mjs --check",
     "mcp:agents:probe": "node scripts/mcp/render-agent-configs.mjs --check --probe",
-    "check:external-coverage": "node scripts/validate/check-external-coverage.mjs --check"
+    "check:external-coverage": "node scripts/validate/check-external-coverage.mjs --check",
+    "test:verification-attestation": "node --test scripts/verification/attestation.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
