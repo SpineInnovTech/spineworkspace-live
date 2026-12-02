@@ -66,7 +66,8 @@ export function buildAttestation({
 } = {}) {
   if (!report || typeof report !== "object") throw new Error("A verification report is required");
   if (!SCOPE_LEVEL[report.scope]) throw new Error(`Unknown verification scope: ${report.scope}`);
-  if (!/^[a-z0-9][a-z0-9_-]*$/u.test(packageId ?? "")) throw new Error(`Invalid package id: ${packageId}`);
+  if (!/^[a-z0-9][a-z0-9_-]*$/u.test(packageId ?? ""))
+    throw new Error(`Invalid package id: ${packageId}`);
   if (!PROFILES.includes(profile)) throw new Error(`Unknown profile: ${profile}`);
   if (!observedAt) throw new Error("The report carries no observation time");
   if (report.status !== "passed") {
@@ -82,20 +83,26 @@ export function buildAttestation({
   for (const claim of claims) {
     if (!PREDICATES[claim.predicate]) throw new Error(`Unknown predicate: ${claim.predicate}`);
     if (!authenticated) {
-      throw new Error(`Predicate ${claim.predicate} needs an authenticated journey, which this report does not record`);
+      throw new Error(
+        `Predicate ${claim.predicate} needs an authenticated journey, which this report does not record`
+      );
     }
     if (!Array.isArray(claim.evidenceRefs) || claim.evidenceRefs.length === 0) {
       throw new Error(`Predicate ${claim.predicate} needs at least one evidence reference`);
     }
     if (claim.profile && claim.profile !== profile) {
-      throw new Error(`Predicate ${claim.predicate} was evidenced for ${claim.profile}, not ${profile}`);
+      throw new Error(
+        `Predicate ${claim.predicate} was evidenced for ${claim.profile}, not ${profile}`
+      );
     }
     predicates.push({ predicate: claim.predicate, evidenceRefs: [...claim.evidenceRefs] });
   }
 
   // Authentication is the ceiling this module can observe on its own; binding,
   // execution and operational proof come from reports that record them explicitly.
-  const reported = Number.isInteger(report.highestObservedLevel) ? Math.min(Math.max(report.highestObservedLevel, 3), 6) : 3;
+  const reported = Number.isInteger(report.highestObservedLevel)
+    ? Math.min(Math.max(report.highestObservedLevel, 3), 6)
+    : 3;
   const level = authenticated ? reported : baseLevel;
   const attestation = {
     version: "spine-attestation.v1",
@@ -109,7 +116,9 @@ export function buildAttestation({
     sourceCommit: report.sourceCommit ?? null,
     workingTree: report.workingTree ?? "unknown",
     reportStatus: report.status,
-    reportDigest: `sha256:${createHash("sha256").update(JSON.stringify(report.steps ?? [])).digest("hex")}`,
+    reportDigest: `sha256:${createHash("sha256")
+      .update(JSON.stringify(report.steps ?? []))
+      .digest("hex")}`,
     observedAt: iso(observedAt),
     expiresAt: iso(new Date(observedAt).getTime() + ttlHours * 3600_000),
     // Anything the report could not establish is carried forward, not dropped.
@@ -125,7 +134,8 @@ export function buildAttestation({
 
 export function validateAttestation(attestation) {
   if (attestation?.version !== "spine-attestation.v1") throw new Error("Not a spine attestation");
-  if (!PROFILES.includes(attestation.profile)) throw new Error(`Unknown profile: ${attestation.profile}`);
+  if (!PROFILES.includes(attestation.profile))
+    throw new Error(`Unknown profile: ${attestation.profile}`);
   if (!LEVELS[attestation.level]) throw new Error(`Unknown level: ${attestation.level}`);
   if (!SCOPE_LEVEL[attestation.scope]) throw new Error(`Unknown scope: ${attestation.scope}`);
   for (const predicate of attestation.predicates ?? []) {
@@ -133,9 +143,15 @@ export function validateAttestation(attestation) {
   }
   const expiry = Date.parse(attestation.expiresAt);
   if (!Number.isFinite(expiry)) throw new Error("Attestation has no valid expiry");
-  if (expiry <= Date.parse(attestation.observedAt)) throw new Error("Attestation expires before it was observed");
-  if (attestation.level >= 3 && !(attestation.notEstablished?.authenticatedJourney === "verified" ||
-    attestation.notEstablished?.authenticatedJourney === "passed")) {
+  if (expiry <= Date.parse(attestation.observedAt))
+    throw new Error("Attestation expires before it was observed");
+  if (
+    attestation.level >= 3 &&
+    !(
+      attestation.notEstablished?.authenticatedJourney === "verified" ||
+      attestation.notEstablished?.authenticatedJourney === "passed"
+    )
+  ) {
     throw new Error("Level 3 or above requires a verified authenticated journey");
   }
   assertNoSecrets(attestation);

@@ -14,14 +14,14 @@ committed. Values stay in Infisical and in the Workers secrets store.
 
 ## Counts
 
-| Set                                   | Count |
-| ------------------------------------- | ----- |
-| Declared in repository configuration  | 147   |
-| Present in Infisical `prod`           | 135   |
-| Registered in `infra/secrets/registry.yaml` | 23    |
-| Infisical `dev`                       | 74    |
-| Infisical `staging`                   | 0     |
-| Infisical `test`                      | 404 — path not found |
+| Set                                         | Count                |
+| ------------------------------------------- | -------------------- |
+| Declared in repository configuration        | 147                  |
+| Present in Infisical `prod`                 | 135                  |
+| Registered in `infra/secrets/registry.yaml` | 23                   |
+| Infisical `dev`                             | 74                   |
+| Infisical `staging`                         | 0                    |
+| Infisical `test`                            | 404 — path not found |
 
 The declared count is inflated: the wrangler extraction also catches non-secret `vars`
 keys and a few nested object names. Treat the lists below as the actionable subset.
