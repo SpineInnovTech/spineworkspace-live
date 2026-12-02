@@ -228,15 +228,40 @@ export function createRunner(config) {
     return ref;
   }
   // ---- source providers (Bitbucket canonical, GitHub mirror) ----------------
-  function sourceProviderName() {
-    if (config.sourceProvider) return config.sourceProvider;
-    if (config.bitbucketAccessToken || config.bitbucketApiToken) return "bitbucket";
-    if (config.githubToken) return "github";
-    return "bitbucket";
+  // Canonical repositories are Bitbucket. A repository is only ever treated as a
+  // GitHub mirror when it is explicitly listed as one; there is no silent
+  // fallback, because a canonical write redirected to the mirror would land in
+  // the wrong authority and look like success.
+  function isMirrorRepo(repo) {
+    return (config.mirrorRepos ?? []).includes(repo);
   }
 
-  function sourceProvider() {
-    return resolveSourceProvider({ name: sourceProviderName(), config, fetchImpl });
+  function sourceProviderFor(repo) {
+    if (repo && isMirrorRepo(repo)) {
+      if (!config.githubToken)
+        fail(
+          409,
+          "mirror_credential_missing",
+          `${repo} is a GitHub mirror and GITHUB_TOKEN is not configured`
+        );
+      return resolveSourceProvider({ name: "github", config, fetchImpl });
+    }
+    // Canonical path. DEV_SOURCE_PROVIDER may name the canonical provider, but a
+    // missing Bitbucket credential is a refusal, never a redirect.
+    const name = config.sourceProvider === "github" ? "github" : "bitbucket";
+    if (name === "github")
+      fail(
+        409,
+        "provider_not_canonical",
+        "GitHub is not the canonical source; set DEV_SOURCE_PROVIDER=bitbucket or list the repository as a mirror"
+      );
+    if (!config.bitbucketAccessToken && !config.bitbucketApiToken)
+      fail(
+        409,
+        "bitbucket_credential_missing",
+        "Canonical repository operations require Bitbucket authorization; this runner will not fall back to GitHub"
+      );
+    return resolveSourceProvider({ name, config, fetchImpl });
   }
 
   function compareUrlFor(provider, repo, target, source) {
@@ -594,7 +619,7 @@ export function createRunner(config) {
       repoSource(repo);
       const name = devBranch(branch);
       const target = checkRef(base);
-      const provider = sourceProvider();
+      const provider = sourceProviderFor(repo);
       const compareUrl = compareUrlFor(provider.name, repo, target, name);
       try {
         const result = await provider.openPullRequest({
@@ -617,15 +642,19 @@ export function createRunner(config) {
     },
     async pipelines_list({ repo, query }) {
       repoSource(repo);
-      return sourceProvider().listPipelines({ repo, query: checkQuery(query) });
+      return sourceProviderFor(repo).listPipelines({ repo, query: checkQuery(query) });
     },
     async pipeline_get({ repo, uuid, steps }) {
       repoSource(repo);
-      return sourceProvider().getPipeline({ repo, uuid: checkUuid(uuid), steps: Boolean(steps) });
+      return sourceProviderFor(repo).getPipeline({
+        repo,
+        uuid: checkUuid(uuid),
+        steps: Boolean(steps),
+      });
     },
     async pipeline_log({ repo, uuid, step }) {
       repoSource(repo);
-      const provider = sourceProvider();
+      const provider = sourceProviderFor(repo);
       if (typeof provider.getStepLog !== "function")
         fail(501, "unsupported", `${provider.name} does not expose pipeline logs`);
       return {
@@ -634,7 +663,7 @@ export function createRunner(config) {
     },
     async pipeline_trigger({ repo, ref, selector, variables }) {
       repoSource(repo);
-      const provider = sourceProvider();
+      const provider = sourceProviderFor(repo);
       if (provider.role !== "canonical")
         fail(
           409,
@@ -725,6 +754,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     bitbucketApiToken: process.env.BITBUCKET_API_TOKEN || undefined,
     bitbucketUsername: process.env.BITBUCKET_USERNAME || undefined,
     bitbucketWorkspace: process.env.BITBUCKET_WORKSPACE || undefined,
+    // Explicit mirror allowlist: "owner/name,owner/name". Nothing is a mirror by default.
+    mirrorRepos: (process.env.RUNNER_MIRROR_REPOS || "")
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean),
   };
   for (const key of [
     "RUNNER_SECRET",
@@ -734,6 +768,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     "BITBUCKET_USERNAME",
     "BITBUCKET_WORKSPACE",
     "DEV_SOURCE_PROVIDER",
+    "RUNNER_MIRROR_REPOS",
   ])
     delete process.env[key];
   const port = Number(process.env.PORT || 8788);

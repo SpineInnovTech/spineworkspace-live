@@ -85,6 +85,14 @@ Runner environment:
 - `RUNNER_WORKSPACE`
 - `RUNNER_REPOS`, as JSON: `{"owner/name": {"source": "/path/to/clone"}}`
 - `RUNNER_BRANCH_PREFIX`
+- **Source providers.** Bitbucket is canonical; GitHub is the mirror. Canonical repository
+  operations (`pr_create`, `pipelines_*`, `pipeline_trigger`) require a Bitbucket credential and
+  **fail closed** when it is absent — they never fall back to GitHub. A repository is treated as a
+  GitHub mirror only when it is listed in `RUNNER_MIRROR_REPOS`, and a mirror may open distribution
+  pull requests and read build status but cannot trigger delivery.
+  Configuration: `DEV_SOURCE_PROVIDER` (bitbucket default), `BITBUCKET_ACCESS_TOKEN` or
+  `BITBUCKET_API_TOKEN` + `BITBUCKET_USERNAME`, `BITBUCKET_WORKSPACE`, `RUNNER_MIRROR_REPOS`.
+  App Passwords are deprecated and unsupported.
 - `GITHUB_TOKEN`: a fine-grained token or GitHub App installation token limited to the
   allowlisted repositories, with Contents (read and write) and Pull requests (read and write)
 - `PORT`
