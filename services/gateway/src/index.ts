@@ -161,6 +161,7 @@ import { handleGovernanceConsoleGateway } from "./governance-console";
 import { handleControlConsoleGateway } from "./control-console";
 import { handleContextGraphGateway } from "./context-graph";
 import { handleOperationsServicesGateway } from "./operations-services";
+import { handleRuntimeManifestGateway } from "./runtime-manifest";
 import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
@@ -3885,6 +3886,16 @@ const handler = {
         tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
       }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/operations/runtime-manifest") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleRuntimeManifestGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      });
       return withAllowlistedCors(result, request, allowedOrigins);
     }
 

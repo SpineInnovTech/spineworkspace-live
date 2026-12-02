@@ -58,7 +58,9 @@ export default async function ServiceManagerPage() {
 
         <p className="max-w-4xl rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
           Generated from <code className="text-foreground">services/*/wrangler.toml</code>, deployment ownership and
-          the MCP registry. Health, deployed version, logs and metrics stay unverified until the Gateway serves{" "}
+          the MCP registry. Every row sits on the first rung of the availability ladder — declared → discovered →
+          deployed → bound → authenticated → executable → verified — and health, deployed version, logs and metrics
+          stay unverified until the Gateway serves{" "}
           <code className="text-foreground">GET /api/v1/operations/services</code>; this page will not guess them.
         </p>
 
@@ -73,6 +75,7 @@ export default async function ServiceManagerPage() {
                 <th scope="col" className="h-9 px-3 font-medium">Bindings</th>
                 <th scope="col" className="h-9 px-3 font-medium">Release</th>
                 <th scope="col" className="h-9 px-3 font-medium">MCP registry</th>
+                <th scope="col" className="h-9 px-3 font-medium">Availability</th>
                 <th scope="col" className="h-9 px-3 font-medium">Runtime</th>
               </tr>
             </thead>
@@ -91,6 +94,7 @@ export default async function ServiceManagerPage() {
                     <span className="block text-[10px] text-muted-foreground">{service.ownershipNote}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{service.mcpRegistryState ?? "—"}</td>
+                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">Declared</td>
                   <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">Unverified</td>
                 </tr>
               ))}
