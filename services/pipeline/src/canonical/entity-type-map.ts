@@ -333,6 +333,15 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Asset",
     inherits_from: [],
   },
+  // Provider resource classes (D1, KV, R2, queues, Durable Objects, workflows,
+  // Vectorize, Hyperdrive, AI Gateway, Cloud Run, Neon, repositories, Composio,
+  // Agent Registry, MCP Pool, Model Gateway, observability) share one source
+  // type. `resource_kind` on the record keeps the specific class; the canonical
+  // root stays Asset, so no provider gets a schema of its own.
+  infra_resource: {
+    canonical_type: "Asset",
+    inherits_from: [],
+  },
 
   // ── Product domain (Canon 6.1 §4.8) ──
   product: {

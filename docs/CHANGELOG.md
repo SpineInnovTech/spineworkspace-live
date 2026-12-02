@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-02 — Gateway release closure and the whole observed estate as context
+
+- **Both release-blocking Gateway type errors are cleared.** `39695d981`'s test-literal fix is taken
+  as-is; its `index.ts` fix called `resolveWorkspaceScope()` before that `const` is declared in the
+  same handler, so it would have turned a type error into a temporal-dead-zone failure. The platform
+  closure authority now derives the workspace with `findTenantPrimaryWorkspaceId(env.DB, authority.tenantId)`
+  — the rule the handler already uses — because `AuthorityOk` carries no workspace. Gateway
+  `tsc --noEmit` is clean and 1798 tests pass.
+- **Infrastructure mapping covers the estate, not one Worker.** 23 resource kinds; provider resource
+  classes (D1, KV, R2, queues, Durable Objects, workflows, Vectorize, Hyperdrive, AI Gateway, Cloud
+  Run, Neon, repositories, Composio, Agent Registry, MCP Pool, Model Gateway, observability) share the
+  single `infra_resource` source type resolving to canonical `Asset`. `environment` and `owner`
+  (`part_of`) are first-class; `bindings` become `uses` edges with a `mechanism` while `dependencies`
+  stay `depends_on`; `verification: declared | observed | executed` separates repository intent, a
+  provider readback and an operation that actually ran, and `executed` without an `executionRef` is
+  refused. `computeDrift()` records desired-vs-observed mismatches instead of assuming health.
+- **Measured estate.** The approved token reads 148 platform resources across nine classes — 57
+  Workers, 10 D1, 19 KV, 30 queues, 2 Vectorize, 2 Hyperdrive, 22 Durable Objects, 3 workflows, 3 AI
+  gateways — and is refused R2 with `403`. The 103 platform-prefixed resources with 127 candidate
+  bindings persisted as 103 `Asset` entities and 115 `uses` edges (12 unmatched bindings dropped,
+  not claimed); `readContextGraph` returned its documented 100-node bound with `truncated: true` and a
+  foreign tenant saw nothing.
+- Proof:
+  - `pnpm --filter @spineworkspace/gateway typecheck` — 0 errors (was 2);
+  - `pnpm --filter @spineworkspace/gateway test` — 1798 passed, 5 skipped, 11 todo;
+  - `pnpm --filter @spineworkspace/pipeline test` — 427 passed, 246 skipped, 0 failed;
+  - `vitest src/infrastructure/observation.test.ts` — 13/13; `observation.postgres.test.ts` — 4/4;
+  - estate readback on the disposable local PostgreSQL fixture — 103 entities, 115 edges, 218 receipts, graph 100/102 truncated.
+- Boundary: no deploy, migration or secret change; no authenticated journey; R2, Google Cloud Run,
+  Neon, Composio and Bitbucket resources are absent from the graph because no credential could read
+  them. Connector mapping, role mapping, infrastructure projections, frontend synchronization, MCP
+  continuity and end-to-end acceptance are not started. Bitbucket canonical landing remains blocked.
+- Trace: SPINE-SCHEMA → SPINE-OPS
+- Evidence: docs/evidence/2026-12-02/adaptive-estate-and-gateway-closure.md
+
 ## 2026-12-02 — Adaptive Spine propagation semantics, an ingestion boundary, and infrastructure as context
 
 - **Propagation is idempotent.** `propagateDataAndAdaptTenantSchema()` returns the same state — same

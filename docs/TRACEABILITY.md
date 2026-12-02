@@ -1,5 +1,20 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-12-02 Gateway release closure and estate-wide infrastructure context
+
+**Proven locally** for the two release-blocking Gateway type errors (typecheck 0 errors, 1798 tests
+pass), and for infrastructure mapping across the observed estate: 23 resource kinds on one
+`infra_resource → Asset` source type, environment/ownership, `depends_on` vs `uses` vs `part_of`
+edges, and `verification: declared | observed | executed` where `executed` requires an execution
+reference. **Verified against the account** for 148 Cloudflare resources across nine readable classes
+(R2 refused `403`); the 103 platform-prefixed resources produced 103 canonical `Asset` entities and
+115 edges in the local fixture, and `readContextGraph` returned its documented 100-node bound with a
+foreign tenant seeing nothing. **Not started** for connector mapping, role mapping, infrastructure
+projections, frontend synchronization, MCP continuity and end-to-end acceptance. **Blocked** for
+deployment and canonical landing — no Bitbucket credential, R2 not activated with the approved token.
+Nothing is deployed and no authenticated journey ran.
+[Evidence](evidence/2026-12-02/adaptive-estate-and-gateway-closure.md)
+
 ## 2026-12-02 Adaptive Spine propagation and infrastructure context
 
 **Proven locally** for idempotent tenant propagation (a replay returns the same state and

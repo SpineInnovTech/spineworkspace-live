@@ -44,8 +44,8 @@ const observation = (
     percentage: 100,
   },
   dependencies: [
-    { kind: "dependency", externalId: "spineworkspace-pipeline" },
-    { kind: "dependency", externalId: "spineworkspace-govern" },
+    { kind: "service", externalId: "spineworkspace-pipeline" },
+    { kind: "service", externalId: "spineworkspace-govern" },
   ],
   attributes: { bindingCount: 18, secretBindingCount: 2, metadataReadback: true },
   ...overrides,
@@ -133,8 +133,8 @@ suite("infrastructure observation → canonical write → context graph readback
     expect(translation).toEqual({
       versions: {
         "infra:cloudflare:worker:spineworkspace-hermes": 1,
-        "infra:cloudflare:dependency:spineworkspace-pipeline": 1,
-        "infra:cloudflare:dependency:spineworkspace-govern": 1,
+        "infra:cloudflare:service:spineworkspace-pipeline": 1,
+        "infra:cloudflare:service:spineworkspace-govern": 1,
       },
       replayed: [],
       edgesInserted: 2,
