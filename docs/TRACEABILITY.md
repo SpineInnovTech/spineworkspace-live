@@ -1,5 +1,16 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-12-02 Gateway handoff routes
+
+**Proven locally** for `POST /api/v1/auth/handoff/issue` and `POST /api/v1/auth/handoff/redeem`: the credential digest
+is derived from the bearer the Gateway verified (a body-supplied digest is ignored and provably cannot redeem), the
+destination allowlist is exact, `host`/`guest` sessions are refused, redemption is atomic and single-use, and
+revalidation fails closed — an unverifiable credential leaves the reference intact, a revalidation failure burns it.
+15 route tests, gateway typecheck clean, 1827 gateway tests pass. **Not implemented** for the estate: no credential
+establishment (the destination still receives no credential), no browser-cookie flow, no per-application entitlement
+source (`entitlement_source: "membership"`), migration 286 unapplied to any D1 database and no expiry cron. No
+deployment and no live Clerk acceptance. [Evidence](evidence/2026-12-02/gateway-handoff-routes.md)
+
 ## 2026-12-02 Documentation build target; Platform Console freeze
 
 **Proven locally** for the Documentation application's independent release: a Worker config for

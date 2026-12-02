@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-02 — Gateway handoff issue and redeem routes
+
+- **Two routes, one contract.** `POST /api/v1/auth/handoff/issue` and `POST /api/v1/auth/handoff/redeem` sit in the
+  Gateway's authenticated block and delegate to `@spineworkspace/session`, which gains a workspace dependency here.
+  `GET /api/v1/workbench/actor` and `GET /api/v1/entry` were reused, not reimplemented.
+- **The digest is derived from the verified credential.** `deriveHandoffCredential()` reads the bearer the Gateway
+  checked, decodes `exp`, and computes the SHA-256 binding. A digest in the body is ignored, and a test issues with a
+  body offering a different digest to prove that wrong digest cannot redeem (`credential-binding-mismatch`).
+- **Revalidation is explicit and fails closed.** Redeem re-reads the actor, refuses `host`/`guest`, and checks the
+  destination entitlement only when a source is configured — otherwise it labels the response
+  `entitlement_source: "membership"`. A source that throws or returns null is `503`, never a pass.
+- **Ordering is proven, not assumed.** An unverifiable credential returns `401` and leaves the reference intact; a
+  revalidation failure returns `503` and burns it; a replay is `400 not-found`.
+- Proof:
+  - `cd services/gateway && npx vitest run src/auth-handoff.test.ts` — 15/15;
+  - `cd services/gateway && npx tsc --noEmit` — 0 errors;
+  - `cd services/gateway && npx vitest run` — 1827 passed, 5 skipped, 11 todo, 161 files;
+  - `cd packages/session && npx vitest run` — 25/25 unchanged.
+- Boundary: no credential establishment (the destination still gets no credential), no browser-cookie flow (both routes
+  need a verifiable bearer), no entitlement source wired, migration 286 not applied to any D1 database, no expiry cron,
+  no deployment and no live Clerk acceptance.
+- Trace: SPINE-SEC → SPINE-OPS
+- Evidence: docs/evidence/2026-12-02/gateway-handoff-routes.md
+
 ## 2026-12-02 — Documentation registered as an independent build target; Platform Console stays frozen
 
 - **Documentation is now a real Workers Builds target.** `apps/docs` gains a `wrangler.jsonc`
