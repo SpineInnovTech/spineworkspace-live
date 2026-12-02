@@ -2408,7 +2408,7 @@ const handler = {
           authority: {
             tenantId: authority.tenantId as string,
             userId: authority.userId,
-            workspaceId: authority.workspaceId,
+            workspaceId: (await resolveWorkspaceScope()) ?? undefined,
             role: authority.role,
           },
         };
