@@ -25,8 +25,8 @@ export { verifyCredential };
  * host-only session; a Workbench session never opens it. The session holds a
  * One Auth credential that the Gateway verifies on every request, so
  * identity, tenant and profile still come from the Gateway, never from the
- * browser. The Console is for administrators: a verified identity that is no
- * longer an organization owner or admin has no Console session.
+ * browser. The Console admits every verified organization member; the Gateway
+ * still decides membership and role, never the browser (ADR-2026-12-02-01).
  */
 
 export interface SessionPayload {
@@ -62,7 +62,7 @@ const getVerifiedCookieSession = cache(async (): Promise<VerifiedConsoleSession 
   if (!consoleSession) return null;
   const { credential, state } = consoleSession;
   const verified = await verifyCredential(credential, { principalId: state.principalId, tenantId: state.tenantId });
-  if (!verified.ok || verified.profile !== "admin") return null;
+  if (!verified.ok || (verified.profile !== "admin" && verified.profile !== "member")) return null;
   return {
     session: {
       userId: verified.userId,
@@ -140,11 +140,28 @@ export async function reauthenticationRequired(request: Request): Promise<boolea
   return Boolean(verified && !isRecentSignIn(verified.state));
 }
 
+/** The one refusal for a member who attempts a change (ADR-2026-12-02-01). */
+export const CHANGE_AUTHORITY_MESSAGE = "Requires an organization owner or admin";
+
+/**
+ * True when a verified Console session exists, the request is a change, and
+ * the session is not an administrator. Mirrors `reauthenticationRequired`: a
+ * member is refused by role, not by the age of their sign-in.
+ */
+export async function changeAuthorityRequired(request: Request): Promise<boolean> {
+  if (!isChangeRequest(request)) return false;
+  const verified = await getVerifiedCookieSession();
+  return Boolean(verified && verified.session.profile !== "admin");
+}
+
 async function verifyRequest(request: Request): Promise<VerifiedRequest | null> {
   const verified = await getVerifiedCookieSession();
   if (verified) {
-    // Reading stays open for the whole session; a change needs a recent sign-in.
-    if (isChangeRequest(request) && !isRecentSignIn(verified.state)) return null;
+    if (isChangeRequest(request)) {
+      // A member never changes the organization; an admin needs a recent sign-in.
+      if (verified.session.profile !== "admin") return null;
+      if (!isRecentSignIn(verified.state)) return null;
+    }
     return { actor: { ...verified.session, via: "session" }, credential: verified.credential };
   }
 

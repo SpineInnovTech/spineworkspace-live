@@ -160,6 +160,8 @@ import { handlePipelineConsoleGateway } from "./pipeline-console";
 import { handleGovernanceConsoleGateway } from "./governance-console";
 import { handleControlConsoleGateway } from "./control-console";
 import { handleContextGraphGateway } from "./context-graph";
+import { handleOperationsServicesGateway } from "./operations-services";
+import { handleRuntimeManifestGateway } from "./runtime-manifest";
 import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
@@ -2407,8 +2409,10 @@ const handler = {
           authority: {
             tenantId: authority.tenantId as string,
             userId: authority.userId,
-            // AuthorityOk carries no workspace: derive the tenant's primary
-            // workspace rather than reading a field the verified shape omits.
+            // AuthorityOk carries no workspace, and `resolveWorkspaceScope`
+            // is declared much later in this handler: calling it here would be
+            // a temporal-dead-zone failure. Derive the tenant's primary
+            // workspace instead, which is the same rule used below.
             workspaceId:
               authority.tenantId && env.DB
                 ? ((await findTenantPrimaryWorkspaceId(env.DB, authority.tenantId)) ?? undefined)
@@ -3889,6 +3893,26 @@ const handler = {
         tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
       }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/operations/runtime-manifest") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleRuntimeManifestGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      });
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/operations/services") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleOperationsServicesGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      });
       return withAllowlistedCors(result, request, allowedOrigins);
     }
 

@@ -16,7 +16,23 @@ export const PLATFORM_ORIGIN = compiledUrlBinding(
   ),
 );
 
-/** A Platform Console page, for example `platformHref("/billing")`. */
+/** A Platform Console page, for example `platformHref("/admin/billing")`. */
 export function platformHref(path: `/${string}`): string {
   return `${PLATFORM_ORIGIN.replace(/\/+$/, "")}${path}`;
+}
+
+/** The Human Workbench, which owns sign-in, onboarding and domain work. */
+export const WORKBENCH_ORIGIN = compiledUrlBinding(
+  "WEB_APP_URL",
+  compiledUrlBinding("NEXT_PUBLIC_WEB_URL", `https://app.${WORKSPACE_DOMAIN}`),
+);
+
+/** A Workbench page, for example `workbenchHref("/workspace/twin")`. */
+export function workbenchHref(path: `/${string}`): string {
+  return `${WORKBENCH_ORIGIN.replace(/\/+$/, "")}${path}`;
+}
+
+/** An absolute link for a page another app owns: absolute URLs pass through, paths open on the Platform Console. */
+export function consoleOrAbsoluteHref(href: string): string {
+  return /^https?:\/\//.test(href) ? href : platformHref(href as `/${string}`);
 }

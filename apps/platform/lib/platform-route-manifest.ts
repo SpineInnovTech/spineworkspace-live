@@ -1,5 +1,6 @@
 import { FABRIC_SCREENS } from "./fabric-screens";
-import { allCustomerRoutes } from "./navigation-catalog";
+import { allCustomerRoutes, PROPOSED_MANAGEMENT_DESTINATIONS } from "./navigation-catalog";
+import { retiredConsoleRedirects } from "./legacy-platform-redirects";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
 
 export type PlatformRouteKind = "page" | "redirect";
@@ -25,31 +26,24 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/admin", "Control Board"],
   ["/admin/capabilities", "Control Board"],
   ["/adaptation", "Console"],
-  ["/audit", "Console"],
   ["/automations", "Console"],
-  ["/billing", "Console"],
   ["/configuration", "Console"],
   ["/configuration/versions/current", "Console"],
   ["/integrate/connections/default", "Console"],
-  ["/context/quality", "Console"],
-  ["/developer", "Console"],
   ["/govern", "Console"],
   ["/govern/approvals/xpl_fixture_review", "Governance"],
   ["/health", "Console"],
   ["/intelligence", "Console"],
-  ["/knowledge", "Console"],
   ["/login", "Console"],
   ["/memory", "Console"],
-  ["/organization", "Console"],
-  ["/overview", "Console"],
   ["/roles", "Console"],
   ["/security", "Console"],
   ["/usage", "Console"],
-  ["/workspaces", "Console"],
-  ["/screens", "Console"],
-  ["/customer-success", "Customer Success"],
-  ["/customer-success/accounts/demo-uat-acme-acct-northwind", "Customer Success"],
-  ["/technical-operations", "Technical operations"],
+  // Domain work moved to the Workbench; these catch-all pages only redirect there.
+  ["/customer-success", "Workbench relocation"],
+  ["/customer-success/accounts", "Workbench relocation"],
+  ["/technical-operations", "Workbench relocation"],
+  ["/technical-operations/escalations", "Workbench relocation"],
 ];
 
 const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
@@ -67,7 +61,7 @@ const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/context/sources", "/context"],
   ["/marketplace", "/integrate/marketplace"],
   ["/governance", "/govern/approvals"],
-  ["/platform", "/overview"],
+  ["/platform", "/"],
   ["/platform/api-keys", "/developers/keys"],
   ["/onboarding", "/"],
 ];
@@ -78,8 +72,15 @@ export function platformRouteManifest(): PlatformRouteEntry[] {
 
   for (const [path, area] of PAGES) entries.push({ path, kind: "page", area });
 
+  for (const destination of Object.values(PROPOSED_MANAGEMENT_DESTINATIONS).flat())
+    entries.push({ path: destination.route, kind: "page", area: "Operations" });
+
   for (const [path, redirectsTo] of REDIRECTS) {
     entries.push({ path, kind: "redirect", redirectsTo, area: "Redirects" });
+  }
+
+  for (const [path, redirectsTo] of Object.entries(retiredConsoleRedirects)) {
+    entries.push({ path, kind: "redirect", redirectsTo, area: "Retired duplicates" });
   }
 
   for (const screen of FABRIC_SCREENS) {

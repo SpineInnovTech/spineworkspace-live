@@ -3,7 +3,13 @@ import "server-only";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 import { gatewayBase } from "@/lib/server/board/upstream";
 import { isSameOriginMutation } from "@/lib/server/request-origin";
-import { getGatewaySessionCredential, resolveActor, type RequestActor } from "@/lib/server/session";
+import {
+  CHANGE_AUTHORITY_MESSAGE,
+  changeAuthorityRequired,
+  getGatewaySessionCredential,
+  resolveActor,
+  type RequestActor,
+} from "@/lib/server/session";
 
 /**
  * The Console's one access path to the platform (ADR-2026-11-12-04, decision 4).
@@ -30,7 +36,13 @@ const CORRELATION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/;
 const PLATFORM_PATH = /^\/api\/v1\/[A-Za-z0-9/_.:%-]*(?:\?[^#\s]*)?$/;
 const correlations = new WeakMap<Request, string>();
 
-export type PlatformFailure = { readonly status: number; readonly error: string; readonly code: string };
+export type PlatformFailure = {
+  readonly status: number;
+  readonly error: string;
+  readonly code: string;
+  /** Present only when the failure's body must carry a human explanation. */
+  readonly message?: string;
+};
 export type PlatformResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly failure: PlatformFailure };
 
 /** The verified caller. Every field comes from the One Auth session, never from the browser. */
@@ -55,9 +67,14 @@ export type PlatformCall = {
   readonly accept?: boolean;
 };
 
-const failed = (status: number, error: string, code: string): { ok: false; failure: PlatformFailure } => ({
+const failed = (
+  status: number,
+  error: string,
+  code: string,
+  message?: string
+): { ok: false; failure: PlatformFailure } => ({
   ok: false,
-  failure: { status, error, code },
+  failure: { status, error, code, ...(message ? { message } : {}) },
 });
 
 /** One correlation ID per incoming request, reused for the Gateway call and the response. */
@@ -79,7 +96,13 @@ export function platformReply(request: Request, body: unknown, status = 200): Re
 
 /** The standard error body: a message for people and a stable code for programs. */
 export function platformFailure(request: Request, failure: PlatformFailure): Response {
-  return platformReply(request, { error: failure.error, code: failure.code }, failure.status);
+  return platformReply(
+    request,
+    failure.message
+      ? { error: failure.error, code: failure.code, message: failure.message }
+      : { error: failure.error, code: failure.code },
+    failure.status
+  );
 }
 
 export function rejectCrossOrigin(request: Request): PlatformFailure | null {
@@ -107,7 +130,13 @@ export async function requirePlatformScope(
 ): Promise<PlatformResult<PlatformScope>> {
   const codes = messages.codes ?? {};
   const actor = await resolveActor(request);
-  if (!actor) return failed(401, messages.signIn, codes.signIn ?? "sign_in_required");
+  if (!actor) {
+    const blocked =
+      typeof changeAuthorityRequired === "function" ? await changeAuthorityRequired(request) : false;
+    if (blocked)
+      return failed(403, "change_authority_required", "change_authority_required", CHANGE_AUTHORITY_MESSAGE);
+    return failed(401, messages.signIn, codes.signIn ?? "sign_in_required");
+  }
   const scope: PlatformScope | null =
     actor.via === "session" && actor.workspaceId && actor.profile !== "guest"
       ? { tenantId: actor.tenantId, workspaceId: actor.workspaceId, userId: actor.userId, profile: actor.profile }

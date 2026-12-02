@@ -1,0 +1,66 @@
+# One Auth — apps/one-auth (apps/web becomes One Auth, ADR-2026-12-02-02 decision 2). Neon Auth stays the
+# provider (ADR-2026-11-27-01). Served by apps/web today. IDs are the founder's (AUTH-nn, ONB-nn).
+application: AUTH
+implementedIn: apps/web
+groups:
+  - name: Authentication
+    screens:
+      - {id: AUTH-01, name: Welcome and Entry, route: "/entry/[slug]"}
+      - {id: AUTH-02, name: Sign In, route: /login, designs: [IDN-AUTH-001]}
+      - {id: AUTH-03, name: Create Account, route: /signup, designs: [IDN-AUTH-001]}
+      - {id: AUTH-04, name: Social Authentication}
+      - {id: AUTH-05, name: AI Host Identity}
+      - {id: AUTH-06, name: Enterprise SSO}
+      - {id: AUTH-07, name: Email Verification, route: /auth/email-verification}
+      - {id: AUTH-08, name: OTP Verification}
+      - {id: AUTH-09, name: Multi-factor Authentication}
+      - {id: AUTH-10, name: Forgot Password, route: /auth/forgot-password}
+      - {id: AUTH-11, name: Reset Password, route: /auth/reset-password}
+      - {id: AUTH-12, name: Account Recovery}
+      - {id: AUTH-13, name: Invitation Acceptance, route: /invitations/accept}
+      - {id: AUTH-14, name: Organization Discovery}
+      - {id: AUTH-15, name: Account Pending Approval}
+      - {id: AUTH-16, name: Session Expired}
+      - {id: AUTH-17, name: Access Denied}
+      - {id: AUTH-18, name: Authorization Consent, route: /one-access/consent}
+      - {id: AUTH-19, name: Connected Sessions}
+      - {id: AUTH-20, name: Authentication Callback, route: /auth/callback}
+    candidates: [AUTH-001 Welcome and Entry, AUTH-003 Create Account, AUTH-005 AI Host Identity, AUTH-006 Enterprise SSO, WB-AUTH-001 Sign In, WB-AUTH-002 Workspace Selection]
+  - name: Organization and product onboarding
+    routes: [/onboarding, "/onboarding/[step]"]
+    designs: [IDN-ONB-001]
+    candidates: [WB-ONB-001 Onboarding Role and Business Model, WB-ONB-002 Connect Applications and Finish]
+    screens:
+      - {id: ONB-01, name: Acquisition Source}
+      - {id: ONB-02, name: Product Package Selection}
+      - {id: ONB-03, name: Create or Join Organization}
+      - {id: ONB-04, name: Organization Profile}
+      - {id: ONB-05, name: Business Model Selection}
+      - {id: ONB-06, name: Industry Selection}
+      - {id: ONB-07, name: Organization Size}
+      - {id: ONB-08, name: User Profile}
+      - {id: ONB-09, name: Department and Domain Selection}
+      - {id: ONB-10, name: Role and Responsibilities}
+      - {id: ONB-11, name: Account and Portfolio Scope}
+      - {id: ONB-12, name: Create or Select Workspace}
+      - {id: ONB-13, name: Team Membership}
+      - {id: ONB-14, name: Entitlement Resolution}
+      - {id: ONB-15, name: Subscription and Plan Selection}
+      - {id: ONB-16, name: One Access Initialization}
+      - {id: ONB-17, name: Frontend Beacon Pairing}
+      - {id: ONB-18, name: Adaptive Spine Initialization}
+      - {id: ONB-19, name: Connector Discovery}
+      - {id: ONB-20, name: Connector Authorization}
+      - {id: ONB-21, name: Connected AI Host Discovery}
+      - {id: ONB-22, name: AI Host Authorization}
+      - {id: ONB-23, name: MCP Pool Initialization}
+      - {id: ONB-24, name: Capability Discovery}
+      - {id: ONB-25, name: Domain Package Activation}
+      - {id: ONB-26, name: Initial Context Discovery}
+      - {id: ONB-27, name: Context Readiness}
+      - {id: ONB-28, name: Workbench Selection}
+      - {id: ONB-29, name: Workbench Preview}
+      - {id: ONB-30, name: Application / Canvas Mode Preferences}
+      - {id: ONB-31, name: Navigation Personalization}
+      - {id: ONB-32, name: Twin Initialization}
+      - {id: ONB-33, name: Workspace Ready}

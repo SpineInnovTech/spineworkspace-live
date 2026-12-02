@@ -17,16 +17,16 @@
     "@spineworkspace/ui": "workspace:*",
     "lucide-react": "^0.487.0",
     "next": "16.4.6",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "swr": "^2.3.3",
     "tailwindcss": "^4.1.9",
     "tw-animate-css": "1.3.3"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "typescript": "^5"
   }
 }

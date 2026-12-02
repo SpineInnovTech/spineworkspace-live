@@ -5,10 +5,12 @@
 
 @import "@spineworkspace/design-system/styles.css";
 @source "../../../../packages/design-system/src";
+@source "../../../../packages/app-shell/src";
 
 @theme inline {
-  --font-sans: var(--font-atkinson), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  /* Type follows the design-system token, so the shell's workspace appearance (Inter) applies. */
+  --font-sans: var(--iw-font-sans);
+  --font-display: var(--iw-font-display);
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   --color-background: var(--background);

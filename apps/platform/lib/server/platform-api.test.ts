@@ -1,13 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 
-const { resolveActor, getGatewaySessionCredential, gatewayBase } = vi.hoisted(() => ({
+const { resolveActor, getGatewaySessionCredential, gatewayBase, changeAuthorityRequired } = vi.hoisted(() => ({
   resolveActor: vi.fn(),
   getGatewaySessionCredential: vi.fn(),
   gatewayBase: vi.fn(),
+  changeAuthorityRequired: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
+vi.mock("@/lib/server/session", () => ({
+  resolveActor,
+  getGatewaySessionCredential,
+  changeAuthorityRequired,
+  CHANGE_AUTHORITY_MESSAGE: "Requires an organization owner or admin",
+}));
 vi.mock("@/lib/server/board/upstream", () => ({ gatewayBase }));
 
 import {
@@ -35,6 +41,7 @@ beforeEach(() => {
   resolveActor.mockResolvedValue(actor);
   getGatewaySessionCredential.mockResolvedValue("verified-session");
   gatewayBase.mockReturnValue("https://gateway.test");
+  changeAuthorityRequired.mockResolvedValue(false);
 });
 
 describe("correlation", () => {
@@ -88,6 +95,26 @@ describe("requirePlatformScope", () => {
     expect(await requirePlatformScope(request(), messages)).toEqual({
       ok: false, failure: { status: 401, error: "Sign in to continue.", code: "sign_in_required" },
     });
+  });
+
+  it("refuses a member's change with the one change-authority answer", async () => {
+    resolveActor.mockResolvedValue(null);
+    changeAuthorityRequired.mockResolvedValue(true);
+    const change = request({}, "POST");
+    const result = await requirePlatformScope(change, messages);
+    expect(result).toMatchObject({
+      ok: false,
+      failure: { status: 403, error: "change_authority_required", code: "change_authority_required", message: "Requires an organization owner or admin" },
+    });
+    if (!result.ok) {
+      const response = platformFailure(change, result.failure);
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({
+        error: "change_authority_required",
+        code: "change_authority_required",
+        message: "Requires an organization owner or admin",
+      });
+    }
   });
 
   it.each([

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spine Workspace – One shared workspace for humans and AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{brand:{DEFAULT:'#1D4ED8',50:'#EFF6FF',100:'#DBEAFE'},ice:'#E0F2FE',ink:'#0B1B3A'}}}}</script>
+</head>
+<body class="bg-white text-slate-700 font-sans antialiased">
+<header id="header" class="sticky top-0 z-30 bg-white/95 border-b border-slate-200">
+  <div class="max-w-7xl mx-auto h-14 px-4 flex items-center gap-6">
+    <a class="flex items-center gap-2"><span class="w-7 h-7 rounded bg-ink flex items-center justify-center"><i class="fa-solid fa-diagram-project text-sky-300 text-xs"></i></span><span class="font-semibold text-ink text-[15px]">Spine Workspace</span></a>
+    <nav class="hidden lg:flex items-center gap-5 text-[13px] text-slate-600"><a>Product</a><a>Platform</a><a>Solutions</a><a>Integrations</a><a>Developers</a><a>Resources</a><a>Pricing</a></nav>
+    <div class="ml-auto flex items-center gap-2 text-[13px]"><a class="hidden sm:block px-3 py-1.5 text-slate-600">Sign In</a><a class="px-3.5 py-1.5 rounded-md bg-brand text-white font-medium">Get Started</a><button class="lg:hidden w-8 h-8"><i class="fa-solid fa-bars"></i></button></div>
+  </div>
+</header>
+
+<section id="hero" class="bg-gradient-to-b from-slate-50 to-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 pt-16 pb-14 grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <span class="inline-flex items-center gap-2 text-[12px] px-2.5 py-1 rounded-full bg-ice text-brand font-medium"><i class="fa-solid fa-shield-halved"></i>Governed intelligence platform</span>
+      <h1 class="mt-4 text-4xl md:text-5xl font-bold text-ink tracking-tight leading-[1.08]">One shared workspace for humans and AI.</h1>
+      <p class="mt-4 text-lg text-slate-600 max-w-xl">Connect your business tools, preserve your operational context and let authorized AI work with your business through a governed intelligence platform.</p>
+      <div class="mt-7 flex flex-wrap gap-3"><a class="px-5 py-2.5 rounded-md bg-brand text-white font-medium">Get Started</a><a class="px-5 py-2.5 rounded-md border border-slate-300 text-ink font-medium bg-white">Explore the Platform <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a></div>
+      <p class="mt-4 text-[13px] text-slate-500">Context you own. AI you rent. Approval in between.</p>
+    </div>
+    <div id="hero-visual" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="h-9 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 px-3"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span><span class="ml-3 text-[11px] text-slate-400">Platform Console · Approvals</span></div>
+      <div class="p-4 space-y-3 text-[12px]">
+        <div class="flex items-center justify-between"><b class="text-ink text-sm">Proposed action</b><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px]">Awaiting approval</span></div>
+        <div class="p-3 border border-slate-200 rounded-lg"><p class="font-medium text-ink">Reassign 3 at-risk renewals</p><p class="text-slate-500 mt-0.5">Twin · salesforce.update_account · 3 records</p></div>
+        <ol class="space-y-1.5">
+          <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i>Plan frozen &amp; integrity verified</li>
+          <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i>Policy check passed</li>
+          <li class="flex items-center gap-2"><i class="fa-solid fa-circle-dot text-brand"></i>Awaiting human approval</li>
+          <li class="flex items-center gap-2 text-slate-400"><i class="fa-regular fa-circle"></i>Provider execution → readback → reconcile</li>
+        </ol>
+        <div class="flex gap-2"><span class="h-7 px-3 rounded bg-brand text-white inline-flex items-center">Approve</span><span class="h-7 px-3 rounded border border-slate-200 inline-flex items-center">Reject</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="platform" class="max-w-7xl mx-auto px-4 py-16">
+  <div class="max-w-2xl"><p class="text-brand text-[13px] font-semibold">The headless platform</p><h2 class="text-3xl font-bold text-ink mt-1">Your systems stay systems of record. Spine connects them.</h2><p class="mt-3 text-slate-600">Spine Intelligence Platform links your applications, MCP servers, AI hosts and knowledge into one governed business context that humans and AI both use.</p></div>
+  <div class="mt-9 grid md:grid-cols-[1fr_auto_1.1fr_auto_1fr] gap-3 items-stretch">
+    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50"><p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Connected systems</p><ul class="mt-3 space-y-2 text-[13px]"><li><i class="fa-solid fa-plug text-slate-400 w-5"></i>CRM · Email · Calendar</li><li><i class="fa-solid fa-plug text-slate-400 w-5"></i>Support · Finance</li><li><i class="fa-solid fa-plug text-slate-400 w-5"></i>Docs · Engineering</li></ul></div>
+    <div class="hidden md:flex items-center text-slate-300"><i class="fa-solid fa-arrow-right"></i></div>
+    <div class="rounded-xl p-5 bg-ink text-white"><p class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">Spine Intelligence Platform</p><ul class="mt-3 space-y-2 text-[13px] text-slate-200"><li><i class="fa-solid fa-database text-sky-300 w-5"></i>Adaptive Spine &amp; shared business context</li><li><i class="fa-solid fa-brain text-sky-300 w-5"></i>Knowledge, memory &amp; continuity</li><li><i class="fa-solid fa-user-astronaut text-sky-300 w-5"></i>Twin</li><li><i class="fa-solid fa-scale-balanced text-sky-300 w-5"></i>Governed actions</li></ul></div>
+    <div class="hidden md:flex items-center text-slate-300"><i class="fa-solid fa-arrow-right"></i></div>
+    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50"><p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Consumers</p><ul class="mt-3 space-y-2 text-[13px]"><li><i class="fa-solid fa-window-maximize text-slate-400 w-5"></i>Human applications</li><li><i class="fa-solid fa-robot text-slate-400 w-5"></i>AI hosts via MCP</li><li><i class="fa-solid fa-gears text-slate-400 w-5"></i>Agents &amp; workflows</li></ul></div>
+  </div>
+</section>
+
+<section id="capabilities" class="bg-slate-50 border-y border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 py-16">
+    <h2 class="text-3xl font-bold text-ink max-w-2xl">Everything you need to run governed intelligence</h2>
+    <div class="mt-9 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="bg-white border border-slate-200 rounded-xl p-5"><span class="w-9 h-9 rounded-lg bg-brand-50 text-brand flex items-center justify-center"><i class="fa-solid fa-sliders"></i></span><h3 class="mt-3 font-semibold text-ink">Platform Console</h3><p class="mt-1 text-[13px] text-slate-600">Manage integrations, capabilities, security and operations from one control plane.</p></div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5"><span class="w-9 h-9 rounded-lg bg-brand-50 text-brand flex items-center justify-center"><i class="fa-solid fa-user-astronaut"></i></span><h3 class="mt-3 font-semibold text-ink">Agentic Home</h3><p class="mt-1 text-[13px] text-slate-600">A role-aware Twin with business context, agents and governed proposals.</p></div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5"><span class="w-9 h-9 rounded-lg bg-brand-50 text-brand flex items-center justify-center"><i class="fa-solid fa-database"></i></span><h3 class="mt-3 font-semibold text-ink">Adaptive Spine</h3><p class="mt-1 text-[13px] text-slate-600">A canonical schema that adapts to your organization, with every change reviewed.</p></div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5"><span class="w-9 h-9 rounded-lg bg-brand-50 text-brand flex items-center justify-center"><i class="fa-solid fa-server"></i></span><h3 class="mt-3 font-semibold text-ink">MCP Registry</h3><p class="mt-1 text-[13px] text-slate-600">Discover, bind and activate capabilities in a tenant-isolated MCP Pool.</p></div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5"><span class="w-9 h-9 rounded-lg bg-brand-50 text-brand flex items-center justify-center"><i class="fa-solid fa-book-open"></i></span><h3 class="mt-3 font-semibold text-ink">Knowledge &amp; continuity</h3><p class="mt-1 text-[13px] text-slate-600">Memory with scope and provenance that continues across AI hosts.</p></div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5"><span class="w-9 h-9 rounded-lg bg-brand-50 text-brand flex items-center justify-center"><i class="fa-solid fa-scale-balanced"></i></span><h3 class="mt-3 font-semibold text-ink">Governance &amp; Hermes</h3><p class="mt-1 text-[13px] text-slate-600">Approval, execution and provider readback, verified before it counts as done.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="positioning" class="max-w-7xl mx-auto px-4 py-16">
+  <h2 class="text-3xl md:text-4xl font-bold text-ink text-center">Context you own. AI you rent. Approval in between.</h2>
+  <div class="mt-10 grid md:grid-cols-3 gap-6">
+    <div class="border-t-2 border-brand pt-4"><h3 class="font-semibold text-ink">Context you own</h3><p class="mt-1 text-[14px] text-slate-600">Your business context lives in your tenant, built from your systems and kept under your control.</p></div>
+    <div class="border-t-2 border-brand pt-4"><h3 class="font-semibold text-ink">AI you rent</h3><p class="mt-1 text-[14px] text-slate-600">Swap models and AI hosts freely. Each one works only with what it is authorized to see.</p></div>
+    <div class="border-t-2 border-brand pt-4"><h3 class="font-semibold text-ink">Approval in between</h3><p class="mt-1 text-[14px] text-slate-600">AI proposes, humans approve, and the platform verifies results with provider readback.</p></div>
+  </div>
+</section>
+
+<section id="trust" class="bg-ink text-white">
+  <div class="max-w-7xl mx-auto px-4 py-16 grid lg:grid-cols-3 gap-10">
+    <div><h2 class="text-3xl font-bold">Trust, designed in.</h2><p class="mt-3 text-slate-300">Controls you can inspect in the product, not just read about.</p></div>
+    <div class="lg:col-span-2 grid sm:grid-cols-2 gap-x-8 gap-y-4 text-[14px]">
+      <p><i class="fa-solid fa-building-lock text-sky-300 w-6"></i>Tenant isolation</p><p><i class="fa-solid fa-id-badge text-sky-300 w-6"></i>Identity and access</p>
+      <p><i class="fa-solid fa-user-check text-sky-300 w-6"></i>Human approval</p><p><i class="fa-solid fa-route text-sky-300 w-6"></i>Data provenance</p>
+      <p><i class="fa-solid fa-clipboard-list text-sky-300 w-6"></i>Audit trail</p><p><i class="fa-solid fa-check-double text-sky-300 w-6"></i>Provider readback</p>
+    </div>
+  </div>
+</section>
+
+<section id="cta" class="max-w-7xl mx-auto px-4 py-16 text-center">
+  <h2 class="text-3xl font-bold text-ink">AI builds the context. Humans stay in control.</h2>
+  <div class="mt-6 flex flex-wrap justify-center gap-3"><a class="px-5 py-2.5 rounded-md bg-brand text-white font-medium">Get Started</a><a class="px-5 py-2.5 rounded-md border border-slate-300 text-ink font-medium">Explore Documentation</a><a class="px-5 py-2.5 rounded-md text-brand font-medium">Contact Sales</a></div>
+</section>
+<footer id="footer" class="border-t border-slate-200"><div class="max-w-7xl mx-auto px-4 py-6 flex flex-wrap gap-4 justify-between text-[12px] text-slate-500"><span>© Spine InnovTech Private Limited</span><span class="flex gap-4"><a>Security</a><a>Privacy</a><a>Terms</a><a>Status</a></span></div></footer>
+</body></html>

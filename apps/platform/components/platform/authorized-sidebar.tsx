@@ -21,6 +21,7 @@ import {
   KeyRound,
   LayoutDashboard,
   ListChecks,
+  Lock,
   MessageSquare,
   Network,
   PanelsTopLeft,
@@ -93,7 +94,7 @@ interface AuthorizedSidebarProps {
 }
 
 function activeNavRoute(pathname: string, routes: string[]): string | null {
-  const current = pathname === "/" ? "/platform" : pathname;
+  const current = pathname;
   let best: string | null = null;
   for (const route of routes) {
     const matches = current === route || current.startsWith(`${route}/`);
@@ -146,7 +147,7 @@ export function AuthorizedSidebar({
       }`}
     >
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4">
-        <Link href="/platform" aria-label="SpineWorkspace Platform overview" onClick={onClose}>
+        <Link href="/" aria-label="SpineWorkspace Platform overview" onClick={onClose}>
           <LogoPrimaryInline
             variant="mono"
             size="sm"
@@ -217,7 +218,12 @@ export function AuthorizedSidebar({
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between px-2 pb-1 pt-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <span>{group.label}</span>
+                  <span className="flex items-center gap-1.5">
+                    {group.label}
+                    {role !== "admin" && group.destinations.every((destination) => destination.adminOnly) ? (
+                      <Lock className="size-3 shrink-0" aria-hidden />
+                    ) : null}
+                  </span>
                   <ChevronDown
                     className={`size-3.5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
                     aria-hidden
@@ -243,6 +249,12 @@ export function AuthorizedSidebar({
                         >
                           <Icon className="size-4 shrink-0" aria-hidden />
                           <span className="flex-1 truncate">{destination.label}</span>
+                          {role !== "admin" && destination.adminOnly ? (
+                            <>
+                              <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                              <span className="sr-only">Organization owners and admins only</span>
+                            </>
+                          ) : null}
                           {destination.binding !== "bound" ? (
                             <>
                               <span

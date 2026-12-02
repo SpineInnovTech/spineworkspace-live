@@ -1,0 +1,54 @@
+# Documentation — apps/docs. API documentation is generated from canonical contracts wherever possible.
+application: DOC
+implementedIn: apps/docs
+groups:
+  - name: Home
+    screens: [Documentation Homepage, Documentation Search]
+    routes: [/, /docs/home]
+  - name: Getting Started
+    screens: [Introduction, Quick Start, Product Selection]
+    routes: [/docs]
+  - name: Onboarding
+    screens: [Registration, Organization Setup, Workspace Setup, Domain Activation]
+  - name: Identity
+    screens: [One Auth, One Access, Roles, Permissions, Account Scope]
+  - name: Platform
+    screens: [Platform Architecture, Services, Gateway, Capability Fabric]
+  - name: Integration
+    screens: [Connector Registry, Connector Setup, Integration Manager, Activation Manager, Configuration Manager]
+  - name: MCP
+    screens: [MCP Registry, MCP Pool, MCP Marketplace, Tool Discovery]
+  - name: Spine Network
+    screens: [Spine Network MCP, AI Host Integration, Continuity]
+  - name: Spine Fabric
+    screens: [Fabric Overview, Adaptive Spine, Entity Store, JSONB, Records, Relationships, Files, Vector Store]
+  - name: Knowledge
+    screens: [Knowledge Ingestion, Retrieval, Semantic Search, Source Evidence]
+  - name: Memory
+    screens: [Organization Memory, Personal Memory, Agentic Memory, Triage]
+  - name: Workbench
+    screens: [Human Workbench, Application Mode, Canvas Mode, Personalization]
+  - name: Domain Guides
+    screens: [D01 Executive & Strategy, D02 Sales & Pipeline, D03 Revenue Operations, D04 Account Success & TAM, D05 Customer Support, D06 Marketing & Demand Generation, D07 Finance & Billing, D08 Business Operations, D09 Product & Adoption, D10 Engineering & Delivery, D11 People & Talent, D12 Legal & Compliance, D13 Platform & Administration]
+  - name: Twin
+    screens: [Twin Overview, Agents, Models, Skills, Tools, Workflows]
+  - name: Governance
+    screens: [Governance Policies, Approvals, Execution Plans, Hermes, Readback, Reconciliation]
+  - name: Developers
+    screens: [Developer Quick Start, Frontend Beacon Pairing, Connection Manifest, SDK Packages]
+    routes: [/docs/frontend-beacon-pairing]
+    designs: [DOC-PAIR-001]
+  - name: API Reference
+    screens: [Operation Catalog, Authentication, Request Schemas, Response Schemas, Error Reference]
+    routes: [/resources/api]
+  - name: Webhooks
+    screens: [Events, Subscriptions, Verification, Examples]
+  - name: Security
+    screens: [Security Architecture, Tenant Isolation, Data Ownership, Credential Handling]
+  - name: Administration
+    screens: [Organization Administration, Billing, Entitlements, Quotas]
+  - name: Support
+    screens: [Troubleshooting, FAQs, Known Issues]
+  - name: Updates
+    screens: [Changelog, Release Notes, Migration Guides]
+    routes: [/resources/changelog]

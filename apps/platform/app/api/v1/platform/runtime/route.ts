@@ -18,8 +18,6 @@ import {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export { PLATFORM_RUNTIME_CONTRACT_VERSION, SPINE_MARKETPLACE_REPO_URL };
-
 async function fetchJsonSafe(
   request: Request,
   scope: PlatformScope,

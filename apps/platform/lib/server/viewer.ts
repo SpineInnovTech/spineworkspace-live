@@ -1,7 +1,10 @@
 import "server-only";
 
+import { createElement, type ReactElement } from "react";
 import { notFound } from "next/navigation";
 
+import { ConsoleAdminOnly } from "@/components/console/console-admin-only";
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import type { UserProfile } from "../env";
 import { getSession } from "./session";
 
@@ -87,6 +90,25 @@ export async function requirePlatformOwner(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer || !viewer.platformOwner) notFound();
   return viewer;
+}
+
+/** An admin-only page resolves either the viewer or the locked state to render. */
+export type ConsoleAdminAccess = Viewer | ReactElement;
+
+export function isConsoleViewer(access: ConsoleAdminAccess): access is Viewer {
+  return typeof access === "object" && access !== null && "profile" in access && "tenantId" in access;
+}
+
+/**
+ * Admin-only read boundary (ADR-2026-12-02-01, decision 4). Returns the viewer
+ * for an admin; every other profile gets the locked state instead of data.
+ */
+export async function requireConsoleAdmin(): Promise<ConsoleAdminAccess> {
+  const viewer = await getViewer();
+  // Signed out: offer sign-in, never the admin lock (which would imply a session).
+  if (!viewer) return createElement(SessionRecovery);
+  if (viewer.profile === "admin") return viewer;
+  return createElement(ConsoleAdminOnly, { organization: viewer.tenantId });
 }
 
 /**

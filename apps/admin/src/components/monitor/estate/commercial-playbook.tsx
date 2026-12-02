@@ -127,7 +127,7 @@ export function CommercialPlaybook() {
         description="Planning notes · traffic and revenue are not measured. Recorded addresses stay where they are."
         links={[
           { href: "/monitor/estate", label: "Estate Hub" },
-          { href: platformHref("/overview"), label: "Platform Console" },
+          { href: platformHref("/"), label: "Platform Console" },
         ]}
       />
 

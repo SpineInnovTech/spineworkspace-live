@@ -10,11 +10,15 @@ function pair(value: readonly string[], label: string): readonly [string, string
 /** Catalog owner for each retired `/platform/<section>` url. */
 export const platformSectionRedirects: Record<string, string> = raw.sections;
 
+/** Console pages that duplicated a canonical page, and the page that replaced each. */
+export const retiredConsoleRedirects: Record<string, string> = raw.retired;
+
 /** Next.js redirects for retired platform urls, including the section owners above. */
 export function legacyPlatformRedirects(): ReadonlyArray<readonly [string, string]> {
   return [
     pair(raw.root, "root"),
     pair(raw.apiKeys, "apiKeys"),
+    ...Object.entries(raw.retired),
     ...Object.entries(raw.sections).map(
       ([section, destination]) => [`/platform/${section}`, destination] as const,
     ),

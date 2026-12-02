@@ -1,0 +1,208 @@
+{
+  "schema": "spineworkspace.platform-management-views.v1",
+  "source": "Founder instruction 2026-12-02 (complete Platform operational control plane), reconciled against apps/platform/lib/navigation-catalog.ts",
+  "note": "match = the Console destination that serves the proposed view; null = no Console route. A match is a route, not proof of a live data binding; the binding column of the navigation catalogue says whether the owner contract is wired.",
+  "areas": [
+    {
+      "area": "Overview & Operations",
+      "views": [
+        { "view": "Platform Overview", "match": "/" },
+        { "view": "Operations Center", "match": null },
+        { "view": "Service Health", "match": "/operations/services", "note": "inventory only; health stays unverified" },
+        { "view": "Activity Center", "match": "/activity" },
+        { "view": "Incidents", "match": null }
+      ]
+    },
+    {
+      "area": "Organization & Identity",
+      "views": [
+        { "view": "Organizations", "match": "/admin/organizations" },
+        { "view": "Workspaces", "match": null },
+        { "view": "Users", "match": "/admin/members" },
+        { "view": "Teams", "match": null },
+        { "view": "Roles & Permissions", "match": "/admin/members", "note": "members and roles share one screen" },
+        { "view": "One Auth", "match": "/account", "note": "the Console shows One Access, not the identity provider" },
+        { "view": "Machine Identities", "match": null }
+      ]
+    },
+    {
+      "area": "Integration Management",
+      "views": [
+        { "view": "Integration Manager", "match": "/integrate" },
+        { "view": "Application Registry", "match": "/integrate/marketplace", "note": "connector catalogue, not an application registry" },
+        { "view": "Connector Manager", "match": "/integrate/marketplace" },
+        { "view": "Integration Hosts", "match": "/integrate/hosts" },
+        { "view": "Integration Routes", "match": "/configure/routes" },
+        { "view": "Configuration Manager", "match": "/configure" },
+        { "view": "Activation Manager", "match": "/integrate/activate" },
+        { "view": "Webhooks", "match": "/developers/webhooks" },
+        { "view": "Connection Health", "match": null }
+      ]
+    },
+    {
+      "area": "MCP & Capabilities",
+      "views": [
+        { "view": "MCP Registry", "match": null },
+        { "view": "MCP Pool", "match": "/capabilities/mcp-pool" },
+        { "view": "MCP Servers", "match": "/capabilities/mcp-marketplace" },
+        { "view": "MCP Clients", "match": null },
+        { "view": "Tool Registry", "match": "/capabilities/assets", "note": "plugins, tools and skills share one screen" },
+        { "view": "Capability Manager", "match": "/capabilities" },
+        { "view": "Capability Testing", "match": null }
+      ]
+    },
+    {
+      "area": "Agents & Intelligence",
+      "views": [
+        { "view": "Agent Manager", "match": null },
+        { "view": "Agent Registry", "match": null },
+        { "view": "Agent Runtime", "match": null },
+        { "view": "Agent Executions", "match": null },
+        { "view": "Twin Management", "match": null, "note": "Twin lives in apps/agentic-home" },
+        { "view": "Discovery Agent", "match": "/configure/discovery", "note": "discovery configuration, not an agent" },
+        { "view": "Schema Agent", "match": "/configure/schemas", "note": "schema console, not an agent" },
+        { "view": "Adaptive Autotuner", "match": null },
+        { "view": "Agent Schedules", "match": null }
+      ]
+    },
+    {
+      "area": "AI Providers & Models",
+      "views": [
+        { "view": "AI Providers", "match": "/intelligence/models" },
+        { "view": "Model Registry", "match": "/intelligence/models" },
+        { "view": "Model Gateway", "match": "/intelligence/routing" },
+        { "view": "Inference Routes", "match": "/intelligence/routing" },
+        { "view": "Model Playground", "match": "/developers/playground" },
+        { "view": "Usage & Costs", "match": "/developers/usage" },
+        { "view": "Fallback Policies", "match": null }
+      ]
+    },
+    {
+      "area": "Skills & Automation",
+      "views": [
+        { "view": "Skills Manager", "match": "/capabilities/assets" },
+        { "view": "Workflow Manager", "match": "/pipelines/workflows" },
+        { "view": "Automation Manager", "match": null },
+        { "view": "Trigger Manager", "match": null },
+        { "view": "Execution Runs", "match": "/pipelines/runs" },
+        { "view": "Task Manager", "match": null },
+        { "view": "Job Scheduler", "match": null }
+      ]
+    },
+    {
+      "area": "Data & Context",
+      "views": [
+        { "view": "Spine Fabric", "match": "/context" },
+        { "view": "Entity Registry", "match": "/context/graph" },
+        { "view": "Business Context", "match": "/context" },
+        { "view": "Schema Manager", "match": "/configure/schemas" },
+        { "view": "Loader Manager", "match": null },
+        { "view": "Normalizer Manager", "match": null },
+        { "view": "Data Pipelines", "match": "/pipelines" },
+        { "view": "Data Quality", "match": null },
+        { "view": "Relationships & Lineage", "match": "/context/graph" }
+      ]
+    },
+    {
+      "area": "Knowledge & Continuity",
+      "views": [
+        { "view": "Knowledge Base", "match": "/context/knowledge" },
+        { "view": "Knowledge Sources", "match": "/configure/discovery", "note": "source discovery, not ingestion" },
+        { "view": "Memory Manager", "match": "/context/memory-providers" },
+        { "view": "Session Manager", "match": "/context/continuity" },
+        { "view": "Continuity Manager", "match": "/context/continuity" },
+        { "view": "Context Inspector", "match": null },
+        { "view": "Retrieval Testing", "match": null }
+      ]
+    },
+    {
+      "area": "Governance & Security",
+      "views": [
+        { "view": "Governance Policies", "match": "/govern/policies" },
+        { "view": "Approvals", "match": "/govern/approvals" },
+        { "view": "Execution Plans", "match": "/govern/approvals" },
+        { "view": "Hermes", "match": "/govern/executions" },
+        { "view": "Execution History", "match": "/govern/executions" },
+        { "view": "Reconciliation", "match": "/pipelines/reconciliation" },
+        { "view": "Audit Logs", "match": "/govern/audit" },
+        { "view": "Security Center", "match": "/admin/security" },
+        { "view": "Access Policies", "match": "/configure/policies" }
+      ]
+    },
+    {
+      "area": "Infrastructure & Deployment",
+      "views": [
+        { "view": "Service Manager", "match": "/operations/services" },
+        { "view": "Infrastructure Manager", "match": null },
+        { "view": "Environment Manager", "match": null },
+        { "view": "Deployment Manager", "match": null },
+        { "view": "Bitbucket Pipelines", "match": null },
+        { "view": "Resource Bindings", "match": null },
+        { "view": "Secrets Manager", "match": null },
+        { "view": "Networking", "match": null },
+        { "view": "Backup & Recovery", "match": null }
+      ]
+    },
+    {
+      "area": "Observability",
+      "views": [
+        { "view": "Logs", "match": "/developers/logs", "note": "Gateway request logs, not Worker logs" },
+        { "view": "Metrics", "match": null },
+        { "view": "Traces", "match": "/govern/traces" },
+        { "view": "Alerts", "match": null },
+        { "view": "Incidents", "match": null },
+        { "view": "Dependency Health", "match": null },
+        { "view": "Performance", "match": null },
+        { "view": "Operational Evidence", "match": "/govern/observability" }
+      ]
+    },
+    {
+      "area": "Marketplace & Distribution",
+      "views": [
+        { "view": "Marketplace", "match": "/capabilities/mcp-marketplace" },
+        { "view": "Package Manager", "match": "/capabilities/assets" },
+        { "view": "Plugin Manager", "match": "/capabilities/assets" },
+        { "view": "Extension Manager", "match": null },
+        { "view": "Distribution Channels", "match": null },
+        { "view": "Release Manager", "match": null },
+        { "view": "Verification Center", "match": null }
+      ]
+    },
+    {
+      "area": "Developer Center",
+      "views": [
+        { "view": "Developer Workbench", "match": null },
+        { "view": "API Explorer", "match": "/developers" },
+        { "view": "SDK Manager", "match": null },
+        { "view": "API Keys", "match": "/developers/keys" },
+        { "view": "Developer MCP Pool", "match": null },
+        { "view": "Testing Center", "match": null },
+        { "view": "Repository Manager", "match": null },
+        { "view": "Documentation", "match": null }
+      ]
+    },
+    {
+      "area": "Commercial Operations",
+      "views": [
+        { "view": "Subscription", "match": "/admin/billing" },
+        { "view": "Entitlements", "match": null },
+        { "view": "Usage", "match": "/developers/usage" },
+        { "view": "Quotas", "match": null },
+        { "view": "Billing", "match": "/admin/billing" },
+        { "view": "Invoices", "match": null },
+        { "view": "Cost Management", "match": null }
+      ]
+    },
+    {
+      "area": "Settings",
+      "views": [
+        { "view": "Organization Settings", "match": "/admin/organizations" },
+        { "view": "Workspace Settings", "match": null },
+        { "view": "Preferences", "match": null },
+        { "view": "Notifications", "match": null },
+        { "view": "Feature Flags", "match": null },
+        { "view": "Support", "match": null }
+      ]
+    }
+  ]
+}

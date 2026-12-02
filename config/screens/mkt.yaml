@@ -1,0 +1,75 @@
+# Marketing — apps/marketing. Distributes the domain packages; reads published package metadata rather than a
+# hard-coded catalog (ADR-2026-12-02-02 decision 5). Must distinguish available products, previews and plans.
+application: MKT
+implementedIn: apps/marketing
+groups:
+  - name: Homepage
+    screens: [Product landing page]
+    routes: [/]
+    designs: [MKT-HOME-001]
+  - name: Product
+    screens: [Product overview, Human Workbench, Application Mode, Canvas Mode, Agentic Home, Twin]
+    routes: [/product, /platform/workbench, /platform/twin, /features]
+  - name: Spine Fabric
+    screens: [Fabric overview, Adaptive Spine, Business Context, Knowledge, Memory, Continuity]
+    routes: [/platform/fabric]
+  - name: Platform
+    screens: [Platform overview, Integration Manager, Capability Fabric, Governance, Hermes]
+    routes: [/platform, /platform/runtime]
+  - name: Solutions
+    screens: [Solutions overview]
+    routes: [/solutions]
+  - name: Business Models
+    screens: [Product-based organizations, Services and consulting organizations]
+  - name: Industries
+    screens: [Industry directory, Industry solution details]
+  - name: Product Marketplace
+    screens: [Package catalog, Package details, Package comparison]
+    routes: [/compare]
+  - name: Connector Marketplace
+    screens: [Connector catalog, Connector details, Integration categories]
+    routes: [/connections]
+  - name: MCP Marketplace
+    screens: [MCP server catalog, Server details]
+  - name: AI Ecosystem
+    screens: [AI hosts, Host integration details, Spine Network MCP]
+    routes: [/platform/spine-network]
+  - name: Accelerators
+    screens: [Plugins, Skills, Workflows, Accelerators, Accelerator details]
+  - name: Pricing
+    screens: [Pricing overview, Plan comparison, Usage model, Enterprise inquiry]
+    routes: [/pricing]
+  - name: Product Demonstration
+    screens: [Interactive product tour, Domain demos, Screenshots]
+    routes: [/demo, /how-it-works]
+  - name: Developers
+    screens: [Developer overview, API introduction, SDK introduction, MCP integration]
+  - name: Trust
+    screens: [Security, Data ownership, Governance, Privacy]
+    routes: [/security]
+  - name: Resources
+    screens: [Blog, Article details, Guides, FAQs, Release announcements]
+    routes: [/insights, /faq]
+  - name: Conversion
+    screens: [Get Started, Request Access, Book Demo, Contact Sales]
+    routes: [/get-started, /contact, /demo]
+  - name: Customer Entry
+    screens: [Sign In, Sign Up, Select Product Package, Connect AI Host]
+  - name: Legal
+    screens: [Terms, Privacy Policy, Cookie Policy]
+  - name: Domain landing pages
+    note: Each presents the four applications, integrations, skills, workflows, outcomes and entitlements.
+    screens:
+      - {id: MKT-D01, name: Executive & Strategy, targetRoute: /solutions/executive-strategy, designs: [MKT-DOM-001]}
+      - {id: MKT-D02, name: Sales & Pipeline, targetRoute: /solutions/sales, designs: [MKT-DOM-009]}
+      - {id: MKT-D03, name: Revenue Operations, targetRoute: /solutions/revenue-operations, designs: [MKT-DOM-010]}
+      - {id: MKT-D04, name: Account Success & TAM, targetRoute: /solutions/account-success, designs: [MKT-DOM-002]}
+      - {id: MKT-D05, name: Customer Support, targetRoute: /solutions/customer-support, designs: [MKT-DOM-012]}
+      - {id: MKT-D06, name: Marketing & Demand Generation, targetRoute: /solutions/marketing, designs: [MKT-DOM-006]}
+      - {id: MKT-D07, name: Finance & Billing, targetRoute: /solutions/finance, designs: [MKT-DOM-008]}
+      - {id: MKT-D08, name: Business Operations, targetRoute: /solutions/business-operations, designs: [MKT-DOM-011]}
+      - {id: MKT-D09, name: Product & Adoption, targetRoute: /solutions/product-adoption, designs: [MKT-DOM-005]}
+      - {id: MKT-D10, name: Engineering & Delivery, targetRoute: /solutions/engineering, designs: [MKT-DOM-003]}
+      - {id: MKT-D11, name: People & Talent, targetRoute: /solutions/people-talent, designs: [MKT-DOM-007]}
+      - {id: MKT-D12, name: Legal & Compliance, targetRoute: /solutions/legal-compliance, designs: [MKT-DOM-004]}
+      - {id: MKT-D13, name: Platform & Administration, targetRoute: /solutions/platform-administration}
