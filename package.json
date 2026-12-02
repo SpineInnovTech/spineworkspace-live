@@ -124,6 +124,8 @@
     "test:screen-registry": "node --test scripts/screens/*.test.mjs",
     "build:service-inventory": "node scripts/services/build-service-inventory.mjs",
     "check:service-inventory": "node scripts/services/build-service-inventory.mjs --check",
+    "ownership:packages": "node scripts/packages/ownership.mjs",
+    "check:ownership:packages": "node scripts/packages/ownership.mjs --check",
     "coverage:platform-management": "node --experimental-strip-types scripts/platform/coverage.mjs",
     "check:platform-management-coverage": "node --experimental-strip-types scripts/platform/coverage.mjs --check",
     "test:experience-packages": "node --test scripts/packages/*.test.mjs",
