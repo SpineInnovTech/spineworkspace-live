@@ -110,6 +110,7 @@
   above level 1. Staging and test vault environments remain unconfigured.
 - Trace: SPINE-VERIFY → SPINE-SEC
 - Evidence: docs/evidence/2026-12-02/verification-attestations-and-secrets.md
+
 ## 2026-12-02 — First P0 contract: `GET /api/v1/operations/services`
 
 - The Gateway now serves the Service Manager's inventory contract. It answers `operations-services.v1` with the same 44-service inventory the Console shows, the scope it resolved, and `runtimeVerification: "unverified"` — the payload carries no health, version or uptime field, and a test fails if one appears.
