@@ -42,7 +42,6 @@ Union of names bound across those eight: **15** — `CLERK_JWT_KEY`, `CLERK_SECR
 3. **The OAuth signing secret question is open, not proven.** An earlier draft of this note
    concluded the vault copy was stale. That conclusion was not supported by the evidence, and it is
    withdrawn. What is actually established:
-
    - Deployed configuration, read from `/workers/scripts/spineworkspace-mcp-connector/settings`
      (non-secret bindings only): `OAUTH_ISSUER=https://auth.spineworkspace.com`,
      `OAUTH_RESOURCE=https://mcp.spineworkspace.com`, `OAUTH_HS256_SECRET` present as
@@ -94,6 +93,11 @@ Two names the Hermes source reads are **not bound on that Worker**:
 | ------------------------- | ------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `APPROVAL_SIGNING_SECRET` | `services/hermes/src/index.ts:137,176,359` | No — present in the Infisical prod vault    | `/health` reports `status: degraded` with `missing_bindings: ["APPROVAL_SIGNING_SECRET"]`, and `POST /execute` returns **503 `governance_unavailable`** before verifying any authority |
 | `MCP_POOL_API_KEY`        | `services/hermes/src/index.ts:328,340`     | No — bound on `gateway` and `mcp-pool` only | The governed outward MCP-plan path is fail-closed; `wrangler.toml` states it plainly: plans routed here 503 unless this binding and key exist                                          |
+
+**Resolved on 2026-12-02:** `APPROVAL_SIGNING_SECRET` was bound to `spineworkspace-hermes` from the
+Infisical `prod` vault, and the Worker's own `/health` now reports `status: healthy` with
+`missing_bindings: []`. `MCP_POOL_API_KEY` remains unbound. See
+[hermes approval signing](../evidence/2026-12-02/hermes-approval-signing-binding.md).
 
 The Hermes source is explicit that this is intentional: "No authority source means no authority.
 Refusing is the only safe answer." So the service is behaving correctly — **the deployment is
