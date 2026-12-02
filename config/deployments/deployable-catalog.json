@@ -770,7 +770,7 @@
         "watcher.spineworkspace.com"
       ],
       "lifecycle": "live-unmanaged",
-      "notes": "Verified 2026-12-02: two scripts serve this responsibility - `spineworkspace-folder-watcher` and `folder-watcher-prod`, both last modified 2026-10-23. Duplicate deployment to resolve before either is registered or retired."
+      "notes": "Verified 2026-12-02: one logical service, two environment deployments from services/folder-watcher/wrangler.toml - folder-watcher-prod (2026-10-23T02:49:30) and the unqualified spineworkspace-folder-watcher (02:54:57), identical bindings, no routes. Both produce to the production pipeline-process queue; isolation defect recorded in docs/evidence/2026-12-02/folder-watcher-deployment-identity.md. Canonical owner: services/folder-watcher."
     },
     {
       "id": "service-intelligence",
