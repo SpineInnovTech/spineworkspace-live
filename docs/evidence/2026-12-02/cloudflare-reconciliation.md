@@ -72,3 +72,24 @@ documents, artifacts) stay blocked until R2 is enabled.
 4. Measure the resources listed under "not measured" and add them to this table.
 
 Readback only — no deployment, no configuration change, no secret read.
+
+## D1 schema verification (measured, supersedes the "not verified" note above)
+
+Queried through the Cloudflare D1 API (`POST /accounts/{account}/d1/database/{id}/query`), read-only:
+
+| Database | Tables | Sample row counts |
+| --- | --- | --- |
+| `spineworkspace-spine-cache` `782ba037…` | **97** | `connectors` 0 · `managed_connection_intents` 1 · `membership_audit` 2 · `mcp_invocation_audit` 0 |
+| `spineworkspace-canonical-spine` `49434cc3…` | **88** | not sampled |
+
+Two corrections to the earlier report:
+
+1. `num_tables: 0` from the resource-list API is a **display artefact**, not reality. Both databases carry a
+   full schema (97 and 88 tables), so any conclusion that they were empty was wrong.
+2. There is **no `d1_migrations` table** in `spine-cache`. The schema exists, but migration application is not
+   tracked in the standard ledger; the owner-schema tooling must be checked for which ledger it writes before
+   anyone claims migrations are applied.
+
+What this does and does not prove: it proves the tables exist and that a handful are queryable with real (if
+nearly empty) data. It does not prove that every migration in `sql-migrations/d1/` is applied, that indexes
+match, or that any table's contents are correct.
