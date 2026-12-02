@@ -422,10 +422,18 @@ export {
   ROLES,
   SwitchContextError,
   resolveSwitchContext,
-  sessionCookieDomain,
   switchTargetsForActor,
   type ActorRole,
   type Entitlement,
   type GatewayActor,
   type SwitchContext,
 } from "./switch-context";
+
+export {
+  SESSION_HOSTS,
+  applicationSessionScope,
+  sharedDomainCookie,
+  type ApplicationSessionScope,
+  type SharedDomainCookie,
+  type SharedDomainCookieRequest,
+} from "./session-scope";

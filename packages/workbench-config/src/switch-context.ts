@@ -91,13 +91,3 @@ export function switchTargetsForActor(
   };
 }
 
-/**
- * Cookie scope for a shared session. Every application is a different host, so the cookie must be issued for the
- * registrable domain; issuing it per-host is what produces "signed in here, signed out there".
- */
-export function sessionCookieDomain(host: string): string {
-  const bare = host.toLowerCase().replace(/:\d+$/, "").replace(/^www\./, "");
-  if (bare === "test.spineworkspace.com" || bare.endsWith(".test.spineworkspace.com")) return "test.spineworkspace.com";
-  if (bare === "spineworkspace.com" || bare.endsWith(".spineworkspace.com")) return "spineworkspace.com";
-  throw new SwitchContextError("no-tenant", `Host ${host} is not a Spine workspace host; refusing to scope a session cookie`);
-}

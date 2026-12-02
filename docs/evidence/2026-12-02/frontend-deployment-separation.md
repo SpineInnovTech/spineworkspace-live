@@ -22,7 +22,7 @@ Registry: `scripts/release/frontend-targets.mjs` - `PRODUCT_TARGETS` is the seve
 
 ## Measured facts
 
-- Cloudflare Workers Builds registry: 66 bindings total, **10 frontend** bindings across 5 applications.
+- Cloudflare Workers Builds registry: 66 bindings total, **10 frontend** bindings: 4 canonical applications x2 environments, plus legacy `apps/web` x2. Expected total during migration: 72; after web retirement: 70.
 - Deployment ownership: **38 units** (28 platform, 10 frontend), **0 unmanaged apps**.
 - `validate-platform-deployment.sh` PASS for marketing, web, admin, agentic-home, spine-fabric.
 - `auth.spineworkspace.com` answers **302 -> app.spineworkspace.com/login**: the identity host is a redirect to the
@@ -43,7 +43,7 @@ Registry: `scripts/release/frontend-targets.mjs` - `PRODUCT_TARGETS` is the seve
 | 4 | One Access tenant and role gates | not done - no authenticated readback |
 | 5 | Ingress queue-wiring audit and orphan repair | audit done (`ingress-flow.md`); 4 queues still consumerless |
 | 6 | Missing application Wrangler and OpenNext configs | 2 of 3 closed (admin, agentic-home, fabric); docs remains |
-| 7 | Register seven independent build targets | 5 of 7 registered; docs and one-auth absent |
+| 7 | Register seven independent build targets | **4 of 7 canonical** (marketing, agentic-home, spine-fabric, admin) + legacy web; platform, docs, one-auth missing |
 | 8 | Environment-specific bindings and secret references | config present; secret values unverified |
 | 9 | Gateway and SDK connectivity from every application | not proven - no signed-in request observed |
 | 10 | Build and deploy independent TEST versions | not done - no deployment this pass |
@@ -52,3 +52,9 @@ Registry: `scripts/release/frontend-targets.mjs` - `PRODUCT_TARGETS` is the seve
 | 13 | Prove external onboarding through governed execution | not done - depends on 3, 4, 5, 9 |
 
 **Score: 2 complete, 2 partial, 9 open.** Nothing here should be read as deployment readiness.
+
+## Identity authority (corrected)
+
+Clerk is the canonical customer-facing identity authority per `ADR-2026-12-02-04`; Neon Auth remains a transitional
+compatibility path and must not be disabled before Clerk is proven end to end. An earlier revision of this document
+recorded Neon Auth as the authority - that was the implementation state, not the decision.

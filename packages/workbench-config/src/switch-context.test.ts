@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveSwitchContext, sessionCookieDomain, switchTargetsForActor, SwitchContextError } from "./switch-context";
+import { resolveSwitchContext, switchTargetsForActor, SwitchContextError } from "./switch-context";
 
 const actor = {
   userId: "u_1",
@@ -48,11 +48,4 @@ describe("switch context", () => {
     expect(lead.targets.find((t) => t.id === "admin")!.blockedBy).toBe("operator");
   });
 
-  it("scopes the shared session cookie to the registrable domain", () => {
-    expect(sessionCookieDomain("cs.spineworkspace.com")).toBe("spineworkspace.com");
-    expect(sessionCookieDomain("AI.spineworkspace.com:443")).toBe("spineworkspace.com");
-    expect(sessionCookieDomain("app.test.spineworkspace.com")).toBe("test.spineworkspace.com");
-    expect(sessionCookieDomain("app.spineworkspace.com")).toBe("spineworkspace.com");
-    expect(() => sessionCookieDomain("example.com")).toThrow(/not a Spine workspace host/);
-  });
 });
