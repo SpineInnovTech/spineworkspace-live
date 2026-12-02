@@ -1,0 +1,1070 @@
+{
+  "schema": "spineworkspace.service-inventory.v1",
+  "source": "services/*/wrangler.toml + config/deployments/deployment-ownership.json + config/capabilities/mcp-global.json",
+  "runtimeVerification": "unverified — no service-health API is called to produce this file",
+  "services": [
+    {
+      "id": "admin",
+      "worker": "spineworkspace-admin",
+      "source": "services/admin",
+      "config": "services/admin/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "production",
+        "staging"
+      ],
+      "bindings": {
+        "total": 0,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Bundled into the Gateway Worker (scripts/detect-deploy-targets.sh); not deployed separately.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "agent-registry",
+      "worker": "spineworkspace-agent-registry",
+      "source": "services/agent-registry",
+      "config": "services/agent-registry/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 6,
+        "service": 3
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "ai-provider-mcp",
+      "worker": "spineworkspace-ai-provider-mcp",
+      "source": "services/ai-provider-mcp",
+      "config": "services/ai-provider-mcp/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "test"
+      ],
+      "bindings": {
+        "total": 0,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "billing",
+      "worker": "spineworkspace-billing",
+      "source": "services/billing",
+      "config": "services/billing/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "production",
+        "staging"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Bundled into the Gateway Worker (scripts/detect-deploy-targets.sh); not deployed separately.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "capability",
+      "worker": "spineworkspace-capability-worker",
+      "source": "services/capability",
+      "config": "services/capability/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": null,
+      "workersDev": null,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "test"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "connector",
+      "worker": "spineworkspace-connector",
+      "source": "services/connector",
+      "config": "services/connector/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 29,
+        "service": 14
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "connector-sync",
+      "worker": "spineworkspace-connector-sync",
+      "source": "services/connector-sync",
+      "config": "services/connector-sync/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2024-12-10",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 18,
+        "service": 3
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "context",
+      "worker": "spineworkspace-context-worker",
+      "source": "services/context",
+      "config": "services/context/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": null,
+      "workersDev": null,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "context-fetch",
+      "worker": "spineworkspace-context-fetch",
+      "source": "services/context-fetch",
+      "config": "services/context-fetch/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 14,
+        "service": 6
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "continuity",
+      "worker": "spineworkspace-continuity",
+      "source": "services/continuity",
+      "config": "services/continuity/wrangler.toml",
+      "main": "src/worker.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-30",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 15,
+        "service": 6
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "core-engine",
+      "worker": "spineworkspace-core-engine",
+      "source": "services/core-engine",
+      "config": "services/core-engine/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": null,
+      "workersDev": null,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "test"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Outside the release plan. A deployed Worker of this name was recorded on 2026-11-13 (docs/CHANGELOG.md); releasing or retiring it is a separate approved action.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "deployment-mcp",
+      "worker": "spineworkspace-deployment-mcp",
+      "source": "services/deployment-mcp",
+      "config": "services/deployment-mcp/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-04-01",
+      "environments": [],
+      "bindings": {
+        "total": 3,
+        "service": 2
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "dev-mcp",
+      "worker": "spineworkspace-dev-mcp",
+      "source": "services/dev-mcp",
+      "config": "services/dev-mcp/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2026-04-01",
+      "environments": [],
+      "bindings": {
+        "total": 0,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Spine Dev MCP: internal Worker behind the MCP Pool (no route). Not yet provisioned; its first deploy, secrets and the Pool's DEV_MCP binding need approval, after which it becomes a release unit.",
+      "mcpRegistryState": "registered",
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "folder-watcher",
+      "worker": "spineworkspace-folder-watcher",
+      "source": "services/folder-watcher",
+      "config": "services/folder-watcher/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-04-05",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 15,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "gateway",
+      "worker": "spineworkspace-gateway",
+      "source": "services/gateway",
+      "config": "services/gateway/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": true,
+      "compatibilityDate": "2026-07-14",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 109,
+        "service": 79
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "govern",
+      "worker": "spineworkspace-govern",
+      "source": "services/govern",
+      "config": "services/govern/wrangler.toml",
+      "main": "src/runtime.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 15,
+        "service": 9
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "hermes",
+      "worker": "spineworkspace-hermes",
+      "source": "services/hermes",
+      "config": "services/hermes/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "staging",
+        "test"
+      ],
+      "bindings": {
+        "total": 36,
+        "service": 24
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "huggingface-inference",
+      "worker": "spineworkspace-huggingface-inference",
+      "source": "services/huggingface-inference",
+      "config": "services/huggingface-inference/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "test"
+      ],
+      "bindings": {
+        "total": 0,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "integration-management-mcp",
+      "worker": "spineworkspace-integration-management-mcp",
+      "source": "services/integration-management-mcp",
+      "config": "services/integration-management-mcp/wrangler.toml",
+      "main": "src/worker.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2026-04-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "intelligence",
+      "worker": "spineworkspace-intelligence",
+      "source": "services/intelligence",
+      "config": "services/intelligence/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-06-03",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 48,
+        "service": 18
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "iw-agent-runtime",
+      "worker": "spineworkspace-agent-runtime",
+      "source": "services/iw-agent-runtime",
+      "config": "services/iw-agent-runtime/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-30",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 41,
+        "service": 15
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "knowledge",
+      "worker": "spineworkspace-knowledge",
+      "source": "services/knowledge",
+      "config": "services/knowledge/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 31,
+        "service": 9
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "loader",
+      "worker": "spineworkspace-loader",
+      "source": "services/loader",
+      "config": "services/loader/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "production",
+        "staging",
+        "test"
+      ],
+      "bindings": {
+        "total": 30,
+        "service": 10
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "marketplace-installation",
+      "worker": "spineworkspace-marketplace-installation",
+      "source": "services/marketplace-installation",
+      "config": "services/marketplace-installation/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-04-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 8,
+        "service": 4
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "mcp-connector",
+      "worker": "spineworkspace-mcp-connector",
+      "source": "services/mcp-connector",
+      "config": "services/mcp-connector/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 33,
+        "service": 21
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "mcp-gateway",
+      "worker": "spine-mcp-gateway",
+      "source": "services/mcp-gateway",
+      "config": "services/mcp-gateway/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": true,
+      "compatibilityDate": "2024-08-06",
+      "environments": [
+        "development",
+        "prod",
+        "production",
+        "staging",
+        "test"
+      ],
+      "bindings": {
+        "total": 59,
+        "service": 42
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "mcp-pool",
+      "worker": "spineworkspace-mcp-pool",
+      "source": "services/mcp-pool",
+      "config": "services/mcp-pool/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2026-04-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 28,
+        "service": 28
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "normalizer",
+      "worker": "spineworkspace-normalizer-worker",
+      "source": "services/normalizer",
+      "config": "services/normalizer/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "test"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Bundled into the Pipeline Worker (scripts/detect-deploy-targets.sh); not deployed separately.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "one-access",
+      "worker": "spineworkspace-one-access",
+      "source": "services/one-access",
+      "config": "services/one-access/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-07-14",
+      "environments": [
+        "test"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "pipeline",
+      "worker": "spineworkspace-pipeline",
+      "source": "services/pipeline",
+      "config": "services/pipeline/wrangler.toml",
+      "main": "src/worker.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 67,
+        "service": 15
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "projection",
+      "worker": "spineworkspace-projection-worker",
+      "source": "services/projection",
+      "config": "services/projection/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2024-09-23",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 3,
+        "service": 0
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "provider-management-mcp",
+      "worker": "spineworkspace-provider-management-mcp",
+      "source": "services/provider-management-mcp",
+      "config": "services/provider-management-mcp/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-04-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 1,
+        "service": 0
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "schema-ai",
+      "worker": "spineworkspace-schema-ai",
+      "source": "services/schema-ai",
+      "config": "services/schema-ai/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 9,
+        "service": 0
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "session-logs",
+      "worker": "spineworkspace-session-logs",
+      "source": "services/session-logs",
+      "config": "services/session-logs/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-04-01",
+      "environments": [
+        "dev",
+        "production",
+        "test"
+      ],
+      "bindings": {
+        "total": 20,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "signals",
+      "worker": "spineworkspace-signals",
+      "source": "services/signals",
+      "config": "services/signals/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": true,
+      "compatibilityDate": "2024-11-21",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 12,
+        "service": 3
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "spine",
+      "worker": "spineworkspace-spine",
+      "source": "services/spine",
+      "config": "services/spine/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2026-04-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 7,
+        "service": 0
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "store",
+      "worker": "spineworkspace-store",
+      "source": "services/store",
+      "config": "services/store/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "production",
+        "staging"
+      ],
+      "bindings": {
+        "total": 0,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Bundled into the Connector Worker (scripts/detect-deploy-targets.sh); not deployed separately.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "task-management",
+      "worker": "spineworkspace-task-management",
+      "source": "services/task-management",
+      "config": "services/task-management/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-04-01",
+      "environments": [
+        "dev",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 14,
+        "service": 2
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "telemetry",
+      "worker": "spineworkspace-telemetry",
+      "source": "services/telemetry",
+      "config": "services/telemetry/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": false,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "staging"
+      ],
+      "bindings": {
+        "total": 2,
+        "service": 0
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "tenants",
+      "worker": "spineworkspace-tenants",
+      "source": "services/tenants",
+      "config": "services/tenants/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "production",
+        "staging",
+        "test"
+      ],
+      "bindings": {
+        "total": 5,
+        "service": 0
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "twin-orchestrator",
+      "worker": "spineworkspace-twin-orchestrator",
+      "source": "services/twin-orchestrator",
+      "config": "services/twin-orchestrator/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-06-09",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 30,
+        "service": 18
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "webhook-ingress",
+      "worker": "spineworkspace-webhook-ingress",
+      "source": "services/webhook-ingress",
+      "config": "services/webhook-ingress/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 22,
+        "service": 9
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "workbench",
+      "worker": "spineworkspace-workbench",
+      "source": "services/workbench",
+      "config": "services/workbench/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2026-07-14",
+      "environments": [
+        "dev",
+        "preview",
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 5,
+        "service": 5
+      },
+      "releaseUnit": false,
+      "ownershipNote": "Not a registered release target; no deployer in this repository.",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    },
+    {
+      "id": "workflow",
+      "worker": "spineworkspace-workflow",
+      "source": "services/workflow",
+      "config": "services/workflow/wrangler.toml",
+      "main": "src/index.ts",
+      "runtime": "cloudflare-worker",
+      "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+      "workersDev": null,
+      "compatibilityDate": "2024-12-01",
+      "environments": [
+        "prod",
+        "test"
+      ],
+      "bindings": {
+        "total": 36,
+        "service": 18
+      },
+      "releaseUnit": true,
+      "ownershipNote": "Release unit (platform)",
+      "mcpRegistryState": null,
+      "deploymentAuthority": "bitbucket-pipelines",
+      "runtimeVerification": "unverified"
+    }
+  ]
+}

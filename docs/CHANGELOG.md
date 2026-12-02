@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-02 — First P0 contract: `GET /api/v1/operations/services`
+
+- The Gateway now serves the Service Manager's inventory contract. It answers `operations-services.v1` with the same 44-service inventory the Console shows, the scope it resolved, and `runtimeVerification: "unverified"` — the payload carries no health, version or uptime field, and a test fails if one appears.
+- Authorization follows the Console's surface: a verified product session, `owner` or `admin` membership, and `x-expected-workspace-id` must match the resolved workspace (401 / 403 / 409 otherwise). Only `GET` on the exact path with no query answers; anything else is 404 or 405.
+- One generator now writes both copies of the inventory (Console and Gateway) from the same source and `pnpm check:service-inventory` fails if either drifts.
+- The response is deliberately deterministic: no clock, no cache, no per-call state, so two calls are byte-identical and the Console can diff them. Live health/version/deployment fields would be a new contract version, not a silent addition.
+- Proof: `services/gateway` vitest `operations-services.test.ts` 4 passed; `pnpm check:service-inventory` OK for both files; Gateway `tsc --noEmit` shows only two pre-existing branch errors (`context-bundle-route.test.ts` placement, `index.ts` `AuthorityOk.workspaceId`) that this commit does not touch.
+- Unproven: the route is not deployed, so no authenticated call has been made; the Console still reads its bundled copy, and Service Manager stays `contract` until deployment and a verified readback.
+- Trace: SPINE-VERIFY, SPINE-SEC
+- Boundary: no deployment, no secret, no schema change, no change to how the Console renders; the payload asserts nothing about runtime.
+- Evidence: services/gateway/src/operations-services.test.ts
+
 ## 2026-12-02 — Full management surface: every proposed view has a route, 60 state their contract
 
 - The Console now serves all **121** views in the proposed management model: the 63 that already had a route, plus **57 new routes** across Govern, Admin, Integrate, Capabilities, Intelligence, Pipelines, Context and Developers. Navigation entries and page files are generated from one list (`PROPOSED_MANAGEMENT_DESTINATIONS` in `apps/platform/lib/navigation-catalog.ts`) and scaffolded by `scripts/platform/scaffold-management-routes.mjs`, so the catalogue, the route manifest and the coverage report cannot drift.

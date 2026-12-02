@@ -11,12 +11,14 @@
  *   node scripts/services/build-service-inventory.mjs           write the inventory
  *   node scripts/services/build-service-inventory.mjs --check   fail when the committed file is stale
  */
-import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const INVENTORY_PATH = "apps/platform/lib/services/service-inventory.generated.json";
+/** The Gateway serves the same file; generating both from one run is what keeps them identical. */
+export const GATEWAY_INVENTORY_PATH = "services/gateway/src/operations/service-inventory.generated.json";
 
 /** Minimal wrangler reader: the top-level keys shown in the Console, `[env.*]` sections and binding blocks. */
 export function parseWrangler(text) {
@@ -106,16 +108,20 @@ export function serialise(inventory) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const inventory = buildInventory();
   const serialised = serialise(inventory);
-  const target = path.join(ROOT, INVENTORY_PATH);
+  const targets = [INVENTORY_PATH, GATEWAY_INVENTORY_PATH].map((rel) => path.join(ROOT, rel));
   if (process.argv.includes("--check")) {
-    const current = readFileSync(target, "utf8");
-    if (current !== serialised) {
-      console.error(`${INVENTORY_PATH} is stale — run node scripts/services/build-service-inventory.mjs`);
-      process.exit(1);
+    for (const [index, target] of targets.entries()) {
+      if (readFileSync(target, "utf8") !== serialised) {
+        console.error(`${[INVENTORY_PATH, GATEWAY_INVENTORY_PATH][index]} is stale — run node scripts/services/build-service-inventory.mjs`);
+        process.exit(1);
+      }
     }
-    console.log(`${INVENTORY_PATH} — OK (${inventory.services.length} services)`);
+    console.log(`${INVENTORY_PATH} and ${GATEWAY_INVENTORY_PATH} — OK (${inventory.services.length} services)`);
   } else {
-    writeFileSync(target, serialised);
-    console.log(`${INVENTORY_PATH} — wrote ${inventory.services.length} services`);
+    for (const [index, target] of targets.entries()) {
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, serialised);
+      console.log(`${[INVENTORY_PATH, GATEWAY_INVENTORY_PATH][index]} — wrote ${inventory.services.length} services`);
+    }
   }
 }
