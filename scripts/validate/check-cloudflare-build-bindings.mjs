@@ -3,6 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
+import { unstable_readConfig } from "wrangler";
+
+export function validateAgentRegistryIngress(config, lane) {
+  if (config.workers_dev === false && config.preview_urls === false && !config.route && !config.routes?.length) return [];
+  return [`agent-registry/${lane}: must be service-binding-only (disable workers.dev, preview URLs and public routes)`];
+}
 
 export function circleCiConfigPresent(root) {
   return ["config.yml", "config.yaml", "deploy.yml", "rollback.yml", "cci-agent-setup.yml"]
@@ -108,6 +114,11 @@ function checkRepository(root) {
       actual = body?.match(/^name\s*=\s*"([^"]+)"/m)?.[1];
     }
     if (actual !== binding.worker) errors.push(`${binding.service}/${binding.environment}: worker name differs from explicit Wrangler environment`);
+  }
+  const registryConfig = path.join(root, "services/agent-registry/wrangler.toml");
+  for (const env of [undefined, "dev", "test", "prod"]) {
+    const config = unstable_readConfig({ config: registryConfig, env }, { hideWarnings: true });
+    errors.push(...validateAgentRegistryIngress(config, env ?? "default"));
   }
   if (errors.length) {
     for (const error of errors) console.error(error);
