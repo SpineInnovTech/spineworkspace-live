@@ -15,6 +15,7 @@ describe("Spine Fabric Store catalogue", () => {
   it("keeps the design's twelve storage modules, each owned by a real Spine Fabric module", () => {
     expect(STORAGE_MODULES).toHaveLength(12);
     expect(new Set(STORAGE_MODULES.map((store) => store.name)).size).toBe(12);
+    expect(new Set(STORAGE_MODULES.map((store) => store.id)).size).toBe(12);
     for (const store of STORAGE_MODULES) {
       expect(moduleBySlug(store.moduleSlug).slug).toBe(store.moduleSlug);
       expect(FABRIC_MODULES.map((module) => module.slug)).toContain(store.moduleSlug);
@@ -37,8 +38,8 @@ describe("Spine Fabric Store catalogue", () => {
   });
 
   it("reports the module count without inventing store state", () => {
-    expect(storageModuleSummary()).toBe("12 modules · not connected");
-    expect(storageModuleSummary()).not.toMatch(/healthy|unauthorized|unsupported|stale/i);
+    expect(storageModuleSummary(null)).toBe("12 modules · not connected");
+    expect(storageModuleSummary(null)).not.toMatch(/healthy|unauthorized|unsupported|stale/i);
   });
 
   it("keeps the design's panel rows", () => {

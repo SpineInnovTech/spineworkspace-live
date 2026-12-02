@@ -1,24 +1,46 @@
 /**
- * Spine Fabric Store — the store catalogue behind Fabric Home (UX Pilot PLT-SFS-001, "Spine Fabric Store —
+ * Spine Fabric Store — the catalogue behind Fabric Home (UX Pilot PLT-SFS-001, "Spine Fabric Store —
  * Store Overview").
  *
- * The design's cards, panels and table are ported here as structure and vocabulary. Its counts, percentages and
- * statuses are sample data (`docs/design/master-design-freeze/README.md`), and no session is wired yet
- * (ADR-2026-12-02-02), so nothing here carries a number: every figure renders as unknown until the Gateway
- * answers for a signed-in organization.
+ * This file is the *definition* of the store estate: which stores exist, where they physically live
+ * (ADR-2026-09-15-01 §2) and which Spine Fabric module owns each. It carries no measured value. Figures
+ * come from `fabric-overview.ts`, which reads them from the Gateway for a verified session; the overview
+ * component keys into these ids.
  *
- * Backend names follow the physical storage authority (ADR-2026-09-15-01, §2 record-to-store map), not the
- * design's older sample labels: conversational memory is D1 (`conversational_memory`, `agent_memory`) and the
- * runtime cache is KV (ADR-2026-10-07-01, CacheStore). The design's CouchDB and Redis are retired products.
+ * The design's CouchDB and Redis labels are retired products: conversational memory is D1 and the runtime
+ * cache is KV (ADR-2026-10-07-01, CacheStore).
  */
 
 import type { FabricModule } from "./modules";
 import { FABRIC_MODULES } from "./modules";
+import type { FabricStoreOverview } from "./fabric-overview";
 
-/** Every store is unconnected until a verified session reads through the Gateway. */
+/** A store is unmeasured until a verified session reads it through the Gateway. */
+export const STORE_STATUS_MEASURED = "Measured" as const;
 export const STORE_STATUS_NOT_CONNECTED = "Not connected" as const;
 
+export type StoreId =
+  | "structured-data"
+  | "jsonb-documents"
+  | "canonical-entities"
+  | "relationships"
+  | "adaptive-schemas"
+  | "published-projections"
+  | "object-storage"
+  | "logical-buckets"
+  | "files-and-media"
+  | "vector-indexes"
+  | "memory-stores"
+  | "event-storage";
+
+export type ConsumptionId = "structured-jsonb" | "object-storage" | "vector-indexes" | "event-storage" | "memory-stores";
+
+export type ProcessingId = "processing" | "queued" | "failed";
+
+export type QualityId = "schema-valid" | "completeness" | "duplicates";
+
 export interface StorageModuleEntry {
+  id: StoreId;
   /** Card title as the design names it. */
   name: string;
   /** Where the store physically lives, per ADR-2026-09-15-01 §2. */
@@ -30,59 +52,80 @@ export interface StorageModuleEntry {
 }
 
 export const STORAGE_MODULES: StorageModuleEntry[] = [
-  { name: "Structured data", backend: "Neon PostgreSQL · canonical", unit: "records · tables", moduleSlug: "entity-store" },
-  { name: "JSONB documents", backend: "Neon PostgreSQL · JSONB", unit: "docs · collections", moduleSlug: "jsonb-store" },
-  { name: "Canonical entities", backend: "Book of Records", unit: "entity types", moduleSlug: "book-of-records" },
-  { name: "Relationships", backend: "Entity graph", unit: "relation types", moduleSlug: "relationship-store" },
-  { name: "Adaptive schemas", backend: "Baseline → organization schema", unit: "proposals pending", moduleSlug: "adaptive-spine" },
-  { name: "Published projections", backend: "Context Bundles", unit: "consumers", moduleSlug: "projection-store" },
-  { name: "Object storage", backend: "Cloudflare R2 · via Gateway", unit: "of allocated quota", moduleSlug: "object-store" },
-  { name: "Logical buckets", backend: "Org-scoped", unit: "classifications", moduleSlug: "object-store" },
-  { name: "Files and media", backend: "Files, Documents & Media", unit: "objects · processing", moduleSlug: "files" },
-  { name: "Vector indexes", backend: "Authorized vector storage", unit: "vectors", moduleSlug: "vector-store" },
-  { name: "Memory stores", backend: "D1 · conversational", unit: "memory items", moduleSlug: "organization-memory" },
-  { name: "Event storage", backend: "D1 · KV · R2", unit: "events · 90d retention", moduleSlug: "event-store" },
+  { id: "structured-data", name: "Structured data", backend: "Neon PostgreSQL · canonical", unit: "records · tables", moduleSlug: "entity-store" },
+  { id: "jsonb-documents", name: "JSONB documents", backend: "Neon PostgreSQL · JSONB", unit: "docs · collections", moduleSlug: "jsonb-store" },
+  { id: "canonical-entities", name: "Canonical entities", backend: "Book of Records", unit: "entity types", moduleSlug: "book-of-records" },
+  { id: "relationships", name: "Relationships", backend: "Entity graph", unit: "relation types", moduleSlug: "relationship-store" },
+  { id: "adaptive-schemas", name: "Adaptive schemas", backend: "Baseline → organization schema", unit: "proposals pending", moduleSlug: "adaptive-spine" },
+  { id: "published-projections", name: "Published projections", backend: "Context Bundles", unit: "consumers", moduleSlug: "projection-store" },
+  { id: "object-storage", name: "Object storage", backend: "Cloudflare R2 · via Gateway", unit: "of allocated quota", moduleSlug: "object-store" },
+  { id: "logical-buckets", name: "Logical buckets", backend: "Org-scoped", unit: "classifications", moduleSlug: "object-store" },
+  { id: "files-and-media", name: "Files and media", backend: "Files, Documents & Media", unit: "objects · processing", moduleSlug: "files" },
+  { id: "vector-indexes", name: "Vector indexes", backend: "Authorized vector storage", unit: "vectors", moduleSlug: "vector-store" },
+  { id: "memory-stores", name: "Memory stores", backend: "D1 · conversational", unit: "memory items", moduleSlug: "organization-memory" },
+  { id: "event-storage", name: "Event storage", backend: "D1 · KV · R2", unit: "events · 90d retention", moduleSlug: "event-store" },
 ];
 
-/** "12 modules · not connected" — the design's "12 modules · 1 unauthorized · 1 unsupported" is sample state. */
-export function storageModuleSummary(): string {
-  return `${STORAGE_MODULES.length} modules · not connected`;
+/** "12 modules · 3 measured" once the Gateway answers; "12 modules · not connected" before that. */
+export function storageModuleSummary(overview: FabricStoreOverview | null): string {
+  const measured = overview ? Object.values(overview.stores).filter(Boolean).length : 0;
+  return measured ? `${STORAGE_MODULES.length} modules · ${measured} measured` : `${STORAGE_MODULES.length} modules · not connected`;
 }
 
 export interface ConsumptionRow {
+  id: ConsumptionId;
   label: string;
 }
 
 export const CONSUMPTION_ROWS: ConsumptionRow[] = [
-  { label: "Structured + JSONB (Neon)" },
-  { label: "Object storage (R2)" },
-  { label: "Vector indexes" },
-  { label: "Event storage" },
-  { label: "Memory stores" },
+  { id: "structured-jsonb", label: "Structured + JSONB (Neon)" },
+  { id: "object-storage", label: "Object storage (R2)" },
+  { id: "vector-indexes", label: "Vector indexes" },
+  { id: "event-storage", label: "Event storage" },
+  { id: "memory-stores", label: "Memory stores" },
 ];
 
 export interface FreshnessRow {
+  id: StoreId;
   store: string;
   moduleSlug: FabricModule["slug"];
 }
 
 export const FRESHNESS_ROWS: FreshnessRow[] = [
-  { store: "Book of Records", moduleSlug: "book-of-records" },
-  { store: "Files & media", moduleSlug: "files" },
-  { store: "Vector indexes", moduleSlug: "vector-store" },
-  { store: "Memory stores", moduleSlug: "organization-memory" },
+  { id: "canonical-entities", store: "Book of Records", moduleSlug: "book-of-records" },
+  { id: "files-and-media", store: "Files & media", moduleSlug: "files" },
+  { id: "vector-indexes", store: "Vector indexes", moduleSlug: "vector-store" },
+  { id: "memory-stores", store: "Memory stores", moduleSlug: "organization-memory" },
 ];
 
-export const PROCESSING_TILES = ["Processing", "Queued", "Failed"] as const;
+export interface ProcessingTile {
+  id: ProcessingId;
+  label: string;
+}
 
-export const QUALITY_METRICS = ["Schema-valid", "Completeness", "Duplicates"] as const;
+export const PROCESSING_TILES: ProcessingTile[] = [
+  { id: "processing", label: "Processing" },
+  { id: "queued", label: "Queued" },
+  { id: "failed", label: "Failed" },
+];
+
+export interface QualityMetric {
+  id: QualityId;
+  label: string;
+}
+
+export const QUALITY_METRICS: QualityMetric[] = [
+  { id: "schema-valid", label: "Schema-valid" },
+  { id: "completeness", label: "Completeness" },
+  { id: "duplicates", label: "Duplicates" },
+];
 
 export interface ArchitectureRow {
   label: string;
   value: string;
 }
 
-/** The inspector's logical storage architecture, corrected to the physical storage authority's substrates. */
+/** The inspector's logical storage architecture, per the physical storage authority. */
 export const STORE_ARCHITECTURE: ArchitectureRow[] = [
   { label: "Canonical records", value: "Neon PostgreSQL + JSONB" },
   { label: "Objects & media", value: "Cloudflare R2" },

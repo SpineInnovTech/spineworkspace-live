@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-02 — Spine Fabric Home reads through one seam and holds no fixtures
+
+- Fabric Home no longer renders from module-level constants. One loader (`apps/spine-fabric/src/lib/fabric-overview.ts`) reads the Gateway for a verified session and maps `GET /api/v1/context-graph` (`context-graph.v1`, PL22) into a typed overview; the component takes that result and renders "Not connected" for every id the Gateway did not fill. The design's sample figures remain absent by construction, not by omission.
+- Identity is a seam too: `fabric-session.ts` accepts only `Authorization: Bearer …`, verifies it with `GET /api/v1/workbench/actor` and takes its tenant, workspace, actor and roles from that answer. No cookie path, fallback identity or demo tenant exists yet; One Auth's httpOnly cookie lands there in plan step 11.
+- The page is now dynamic (`ƒ /`) because it reads request headers. A signed-out request costs no Gateway call: the loader returns `signed_out` before any fetch. Denied (`403`), unreachable (`503`) and invalid evidence are separate results with their own copy, so a failure can never look like empty data.
+- `apps/spine-fabric/WIRING.md` names the seam, the capability behind each of the remaining panels and the four conditions a wired session must satisfy. The other 14 `PLT-SFS-*` screens stay unported because they have designs but no data contract.
+- Proof: `apps/spine-fabric` vitest 24 passed (5 files; new loader/parser/session cases and a fixture-rendering case), `tsc --noEmit` clean, `next build --webpack` prerenders 27 module routes and marks `/` dynamic.
+- Unproven: no session exists, so no Gateway route was called; `context-graph` mapping is proven against fixtures only. No deployment and no Console redirect (step 6c) was touched.
+- Trace: SPINE-UI, SPINE-VERIFY
+- Boundary: no deployment, secret, Console route or registry change; no live Gateway call.
+- Evidence: apps/spine-fabric/WIRING.md
+
 ## 2026-12-02 — Spine Fabric becomes an application (`apps/spine-fabric`)
 
 - **New app.** It runs on the shared shell (Spine Fabric current in the application switcher, light sidebar) with your 28 modules grouped by area, one route each.

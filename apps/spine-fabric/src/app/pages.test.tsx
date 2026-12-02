@@ -7,14 +7,18 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+// The page reads request headers for the session seam; without one it must render the signed-out view.
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+
 import FabricHomePage from "./page";
 import FabricModulePage, { generateStaticParams } from "./[module]/page";
 
 const page = async (slug: string) => renderToStaticMarkup(await FabricModulePage({ params: Promise.resolve({ module: slug }) }));
+const home = async () => renderToStaticMarkup(await FabricHomePage());
 
 describe("Spine Fabric pages", () => {
-  it("opens Fabric Home in the shared shell, signed out, on the PLT-SFS-001 store overview", () => {
-    const html = renderToStaticMarkup(<FabricHomePage />);
+  it("opens Fabric Home in the shared shell, signed out, on the PLT-SFS-001 store overview", async () => {
+    const html = await home();
     expect(html).toContain('data-shell-application="spine-fabric"');
     expect(html).toMatch(/href="\/" aria-current="page"[^>]*>Spine Fabric<\/a>/);
     expect(html).toContain("Not signed in");
@@ -39,7 +43,7 @@ describe("Spine Fabric pages", () => {
   });
 
   it("shows no data without a verified session", async () => {
-    for (const html of [renderToStaticMarkup(<FabricHomePage />), await page("entity-store"), await page("data-quality")]) {
+    for (const html of [await home(), await page("entity-store"), await page("data-quality")]) {
       expect(html).not.toMatch(/\b\d{2,}\s+(entities|records|events|objects|collections)\b/i);
       expect(html).not.toContain("Live Gateway");
       expect(html).toContain("Standby");

@@ -7,26 +7,28 @@ import {
   QUICK_LINK_SLUGS,
   STORE_ARCHITECTURE,
   STORAGE_MODULES,
+  STORE_STATUS_MEASURED,
   STORE_STATUS_NOT_CONNECTED,
   moduleBySlug,
   storageModuleSummary,
 } from "@/lib/store-catalogue";
+import type { FabricOverviewResult, FabricStoreOverview, StoreFigure } from "@/lib/fabric-overview";
 
 /**
  * Fabric Home: the Spine Fabric Store overview (UX Pilot PLT-SFS-001).
  *
- * Structure, order, copy and groupings are the design's. Its figures are sample data and no session is wired, so
- * every count, share, sync time and health status renders as unknown and every store reads "Not connected".
- * Storage backends follow the physical storage authority (ADR-2026-09-15-01 §2), not the design's retired
- * CouchDB and Redis labels.
+ * Structure, order, copy and groupings are the design's. Every figure comes from the loader's view model
+ * (`fabric-overview.ts`); when it has none, the panel says "Not connected" rather than showing the design's
+ * sample data. Storage backends follow the physical storage authority (ADR-2026-09-15-01 §2).
  */
 
 const PANEL = "min-w-0 rounded-lg border border-border bg-card";
 const PANEL_HEAD = "flex h-10 items-center justify-between gap-2 border-b border-border px-4";
 const PANEL_TITLE = "font-semibold text-foreground";
 const PANEL_NOTE = "text-[11px] text-muted-foreground";
-const CHIP = "inline-flex h-5 items-center rounded border border-border bg-muted px-1.5 text-[10px] font-medium text-muted-foreground whitespace-nowrap";
-const ROW = "flex items-center justify-between gap-3 py-2 text-xs";
+const CHIP = "inline-flex h-5 items-center rounded border px-1.5 text-[10px] font-medium whitespace-nowrap";
+const CHIP_MEASURED = `${CHIP} border-emerald-200 bg-emerald-50 text-emerald-700`;
+const CHIP_UNKNOWN = `${CHIP} border-border bg-muted text-muted-foreground`;
 const TRACK = "h-1.5 w-full rounded bg-muted";
 
 /** A figure the page cannot know without a verified session. Never a plausible-looking placeholder number. */
@@ -39,30 +41,49 @@ function Unknown({ what, className }: { what: string; className?: string }) {
   );
 }
 
+/** A Gateway observation, shown with the instant it was observed so a stale figure cannot read as live. */
+function Measured({ figure, what, className }: { figure: StoreFigure; what: string; className?: string }) {
+  return (
+    <span className={className} title={`${what}: observed ${figure.observedAt}`}>
+      {figure.value}
+    </span>
+  );
+}
+
 const PRINCIPLES: { lead: string; body: string }[] = [
   { lead: "Access through Gateway.", body: " Every read and write uses canonical capabilities, One Access and governance." },
   { lead: "Tenant-scoped.", body: " Only your organization's records appear here. No direct database or storage credentials in the browser." },
-  { lead: "Not connected.", body: " Counts, freshness and health fill in from the Gateway once you sign in; nothing is estimated before then." },
+  { lead: "Measured, never estimated.", body: " A figure appears only when the Gateway returns it for your session; everything else reads \"Not connected\"." },
 ];
 
-function StatusChip() {
-  return <span className={CHIP}>{STORE_STATUS_NOT_CONNECTED}</span>;
+function StatusChip({ figure }: { figure?: StoreFigure }) {
+  return figure ? (
+    <span className={CHIP_MEASURED}>{STORE_STATUS_MEASURED}</span>
+  ) : (
+    <span className={CHIP_UNKNOWN}>{STORE_STATUS_NOT_CONNECTED}</span>
+  );
 }
 
-function StorageModules() {
+function observedLabel(iso: string): string {
+  const date = new Date(iso);
+  return `${date.toISOString().replace("T", " ").slice(0, 16)} UTC`;
+}
+
+function StorageModules({ overview }: { overview: FabricStoreOverview | null }) {
   return (
     <section aria-labelledby="storage-modules" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="storage-modules" className="font-semibold text-foreground">
           Storage modules
         </h2>
-        <span className={PANEL_NOTE}>{storageModuleSummary()}</span>
+        <span className={PANEL_NOTE}>{storageModuleSummary(overview)}</span>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {STORAGE_MODULES.map((store) => {
           const module = moduleBySlug(store.moduleSlug);
+          const figure = overview?.stores[store.id];
           return (
-            <li key={store.name}>
+            <li key={store.id}>
               <a href={moduleHref(module)} className="flex h-full flex-col rounded-lg border border-border bg-card p-3 hover:border-primary/50">
                 <span className="flex items-center gap-2">
                   <span className="min-w-0">
@@ -73,10 +94,14 @@ function StorageModules() {
                     →
                   </span>
                 </span>
-                <Unknown what={`${store.name} total`} className="mt-2 block text-xl font-semibold text-foreground" />
+                {figure ? (
+                  <Measured figure={figure} what={`${store.name} total`} className="mt-2 block text-xl font-semibold text-foreground" />
+                ) : (
+                  <Unknown what={`${store.name} total`} className="mt-2 block text-xl font-semibold text-foreground" />
+                )}
                 <span className="mt-1 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-muted-foreground">{store.unit}</span>
-                  <StatusChip />
+                  <span className="text-[11px] text-muted-foreground">{figure ? figure.caption : store.unit}</span>
+                  <StatusChip figure={figure} />
                 </span>
               </a>
             </li>
@@ -87,7 +112,7 @@ function StorageModules() {
   );
 }
 
-function Consumption() {
+function Consumption({ overview }: { overview: FabricStoreOverview | null }) {
   return (
     <section id="consumption" className={PANEL}>
       <div className={PANEL_HEAD}>
@@ -95,23 +120,30 @@ function Consumption() {
         <span className={PANEL_NOTE}>Tenant quota</span>
       </div>
       <div className="px-4 py-3">
-        {CONSUMPTION_ROWS.map((row) => (
-          <div key={row.label} className={`${ROW} border-t border-border/60 first:border-t-0`}>
-            <div className="min-w-0 flex-1">
-              <div className="mb-1 flex justify-between gap-2">
-                <span className="truncate">{row.label}</span>
-                <Unknown what={row.label} className="text-muted-foreground" />
+        {CONSUMPTION_ROWS.map((row) => {
+          const figure = overview?.consumption[row.id];
+          return (
+            <div key={row.id} className="flex items-center justify-between gap-3 border-t border-border/60 py-2 text-xs first:border-t-0">
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex justify-between gap-2">
+                  <span className="truncate">{row.label}</span>
+                  {figure ? (
+                    <Measured figure={figure} what={row.label} className="text-muted-foreground" />
+                  ) : (
+                    <Unknown what={row.label} className="text-muted-foreground" />
+                  )}
+                </div>
+                <div className={TRACK} aria-hidden="true" />
               </div>
-              <div className={TRACK} aria-hidden="true" />
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function Freshness() {
+function Freshness({ overview }: { overview: FabricStoreOverview | null }) {
   return (
     <section id="freshness" className={PANEL}>
       <div className={PANEL_HEAD}>
@@ -133,16 +165,23 @@ function Freshness() {
             <tbody>
               {FRESHNESS_ROWS.map((row) => {
                 const module = moduleBySlug(row.moduleSlug);
+                const figure = overview?.stores[row.id];
                 return (
-                  <tr key={row.store} className="border-t border-border/60">
+                  <tr key={row.id} className="border-t border-border/60">
                     <th scope="row" className="py-2 pr-3 text-left font-medium whitespace-nowrap text-foreground">
                       <a href={moduleHref(module)} className="hover:underline">
                         {row.store}
                       </a>
                     </th>
-                    <td className="py-2 pr-3 whitespace-nowrap"><Unknown what={`${row.store} last sync`} /></td>
+                    <td className="py-2 pr-3 whitespace-nowrap">
+                      {figure ? (
+                        <time dateTime={figure.observedAt}>{observedLabel(figure.observedAt)}</time>
+                      ) : (
+                        <Unknown what={`${row.store} last sync`} />
+                      )}
+                    </td>
                     <td className="w-24 py-2 pr-3"><div className={TRACK} aria-hidden="true" /></td>
-                    <td className="py-2"><StatusChip /></td>
+                    <td className="py-2"><StatusChip figure={figure} /></td>
                   </tr>
                 );
               })}
@@ -154,7 +193,7 @@ function Freshness() {
   );
 }
 
-function ProcessingHealth() {
+function ProcessingHealth({ overview }: { overview: FabricStoreOverview | null }) {
   return (
     <section id="health" className={PANEL}>
       <div className={PANEL_HEAD}>
@@ -163,14 +202,17 @@ function ProcessingHealth() {
       </div>
       <div className="px-4 py-3">
         <dl className="grid grid-cols-3 gap-2 text-center">
-          {PROCESSING_TILES.map((tile) => (
-            <div key={tile} className="flex flex-col-reverse rounded bg-muted/60 p-2">
-              <dt className="text-[10px] text-muted-foreground">{tile}</dt>
-              <dd className="text-base font-semibold text-foreground">
-                <Unknown what={tile} />
-              </dd>
-            </div>
-          ))}
+          {PROCESSING_TILES.map((tile) => {
+            const figure = overview?.processing[tile.id];
+            return (
+              <div key={tile.id} className="flex flex-col-reverse rounded bg-muted/60 p-2">
+                <dt className="text-[10px] text-muted-foreground">{tile.label}</dt>
+                <dd className="text-base font-semibold text-foreground">
+                  {figure ? <Measured figure={figure} what={tile.label} /> : <Unknown what={tile.label} />}
+                </dd>
+              </div>
+            );
+          })}
         </dl>
         <p className="mt-2 text-[11px] text-muted-foreground">
           Latency appears with the event backbone. Physical pipelines are administered in the Admin Console.
@@ -180,7 +222,8 @@ function ProcessingHealth() {
   );
 }
 
-function DataQuality() {
+function DataQuality({ overview }: { overview: FabricStoreOverview | null }) {
+  const score = overview?.quality.score;
   return (
     <section id="quality" className={PANEL}>
       <div className={PANEL_HEAD}>
@@ -194,16 +237,23 @@ function DataQuality() {
               <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" strokeWidth="4" />
             </svg>
             <span className="absolute inset-0 flex items-center justify-center font-semibold text-foreground">
-              <Unknown what="Quality score" />
+              {score ? <Measured figure={score} what="Quality score" /> : <Unknown what="Quality score" />}
             </span>
           </div>
           <ul className="space-y-1 text-xs">
-            {QUALITY_METRICS.map((metric) => (
-              <li key={metric} className="flex items-center gap-1">
-                <span>{metric}</span>
-                <Unknown what={metric} className="font-medium text-foreground" />
-              </li>
-            ))}
+            {QUALITY_METRICS.map((metric) => {
+              const figure = overview?.quality.metrics[metric.id];
+              return (
+                <li key={metric.id} className="flex items-center gap-1">
+                  <span>{metric.label}</span>
+                  {figure ? (
+                    <Measured figure={figure} what={metric.label} className="font-medium text-foreground" />
+                  ) : (
+                    <Unknown what={metric.label} className="font-medium text-foreground" />
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>
@@ -251,7 +301,35 @@ function StoreInspector() {
   );
 }
 
-export function StoreOverview() {
+/** The loader's state, stated plainly above the panels. No state hides a failure. */
+function OverviewNotice({ result }: { result: FabricOverviewResult }) {
+  if (result.status === "ready") {
+    return (
+      <p className="rounded-md border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+        Observed from the Gateway at <time dateTime={result.overview.observedAt}>{observedLabel(result.overview.observedAt)}</time>. Stores the
+        Gateway does not report stay &quot;Not connected&quot;.
+      </p>
+    );
+  }
+  if (result.status === "denied") {
+    return (
+      <p className="rounded-md border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+        One Access does not grant this account the Fabric read for this workspace, so no store data is shown.
+      </p>
+    );
+  }
+  if (result.status === "unavailable") {
+    return (
+      <p className="rounded-md border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+        The Gateway did not answer this view ({result.endpoint}: {result.detail}). Nothing is estimated in its place.
+      </p>
+    );
+  }
+  return null;
+}
+
+export function StoreOverview({ result }: { result: FabricOverviewResult }) {
+  const overview = result.status === "ready" ? result.overview : null;
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-4">
@@ -264,7 +342,7 @@ export function StoreOverview() {
             <button
               type="button"
               disabled
-              title="Refresh needs a signed-in session"
+              title="A live refresh arrives with the session wiring (plan step 11)"
               className="h-8 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground"
             >
               Refresh
@@ -274,6 +352,8 @@ export function StoreOverview() {
             </a>
           </div>
         </div>
+
+        <OverviewNotice result={result} />
 
         <ul className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
           {PRINCIPLES.map((principle) => (
@@ -286,15 +366,15 @@ export function StoreOverview() {
           ))}
         </ul>
 
-        <StorageModules />
+        <StorageModules overview={overview} />
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Consumption />
-          <Freshness />
+          <Consumption overview={overview} />
+          <Freshness overview={overview} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <ProcessingHealth />
-          <DataQuality />
+          <ProcessingHealth overview={overview} />
+          <DataQuality overview={overview} />
         </div>
       </div>
       <StoreInspector />
