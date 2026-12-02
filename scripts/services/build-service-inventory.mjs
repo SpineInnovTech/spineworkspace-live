@@ -24,11 +24,19 @@ export const GATEWAY_INVENTORY_PATH = "services/gateway/src/operations/service-i
 export function parseWrangler(text) {
   const top = {};
   const environments = new Set();
+  const environmentNames = {};
+  let section = null;
   let bindings = 0;
   let serviceBindings = 0;
   for (const line of text.split("\n")) {
     const env = /^\[\[?env\.([a-z0-9-]+)[.\]]/.exec(line);
     if (env) environments.add(env[1]);
+    // Track the section so an environment's own `name` is not mistaken for the top-level one.
+    const header = /^\[([^\]]+)\]/.exec(line);
+    if (header) {
+      const match = /^env\.([a-z0-9-]+)$/.exec(header[1]);
+      section = match ? match[1] : null;
+    }
     if (/^\[\[/.test(line)) {
       bindings += 1;
       if (/^\[\[(env\.[a-z0-9-]+\.)?services\]\]/.test(line)) serviceBindings += 1;
@@ -38,14 +46,18 @@ export function parseWrangler(text) {
     const [, name, raw] = key;
     if (name === "name" || name === "account_id" || name === "main" || name === "compatibility_date") {
       const value = raw.replace(/\s+#.*$/, "").trim().replace(/^"|"$/g, "");
-      if (!(name in top)) top[name] = value;
+      if (name === "name" && section) {
+        if (!(section in environmentNames)) environmentNames[section] = value;
+      } else if (!(name in top)) {
+        top[name] = value;
+      }
     }
     if (name === "workers_dev") {
       const value = raw.replace(/\s+#.*$/, "").trim();
       if (!("workers_dev" in top)) top.workers_dev = value === "true";
     }
   }
-  return { ...top, environments: [...environments].sort(), bindings: { total: bindings, service: serviceBindings } };
+  return { ...top, environments: [...environments].sort(), environmentNames, bindings: { total: bindings, service: serviceBindings } };
 }
 
 export function buildInventory(root = ROOT) {
@@ -68,9 +80,13 @@ export function buildInventory(root = ROOT) {
     .map(({ name, config }) => {
       const parsed = parseWrangler(readFileSync(path.join(root, config), "utf8"));
       const unit = units.get(config);
+      // Several services deploy under an environment-specific Worker name; production is the identity
+      // the account actually holds, so prefer it over the file's top-level default.
+      const productionWorker = parsed.environmentNames?.production ?? parsed.environmentNames?.prod ?? null;
       return {
         id: name,
-        worker: parsed.name ?? name,
+        worker: productionWorker ?? parsed.name ?? name,
+        environmentNames: parsed.environmentNames ?? {},
         source: `services/${name}`,
         config,
         main: parsed.main ?? null,

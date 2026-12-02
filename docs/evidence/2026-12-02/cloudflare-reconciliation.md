@@ -33,7 +33,7 @@ count; table existence was **not** verified in this pass.
 
 | Service | Source | Release unit | Reading |
 | --- | --- | --- | --- |
-| `spine-mcp-gateway` | `services/mcp-gateway` | yes | Deployed under the name `spineworkspace-mcp-gateway` — a naming drift to reconcile, not a missing Worker unless the rename is rejected |
+| `spine-mcp-gateway` | `services/mcp-gateway` | yes | **Resolved:** the file's top-level `name` is the legacy default; `[env.production]` deploys `spineworkspace-mcp-gateway`, which is what the account holds. The inventory now records per-environment names, so this was a reporting defect, not a deployment one |
 | `spineworkspace-agent-registry` | `services/agent-registry` | yes | No script of that name is deployed; this is the Agent Manager's owner and is genuinely absent |
 | `spineworkspace-context-worker` | `services/context` | no | Not a release target and not deployed; confirm whether it is meant to be independently deployed |
 
@@ -86,10 +86,23 @@ Two corrections to the earlier report:
 
 1. `num_tables: 0` from the resource-list API is a **display artefact**, not reality. Both databases carry a
    full schema (97 and 88 tables), so any conclusion that they were empty was wrong.
-2. There is **no `d1_migrations` table** in `spine-cache`. The schema exists, but migration application is not
-   tracked in the standard ledger; the owner-schema tooling must be checked for which ledger it writes before
-   anyone claims migrations are applied.
+2. There is **no migration ledger of any kind** in `spine-cache`. A targeted query for tables matching
+   `%migration%`, `%schema%` or `%version%` returns exactly one table, `workspace_configuration_versions`;
+   `d1_migrations`, `schema_migrations` and `_migrations` do not exist. The repo's own tooling references
+   `d1_migrations` (`scripts/release/test-onboarding-schema.mjs`) and `schema_migrations`
+   (`services/connector-sync/src/initial-data.integration.test.ts`), so the ledger those paths expect is not
+   present here. Migration history is **unverified**, not "none applied" — the structures exist but their
+   provenance is not recorded in this database.
 
 What this does and does not prove: it proves the tables exist and that a handful are queryable with real (if
 nearly empty) data. It does not prove that every migration in `sql-migrations/d1/` is applied, that indexes
 match, or that any table's contents are correct.
+
+
+## MCP Gateway naming — resolved
+
+`services/mcp-gateway/wrangler.toml` carries a legacy top-level `name = "spine-mcp-gateway"` plus
+`[env.production] name = "spineworkspace-mcp-gateway"`. The account holds `spineworkspace-mcp-gateway`, which is
+the production identity; no duplicate Worker exists and none was created. The inventory generator now reads
+`[env.*] name` values and prefers `production`/`prod`, so `mcp-gateway` reports its deployed name and records
+`environmentNames` for the rest.
