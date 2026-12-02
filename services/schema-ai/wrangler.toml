@@ -32,18 +32,21 @@ database_id = "d41b4853-85bc-48b0-b191-b41ea42c500e"
 name = "spineworkspace-schema-ai-dev"
 vars = { ENVIRONMENT = "development" }
 
-[[env.dev.kv_namespaces]]
-binding = "SCHEMA_CACHE"
-id = "to-be-created-schema-ai-dev-kv"
-
-[[env.dev.d1_databases]]
-binding = "SCHEMA_DB"
-database_name = "spineworkspace-schema-ai-dev"
-database_id = "to-be-created-schema-ai-dev"
-
-[[env.dev.vectorize]]
-binding = "SCHEMA_INDEX"
-index_id = "to-be-created-schema-ai-dev-vectorize"
+# TODO(dev-provisioning): the dev KV namespace, D1 database and Vectorize index do not exist; the bindings
+# below were placeholders that block any dev publication. Provision them and restore this block if dev needs
+# them, or leave local development on miniflare defaults.
+# [[env.dev.kv_namespaces]]
+# binding = "SCHEMA_CACHE"
+# id = "to-be-created-schema-ai-dev-kv"
+#
+# [[env.dev.d1_databases]]
+# binding = "SCHEMA_DB"
+# database_name = "spineworkspace-schema-ai-dev"
+# database_id = "to-be-created-schema-ai-dev"
+#
+# [[env.dev.vectorize]]
+# binding = "SCHEMA_INDEX"
+# index_id = "to-be-created-schema-ai-dev-vectorize"
 
 [env.test]
 name = "spineworkspace-schema-ai-test"

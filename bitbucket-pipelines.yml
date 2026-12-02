@@ -31,6 +31,8 @@ definitions:
           - node scripts/validate/check-evidence.mjs
           - pnpm run test:repository-boundary
           - pnpm run check:architecture
+          - pnpm run check:ownership:packages
+          - node --test scripts/validate/retired-packages.test.mjs
           - bash scripts/validate/check-runtime-boundaries.sh
           - bash scripts/validate/check-web-authority.sh
           - pnpm --filter @spineworkspace/signals typecheck
@@ -56,3 +58,11 @@ pipelines:
   custom:
     required-gates:
       - step: *required-gates
+    # Manual mirror of the codebase to the downstream Lovable-connected repository. It is not on the default
+    # branch path because it force-pushes a snapshot: a human starts it.
+    mirror-downstream:
+      - step:
+          name: Mirror to spine-intelligence-platform
+          script:
+            - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping mirror"; exit 0; fi
+            - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/spine-intelligence-platform.sh

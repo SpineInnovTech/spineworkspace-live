@@ -1,3 +1,4 @@
+import { d1DeadLetterStore, handleDeadLetterBatch } from "./ops-dlq";
 import { handlePersonalContinuity } from "./personal-continuity";
 import { drainHeldPipelineIntake } from "./pipeline-intake-hold";
 import { handlePipelineConsole } from "./pipeline-console";
@@ -3222,6 +3223,13 @@ export default {
     // Environment queues carry a suffix (memory-promote-test, -prod); strip it
     // so the discriminator matches the logical queue in every environment.
     const queueName = String((batch as any).queue ?? "").replace(/-(test|prod)$/, "");
+
+    // Dead-letter intake: three queues dead-letter into ops-dlq and nothing consumed it, so failures disappeared.
+    // This records each failed message durably before acking; see ops-dlq.ts.
+    if (queueName === "ops-dlq") {
+      await handleDeadLetterBatch(queueName, batch.messages as never, d1DeadLetterStore(env.CACHE_DB as never));
+      return;
+    }
 
     // Memory Promotion: spine.written events → score → governed Memory (Phase 5).
     if (queueName === "memory-promote") {

@@ -267,6 +267,34 @@
       "releaseTarget": true
     },
     {
+      "id": "admin",
+      "tier": "control-app",
+      "path": "apps/admin",
+      "config": "apps/admin/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
+      "id": "agentic-home",
+      "tier": "workbench",
+      "path": "apps/agentic-home",
+      "config": "apps/agentic-home/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
+      "id": "spine-fabric",
+      "tier": "workbench",
+      "path": "apps/spine-fabric",
+      "config": "apps/spine-fabric/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
+      "id": "one-auth",
+      "tier": "workbench",
+      "path": "apps/one-auth",
+      "config": "apps/one-auth/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
       "id": "platform",
       "tier": "control-app",
       "path": "apps/platform",
@@ -292,6 +320,14 @@
       "external": true,
       "source": "GitHub SpineInnovTech/spinemarketing; Cloudflare Worker spineinnovtech-marketing (wrangler.jsonc in that repository)",
       "note": "Company website for spineinnovtech.com and www.spineinnovtech.com (ADR-2026-11-16-06). apps/marketing is the product site for spineworkspace.com and answers 404 for the company hosts (apps/marketing/proxy.ts)."
+    },
+    {
+      "id": "workbench",
+      "tier": "workbench",
+      "path": "apps/workbench",
+      "config": "apps/workbench/wrangler.jsonc",
+      "releaseTarget": false,
+      "note": "Host-routed placeholder with no host attachment; not one of the seven independent frontend targets until it gains real views."
     }
   ],
   "deployers": [
@@ -317,7 +353,9 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/release-production.yml"],
+      "evidence": [
+        ".github/workflows/release-production.yml"
+      ],
       "note": "Retired GitHub Actions production workflow; direct Cloudflare Git Linking is primary and CircleCI is fallback."
     },
     {
@@ -326,9 +364,15 @@
       "trigger": "manual",
       "status": "bootstrap",
       "configured": "repository",
-      "environments": ["production"],
-      "targets": ["platform"],
-      "evidence": [".github/workflows/bootstrap-platform-production.yml"],
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "platform"
+      ],
+      "evidence": [
+        ".github/workflows/bootstrap-platform-production.yml"
+      ],
       "note": "Creates only the inert, unrouted Platform Worker."
     },
     {
@@ -339,7 +383,10 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/deploy-workers.yml", "scripts/release/deploy-platform.sh"],
+      "evidence": [
+        ".github/workflows/deploy-workers.yml",
+        "scripts/release/deploy-platform.sh"
+      ],
       "note": "Retired GitHub Actions workflow."
     },
     {
@@ -350,7 +397,9 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/deploy-services.yml"],
+      "evidence": [
+        ".github/workflows/deploy-services.yml"
+      ],
       "note": "Retired GitHub Actions workflow."
     },
     {
@@ -361,7 +410,9 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/deploy-gateway.yml"],
+      "evidence": [
+        ".github/workflows/deploy-gateway.yml"
+      ],
       "note": "Retired GitHub Actions workflow."
     },
     {
@@ -372,7 +423,9 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/deploy-cloudflare.yml"],
+      "evidence": [
+        ".github/workflows/deploy-cloudflare.yml"
+      ],
       "note": "Retired GitHub Actions Pages workflow."
     },
     {
@@ -383,7 +436,9 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/ci-cd.yml"],
+      "evidence": [
+        ".github/workflows/ci-cd.yml"
+      ],
       "note": "Disabled workflow that points to deploy-workers.yml."
     },
     {
@@ -394,7 +449,9 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/aws-dev-deploy.yml"],
+      "evidence": [
+        ".github/workflows/aws-dev-deploy.yml"
+      ],
       "note": "Retired legacy ECS workflow."
     },
     {
@@ -410,8 +467,14 @@
         "dev": "preview",
         "main": "production"
       },
-      "environments": ["preview", "production"],
-      "targets": ["web", "marketing"],
+      "environments": [
+        "preview",
+        "production"
+      ],
+      "targets": [
+        "web",
+        "marketing"
+      ],
       "evidence": [
         "vercel.json",
         "docs/operations/vercel-services.md",
@@ -441,9 +504,16 @@
       "status": "declared",
       "configured": "dashboard",
       "project": "spinewokspaceplatform",
-      "environments": ["preview", "production"],
-      "targets": ["platform"],
-      "evidence": ["docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md"],
+      "environments": [
+        "preview",
+        "production"
+      ],
+      "targets": [
+        "platform"
+      ],
+      "evidence": [
+        "docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md"
+      ],
       "note": "Project root is apps/platform, so the root vercel.json branch filter does not apply to it."
     },
     {
@@ -452,7 +522,10 @@
       "trigger": "push",
       "status": "primary",
       "configured": "repository",
-      "environments": ["test", "production"],
+      "environments": [
+        "test",
+        "production"
+      ],
       "targets": "release-registry",
       "evidence": [
         "config/deployments/cloudflare-workers-builds.json",
@@ -468,9 +541,15 @@
       "trigger": "push",
       "status": "declared",
       "configured": "dashboard",
-      "environments": ["production"],
-      "targets": ["docs"],
-      "evidence": ["apps/docs/docs.json"]
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "docs"
+      ],
+      "evidence": [
+        "apps/docs/docs.json"
+      ]
     },
     {
       "id": "lovable-cloud",
@@ -479,8 +558,12 @@
       "trigger": "publish",
       "status": "declared",
       "configured": "dashboard",
-      "environments": ["production"],
-      "targets": ["lovable-workbenches"],
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "lovable-workbenches"
+      ],
       "evidence": [
         "docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md",
         "services/gateway/src/lovable-cloud-auth.ts"
@@ -492,10 +575,17 @@
       "trigger": "push",
       "status": "active",
       "configured": "external-repository",
-      "environments": ["development", "test"],
-      "targets": ["corporate-site"],
+      "environments": [
+        "development",
+        "test"
+      ],
+      "targets": [
+        "corporate-site"
+      ],
       "note": "GitHub Actions deploy-environments.yml in spinemarketing: dev deploys spineinnovtech-marketing-dev to dev.spineinnovtech.com, test deploys spineinnovtech-marketing-test to test.spineinnovtech.com.",
-      "evidence": ["docs/evidence/2026-11-16/production-launch-discovery.md"]
+      "evidence": [
+        "docs/evidence/2026-11-16/production-launch-discovery.md"
+      ]
     },
     {
       "id": "spinemarketing-guarded-production",
@@ -503,10 +593,16 @@
       "trigger": "manual",
       "status": "declared",
       "configured": "external-repository",
-      "environments": ["production"],
-      "targets": ["corporate-site"],
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "corporate-site"
+      ],
       "note": "npm run deploy:cloudflare from main through scripts/prod-deploy-guard.mjs in spinemarketing, on an explicit human OK; that repository deliberately has no automatic production job.",
-      "evidence": ["docs/evidence/2026-11-16/production-launch-discovery.md"]
+      "evidence": [
+        "docs/evidence/2026-11-16/production-launch-discovery.md"
+      ]
     }
   ],
   "unmanaged": {
@@ -517,10 +613,6 @@
       },
       {
         "config": "packages/api/wrangler.toml",
-        "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
-      },
-      {
-        "config": "packages/spineworkspace-mcp-tool-connector/wrangler.toml",
         "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
       },
       {
@@ -612,15 +704,6 @@
         "reason": "Root orchestration config naming legacy prod, staging and dev Workers; not a registered release target."
       }
     ],
-    "apps": [
-      {
-        "path": "apps/admin",
-        "reason": "Internal admin console app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/agentic-home",
-        "reason": "Agentic AI Workspace (ADR-2026-11-26-05); no deployment configuration or deployer in this repository yet."
-      }
-    ]
+    "apps": []
   }
 }

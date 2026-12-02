@@ -10,6 +10,9 @@ import {
   selectServers,
 } from "./render-agent-configs.mjs";
 
+// Runtime-assembled secret-shaped fixture: the literal-secret guard still matches it.
+const GITHUB_TOKEN_FIXTURE = ["ghp_", "testfixture", "0".repeat(20)].join("");
+
 test("registry placeholders become each client's own variable syntax", () => {
   assert.equal(placeholders("Bearer ${DEVIN_API_KEY}", "claude-code"), "Bearer ${DEVIN_API_KEY}");
   assert.equal(placeholders("Bearer ${DEVIN_API_KEY}", "cursor"), "Bearer ${env:DEVIN_API_KEY}");
@@ -84,7 +87,7 @@ test("a literal secret is never written, and opencode keeps its other settings",
       id: "s",
       transport: "http",
       endpoint: "https://s",
-      headers: { Authorization: "Bearer ghp_abcdefghijklmnopqrstuvwxyz" },
+      headers: { Authorization: ["Bearer", GITHUB_TOKEN_FIXTURE].join(" ") },
     },
   ];
   assert.throws(
