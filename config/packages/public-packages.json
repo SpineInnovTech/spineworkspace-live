@@ -119,7 +119,55 @@
       "role": "Shared customer application shell for Human Workbench, Agentic Home, Spine Fabric and Platform Console (ADR-2026-12-02-02)",
       "syncIds": [],
       "distribution": "workspace",
-      "reason": "Proprietary product implementation (ADR-2026-11-26-03, decision 4). External applications reach it only through a private registry, which is not chosen yet."
+      "reason": "Proprietary product implementation (ADR-2026-11-26-03, decision 4). Published only to the private @integratewise npm registry (ADR-2026-12-02-03) once release builds exist."
+    },
+    {
+      "name": "@spineworkspace/platform-ui",
+      "path": "packages/platform-ui",
+      "role": "Platform Console experiences embeddable in other customer applications: integration and connection status, capability availability, activation hand-off to the Console.",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary experience package (ADR-2026-12-02-03). Published only to the private @integratewise npm registry once release builds exist."
+    },
+    {
+      "name": "@spineworkspace/spine-fabric-ui",
+      "path": "packages/spine-fabric-ui",
+      "role": "Spine Fabric experiences embeddable in other customer applications: entity and relationship panels, record and source evidence, knowledge and memory views.",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary experience package (ADR-2026-12-02-03). Published only to the private @integratewise npm registry once release builds exist."
+    },
+    {
+      "name": "@spineworkspace/agentic-home-ui",
+      "path": "packages/agentic-home-ui",
+      "role": "Agentic Home experiences embeddable in other customer applications: the contextual Twin inspector, proposals, tools, agents and workflows in context.",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary experience package (ADR-2026-12-02-03). Published only to the private @integratewise npm registry once release builds exist."
+    },
+    {
+      "name": "@spineworkspace/workbench-ui",
+      "path": "packages/workbench-ui",
+      "role": "The shared Human Workbench foundation every domain repository builds on: work management, communications, goals, Application Mode views and Canvas.",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary experience package (ADR-2026-12-02-03). Published only to the private @integratewise npm registry once release builds exist."
+    },
+    {
+      "name": "@spineworkspace/governance-ui",
+      "path": "packages/governance-ui",
+      "role": "Shared governed-execution experiences for every customer application: approval queue, decision card, execution plan, readback and audit trail.",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary experience package (ADR-2026-12-02-03). Published only to the private @integratewise npm registry once release builds exist."
+    },
+    {
+      "name": "@spineworkspace/marketplace-ui",
+      "path": "packages/marketplace-ui",
+      "role": "The Marketplace inside every customer application: domain-filtered discovery of packages, connectors, MCP servers, skills, workflows and accelerators, with activation handed to the Console.",
+      "syncIds": [],
+      "distribution": "workspace",
+      "reason": "Proprietary experience package (ADR-2026-12-02-03). Published only to the private @integratewise npm registry once release builds exist."
     }
   ]
 }

@@ -919,6 +919,25 @@ importers:
         specifier: ^5.5.0
         version: 5.9.3
 
+  packages/agentic-home-ui:
+    dependencies:
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../design-system
+      '@spineworkspace/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
+
   packages/analytics:
     devDependencies:
       '@amplitude/analytics-browser':
@@ -1542,6 +1561,25 @@ importers:
         specifier: ^5.5.0
         version: 5.9.3
 
+  packages/governance-ui:
+    dependencies:
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../design-system
+      '@spineworkspace/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
+
   packages/handoff-adapters:
     dependencies:
       '@spineworkspace/types':
@@ -1678,6 +1716,25 @@ importers:
       typescript:
         specifier: ^5.4.0
         version: 5.9.3
+
+  packages/marketplace-ui:
+    dependencies:
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../design-system
+      '@spineworkspace/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
 
   packages/mcp-bridge: {}
 
@@ -1877,6 +1934,25 @@ importers:
         specifier: ^5.7.0
         version: 5.9.3
 
+  packages/platform-ui:
+    dependencies:
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../design-system
+      '@spineworkspace/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
+
   packages/projection-contracts:
     devDependencies:
       vitest:
@@ -1967,6 +2043,25 @@ importers:
       typescript:
         specifier: ^5.5.0
         version: 5.9.3
+
+  packages/spine-fabric-ui:
+    dependencies:
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../design-system
+      '@spineworkspace/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
 
   packages/spine-network:
     dependencies:
@@ -2178,6 +2273,25 @@ importers:
       vitest:
         specifier: ^3.2.7
         version: 3.2.7(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
+
+  packages/workbench-ui:
+    dependencies:
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../design-system
+      '@spineworkspace/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
 
   packages/workbenches:
     dependencies:

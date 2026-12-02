@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-02 — Domain products compose from NPM and Marketplace packages; one domain identity D01–D13
+
+- **ADR-2026-12-02-03 accepted.**
+  - NPM packages carry code; Marketplace packages carry product definitions.
+  - Developer interfaces stay public under `@integratewise`. Product packages (design system, app shell, experience packages) publish only as private `@integratewise` packages.
+  - Workbenches embed SDK-bound slices; whole applications stay deployed once.
+  - `DomainProductManifest` is extended; no new Marketplace service is added.
+- **Six experience packages** (`platform-ui`, `spine-fabric-ui`, `agentic-home-ui`, `workbench-ui`, `governance-ui`, `marketplace-ui`) exist as private boundaries. Each is filled by moving code out of the application that builds it, never by copying it.
+  - `scripts/packages/experience-packages.test.mjs` keeps them private and free of app and Platform Admin imports.
+  - The same test keeps the design system SDK-free.
+- **One domain identity.** `domain-identity.ts` in `@spineworkspace/workbench-config` gives each of the 13 `DOMAIN_APPS` its code (D01–D13), the founder's slug and its Marketplace pack. `resolveDomainApp` accepts any of these, the app ID, or a solution entry. The Marketplace still lacks a D13 Platform & Administration pack.
+- Proof:
+  - workbench-config vitest 23/23 files, 264 tests; `tsc` clean.
+  - Experience-package test 3/3; all six packages pass `tsc`.
+  - The public-package check and `check:architecture --strict` pass.
+- Boundary: new private packages, workbench-config, package registry, ADR. Nothing is published.
+- Trace: SPINE-PLATFORM → application estate → package-based composition
+- Evidence: docs/canonical/adr/ADR-2026-12-02-03-package-based-domain-composition.md
+
 ## 2026-12-02 — One shared shell for the customer applications, in the Spine Workspace design system
 
 - **`@spineworkspace/app-shell` (new, private).** One shell for Human Workbench, Agentic Home, Spine Fabric and the Platform Console. It follows the UX Pilot designs WB-SHELL-001 and PLT-HOME-003:

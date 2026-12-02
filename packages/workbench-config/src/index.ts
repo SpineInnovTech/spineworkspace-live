@@ -374,6 +374,7 @@ export * from "./solution-compositions";
 
 // Thirteen domain apps, one per ontology domain (ADR-2026-11-17-01)
 export * from "./domain-apps";
+export * from "./domain-identity";
 
 // Domain pricing contract (Detail C)
 export * from "./domain-pricing-contract";
