@@ -44,7 +44,7 @@
       "main": "src/index.ts",
       "runtime": "cloudflare-worker",
       "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
-      "workersDev": null,
+      "workersDev": false,
       "compatibilityDate": "2024-12-01",
       "environments": [
         "dev",
@@ -52,7 +52,7 @@
         "test"
       ],
       "bindings": {
-        "total": 6,
+        "total": 5,
         "service": 3
       },
       "releaseUnit": true,
@@ -917,7 +917,7 @@
         "test"
       ],
       "bindings": {
-        "total": 9,
+        "total": 6,
         "service": 0
       },
       "releaseUnit": true,
