@@ -49,3 +49,20 @@ Ingress and host connection are genuinely wired: a provider event reaches `pipel
 The loop is open at the output end - `intelligence-act` and `ops-dlq` - so the estate ingests, derives and proposes, and
 then cannot execute or record the failure. Every UI claim about governed execution, receipts and reconciliation rests on
 those two consumers, which do not exist yet.
+
+## Correction (same day, after the audit was fixed)
+
+The audit above read only top-level `queues.consumers`. Queue declarations in this repository are frequently
+environment-scoped (`[[env.prod.queues.consumers]]`, `[[env.test.queues.consumers]]`), so those consumers were invisible
+and four queues were reported as consumerless. With `scripts/queue-wiring-audit.py` reading both scopes:
+
+| Queue | Reported before | Actual consumers |
+| --- | --- | --- |
+| `ops-dlq` | none | `intelligence`, and now `pipeline` |
+| `intelligence-act` | none | `intelligence` |
+| `intelligence-events` | none | `intelligence` |
+| `canonical-repo-sync` | none | **none - genuinely orphaned** |
+
+Three of the four were an artifact of the measurement, not a defect in the estate. The genuine orphans are
+`canonical-repo-sync` (web union) and `pipeline-process-test` (TEST producers with no TEST consumer), both unchanged by
+this pass except that the test consumer is now declared.

@@ -217,12 +217,6 @@ DB_NAME = "spine-test"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 
-[[env.test.queues.consumers]]
-queue = "pipeline-process-test"
-max_batch_size = 10
-max_batch_timeout = 30
-max_retries = 3
-dead_letter_queue = "ops-dlq-test"
 
 [[env.test.queues.consumers]]
 queue = "accelerator-trigger-test"
@@ -402,9 +396,6 @@ binding = "ACCELERATOR_QUEUE"
 queue = "intelligence-events"
 binding = "INTELLIGENCE_QUEUE"
 
-[[env.prod.queues.producers]]
-queue = "ops-dlq"
-binding = "DLQ_QUEUE"
 
 [[env.prod.queues.producers]]
 queue = "signals"
@@ -469,3 +460,24 @@ id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 # [[env.prod.ai_search_namespaces]]
 # binding = "AI_SEARCH"
 # namespace = "default"
+
+# Dead-letter intake for this environment. No dead_letter_queue of its own: a DLQ that dead-letters into itself loops.
+[[env.prod.queues.consumers]]
+queue = "ops-dlq"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 5
+
+[[env.test.queues.consumers]]
+queue = "ops-dlq"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 5
+
+# Without this the TEST environment produces pipeline-process-test messages that nothing consumes.
+[[env.test.queues.consumers]]
+queue = "pipeline-process-test"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 3
+dead_letter_queue = "ops-dlq"
