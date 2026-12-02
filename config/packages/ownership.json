@@ -813,6 +813,21 @@
       "distribution": "public"
     },
     {
+      "id": "session",
+      "name": "@spineworkspace/session",
+      "path": "packages/session",
+      "responsibility": null,
+      "version": "0.1.0",
+      "private": true,
+      "importers": 0,
+      "declaredBy": 0,
+      "runtime": "library",
+      "tests": 1,
+      "classification": "unused",
+      "lifecycle": "active",
+      "distribution": "private"
+    },
+    {
       "id": "skills",
       "name": "@spineworkspace/skills",
       "path": "packages/skills",
