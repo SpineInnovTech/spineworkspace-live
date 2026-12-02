@@ -627,7 +627,7 @@
         "dev-mcp.spineworkspace.com"
       ],
       "lifecycle": "live-unmanaged",
-      "notes": "Spine Dev MCP server. Deployed as spineworkspace-dev-mcp on dev-mcp.spineworkspace.com (read 2026-11-26) outside a registered release lane."
+      "notes": "Verified 2026-12-02 against the Cloudflare API: deployed as `spineworkspace-dev-mcp` (last modified 2026-11-28). Not a release unit; its runner is unprovisioned. Decision pending: register it as a dev-tool release unit or retire it."
     },
     {
       "id": "service-govern",
@@ -770,7 +770,7 @@
         "watcher.spineworkspace.com"
       ],
       "lifecycle": "live-unmanaged",
-      "notes": "Runs live at watcher.spineworkspace.com outside official release process."
+      "notes": "Verified 2026-12-02: two scripts serve this responsibility - `spineworkspace-folder-watcher` and `folder-watcher-prod`, both last modified 2026-10-23. Duplicate deployment to resolve before either is registered or retired."
     },
     {
       "id": "service-intelligence",
@@ -874,7 +874,7 @@
         "admin.spineworkspace.com"
       ],
       "lifecycle": "live-unmanaged",
-      "notes": "Live unmanaged deployment at admin.spineworkspace.com."
+      "notes": "Verified 2026-12-02: deployed as `spineworkspace-admin` (last modified 2026-10-23). Administration perimeter owner to confirm before it becomes a release unit."
     },
     {
       "id": "service-billing",
