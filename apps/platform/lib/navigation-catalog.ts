@@ -688,7 +688,7 @@ type ProposedDestination = Omit<NavDestination, "roles" | "surface" | "module"> 
 
 const PROPOSED: ProposedDestination[] = [
   // Overview & Operations
-  { group: "govern", id: "operations-center", label: "Operations Center", route: "/operations/center", binding: "unsupported", contractName: "operations.center — no aggregate read exists", description: "Health, incidents, failing integrations and pending approvals in one view" },
+  { group: "govern", id: "operations-center", label: "Operations Center", route: "/operations/center", binding: "contract", contractName: "GET /api/v1/operations/services — runtime state, logs and metrics", description: "The platform estate from committed configuration, with an availability ladder and a release-blocking queue" },
   { group: "govern", id: "operations-incidents", label: "Incidents", route: "/operations/incidents", binding: "unsupported", contractName: "operations.incidents — no incident store exists", description: "Open and resolved platform incidents" },
 
   // Organization & Identity
