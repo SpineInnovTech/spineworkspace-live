@@ -30,11 +30,6 @@ const SCREENS = [
     ],
   },
   {
-    route: "/spine-fabric",
-    name: "Spine Fabric store",
-    markers: ["Spine Fabric store", "store_estate", "store_surfaces", "context_capabilities", "unmeasured_store", "not measured"],
-  },
-  {
     route: "/integrate/inventory",
     name: "Integration inventory",
     markers: [

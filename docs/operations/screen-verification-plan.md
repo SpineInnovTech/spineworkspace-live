@@ -55,8 +55,7 @@ to `SCREENS` in `scripts/verify/screens.mjs` when a screen is wired — the list
 | # | Route | Screen | Read model | Gate (deferred) | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `/control-plane` | Control plane overview | `lib/control-plane/estate.ts` (service inventory + provisioned catalog) | `admin \| operator` | verified |
-| 2 | `/spine-fabric` | Spine Fabric store overview (`PLT-SFS-001`) | `lib/spine-fabric/estate.ts` (service inventory + provisioned catalog + approved frames) | `admin \| operator` | verified |
-| 3 | `/integrate/inventory` | Integration inventory | `lib/integrations/estate.ts` (catalog-curation + host registry + adapters) | any authenticated member | verified |
+| 2 | `/integrate/inventory` | Integration inventory | `lib/integrations/estate.ts` (catalog-curation + host registry + adapters) | any authenticated member | verified |
 | 3 | `/integrate` | Integration Manager | existing Gateway client | any authenticated member | not started |
 | 4 | `/configuration` | Configuration Manager (`PLT-CFG-001`) | none — needs config lifecycle contract | `admin` | not started |
 | 5 | `/capabilities` | Capability Fabric & MCP Pool (`PLT-CAP-001`) | provisioned catalog | `admin` | not started |
