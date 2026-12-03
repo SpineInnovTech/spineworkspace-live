@@ -325,9 +325,9 @@ For each record: auth gate, empty state, truncation flag, approval action, state
 
 - [x] Route matrix complete — every canonical page classified, every platform surface accounted for.
 - [x] Component and contract layers measured.
-- [ ] Ten functionality diffs recorded (§7) — **outstanding, manual**.
-- [ ] ADR amendment merged as PROPOSED (`ADR-2026-12-03-01`).
-- [ ] Preservation branches pushed on both repositories.
+- [ ] Ten functionality diffs recorded (§7) — **outstanding, manual; the only remaining gate**.
+- [x] ADR amendment merged as PROPOSED — `ADR-2026-12-03-01-platform-console-canonical-reconciliation.md` (commit `2387cc65e`).
+- [x] Preservation branches pushed and verified — `preserve/console-20261203` (`98e45b22`, NirmalPrinceJ) and `preserve/platform-20261203` (`def7364c0`, `iworg/spineworkspace-live`).
 
 Phase 1 (Marketplace and Plugins) does not start until all five are true.
 
