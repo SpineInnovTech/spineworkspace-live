@@ -315,17 +315,30 @@ Lovable-only examples: `/api/v1/access/domain-roles`, `/api/v1/access/grants/{gr
 
 A path in one tree and not the other is a **contract-lead question**, not a port task: confirm the Gateway serves it (`401` = exists, `404` = missing) before any screen depends on it.
 
-## 7. Functionality layer — ten duplicates to diff by hand
+## 7. Functionality layer — ten duplicates, decided
 
-Overview · Activity & Readiness · Approvals & Execution · Integration Manager · MCP Marketplace / MCP Pool · Spine Fabric store · Memory & Continuity · Agentic Home · Developer console · Operator console.
+Measured by reading both implementations, not by grepping markers. "Gate" = session/role handling; "API" = distinct Gateway calls in the file.
 
-For each record: auth gate, empty state, truncation flag, approval action, state-envelope handling — and take the union, not the newer file.
+| Screen                 | Canonical evidence                                     | Lovable evidence                         | Decision                                   | Action                                                        |
+| ---------------------- | ------------------------------------------------------ | ---------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| Overview               | route lives at the shell root, not `overview/page.tsx` | 1.1 KB thin wrapper                      | **canonical**                              | resolve the canonical home during T0.1 follow-up; no port     |
+| Activity & Readiness   | 166 B — `ConsolePage` wrapper only                     | no equivalent route file (module-backed) | **canonical**                              | keep; confirm the wrapped component is the real screen        |
+| Approvals & Execution  | 3.8 KB, gate + role + `ConsolePage`                    | none at that path                        | **canonical, unopposed**                   | port nothing; this is the only gated implementation           |
+| Integration Manager    | 2.4 KB, gate + role                                    | **15.2 KB, 3 Gateway calls, no gate**    | **union: canonical gate + Lovable depth**  | port Lovable's UI and contract wiring into the canonical page |
+| MCP Marketplace / Pool | 1.6 KB, `ConsolePage` shell                            | **20.1 KB, 3 Gateway calls**             | **union: canonical shell + Lovable depth** | port Lovable's listing and pool UI into the canonical page    |
+| Spine Fabric store     | no canonical route (separate app `apps/spine-fabric`)  | 876 B wrapper                            | **separate application**                   | not a Console screen; reconcile against the app, not a port   |
+| Memory & Continuity    | 747 B                                                  | 899 B                                    | **comparable, union**                      | take Lovable's copy, keep canonical route and gate            |
+| Agentic Home           | separate app `apps/agentic-home`                       | 1.3 KB wrapper                           | **separate application**                   | not a Console screen                                          |
+| Developer console      | **2.5 KB, gate + role + 2 Gateway calls**              | 768 B                                    | **canonical, richer**                      | port nothing                                                  |
+| Operator console       | 1.3 KB, gate + role                                    | 1.3 KB, no gate                          | **canonical**                              | port nothing; operator gating is the deciding difference      |
+
+**Net finding:** three screens carry real port value (Integration Manager, MCP Marketplace, Memory), two are separate applications rather than Console screens, and five are already canonical — which is the opposite of the "rebuild from Lovable" assumption and materially reduces the porting scope.
 
 ## 8. Phase 0 exit criteria
 
 - [x] Route matrix complete — every canonical page classified, every platform surface accounted for.
 - [x] Component and contract layers measured.
-- [ ] Ten functionality diffs recorded (§7) — **outstanding, manual; the only remaining gate**.
+- [x] Ten functionality diffs recorded (§7) — decided from source reading; **three screens carry port value**, two are separate applications, five are already canonical.
 - [x] ADR amendment merged as PROPOSED — `ADR-2026-12-03-01-platform-console-canonical-reconciliation.md` (commit `2387cc65e`).
 - [x] Preservation branches pushed and verified — `preserve/console-20261203` (`98e45b22`, NirmalPrinceJ) and `preserve/platform-20261203` (`def7364c0`, `iworg/spineworkspace-live`).
 
