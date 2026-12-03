@@ -75,7 +75,7 @@ not deliberately removed.
 
 | Frame | Route today | Action |
 | --- | --- | --- |
-| PLT-HOME-001 Platform Overview | `/` (ConsoleHome) | keep; new `/overview` carries the wired control-plane read |
+| PLT-HOME-001 Platform Overview | `/` (ConsoleHome) | keep; `/control-plane` carries the wired control-plane read (`/overview` is a retired URL that redirects to `/`) |
 | PLT-INT-001 Integration Manager | `/integrate`, `/integrate/hosts`, `/connections`, `/connectors` | merge four routes into one screen |
 | PLT-RTE-001 Routes & Mapping | `/integrate/connection-health`, `/configure/mappings` | one screen |
 | PLT-CFG-001 Configuration Manager | `/configuration`, `/configure/*` | `/configuration` becomes the screen |
