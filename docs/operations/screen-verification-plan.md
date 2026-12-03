@@ -52,18 +52,23 @@ to `SCREENS` in `scripts/verify/screens.mjs` when a screen is wired — the list
 
 `gate` is the authorization each screen will need in the auth phase; **not implemented yet, by decision**.
 
-| # | Route | Screen | Read model | Gate (deferred) | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `/control-plane` | Control plane overview | `lib/control-plane/estate.ts` (service inventory + provisioned catalog) | `admin \| operator` | verified |
-| 2 | `/integrate/inventory` | Integration inventory | `lib/integrations/estate.ts` (catalog-curation + host registry + adapters) | any authenticated member | verified |
-| 3 | `/integrate` | Integration Manager | existing Gateway client | any authenticated member | not started |
-| 4 | `/configuration` | Configuration Manager (`PLT-CFG-001`) | none — needs config lifecycle contract | `admin` | not started |
-| 5 | `/capabilities` | Capability Fabric & MCP Pool (`PLT-CAP-001`) | provisioned catalog | `admin` | not started |
-| 6 | `/hosts` | Connected AI Hosts (`PLT-HST-001`) | `lib/host-projections.ts` | `admin` | not started |
-| 7 | `/admin/organizations` | Organization & Workspaces (`PLT-ORG-001`) | none — needs admin read | `admin` | not started |
-| 8 | `/activation` | Activation Manager (`PLT-ACT-001`) | none — needs activation contract | `admin` | not started |
-| 9–23 | `/spine`, `/context/*` | Spine Fabric store (`PLT-SFS-001…023`, 15 screens) | none — needs store contract | `admin` | not started |
-| 24 | `/` | Platform Overview (`PLT-HOME-001`) | `ConsoleHome` | any authenticated member | keep as is |
+| #    | Route                                 | Screen                                             | Read model                                                                 | Gate (deferred)          | Status      |
+| ---- | ------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------ | ----------- |
+| 1    | `/control-plane`                      | Control plane overview                             | `lib/control-plane/estate.ts` (service inventory + provisioned catalog)    | `admin \| operator`      | verified    |
+| 2    | `/integrate/inventory`                | Integration inventory                              | `lib/integrations/estate.ts` (catalog-curation + host registry + adapters) | any authenticated member | verified    |
+| 3    | `/integrate`                          | Integration Manager                                | existing Gateway client                                                    | any authenticated member | not started |
+| 4    | `/configuration`                      | Configuration Manager (`PLT-CFG-001`)              | none — needs config lifecycle contract                                     | `admin`                  | not started |
+| 5    | `/capabilities`                       | Capability Fabric & MCP Pool (`PLT-CAP-001`)       | provisioned catalog                                                        | `admin`                  | not started |
+| 6    | `/hosts`                              | Connected AI Hosts (`PLT-HST-001`)                 | `lib/host-projections.ts`                                                  | `admin`                  | not started |
+| 7    | `/admin/organizations`                | Organization & Workspaces (`PLT-ORG-001`)          | none — needs admin read                                                    | `admin`                  | not started |
+| 8    | `/activation`                         | Activation Manager (`PLT-ACT-001`)                 | none — needs activation contract                                           | `admin`                  | not started |
+| 9–23 | `apps/spine-fabric` (not the Console) | Spine Fabric store (`PLT-SFS-001…023`, 15 screens) | store contract, then the app's own loader                                  | `admin`                  | not started |
+
+> **Spine Fabric is an application, not a Console page.** Fabric Home (`PLT-SFS-001`) is served by `apps/spine-fabric`
+> through `loadFabricOverview`, which answers `signed_out` without a verified session so every panel reads
+> "Not connected". A second store overview was briefly added inside the Platform Console (`414c4fb13`) and reverted in
+> `c88cb22a8`: one surface owns this screen, and it is the application. Do not re-add a Console copy; extend the app.
+> | 24 | `/` | Platform Overview (`PLT-HOME-001`) | `ConsoleHome` | any authenticated member | keep as is |
 
 ## Order of work
 
