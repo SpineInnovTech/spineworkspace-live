@@ -30,6 +30,23 @@ with supporting UI (sign-in, invitations, organisation and workspace selection) 
 Do not invent additional top-level applications. Do not give each module its own product identity, logo, palette or
 navigation system.
 
+## 1a. Three deployment compositions
+
+The two applications compose; they are not a hierarchy.
+
+| Composition | What the customer gets | Design consequence |
+| --- | --- | --- |
+| **Platform alone** | The Spine Intelligence Platform, consumed headlessly through API, SDK, MCP and AI hosts — with the Platform UI used for configuration, integration, data, governance and operations only | No Workbench surface anywhere: no work queue, no canvas, no domain navigation. The shell must be complete without it. |
+| **Platform + Human Workbench** | Both, on one organisation, workspace, identity and context | An application switcher appears with exactly two destinations. Moving between them preserves organisation, workspace, selected entity and work continuity. |
+| **Human Workbench with a Platform** | Business work, backed by that Platform's context, capabilities, Twin and governance | The Workbench is never standalone infrastructure: it always attaches to a Platform instance, and shows "not connected / platform unavailable" honestly when it cannot reach one. |
+
+Rules the design must express:
+
+- **The switcher is entitlement-driven.** One destination when only one product is licensed; two when both are. Never show a greyed-out Workbench to a Platform-only customer, and never show a Platform module to a Workbench-only user.
+- **Platform is the substrate, not the parent.** A Workbench-only experience must not look like a cut-down Platform, and a Platform-only experience must not look like a Workbench with modules hidden.
+- **Headless is a first-class customer.** Someone consuming the Platform through the API/MCP only still needs onboarding, keys, capability activation, usage and governance screens. Design them as complete, not as an afterthought to the Workbench.
+- **Same context, two surfaces.** When both exist, the entity a user is looking at in the Workbench is the entity the Platform's data explorer shows, with the same identity, tenant and verification level.
+
 ## 2. The infrastructure the interface has to express
 
 This is the point of the design. The Platform UI is the visible surface of a real estate, and it must be able to show
@@ -78,7 +95,8 @@ healthy badge or a plausible version it did not receive.
 
 One shell for every module:
 
-- Header: logo, **module switcher** (the seven modules), organisation selector, workspace selector, active domain,
+- Header: logo, **application switcher** (Platform · Human Workbench, entitlement-driven), **module switcher**
+  (the seven Platform modules, shown only inside Platform), organisation selector, workspace selector, active domain,
   global search / command palette, notifications, approval badge, help, avatar.
 - Left navigation: collapsible hierarchy, section groups, favourites, recents, counts, role-aware visibility.
 - Main workspace: full-width, split-pane, tabbed resource workspaces, data tables, detail views, graphs, timelines.
