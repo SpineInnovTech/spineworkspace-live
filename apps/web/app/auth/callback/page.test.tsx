@@ -50,7 +50,7 @@ describe("AuthCallbackPage", () => {
       expect(mock.completeSessionNavigation).toHaveBeenCalledWith("/auth/platform?target=integrations");
     });
 
-    expect(mock.getSession).toHaveBeenCalledWith({});
+    expect(mock.getSession).toHaveBeenCalledWith({ query: {} });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/session",

@@ -1,15 +1,15 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { technicalAccountSuccessManifest } from "./manifest.js";
-import { technicalAccountSuccessViews } from "./views.js";
-import { technicalAccountSuccessEntities } from "./entities.js";
-import { technicalAccountSuccessKPIs } from "./kpis.js";
-import { technicalAccountSuccessSignals } from "./signals.js";
-import { technicalAccountSuccessCapabilities } from "./capabilities.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { technicalAccountSuccessManifest } from "./manifest";
+import { technicalAccountSuccessViews } from "./views";
+import { technicalAccountSuccessEntities } from "./entities";
+import { technicalAccountSuccessKPIs } from "./kpis";
+import { technicalAccountSuccessSignals } from "./signals";
+import { technicalAccountSuccessCapabilities } from "./capabilities";
 import {
   technicalAccountSuccessTwins,
   technicalAccountSuccessWorkflows,
   technicalAccountSuccessRoles,
-} from "./context.js";
+} from "./context";
 
 export const technicalAccountSuccessWorkbench: DomainWorkbenchDefinition = {
   manifest: technicalAccountSuccessManifest,

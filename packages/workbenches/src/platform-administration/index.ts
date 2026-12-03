@@ -1,4 +1,4 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
+import type { DomainWorkbenchDefinition } from "../types";
 
 /** Platform & Administration (D13) — the internal-facing domain: tenants, workspaces, grants and pool health. */
 export const platformAdministrationWorkbench: DomainWorkbenchDefinition = {

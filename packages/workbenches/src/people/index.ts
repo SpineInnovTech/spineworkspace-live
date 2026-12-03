@@ -1,4 +1,4 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
+import type { DomainWorkbenchDefinition } from "../types";
 
 /**
  * People & Talent (D11) — the thirteenth-domain gap. The other ten domains had definitions in this package;

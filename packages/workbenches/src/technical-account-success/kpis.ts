@@ -1,4 +1,4 @@
-import type { KPIDefinition } from "../types.js";
+import type { KPIDefinition } from "../types";
 
 export const technicalAccountSuccessKPIs: KPIDefinition[] = [
   {

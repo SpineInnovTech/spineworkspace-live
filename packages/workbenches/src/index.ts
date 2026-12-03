@@ -16,29 +16,29 @@ export type {
   RoleBinding,
   DomainWorkbenchDefinition,
   DomainRegistry,
-} from "./types.js";
+} from "./types";
 
-export { salesWorkbench } from "./sales/index.js";
-export { accountSuccessWorkbench } from "./account-success/index.js";
-export { csWorkbench } from "./cs/index.js";
-export { revopsWorkbench } from "./revops/index.js";
-export { marketingWorkbench } from "./marketing/index.js";
-export { campaignsWorkbench } from "./campaigns/index.js";
-export { financeWorkbench } from "./finance/index.js";
-export { operationsWorkbench } from "./operations/index.js";
-export { founderWorkbench } from "./founder/index.js";
-export { productWorkbench } from "./product/index.js";
-export { engineeringWorkbench } from "./engineering/index.js";
-export { supportWorkbench } from "./support/index.js";
-export { technicalAccountSuccessWorkbench } from "./technical-account-success/index.js";
-export { businessIntelligenceWorkbench } from "./business-intelligence/index.js";
-export { knowledgeManagementWorkbench } from "./knowledge-management/index.js";
-export { brandstoreWorkbench } from "./brandstore/index.js";
-export { bookOfRecordsWorkbench } from "./book-of-records/index.js";
-export { opsWorkbench } from "./ops/index.js";
-export { peopleWorkbench } from "./people/index.js";
-export { legalWorkbench } from "./legal/index.js";
-export { platformAdministrationWorkbench } from "./platform-administration/index.js";
+export { salesWorkbench } from "./sales/index";
+export { accountSuccessWorkbench } from "./account-success/index";
+export { csWorkbench } from "./cs/index";
+export { revopsWorkbench } from "./revops/index";
+export { marketingWorkbench } from "./marketing/index";
+export { campaignsWorkbench } from "./campaigns/index";
+export { financeWorkbench } from "./finance/index";
+export { operationsWorkbench } from "./operations/index";
+export { founderWorkbench } from "./founder/index";
+export { productWorkbench } from "./product/index";
+export { engineeringWorkbench } from "./engineering/index";
+export { supportWorkbench } from "./support/index";
+export { technicalAccountSuccessWorkbench } from "./technical-account-success/index";
+export { businessIntelligenceWorkbench } from "./business-intelligence/index";
+export { knowledgeManagementWorkbench } from "./knowledge-management/index";
+export { brandstoreWorkbench } from "./brandstore/index";
+export { bookOfRecordsWorkbench } from "./book-of-records/index";
+export { opsWorkbench } from "./ops/index";
+export { peopleWorkbench } from "./people/index";
+export { legalWorkbench } from "./legal/index";
+export { platformAdministrationWorkbench } from "./platform-administration/index";
 
 export const WORKBENCH_DOMAINS = [
   "founder",

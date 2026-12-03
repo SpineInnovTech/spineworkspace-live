@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { supportManifest } from "./manifest.js";
-import { supportViews } from "./views.js";
-import { supportEntities } from "./entities.js";
-import { supportKPIs } from "./kpis.js";
-import { supportSignals } from "./signals.js";
-import { supportCapabilities } from "./capabilities.js";
-import { supportTwins, supportWorkflows, supportRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { supportManifest } from "./manifest";
+import { supportViews } from "./views";
+import { supportEntities } from "./entities";
+import { supportKPIs } from "./kpis";
+import { supportSignals } from "./signals";
+import { supportCapabilities } from "./capabilities";
+import { supportTwins, supportWorkflows, supportRoles } from "./context";
 
 export const supportWorkbench: DomainWorkbenchDefinition = {
   manifest: supportManifest,

@@ -1,4 +1,4 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
+import type { DomainWorkbenchDefinition } from "../types";
 
 /** Legal & Compliance (D12). */
 export const legalWorkbench: DomainWorkbenchDefinition = {
