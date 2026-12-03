@@ -1,5 +1,6 @@
 import "server-only";
 
+import { DEV_SEED } from "./dev-credentials";
 import type { Viewer } from "./viewer";
 import { consoleEnvironment } from "./viewer";
 
@@ -20,9 +21,8 @@ import { consoleEnvironment } from "./viewer";
  * exercised and their gates tested; the real gates arrive with One Auth.
  */
 
+/** The seed identity from `default-admin.seed.json`, so the harness and the committed dev admin cannot diverge. */
 const DEV_USER_ID = "dev-viewer";
-const DEV_TENANT_ID = "spineworkspace";
-const DEV_WORKSPACE_ID = "dev-workspace";
 
 export function devViewerEnabled(): boolean {
   const flag = process.env.SPINE_DEV_VIEWER === "1";
@@ -44,9 +44,9 @@ export function devViewer(): Viewer {
 
   return {
     userId: DEV_USER_ID,
-    tenantId: DEV_TENANT_ID,
-    workspaceId: DEV_WORKSPACE_ID,
-    profile: "admin",
+    tenantId: DEV_SEED.tenantId,
+    workspaceId: DEV_SEED.workspaceId,
+    profile: DEV_SEED.profile,
     platformOwner: true,
     environment: consoleEnvironment(),
     via: "session",
@@ -54,5 +54,5 @@ export function devViewer(): Viewer {
   };
 }
 
-/** The label screens should print instead of a person's name while the dev viewer is active. */
+/** The label screens should print instead of the seed's display name while the dev viewer is active. */
 export const DEV_VIEWER_LABEL = "Dev viewer";
