@@ -1,129 +1,83 @@
-# Onboarding, integrations and MCP activation — design spec
+# Onboarding — short flow
 
 Date: 2026-12-02
-Status: design spec. No screen implemented, no UX Pilot project touched.
-Companion to `docs/design/ux-pilot-platform-master-prompt.md`. Every endpoint named here exists in the Gateway today;
-every state named here must be reachable in the design.
+Status: design spec, simplified on request. No screen implemented.
+The longer twelve-step journey is retained at
+[`onboarding-integration-and-mcp-flow-full.md`](onboarding-integration-and-mcp-flow-full.md); this file is the flow
+to design.
 
 ---
 
-## 1. Principle
+## 1. The rule
 
-A SaaS onboarding has one job: **get the customer to their first piece of real work, with their own data, in one
-sitting, without lying to them about what is connected.**
+**Four screens, under three minutes, ending with a real connection.** Everything else — capabilities, MCP servers,
+invitations, API keys — is an in-product checklist row, not a gate.
 
-That gives four rules:
+If a customer can sign in, name their workspace, connect one host or integration, and land on a screen showing their
+own data, onboarding succeeded.
 
-1. **One entry decision.** `GET /api/v1/entry` returns `decision: "onboard" | "resume"` with `next_actions`. The UI
-   never guesses where a user belongs; it asks the Gateway and follows the answer.
-2. **Resumable, always.** Every step writes durable state (`/api/v1/onboarding/workspace`, `/onboarding/schema`,
-   `/activation/runs`). Closing the tab loses nothing; returning lands on the exact next step, not the start.
-3. **Partial is a state, not a failure.** Not connected, not authorised, not activated, degraded — each has a look and
-   a next action. Grey "coming soon" placeholders are forbidden.
-4. **Never imply more than is true.** A connector that is authorised is not syncing. A server that is installed is not
-   authorised. An agent that is configured has not executed.
+## 2. The flow
 
-## 2. The canonical journey (platform + workbench, both licensed)
-
-| # | Screen | The user does | Gateway contract | Advances only when |
+| # | Screen | The user does | Contract | Advances when |
 | --- | --- | --- | --- | --- |
-| 1 | Landing → Sign in / Sign up | email or SSO | `POST /api/v1/auth/signup`, `/auth/login`, `/auth/oauth/*` | credential verified |
-| 2 | Verify | email code / link | `GET /api/v1/auth/me` | email verified |
-| 3 | Create organisation | name, org type (product / service), industry | `POST /api/v1/onboarding/workspace` | org + primary workspace exist |
-| 4 | Your role | department, role, responsibilities | `POST /api/v1/onboarding/workspace` (work profile) | role recorded |
-| 5 | Base Spine | *(no input — a visible moment)* "Your schema is provisioned" | `GET /api/v1/onboarding/schema?provision=base` | Base Spine v1 exists for the workspace |
-| 6 | Connect your first app | pick a provider, authorise | `GET /api/v1/activation/sources`, then provider OAuth | connection recorded as `authorized` |
-| 7 | First sync | progress with per-object counts | `POST /api/v1/activation/runs` | run completes or partially fails |
-| 8 | Review what arrived | entities, counts, samples, provenance | `/activation/runs/{id}` + context views | user accepts, or fixes a mapping |
-| 9 | Discover capabilities | what this connection unlocked | `/api/v1/capabilities`, `/capabilities/resolve` | at least one capability enabled |
-| 10 | MCP and AI hosts | install a server, authorise, see discovered tools | `/api/v1/mcp`, `/mcp-inventory`, `/mcp-pool` | tool list read back |
-| 11 | Invite your team | emails, roles | org membership (Platform Console) | invitations sent/skipped |
-| 12 | Land in work | Workbench home **or** Platform overview | `/api/v1/workbench/actor`, `GET /api/v1/entry` | first-run checklist visible |
+| 1 | **Sign in** | email + code, or SSO | `POST /auth/signup`, `/auth/login`, `/auth/oauth/*` → `/auth/me` | credential verified |
+| 2 | **Name your workspace** | workspace name, and one choice: *Business work* or *Platform only* | `POST /onboarding/workspace` — creates organisation, primary workspace and Base Spine v1 in one call | workspace exists |
+| 3 | **Connect** | picks a host connector or an integration and authorises it — **or** skips | `/activation/sources` → provider OAuth / host consent → `POST /activation/runs` | connected, or explicitly skipped |
+| 4 | **Land** | arrives in the product with a three-item checklist | `GET /entry`, `/workbench/actor` | first-run panel visible |
 
-Step 12 branches on entitlement: a Platform-only customer lands on the Platform overview with the checklist "connect a
-source → activate a capability → create an API key"; a Workbench customer lands on Today with real work.
+Step 2 absorbs what used to be four screens (organisation, type, industry, role). Industry and role are asked **later,
+in context**, when they change something visible — a template or a domain module. Skipping is always allowed and never
+loses data.
 
-## 3. Variants that must be designed, not improvised
+## 3. Host connectors and integrations come first
 
-| Variant | Entry | Difference |
+They lead the product navigation — above capabilities, MCP servers and agents — and they lead step 3:
+
+| Object | What it is | Where the credential lives |
 | --- | --- | --- |
-| Invited member | invite link | Skip org creation; show the inviting org, the role offered, and an explicit "join" — never auto-join a tenant |
-| Returning user, existing org | `/entry` → `resume` | Straight to last active work context; onboarding screens never reappear |
-| Platform-first customer | Platform-only entitlement | No Workbench copy anywhere; the checklist is API/MCP-shaped |
-| Headless / MCP-only customer | no product session in the UI | Onboarding exists as console screens: create workspace → create key → authorise host → see first call |
-| SSO / no password | `/auth/oauth/*` | No verify step; org comes from the IdP claim, with an explicit confirm |
+| **Host connector** | an AI host's own projected connectors (`auth_owner = host`, `transport = host-bridge`) | **on the host**; Spine stores nothing and reuses the host's consent |
+| **Integration** | a provider connection Spine authorises itself — OAuth (HubSpot, Salesforce, Google, Microsoft), managed (Composio), or webhook/API key | in the tenant-scoped connection record |
 
-## 4. Connecting an application
+One list, host connectors first, each with its badge: `catalogue → authorised → connected → syncing → synced`.
+A host connector reads "authorised in <host>" and never shows a credential field.
 
-Four connection classes, one ladder. The ladder is the design:
+## 4. What left onboarding
 
-```
-catalogued → installed → authorised → connected → syncing → synced → capability discovered → execution ready
-                                     ↘ degraded   ↘ revoked   ↘ failed
-```
+A three-item dismissible panel inside the product:
 
-| Class | How the user authorises | What the UI must show |
-| --- | --- | --- |
-| Provider OAuth (HubSpot, Salesforce, Google, Microsoft) | redirect + consent screen | scopes requested, the account chosen, expiry, reconnection |
-| Managed host connector (Composio-managed) | host consent, tenant-bound | which host holds the credential, that Spine stores no secret |
-| Native / host-managed (MCP host owns credentials) | host-side consent | "authorised in <host>", no credential field anywhere |
-| Webhook / API key | paste key or copy webhook URL | masked value, last delivery, rotation |
+1. Connect another source (host or integration).
+2. Activate one capability.
+3. Invite a teammate **or** create an API key.
 
-Every connection screen carries: **what it reads**, **what it can write**, **who authorised it**, **when it expires**.
+Each row: not started · in progress · done · blocked (with the reason and who can unblock). No modal, no forced tour.
 
-## 5. MCP activation — the honest ladder
+## 5. Variants
 
-1. **Discover** — server in the catalogue, with publisher, version, transport, tools count, permissions.
-2. **Install** — into *this tenant's* MCP Pool (`/api/v1/mcp-pool`). Say "installed for Acme", never "installed".
-3. **Authorise** — OAuth (browser, paste-the-code for headless) or API key. Show the exact scopes.
-4. **Verify tools** — read the tool list back (`tools/list`); display names and schemas. If it cannot be read, the
-   server is `installed, not verified` — not "ready".
-5. **Bind capabilities** — which discovered tools become platform capabilities, and which roles may use them.
-6. **Execution readiness** — a capability is `execution ready` only after a real call and readback. Until then:
-   `authorised, unexecuted`.
+| Who | Difference |
+| --- | --- |
+| Invited member | skips 1–2; sees the inviting workspace and the role, with an explicit *join* |
+| Returning user | `/entry` answers `resume`; screens 1–3 never reappear |
+| Platform-only | step 2 defaults to *Platform only*; step 3 lists integrations and API keys, with no workbench copy |
+| SSO | no verify step; workspace name pre-filled from the IdP claim, confirmable |
 
-Design the difference between *available*, *installed*, *authorised*, *connected*, *tool-verified* and *execution
-ready* as six visually distinct badges, because customers conflate them and then blame the platform.
+## 6. Failure states
 
-## 6. First-run checklist
+| Situation | Screen says |
+| --- | --- |
+| Consent denied | "Not connected — access was declined", retry |
+| Code expired | one-click restart, no re-entry |
+| No permission to connect | who in the workspace can |
+| Provider 5xx / rate limit | retry, with the last attempt time |
+| Gateway 503 | "Platform unavailable"; nothing partially saved is presented as done |
+| Skip | allowed everywhere, leaving one checklist row open |
 
-A persistent, dismissible panel — never a modal prison — with five items and honest completion:
+## 7. Screens to design
 
-1. Organisation and workspace — done at step 3.
-2. First source connected — link to step 6.
-3. First sync reviewed — link to step 8, shows counts.
-4. Capability activated — shows which.
-5. Team invited **or** API key created — either satisfies it.
-
-Each row shows its own state: not started · in progress · done · blocked (with the reason and the owner to fix it).
-
-## 7. Failure and edge matrix
-
-| Situation | What the user sees | Never |
-| --- | --- | --- |
-| Consent denied at provider | "Not connected — you declined access", retry CTA | a spinner that never ends |
-| OAuth code expired | one-click restart, no re-typing | a dead-end error page |
-| Wrong tenant / membership revoked | "This workspace is no longer yours", switch-workspace | silent redirect to a default tenant |
-| Insufficient role to connect | why, and who in the org can | a disabled button with no explanation |
-| Provider rate-limited / 5xx | retry with backoff notice and last attempt time | fake "synced" |
-| Gateway 503 | "Platform unavailable", local state preserved | partial data presented as complete |
-| Schema propagation pending | "Schema updating — your first work lands shortly" | an empty workbench with no explanation |
-| MCP server unreachable | installed + unverified, with the failing check | "ready" |
-
-## 8. Screens to design
-
-Onboarding 1–12 above, plus: invitation accept, org switcher when a user belongs to two orgs, workspace creation
-within an existing org, connector detail (4 classes), connection health & reconnection, sync run detail with per-object
-counts, mapping review, capability discovery, capability detail with roles, MCP catalogue, MCP server detail (6
-badges), tool list & schema viewer, capability binding, AI host authorisation, API key creation, checklist panel, and
-the four empty states (no source, no capability, no key, no team).
-
-## 9. Contracts
-
-`/api/v1/entry` · `/auth/signup` · `/auth/login` · `/auth/me` · `/auth/oauth/*` · `/onboarding/workspace` ·
-`/onboarding/schema` · `/onboarding/activation` · `/activation/sources` · `/activation/runs` · `/capabilities` ·
-`/capabilities/resolve` · `/capabilities/status` · `/mcp` · `/mcp-inventory` · `/mcp-pool` · `/workbench/actor` ·
-`/auth/handoff/issue` · `/auth/handoff/redeem`
-
-Where a contract does not yet return what a screen needs, the screen ships with that field as **not observed** and a
-named gap — not with invented content.
+1. Sign in / sign up — email code and SSO
+2. Workspace name + one choice
+3. Connect — host connectors first, integrations second, each with its state badge
+4. Authorise — one shared layout for provider consent and host consent
+5. Land — first-run checklist panel over the product home
+6. Invitation accept
+7. Empty state: "no source connected yet"
+8. The error variants in §6
