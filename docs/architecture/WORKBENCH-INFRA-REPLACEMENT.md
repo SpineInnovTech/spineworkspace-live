@@ -71,6 +71,40 @@ Keep, unchanged where possible:
 | 4 | Move MCP and memory to the Platform | tools list and memory read come from the pool, not `lib/mcp` |
 | 5 | Remove fixtures and `drizzle`; empty states for everything unbuilt | a production build renders nothing invented |
 
+## 5a. Twin wiring (complete, not decorative)
+
+`business-workbench` already routes `$dept.twin`; `account-success` embeds Twin in the right rail. Both must run on the
+Platform's Twin, never a per-app AI.
+
+| Twin step | Platform contract | State today |
+| --- | --- | --- |
+| Ask / Twin Home | capability `twin.session.create` (`client.twin.ask`) | capability registered, SDK wired |
+| Proposal | capability `twin.propose` — `requiresApproval: true` | registered; approval path exists |
+| Context inspection | `/api/v1/intelligence`, `/intelligence/knowledge`, `/intelligence/memory` | routes exist, wiring unverified |
+| Execution | propose → approve → execute → readback → reconcile | proven only on the Hermes path |
+| Continuity | memory containers, resume points, `/entry` resume | partial |
+
+Rules the Workbench UI must follow: Twin never renders a claim without evidence references; a proposal is always
+visibly pending until an approval returns; an unavailable Twin shows "assistant unavailable" rather than a canned reply;
+no per-domain Twin instance exists — one role-aware Twin, scoped by the session.
+
+## 5b. The Platform registers the Workbench
+
+The Workbench is a client of the Platform, so the Platform must carry it as one:
+
+| Registration | Where | Change |
+| --- | --- | --- |
+| Application unit | `config/deployments/deployment-ownership.json` → `workbench` | flip `releaseTarget: false → true` **only after** the archive supplies real views; the note currently says so explicitly |
+| Frontend target | `scripts/release/frontend-targets.mjs` | add `workbench` with host `workbench.spineworkspace.com`, worker `spineworkspace-workbench`, bindings `GATEWAY`, `SESSION`, `PLATFORM_CONSOLE_URL` |
+| Build binding | `config/deployments/cloudflare-workers-builds.json` | one test + one prod entry, pathIncludes `apps/workbench/**` |
+| Handoff audience | `services/gateway/src/auth-handoff.ts` → `handoffAudiences` | **done** — `https://workbench.<env>` is now an allowed destination |
+| Entitlement | Platform Console → activation | the Workbench is a licensed product; the switcher shows it only when entitled |
+| Switcher entry | Platform shell | appears as a second destination next to Platform, per entitlement |
+| Session purpose | `packages/session` | the Workbench gets its own cookie purpose; it never verifies another app's cookie |
+
+Order matters: merge the archive → real views exist → flip `releaseTarget` → add the build binding → entitlement. Doing
+the registration first produces a deployable Worker with nothing in it.
+
 ## 6. Acceptance gates (per app)
 
 1. `grep -r supabase src/` returns nothing; the four Lovable/Supabase packages are out of `package.json`.

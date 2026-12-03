@@ -261,6 +261,8 @@ export function handoffAudiences(env: {
   const suffix = env.ENVIRONMENT === "test" ? "test.spineworkspace.com" : "spineworkspace.com";
   return [
     `https://spineworkspace.com`,
+    // Human Workbench, both the in-repo reference app and its registered host.
+    `https://workbench.${suffix}`,
     `https://platform.${suffix}`,
     `https://admin.${suffix}`,
     `https://ai.${suffix}`,
