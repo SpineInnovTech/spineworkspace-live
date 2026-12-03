@@ -15,6 +15,7 @@ Design **two applications**, not eight.
 modules are routes inside that shell:
 
 - Platform Console (customer configuration and integration)
+- Configuration Manager (versioned configuration: drafts, validate, impact, apply, rollback, audit, drift)
 - AI Workbench (Twin, agents, workflows, execution)
 - Memory View (AI and organisational memory)
 - Spine Fabric View (data, context, knowledge, continuity)
@@ -115,6 +116,23 @@ Estate readiness, active incidents, deployment status, queue backlog, recent cha
 
 ### 5.2 Organisation & Identity (7)
 Organisation, workspaces, members, invitations, roles, permissions, access review, session and support grants.
+
+### 5.2a Configuration Manager
+
+Configuration is its own surface, not a settings tab. The Gateway already serves
+`/api/v1/configuration-lifecycle` — `drafts`, `versions`, `versions/{id}` with `validate`, `impact`, `apply`,
+`rollback`, `audit`, plus `active` and `observe`.
+
+Design: draft list · version detail with diff against active · validate result · **impact review** (which services,
+hosts, tenants and capabilities change, and what breaks) · apply with approval · rollback · audit trail · observe
+(active versus observed drift).
+
+Show the state at all times: `draft → validated → impact-reviewed → applied → active`, plus `rolled-back` and
+`drift-detected`. Apply is a governed operation with an approval step, never a save button.
+
+Scope tabs: platform base · environment overlay · application · tenant · workspace. Configuration types: connector
+configuration, capability bindings, MCP pool, agent configuration, model routing, feature flags, runtime manifests,
+schema and field mappings, policies.
 
 ### 5.3 Integration Management (9)
 Connector catalogue, connections, provider authorisation, scopes, connection health, reconnection, sync, webhooks,

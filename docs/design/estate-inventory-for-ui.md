@@ -86,6 +86,35 @@ MCP screens use the six-badge ladder: `available → installed → authorised �
 | Data infrastructure | the counts in §5 | capacity, ownership, "not readable" where true |
 | Developer Center | 29 public tools, 11 internal MCPs, API registry | separate customer vs operator visibility |
 
+## 6a. Configuration Management (missing before this revision)
+
+Configuration is not "settings". It is a versioned artefact with a lifecycle, and the backend already implements it:
+`/api/v1/configuration-lifecycle` with `versions`, `versions/{cfg_id}`, `/validate`, `/impact`, `/apply`, `/rollback`,
+`/audit`, plus `active`, `drafts` and `observe`.
+
+Sources it manages:
+
+| Source | What it configures |
+| --- | --- |
+| `config/base.yaml`, `config/config.yaml` | platform base and effective configuration |
+| `config/environments/` | per-environment overlays (local, dev, test, prod) |
+| `config/applications/` | application registry and per-app configuration |
+| `config/profiles/` | tool and capability profiles |
+| `config/capabilities/` | capability bindings, MCP registry, agent clients |
+| `config/connectors/` | connector catalogue, provisioning planes, curation rules |
+| `config/deployments/` | Workers Builds bindings, deployment ownership, release topology |
+| `config/governance/` | policies, approvals, execution permissions |
+| `config/fabric/` | manifests, lenses, views, discovery for context projections |
+| `config/hosts/` | host registry and extractor adapters |
+| `config/marketplace/`, `config/auth/`, `config/services/`, `config/packages/`, `config/schemas/` | package and distribution surfaces |
+| `config/infrastructure-config-inventory.json`, `config/platform-bindings.yaml`, `config/product-surfaces.json` | what exists where, and what each surface is bound to |
+
+Screens: Drafts · Version detail · Diff against active · Validate · **Impact** (blast radius: which services, hosts,
+tenants and capabilities change) · Apply · Rollback · Audit trail · Observe (active vs observed drift).
+
+State model, and the UI must show which one it is in: `draft → validated → impact-reviewed → applied → active`, with
+`rolled-back` and `drift-detected` as first-class outcomes. Apply is an approval-gated operation, never a save button.
+
 ## 7. Rules for the UI
 
 1. **Counts come from the source file or API, never hard-coded.** A screen that prints "9" reads `aiHosts`.
