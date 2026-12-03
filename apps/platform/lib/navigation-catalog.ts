@@ -688,6 +688,7 @@ type ProposedDestination = Omit<NavDestination, "roles" | "surface" | "module"> 
 
 const PROPOSED: ProposedDestination[] = [
   // Overview & Operations
+  { group: "context", id: "spine-fabric-store", label: "Spine Fabric store", route: "/spine-fabric", binding: "contract", contractName: "GET /api/v1/fabric/store/stats — no store read exists", description: "The governed context store: services that implement it, and the fifteen approved screens it still needs" },
   { group: "integrate", id: "integration-inventory", label: "Integration inventory", route: "/integrate/inventory", binding: "bound", description: "The curated connector, MCP and AI-host catalog beneath the Integration Manager" },
   { group: "govern", id: "control-plane", label: "Control plane", route: "/control-plane", binding: "bound", description: "The platform estate read from committed inventories — services, capabilities, MCP servers and AI hosts" },
   { group: "govern", id: "operations-center", label: "Operations Center", route: "/operations/center", binding: "contract", contractName: "GET /api/v1/operations/services — runtime state, logs and metrics", description: "The platform estate from committed configuration, with an availability ladder and a release-blocking queue" },
