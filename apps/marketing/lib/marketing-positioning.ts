@@ -16,14 +16,14 @@ export const MARKETING_POSITIONING = {
   /** Section 00 header brand. */
   brand: "SpineWorkspace",
   category: "SPINEWORKSPACE",
-  /** Canonical one-liner (YC application + site). */
+  /** Canonical one-liner (YC application + site). Leads with the Platform. */
   oneLiner:
-    "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
-  /** One sentence for reviewers — leads with outcome, not plumbing. */
+    "Spine Intelligence Platform is the governed business-context platform beneath every Workbench: it connects your existing tools, assembles permitted context and exposes it through explicit contracts, while your tools remain the systems of record.",
+  /** One sentence for reviewers — Platform explicit, Workbenches as the product line. */
   corePositioning:
-    "SpineWorkspace is where humans and AI share one governed view of the business, while your existing tools keep the record.",
+    "Spine Intelligence Platform is the platform; Human Workbench and the thirteen domain Workbenches are the products built on it, and adopting any one of them is optional.",
   summary:
-    "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
+    "Spine Intelligence Platform connects your business tools, assembles governed context and serves it to Workbenches, AI hosts and your own applications.",
   /** Footer brand statement + closing line (section 00). */
   footerBrandStatement: "Humans govern the business. AI helps the work.",
   closingLine:
@@ -72,12 +72,41 @@ export const MARKETING_POSITIONING = {
     closingLine: "Context is continuous. Intelligence is governed. The Platform is shared.",
   },
   /** Homepage hero — section 01, verbatim. */
+  /** Workbenches — the products built on the Platform. Adopting one is optional. */
+  workbenches: {
+    heading: "Workbenches",
+    headline: "The products built on the Platform.",
+    supporting:
+      "A Workbench consumes governed context, capabilities and policy through the Platform. Human Workbench is the first-party business workspace; thirteen domain Workbenches package it for a specific function. Adopt one, several, or none.",
+    firstParty: {
+      name: "Human Workbench",
+      body: "Business work in two modes — applications and collaborative canvases — with governed actions and one Twin.",
+    },
+    domains: [
+      "Executive & Strategy",
+      "Sales & Pipeline",
+      "Revenue Operations",
+      "Customer Success",
+      "Customer Support",
+      "Marketing & Demand",
+      "Finance & Billing",
+      "Operations & Process",
+      "Product & Adoption",
+      "Engineering & Delivery",
+      "People & Talent",
+      "Legal & Compliance",
+      "Platform & Administration",
+    ],
+    /** What a Workbench is not. */
+    boundary:
+      "A Workbench is a product, not the Platform. The Platform's own consoles — Platform Console, Operator Console, Spine Fabric views, AI Workbench and Marketplace — are its user interface, not Workbenches.",
+  },
   hero: {
-    eyebrow: "SPINEWORKSPACE",
-    headline: "Humans govern the business.",
-    accent: "AI helps the work.",
+    eyebrow: "SPINE INTELLIGENCE PLATFORM",
+    headline: "One platform for governed business context.",
+    accent: "Workbenches built on top of it.",
     lead:
-      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues.",
+      "Spine Intelligence Platform connects your existing tools, assembles permitted context and exposes it through explicit contracts. Human Workbench and thirteen domain Workbenches are the products built on it — adopt one, all, or none and build your own.",
     body:
       "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
     supporting:
@@ -96,11 +125,11 @@ export const MARKETING_POSITIONING = {
   /** Open Graph / social defaults (section 26.H). */
   social: {
     siteName: "SpineWorkspace",
-    title: "Humans govern the business. AI helps the work.",
+    title: "One platform for governed business context. Workbenches built on top of it.",
     description:
-      "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
+      "Spine Intelligence Platform is the governed business-context platform beneath every Workbench: it connects your existing tools, assembles permitted context and exposes it through explicit contracts, while your tools remain the systems of record.",
     imageText:
-      "SpineWorkspace / Humans govern the business. AI helps the work.",
+      "Spine Intelligence Platform / One platform for governed business context.",
   },
   /** Canonical origin for metadata (section 26.H). */
   canonicalOrigin: SITE_LINKS.product,

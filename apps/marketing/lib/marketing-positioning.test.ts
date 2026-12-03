@@ -19,7 +19,7 @@ describe("Marketing Positioning — refined content master", () => {
 
   it("carries the canonical one-liner and closing line", () => {
     expect(MARKETING_POSITIONING.oneLiner).toBe(
-      "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
+      "Spine Intelligence Platform is the governed business-context platform beneath every Workbench: it connects your existing tools, assembles permitted context and exposes it through explicit contracts, while your tools remain the systems of record.",
     );
     expect(MARKETING_POSITIONING.closingLine).toBe(
       "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
@@ -28,11 +28,13 @@ describe("Marketing Positioning — refined content master", () => {
   });
 
   it("locks the homepage hero copy verbatim (section 01)", () => {
-    expect(MARKETING_POSITIONING.hero.eyebrow).toBe("SPINEWORKSPACE");
-    expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
-    expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
+    expect(MARKETING_POSITIONING.hero.eyebrow).toBe("SPINE INTELLIGENCE PLATFORM");
+    expect(MARKETING_POSITIONING.hero.headline).toBe(
+      "One platform for governed business context.",
+    );
+    expect(MARKETING_POSITIONING.hero.accent).toBe("Workbenches built on top of it.");
     expect(MARKETING_POSITIONING.hero.lead).toBe(
-      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues.",
+      "Spine Intelligence Platform connects your existing tools, assembles permitted context and exposes it through explicit contracts. Human Workbench and thirteen domain Workbenches are the products built on it — adopt one, all, or none and build your own.",
     );
     expect(MARKETING_POSITIONING.hero.body).toBe(
       "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
@@ -60,7 +62,9 @@ describe("Marketing Positioning — refined content master", () => {
 
   it("carries the social / Open Graph defaults (section 26.H)", () => {
     expect(MARKETING_POSITIONING.social.siteName).toBe("SpineWorkspace");
-    expect(MARKETING_POSITIONING.social.title).toBe("Humans govern the business. AI helps the work.");
+    expect(MARKETING_POSITIONING.social.title).toBe(
+      "One platform for governed business context. Workbenches built on top of it.",
+    );
     expect(MARKETING_POSITIONING.social.description).toBe(MARKETING_POSITIONING.oneLiner);
   });
 
