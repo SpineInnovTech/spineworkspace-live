@@ -43,6 +43,7 @@
         { "pattern": "account-success.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "technical-account-success.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "businessops.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "business-intelligence.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "finance.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "sales.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "marketing.test.spineworkspace.com", "custom_domain": true },
@@ -96,7 +97,11 @@
         { "pattern": "onboarding.spineworkspace.com", "custom_domain": true },
         { "pattern": "activation.spineworkspace.com", "custom_domain": true },
         { "pattern": "marketplace.spineworkspace.com", "custom_domain": true },
-        { "pattern": "connector.spineworkspace.com", "custom_domain": true }
+        { "pattern": "connector.spineworkspace.com", "custom_domain": true },
+        // Domain Workbenches served by the unified runtime. Declared here because wrangler treats
+        // this list as authoritative: a custom domain attached out-of-band is pruned on the next
+        // deploy, and its DNS record goes with it.
+        { "pattern": "business-intelligence.spineworkspace.com", "custom_domain": true }
       ],
       "vars": {
         "ENVIRONMENT": "production",
