@@ -36,6 +36,9 @@ export { knowledgeManagementWorkbench } from "./knowledge-management/index.js";
 export { brandstoreWorkbench } from "./brandstore/index.js";
 export { bookOfRecordsWorkbench } from "./book-of-records/index.js";
 export { opsWorkbench } from "./ops/index.js";
+export { peopleWorkbench } from "./people/index.js";
+export { legalWorkbench } from "./legal/index.js";
+export { platformAdministrationWorkbench } from "./platform-administration/index.js";
 
 export const WORKBENCH_DOMAINS = [
   "founder",
@@ -56,6 +59,9 @@ export const WORKBENCH_DOMAINS = [
   "support",
   "brandstore",
   "book-of-records",
+  "people",
+  "legal",
+  "platform-administration",
 ] as const;
 
 export type WorkbenchDomain = (typeof WORKBENCH_DOMAINS)[number];
@@ -177,6 +183,25 @@ export const DOMAIN_WORKBENCH_MAP: Record<WorkbenchDomain, DomainWorkbenchSpec> 
     title: "Org Memory Workbench",
     subdomain: "book-of-records.spineworkspace.com",
     marketingUrl: "",
+    internal: true,
+  },
+  people: {
+    domain: "people",
+    title: "People & Talent Workbench",
+    subdomain: "people.spineworkspace.com",
+    marketingUrl: "https://www.spineworkspace.com/solutions/people-talent",
+  },
+  legal: {
+    domain: "legal",
+    title: "Legal & Compliance Workbench",
+    subdomain: "legal.spineworkspace.com",
+    marketingUrl: "https://www.spineworkspace.com/solutions/legal-compliance",
+  },
+  "platform-administration": {
+    domain: "platform-administration",
+    title: "Platform & Administration Workbench",
+    subdomain: "admin-workbench.spineworkspace.com",
+    marketingUrl: "https://www.spineworkspace.com/platform",
     internal: true,
   },
 };

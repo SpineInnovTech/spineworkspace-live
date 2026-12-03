@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-02 — Human Workbench renderable for all thirteen domains
+
+- **Three domains had no definition at all.** People & Talent (D11), Legal & Compliance (D12) and Platform &
+  Administration (D13) were named in `DOMAIN_IDENTITIES` but absent from `@spineworkspace/workbenches`, so no
+  Workbench could be rendered for them. Each now declares a manifest, two views, two entities, three KPIs, a signal,
+  capabilities, roles, a Twin and a workflow.
+- **One renderer instead of thirteen screens.** `apps/workbench` now resolves the domain from the host to the canonical
+  `DomainAppId` (D01–D13) and renders the registry's definition: views, entities and KPIs on the home, and a per-view
+  page that lays out the entity's columns. `cs` and `account-success` resolve to the same domain, `customer-success`,
+  because they are two hostnames, not two domains.
+- **No invented data.** Every region renders `not observed` until a verified session exists; the view page shows columns
+  with a signed-out row rather than an empty table that looks broken.
+- **The registry's real gap is now measurable.** Ten of the thirteen definitions carry views whose entity is never
+  declared — executive alone points at `company`, `strategy`, `investor`, `board`, `team`, `project`, `partner` while
+  declaring two entities. That debt is frozen in `domains.test.ts` as an exact per-domain list, so it can shrink but
+  never grow; People, Legal and Platform & Administration start clean.
+- Proof:
+  - `cd apps/workbench && npx vitest run src/lib` — 15/15 pass, including D01–D13 ordering, host round-trip for all
+    thirteen, and the undeclared-entity ratchet;
+  - `pnpm --filter @spineworkspace/workbenches exec tsc --noEmit` — clean;
+  - `apps/workbench` `tsc --noEmit` — one pre-existing error in `src/app/layout.tsx` (React types 19 vs the 18 that
+    `design-system` resolves), the same defect that stops the spine-fabric build and marketing typecheck.
+- Boundary: no deployment, no host attachment, no session. The Workbench still shows nothing but structure; the React
+  types conflict is untouched and is the single blocker for a clean build.
+- Trace: SPINE-DEV-PROFILE → SPINE-SCHEMA
+- Evidence: docs/evidence/2026-12-02/adaptive-estate-and-gateway-closure.md
+
 ## 2026-12-02 — Gateway handoff issue and redeem routes
 
 - **Two routes, one contract.** `POST /api/v1/auth/handoff/issue` and `POST /api/v1/auth/handoff/redeem` sit in the
