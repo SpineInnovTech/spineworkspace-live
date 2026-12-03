@@ -469,7 +469,7 @@ max_batch_timeout = 30
 max_retries = 5
 
 [[env.test.queues.consumers]]
-queue = "ops-dlq"
+queue = "ops-dlq-test"
 max_batch_size = 10
 max_batch_timeout = 30
 max_retries = 5
@@ -480,4 +480,4 @@ queue = "pipeline-process-test"
 max_batch_size = 10
 max_batch_timeout = 30
 max_retries = 3
-dead_letter_queue = "ops-dlq"
+dead_letter_queue = "ops-dlq-test"
