@@ -9,6 +9,11 @@ vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT:${url}`);
   },
+  // The rendered onboarding tree navigates client-side (DiscoverOnboarding), so the module needs
+  // the hook surface, not just `redirect`. Omitting it failed the legacy-link recovery cases with a
+  // mock error that read like a product defect.
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: state.identity }));
 vi.mock("@/components/onboarding/discover-onboarding", () => ({
