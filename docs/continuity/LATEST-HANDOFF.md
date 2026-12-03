@@ -6,23 +6,23 @@
 ## 1. Session Provenance
 
 - **Last Active Host:** `hermes`
-- **Timestamp (UTC):** `2026-12-03T11:08:08.438Z`
+- **Timestamp (UTC):** `2026-12-03T12:58:49.420Z`
 - **Branch:** `feat/verification-attestations`
-- **HEAD Commit SHA:** `28e3579bb9113f4dda83ee30bb5a63a0c08fe005`
+- **HEAD Commit SHA:** `9f6ae4696103a525c4f6210af8212b8b2fc62750`
 - **Supermemory Container Tag:** `spineworkspace`
 
 ## 2. Goal Completed
 
-Fixed three defects on the live surface and attached the Business Intelligence host. Onboarding host no longer drops a visitor into My Work after sign-in (it now returns them to /onboarding/welcome); connector disconnect authenticates against the canonical workspace session instead of Supabase; the onboarding step suite is green after its mock was given useRouter and its expectations aligned to the seven-segment contract. business-intelligence.spineworkspace.com was a parked blackhole (proxied AAAA 100::, HTTP 522); the placeholder record was deleted and the host attached to spineworkspace-web with its own certificate, so it now answers 307 instead of timing out.
+Built twelve of the thirteen missing Platform Console surfaces from the UX Pilot 59-screen index into the console repository: 47 Platform Analytics, 48 Tenant Usage, 52 Unified Inbox, 53 Global Search, 54 Feature Flags, 55 Support Access, 56 Compliance, 57-59 Agentic Home artifacts/functions/settings, 43 Service Management, 46 Application Registry, 45 Deployment and Release. Two of them sit on live Gateway contracts (operations/services and control-console/releases); the rest state a contract requirement rather than inventing data. Screen 44 (15-tab service detail) is deliberately unbuilt: the endpoint returns declarations, not observation fields.
 
 ## 3. Architectural & Implementation Decisions
 
-- Hosts follow the tool, not sentiment: Netlify carries the seven shared apps and the domain Workbenches; Cloudflare keeps Gateway, services, MCP and storage. - Identity has exactly one authority in code: Clerk via One Auth (ADR-2026-12-02-04), Neon transitional. Supabase may hold data, never principals. - A subdomain-only rule is now test-enforced for every domain app (services must be subdomains of spineworkspace.com, unique, never the frozen platform console host). - apps/platform remains frozen as a release target (ADR-2026-11-26-02 section 4). - Only not-measured may render an em dash; never a zero where no contract exists.
+- A console screen may read a real contract or state the missing one; it never fabricates a figure, a toggle or a grant. - Service Management reads the Gateway (browser never probes a worker); the release console never deploys, it observes and requests, because review_release needs a request key a browser cannot mint. - Application Registry reads suiteApplications so the page and the product switcher cannot disagree; unregistered clients are absent, not greyed. - Operator screens dispatch inside the existing /admin/$ surface so they inherit the operator authority check. - Every new /platform route is registered in screenMeta and the nav inventory guard was raised 35 to 40 with each screen named.
 
 ## 4. Verification Gates Executed
 
-release:check 0 FAIL. packages/workbench-config 285/285 tests, tsc clean. apps/web onboarding 14/14 tests. Connector disconnect 3/3 tests. Live reads: business-intelligence.spineworkspace.com 307 to /workspace/my-work then /login; cs.spineworkspace.com 200 serving the Account Success app with /login and /dashboard; fabric.spineworkspace.com 200 but out-of-band.
+Console repo: bun run build exit 0 on every screen, tsc --noEmit 0 errors, 265 tests across 40 files. the nav-integrity suite enforces screenMeta coverage and the 40-item inventory. Spineworkspace-live: fourteen commits merged with bitbucket/main and pushed to canonical iworg/spineworkspace-live on branch feat/verification-attestations (9f6ae4696).
 
 ## 5. Open Items & Next Steps for the Next Host Agent
 
-1) spineworkspace-web was last modified 2026-11-24, while host-based entry (apps/web/lib/root-entry.ts) landed 2026-12-02. Production therefore predates the feature: business-intelligence.spineworkspace.com resolves to /workspace/my-work rather than /workspace/work/business-intelligence/dashboard. Code is correct; the Worker needs a release through Bitbucket Pipelines. 2) Bitbucket still has no working lane: APIKEY 401 under both schemes and no authorised SSH key; the generated public key is awaiting approval in Bitbucket settings. 3) A duplicate fabric Worker deployed out-of-band still exists alongside the Netlify site that serves the same app; retire or reconcile it. 4) G1-G12 remains blocked on a Clerk test identity. 5) The 52 binding-unsupported console placeholders still need a product scope decision.
+1) The console repository has no canonical Bitbucket lineage: iworg/archive-to-app-bridge-85 mirrors SpineInnovTech (an older frontend, no src/routes registry) and iworg/platform-spine is a Nov 13 Lovable snapshot. The live console (platform.spineworkspace.com, Vite/Nitro) exists only on NirmalPrinceJ/archive-to-app-bridge-85, where all twelve screens sit. A mirror repository needs a name from the founder. 2) Marketing positioning is committed but not live: spineworkspace.com/product still serves 'The full story. The next step.'; the new hero is on feat/verification-attestations and the Netlify site builds from main. 3) Screen 44 needs observation fields (version, last deploy, health, dependencies) on /api/v1/operations/services before its tabs are worth building. 4) Business Intelligence host is attached and declared in apps/web routes but renders My Work until spineworkspace-web is released through Pipelines.
