@@ -1,0 +1,580 @@
+<!doctype html>
+<!--
+  DESIGN REFERENCE ONLY — not shipped, not a template for production code.
+  This file exists to correct Frame 1 of the UX Pilot set against the Frames 4–13 system.
+  It mirrors UX Pilot's own artefact format (Tailwind CDN, Google Fonts, no SRI) so it opens the same way;
+  production must not do this. `apps/marketing` uses the local design system and next/font instead, with no
+  third-party scripts on any page. See docs/design/marketing-design-system.md §9.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpineWorkspace — Keep your apps. Get numbers you can trust.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { ink: "#0b1437" },
+            fontFamily: {
+              primary: ["Inter", "sans-serif"],
+              secondary: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .prose-fluid {
+        max-width: 68ch;
+        text-wrap: pretty;
+      }
+    </style>
+  </head>
+  <body class="bg-white font-primary text-slate-600 antialiased">
+    <!-- Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur-lg">
+      <div class="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-5 sm:px-8">
+        <div class="flex items-center gap-12">
+          <a href="/" class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-ink">
+              <span class="h-3.5 w-[5px] bg-white/90"></span>
+            </span>
+            <span class="text-lg font-bold text-ink">Spine</span>
+          </a>
+          <nav class="hidden items-center gap-8 md:flex">
+            <a href="/platform" class="text-sm font-medium text-slate-600 hover:text-ink"
+              >Platform</a
+            >
+            <a href="/product" class="text-sm font-medium text-slate-600 hover:text-ink"
+              >Workbench</a
+            >
+            <a href="/solutions" class="text-sm font-medium text-slate-600 hover:text-ink"
+              >Solutions</a
+            >
+            <a href="/proof" class="text-sm font-medium text-slate-600 hover:text-ink">Proof</a>
+            <a href="/developers" class="text-sm font-medium text-slate-600 hover:text-ink"
+              >Developers</a
+            >
+            <a href="/pricing" class="text-sm font-medium text-slate-600 hover:text-ink">Pricing</a>
+          </nav>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="/about" class="hidden text-sm font-medium text-slate-600 hover:text-ink sm:block"
+            >About</a
+          >
+          <a
+            href="/contact"
+            class="hidden text-sm font-medium text-slate-600 hover:text-ink sm:block"
+            >Contact</a
+          >
+          <a
+            href="/sign-in"
+            class="hidden text-sm font-medium text-slate-600 hover:text-ink sm:block"
+            >Sign in</a
+          >
+          <a
+            href="/platform"
+            class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >Explore the Platform</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="border-b border-slate-100 bg-white">
+      <div
+        class="mx-auto grid max-w-[1280px] items-center gap-16 px-5 pb-24 pt-20 sm:px-8 lg:grid-cols-[minmax(0,1fr)_480px]"
+      >
+        <div>
+          <h1
+            class="max-w-[860px] text-3xl font-bold leading-tight text-ink sm:text-4xl lg:text-5xl"
+          >
+            Keep your apps. Get numbers you can trust.
+          </h1>
+          <p
+            class="prose-fluid mt-6 text-base leading-[26px] text-slate-600 lg:text-lg lg:leading-[29px]"
+          >
+            Spine connects the systems you already run, reconciles what they disagree on, and serves
+            one governed signal into the tools your people and AI already use. No migration. No new
+            system of record.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-6">
+            <a
+              href="/platform"
+              class="rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              >Explore the Platform</a
+            >
+            <a
+              href="/platform/how-it-works"
+              class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+              >Read how it works →</a
+            >
+          </div>
+        </div>
+
+        <!-- KPI card with provenance -->
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div
+            class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-3"
+          >
+            <span class="font-secondary text-[11px] uppercase tracking-[0.05em] text-slate-500"
+              >kpi_card</span
+            >
+            <span
+              class="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-slate-600"
+              >SAMPLE DATA</span
+            >
+          </div>
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="font-secondary text-[11px] uppercase tracking-[0.05em] text-slate-400">
+                  KPI
+                </p>
+                <h2 class="mt-1 text-lg font-semibold text-ink">Net revenue, Q3</h2>
+              </div>
+              <span
+                class="flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-indigo-600"></span> Verified
+              </span>
+            </div>
+
+            <p class="mt-4 text-4xl font-bold leading-none text-ink sm:text-5xl">$4.82M</p>
+
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span
+                class="rounded-md border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-ink"
+                >Billing app</span
+              >
+              <span
+                class="rounded-md border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-ink"
+                >CRM</span
+              >
+            </div>
+
+            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-5">
+              <button
+                type="button"
+                class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+              >
+                Show provenance →
+              </button>
+              <span class="font-secondary text-[11px] text-slate-400"
+                >as_of 2026-12-03T09:10Z · sample</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem -->
+    <section class="border-b border-slate-200 bg-slate-50">
+      <div class="mx-auto max-w-[1280px] px-5 py-24 sm:px-8">
+        <div class="grid gap-6 md:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h3 class="text-xl font-bold text-ink">App sprawl</h3>
+            <p class="prose-fluid mt-3 text-base leading-[26px]">
+              Every team has a dashboard; the same customer is in five places.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h3 class="text-xl font-bold text-ink">Conflicting KPIs</h3>
+            <p class="prose-fluid mt-3 text-base leading-[26px]">
+              Two systems, two answers, one meeting.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h3 class="text-xl font-bold text-ink">AI that cannot safely act</h3>
+            <p class="prose-fluid mt-3 text-base leading-[26px]">
+              Agents read everything and can change nothing without a risky write.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Four steps -->
+    <section class="border-b border-slate-200 bg-white">
+      <div class="mx-auto max-w-[1280px] px-5 py-24 sm:px-8">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p class="font-secondary text-xs text-slate-400">01</p>
+            <h3 class="mt-2 text-lg font-bold text-ink">Connect</h3>
+            <p class="prose-fluid mt-1 text-sm leading-5">Read from source apps where they live.</p>
+          </div>
+          <div>
+            <p class="font-secondary text-xs text-slate-400">02</p>
+            <h3 class="mt-2 text-lg font-bold text-ink">Reconcile</h3>
+            <p class="prose-fluid mt-1 text-sm leading-5">
+              Match records and surface deltas with provenance.
+            </p>
+          </div>
+          <div>
+            <p class="font-secondary text-xs text-slate-400">03</p>
+            <h3 class="mt-2 text-lg font-bold text-ink">Signal</h3>
+            <p class="prose-fluid mt-1 text-sm leading-5">
+              Publish a governed KPI with its source and as_of.
+            </p>
+          </div>
+          <div>
+            <p class="font-secondary text-xs text-slate-400">04</p>
+            <h3 class="mt-2 text-lg font-bold text-ink">Serve</h3>
+            <p class="prose-fluid mt-1 text-sm leading-5">
+              Deliver to our UI, your UI, your BI or CRM, or your AI host.
+            </p>
+          </div>
+        </div>
+        <div
+          class="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-slate-100 pt-8"
+        >
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-secondary text-[11px] uppercase tracking-[0.10em] text-slate-400"
+              >Delivery destinations</span
+            >
+            <span
+              class="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600"
+              >Our UI</span
+            >
+            <span
+              class="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600"
+              >Your UI</span
+            >
+            <span
+              class="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600"
+              >Your AI host</span
+            >
+          </div>
+          <a href="/embed" class="text-base font-bold text-indigo-600 hover:text-indigo-700"
+            >See how it works →</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Open core -->
+    <section class="bg-slate-50">
+      <div class="mx-auto max-w-[1280px] px-5 py-24 text-center sm:px-8">
+        <h2 class="text-2xl font-bold leading-tight text-ink sm:text-3xl lg:text-4xl">
+          Spine Core is open. The engine is ours.
+        </h2>
+        <p class="prose-fluid mx-auto mt-4 text-base leading-[26px] lg:text-lg lg:leading-[29px]">
+          The schema and conformance standard are open; reconciliation, governance and delivery are
+          the Platform product.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-8">
+          <a
+            href="/platform/schema"
+            class="text-base font-bold text-indigo-600 hover:text-indigo-700"
+            >Open Spine Core</a
+          >
+          <a
+            href="/platform/schema"
+            class="text-base font-bold text-indigo-600 hover:text-indigo-700"
+            >Read the spec</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Provenance -->
+    <section class="border-y border-slate-200 bg-white">
+      <div
+        class="mx-auto grid max-w-[1280px] gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:items-center"
+      >
+        <div>
+          <h2 class="text-2xl font-bold leading-tight text-ink sm:text-3xl lg:text-4xl">
+            Every number carries its provenance.
+          </h2>
+          <p class="prose-fluid mt-4 text-base leading-[26px] lg:text-lg lg:leading-[29px]">
+            Spine never presents an unresolved conflict as verified. You can see exactly where each
+            data point came from and how it was reconciled.
+          </p>
+          <a
+            href="/platform/how-it-works"
+            class="mt-6 inline-flex rounded-lg border border-slate-300 px-6 py-3 text-sm font-bold text-ink"
+            >View provenance</a
+          >
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div
+            class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-3"
+          >
+            <span class="font-secondary text-[11px] uppercase tracking-[0.05em] text-slate-500"
+              >comparison_engine</span
+            >
+            <span
+              class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-slate-600"
+              >SAMPLE DATA</span
+            >
+          </div>
+          <div class="space-y-3 p-6 sm:p-8">
+            <div
+              class="flex items-center justify-between rounded-lg border border-slate-100 bg-white px-4 py-4"
+            >
+              <div>
+                <p class="text-sm font-semibold text-ink">Billing app</p>
+                <p class="font-secondary text-[10px] text-slate-400">as_of 2026-12-03T09:05Z</p>
+              </div>
+              <p class="text-xl font-bold text-ink">$4.82M</p>
+            </div>
+            <div
+              class="flex items-center justify-between rounded-lg border border-slate-100 bg-white px-4 py-4"
+            >
+              <div>
+                <p class="text-sm font-semibold text-ink">CRM</p>
+                <p class="font-secondary text-[10px] text-slate-400">as_of 2026-12-03T09:10Z</p>
+              </div>
+              <p class="text-xl font-bold text-ink">$4.67M</p>
+            </div>
+            <div
+              class="flex items-center justify-between rounded-lg border border-amber-100 bg-amber-50 px-4 py-4"
+            >
+              <p class="text-sm font-bold uppercase tracking-wide text-amber-800">Δ Delta</p>
+              <p class="text-xl font-bold text-amber-800">−$150K (−3.1%)</p>
+            </div>
+          </div>
+          <div class="border-t border-slate-200 bg-slate-50 px-6 py-4">
+            <span
+              class="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
+              >Unresolved — not presented as verified</span
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Decision rights + trace -->
+    <section class="bg-white">
+      <div class="mx-auto max-w-[1280px] px-5 py-24 sm:px-8">
+        <h2 class="text-center text-2xl font-bold leading-tight text-ink sm:text-3xl lg:text-4xl">
+          Context you own. AI you rent. Approval in between.
+        </h2>
+        <div class="mt-12 grid gap-10 md:grid-cols-3">
+          <div>
+            <h3 class="text-xl font-bold text-ink">Context you own</h3>
+            <p class="prose-fluid mt-2 text-base leading-[26px]">
+              Source apps keep their records; Spine does not become the system of record.
+            </p>
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-ink">AI you rent</h3>
+            <p class="prose-fluid mt-2 text-base leading-[26px]">
+              Any AI host reads authorized context and proposes actions.
+            </p>
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-ink">Approval in between</h3>
+            <p class="prose-fluid mt-2 text-base leading-[26px]">
+              People approve consequential changes; Spine executes and verifies.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-12 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-10">
+          <div class="flex items-center justify-between">
+            <h3 class="font-secondary text-sm font-bold uppercase tracking-[0.10em] text-slate-500">
+              governance_trace
+            </h3>
+            <span
+              class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-slate-600"
+              >SAMPLE DATA</span
+            >
+          </div>
+          <ol class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-6">
+            <li>
+              <span class="block h-4 w-4 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+              <p class="mt-4 text-xs font-bold text-ink">Proposed<br />credit note</p>
+            </li>
+            <li>
+              <span class="block h-4 w-4 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+              <p class="mt-4 text-xs font-bold text-ink">Plan frozen</p>
+              <p class="font-secondary text-[10px] text-slate-400">plan_sample_0001</p>
+            </li>
+            <li>
+              <span class="block h-4 w-4 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+              <p class="mt-4 text-xs font-bold text-ink">Approved by<br />reviewer</p>
+            </li>
+            <li>
+              <span class="block h-4 w-4 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+              <p class="mt-4 text-xs font-bold text-ink">Executed</p>
+            </li>
+            <li>
+              <span class="block h-4 w-4 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+              <p class="mt-4 text-xs font-bold text-ink">Independent<br />readback</p>
+            </li>
+            <li>
+              <span class="block h-4 w-4 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+              <p class="mt-4 text-xs font-bold text-indigo-700">Verified</p>
+            </li>
+          </ol>
+          <a
+            href="/governance"
+            class="mt-8 inline-flex text-base font-bold text-indigo-600 hover:text-indigo-700"
+            >See the governance trace →</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Four doors -->
+    <section class="border-y border-slate-200 bg-slate-50">
+      <div
+        class="mx-auto grid max-w-[1280px] gap-6 px-5 py-24 sm:grid-cols-2 sm:px-8 lg:grid-cols-4"
+      >
+        <a
+          href="/platform/how-it-works"
+          class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm hover:border-slate-300"
+        >
+          <h3 class="text-lg font-bold text-ink">Trust a KPI</h3>
+          <p class="mt-4 text-sm leading-5">How it works · KPI truth</p>
+          <p class="mt-8 text-sm font-bold text-indigo-600">Explore trust →</p>
+        </a>
+        <a
+          href="/solutions/app-sprawl"
+          class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm hover:border-slate-300"
+        >
+          <h3 class="text-lg font-bold text-ink">Keep your stack</h3>
+          <p class="mt-4 text-sm leading-5">App sprawl · Embed</p>
+          <p class="mt-8 text-sm font-bold text-indigo-600">Explore embed →</p>
+        </a>
+        <a
+          href="/solutions/ai-that-can-act"
+          class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm hover:border-slate-300"
+        >
+          <h3 class="text-lg font-bold text-ink">Give AI permission</h3>
+          <p class="mt-4 text-sm leading-5">AI that can act · Governance</p>
+          <p class="mt-8 text-sm font-bold text-indigo-600">Explore governance →</p>
+        </a>
+        <a
+          href="/developers"
+          class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm hover:border-slate-300"
+        >
+          <h3 class="text-lg font-bold text-ink">Build on it</h3>
+          <p class="mt-4 text-sm leading-5">MCP · Schema · API</p>
+          <p class="mt-8 text-sm font-bold text-indigo-600">View docs →</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Measurement -->
+    <section class="bg-white">
+      <div class="mx-auto max-w-[1280px] px-5 py-24 sm:px-8">
+        <h2 class="text-center text-2xl font-bold text-ink">
+          What we measure, and what we have not yet measured.
+        </h2>
+        <div class="mt-12 grid gap-6 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-100 bg-slate-50 px-8 py-8 text-center">
+            <p class="font-secondary text-xs uppercase tracking-[0.10em] text-slate-400">
+              Sync lag
+            </p>
+            <p class="mt-3 text-lg font-medium italic text-slate-500">Not measured yet</p>
+          </div>
+          <div class="rounded-xl border border-slate-100 bg-slate-50 px-8 py-8 text-center">
+            <p class="font-secondary text-xs uppercase tracking-[0.10em] text-slate-400">
+              Reconciliation rate
+            </p>
+            <p class="mt-3 text-lg font-medium italic text-slate-500">Not measured yet</p>
+          </div>
+          <div class="rounded-xl border border-slate-100 bg-slate-50 px-8 py-8 text-center">
+            <p class="font-secondary text-xs uppercase tracking-[0.10em] text-slate-400">
+              Attestation count
+            </p>
+            <p class="mt-3 text-lg font-medium italic text-slate-500">Not measured yet</p>
+          </div>
+        </div>
+        <p class="mt-8 text-center font-secondary text-xs text-slate-400">
+          Published only with method, environment and window.
+          <a href="/proof" class="underline">See the evidence standard.</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- CTA band -->
+    <section class="bg-ink">
+      <div class="mx-auto max-w-[1280px] px-5 py-24 text-center sm:px-8">
+        <h2 class="text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">
+          Bring one KPI. We will trace it to its source.
+        </h2>
+        <a
+          href="/demo"
+          class="mt-8 inline-flex rounded-lg bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-indigo-700"
+          >Book a proof session</a
+        >
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-ink">
+      <div class="mx-auto max-w-[1280px] px-5 pb-12 pt-24 sm:px-8">
+        <div class="grid gap-12 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,1fr))]">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white">
+                <span class="h-3.5 w-[5px] bg-ink"></span>
+              </span>
+              <span class="text-lg font-bold text-white">Spine</span>
+            </div>
+            <p class="mt-4 max-w-[300px] text-sm leading-[22.75px] text-slate-300">
+              The intelligence layer between your apps and the people and AI that rely on them.
+            </p>
+          </div>
+          <div>
+            <h4 class="font-secondary text-[11px] uppercase tracking-[0.11em] text-slate-400">
+              Product
+            </h4>
+            <ul class="mt-6 space-y-3 text-sm text-slate-200">
+              <li><a href="/platform" class="hover:text-white">Platform</a></li>
+              <li><a href="/product" class="hover:text-white">Workbench</a></li>
+              <li><a href="/solutions" class="hover:text-white">Solutions</a></li>
+              <li><a href="/proof" class="hover:text-white">Proof</a></li>
+              <li><a href="/pricing" class="hover:text-white">Pricing</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-secondary text-[11px] uppercase tracking-[0.11em] text-slate-400">
+              Developers
+            </h4>
+            <ul class="mt-6 space-y-3 text-sm text-slate-200">
+              <li><a href="/developers" class="hover:text-white">Developers</a></li>
+              <li><a href="/platform/how-it-works" class="hover:text-white">How it works</a></li>
+              <li><a href="/platform/schema" class="hover:text-white">Schema</a></li>
+              <li><a href="/embed" class="hover:text-white">Embed</a></li>
+              <li><a href="/developers/api" class="hover:text-white">API</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-secondary text-[11px] uppercase tracking-[0.11em] text-slate-400">
+              Company
+            </h4>
+            <ul class="mt-6 space-y-3 text-sm text-slate-200">
+              <li><a href="/about" class="hover:text-white">About</a></li>
+              <li><a href="/contact" class="hover:text-white">Contact</a></li>
+              <li><a href="/governance" class="hover:text-white">Governance</a></li>
+              <li><a href="/architecture" class="hover:text-white">Architecture</a></li>
+            </ul>
+          </div>
+        </div>
+        <div
+          class="mt-16 flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p class="text-xs text-slate-400">© Spine InnovTech</p>
+          <p class="font-secondary text-xs text-slate-400">
+            All sample data on this page is labeled
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
