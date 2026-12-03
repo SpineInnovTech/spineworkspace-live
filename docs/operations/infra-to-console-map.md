@@ -1,146 +1,119 @@
 # Infrastructure → Console binding map
 
-**Status:** Phase 3 artefact (Platform plan v2.2). Measured 2026-12-03, read-only.
-**Method:** every `/api/v1/*` literal the Console calls was extracted from `apps/platform` (`60` distinct paths) and probed unauthenticated against `gateway.spineworkspace.com`.
+**Status:** Phase 3 artefact, **corrected** (Platform plan v2.2). Measured 2026-12-03, read-only.
+**Correction:** the first version of this document concluded "57 guarded, 0 missing" from unauthenticated probes. That
+conclusion was wrong and is retracted — see §2.
 
-## 1. Headline
+## 1. Method, and why the first method failed
 
-| Result            | Count  | Meaning                                                       |
-| ----------------- | ------ | ------------------------------------------------------------- |
-| **401 — guarded** | **57** | the contract exists and correctly refuses an anonymous caller |
-| **200 — public**  | **3**  | served without a session                                      |
-| 404 / unreachable | **0**  | no missing contracts among Console-called paths               |
+The Console calls **60** distinct `/api/v1/*` paths. Probing them unauthenticated returned `401` for 57 and `200` for 3,
+which looked like "everything exists and fails closed".
 
-**Every contract the Console calls exists.** The Console's thinness is not missing endpoints — it is unwired payloads and unverified sessions. That is the single most useful fact this phase produces.
+A negative control disproved it:
 
-## 2. Public endpoints (no session)
+| Probe                                | Result                            |
+| ------------------------------------ | --------------------------------- |
+| `/api/v1/definitely-not-a-route-xyz` | **401** — same "Missing JWT" body |
+| `/api/v2/nonsense`                   | **401**                           |
+| `/not-api/at-all`                    | 404                               |
 
-| Path                            | Status         | Assessment |
-| ------------------------------- | -------------- | ---------- |
-| `/api/v1/connectors/catalog`    | **200 public** | —          |
-| `/api/v1/platform/endpoints`    | **200 public** | —          |
-| `/api/v1/platform/openapi.json` | **200 public** | —          |
+The Gateway's auth middleware runs **before routing**, so under `/api/*` a `401` says nothing about whether a route
+exists. **`401` is a wall, not a door.** Any existence claim must come from the route table, not from a status code.
 
-- `/api/v1/connectors/catalog` is intentional per D2, and carries four over-broad connection fields (Phase 2 §3).
-- `/api/v1/platform/endpoints` and `/api/v1/platform/openapi.json` expose the platform's own API surface publicly — deliberate documentation or an unintended disclosure is a founder call, not an assumption.
+Authoritative source: `GET /api/v1/platform/openapi.json` (public, 200) — **122 paths**.
 
-## 3. Guarded contracts the Console depends on (57)
+## 2. Real coverage
 
-| Path                                                          | Result      |
-| ------------------------------------------------------------- | ----------- |
-| `/api/v1/access-grants`                                       | 401 guarded |
-| `/api/v1/access/grants`                                       | 401 guarded |
-| `/api/v1/activation/runs`                                     | 401 guarded |
-| `/api/v1/activation/runs/run-a/resume`                        | 401 guarded |
-| `/api/v1/auth/me`                                             | 401 guarded |
-| `/api/v1/auth/session`                                        | 401 guarded |
-| `/api/v1/billing/subscriptions`                               | 401 guarded |
-| `/api/v1/capabilities/status`                                 | 401 guarded |
-| `/api/v1/cognitive/govern`                                    | 401 guarded |
-| `/api/v1/cognitive/memories`                                  | 401 guarded |
-| `/api/v1/configuration-lifecycle/versions`                    | 401 guarded |
-| `/api/v1/connectors`                                          | 401 guarded |
-| `/api/v1/connectors/mcp-pool`                                 | 401 guarded |
-| `/api/v1/console`                                             | 401 guarded |
-| `/api/v1/context-graph`                                       | 401 guarded |
-| `/api/v1/continuity`                                          | 401 guarded |
-| `/api/v1/continuity-console`                                  | 401 guarded |
-| `/api/v1/developers`                                          | 401 guarded |
-| `/api/v1/domain-roles`                                        | 401 guarded |
-| `/api/v1/entry`                                               | 401 guarded |
-| `/api/v1/example`                                             | 401 guarded |
-| `/api/v1/example/item`                                        | 401 guarded |
-| `/api/v1/govern/approvals`                                    | 401 guarded |
-| `/api/v1/governance-console/policies`                         | 401 guarded |
-| `/api/v1/home`                                                | 401 guarded |
-| `/api/v1/integration-manager/composio`                        | 401 guarded |
-| `/api/v1/integration-manager/composio/github/revoke`          | 401 guarded |
-| `/api/v1/integration-manager/composio/perplexityai/authorize` | 401 guarded |
-| `/api/v1/integration-manager/connection-registry`             | 401 guarded |
-| `/api/v1/integration-manager/hubspot-adoption`                | 401 guarded |
-| `/api/v1/integration-manager/hubspot-authorization`           | 401 guarded |
-| `/api/v1/integration-manager/hubspot-company-grants`          | 401 guarded |
-| `/api/v1/integration-manager/nango-session`                   | 401 guarded |
-| `/api/v1/integration-manager/organization-installations`      | 401 guarded |
-| `/api/v1/integration-manager/providers`                       | 401 guarded |
-| `/api/v1/integrations`                                        | 401 guarded |
-| `/api/v1/integrations/mcp/servers`                            | 401 guarded |
-| `/api/v1/integrations/sync-status`                            | 401 guarded |
-| `/api/v1/intelligence-console`                                | 401 guarded |
-| `/api/v1/keys`                                                | 401 guarded |
-| `/api/v1/knowledge/documents`                                 | 401 guarded |
-| `/api/v1/knowledge/search`                                    | 401 guarded |
-| `/api/v1/marketplace/connections`                             | 401 guarded |
-| `/api/v1/marketplace/listings`                                | 401 guarded |
-| `/api/v1/mcp-inventory`                                       | 401 guarded |
-| `/api/v1/onboarding/schema`                                   | 401 guarded |
-| `/api/v1/operations/services`                                 | 401 guarded |
-| `/api/v1/pipeline`                                            | 401 guarded |
-| `/api/v1/pipeline-console`                                    | 401 guarded |
-| `/api/v1/pipeline-console/workflow`                           | 401 guarded |
-| `/api/v1/plugins`                                             | 401 guarded |
-| `/api/v1/projections/enterprise`                              | 401 guarded |
-| `/api/v1/projections/spineworkspace`                          | 401 guarded |
-| `/api/v1/tenants/v1`                                          | 401 guarded |
-| `/api/v1/workbench/actor`                                     | 401 guarded |
-| `/api/v1/workbench/connected-ecosystem`                       | 401 guarded |
-| `/api/v1/workspace/discovery`                                 | 401 guarded |
+| Measure                          | Count  |
+| -------------------------------- | ------ |
+| Console-called paths             | **60** |
+| Present in the Gateway spec      | **24** |
+| **Absent from the Gateway spec** | **36** |
 
-Two entries look like sample routes rather than product contracts — `/api/v1/example` and `/api/v1/example/item`. They are counted as guarded because the Gateway guards everything, but they should be confirmed as placeholders and removed from any customer-facing surface.
+### Present (24)
 
-## 4. Service estate → configuration
+| Path                                       | In spec |
+| ------------------------------------------ | ------- |
+| `/api/v1/access/grants`                    | present |
+| `/api/v1/auth/me`                          | present |
+| `/api/v1/configuration-lifecycle/versions` | present |
+| `/api/v1/connectors/catalog`               | present |
+| `/api/v1/context-graph`                    | present |
+| `/api/v1/continuity`                       | present |
+| `/api/v1/continuity-console`               | present |
+| `/api/v1/developers`                       | present |
+| `/api/v1/entry`                            | present |
+| `/api/v1/governance-console/policies`      | present |
+| `/api/v1/integrations`                     | present |
+| `/api/v1/integrations/mcp/servers`         | present |
+| `/api/v1/integrations/sync-status`         | present |
+| `/api/v1/intelligence-console`             | present |
+| `/api/v1/keys`                             | present |
+| `/api/v1/knowledge/search`                 | present |
+| `/api/v1/mcp-inventory`                    | present |
+| `/api/v1/pipeline-console`                 | present |
+| `/api/v1/pipeline-console/workflow`        | present |
+| `/api/v1/platform/endpoints`               | present |
+| `/api/v1/platform/openapi.json`            | present |
+| `/api/v1/workbench/actor`                  | present |
+| `/api/v1/workbench/connected-ecosystem`    | present |
+| `/api/v1/workspace/discovery`              | present |
 
-`apps/platform/lib/services/service-inventory.generated.json` — 44 services.
+### Absent (36) — the Console calls a route the Gateway does not serve
 
-| Service                      | Worker                                      | Config                                            | Environments | Release          |
-| ---------------------------- | ------------------------------------------- | ------------------------------------------------- | ------------ | ---------------- |
-| `admin`                      | `spineworkspace-admin`                      | services/admin/wrangler.toml                      | 2 env        | outside pipeline |
-| `agent-registry`             | `spineworkspace-agent-registry`             | services/agent-registry/wrangler.toml             | 3 env        | release unit     |
-| `ai-provider-mcp`            | `spineworkspace-ai-provider-mcp`            | services/ai-provider-mcp/wrangler.toml            | 1 env        | outside pipeline |
-| `billing`                    | `spineworkspace-billing`                    | services/billing/wrangler.toml                    | 2 env        | outside pipeline |
-| `capability`                 | `spineworkspace-capability-worker`          | services/capability/wrangler.toml                 | 1 env        | outside pipeline |
-| `connector`                  | `spineworkspace-connector`                  | services/connector/wrangler.toml                  | 2 env        | release unit     |
-| `connector-sync`             | `spineworkspace-connector-sync`             | services/connector-sync/wrangler.toml             | 2 env        | release unit     |
-| `context`                    | `spineworkspace-context-worker`             | services/context/wrangler.toml                    | 2 env        | outside pipeline |
-| `context-fetch`              | `spineworkspace-context-fetch`              | services/context-fetch/wrangler.toml              | 2 env        | release unit     |
-| `continuity`                 | `spineworkspace-continuity`                 | services/continuity/wrangler.toml                 | 2 env        | release unit     |
-| `core-engine`                | `spineworkspace-core-engine`                | services/core-engine/wrangler.toml                | 1 env        | outside pipeline |
-| `deployment-mcp`             | `spineworkspace-deployment-mcp`             | services/deployment-mcp/wrangler.toml             | 0 env        | outside pipeline |
-| `dev-mcp`                    | `spineworkspace-dev-mcp`                    | services/dev-mcp/wrangler.toml                    | 0 env        | outside pipeline |
-| `folder-watcher`             | `folder-watcher-prod`                       | services/folder-watcher/wrangler.toml             | 2 env        | outside pipeline |
-| `gateway`                    | `spineworkspace-gateway`                    | services/gateway/wrangler.toml                    | 3 env        | release unit     |
-| `govern`                     | `spineworkspace-govern`                     | services/govern/wrangler.toml                     | 2 env        | release unit     |
-| `hermes`                     | `spineworkspace-hermes`                     | services/hermes/wrangler.toml                     | 3 env        | release unit     |
-| `huggingface-inference`      | `spineworkspace-huggingface-inference`      | services/huggingface-inference/wrangler.toml      | 1 env        | outside pipeline |
-| `integration-management-mcp` | `spineworkspace-integration-management-mcp` | services/integration-management-mcp/wrangler.toml | 3 env        | release unit     |
-| `intelligence`               | `spineworkspace-intelligence`               | services/intelligence/wrangler.toml               | 2 env        | release unit     |
-| `iw-agent-runtime`           | `spineworkspace-agent-runtime`              | services/iw-agent-runtime/wrangler.toml           | 2 env        | release unit     |
-| `knowledge`                  | `spineworkspace-knowledge`                  | services/knowledge/wrangler.toml                  | 2 env        | release unit     |
-| `loader`                     | `spineworkspace-loader`                     | services/loader/wrangler.toml                     | 4 env        | release unit     |
-| `marketplace-installation`   | `spineworkspace-marketplace-installation`   | services/marketplace-installation/wrangler.toml   | 3 env        | release unit     |
-| `mcp-connector`              | `spineworkspace-mcp-connector`              | services/mcp-connector/wrangler.toml              | 2 env        | release unit     |
-| `mcp-gateway`                | `spineworkspace-mcp-gateway`                | services/mcp-gateway/wrangler.toml                | 5 env        | release unit     |
-| `mcp-pool`                   | `spineworkspace-mcp-pool`                   | services/mcp-pool/wrangler.toml                   | 3 env        | release unit     |
-| `normalizer`                 | `spineworkspace-normalizer-worker`          | services/normalizer/wrangler.toml                 | 1 env        | outside pipeline |
-| `one-access`                 | `spineworkspace-one-access`                 | services/one-access/wrangler.toml                 | 1 env        | outside pipeline |
-| `pipeline`                   | `spineworkspace-pipeline`                   | services/pipeline/wrangler.toml                   | 2 env        | release unit     |
-| `projection`                 | `spineworkspace-projection-worker`          | services/projection/wrangler.toml                 | 2 env        | release unit     |
-| `provider-management-mcp`    | `spineworkspace-provider-management-mcp`    | services/provider-management-mcp/wrangler.toml    | 3 env        | release unit     |
-| `schema-ai`                  | `spineworkspace-schema-ai`                  | services/schema-ai/wrangler.toml                  | 3 env        | release unit     |
-| `session-logs`               | `spineworkspace-session-logs`               | services/session-logs/wrangler.toml               | 3 env        | outside pipeline |
-| `signals`                    | `spineworkspace-signals`                    | services/signals/wrangler.toml                    | 2 env        | release unit     |
-| `spine`                      | `spineworkspace-spine`                      | services/spine/wrangler.toml                      | 3 env        | release unit     |
-| `store`                      | `spineworkspace-store`                      | services/store/wrangler.toml                      | 2 env        | outside pipeline |
-| `task-management`            | `spineworkspace-task-management`            | services/task-management/wrangler.toml            | 3 env        | release unit     |
-| `telemetry`                  | `spineworkspace-telemetry`                  | services/telemetry/wrangler.toml                  | 1 env        | outside pipeline |
-| `tenants`                    | `spineworkspace-tenants`                    | services/tenants/wrangler.toml                    | 4 env        | release unit     |
-| `twin-orchestrator`          | `spineworkspace-twin-orchestrator`          | services/twin-orchestrator/wrangler.toml          | 2 env        | release unit     |
-| `webhook-ingress`            | `spineworkspace-webhook-ingress`            | services/webhook-ingress/wrangler.toml            | 2 env        | release unit     |
-| `workbench`                  | `spineworkspace-workbench`                  | services/workbench/wrangler.toml                  | 4 env        | outside pipeline |
-| `workflow`                   | `spineworkspace-workflow`                   | services/workflow/wrangler.toml                   | 2 env        | release unit     |
+| Path                                                          | In spec    |
+| ------------------------------------------------------------- | ---------- |
+| `/api/v1/access-grants`                                       | **absent** |
+| `/api/v1/activation/runs`                                     | **absent** |
+| `/api/v1/activation/runs/run-a/resume`                        | **absent** |
+| `/api/v1/auth/session`                                        | **absent** |
+| `/api/v1/billing/subscriptions`                               | **absent** |
+| `/api/v1/capabilities/status`                                 | **absent** |
+| `/api/v1/cognitive/govern`                                    | **absent** |
+| `/api/v1/cognitive/memories`                                  | **absent** |
+| `/api/v1/connectors`                                          | **absent** |
+| `/api/v1/connectors/mcp-pool`                                 | **absent** |
+| `/api/v1/console`                                             | **absent** |
+| `/api/v1/domain-roles`                                        | **absent** |
+| `/api/v1/example`                                             | **absent** |
+| `/api/v1/example/item`                                        | **absent** |
+| `/api/v1/govern/approvals`                                    | **absent** |
+| `/api/v1/home`                                                | **absent** |
+| `/api/v1/integration-manager/composio`                        | **absent** |
+| `/api/v1/integration-manager/composio/github/revoke`          | **absent** |
+| `/api/v1/integration-manager/composio/perplexityai/authorize` | **absent** |
+| `/api/v1/integration-manager/connection-registry`             | **absent** |
+| `/api/v1/integration-manager/hubspot-adoption`                | **absent** |
+| `/api/v1/integration-manager/hubspot-authorization`           | **absent** |
+| `/api/v1/integration-manager/hubspot-company-grants`          | **absent** |
+| `/api/v1/integration-manager/nango-session`                   | **absent** |
+| `/api/v1/integration-manager/organization-installations`      | **absent** |
+| `/api/v1/integration-manager/providers`                       | **absent** |
+| `/api/v1/knowledge/documents`                                 | **absent** |
+| `/api/v1/marketplace/connections`                             | **absent** |
+| `/api/v1/marketplace/listings`                                | **absent** |
+| `/api/v1/onboarding/schema`                                   | **absent** |
+| `/api/v1/operations/services`                                 | **absent** |
+| `/api/v1/pipeline`                                            | **absent** |
+| `/api/v1/plugins`                                             | **absent** |
+| `/api/v1/projections/enterprise`                              | **absent** |
+| `/api/v1/projections/spineworkspace`                          | **absent** |
+| `/api/v1/tenants/v1`                                          | **absent** |
 
-## 5. What this proves, and what it does not
+## 3. Consequences, stated plainly
 
-- **Proves:** each Console-called path resolves on the deployed Gateway and fails closed. Reachability and an auth boundary, nothing more.
-- **Does not prove:** that the Gateway implements the response shape a screen expects, that authorization admits a paying tenant, or that any screen renders real data. A 401 is a door, not a room.
-- No authenticated read exists (Phase 5), so no row here demonstrates data.
+1. **Phase 3's original claim is withdrawn.** There was no "0 missing"; there are 36.
+2. **Phase 1's two wired screens target absent routes.** `readMarketplace` calls `/api/v1/marketplace/listings` and
+   `readPlugins` calls `/api/v1/plugins`; neither appears in the spec. With no session the screen shows the `denied`
+   state, which will read as an authentication problem when the route is simply not there.
+3. **Service Management is affected too.** `/api/v1/operations/services` — the endpoint the service registry was built
+   on — is absent from the spec.
+4. **Phase 4 cannot complete most screens.** The `ContractState` shells are correct: flags, analytics, compliance,
+   support grants and metering have no route at all.
+5. Two paths are visibly placeholders (`/api/v1/example`, `/api/v1/example/item`) and one is a sample with a literal
+   argument (`/api/v1/activation/runs/run-a/resume`).
+
+## 4. What would change this
+
+Either the Gateway implements these 36 routes, or the Console stops calling them. The OpenAPI document is the only
+artefact that can settle a route's existence without a session; probing is not evidence.

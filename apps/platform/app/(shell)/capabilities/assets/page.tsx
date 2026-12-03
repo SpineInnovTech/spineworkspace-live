@@ -33,7 +33,7 @@ export default async function Page() {
         {plugins.state !== "ready" ? (
           <p className="text-sm text-muted-foreground">
             {plugins.state === "denied"
-              ? "The Gateway refused this read for your session."
+              ? "The Gateway refused this read — either no session, or the route is not served."
               : plugins.state === "unbound"
                 ? "The Gateway origin is not bound in this environment."
                 : "The Gateway did not answer."}

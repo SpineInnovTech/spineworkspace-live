@@ -22,7 +22,8 @@ const TABS = [
 
 const GATEWAY_STATE_COPY: Record<string, string> = {
   denied:
-    "The Gateway refused this read for your session. Published listings need a signed-in tenant.",
+    denied:
+      "The Gateway refused this read. It returns 401 for an unauthenticated call and for a route it does not serve, so this means either a missing session or a missing contract.",
   unbound:
     "The Gateway origin is not bound in this environment, so published listings cannot be read.",
   unavailable: "The Gateway did not answer. The provisioned catalogue above is unaffected.",
