@@ -33,7 +33,8 @@
     "react-dom": "catalog:",
     "server-only": "^0.0.1",
     "swr": "^2.3.0",
-    "tailwind-merge": "^3.3.1"
+    "tailwind-merge": "^3.3.1",
+    "@spineworkspace/platform-console": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.9",

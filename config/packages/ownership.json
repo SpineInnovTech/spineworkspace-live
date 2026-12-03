@@ -708,6 +708,21 @@
       "distribution": "private"
     },
     {
+      "id": "platform-console",
+      "name": "@spineworkspace/platform-console",
+      "path": "packages/platform-console",
+      "responsibility": "Headless control-plane read model. Pure functions over committed inventories, with no runtime observation and no host assumption, so the Platform Console, Admin and any external console render the same facts from one contract.",
+      "version": "0.1.0",
+      "private": true,
+      "importers": 1,
+      "declaredBy": 1,
+      "runtime": "library",
+      "tests": 1,
+      "classification": "shared-library",
+      "lifecycle": "active",
+      "distribution": "private"
+    },
+    {
       "id": "platform-mfe",
       "name": "@spineworkspace/platform-mfe",
       "path": "packages/platform-mfe",
