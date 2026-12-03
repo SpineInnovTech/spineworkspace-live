@@ -1,8 +1,21 @@
 # Screen verification plan
 
-**Decision (2026-12-03): no auth wiring until every screen is built and verified.**
-One Auth, session reads, role gates, cookies and handoffs are out of scope for this phase. Screens render session-free so
-they can be checked without a login, and the gate each one will need is recorded here rather than implemented.
+**Decision (2026-12-03): no One Auth wiring until every screen is built and verified — but the console must still be
+reachable while building.** Real identity (One Auth, sessions, handoffs, cookies) stays out of scope. Instead there is a
+build-time viewer behind a flag, `lib/server/dev-viewer.ts`, enabled only by `SPINE_DEV_VIEWER=1` outside production.
+It mints a synthetic `admin` platform owner flagged `synthetic: true`, and it **throws** if the flag is ever set in a
+production process.
+
+**No default credentials exist in this repository, and none will be added.** A committed `admin@domain.com / admin@123`
+pair is a backdoor: it survives into a deployed build and one leak grants platform admin. The flag gives the same
+convenience with none of that exposure — there is nothing to leak.
+
+```bash
+SPINE_DEV_VIEWER=1 pnpm --filter @spineworkspace/platform dev
+```
+
+Screens still build session-free (no `getViewer()` in a new page); the flag is consulted inside `getViewer()` so existing
+gated screens unblock without being edited.
 
 ## Why this order
 
@@ -62,6 +75,8 @@ to `SCREENS` in `scripts/verify/screens.mjs` when a screen is wired — the list
 
 ## Deliberate omissions
 
-- No `getViewer()` on new screens; the two earlier screens were changed to match this decision.
-- No redirects or route merges that depend on identity.
-- No claim that any screen is authorized — the registry's `gate` column is a plan, not a fact.
+- No `getViewer()` in new screens; the two wired screens stay session-free. Pre-existing gated screens unblock through the
+  flag instead of being rewritten.
+- No default password, seeded user, or shared secret anywhere in the repository or its fixtures.
+- No claim that any screen is authorized — the registry's `gate` column is a plan, not a fact. With the flag on, every
+  gate is open, which is exactly why the flag refuses to run in production.

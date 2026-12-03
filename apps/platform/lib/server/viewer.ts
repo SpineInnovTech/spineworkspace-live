@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ConsoleAdminOnly } from "@/components/console/console-admin-only";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import type { UserProfile } from "../env";
+import { devViewer, devViewerEnabled } from "./dev-viewer";
 import { getSession } from "./session";
 
 /**
@@ -30,8 +31,13 @@ export interface Viewer {
    */
   platformOwner: boolean;
   environment: ConsoleEnvironment;
-  /** The viewer is only ever established from a verified One Auth session. */
+  /** How identity was established. Only ever a verified One Auth session in a real deployment. */
   via: "session";
+  /**
+   * True when the viewer was minted by the build-time harness (`dev-viewer.ts`) rather than a session. Absent on every
+   * real viewer. Screens that print a person's name must print the synthetic label when this is set.
+   */
+  synthetic?: boolean;
 }
 
 const DEFAULT_OWNER_TENANTS = ["spineworkspace"];
@@ -67,6 +73,9 @@ export function resolvePlatformOwner(profile: UserProfile, tenantId: string): bo
  * closed when Gateway cannot verify the session.
  */
 export async function getViewer(): Promise<Viewer | null> {
+  // Build harness: only when SPINE_DEV_VIEWER=1 and not production (dev-viewer.ts throws in production).
+  if (devViewerEnabled()) return devViewer();
+
   const session = await getSession().catch(() => null);
   const environment = consoleEnvironment();
 
