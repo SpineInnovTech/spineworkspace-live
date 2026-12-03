@@ -19,13 +19,20 @@ Marketplace · Developer Center · Commercial · Settings.
 Marketing and Documentation are websites. One Auth and One Access are services with supporting UI (sign-in,
 invitations, organisation and workspace selection) inside the Platform shell.
 
-### Three compositions
+### The Platform is the product; every UI is a client
+
+Human Workbench may be adopted, declined, or replaced by a customer-built UI. The Platform must therefore be complete
+without it: headless contracts (identity, handoff, projections/view specs, capabilities, approvals, freshness,
+provenance) are the product; our screens are reference clients. No authority lives in a UI.
+
+### Four compositions
 
 | Composition | Customer gets | Design consequence |
 | --- | --- | --- |
 | Platform alone | headless use via API/SDK/MCP, plus the Platform UI for configuration and operations | no Workbench surface anywhere |
 | Platform + Human Workbench | both, one org/workspace/identity/context | application switcher with exactly two destinations |
 | Human Workbench with a Platform | business work on that Platform's context | always attaches to a Platform; shows "platform unavailable" honestly |
+| **Custom UI** | the customer's own screens over the same contracts | design the *contract surface* too: what a third-party UI can render (view specs), what it can invoke (capabilities), and what it can never hold (authority, mappings, data access) |
 
 The switcher is entitlement-driven. Platform is the substrate, never the parent. Headless customers need complete
 onboarding, keys, activation, usage and governance screens.
