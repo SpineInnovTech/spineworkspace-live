@@ -1,0 +1,708 @@
+{
+  "version": "spine-host-registry.v1",
+  "note": "AI hosts identified for Spine Network MCP distribution. Level 1 discovery only: a host appearing here says the product exists, not that it connects, authorizes or delegates.",
+  "hosts": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "vendor": "openai",
+      "category": "general-assistant",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [".mcp.json"],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "vendor": "anthropic",
+      "category": "general-assistant",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [".mcp.json"],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "vendor": "google",
+      "category": "general-assistant",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "vendor": "xai",
+      "category": "general-assistant",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "microsoft-copilot",
+      "name": "Microsoft Copilot",
+      "vendor": "microsoft",
+      "category": "general-assistant",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "mistral-le-chat",
+      "name": "Mistral Le Chat",
+      "vendor": "mistral",
+      "category": "general-assistant",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "vendor": "perplexity",
+      "category": "general-assistant",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "vendor": "openai",
+      "category": "coding-cli",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "anthropic",
+      "category": "coding-cli",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "google",
+      "category": "coding-cli",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "grok-build",
+      "name": "Grok Build",
+      "vendor": "xai",
+      "category": "coding-cli",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "vendor": "alibaba",
+      "category": "coding-cli",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "kimi-code",
+      "name": "Kimi Code",
+      "vendor": "moonshot",
+      "category": "coding-cli",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "anysphere",
+      "category": "ide-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [".mcp.json", ".cursor/mcp.json"],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "vscode-github-copilot",
+      "name": "VS Code with GitHub Copilot",
+      "vendor": "github",
+      "category": "ide-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "vendor": "cognition",
+      "category": "ide-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "vendor": "aws",
+      "category": "ide-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "junie",
+      "name": "Junie",
+      "vendor": "jetbrains",
+      "category": "ide-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "devin",
+      "name": "Devin",
+      "vendor": "cognition",
+      "category": "autonomous-developer",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [".mcp.json", ".cursor/mcp.json"],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "jules",
+      "name": "Jules",
+      "vendor": "google",
+      "category": "autonomous-developer",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "factory-droid",
+      "name": "Factory Droid",
+      "vendor": "factory",
+      "category": "autonomous-developer",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "amp",
+      "name": "Amp",
+      "vendor": "sourcegraph",
+      "category": "autonomous-developer",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "lovable",
+      "name": "Lovable",
+      "vendor": "lovable",
+      "category": "application-builder",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [".cursor/mcp.json"],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "replit",
+      "name": "Replit",
+      "vendor": "replit",
+      "category": "application-builder",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "v0",
+      "name": "v0",
+      "vendor": "vercel",
+      "category": "application-builder",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "bolt",
+      "name": "Bolt",
+      "vendor": "stackblitz",
+      "category": "application-builder",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "vendor": "cline",
+      "category": "open-source-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "roo-code",
+      "name": "Roo Code",
+      "vendor": "roo",
+      "category": "open-source-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "continue",
+      "name": "Continue",
+      "vendor": "continue",
+      "category": "open-source-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "vendor": "block",
+      "category": "open-source-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "vendor": "opencode",
+      "category": "open-source-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "kilo-code",
+      "name": "Kilo Code",
+      "vendor": "kilocode",
+      "category": "open-source-agent",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "lm-studio",
+      "name": "LM Studio",
+      "vendor": "lmstudio",
+      "category": "local-ai",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "open-webui",
+      "name": "Open WebUI",
+      "vendor": "openwebui",
+      "category": "local-ai",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "anythingllm",
+      "name": "AnythingLLM",
+      "vendor": "mintplex",
+      "category": "local-ai",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "copilot-studio",
+      "name": "Copilot Studio",
+      "vendor": "microsoft",
+      "category": "enterprise-agent-platform",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "salesforce-agentforce",
+      "name": "Salesforce Agentforce",
+      "vendor": "salesforce",
+      "category": "enterprise-agent-platform",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "vertex-ai",
+      "name": "Vertex AI",
+      "vendor": "google",
+      "category": "enterprise-agent-platform",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    },
+    {
+      "id": "bedrock-agents",
+      "name": "Amazon Bedrock Agents",
+      "vendor": "aws",
+      "category": "enterprise-agent-platform",
+      "evidenceLevel": 1,
+      "lifecycle": "discovered",
+      "capabilities": {
+        "mcpClient": "unknown",
+        "mcpServer": "unknown",
+        "plugin": "unknown",
+        "oauth": "unknown",
+        "continuity": "unknown",
+        "delegation": "unknown"
+      },
+      "configRefs": [],
+      "note": "Identified in the host inventory. No connection, authorization, tool discovery or continuity behaviour is asserted."
+    }
+  ]
+}

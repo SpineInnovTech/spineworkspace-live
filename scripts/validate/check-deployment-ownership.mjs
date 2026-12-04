@@ -65,7 +65,7 @@ export function validateOwnership(manifest, repo) {
   const fail = (message) => errors.push(message);
 
   if (manifest?.schema !== SCHEMA) fail(`unsupported schema: expected ${SCHEMA}`);
-  if (manifest?.repository !== "SpineInnovTech/spineworkspace-live")
+  if (manifest?.repository !== "iworg/spineworkspace-live")
     fail("unexpected source repository");
 
   const checkEvidence = (owner, reference) => {

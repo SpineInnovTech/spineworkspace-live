@@ -146,12 +146,24 @@ else
   TARGET_SERVICES=("$SERVICE")
 fi
 
+service_config() {
+  local svc="$1"
+  local resolved
+  resolved="$(node -e '
+    const fs = require("node:fs");
+    const m = JSON.parse(fs.readFileSync("config/deployments/deployment-ownership.json", "utf8"));
+    const u = (m.units || []).find((e) => e.id === process.argv[1]);
+    if (u && u.config) process.stdout.write(u.config);
+  ' "$svc" 2>/dev/null)"
+  if [[ -n "$resolved" && -f "$resolved" ]]; then printf '%s' "$resolved"; else printf 'services/%s/wrangler.toml' "$svc"; fi
+}
+
 WRANGLER_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/spineworkspace-wrangler.XXXXXX")"
 trap 'rm -rf "$WRANGLER_LOG_DIR"' EXIT
 
 run_dry_run() {
   local service="$1"
-  local config="services/${service}/wrangler.toml"
+  local config; config="$(service_config "$service")"
   local output_file="$WRANGLER_LOG_DIR/${service}-dry-run.log"
 
   if ! WRANGLER_LOG_PATH="$WRANGLER_LOG_DIR" pnpm exec wrangler deploy -c "$config" --env "$ENVIRONMENT" --keep-vars --dry-run >"$output_file" 2>&1; then
@@ -205,7 +217,7 @@ fi
 
 echo "Deploying SpineWorkspace ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
   echo "DEPLOY ${service}"
   WRANGLER_LOG_PATH="$WRANGLER_LOG_DIR" pnpm exec wrangler deploy -c "$config" --env "$ENVIRONMENT" --keep-vars
 done

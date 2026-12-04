@@ -20,6 +20,13 @@ const atkinson = localFont({
   variable: "--font-atkinson",
 });
 
+const inter = localFont({
+  src: "../../../../packages/design-system/fonts/inter/InterVariable.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-inter",
+});
+
 const fraunces = localFont({
   src: "../../../../packages/design-system/fonts/fraunces/FrauncesVariable.ttf",
   weight: "100 900",
@@ -67,7 +74,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html
       lang="en"
-      className={`dark ${atkinson.variable} ${fraunces.variable} ${plexMono.variable}`}
+      className={`${inter.variable} ${atkinson.variable} ${fraunces.variable} ${plexMono.variable}`}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         {children}

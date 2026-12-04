@@ -774,6 +774,47 @@ export class CanonicalSpineWriter {
   }
 
   /**
+   * Create a relationship only when an identical current edge does not exist.
+   * Provider readbacks are replayed; an edge is state, so a replay must not
+   * append a second copy of the same current dependency.
+   * Returns true only when a row was inserted.
+   */
+  async upsertRelationship(
+    from_canonical_id: string,
+    from_type: string,
+    to_canonical_id: string,
+    to_type: string,
+    relation_type: string,
+    tenant_id: string,
+    metadata?: Record<string, unknown>
+  ): Promise<boolean> {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const inserted = await this.neonSql`
+        INSERT INTO spine_relationships (
+          id, tenant_id, from_canonical_id, from_type,
+          to_canonical_id, to_type, relation_type, metadata,
+          valid_from, valid_until, created_at
+        )
+        SELECT ${crypto.randomUUID()}, ${tenant_id}, ${from_canonical_id}, ${from_type},
+          ${to_canonical_id}, ${to_type}, ${relation_type}, ${JSON.stringify(metadata ?? {})},
+          ${now}, ${null}, ${now}
+        WHERE NOT EXISTS (
+          SELECT 1 FROM spine_relationships
+          WHERE tenant_id = ${tenant_id} AND from_canonical_id = ${from_canonical_id}
+            AND to_canonical_id = ${to_canonical_id} AND relation_type = ${relation_type}
+            AND valid_until IS NULL
+        )
+        RETURNING id
+      `;
+      return inserted.length > 0;
+    } catch (err: any) {
+      console.error(`[CanonicalSpineWriter] Failed to upsert relationship: ${err.message}`);
+      return false;
+    }
+  }
+
+  /**
    * Create a typed relationship between two canonical entities.
    */
   async createRelationship(

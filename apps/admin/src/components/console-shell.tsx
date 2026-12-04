@@ -7,14 +7,16 @@ import { SURFACE_GROUPS } from "@/lib/surfaces/registry";
 import { ConsoleNav, ConsoleNavCompact, type NavGroup } from "./console-nav";
 
 /**
- * Monitor is Admin's read-only section (ADR-2026-11-26-05): architecture notes
- * and the recorded estate. Its pages read nothing live and change nothing.
+ * Monitor is Admin's read-only section (ADR-2026-11-26-05): architecture notes,
+ * the recorded estate and the screen catalog. Its pages read nothing live and
+ * change nothing.
  */
 export const MONITOR_NAV_GROUP: NavGroup = {
   group: "Monitor",
   items: [
     { id: "monitor-estate", path: "/monitor/estate", title: "Estate Hub" },
     { id: "monitor-architecture", path: "/monitor/architecture", title: "Architecture" },
+    { id: "monitor-screens", path: "/monitor/screens", title: "Screen catalog" },
   ],
 };
 

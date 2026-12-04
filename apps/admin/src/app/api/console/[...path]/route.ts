@@ -24,8 +24,6 @@ import {
   SPINE_MARKETPLACE_REPO_URL,
 } from "@/lib/estate/monitor-runtime";
 
-export { PLATFORM_RUNTIME_CONTRACT_VERSION, SPINE_MARKETPLACE_REPO_URL };
-
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 

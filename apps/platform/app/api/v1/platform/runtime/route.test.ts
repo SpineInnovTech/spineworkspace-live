@@ -1,18 +1,22 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 
-const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
+const { resolveActor, getGatewaySessionCredential, changeAuthorityRequired } = vi.hoisted(() => ({
   resolveActor: vi.fn(),
   getGatewaySessionCredential: vi.fn(),
+  changeAuthorityRequired: vi.fn(),
 }));
 
 vi.mock("@/lib/server/session", () => ({
   resolveActor,
   getGatewaySessionCredential,
+  changeAuthorityRequired,
+  CHANGE_AUTHORITY_MESSAGE: "Requires an organization owner or admin",
 }));
 vi.mock("server-only", () => ({}));
 
-import { GET, PLATFORM_RUNTIME_CONTRACT_VERSION } from "./route";
+import { GET } from "./route";
+import { PLATFORM_RUNTIME_CONTRACT_VERSION } from "@spineworkspace/contracts/platform-runtime";
 
 const actor = {
   userId: "user-a",
@@ -30,6 +34,7 @@ const req = (scope = boardScopeKey(actor)) =>
 beforeEach(() => {
   resolveActor.mockResolvedValue(actor);
   getGatewaySessionCredential.mockResolvedValue("fixture-session");
+  changeAuthorityRequired.mockResolvedValue(false);
   vi.stubEnv("IW_GATEWAY_URL", "https://gateway.fixture");
 });
 

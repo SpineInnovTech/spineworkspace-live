@@ -2407,7 +2407,12 @@ const handler = {
           authority: {
             tenantId: authority.tenantId as string,
             userId: authority.userId,
-            workspaceId: authority.workspaceId,
+            // AuthorityOk carries no workspace: derive the tenant's primary
+            // workspace rather than reading a field the verified shape omits.
+            workspaceId:
+              authority.tenantId && env.DB
+                ? ((await findTenantPrimaryWorkspaceId(env.DB, authority.tenantId)) ?? undefined)
+                : undefined,
             role: authority.role,
           },
         };

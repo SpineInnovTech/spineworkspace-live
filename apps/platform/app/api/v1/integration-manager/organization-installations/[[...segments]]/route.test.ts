@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
-const { resolveActor, getGatewaySessionCredential, gatewayBase } = vi.hoisted(() => ({
-  resolveActor: vi.fn(), getGatewaySessionCredential: vi.fn(), gatewayBase: vi.fn(),
-}));
+const { resolveActor, getGatewaySessionCredential, gatewayBase, changeAuthorityRequired } =
+  vi.hoisted(() => ({
+    resolveActor: vi.fn(), getGatewaySessionCredential: vi.fn(), gatewayBase: vi.fn(),
+    changeAuthorityRequired: vi.fn(),
+  }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
+vi.mock("@/lib/server/session", () => ({
+  resolveActor,
+  getGatewaySessionCredential,
+  changeAuthorityRequired,
+  CHANGE_AUTHORITY_MESSAGE: "Requires an organization owner or admin",
+}));
 vi.mock("@/lib/server/board/upstream", () => ({ gatewayBase }));
 import { GET, POST } from "./route";
 
@@ -37,6 +44,7 @@ beforeEach(() => {
   resolveActor.mockResolvedValue(actor);
   getGatewaySessionCredential.mockResolvedValue("verified-session");
   gatewayBase.mockReturnValue("https://gateway.test");
+  changeAuthorityRequired.mockResolvedValue(false);
 });
 afterEach(() => vi.unstubAllGlobals());
 

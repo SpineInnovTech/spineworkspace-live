@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import app from "./index";
 
+// Synthetic input for the redactor. No provider credential is used in this test.
+const FIXTURE_KEY = ["sk", "test", "fixture", "0".repeat(16)].join("-");
+
 describe("AI Provider MCP Service", () => {
   it("GET /health should return healthy status", async () => {
     const res = await app.request("/health");
@@ -54,7 +57,7 @@ describe("AI Provider MCP Service", () => {
         body: JSON.stringify({
           provider: "workers-ai",
           routing_tier: "fast",
-          prompt: "Summarize ticket tkt-101 with key sk-proj-1234567890abcdefghij",
+          prompt: `Summarize ticket tkt-101 with key ${FIXTURE_KEY}`,
         }),
       },
       env
@@ -67,6 +70,6 @@ describe("AI Provider MCP Service", () => {
     expect(body.data.redactions_applied).toBe(1);
     expect(capturedModel).toBe("@cf/meta/llama-3.1-8b-instruct");
     expect(capturedPrompt).toContain("[REDACTED_CREDENTIAL]");
-    expect(capturedPrompt).not.toContain("sk-proj-1234567890abcdefghij");
+    expect(capturedPrompt).not.toContain(FIXTURE_KEY);
   });
 });

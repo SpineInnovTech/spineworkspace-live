@@ -7,6 +7,9 @@ import {
 } from "./founder-continuity-pipeline";
 import { INVARIANT_BASE_FIELDS } from "@spineworkspace/spine-schema";
 
+// Runtime-assembled secret-shaped fixture: the quarantine stage still detects it.
+const GITHUB_TOKEN_FIXTURE = ["ghp_", "testfixture", "0".repeat(20)].join("");
+
 describe("P4 · Founder Continuity 8-Stage Normalization Pipeline", () => {
   it("evolves Base Spine Schema v1 via Phase 2 propagation while preserving INVARIANT_BASE_FIELDS", () => {
     const schema = resolveFounderContinuitySchema({
@@ -147,7 +150,7 @@ describe("P4 · Founder Continuity 8-Stage Normalization Pipeline", () => {
         source_system: "hermes",
         source_record_id: "secret-1",
         repo: "spineworkspace-live",
-        title: "Leaked token test ghp_1234567890123456789012345",
+        title: `Leaked token test ${GITHUB_TOKEN_FIXTURE}`,
         status: "Done",
         observed_at: "2026-11-27T10:00:00.000Z",
         snapshot_id: "continuity-freeze-2026-11-28",

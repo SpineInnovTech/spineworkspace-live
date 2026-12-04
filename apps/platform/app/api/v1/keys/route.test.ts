@@ -1,10 +1,16 @@
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
-const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
+const { resolveActor, getGatewaySessionCredential, changeAuthorityRequired } = vi.hoisted(() => ({
   resolveActor: vi.fn(),
   getGatewaySessionCredential: vi.fn(),
+  changeAuthorityRequired: vi.fn(),
 }));
-vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
+vi.mock("@/lib/server/session", () => ({
+  resolveActor,
+  getGatewaySessionCredential,
+  changeAuthorityRequired,
+  CHANGE_AUTHORITY_MESSAGE: "Requires an organization owner or admin",
+}));
 vi.mock("@/lib/server/board/upstream", () => ({ gatewayBase: () => "https://gateway.fixture" }));
 vi.mock("server-only", () => ({}));
 import { GET, POST } from "./route";
@@ -50,6 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resolveActor.mockResolvedValue(actor);
   getGatewaySessionCredential.mockResolvedValue("verified-session-fixture");
+  changeAuthorityRequired.mockResolvedValue(false);
   forward.mockImplementation(async () => Response.json(inventory()));
   vi.stubGlobal("fetch", forward);
 });
@@ -102,6 +109,18 @@ it("requires current identity and exact tenant/workspace presentation scope", as
   expect((await GET(request())).status).toBe(401);
   expect(forward).not.toHaveBeenCalled();
 });
+it("refuses a member's API-key change with the change-authority message", async () => {
+  resolveActor.mockResolvedValue(null);
+  changeAuthorityRequired.mockResolvedValue(true);
+  const response = await POST(request("POST", {}, command));
+  expect(response.status).toBe(403);
+  expect(await response.json()).toEqual({
+    error: "change_authority_required",
+    message: "Requires an organization owner or admin",
+  });
+  expect(forward).not.toHaveBeenCalled();
+});
+
 it("forwards verified session and exact current workspace, never caller authority", async () => {
   const response = await GET(request("GET", { "x-user-id": "forged", "x-actor-role": "owner" }));
   expect(response.status).toBe(200);

@@ -68,7 +68,7 @@ describe("estate planning notes", () => {
     expect(text).not.toContain("21k req/day");
     expect(text).not.toContain("% ready");
     expect(text).toContain("recorded 85");
-    expect(container.querySelector(`a[href="${platformHref("/overview")}"]`)).not.toBeNull();
+    expect(container.querySelector(`a[href="${platformHref("/")}"]`)).not.toBeNull();
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#0a0a0b]");
     expect(container.innerHTML).not.toContain("max-w-[1280px]");
@@ -104,7 +104,7 @@ describe("estate planning notes", () => {
     expect(text).toContain("Illustrative arithmetic");
     expect(text).not.toContain("Live estimate");
     expect(text).not.toContain("Start free — pay for flow");
-    const billing = container.querySelector(`a[href="${platformHref("/billing")}"]`);
+    const billing = container.querySelector(`a[href="${platformHref("/admin/billing")}"]`);
     expect(billing).not.toBeNull();
     expect(billing?.className).toContain("bg-primary");
     expect(billing?.className).not.toContain("rounded-full");
@@ -241,7 +241,7 @@ describe("estate planning notes", () => {
     expect(freeUser?.className).toContain("leading-6");
     expect(freeUser?.className).not.toContain("text-xs");
     expectCardInset(freeUser);
-    expect(container.querySelectorAll(`a[href="${platformHref("/billing")}"]`).length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(`a[href="${platformHref("/admin/billing")}"]`).length).toBeGreaterThan(0);
     const estateHub = [...container.querySelectorAll('a[href="/monitor/estate"]')].find((node) => node.textContent?.trim() === "Estate Hub");
     expect(estateHub?.className).toContain("bg-background");
     expect(estateHub?.className).toContain("text-foreground");
@@ -321,7 +321,7 @@ describe("estate planning notes", () => {
     });
     expectOneHeading(container, "Intelligence and memory");
     expect(container.textContent).toContain("does not measure model usage or memory size");
-    expect(container.querySelector(`a[href="${platformHref("/overview")}"]`)).not.toBeNull();
+    expect(container.querySelector(`a[href="${platformHref("/")}"]`)).not.toBeNull();
     expect(container.firstElementChild?.className).toContain("bg-background");
     expect(container.innerHTML).not.toContain("bg-[#fafaf9]");
     expect(container.innerHTML).not.toContain("bg-zinc-900");

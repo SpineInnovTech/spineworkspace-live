@@ -1,9 +1,11 @@
 # Repo Guardian Policy
 
-**Repository:** spineworkspace-live
+**Repository:** iworg/spineworkspace-live on Bitbucket
+**Source remote:** git@bitbucket.org:iworg/spineworkspace-live.git
+**Default branch:** main
 **Guardian:** OpenCode (AI Agent — claude-opus-4.6)
 **Owner:** @NirmalPrinceJ
-**Effective:** April 13, 2026
+**Effective:** April 13, 2026. Source remote moved to Bitbucket on December 2, 2026.
 
 ---
 
@@ -63,16 +65,10 @@ The former placeholder model reports are not evidence.
   production approval unchanged. Automatic review does not automatically
   merge or publish, and cannot satisfy a specifically required human review.
 
-**Activation:** Promote the workflow through the existing source lanes to the
-default branch; status-triggered runs use that branch. In GitHub repository
-Settings → Actions → General → Workflow permissions, enable **Allow GitHub
-Actions to create and approve pull requests**, keeping the default token
-permissions read-only. The workflow requests only its own PR-write permission.
-This setting must be allowed by the organization. Verify a subsequent eligible
-PR receives the SHA-bound review; local tests are not proof of live activation.
-Manual re-evaluation is available from the default branch using the PR number
-and applies the same restrictions. To roll back, disable the workflow or the
-approval setting; do not weaken source or publication gates.
+**Activation:** The source remote is Bitbucket. GitHub Actions does not approve
+or publish this repository. Reviews are Bitbucket pull requests into `main`.
+`main` cannot be deleted and its history cannot be rewritten. A fast-forward
+push to `main` is still allowed. Local tests are not proof of a live review.
 
 ### Deployment Guard
 

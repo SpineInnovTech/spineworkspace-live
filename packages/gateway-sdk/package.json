@@ -38,7 +38,7 @@
   "homepage": "https://spineworkspace.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SpineInnovTech/spineworkspace-live.git",
+    "url": "git+https://bitbucket.org/iworg/spineworkspace-live.git",
     "directory": "packages/gateway-sdk"
   }
 }

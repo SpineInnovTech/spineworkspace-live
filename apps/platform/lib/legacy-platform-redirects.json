@@ -1,6 +1,23 @@
 {
-  "root": ["/platform", "/overview"],
-  "apiKeys": ["/platform/api-keys", "/developers/keys"],
+  "root": [
+    "/platform",
+    "/"
+  ],
+  "apiKeys": [
+    "/platform/api-keys",
+    "/developers/keys"
+  ],
+  "retired": {
+    "/overview": "/",
+    "/audit": "/govern/audit",
+    "/billing": "/admin/billing",
+    "/organization": "/admin/organizations",
+    "/workspaces": "/admin/organizations",
+    "/knowledge": "/context/knowledge",
+    "/developer": "/developers",
+    "/context/quality": "/context",
+    "/screens": "/"
+  },
   "sections": {
     "integration-manager": "/integrate",
     "connector-marketplace": "/integrate/marketplace",

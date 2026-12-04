@@ -10,8 +10,6 @@ import {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export { PLATFORM_RUNTIME_CONTRACT_VERSION, SPINE_MARKETPLACE_REPO_URL };
-
 function bearerFromRequest(request: Request): string | null {
   const auth = request.headers.get("authorization");
   if (auth?.startsWith("Bearer ")) {

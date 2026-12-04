@@ -75,6 +75,11 @@ export const WORK_ALIASES: readonly EstateSurface[] = [
   // Domain map 2026-10-06: short department names accepted as requests.
   { label: "product-engineering", class: "work-alias", projectionId: "productengineering", title: "Product-Engineering → Product Engineering" },
   { label: "hr", class: "work-alias", projectionId: "humanresources", title: "HR → Human Resources" },
+  // Canonical 13-domain hosts (ADR-2026-12-02-03): the domain app's approved host resolves to the
+  // projection that app presents today, so the final build is domain-based rather than generic.
+  { label: "executive", class: "work-alias", projectionId: "founderops", title: "Executive → Founder Ops" },
+  { label: "people", class: "work-alias", projectionId: "humanresources", title: "People → Human Resources" },
+  { label: "marketing-workbench", class: "work-alias", projectionId: "marketing", title: "Marketing Workbench → Marketing" },
   { label: "contracts", class: "work-alias", projectionId: "legal", title: "Contracts → Legal" },
   { label: "compliance", class: "work-alias", projectionId: "legal", title: "Compliance → Legal" },
   { label: "counsel", class: "work-alias", projectionId: "legal", title: "Counsel → Legal" },

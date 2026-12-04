@@ -115,7 +115,7 @@ export function EstateHub() {
               <Link href="/monitor/estate/commercial">Commercial Playbook</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <a href={platformHref("/overview")}>Platform Console</a>
+              <a href={platformHref("/")}>Platform Console</a>
             </Button>
           </>
         }
