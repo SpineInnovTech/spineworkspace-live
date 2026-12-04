@@ -8,8 +8,15 @@ so five more failures were hidden behind the install. Each one had been on the b
 2026-12-03.
 
 - **Lockfile.** 047e1ba6 rewrote `pnpm-lock.yaml` with a different pnpm. pnpm 10.4.1, the version the pipeline
-  activates, rejected it with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. Regenerating it with 10.4.1 changed 19 lines and no
-  dependency versions.
+  activates, rejected it with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. Regenerating it with 10.4.1 changed 19 lines. Most
+  are hash formats, but two resolutions change.
+  - vite 8.1.6, under vitest 4.1.9, now resolves its optional esbuild peer to 0.28.1 instead of 0.25.0, as the
+    existing `vite@8.1.6>esbuild` override requires.
+  - `packages/governance-ui`'s vitest 3.2.7 entry no longer lists esbuild 0.28.1 as a peer. That entry had been written
+    by hand in step 8a.
+
+  No package is added or removed, and no manifest changes. The ccb40a41 commit message says "no dependency versions";
+  this entry replaces that wording.
 - **Storage proofs had no database on Bitbucket.** The retired GitHub gate started a disposable PostgreSQL for
   `check-runtime-boundaries.sh`; the Bitbucket step did not. It now starts the same pinned image with trust
   authentication, which lives only for the step.
