@@ -19,7 +19,9 @@ export interface WorkbenchActor {
   userId: string;
   tenantId: string;
   workspaceId: string | null;
+  /** The first of the actor's roles, for screens that show one. */
   role: string | null;
+  roles: readonly string[];
 }
 
 export type SessionResult =
@@ -56,7 +58,13 @@ export class ContractUnavailableError extends Error {
 
 const ACTOR_PATH = "/api/v1/workbench/actor";
 const projectionPath = (kind: string) => `/api/v1/projections/${encodeURIComponent(kind)}`;
-const ACTIONS_PATH = "/api/v1/govern/approvals";
+/**
+ * The governed proposal-creation contract a Workbench intent needs. The Gateway does not serve it yet:
+ * `/api/v1/govern/approvals` is the approval queue and answers only GET. Capability prepare/approve/execute moves behind
+ * Govern and the Gateway in the `apps/web` exit (Pure Platform plan, phase W1); until then submission is refused here,
+ * before any request, rather than posted to a route that cannot create a proposal.
+ */
+const PROPOSAL_CONTRACT = "governed proposal creation (Pure Platform phase W1)";
 
 /** Gateway answers 401 for a missing session **and** for a route it does not serve, so both map to a stated state. */
 function classify(status: number, contract: string): SessionResult | ProjectionResult {
@@ -77,19 +85,25 @@ export async function createWorkbenchSession(options: AdapterOptions): Promise<S
   }
   if (!response.ok) return classify(response.status, ACTOR_PATH) as SessionResult;
 
+  // The published GatewayActor contract: { actor_id, actor_type, tenant_id, workspace_id, roles }.
   const payload = (await response.json()) as Record<string, unknown>;
-  const userId = payload["user_id"] ?? payload["userId"];
-  const tenantId = payload["tenant_id"] ?? payload["tenantId"];
-  if (typeof userId !== "string" || typeof tenantId !== "string") {
-    return { state: "unavailable", reason: "actor payload carried no user/tenant identity" };
+  const userId = payload["actor_id"];
+  const tenantId = payload["tenant_id"];
+  if (typeof userId !== "string" || !userId || typeof tenantId !== "string" || !tenantId) {
+    return { state: "unavailable", reason: "actor payload carried no actor/tenant identity" };
   }
+  const roles = Array.isArray(payload["roles"])
+    ? (payload["roles"] as unknown[]).filter((role): role is string => typeof role === "string" && role.length > 0)
+    : [];
+  const workspaceId = payload["workspace_id"];
   return {
     state: "ready",
     actor: {
       userId,
       tenantId,
-      workspaceId: (payload["workspace_id"] ?? payload["workspaceId"] ?? null) as string | null,
-      role: (payload["role"] ?? null) as string | null,
+      workspaceId: typeof workspaceId === "string" && workspaceId ? workspaceId : null,
+      role: roles[0] ?? null,
+      roles,
     },
   };
 }
@@ -121,24 +135,8 @@ export async function submitAction(
   intent: { capability: string; target: string; payload?: Record<string, unknown>; reason: string },
   options: AdapterOptions
 ): Promise<SubmissionResult> {
-  const doFetch = options.fetchImpl ?? fetch;
-  let response: Response;
-  try {
-    response = await doFetch(new URL(ACTIONS_PATH, options.baseUrl).toString(), {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json", ...options.headers() },
-      credentials: "include",
-      body: JSON.stringify(intent),
-    });
-  } catch {
-    throw new ContractUnavailableError(ACTIONS_PATH);
-  }
-  if (response.status === 404) throw new ContractUnavailableError(ACTIONS_PATH);
-  if (!response.ok) {
-    throw new Error(`governed action refused with ${response.status}`);
-  }
-  const payload = (await response.json()) as Record<string, unknown>;
-  const proposalId = payload["proposal_id"] ?? payload["id"];
-  if (typeof proposalId !== "string") throw new Error("governed action returned no proposal id");
-  return { state: "accepted", proposalId };
+  // Refused before any request: there is no governed proposal-creation contract to call yet (see PROPOSAL_CONTRACT).
+  void intent;
+  void options;
+  throw new ContractUnavailableError(PROPOSAL_CONTRACT);
 }
