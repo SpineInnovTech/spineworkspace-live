@@ -51,6 +51,17 @@ vi.mock("@spineworkspace/design-system/primitives", () => {
       createElement("button", props),
     Textarea: (props: TextareaHTMLAttributes<HTMLTextAreaElement>) =>
       createElement("textarea", props),
+    // The list page renders the shared governance-ui panel, which builds its table from these.
+    ...Object.fromEntries(
+      [
+        ["CoreTable", "table"],
+        ["CoreTableHeader", "thead"],
+        ["CoreTableBody", "tbody"],
+        ["CoreTableRow", "tr"],
+        ["CoreTableHead", "th"],
+        ["CoreTableCell", "td"],
+      ].map(([name, tag]) => [name, ({ children }: { children?: ReactNode }) => createElement(tag, null, children)])
+    ),
   };
 });
 vi.mock("@/components/access/access-data", () => ({
@@ -172,4 +183,11 @@ it("links workspace plans to decision review while retaining personal grant rest
   expect(html).toContain("Review restricted to the grant owner");
   expect(html).toContain("/workspace/twin?");
   expect(html).not.toContain('href="/govern/approvals/xpl_personal"');
+});
+
+it("tells a member that owners and admins review the queue instead of returning not found", async () => {
+  getViewer.mockResolvedValue({ ...viewer, profile: "member" });
+  const html = renderToStaticMarkup(await ApprovalsPage());
+  expect(html).toContain("Owners and admins review this queue");
+  expect(readApprovalQueue).not.toHaveBeenCalled();
 });

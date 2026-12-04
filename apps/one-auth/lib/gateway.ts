@@ -12,8 +12,9 @@
  * `@spineworkspace/workbench-config`; this alias exists only so the client is typed without importing the package at
  * runtime.
  */
-export type { GatewayActor } from "@spineworkspace/workbench-config";
 import type { GatewayActor } from "@spineworkspace/workbench-config";
+
+export type { GatewayActor };
 
 export class GatewayError extends Error {
   constructor(readonly status: number, message: string) {

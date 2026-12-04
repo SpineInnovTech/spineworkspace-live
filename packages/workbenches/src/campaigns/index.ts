@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { campaignsManifest } from "./manifest.js";
-import { campaignsViews } from "./views.js";
-import { campaignsEntities } from "./entities.js";
-import { campaignsKPIs } from "./kpis.js";
-import { campaignsSignals } from "./signals.js";
-import { campaignsCapabilities } from "./capabilities.js";
-import { campaignsTwins, campaignsWorkflows, campaignsRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { campaignsManifest } from "./manifest";
+import { campaignsViews } from "./views";
+import { campaignsEntities } from "./entities";
+import { campaignsKPIs } from "./kpis";
+import { campaignsSignals } from "./signals";
+import { campaignsCapabilities } from "./capabilities";
+import { campaignsTwins, campaignsWorkflows, campaignsRoles } from "./context";
 
 export const campaignsWorkbench: DomainWorkbenchDefinition = {
   manifest: campaignsManifest,

@@ -1,6 +1,8 @@
 # ADR-2026-12-02-02: Spine Fabric becomes an application; domain packages compose the customer product
 
-**Status:** Accepted (founder direction and decisions, 2026-12-02)
+**Status:** Accepted (founder direction and decisions, 2026-12-02). **Partially superseded (2026-12-02):** founder
+decision 1 (One Auth on Neon Auth) is superseded by ADR-2026-12-02-04 — Clerk is the canonical identity authority
+behind One Auth and Neon Auth is a transitional compatibility path. Decisions 2–5 and the Decision section stand.
 **Evolves:** ADR-2026-11-26-05 (six applications), ADR-2026-11-27-02 decision 3 ("One Domain = Human Workbench +
 Platform"), ADR-2026-11-25-02 (Spine-owned services shown under Platform Capabilities), and the Spine Fabric Store
 placement in `docs/plans/2026-12-02-pure-platform-completion.md` (module of `apps/platform`).
@@ -75,8 +77,9 @@ them through Marketing and the Product Marketplace.
 
 ## Founder decisions (2026-12-02)
 
-1. **One Auth stays on Neon Auth.** ADR-2026-11-27-01 stands and Clerk stays superseded. "One Auth" is the product;
-   Neon Auth is its provider.
+1. ~~**One Auth stays on Neon Auth.** ADR-2026-11-27-01 stands and Clerk stays superseded. "One Auth" is the product;
+   Neon Auth is its provider.~~ **Superseded by ADR-2026-12-02-04 (founder ruling, same day):** One Auth is the
+   product and Clerk is its provider; Neon Auth remains only as a transitional path until an approved migration.
 2. **`apps/web` becomes `apps/one-auth`:** identity, onboarding and the application launcher. Its workbench routes
    retire in favour of the domain repositories, and the Console's retired domain URLs resolve the domain package's
    entry host (for Account Success, `cs.spineworkspace.com`) instead of `apps/web` paths.

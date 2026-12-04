@@ -5,6 +5,8 @@
 - **Date:** 2026-12-02
 - **Supersedes:** `ADR-2026-11-03-01` decision 1 (customer-facing login authority only).
   That ADR's Descope host-credential scope and no-token-carried-tenancy rule remain in force.
+  Also supersedes `ADR-2026-11-27-01` decision 1 and `ADR-2026-12-02-02` founder decision 1, which restated Neon
+  Auth as canonical (cross-reference added 2026-12-04; both records now carry a banner pointing here).
 - **Related:** `docs/architecture/product-surface-model.md`,
   `docs/plans/2026-12-02-final-delivery-reconciliation.md`, `ADR-2026-11-26-02` (frozen
   platform console), `ADR-2026-12-02-02` (Spine Fabric independent application)
@@ -61,7 +63,8 @@ the invention phase. This ADR records the ruling.
 
 ## Consequences
 
-- Conflicting records must be updated to point here: `ADR-2026-11-03-01` (banner),
+- Conflicting records must be updated to point here: `ADR-2026-11-03-01` (banner), `ADR-2026-11-27-01` (banner),
+  `ADR-2026-12-02-02` founder decision 1 (banner), `docs/plans/2026-12-02-pure-platform-completion.md` step 11,
   `docs/architecture/product-surface-model.md` (One Auth row), and any UX Pilot/design notes
   stating "Clerk superseded".
 - The first measurable milestone is a genuine authenticated end-to-end Account Success

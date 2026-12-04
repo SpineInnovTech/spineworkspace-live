@@ -3,6 +3,18 @@
 Date: 2026-12-02. Status: plan, approved by the founder; work on branch `claude/pure-platform` from `main`.
 No deploys, DNS or production configuration changes without the founder's approval.
 
+**Amended 2026-12-04 — read these first; they override the text below where they conflict:**
+
+- **Identity:** Clerk is the canonical One Auth authority (ADR-2026-12-02-04, founder ruling 2026-12-02). It
+  supersedes founder decision 1 of ADR-2026-12-02-02 ("One Auth stays on Neon Auth"). Neon Auth is a transitional
+  compatibility path; Gateway verification and One Access authorization do not move. Step 11 is amended accordingly.
+- **Console:** decision 1 below is now carried by ADR-2026-12-03-01 (PROPOSED): `apps/platform` is the canonical
+  Console, the served Lovable console is reconciled into it per surface, and `apps/platform` stays frozen as a release
+  target until that ADR is accepted. Step 7 follows that reconciliation (`docs/operations/console-reconciliation.md`),
+  not a fresh port of every UX Pilot screen.
+- **Source:** Bitbucket `iworg/spineworkspace-live` is the canonical remote and Bitbucket Pipelines the release
+  authority. The newest work is on `feat/verification-attestations`, mirrored to GitHub.
+
 ## Boundary
 
 | Repository | Role | This plan |
@@ -19,6 +31,29 @@ No deploys, DNS or production configuration changes without the founder's approv
 2. The Console is role-scoped: ADR-2026-12-02-01 supersedes decision 3 of ADR-2026-11-20-01. Members read;
    owners and admins change; people, money, credentials and compiled configuration stay admin-only reads.
 3. Work starts from `main` (GitHub `dev` is 4 commits behind `main`).
+
+## Decisions (founder, 2026-12-04): `apps/web` leaves; Workbenches are domain repositories
+
+1. **The Gateway is released** once the canonical Bitbucket pipeline is green. The release goes through the release
+   authority (ADR-2026-12-03-01 decision 5); it does not wait for the `apps/web` exit below.
+2. **`apps/web` moves to `SpineInnovTech/human-workbench`.** It is preserved there as `legacy/web/`, source to port
+   from (human-workbench PR #2). The live Workbenches are the domain repositories, each the Control Center for one
+   domain, bound to the Platform only through its API, MCP and connector interfaces:
+   - Account Success: `SpineInnovTech/account-success`;
+   - Business Operations: `SpineInnovTech/start-bloom-now`;
+   - both through `@spineworkspace/workbench-platform-adapter`.
+3. **The exit is phased, in ADR-2026-11-12-03's order**, because `apps/web` still implements platform
+   responsibilities. Its 113 API routes include the governed approval and execution path that the public MCP's
+   `approve_action` hands off to (`/api/capability/*`), One Auth sign-in and onboarding, and connector and webhook
+   intake. Deleting it first would strand their source.
+
+| Phase | Work | Exit criterion |
+| --- | --- | --- |
+| W0 | Bitbucket: `apps/web`'s gate runs in its own step, "Web authority (until apps/web leaves)", beside the platform gates | Pipeline green on the candidate |
+| W1 | Capability prepare, approve, execute and verify-receipt, and the authority store, move behind Govern and the Gateway; the MCP approval hand-off is repointed | M3 for capability |
+| W2 | Onboarding and auth move to `apps/one-auth` on Clerk (step 11) | M2 |
+| W3 | Connector, webhook and integration handlers move to the Gateway or Integration Manager | M3 complete |
+| W4 | Delete `apps/web`, its `web` Workers Builds bindings and the web-authority step; cut its hosts over | M1, M4–M6 |
 
 ## Current state (audited on `main` at `5a457962`)
 
@@ -74,7 +109,7 @@ is a port of its UX Pilot design of record.
 | 8 | Shared governance | Approval queue, decision card and audit trail as shared components over the Gateway's governance operations, shown in every customer application for its scope. |
 | 9 | Agentic Home | Twin, agents, models, conversations from its UX Pilot screens. |
 | 10 | Domain packages | Extend `DomainProductManifest` with applications, marketing, commercial and skills; publish the Account Success package through `spine-marketplace`; Marketing reads published packages. |
-| 11 | One Auth | `apps/web` becomes `apps/one-auth` (Neon Auth); entitlement-aware routing; authentication wired into every application. |
+| 11 | One Auth | `apps/web` becomes `apps/one-auth` on Clerk (ADR-2026-12-02-04; Neon Auth stays a transitional compatibility path until an approved migration); entitlement-aware routing; authentication wired into every application through `packages/session`. |
 | 12 | Deployment ownership | Workers, hosts and ownership entries for `apps/spine-fabric`, `apps/one-auth`, `apps/agentic-home`, `apps/admin`; the Lovable app off the Console Worker. Founder approval before any deploy or DNS change. |
 | 13 | Account Success proof | Marketing → One Auth → entitlement → the four applications, with the frozen Account Success Workbench linked read-only; then Business Operations. |
 
@@ -89,9 +124,10 @@ is a port of its UX Pilot design of record.
 | — | Done | ADR-2026-12-02-03: six experience packages as boundaries, D01–D13 domain identity; product packages publish privately under `@integratewise` once release builds exist. |
 | 6a | Done | `apps/spine-fabric` on the shared shell, 28 module routes matching the registry, signed-out state. Next: 6b ports the UX Pilot screens; 6c redirects the Console's context pages once Spine Fabric is deployed. |
 | 6b | Done (`PLT-SFS-001`) | Fabric Home is the Store Overview from UX Pilot `PLT-SFS-001`: twelve store cards, consumption, freshness, processing health, data quality and the inspector. Backends follow ADR-2026-09-15-01 (conversational memory on D1, cache on KV) instead of the design's retired CouchDB and Redis; no figure, share or status renders without a verified session. Next: the remaining 14 `PLT-SFS-*` screens in `config/screens/fab.yaml`. |
+| 8a | Done | The approval queue is shared. One parser, `parseApprovalQueue`, lives in `@spineworkspace/contracts` (`approval-workflow.ts`), and `ApprovalQueuePanel` moved out of the Console's `/govern/approvals` page into `@spineworkspace/governance-ui`. The Console's reader and page now use both. The host passes the result, its link component and its review and Workbench destinations; the package reads no session. A member gets an explanation instead of a 404. The Gateway still serves the queue to owners and admins only, so members see no rows yet (see below). Next, 8b: the decision card and audit trail, and SDK methods for `/api/v1/govern/approvals*` (the SDK's `GovernanceClient` calls `/api/v1/governance/*`, which the Gateway does not serve). |
 
 Found during step 3, for later steps:
-- `app/(shell)/govern/approvals/page.tsx` still returns 404 to members. ADR-2026-12-02-01 decision 6 lets members see the queue; step 6 fixes this together with the admin-only decision card.
+- ~~`app/(shell)/govern/approvals/page.tsx` still returns 404 to members.~~ Since 8a, members see an explanation instead. **Open conflict, for the founder:** ADR-2026-12-02-01 decision 6 lets members read the queue, but the Gateway (`GET /api/v1/govern/approvals`) refuses anyone other than an owner or admin with 403 `workspace_approval_read_forbidden`. Widening that is a Gateway authorization change and needs an explicit decision. The plan detail page (`/govern/approvals/[planId]`) still returns 404 to members; that changes with the 8b decision card.
 - `components/shell/console-sidebar.tsx` reads `NEXT_PUBLIC_WORKBENCH_URL`, which no environment sets, so the sidebar's Workbench link never shows. Step 5 passes the server-validated Workbench origin instead.
 
 ## Page contracts: the build-prompt pack, reconciled

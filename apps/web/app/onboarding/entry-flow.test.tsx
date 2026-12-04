@@ -50,3 +50,9 @@ it("keeps a saved Sales profile through generic index and welcome despite an old
     "/api/onboarding/state",
   ]);
 });
+
+it("returns a bare onboarding host to onboarding after sign-in, not to My Work", async () => {
+  await expect(Index({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    "/onboarding/welcome?next=%2Fonboarding%2Fwelcome"
+  );
+});

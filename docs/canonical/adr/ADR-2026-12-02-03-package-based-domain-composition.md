@@ -75,7 +75,7 @@ both already exists:
 - `@spineworkspace/app-shell` is the first product package. It stays workspace-only until release builds exist
   (JavaScript, types and CSS); then it publishes privately under `@integratewise`.
 - Account Success (`NirmalPrinceJ/account-success`) has no `@integratewise/*` dependency today and still carries
-  Lovable authentication and Supabase. It adopts the SDK, the shell and Neon Auth One Auth after the YC demo freeze;
+  Lovable authentication and Supabase. It adopts the SDK, the shell and One Auth (Clerk, ADR-2026-12-02-04) after the YC demo freeze;
   until then it is linked read-only (ADR-2026-12-02-02, founder decision 4).
 - `config/screens/` (the Master Screen Registry) and the domain registry should share the same domain IDs once
   decision 2 is made.

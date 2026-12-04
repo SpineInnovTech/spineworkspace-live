@@ -170,6 +170,13 @@ import { handlePersonalActivation } from "./personal-activation";
 import { handleInvitationEntry } from "./invitation-entry";
 import { handleMembershipRecoveryEntry } from "./membership-recovery-entry";
 import { handleAccessGrantsGateway } from "./access-grants";
+import {
+  deriveHandoffCredential,
+  handleHandoffIssue,
+  handleHandoffRedeem,
+  handoffAudiences,
+} from "./auth-handoff";
+import { d1HandoffStore } from "@spineworkspace/session";
 import { handleApiKeysGateway, handleApiKeyAccessGateway } from "./api-keys";
 import { handleRegistryConsoleGateway } from "./registry-console";
 import { handleDomainRolesGateway } from "./domain-roles";
@@ -2407,8 +2414,10 @@ const handler = {
           authority: {
             tenantId: authority.tenantId as string,
             userId: authority.userId,
-            // AuthorityOk carries no workspace: derive the tenant's primary
-            // workspace rather than reading a field the verified shape omits.
+            // AuthorityOk carries no workspace, and `resolveWorkspaceScope`
+            // is declared much later in this handler: calling it here would be
+            // a temporal-dead-zone failure. Derive the tenant's primary
+            // workspace instead, which is the same rule used below.
             workspaceId:
               authority.tenantId && env.DB
                 ? ((await findTenantPrimaryWorkspaceId(env.DB, authority.tenantId)) ?? undefined)
@@ -3585,6 +3594,49 @@ const handler = {
           },
         }
       );
+    }
+
+    // Cross-application handoff: issue a reference for a destination, or redeem one.
+    // The credential digest is derived from the credential this request carried;
+    // nothing in the body can supply or override it.
+    if (
+      (url.pathname === "/api/v1/auth/handoff/issue" ||
+        url.pathname === "/api/v1/auth/handoff/redeem") &&
+      request.method === "POST"
+    ) {
+      const handoffHeaders = {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": corsOrigin,
+      };
+      const fail = (error: string, status: number) =>
+        new Response(JSON.stringify({ error }), { status, headers: handoffHeaders });
+      if (!env.DB) return fail("handoff_store_unavailable", 503);
+      if (!tenantId) return fail("tenant_required", 409);
+      if ((profile?.role || "").toLowerCase() === "host") return fail("human_session_required", 403);
+      const handoffCredential = await deriveHandoffCredential(request);
+      if (!handoffCredential) return fail("handoff_credential_required", 400);
+      const handoffWorkspaceId = await resolveWorkspaceScope();
+      if (!handoffWorkspaceId) return workspaceUnresolvedResponse();
+      const handoffActor = {
+        actorId: user.id,
+        tenantId,
+        workspaceId: handoffWorkspaceId,
+        role: profile?.role || "member",
+      };
+      const handoffDeps = {
+        store: d1HandoffStore(env.DB),
+        allowedAudiences: handoffAudiences(env as { ENVIRONMENT?: string; HANDOFF_AUDIENCES?: string }),
+        // The Gateway has already verified this request; redeem re-checks that the
+        // actor still holds a usable membership rather than trusting the reference.
+        verifyActor: async () => handoffActor,
+      };
+      // The handlers' own replies carry no CORS headers; an allowlisted frontend calling across origins must be able
+      // to read them (issuance returns the reference, and redemption consumes it before the reply is read).
+      const handoffResponse = url.pathname.endsWith("/issue")
+        ? await handleHandoffIssue(request, handoffActor, handoffCredential, handoffDeps)
+        : await handleHandoffRedeem(request, handoffCredential, handoffDeps);
+      return withAllowlistedCors(handoffResponse, request, allowedOrigins);
     }
 
     if (path === "/api/v1/connectors/catalog" && request.method === "GET" && url.searchParams.get("view") === "marketplace") {

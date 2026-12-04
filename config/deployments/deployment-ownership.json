@@ -305,7 +305,9 @@
     {
       "id": "docs",
       "tier": "site",
-      "path": "apps/docs"
+      "path": "apps/docs",
+      "config": "apps/docs/wrangler.jsonc",
+      "releaseTarget": true
     },
     {
       "id": "lovable-workbenches",

@@ -8,6 +8,15 @@ image: node:22
 definitions:
   caches:
     pnpm: .pnpm-store
+  services:
+    # Disposable PostgreSQL for the local storage proofs that check-runtime-boundaries.sh runs
+    # (scripts/verification/check-storage.mjs). Same pinned image and trust authentication as the
+    # retired GitHub gate. It lives only for the step: never a deployed TEST Worker or customer database.
+    postgres:
+      image: postgres@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297
+      variables:
+        POSTGRES_HOST_AUTH_METHOD: trust
+        POSTGRES_DB: postgres
   steps:
     - step: &required-gates
         name: Required gates
@@ -16,6 +25,8 @@ definitions:
           depth: full
         caches:
           - pnpm
+        services:
+          - postgres
         script:
           - corepack enable
           - corepack prepare pnpm@10.4.1 --activate
@@ -33,8 +44,9 @@ definitions:
           - pnpm run check:architecture
           - pnpm run check:ownership:packages
           - node --test scripts/validate/retired-packages.test.mjs
+          # The storage proofs refuse to run unless the database is explicitly owned and disposable.
+          - export SPINE_LOCAL_STORAGE_TEST_OWNED=true SPINE_STORAGE_TEST_PORT=5432
           - bash scripts/validate/check-runtime-boundaries.sh
-          - bash scripts/validate/check-web-authority.sh
           - pnpm --filter @spineworkspace/signals typecheck
           - pnpm --filter @spineworkspace/signals test
           - pnpm run test:governed-chain
@@ -48,16 +60,38 @@ definitions:
           # registered in Infisical, so it cannot block unrelated changes. Requires the
           # INFISICAL_TOKEN secured repository variable.
           - node scripts/vault-check.mjs
+    - step: &web-authority
+        name: Web authority (until apps/web leaves)
+        # apps/web is leaving this repository (founder, 2026-12-04; ADR-2026-11-12-03 criterion M5). Until its
+        # platform responsibilities move out (governed capability routes, One Auth, connector intake), its identity,
+        # tenant and approval contracts keep their gate here, in a step of their own: a cold `tsc --noEmit` of apps/web
+        # peaks at about 2.2 GB, which a 1x step holds only without the PostgreSQL service (build 66 ran out of heap
+        # beside it). Delete this step together with apps/web.
+        caches:
+          - pnpm
+        script:
+          - corepack enable
+          - corepack prepare pnpm@10.4.1 --activate
+          - export NODE_OPTIONS=--max-old-space-size=3072
+          - pnpm install --frozen-lockfile
+          - pnpm -r --filter './packages/*' build
+          - bash scripts/validate/check-web-authority.sh
 
 pipelines:
   default:
-    - step: *required-gates
+    - parallel:
+        - step: *required-gates
+        - step: *web-authority
   pull-requests:
     "**":
-      - step: *required-gates
+      - parallel:
+          - step: *required-gates
+          - step: *web-authority
   custom:
     required-gates:
-      - step: *required-gates
+      - parallel:
+          - step: *required-gates
+          - step: *web-authority
     # Manual mirror of the codebase to the downstream Lovable-connected repository. It is not on the default
     # branch path because it force-pushes a snapshot: a human starts it.
     mirror-downstream:

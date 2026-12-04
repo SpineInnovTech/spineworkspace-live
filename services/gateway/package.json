@@ -25,6 +25,7 @@
     "@spineworkspace/connectors": "workspace:*",
     "@spineworkspace/context-contracts": "workspace:*",
     "@spineworkspace/projection-engine": "workspace:*",
+    "@spineworkspace/session": "workspace:*",
     "@spineworkspace/sdk": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "@spineworkspace/workbench-config": "workspace:*",

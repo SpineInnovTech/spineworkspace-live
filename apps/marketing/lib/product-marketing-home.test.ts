@@ -74,8 +74,8 @@ describe("SpineWorkspace product marketing homepage", () => {
 
   it("publishes the requested primary navigation", () => {
     expect(SITE_NAV.map(({ label }) => label)).toEqual([
-      "Product",
       "Platform",
+      "Workbenches",
       "Solutions",
       "Integrations",
       "Resources",

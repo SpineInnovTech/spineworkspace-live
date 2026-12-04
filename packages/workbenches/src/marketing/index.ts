@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { marketingManifest } from "./manifest.js";
-import { marketingViews } from "./views.js";
-import { marketingEntities } from "./entities.js";
-import { marketingKPIs } from "./kpis.js";
-import { marketingSignals } from "./signals.js";
-import { marketingCapabilities } from "./capabilities.js";
-import { marketingTwins, marketingWorkflows, marketingRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { marketingManifest } from "./manifest";
+import { marketingViews } from "./views";
+import { marketingEntities } from "./entities";
+import { marketingKPIs } from "./kpis";
+import { marketingSignals } from "./signals";
+import { marketingCapabilities } from "./capabilities";
+import { marketingTwins, marketingWorkflows, marketingRoles } from "./context";
 
 export const marketingWorkbench: DomainWorkbenchDefinition = {
   manifest: marketingManifest,
