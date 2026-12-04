@@ -19,7 +19,7 @@ Regenerate with `pnpm ownership:packages`; `pnpm check:ownership:packages` fails
 | `auth-connectors-mfe` | `@spineworkspace/auth-connectors-mfe` | shared-library | 0 | 1 | 1 | library | private |
 | `auth-onboarding-mfe` | `@spineworkspace/auth-onboarding-mfe` | shared-library | 0 | 1 | 0 | library | private |
 | `bootstrap` | `@spineworkspace/bootstrap` | shared-library | 4 | 0 | 0 | library | private |
-| `capability` | `@spineworkspace/capability` | shared-library | 90 | 14 | 41 | library | private |
+| `capability` | `@spineworkspace/capability` | shared-library | 92 | 15 | 41 | library | private |
 | `cloudflare-adapters` | `@spineworkspace/cloudflare-adapters` | shared-library | 18 | 5 | 4 | library | private |
 | `coda-pack` | `@spineworkspace/coda-pack` | unused | 0 | 0 | 0 | library | private |
 | `config` | `@spineworkspace/config` | shared-library | 13 | 7 | 13 | library | private |
@@ -62,7 +62,7 @@ Regenerate with `pnpm ownership:packages`; `pnpm check:ownership:packages` fails
 | `projection-engine` | `@spineworkspace/projection-engine` | shared-library | 16 | 5 | 18 | library | private |
 | `provider-base` | `@spineworkspace/provider-base` | shared-library | 1 | 2 | 0 | library | private |
 | `rbac` | `@spineworkspace/rbac` | unused | 0 | 0 | 0 | library | private |
-| `sdk` | `@spineworkspace/sdk` | sdk | 8 | 10 | 6 | library | public |
+| `sdk` | `@spineworkspace/sdk` | sdk | 8 | 10 | 8 | library | public |
 | `session` | `@spineworkspace/session` | shared-library | 5 | 2 | 3 | library | private |
 | `skills` | `@spineworkspace/skills` | unused | 0 | 0 | 1 | library | private |
 | `spine-entities` | `@spineworkspace/spine-entities` | shared-library | 1 | 2 | 0 | library | private |

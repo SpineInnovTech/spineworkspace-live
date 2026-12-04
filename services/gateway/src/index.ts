@@ -164,6 +164,7 @@ import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorksp
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
 import { handleMcpRegistryManagement } from "./mcp-pool-management";
+import { handleUnifiedRegistryGateway } from "./unified-registry-gateway";
 import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
 import { handlePersonalActivation } from "./personal-activation";
@@ -3825,6 +3826,21 @@ const handler = {
         },
         env
       );
+      if (result) return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (
+      path === "/api/v1/registry/discover" ||
+      /^\/api\/v1\/registry\/[^/]+\/invoke$/.test(path)
+    ) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleUnifiedRegistryGateway(request, {
+        tenantId,
+        workspaceId,
+        actorId: user.id,
+        membershipRole: profile?.role || "member",
+      });
       if (result) return withAllowlistedCors(result, request, allowedOrigins);
     }
 
