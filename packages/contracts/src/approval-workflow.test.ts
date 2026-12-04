@@ -44,6 +44,12 @@ it("rejects a queue for another workspace, an oversized page or any malformed ro
     { approvals: [workspaceRow, { ...workspaceRow, expiresAt: "never" }] }, { approvals: [{ ...workspaceRow, kind: "unknown" }] }, { truncated: "no" }])
     expect(parseApprovalQueue({ ...reply, ...changed }, queueScope)).toBeNull();
 });
+it("rejects a workspace row the host could not link to or display within bounds", () => {
+  for (const changed of [{ planId: "plan-1" }, { planId: `xpl_${"a".repeat(151)}` }, { planId: "xpl_a/../b" },
+    { capabilityId: " " }, { capabilityId: "c".repeat(241) }, { risk: "" }, { risk: "r".repeat(41) }])
+    expect(parseApprovalQueueEntry({ ...workspaceRow, ...changed })).toBeNull();
+  expect(parseApprovalQueueEntry({ ...workspaceRow, capabilityId: "c".repeat(240), risk: "r".repeat(40) })).not.toBeNull();
+});
 it("maps Gateway refusals to the queue state a host renders", () => {
   expect([200, 401, 403, 404, 503].map(approvalQueueStateForStatus)).toEqual([null, "denied", "denied", "unavailable", "unavailable"]);
 });

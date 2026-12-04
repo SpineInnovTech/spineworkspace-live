@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import {
   APPROVAL_QUEUE_LIMIT,
   type ApprovalQueueEntry,
@@ -30,8 +30,8 @@ export interface ApprovalQueuePanelProps {
   reviewHref: (planId: string) => string;
   /** Where a personal HubSpot approval continues (its Workbench Twin); `null` or absent when the host has none. */
   workHref?: (work: ApprovalQueueWorkReference) => string | null;
-  /** The host's in-app link, for example a framework router link. Defaults to a plain anchor. */
-  renderLink?: (link: { href: string; children: ReactNode }) => ReactNode;
+  /** The host's in-app link, for example a framework router link: one element, since it fills `Button asChild`. Defaults to a plain anchor. */
+  renderLink?: (link: { href: string; children: ReactNode }) => ReactElement;
   /** Defaults to a medium date and short time in UTC. */
   formatTime?: (iso: string) => string;
 }
@@ -40,10 +40,10 @@ const HEADERS = ["Request", "Plan", "Requested", "Expires", "Review"] as const;
 
 function formatUtc(value: string): string {
   if (!Number.isFinite(Date.parse(value))) return "Unreported";
-  return `${new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(value))} UTC`;
+  return `${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(value))} UTC`;
 }
 
-function anchor({ href, children }: { href: string; children: ReactNode }): ReactNode {
+function anchor({ href, children }: { href: string; children: ReactNode }): ReactElement {
   return <a href={href}>{children}</a>;
 }
 

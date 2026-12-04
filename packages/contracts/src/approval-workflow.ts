@@ -203,8 +203,10 @@ export function parseApprovalQueueEntry(value: unknown): ApprovalQueueEntry | nu
     }
     return { kind: row.kind, issuedAt, expiresAt };
   }
-  if (row.kind !== "workspace" || typeof row.planId !== "string" || typeof row.capabilityId !== "string" ||
-    typeof row.risk !== "string") return null;
+  // The same plan ID the Gateway's review route accepts: a row the host cannot link to is malformed, not hidden.
+  if (row.kind !== "workspace" || typeof row.planId !== "string" || !/^xpl_[\w-]{1,150}$/.test(row.planId) ||
+    typeof row.capabilityId !== "string" || !row.capabilityId.trim() || row.capabilityId.length > 240 ||
+    typeof row.risk !== "string" || !row.risk.trim() || row.risk.length > 40) return null;
   return { kind: row.kind, issuedAt, expiresAt, capabilityId: row.capabilityId, planId: row.planId, risk: row.risk };
 }
 
