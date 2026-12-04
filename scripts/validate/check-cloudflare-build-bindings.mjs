@@ -55,18 +55,27 @@ const REGISTERED_SERVICES = [
   "docs",
 ];
 
+// Applications registered after the separate TEST Worker fleet was retired (AGENTS.md, founder deployment correction
+// 2026-10-28: "do not recreate it"). They bind production only; a TEST binding for them would create a new TEST Worker.
+const PRODUCTION_ONLY_SERVICES = new Set(["admin", "agentic-home", "spine-fabric", "one-auth", "docs"]);
+
 export function validateBindings(manifest) {
   const errors = [];
   if (manifest.schema !== "spineworkspace/cloudflare-workers-builds/v1") errors.push("Unsupported native binding schema");
   if (manifest.repository !== "iworg/spineworkspace-live") errors.push("Unexpected repository binding");
   if (!Array.isArray(manifest.bindings) || !manifest.bindings.length) return [...errors, "No native build bindings"];
   const requiredBindings = new Set(
-    REGISTERED_SERVICES.flatMap((service) => [`${service}/test`, `${service}/prod`])
+    REGISTERED_SERVICES.flatMap((service) =>
+      PRODUCTION_ONLY_SERVICES.has(service) ? [`${service}/prod`] : [`${service}/test`, `${service}/prod`]
+    )
   );
   const workers = new Set();
   for (const binding of manifest.bindings) {
     const { worker, service, environment, branch, rootDirectory, buildCommand, deployCommand, pathIncludes } = binding;
     const key = `${service}/${environment}`;
+    if (PRODUCTION_ONLY_SERVICES.has(service) && environment === "test") {
+      errors.push(`${worker}: the TEST Worker fleet was retired; do not register a new TEST binding`);
+    }
     if (!requiredBindings.delete(key)) errors.push(`${worker}: duplicate or unsupported service/environment binding`);
     if (workers.has(worker)) errors.push(`Duplicate worker binding: ${worker}`);
     workers.add(worker);
