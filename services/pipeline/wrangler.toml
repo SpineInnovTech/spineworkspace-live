@@ -396,6 +396,9 @@ binding = "ACCELERATOR_QUEUE"
 queue = "intelligence-events"
 binding = "INTELLIGENCE_QUEUE"
 
+[[env.prod.queues.producers]]
+queue = "ops-dlq"
+binding = "DLQ_QUEUE"
 
 [[env.prod.queues.producers]]
 queue = "signals"
