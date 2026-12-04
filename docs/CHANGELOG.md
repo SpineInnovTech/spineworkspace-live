@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-04 — Bitbucket's required gates can pass again
+
+Every Bitbucket Pipelines run from build 52 to build 64 (2026-12-03) contained the broken lockfile and stopped in under a
+minute. Build 64's log shows the stop: `pnpm install --frozen-lockfile`. Pipelines stop at the first failing command,
+so five more failures were hidden behind the install. Each one had been on the base branch since 2026-12-02 or
+2026-12-03.
+
+- **Lockfile.** 047e1ba6 rewrote `pnpm-lock.yaml` with a different pnpm. pnpm 10.4.1, the version the pipeline
+  activates, rejected it with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. Regenerating it with 10.4.1 changed 19 lines and no
+  dependency versions.
+- **Storage proofs had no database on Bitbucket.** The retired GitHub gate started a disposable PostgreSQL for
+  `check-runtime-boundaries.sh`; the Bitbucket step did not. It now starts the same pinned image with trust
+  authentication, which lives only for the step.
+- **Production lost its dead-letter producer.** c68618c1 added dead-letter intake consumers. It also removed
+  production's `DLQ_QUEUE` → `ops-dlq` producer, without stating a reason, while the normalizer still sends quarantined
+  messages to it. The binding is restored (configuration only; it applies at the next manual production upload). The
+  queue test now tells intake consumers apart from ordinary ones.
+- **Five applications were invisible to the build-binding check.** admin, agentic-home, spine-fabric, one-auth and docs
+  already followed the application rule (OpenNext build, TEST deploy, inactive production upload). They are now
+  registered with the check, which had been crashing on a `services/agentic-home` path.
+- **A development credential was undeclared.** `SPINE_DEV_ADMIN_PASSWORD` is now in `infra/secrets/registry.yaml`, as a
+  development-only value that production refuses.
+- Boundary: every gate was run locally, with pnpm 10.4.1 and PostgreSQL 16. None has run on a Bitbucket runner, and
+  `vault-check` needs the `INFISICAL_TOKEN` secured variable, which only Bitbucket has.
+
 ## 2026-12-04 — The approval queue becomes a shared governance component (Pure Platform step 8a)
 
 - **One reader for every application.** The workspace approval queue's validation was private to the Console:
