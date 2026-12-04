@@ -38,20 +38,20 @@ it.each([
 ])("acknowledges a %s message only after the sub-service accepts it", async (queue, app) => {
   vi.mocked(app.fetch).mockResolvedValueOnce(new Response("ok"));
   const accepted = batch(queue);
-  await intelligence.queue!(accepted.batch, {} as never, {} as never);
+  await intelligence.queue!(accepted.batch, {} as never);
   expect(accepted.message.ack).toHaveBeenCalledOnce();
   expect(accepted.message.retry).not.toHaveBeenCalled();
 
   vi.mocked(app.fetch).mockResolvedValueOnce(new Response("refused", { status: 404 }));
   const refused = batch(queue);
-  await intelligence.queue!(refused.batch, {} as never, {} as never);
+  await intelligence.queue!(refused.batch, {} as never);
   expect(refused.message.ack).not.toHaveBeenCalled();
   expect(refused.message.retry).toHaveBeenCalledOnce();
 });
 
 it("retries a message from a queue it does not consume instead of dropping it", async () => {
   const unknown = batch("not-a-consumed-queue");
-  await intelligence.queue!(unknown.batch, {} as never, {} as never);
+  await intelligence.queue!(unknown.batch, {} as never);
   expect(unknown.message.retry).toHaveBeenCalledOnce();
   expect(unknown.message.ack).not.toHaveBeenCalled();
 });
