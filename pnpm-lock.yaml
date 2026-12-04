@@ -132,7 +132,7 @@ overrides:
 
 patchedDependencies:
   '@descope/mcp-express@1.6.0':
-    hash: f2yki3j6rgrtk3mj2itvbjcmk4
+    hash: de18ed9fe0eecfe5e290028e059d6ff483e7ee1822d0e948c2f0f395578e5d3e
     path: patches/@descope__mcp-express@1.6.0.patch
 
 importers:
@@ -241,7 +241,7 @@ importers:
         version: 8.64.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
       vitest:
         specifier: ^4.1.9
-        version: 4.1.9(@opentelemetry/api@1.9.0)(@types/node@25.9.2)(jsdom@26.1.0)(vite@8.1.6(@types/node@25.9.2)(esbuild@0.25.0)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0))
+        version: 4.1.9(@opentelemetry/api@1.9.0)(@types/node@25.9.2)(jsdom@26.1.0)(vite@8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0))
       wrangler:
         specifier: 4.76.0
         version: 4.76.0(@cloudflare/workers-types@4.20260702.1)(@types/node@25.9.2)
@@ -725,7 +725,7 @@ importers:
         version: 3.10.0(react-hook-form@7.71.2(react@19.2.8))
       '@neondatabase/auth':
         specifier: 0.6.0-beta
-        version: 0.6.0-beta(grer7jwa6qzjgb3kuh3r7eo4oe)
+        version: 0.6.0-beta(e3b59477b70eae99fdcae9e3c42c1932)
       '@radix-ui/react-accordion':
         specifier: 1.2.2
         version: 1.2.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -1532,7 +1532,7 @@ importers:
     dependencies:
       '@descope/mcp-express':
         specifier: ^1.6.0
-        version: 1.6.0(patch_hash=f2yki3j6rgrtk3mj2itvbjcmk4)(@cfworker/json-schema@4.1.1)(encoding@0.1.14)
+        version: 1.6.0(patch_hash=de18ed9fe0eecfe5e290028e059d6ff483e7ee1822d0e948c2f0f395578e5d3e)(@cfworker/json-schema@4.1.1)(encoding@0.1.14)
       '@descope/node-sdk':
         specifier: ^2.12.1
         version: 2.12.1(encoding@0.1.14)
@@ -1764,7 +1764,7 @@ importers:
         version: 5.8.3
       vitest:
         specifier: ^3.2.7
-        version: 3.2.7(@types/debug@4.1.12)(@types/node@26.6.5)(esbuild@0.28.1)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
+        version: 3.2.7(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
 
   packages/handoff-adapters:
     dependencies:
@@ -15909,7 +15909,7 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@daveyplate/better-auth-ui@3.3.15(3eqkcwnuskrrlpocs5gqvblega)':
+  '@daveyplate/better-auth-ui@3.3.15(78a4350a70f14405abd4a5a7b5629bed)':
     dependencies:
       '@better-auth/passkey': 1.7.14(@better-auth/core@1.7.14(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.4(zod@4.6.7))(jose@6.2.13)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.14(@opentelemetry/api@1.9.0)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(pg@8.23.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)))(better-call@1.4.4(zod@4.6.7))(nanostores@1.5.5)
       '@better-fetch/fetch': 1.3.3
@@ -15964,7 +15964,7 @@ snapshots:
       jwt-decode: 4.0.0
       tslib: 2.8.1
 
-  '@descope/mcp-express@1.6.0(patch_hash=f2yki3j6rgrtk3mj2itvbjcmk4)(@cfworker/json-schema@4.1.1)(encoding@0.1.14)':
+  '@descope/mcp-express@1.6.0(patch_hash=de18ed9fe0eecfe5e290028e059d6ff483e7ee1822d0e948c2f0f395578e5d3e)(@cfworker/json-schema@4.1.1)(encoding@0.1.14)':
     dependencies:
       '@descope/node-sdk': 2.12.1(encoding@0.1.14)
       '@modelcontextprotocol/sdk': 1.32.2(@cfworker/json-schema@4.1.1)(zod@4.6.7)
@@ -16654,16 +16654,16 @@ snapshots:
 
   '@neon/sdk@6.0.0': {}
 
-  '@neondatabase/auth-ui@0.4.0-beta(d65yhyu6syn7htbvfhfkmpkqoa)':
+  '@neondatabase/auth-ui@0.4.0-beta(dac6108f44dec59414a4971fc11fb358)':
     dependencies:
       '@better-auth/passkey': 1.7.14(@better-auth/core@1.7.14(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.4(zod@4.6.7))(jose@6.2.13)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.14(@opentelemetry/api@1.9.0)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(pg@8.23.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)))(better-call@1.4.4(zod@4.6.7))(nanostores@1.5.5)
       '@better-auth/utils': 0.4.2
       '@captchafox/react': 1.13.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@daveyplate/better-auth-ui': 3.3.15(3eqkcwnuskrrlpocs5gqvblega)
+      '@daveyplate/better-auth-ui': 3.3.15(78a4350a70f14405abd4a5a7b5629bed)
       '@hcaptcha/react-hcaptcha': 1.17.4(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@hookform/resolvers': 5.9.2(@sinclair/typebox@0.27.10)(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.71.2(react@19.2.8))(zod@4.6.7)
       '@marsidev/react-turnstile': 1.6.3(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@neondatabase/auth': 0.6.0-beta(grer7jwa6qzjgb3kuh3r7eo4oe)
+      '@neondatabase/auth': 0.6.0-beta(e3b59477b70eae99fdcae9e3c42c1932)
       '@radix-ui/react-avatar': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@radix-ui/react-checkbox': 1.3.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@radix-ui/react-context': 1.3.0(@types/react@19.3.3)(react@19.2.8)
@@ -16750,10 +16750,10 @@ snapshots:
       - vue
       - yup
 
-  '@neondatabase/auth@0.6.0-beta(grer7jwa6qzjgb3kuh3r7eo4oe)':
+  '@neondatabase/auth@0.6.0-beta(e3b59477b70eae99fdcae9e3c42c1932)':
     dependencies:
       '@better-fetch/fetch': 1.3.3
-      '@neondatabase/auth-ui': 0.4.0-beta(d65yhyu6syn7htbvfhfkmpkqoa)
+      '@neondatabase/auth-ui': 0.4.0-beta(dac6108f44dec59414a4971fc11fb358)
       '@supabase/auth-js': 2.79.0
       better-auth: 1.7.14(@opentelemetry/api@1.9.0)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(pg@8.23.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@3.2.7(@types/debug@4.1.12)(@types/node@22.19.15)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1))
       jose: 6.2.5
@@ -20461,13 +20461,13 @@ snapshots:
     optionalDependencies:
       vite: 8.1.6(@types/node@22.19.15)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
 
-  '@vitest/mocker@4.1.9(vite@8.1.6(@types/node@25.9.2)(esbuild@0.25.0)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0))':
+  '@vitest/mocker@4.1.9(vite@8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0))':
     dependencies:
       '@vitest/spy': 4.1.9
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.1.6(@types/node@25.9.2)(esbuild@0.25.0)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0)
+      vite: 8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0)
 
   '@vitest/mocker@4.1.9(vite@8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1))':
     dependencies:
@@ -26747,7 +26747,7 @@ snapshots:
       tsx: 4.23.1
       yaml: 2.9.1
 
-  vite@8.1.6(@types/node@25.9.2)(esbuild@0.25.0)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0):
+  vite@8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -26756,7 +26756,7 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       '@types/node': 25.9.2
-      esbuild: 0.25.0
+      esbuild: 0.28.1
       fsevents: 2.3.3
       jiti: 2.7.0
       terser: 5.46.0
@@ -27259,10 +27259,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.9(@opentelemetry/api@1.9.0)(@types/node@25.9.2)(jsdom@26.1.0)(vite@8.1.6(@types/node@25.9.2)(esbuild@0.25.0)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0)):
+  vitest@4.1.9(@opentelemetry/api@1.9.0)(@types/node@25.9.2)(jsdom@26.1.0)(vite@8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0)):
     dependencies:
       '@vitest/expect': 4.1.9
-      '@vitest/mocker': 4.1.9(vite@8.1.6(@types/node@25.9.2)(esbuild@0.25.0)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0))
+      '@vitest/mocker': 4.1.9(vite@8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0))
       '@vitest/pretty-format': 4.1.9
       '@vitest/runner': 4.1.9
       '@vitest/snapshot': 4.1.9
@@ -27279,7 +27279,7 @@ snapshots:
       tinyexec: 1.2.4
       tinyglobby: 0.2.15
       tinyrainbow: 3.1.0
-      vite: 8.1.6(@types/node@25.9.2)(esbuild@0.25.0)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0)
+      vite: 8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
