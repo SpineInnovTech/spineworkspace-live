@@ -288,13 +288,6 @@
       "releaseTarget": true
     },
     {
-      "id": "one-auth",
-      "tier": "workbench",
-      "path": "apps/one-auth",
-      "config": "apps/one-auth/wrangler.jsonc",
-      "releaseTarget": true
-    },
-    {
       "id": "platform",
       "tier": "control-app",
       "path": "apps/platform",
@@ -322,14 +315,6 @@
       "external": true,
       "source": "GitHub SpineInnovTech/spinemarketing; Cloudflare Worker spineinnovtech-marketing (wrangler.jsonc in that repository)",
       "note": "Company website for spineinnovtech.com and www.spineinnovtech.com (ADR-2026-11-16-06). apps/marketing is the product site for spineworkspace.com and answers 404 for the company hosts (apps/marketing/proxy.ts)."
-    },
-    {
-      "id": "workbench",
-      "tier": "workbench",
-      "path": "apps/workbench",
-      "config": "apps/workbench/wrangler.jsonc",
-      "releaseTarget": false,
-      "note": "Host-routed placeholder with no host attachment; not one of the seven independent frontend targets until it gains real views."
     }
   ],
   "deployers": [

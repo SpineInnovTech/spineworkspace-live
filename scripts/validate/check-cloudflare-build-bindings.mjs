@@ -16,7 +16,7 @@ export function circleCiConfigPresent(root) {
 }
 
 // OpenNext applications: built from apps/<name>, configured by apps/<name>/wrangler.jsonc.
-const FRONTEND_WORKERS = new Set(["web", "marketing", "admin", "agentic-home", "spine-fabric", "one-auth", "docs"]);
+const FRONTEND_WORKERS = new Set(["web", "marketing", "admin", "agentic-home", "spine-fabric", "docs"]);
 const REGISTERED_SERVICES = [
   "spine",
   "govern",
@@ -51,13 +51,12 @@ const REGISTERED_SERVICES = [
   "admin",
   "agentic-home",
   "spine-fabric",
-  "one-auth",
   "docs",
 ];
 
 // Applications registered after the separate TEST Worker fleet was retired (AGENTS.md, founder deployment correction
 // 2026-10-28: "do not recreate it"). They bind production only; a TEST binding for them would create a new TEST Worker.
-const PRODUCTION_ONLY_SERVICES = new Set(["admin", "agentic-home", "spine-fabric", "one-auth", "docs"]);
+const PRODUCTION_ONLY_SERVICES = new Set(["admin", "agentic-home", "spine-fabric", "docs"]);
 
 export function validateBindings(manifest) {
   const errors = [];

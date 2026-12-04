@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-04 — One Auth is a Gateway capability; `apps/one-auth` and `apps/workbench` are removed
+
+- **Decision (founder, ADR-2026-12-04-01):** the Gateway is the authentication service. `apps/one-auth` was a four-route
+  app that was never deployed: no `spineworkspace-one-auth` Worker exists, and `auth.spineworkspace.com` is served by
+  `spineworkspace-gateway`. It is removed, and its behaviours become W2 acceptance criteria for the Gateway.
+  `apps/workbench` never served a hostname, so it is removed too. Domain Workbenches live in their own repositories
+  (ADR-2026-12-02-07). `apps/web` keeps its phased exit, with W2 retargeted to the Gateway. The monorepo keeps six
+  applications.
+- **Registrations removed:** the two `deployment-ownership.json` units, the `deployable-catalog.json` entry, the
+  `one-auth` Workers Builds binding and the checker's entries for `one-auth`. The One Auth screens in
+  `config/screens/applications.yaml` now target `services/gateway`.
+- **Not changed:** the stale `spineworkspace-workbench` Worker on Cloudflare stays until a deletion is approved.
+
 ## 2026-12-04 — `apps/web` leaves in phases; its gate gets a step of its own
 
 - **Decision (founder):** `apps/web` moves to `SpineInnovTech/human-workbench`, where it is preserved as `legacy/web/`

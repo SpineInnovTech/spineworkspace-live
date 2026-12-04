@@ -51,9 +51,14 @@ No deploys, DNS or production configuration changes without the founder's approv
 | --- | --- | --- |
 | W0 | Bitbucket: `apps/web`'s gate runs in its own step, "Web authority (until apps/web leaves)", beside the platform gates | Pipeline green on the candidate |
 | W1 | Capability prepare, approve, execute and verify-receipt, and the authority store, move behind Govern and the Gateway; the MCP approval hand-off is repointed | M3 for capability |
-| W2 | Onboarding and auth move to `apps/one-auth` on Clerk (step 11) | M2 |
+| W2 | Onboarding and auth move to the Gateway on Clerk: One Auth is a Gateway capability, not an app (ADR-2026-12-04-01) | M2, plus the ADR's W2 acceptance criteria |
 | W3 | Connector, webhook and integration handlers move to the Gateway or Integration Manager | M3 complete |
-| W4 | Delete `apps/web`, its `web` Workers Builds bindings and the web-authority step; cut its hosts over | M1, M4–M6 |
+| W4 | Cut `apps/web`'s hosts over to external Workbenches that pass authenticated acceptance, then delete `apps/web`, its `web` Workers Builds bindings and the web-authority step | M1, M4–M6, and the acceptance path in ADR-2026-12-04-01 decision 4 |
+
+**Amended 2026-12-04 (ADR-2026-12-04-01).**
+- `apps/one-auth` and `apps/workbench` are removed now. Neither was ever live: no `spineworkspace-one-auth` Worker
+  exists, `auth.spineworkspace.com` is served by the Gateway, and `spineworkspace-workbench` has no hostname.
+- The monorepo keeps six applications: `marketing`, `platform`, `admin`, `agentic-home`, `spine-fabric` and `docs`.
 
 ## Current state (audited on `main` at `5a457962`)
 
