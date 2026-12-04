@@ -39,7 +39,9 @@ These facts were read on 2026-12-04 from Cloudflare Workers and Workers custom d
    - the credential becomes an actor only through the Gateway;
    - the credential is removed from the final URL;
    - sign-out ends the Clerk session as well as the local cookie. The deleted app only cleared its own cookie, so it
-     never met this.
+     never met this;
+   - every One Auth response is sent with `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`,
+     `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`. #900 had added these headers to the deleted app.
 3. **`apps/workbench` is removed now.** It never served traffic. Domain Workbenches are built in their own repositories,
    against `@spineworkspace/workbench-config` and `@spineworkspace/workbenches`, which stay in this repository.
 4. **`apps/web` leaves in phases W0–W4,** because it still holds authority. W2 is retargeted from `apps/one-auth` to the

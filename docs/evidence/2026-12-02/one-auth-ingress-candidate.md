@@ -1,0 +1,13 @@
+# One Auth and ingress candidate — source-only
+
+Base: e50bf4a30eb5454ba61124ad5a8869da39665665. The current intelligence Wrangler file already declares prod/test consumers for ops-dlq, intelligence-act and intelligence-events. The older ingress audit cannot establish live queue ownership. The handler failed to recognize -test queue suffixes, acknowledged non-2xx act/govern responses, and returned normally for unknown queues. Candidate normalizes the suffix, retries on non-2xx responses and retries unknown queues. This does not prove durable DLQ review or idempotent action execution. The govern app does not expose the dispatcher's /govern/dlq-review route in the inspected source; the act app exposes /execute, requires a principal, and has legacy storage dependencies. Do not activate or replay actions until the canonical governance/receipt path is verified. canonical-repo-sync has a handler but no consumer in its Wrangler config; leave unbound until runner authentication, idempotency and live queue ownership are verified. No queue configuration changed.
+
+One Auth scaffold uses Clerk and a server-side Gateway actor read, with no production or test custom domain claimed. No lockfile regenerated, no build/test executed; no credentials supplied; no live changes. Full session, entitlements, onboarding, launcher, release registration and other app wiring remain open. Candidate only.
+
+## Resolution when merged (2026-12-04)
+
+- **One Auth.** `main` already carries a fuller Clerk One Auth at `apps/one-auth`: Clerk hosted sign-in started from a validated destination, a callback, a Gateway-only actor read, an application-scoped session cookie and tests. That implementation is kept. This candidate's `src/` scaffold, which used Clerk's embedded components, is dropped. Its response headers are carried over into `apps/one-auth/next.config.mjs`: `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `nosniff` and `X-Frame-Options: DENY`.
+- **Intelligence queue handler.** Kept as written. `services/intelligence/src/queue-acknowledgement.test.ts` now proves four behaviors: a message is acknowledged only after the sub-service accepts it, a refused delivery is retried, a `-test` queue is handled like its production queue, and an unknown queue is retried rather than dropped.
+- **Still open.**
+  - No service serves `/govern/dlq-review`, so every dead-lettered message is still refused. The difference is that the refusal is now visible: the message is retried, then logged, instead of being acknowledged silently.
+  - Both `services/pipeline` and `services/intelligence` declare a consumer for `ops-dlq` (prod) and `ops-dlq-test`. Cloudflare allows one consumer per queue, so one of the two declarations must go before either is relied on.

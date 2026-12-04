@@ -599,7 +599,7 @@ export default {
   },
 
   async queue(batch: MessageBatch<any>, env: Env): Promise<void> {
-    const queueName = batch.queue;
+    const queueName = batch.queue.replace(/-test$/, "");
     const runtimeEnv = createRuntimeEnv(env, {} as ExecutionContext);
 
     if (queueName === "signals") {
@@ -862,7 +862,8 @@ export default {
             headers,
             body: JSON.stringify(body),
           });
-          await actApp.fetch(actionRequest, runtimeEnv as any);
+          const response = await actApp.fetch(actionRequest, runtimeEnv as any);
+          if (!response.ok) throw new Error(`action_dispatch_http_${response.status}`);
           message.ack();
         } catch (err) {
           console.error(`[Intelligence:Act] Action execution failed:`, err);
@@ -881,7 +882,8 @@ export default {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(message.body),
           });
-          await governApp.fetch(reviewRequest, runtimeEnv as any);
+          const response = await governApp.fetch(reviewRequest, runtimeEnv as any);
+          if (!response.ok) throw new Error(`dlq_review_http_${response.status}`);
           message.ack();
         } catch (err) {
           console.error(`[Intelligence:Govern] DLQ processing failed:`, err);
@@ -892,6 +894,7 @@ export default {
     }
 
     console.warn(`[Intelligence] Unknown queue: ${queueName}`);
+    for (const message of batch.messages) message.retry();
   },
 };
 
