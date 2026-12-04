@@ -1023,6 +1023,21 @@
       "distribution": "private"
     },
     {
+      "id": "workbench-platform-adapter",
+      "name": "@spineworkspace/workbench-platform-adapter",
+      "path": "packages/workbench-platform-adapter",
+      "responsibility": "The only sanctioned way a domain Workbench reaches the Spine Intelligence Platform: Clerk session, Gateway projections, governed actions. No Supabase, no local dataset.",
+      "version": "0.1.0",
+      "private": true,
+      "importers": 0,
+      "declaredBy": 0,
+      "runtime": "library",
+      "tests": 1,
+      "classification": "unused",
+      "lifecycle": "active",
+      "distribution": "private"
+    },
+    {
       "id": "workbench-ui",
       "name": "@spineworkspace/workbench-ui",
       "path": "packages/workbench-ui",
