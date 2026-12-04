@@ -288,6 +288,13 @@
       "releaseTarget": true
     },
     {
+      "id": "one-auth",
+      "tier": "workbench",
+      "path": "apps/one-auth",
+      "config": "apps/one-auth/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
       "id": "platform",
       "tier": "control-app",
       "path": "apps/platform",
@@ -298,7 +305,9 @@
     {
       "id": "docs",
       "tier": "site",
-      "path": "apps/docs"
+      "path": "apps/docs",
+      "config": "apps/docs/wrangler.jsonc",
+      "releaseTarget": true
     },
     {
       "id": "lovable-workbenches",
@@ -611,6 +620,10 @@
       {
         "config": "packages/webhooks/wrangler.toml",
         "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
+      },
+      {
+        "config": "plugins/iw-continuity/gateway/wrangler.example.toml",
+        "reason": "Template for the founder's optional Nous Hermes gateway (Claude developer tooling, not a product unit); not deployed from this repository, and deploying it needs the founder's approval."
       },
       {
         "config": "services/admin/wrangler.toml",

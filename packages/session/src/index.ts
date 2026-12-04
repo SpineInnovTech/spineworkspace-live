@@ -133,3 +133,14 @@ export function createSessionCodec(config: SessionConfig) {
 export function isChangeRequest(request: Request): boolean {
   return !["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase());
 }
+
+export {
+  HANDOFF_TTL_SECONDS,
+  HandoffError,
+  createHandoff,
+  d1HandoffStore,
+  memoryHandoffStore,
+  redeemHandoff,
+  type HandoffRecord,
+  type HandoffStore,
+} from "./handoff";

@@ -129,7 +129,7 @@ export function createPlatformCapabilityRuntime(options: {
   return {
     discoverCapabilities: (
       filter?: Parameters<SpineWorkspace["registry"]["discover"]>[0]
-    ): RegisteredCapabilityDescriptor[] => client.registry.discover(filter),
+    ) => client.registry.discover(filter),
 
     invokeComponentCapability: async <T = unknown>(
       componentName: string,

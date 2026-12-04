@@ -1,4 +1,4 @@
-import type { TwinProfile, WorkflowDefinition, RoleBinding } from "../types.js";
+import type { TwinProfile, WorkflowDefinition, RoleBinding } from "../types";
 
 export const bookOfRecordsTwins: TwinProfile[] = [
   {

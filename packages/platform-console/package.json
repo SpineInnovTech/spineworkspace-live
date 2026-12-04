@@ -1,0 +1,25 @@
+{
+  "name": "@spineworkspace/platform-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless control-plane read model. Pure functions over committed inventories, with no runtime observation and no host assumption, so the Platform Console, Admin and any external console render the same facts from one contract.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "require": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,6 +1,8 @@
 # ADR-2026-11-27-01: Neon Auth is the canonical sign-in; `app.tenant_id` is the one tenant setting
 
-**Status:** Accepted
+**Status:** Accepted. **Partially superseded (2026-12-02):** decision 1 (Neon Auth is the canonical sign-in; Clerk
+superseded) is reversed for customer-facing sign-in by ADR-2026-12-02-04 — Clerk is canonical behind One Auth and Neon
+Auth is a transitional compatibility path until an approved migration. Decision 2 (`app.tenant_id`) stands.
 **Date:** 2026-11-27
 **Decider:** Founder, on 2026-11-27: "Neon Auth is canonical" and "use app.tenant_id".
 

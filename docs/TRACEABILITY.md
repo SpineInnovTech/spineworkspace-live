@@ -1,5 +1,40 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-12-02 Gateway handoff routes
+
+**Proven locally** for `POST /api/v1/auth/handoff/issue` and `POST /api/v1/auth/handoff/redeem`: the credential digest
+is derived from the bearer the Gateway verified (a body-supplied digest is ignored and provably cannot redeem), the
+destination allowlist is exact, `host`/`guest` sessions are refused, redemption is atomic and single-use, and
+revalidation fails closed — an unverifiable credential leaves the reference intact, a revalidation failure burns it.
+15 route tests, gateway typecheck clean, 1827 gateway tests pass. **Not implemented** for the estate: no credential
+establishment (the destination still receives no credential), no browser-cookie flow, no per-application entitlement
+source (`entitlement_source: "membership"`), migration 286 unapplied to any D1 database and no expiry cron. No
+deployment and no live Clerk acceptance. [Evidence](evidence/2026-12-02/gateway-handoff-routes.md)
+
+## 2026-12-02 Documentation build target; Platform Console freeze
+
+**Proven locally** for the Documentation application's independent release: a Worker config for
+`docs.spineworkspace.com`, an OpenNext config, build scripts, two Workers Builds bindings scoped to
+`apps/docs/**`, an owned release target and a release-plan entry — with `check-deployment-ownership`
+exiting 0, `frontend-targets` 5/5, the release plan 79/79 and `pnpm install --frozen-lockfile` passing.
+**Deliberately not done** for the Platform Console: ADR-2026-11-26-02 freezes its Worker while
+`platform.spineworkspace.com` is served by the Lovable console, so it keeps zero build bindings and the
+"seven of seven" objective is six of seven in source. **Not verified** for the live estate:
+`GET /workers/domains` answers 401 with the approved token, so host → Worker attachment is unread, and
+nothing was deployed, routed or built. [Evidence](evidence/2026-12-02/docs-build-target-and-platform-freeze.md)
+
+## 2026-12-02 Handoff credential binding and redemption revalidation
+
+**Proven locally** for the cross-application handoff contract: the reference is bound to the
+credential's SHA-256 at issue and must be presented at redemption, the destination's tenant is
+compared rather than assumed, and membership/entitlement are revalidated by a required
+trusted-authority callback that fails closed when it answers "no" or cannot answer. 25 tests pass in
+`packages/session`, including 4 that run the shipped 285/286 migrations against SQLite to prove
+one-winner concurrent redemption, the expiry guard, the sweep and replay refusal. **Not implemented**
+for the runtime: no Gateway route issues or redeems a handoff, there is no credential transport, and
+no D1 database was migrated — the launcher and destination session readers stay unconnected until a
+handoff can actually be redeemed end to end. [Evidence](evidence/2026-12-02/cross-app-handoff-binding-and-revalidation.md)
+
 ## 2026-12-02 Gateway release closure and estate-wide infrastructure context
 
 **Proven locally** for the two release-blocking Gateway type errors (typecheck 0 errors, 1798 tests

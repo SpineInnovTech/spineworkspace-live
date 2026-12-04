@@ -1,4 +1,4 @@
-import type { ViewDefinition } from "../types.js";
+import type { ViewDefinition } from "../types";
 
 export const brandstoreViews: ViewDefinition[] = [
   {

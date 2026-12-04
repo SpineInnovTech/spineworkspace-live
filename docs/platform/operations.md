@@ -110,6 +110,11 @@ verified terminal states.
 | operationId | Method | Path | Audience | Auth | Stability | Behavior | SDK |
 |---|---|---|---|---|---|---|---|
 | `capability_resolve` | POST | `/api/v1/workbench/capabilities/resolve` | workbench | bearer | stable | sync | `capability.resolve()` |
+| `unified_registry_discover` | POST | `/api/v1/registry/discover` | workbench | bearer | additive | sync | `registry.discover()` |
+| `unified_registry_invoke` | POST | `/api/v1/registry/{capabilityId}/invoke` | workbench | bearer | additive | sync | — |
+| `workspace_approval_queue` | GET | `/api/v1/govern/approvals` | workbench | bearer | additive | sync | `registry.invoke()` |
+| `onboarding_schema` | GET | `/api/v1/onboarding/schema` | workbench | bearer | additive | sync | — |
+| `onboarding_schema_apply` | POST | `/api/v1/onboarding/schema` | workbench | bearer | additive | sync | — |
 | `capability_prepare` | POST | `/api/v1/workbench/capabilities/{capabilityId}/invoke` | workbench | bearer | stable | async | `capability.prepare()` |
 | `capability_approve` | POST | `/api/v1/workbench/capability-plans/{planId}/approve` | workbench | bearer | stable | sync | `capability.approve()` |
 | `capability_cancel` | POST | `/api/v1/workbench/capability-plans/{planId}/cancel` | workbench | bearer | additive | sync | `capability.cancel()` |

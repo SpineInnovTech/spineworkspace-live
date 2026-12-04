@@ -1,15 +1,15 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { knowledgeManagementManifest } from "./manifest.js";
-import { knowledgeManagementViews } from "./views.js";
-import { knowledgeManagementEntities } from "./entities.js";
-import { knowledgeManagementKPIs } from "./kpis.js";
-import { knowledgeManagementSignals } from "./signals.js";
-import { knowledgeManagementCapabilities } from "./capabilities.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { knowledgeManagementManifest } from "./manifest";
+import { knowledgeManagementViews } from "./views";
+import { knowledgeManagementEntities } from "./entities";
+import { knowledgeManagementKPIs } from "./kpis";
+import { knowledgeManagementSignals } from "./signals";
+import { knowledgeManagementCapabilities } from "./capabilities";
 import {
   knowledgeManagementTwins,
   knowledgeManagementWorkflows,
   knowledgeManagementRoles,
-} from "./context.js";
+} from "./context";
 
 export const knowledgeManagementWorkbench: DomainWorkbenchDefinition = {
   manifest: knowledgeManagementManifest,

@@ -1,5 +1,185 @@
 # Changelog
 
+## 2026-12-04 — `apps/web` leaves in phases; its gate gets a step of its own
+
+- **Decision (founder):** `apps/web` moves to `SpineInnovTech/human-workbench`, where it is preserved as `legacy/web/`
+  (human-workbench PR #2). The domain repositories (`account-success`, `start-bloom-now`) are the live Workbenches.
+  The exit follows ADR-2026-11-12-03's order, because `apps/web` still serves the governed approval path, One Auth and
+  connector intake. The phases are in the Pure Platform plan.
+- **Bitbucket build 66** passed the first ten gates, including all 80 PostgreSQL storage proofs, then ran out of heap in
+  the `apps/web` typecheck. A cold `tsc --noEmit` of `apps/web` peaks at about 2.2 GB. Beside the PostgreSQL service, a
+  1x step leaves Node about 1.5 GB. `apps/web`'s gate now runs in its own parallel step, with no service and a 3 GB heap
+  ceiling. The platform gates keep PostgreSQL. No gate is removed, and both steps stay at 1x.
+- **The base's new Workbench adapter** (`packages/workbench-platform-adapter`) was missing from the lockfile and the
+  package ownership record. Both now include it.
+- Boundary: measured locally with pnpm 10.4.1; not yet run on a Bitbucket runner. Nothing is deleted or deployed.
+
+## 2026-12-04 — Bitbucket's required gates can pass again
+
+Every Bitbucket Pipelines run from build 52 to build 64 (2026-12-03) contained the broken lockfile and stopped in under a
+minute. Build 64's log shows the stop: `pnpm install --frozen-lockfile`. Pipelines stop at the first failing command,
+so five more failures were hidden behind the install. Each one had been on the base branch since 2026-12-02 or
+2026-12-03.
+
+- **Lockfile.** 047e1ba6 rewrote `pnpm-lock.yaml` with a different pnpm. pnpm 10.4.1, the version the pipeline
+  activates, rejected it with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. Regenerating it with 10.4.1 changed 19 lines. Most
+  are hash formats, but two resolutions change.
+  - vite 8.1.6, under vitest 4.1.9, now resolves its optional esbuild peer to 0.28.1 instead of 0.25.0, as the
+    existing `vite@8.1.6>esbuild` override requires.
+  - `packages/governance-ui`'s vitest 3.2.7 entry no longer lists esbuild 0.28.1 as a peer. That entry had been written
+    by hand in step 8a.
+
+  No package is added or removed, and no manifest changes. The ccb40a41 commit message says "no dependency versions";
+  this entry replaces that wording.
+- **Storage proofs had no database on Bitbucket.** The retired GitHub gate started a disposable PostgreSQL for
+  `check-runtime-boundaries.sh`; the Bitbucket step did not. It now starts the same pinned image with trust
+  authentication, which lives only for the step.
+- **Production lost its dead-letter producer.** c68618c1 added dead-letter intake consumers. It also removed
+  production's `DLQ_QUEUE` → `ops-dlq` producer, without stating a reason, while the normalizer still sends quarantined
+  messages to it. The binding is restored (configuration only; it applies at the next manual production upload). The
+  queue test now tells intake consumers apart from ordinary ones.
+- **Five applications were invisible to the build-binding check.** admin, agentic-home, spine-fabric, one-auth and docs
+  already followed the application rule (OpenNext build, TEST deploy, inactive production upload). They are now
+  registered with the check, which had been crashing on a `services/agentic-home` path.
+- **A development credential was undeclared.** `SPINE_DEV_ADMIN_PASSWORD` is now in `infra/secrets/registry.yaml`, as a
+  development-only value that production refuses.
+- Boundary: every gate was run locally, with pnpm 10.4.1 and PostgreSQL 16. None has run on a Bitbucket runner, and
+  `vault-check` needs the `INFISICAL_TOKEN` secured variable, which only Bitbucket has.
+
+## 2026-12-04 — The approval queue becomes a shared governance component (Pure Platform step 8a)
+
+- **One reader for every application.** The workspace approval queue's validation was private to the Console:
+  scope matching the asking workspace, at most 50 rows, one malformed row rejecting the whole reply, and a personal
+  plan keeping its Workbench reference only when that reference is valid. It now lives in
+  `@spineworkspace/contracts` as `parseApprovalQueue`, `parseApprovalQueueEntry` and `approvalQueueStateForStatus`,
+  next to `parseApprovalOutcome`.
+- **The first component moves into `@spineworkspace/governance-ui`.** `ApprovalQueuePanel` left the Console's
+  `/govern/approvals` page; it was moved, not copied. The host supplies the queue result, its own link component and
+  its review and Workbench destinations. The package reads no session and imports no framework router, so a domain
+  Workbench can embed the same slice (ADR-2026-12-02-03 decision 3).
+- **Members get an explanation instead of a 404.** The Console header already showed members an "Approvals" link that
+  led to a not-found page. They now see that owners and admins review the queue. The Gateway still refuses members
+  (403 `workspace_approval_read_forbidden`), which conflicts with ADR-2026-12-02-01 decision 6. That conflict is
+  recorded in the plan for a founder decision and is not resolved silently.
+- **Found, not fixed here:** the public SDK's `GovernanceClient` calls `/api/v1/governance/approvals`, `/approve`,
+  `/reject` and `/policies`. The Gateway serves none of these, and nothing in this repository calls the client. The
+  real operations are `/api/v1/govern/approvals*`. Correcting a published client is a versioned SDK change (step 8b).
+- Proof:
+  - `packages/contracts`: `npx vitest run` passes 188/188, including 3 new queue cases; `tsc --noEmit` is clean.
+  - `packages/governance-ui`: `npx vitest run` passes 5/5; `tsc --noEmit` is clean.
+  - `apps/platform`: the approval queue, board and route suites pass 136/136, with a new member case; `tsc --noEmit`
+    is clean.
+  - `node --test scripts/packages/experience-packages.test.mjs` passes 3/3.
+- Boundary: no deployment and no Gateway change.
+
+## 2026-12-02 — Human Workbench renderable for all thirteen domains
+
+- **Three domains had no definition at all.** People & Talent (D11), Legal & Compliance (D12) and Platform &
+  Administration (D13) were named in `DOMAIN_IDENTITIES` but absent from `@spineworkspace/workbenches`, so no
+  Workbench could be rendered for them. Each now declares a manifest, two views, two entities, three KPIs, a signal,
+  capabilities, roles, a Twin and a workflow.
+- **One renderer instead of thirteen screens.** `apps/workbench` now resolves the domain from the host to the canonical
+  `DomainAppId` (D01–D13) and renders the registry's definition: views, entities and KPIs on the home, and a per-view
+  page that lays out the entity's columns. `cs` and `account-success` resolve to the same domain, `customer-success`,
+  because they are two hostnames, not two domains.
+- **No invented data.** Every region renders `not observed` until a verified session exists; the view page shows columns
+  with a signed-out row rather than an empty table that looks broken.
+- **The registry's real gap is now measurable.** Ten of the thirteen definitions carry views whose entity is never
+  declared — executive alone points at `company`, `strategy`, `investor`, `board`, `team`, `project`, `partner` while
+  declaring two entities. That debt is frozen in `domains.test.ts` as an exact per-domain list, so it can shrink but
+  never grow; People, Legal and Platform & Administration start clean.
+- Proof:
+  - `cd apps/workbench && npx vitest run src/lib` — 15/15 pass, including D01–D13 ordering, host round-trip for all
+    thirteen, and the undeclared-entity ratchet;
+  - `pnpm --filter @spineworkspace/workbenches exec tsc --noEmit` — clean;
+  - `apps/workbench` `tsc --noEmit` — one pre-existing error in `src/app/layout.tsx` (React types 19 vs the 18 that
+    `design-system` resolves), the same defect that stops the spine-fabric build and marketing typecheck.
+- Boundary: no deployment, no host attachment, no session. The Workbench still shows nothing but structure; the React
+  types conflict is untouched and is the single blocker for a clean build.
+- Trace: SPINE-DEV-PROFILE → SPINE-SCHEMA
+- Evidence: docs/evidence/2026-12-02/adaptive-estate-and-gateway-closure.md
+
+## 2026-12-02 — Gateway handoff issue and redeem routes
+
+- **Two routes, one contract.** `POST /api/v1/auth/handoff/issue` and `POST /api/v1/auth/handoff/redeem` sit in the
+  Gateway's authenticated block and delegate to `@spineworkspace/session`, which gains a workspace dependency here.
+  `GET /api/v1/workbench/actor` and `GET /api/v1/entry` were reused, not reimplemented.
+- **The digest is derived from the verified credential.** `deriveHandoffCredential()` reads the bearer the Gateway
+  checked, decodes `exp`, and computes the SHA-256 binding. A digest in the body is ignored, and a test issues with a
+  body offering a different digest to prove that wrong digest cannot redeem (`credential-binding-mismatch`).
+- **Revalidation is explicit and fails closed.** Redeem re-reads the actor, refuses `host`/`guest`, and checks the
+  destination entitlement only when a source is configured — otherwise it labels the response
+  `entitlement_source: "membership"`. A source that throws or returns null is `503`, never a pass.
+- **Ordering is proven, not assumed.** An unverifiable credential returns `401` and leaves the reference intact; a
+  revalidation failure returns `503` and burns it; a replay is `400 not-found`.
+- Proof:
+  - `cd services/gateway && npx vitest run src/auth-handoff.test.ts` — 15/15;
+  - `cd services/gateway && npx tsc --noEmit` — 0 errors;
+  - `cd services/gateway && npx vitest run` — 1827 passed, 5 skipped, 11 todo, 161 files;
+  - `cd packages/session && npx vitest run` — 25/25 unchanged.
+- Boundary: no credential establishment (the destination still gets no credential), no browser-cookie flow (both routes
+  need a verifiable bearer), no entitlement source wired, migration 286 not applied to any D1 database, no expiry cron,
+  no deployment and no live Clerk acceptance.
+- Trace: SPINE-SEC → SPINE-OPS
+- Evidence: docs/evidence/2026-12-02/gateway-handoff-routes.md
+
+## 2026-12-02 — Documentation registered as an independent build target; Platform Console stays frozen
+
+- **Documentation is now a real Workers Builds target.** `apps/docs` gains a `wrangler.jsonc`
+  (`spineworkspace-docs` on `docs.spineworkspace.com`, `spineworkspace-docs-test` with no route), an
+  OpenNext config, `build:cf:test` / `build:cf:prod`, the `@opennextjs/cloudflare` and `wrangler`
+  devDeps every OpenNext unit declares, two build bindings scoped to `apps/docs/**`, an owned
+  `releaseTarget: true` unit, and a `docs` entry in the release plan's `SERVICES`. Bindings go 68 → 70.
+- **Platform Console is deliberately not registered.** Its unit is `releaseTarget: false` under
+  ADR-2026-11-26-02 because `platform.spineworkspace.com` is served by the Lovable console on the same
+  Worker. A Workers Builds binding would upload a competing artifact on every `main` push. The "7/7"
+  objective is 6/7 in source with the seventh blocked on retiring that console.
+- **The lockfile was already stale on `main`.** `pnpm install --lockfile-only` on a clean `HEAD`
+  changes 197/12 lines before any of these edits; the committed regeneration is 276/13, so ~80 lines
+  are the docs devDeps and the rest is pre-existing drift. `pnpm install --frozen-lockfile` passes.
+- Proof:
+  - `node scripts/validate/check-deployment-ownership.mjs` — exit 0;
+  - `node --test scripts/release/frontend-targets.test.mjs` — 5/5;
+  - `node --test scripts/release/circleci-release-plan.test.mjs` — 79/79;
+  - `pnpm install --frozen-lockfile` — exit 0 (4.1 s);
+  - `pnpm --filter @spineworkspace/docs exec opennextjs-cloudflare --version` — 1.20.14;
+  - `pnpm --filter @spineworkspace/docs build` — Next build passes (20 static routes plus one dynamic);
+  - `pnpm --filter @spineworkspace/docs build:cf:test` — `Worker saved in .open-next/worker.js` (2,278 bytes);
+  - `node scripts/validate/check-evidence.mjs` — clean.
+- Boundary: nothing deployed, no route or DNS changed, no build executed — only the tool resolves for
+  docs. `GET /workers/domains` returns 401 with the approved token, so host → Worker attachment was
+  not verified; HTTP status on the ten hosts identifies no owner. `check-cloudflare-build-bindings.mjs`
+  exits 1 on a pre-existing defect that reproduces with these changes stashed.
+- Trace: SPINE-OPS → SPINE-DEV-PROFILE
+- Evidence: docs/evidence/2026-12-02/docs-build-target-and-platform-freeze.md
+
+## 2026-12-02 — Handoff references are bound to a credential and revalidated at redemption
+
+- **The reference is bound to the credential.** `packages/session/src/handoff.ts` now carries
+  `credentialBinding` (SHA-256 hex) on the record, requires it at issue, and requires the destination
+  to present the same digest at redemption. A valid reference plus a cookie for a different
+  credential is refused `credential-binding-mismatch`, and the attempt consumes the reference rather
+  than leaving it as a probe.
+- **Redemption revalidates membership and entitlement.** `redeemHandoff` requires a trusted-authority
+  callback; `revoked-membership`, `missing-entitlement` and `credential-invalid` refuse, an answer
+  that is not an affirmation is `unavailable`, and an authority that throws is `unavailable` too.
+  The reference is consumed before revalidation, so a failed or unreachable authority burns it.
+- **Tenant is checked, not assumed.** Redemption must present the destination's own verified tenant;
+  a mismatch is `wrong-tenant`.
+- **Migration 286** adds `credential_binding` forward-only (`DEFAULT ''`), because 285 may already be
+  applied. An empty binding never matches a digest, so a pre-286 row is unredeemable rather than
+  accepted. `purgeExpired(now)` sweeps unredeemable rows without a new Worker or cron.
+- Proof:
+  - `cd packages/session && npx vitest run` — 25/25, 3 files;
+  - `src/handoff.test.ts` — 16/16, including binding mismatch, cross-tenant, revoked membership, missing entitlement and unavailable authority;
+  - `src/handoff.d1.test.ts` — 4/4 against SQLite with the shipped 285/286 migrations: one-winner concurrent redemption, expiry guard, sweep, replay refusal;
+  - `npx tsc --noEmit` in `packages/session` — clean.
+- Boundary: no Gateway route issues or redeems a handoff, no credential transport, no live Clerk
+  acceptance and no D1 database was migrated. Migration 286 is a file, not an applied change. The
+  launcher and destination session readers remain unconnected by design.
+- Trace: SPINE-SEC → SPINE-OPS
+- Evidence: docs/evidence/2026-12-02/cross-app-handoff-binding-and-revalidation.md
+
 ## 2026-12-02 — Netlify apps/web environment
 
 - **The Netlify site now builds the Workbench.** `spineworkspace-live` uses `apps/web` as its
@@ -341,6 +521,67 @@
 - Boundary: Pool registration names, a test and docs; no deploy, secret or DNS change.
 - Trace: SPINE-MCP → SPINE-INTEGRATIONS
 - Evidence: services/mcp-pool/README.md
+
+## 2026-11-27 — Claude sessions continue on OpenRouter at the usage limit; Claude apps share one memory
+
+- New Claude plugin `iw-fallback` (`plugins/iw-fallback`): Claude Code on OpenRouter model routing instead
+  of Claude models, for any session or the same session after Claude's usage limit.
+  - Founder decision: model routing by default, not always Claude models, with the choice left to the user:
+    `IW_MODEL=<any OpenRouter id>`, `IW_MODEL=ask` (menu at launch), or `/model` in the session. Plain
+    `claude` stays native Claude.
+  - Every Claude Code tier is redirected (opus and subagents → `openrouter/auto-code`, sonnet →
+    `openrouter/pareto-code`, haiku and background tasks → `deepseek/deepseek-v4.1-flash-1017`, fable →
+    `openrouter/free`) and named for what it is in `/model`. Verified live: a routed session asking for the
+    `sonnet` tier used only `openrouter/free` on this credit-less account, and no Claude model.
+  - Its `StopFailure` hook shows the exact resume command, with the session ID, when Claude stops on the
+    5-hour or weekly limit. Both were tested against real Claude Code with a simulated limit.
+  - `scripts/claude-on-openrouter --continue` (or `--resume <id>`) reopens the session on OpenRouter's coding
+    router `openrouter/auto-code`. While the account has no credits it uses `openrouter/free`, says so,
+    and reports the free requests left (50 a day until $10 of credits are bought). When those are used up
+    it stops without starting Claude Code. `:batch` models cannot serve a
+    session (OpenRouter answers 404 on the chat and messages endpoints).
+  - Tested live: a session started on Claude kept its context after resuming on OpenRouter, and fixed a
+    bug with Claude Code's tools.
+  - Evidence: `docs/evidence/2026-11-27/claude-continuity-fallback.md`.
+- New Claude plugin `iw-continuity` (`plugins/iw-continuity`). The repository root is now a Claude plugin
+  marketplace, `spine-network` (`.claude-plugin/marketplace.json`), alongside the `spine-network` product plugin.
+- Continuity across claude.ai, Claude desktop, Cowork and Claude Code uses one Supermemory namespace,
+  `integratewise`. Supermemory's official Claude Code plugin and connector and Hermes's Supermemory
+  memory provider do recall and capture; the plugin aligns them on one namespace and writes no memory
+  code of its own.
+- `continuity` skill: load what is known at the start; newer decisions supersede older ones; save a
+  handoff card (objective, decisions, state, next move, references) at milestones.
+- Nous Hermes gateway: an MCP server with two tools, `hermes_ask` and `hermes_status`, that forwards work
+  to the Hermes Agent API server (`POST /v1/responses`, one Hermes conversation per workstream).
+  - Runs over stdio inside the plugin for Claude Code and Claude desktop.
+  - Runs as a Cloudflare Worker template for claude.ai web and mobile; the Worker is not deployed.
+- `nous-hermes` skill: when to delegate to Hermes, how to write a self-contained request, and to confirm
+  outward-facing actions first.
+- Proof: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`
+  passes 33/33, including the stdio server run end to end against a local Hermes-shaped API. Live fallback
+  runs: `docs/evidence/2026-11-27/claude-continuity-fallback.md`. `claude plugin validate` passes for the plugin
+  and the marketplace. Claude Code starts the plugin's MCP server (`claude mcp list`: connected).
+  `wrangler deploy --dry-run` bundles the Worker (13 KiB).
+- Trace: SPINE-OPS
+- Boundary: nothing deployed, uploaded or connected. Paid OpenRouter models and routers (402 without
+  credits), Hugging Face inference and the Hermes gateway against a live Hermes are not tested; how the
+  interactive terminal shows the hook's message was not observed. The Hermes Cloud agent's address is behind Nous
+  sign-in, so the gateway needs a self-hosted Hermes. Supermemory accepted one handoff card; reading it back
+  is not verified. Connector setup and the account upload are founder steps (`plugins/iw-continuity/README.md`).
+## 2026-12-01 — Headless platform: unified MCP registry Gateway + SDK registry client (Wave 2)
+
+- **Gateway** exposes `POST /api/v1/registry/discover` and `POST /api/v1/registry/{capabilityId}/invoke` backed by `UnifiedMcpRegistry`, with role normalization and governed-cap 409 `governed_prepare_required`.
+- **SDK** `registry.discover()` calls the Gateway discover route with catalog fallback; `registry.invoke()` wires read-class capabilities, Govern approval queue listing, and explicit errors for unknown IDs instead of blind `capability.prepare()`.
+- **Capability catalog** adds `actor.session.get`, `workspace.discovery.get`, and `projection.profile.get` registry entries.
+- **Platform contract** adds schemas, verification, onboarding schema operations, and operations doc rows for the new routes.
+
+Proof: `pnpm --filter @spineworkspace/sdk test` — 90/90 pass  
+Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/unified-registry-gateway.test.ts` — 4/4 pass  
+Proof: `node scripts/validate/check-platform-contract.mjs` — passed  
+
+Boundary: local implementation and contract gate; no production deploy or hosted readback.  
+Trace: SPINE-CAP, SPINE-ECO  
+Evidence: docs/evidence/2026-12-01/headless-unified-registry-wave2.md
 
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 

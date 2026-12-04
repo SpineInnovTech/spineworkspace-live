@@ -61,8 +61,11 @@ test("targets without an app directory or config are reported, not dropped", () 
   const present = targetsPresent(fs, ROOT);
   const missing = missingTargets(fs, ROOT);
   assert.equal(new Set([...present, ...missing]).size, FRONTEND_ORDER.length);
-  for (const target of ["marketing", "web", "platform", "admin", "agentic-home", "spine-fabric"]) {
+  for (const target of FRONTEND_ORDER) {
     assert.ok(present.includes(target), target + " should be present");
   }
-  assert.ok(missing.includes("one-auth"), "one-auth has no app directory yet and must be reported");
+  // Every target now carries an app directory and a Worker config. `platform`
+  // stays registered but unreleasable: ADR-2026-11-26-02 freezes its Worker until
+  // platform.spineworkspace.com stops being served by the Lovable console.
+  assert.deepEqual(missing, [], "no target is missing an app dir or wrangler config");
 });

@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { accountSuccessManifest } from "./manifest.js";
-import { accountSuccessViews } from "./views.js";
-import { accountSuccessEntities } from "./entities.js";
-import { accountSuccessKPIs } from "./kpis.js";
-import { accountSuccessSignals } from "./signals.js";
-import { accountSuccessCapabilities } from "./capabilities.js";
-import { accountSuccessTwins, accountSuccessWorkflows, accountSuccessRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { accountSuccessManifest } from "./manifest";
+import { accountSuccessViews } from "./views";
+import { accountSuccessEntities } from "./entities";
+import { accountSuccessKPIs } from "./kpis";
+import { accountSuccessSignals } from "./signals";
+import { accountSuccessCapabilities } from "./capabilities";
+import { accountSuccessTwins, accountSuccessWorkflows, accountSuccessRoles } from "./context";
 
 export const accountSuccessWorkbench: DomainWorkbenchDefinition = {
   manifest: accountSuccessManifest,

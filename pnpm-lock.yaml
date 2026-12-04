@@ -407,6 +407,9 @@ importers:
         specifier: 1.3.3
         version: 1.3.3
     devDependencies:
+      '@opennextjs/cloudflare':
+        specifier: ^1.3.0
+        version: 1.20.14(encoding@0.1.14)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@20.19.37)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(wrangler@4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@20.19.37))
       '@types/node':
         specifier: ^20
         version: 20.19.37
@@ -419,6 +422,9 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
+      wrangler:
+        specifier: ^4.76.0
+        version: 4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@20.19.37)
 
   apps/marketing:
     dependencies:
@@ -511,6 +517,43 @@ importers:
         specifier: 4.134.0
         version: 4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@24.12.0)
 
+  apps/one-auth:
+    dependencies:
+      '@spineworkspace/session':
+        specifier: workspace:*
+        version: link:../../packages/session
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react:
+        specifier: 19.2.0
+        version: 19.2.0
+      react-dom:
+        specifier: 19.2.0
+        version: 19.2.0(react@19.2.0)
+    devDependencies:
+      '@opennextjs/cloudflare':
+        specifier: ^1.3.0
+        version: 1.20.14(encoding@0.1.14)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(wrangler@4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@22.20.2))
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.2
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@22.20.2)(jsdom@26.1.0)(vite@8.1.6(@types/node@22.20.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1))
+      wrangler:
+        specifier: ^4.76.0
+        version: 4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@22.20.2)
+
   apps/platform:
     dependencies:
       '@nangohq/frontend':
@@ -534,12 +577,18 @@ importers:
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
+      '@spineworkspace/governance-ui':
+        specifier: workspace:*
+        version: link:../../packages/governance-ui
       '@spineworkspace/model-gateway':
         specifier: workspace:*
         version: link:../../packages/model-gateway
       '@spineworkspace/omni-router':
         specifier: workspace:*
         version: link:../../packages/omni-router
+      '@spineworkspace/platform-console':
+        specifier: workspace:*
+        version: link:../../packages/platform-console
       '@spineworkspace/projection-contracts':
         specifier: workspace:*
         version: link:../../packages/projection-contracts
@@ -963,6 +1012,9 @@ importers:
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@spineworkspace/workbenches':
         specifier: workspace:*
         version: link:../../packages/workbenches
@@ -1685,6 +1737,9 @@ importers:
 
   packages/governance-ui:
     dependencies:
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../design-system
@@ -1695,12 +1750,21 @@ importers:
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
       react:
         specifier: 'catalog:'
         version: 19.2.8
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.2.8(react@19.2.8)
       typescript:
         specifier: 5.8.3
         version: 5.8.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
 
   packages/handoff-adapters:
     dependencies:
@@ -2007,6 +2071,15 @@ importers:
         specifier: ^5.4.0
         version: 5.9.3
 
+  packages/platform-console:
+    devDependencies:
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
+
   packages/platform-mfe:
     dependencies:
       '@spineworkspace/auth':
@@ -2148,6 +2221,9 @@ importers:
 
   packages/sdk:
     devDependencies:
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../capability
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(@swc/core@1.15.18(@swc/helpers@0.5.23))(jiti@2.7.0)(postcss@8.5.28)(tsx@4.23.1)(typescript@5.9.3)(yaml@2.9.1)
@@ -2398,6 +2474,15 @@ importers:
       '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../contracts
+    devDependencies:
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
+
+  packages/workbench-platform-adapter:
     devDependencies:
       typescript:
         specifier: 5.8.3
@@ -2823,6 +2908,9 @@ importers:
       '@spineworkspace/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@spineworkspace/session':
+        specifier: workspace:*
+        version: link:../../packages/session
       '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -12730,6 +12818,11 @@ packages:
       '@types/react':
         optional: true
 
+  react-dom@19.2.0:
+    resolution: {integrity: sha512-UlbRu4cAiGaIewkPyiRGJk0imDN2T3JjieT6spoL2UeSf5od4n5LB/mQ4ejmxhCFT1tYe8IvaFulzynWovsEFQ==}
+    peerDependencies:
+      react: ^19.2.0
+
   react-dom@19.2.8:
     resolution: {integrity: sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==}
     peerDependencies:
@@ -12823,6 +12916,10 @@ packages:
     peerDependencies:
       react: '>=16.6.0'
       react-dom: '>=16.6.0'
+
+  react@19.2.0:
+    resolution: {integrity: sha512-tmbWg6W31tQLeB5cdIBOicJDJRR2KzXsV7uSK9iNfLWQ5bIZfxuPEHp7M8wiHyHnn0DD1i7w3Zmin0FtkrwoCQ==}
+    engines: {node: '>=0.10.0'}
 
   react@19.2.8:
     resolution: {integrity: sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==}
@@ -16825,6 +16922,29 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@opennextjs/aws@4.1.13(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@20.19.37)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))':
+    dependencies:
+      '@ast-grep/napi': 0.45.3
+      '@aws-sdk/client-cloudfront': 3.984.0
+      '@aws-sdk/client-dynamodb': 3.984.0
+      '@aws-sdk/client-lambda': 3.984.0
+      '@aws-sdk/client-s3': 3.984.0
+      '@aws-sdk/client-sqs': 3.984.0
+      '@node-minify/core': 9.0.2
+      '@node-minify/terser': 9.0.1
+      '@tsconfig/node18': 18.2.7
+      aws4fetch: 1.0.20
+      chalk: 5.6.2
+      cookie: 1.1.1
+      esbuild: 0.25.0
+      express: 5.3.0
+      next: 16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@20.19.37)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      path-to-regexp: 6.3.0
+      urlpattern-polyfill: 10.1.0
+      yaml: 2.9.1
+    transitivePeerDependencies:
+      - supports-color
+
   '@opennextjs/aws@4.1.13(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))':
     dependencies:
       '@ast-grep/napi': 0.45.3
@@ -16842,6 +16962,29 @@ snapshots:
       esbuild: 0.25.0
       express: 5.3.0
       next: 16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      path-to-regexp: 6.3.0
+      urlpattern-polyfill: 10.1.0
+      yaml: 2.9.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@opennextjs/aws@4.1.13(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))':
+    dependencies:
+      '@ast-grep/napi': 0.45.3
+      '@aws-sdk/client-cloudfront': 3.984.0
+      '@aws-sdk/client-dynamodb': 3.984.0
+      '@aws-sdk/client-lambda': 3.984.0
+      '@aws-sdk/client-s3': 3.984.0
+      '@aws-sdk/client-sqs': 3.984.0
+      '@node-minify/core': 9.0.2
+      '@node-minify/terser': 9.0.1
+      '@tsconfig/node18': 18.2.7
+      aws4fetch: 1.0.20
+      chalk: 5.6.2
+      cookie: 1.1.1
+      esbuild: 0.25.0
+      express: 5.3.0
+      next: 16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       path-to-regexp: 6.3.0
       urlpattern-polyfill: 10.1.0
       yaml: 2.9.1
@@ -16890,6 +17033,25 @@ snapshots:
       - encoding
       - supports-color
 
+  '@opennextjs/cloudflare@1.20.14(encoding@0.1.14)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@20.19.37)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(wrangler@4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@20.19.37))':
+    dependencies:
+      '@ast-grep/napi': 0.45.3
+      '@dotenvx/dotenvx': 2.38.2
+      '@opennextjs/aws': 4.1.13(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@20.19.37)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
+      ci-info: 4.4.0
+      cloudflare: 4.5.0(encoding@0.1.14)
+      comment-json: 4.6.2
+      enquirer: 2.4.1
+      glob: 13.0.6
+      next: 16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@20.19.37)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      ts-tqdm: 0.8.6
+      wrangler: 4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@20.19.37)
+      yargs: 18.2.0
+    transitivePeerDependencies:
+      - diff
+      - encoding
+      - supports-color
+
   '@opennextjs/cloudflare@1.20.14(encoding@0.1.14)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(wrangler@4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@22.19.15))':
     dependencies:
       '@ast-grep/napi': 0.45.3
@@ -16903,6 +17065,25 @@ snapshots:
       next: 16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       ts-tqdm: 0.8.6
       wrangler: 4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@22.19.15)
+      yargs: 18.2.0
+    transitivePeerDependencies:
+      - diff
+      - encoding
+      - supports-color
+
+  '@opennextjs/cloudflare@1.20.14(encoding@0.1.14)(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(wrangler@4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@22.20.2))':
+    dependencies:
+      '@ast-grep/napi': 0.45.3
+      '@dotenvx/dotenvx': 2.38.2
+      '@opennextjs/aws': 4.1.13(next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))
+      ci-info: 4.4.0
+      cloudflare: 4.5.0(encoding@0.1.14)
+      comment-json: 4.6.2
+      enquirer: 2.4.1
+      glob: 13.0.6
+      next: 16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      ts-tqdm: 0.8.6
+      wrangler: 4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@22.20.2)
       yargs: 18.2.0
     transitivePeerDependencies:
       - diff
@@ -20252,6 +20433,14 @@ snapshots:
     optionalDependencies:
       vite: 8.1.6(@types/node@20.19.37)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
 
+  '@vitest/mocker@4.1.11(vite@8.1.6(@types/node@22.20.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1))':
+    dependencies:
+      '@vitest/spy': 4.1.11
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      vite: 8.1.6(@types/node@22.20.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
+
   '@vitest/mocker@4.1.11(vite@8.1.6(@types/node@25.9.6)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.11
@@ -23584,6 +23773,19 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
+  miniflare@5.20260917.0-alpha(@types/node@20.19.37):
+    dependencies:
+      '@cspotcode/source-map-support': 0.8.1
+      sharp: 0.35.5(@types/node@20.19.37)
+      undici: 7.30.1
+      workerd: 1.20260917.1
+      ws: 8.21.1
+      youch: 4.1.0-beta.10
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - utf-8-validate
+
   miniflare@5.20260917.0-alpha(@types/node@22.19.15):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
@@ -23843,7 +24045,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      styled-jsx: 5.1.6(@babel/core@7.29.0)(react@19.2.8)
+      styled-jsx: 5.1.6(react@19.2.8)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.4.6
       '@next/swc-darwin-x64': 16.4.6
@@ -23870,7 +24072,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      styled-jsx: 5.1.6(@babel/core@7.29.0)(react@19.2.8)
+      styled-jsx: 5.1.6(react@19.2.8)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.4.6
       '@next/swc-darwin-x64': 16.4.6
@@ -23888,6 +24090,33 @@ snapshots:
       - '@types/node'
       - babel-plugin-macros
 
+  next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+    dependencies:
+      '@next/env': 16.4.6
+      '@swc/helpers': 0.5.23
+      baseline-browser-mapping: 2.11.32
+      caniuse-lite: 1.0.30001819
+      postcss: 8.5.23
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      styled-jsx: 5.1.6(react@19.2.0)
+    optionalDependencies:
+      '@next/swc-darwin-arm64': 16.4.6
+      '@next/swc-darwin-x64': 16.4.6
+      '@next/swc-linux-arm64-gnu': 16.4.6
+      '@next/swc-linux-arm64-musl': 16.4.6
+      '@next/swc-linux-x64-gnu': 16.4.6
+      '@next/swc-linux-x64-musl': 16.4.6
+      '@next/swc-win32-arm64-msvc': 16.4.6
+      '@next/swc-win32-x64-msvc': 16.4.6
+      '@opentelemetry/api': 1.9.0
+      '@playwright/test': 1.58.2
+      sharp: 0.35.5(@types/node@22.20.2)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@types/node'
+      - babel-plugin-macros
+
   next@16.4.6(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.20.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       '@next/env': 16.4.6
@@ -23897,7 +24126,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      styled-jsx: 5.1.6(@babel/core@7.29.0)(react@19.2.8)
+      styled-jsx: 5.1.6(react@19.2.8)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.4.6
       '@next/swc-darwin-x64': 16.4.6
@@ -23924,7 +24153,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      styled-jsx: 5.1.6(@babel/core@7.29.0)(react@19.2.8)
+      styled-jsx: 5.1.6(react@19.2.8)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.4.6
       '@next/swc-darwin-x64': 16.4.6
@@ -24600,6 +24829,11 @@ snapshots:
       '@types/node': 22.19.15
       '@types/react': 19.3.3
 
+  react-dom@19.2.0(react@19.2.0):
+    dependencies:
+      react: 19.2.0
+      scheduler: 0.27.0
+
   react-dom@19.2.8(react@19.2.8):
     dependencies:
       react: 19.2.8
@@ -24701,6 +24935,8 @@ snapshots:
       prop-types: 15.8.1
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
+
+  react@19.2.0: {}
 
   react@19.2.8: {}
 
@@ -25138,7 +25374,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 20.19.37
-    optional: true
 
   sharp@0.35.5(@types/node@22.19.15):
     dependencies:
@@ -25571,6 +25806,16 @@ snapshots:
       react: 19.2.8
     optionalDependencies:
       '@babel/core': 7.29.0
+
+  styled-jsx@5.1.6(react@19.2.0):
+    dependencies:
+      client-only: 0.0.1
+      react: 19.2.0
+
+  styled-jsx@5.1.6(react@19.2.8):
+    dependencies:
+      client-only: 0.0.1
+      react: 19.2.8
 
   subarg@1.0.0:
     dependencies:
@@ -26498,6 +26743,22 @@ snapshots:
       tsx: 4.23.1
       yaml: 2.9.1
 
+  vite@8.1.6(@types/node@22.20.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.28
+      rolldown: 1.1.8
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 22.20.2
+      esbuild: 0.28.1
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      terser: 5.46.0
+      tsx: 4.23.1
+      yaml: 2.9.1
+
   vite@8.1.6(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.33.0
@@ -26865,6 +27126,35 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
+  vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@22.20.2)(jsdom@26.1.0)(vite@8.1.6(@types/node@22.20.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)):
+    dependencies:
+      '@vitest/expect': 4.1.11
+      '@vitest/mocker': 4.1.11(vite@8.1.6(@types/node@22.20.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1))
+      '@vitest/pretty-format': 4.1.11
+      '@vitest/runner': 4.1.11
+      '@vitest/snapshot': 4.1.11
+      '@vitest/spy': 4.1.11
+      '@vitest/utils': 4.1.11
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 0.30.21
+      obug: 2.2.1
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      std-env: 4.2.0
+      tinybench: 2.9.0
+      tinyexec: 1.3.1
+      tinyglobby: 0.2.17
+      tinyrainbow: 3.1.1
+      vite: 8.1.6(@types/node@22.20.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@opentelemetry/api': 1.9.0
+      '@types/node': 22.20.2
+      jsdom: 26.1.0
+    transitivePeerDependencies:
+      - msw
+
   vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.9.6)(jsdom@26.1.0)(vite@8.1.6(@types/node@25.9.6)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.11
@@ -27181,6 +27471,24 @@ snapshots:
       '@cloudflare/workerd-linux-64': 1.20260917.1
       '@cloudflare/workerd-linux-arm64': 1.20260917.1
       '@cloudflare/workerd-windows-64': 1.20260917.1
+
+  wrangler@4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@20.19.37):
+    dependencies:
+      '@cloudflare/kv-asset-handler': 0.5.0
+      '@cloudflare/unenv-preset': 2.16.1(unenv@2.0.0-rc.24)(workerd@1.20260917.1)
+      blake3-wasm: 2.1.5
+      esbuild: 0.28.1
+      miniflare: 5.20260917.0-alpha(@types/node@20.19.37)
+      path-to-regexp: 6.3.0
+      unenv: 2.0.0-rc.24
+      workerd: 1.20260917.1
+    optionalDependencies:
+      '@cloudflare/workers-types': 4.20260702.1
+      fsevents: 2.3.3
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - utf-8-validate
 
   wrangler@4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@22.19.15):
     dependencies:

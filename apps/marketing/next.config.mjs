@@ -40,12 +40,6 @@ const nextConfig = {
     NEXT_PUBLIC_CONTACT_FORM_ACTION: resolveContactFormAction(),
     SPINE_INNOVTECH_CANONICAL_LIVE: process.env.SPINE_INNOVTECH_CANONICAL_LIVE ?? "true",
   },
-  webpack: (config) => {
-    config.resolve.extensionAlias = {
-      ".js": [".ts", ".tsx", ".js"],
-    };
-    return config;
-  },
   async rewrites() {
     return vercelServices ? [{ source: "/_marketing/:path*", destination: "/:path*" }] : [];
   },

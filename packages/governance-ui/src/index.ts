@@ -10,5 +10,12 @@
 export const EXPERIENCE_PACKAGE = {
   name: "@spineworkspace/governance-ui",
   extractsFrom: "apps/platform",
-  status: "boundary" as const,
+  status: "extracting" as const,
 };
+
+/** Moved from apps/platform `/govern/approvals` (2026-12-04). */
+export {
+  ApprovalQueuePanel,
+  type ApprovalQueuePanelProps,
+  type ApprovalQueueView,
+} from "./approval-queue-panel";
