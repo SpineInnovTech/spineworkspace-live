@@ -3,6 +3,18 @@
 Date: 2026-12-02. Status: plan, approved by the founder; work on branch `claude/pure-platform` from `main`.
 No deploys, DNS or production configuration changes without the founder's approval.
 
+**Amended 2026-12-04 — read these first; they override the text below where they conflict:**
+
+- **Identity:** Clerk is the canonical One Auth authority (ADR-2026-12-02-04, founder ruling 2026-12-02). It
+  supersedes founder decision 1 of ADR-2026-12-02-02 ("One Auth stays on Neon Auth"). Neon Auth is a transitional
+  compatibility path; Gateway verification and One Access authorization do not move. Step 11 is amended accordingly.
+- **Console:** decision 1 below is now carried by ADR-2026-12-03-01 (PROPOSED): `apps/platform` is the canonical
+  Console, the served Lovable console is reconciled into it per surface, and `apps/platform` stays frozen as a release
+  target until that ADR is accepted. Step 7 follows that reconciliation (`docs/operations/console-reconciliation.md`),
+  not a fresh port of every UX Pilot screen.
+- **Source:** Bitbucket `iworg/spineworkspace-live` is the canonical remote and Bitbucket Pipelines the release
+  authority. The newest work is on `feat/verification-attestations`, mirrored to GitHub.
+
 ## Boundary
 
 | Repository | Role | This plan |
@@ -74,7 +86,7 @@ is a port of its UX Pilot design of record.
 | 8 | Shared governance | Approval queue, decision card and audit trail as shared components over the Gateway's governance operations, shown in every customer application for its scope. |
 | 9 | Agentic Home | Twin, agents, models, conversations from its UX Pilot screens. |
 | 10 | Domain packages | Extend `DomainProductManifest` with applications, marketing, commercial and skills; publish the Account Success package through `spine-marketplace`; Marketing reads published packages. |
-| 11 | One Auth | `apps/web` becomes `apps/one-auth` (Neon Auth); entitlement-aware routing; authentication wired into every application. |
+| 11 | One Auth | `apps/web` becomes `apps/one-auth` on Clerk (ADR-2026-12-02-04; Neon Auth stays a transitional compatibility path until an approved migration); entitlement-aware routing; authentication wired into every application through `packages/session`. |
 | 12 | Deployment ownership | Workers, hosts and ownership entries for `apps/spine-fabric`, `apps/one-auth`, `apps/agentic-home`, `apps/admin`; the Lovable app off the Console Worker. Founder approval before any deploy or DNS change. |
 | 13 | Account Success proof | Marketing → One Auth → entitlement → the four applications, with the frozen Account Success Workbench linked read-only; then Business Operations. |
 
