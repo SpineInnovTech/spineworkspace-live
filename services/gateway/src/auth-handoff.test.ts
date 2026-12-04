@@ -1,9 +1,11 @@
-import { memoryHandoffStore } from "@spineworkspace/session";
+import { createHandoff, credentialBinding, memoryHandoffStore } from "@spineworkspace/session";
 import { describe, expect, it } from "vitest";
 
 import {
+  deriveHandoffCredential,
   handleHandoffIssue,
   handleHandoffRedeem,
+  handoffAudiences,
   type HandoffActor,
   type HandoffCredential,
   type HandoffGatewayDeps,
@@ -287,5 +289,82 @@ describe("Gateway handoff redeem", () => {
     );
     expect(response.status).toBe(400);
     expect((response as Response).status).toBe(400);
+  });
+});
+
+describe("PR #901 review findings", () => {
+  const jwt = (claims: Record<string, unknown>) =>
+    `h.${btoa(JSON.stringify(claims)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")}.s`;
+
+  it("binds the handoff to the credential the Gateway verified, not an unchecked bearer beside it", async () => {
+    const assertion = jwt({ sub: "verified", exp: NOW + 300 });
+    const unchecked = jwt({ sub: "attacker", exp: NOW + 999_999 });
+    const both = new Request("https://gateway.spineworkspace.com/api/v1/auth/handoff/issue", {
+      method: "POST",
+      headers: { "Cf-Access-Jwt-Assertion": assertion, Authorization: `Bearer ${unchecked}` },
+    });
+    expect(await deriveHandoffCredential(both)).toEqual({
+      binding: await credentialBinding(assertion),
+      expiresAt: NOW + 300,
+    });
+    const bearerOnly = new Request("https://gateway.spineworkspace.com/x", {
+      headers: { Authorization: `Bearer ${unchecked}` },
+    });
+    expect((await deriveHandoffCredential(bearerOnly))?.binding).toBe(await credentialBinding(unchecked));
+  });
+
+  it("refuses a browser redemption whose origin is not the destination the reference names", async () => {
+    const d = deps();
+    const { body } = await issue(d);
+    const fromOtherApp = new Request("https://gateway.spineworkspace.com/api/v1/auth/handoff/redeem", {
+      method: "POST",
+      headers: { "content-type": "application/json", Origin: OTHER },
+      body: JSON.stringify({ handoff: body.handoff, audience: AUD }),
+    });
+    const refused = await handleHandoffRedeem(fromOtherApp, credential, d);
+    expect(refused.status).toBe(403);
+    expect(await reasonOf(refused)).toBe("wrong-audience");
+    const fromDestination = new Request("https://gateway.spineworkspace.com/api/v1/auth/handoff/redeem", {
+      method: "POST",
+      headers: { "content-type": "application/json", Origin: AUD },
+      body: JSON.stringify({ handoff: body.handoff, audience: AUD }),
+    });
+    expect((await handleHandoffRedeem(fromDestination, credential, d)).status).toBe(200);
+  });
+
+  it("purges expired references as new ones are issued", async () => {
+    const store = memoryHandoffStore();
+    let clock = NOW;
+    const d = deps({ store, now: () => clock });
+    await issue(d);
+    expect(store.size()).toBe(1);
+    clock = NOW + 3600;
+    await handleHandoffIssue(
+      post("/api/v1/auth/handoff/issue", { audience: AUD }),
+      actor,
+      { binding: BINDING, expiresAt: clock + 600 },
+      d
+    );
+    expect(store.size()).toBe(1);
+  });
+
+  it("lists only destinations the handoff contract can accept", () => {
+    for (const environment of [undefined, "test"]) {
+      const audiences = handoffAudiences({ ENVIRONMENT: environment });
+      expect(audiences).not.toContain("https://spineworkspace.com");
+      for (const audience of audiences) {
+        expect(() =>
+          createHandoff({
+            actorId: "a",
+            tenantId: "t",
+            workspaceId: "w",
+            audience,
+            credentialBinding: BINDING,
+            credentialExpiresAt: NOW + 600,
+            now: NOW,
+          })
+        ).not.toThrow();
+      }
+    }
   });
 });

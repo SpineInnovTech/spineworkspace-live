@@ -19,7 +19,6 @@ import {
   redeemHandoff,
   type HandoffStore,
 } from "@spineworkspace/session";
-import { bearerTokenFromRequest } from "./request-authority";
 
 export interface HandoffCredential {
   /** SHA-256 (hex) of the credential the Gateway verified for this request. */
@@ -147,6 +146,8 @@ export async function handleHandoffIssue(
       credentialExpiresAt: credential.expiresAt,
       now: deps.now?.(),
     });
+    // Abandoned and expired references are removed as new ones are issued, so the table stays bounded.
+    await deps.store.purgeExpired?.(deps.now?.() ?? Math.floor(Date.now() / 1000)).catch(() => 0);
     await deps.store.issue(record);
     return reply(
       {
@@ -185,6 +186,13 @@ export async function handleHandoffRedeem(
   const audience = typeof body.audience === "string" ? body.audience : "";
   if (!/^[0-9a-f]{64}$/.test(handoff)) return reply({ error: "handoff_invalid", reason: "invalid" }, 400);
   if (!deps.allowedAudiences.includes(audience)) {
+    return reply({ error: "handoff_wrong-audience", reason: "wrong-audience" }, 403);
+  }
+  // The audience in the body is a claim. A browser redemption names its own origin, so it must be the destination the
+  // reference was issued for; otherwise another frontend holding the credential could consume a reference meant for a
+  // different application. A server-to-server redemption carries no Origin and stays bound by the stored audience.
+  const origin = request.headers.get("Origin");
+  if (origin !== null && origin !== audience) {
     return reply({ error: "handoff_wrong-audience", reason: "wrong-audience" }, 403);
   }
 
@@ -232,11 +240,23 @@ export async function handleHandoffRedeem(
  * computed here, from the credential itself — a caller-supplied digest is never read.
  */
 export async function deriveHandoffCredential(request: Request): Promise<HandoffCredential | null> {
-  const bearer = bearerTokenFromRequest(request);
-  if (!bearer) return null;
-  const claims = decodeJwtClaims(bearer);
+  const verified = verifiedCredentialToken(request);
+  if (!verified) return null;
+  const claims = decodeJwtClaims(verified);
   if (typeof claims?.exp !== "number" || !Number.isFinite(claims.exp)) return null;
-  return { binding: await credentialBinding(bearer), expiresAt: claims.exp };
+  return { binding: await credentialBinding(verified), expiresAt: claims.exp };
+}
+
+/**
+ * The token the Gateway authenticated, in the Gateway's own precedence: a Cloudflare Access assertion is verified when
+ * present and the Authorization bearer is then never checked (index.ts), so the assertion must win here too. Taking
+ * the bearer first would bind a handoff — and its expiry — to a credential nobody verified.
+ */
+export function verifiedCredentialToken(request: Request): string | null {
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion")?.trim();
+  if (assertion) return assertion;
+  const match = (request.headers.get("Authorization") ?? "").match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() || null : null;
 }
 
 function decodeJwtClaims(token: string): Record<string, unknown> | null {
@@ -259,8 +279,9 @@ export function handoffAudiences(env: {
   const override = (env.HANDOFF_AUDIENCES ?? "").split(",").map((value) => value.trim()).filter(Boolean);
   if (override.length) return override;
   const suffix = env.ENVIRONMENT === "test" ? "test.spineworkspace.com" : "spineworkspace.com";
+  // No apex: the handoff contract (`ALLOWED_AUDIENCE` in @spineworkspace/session) accepts only an exact subdomain
+  // origin, so listing `https://spineworkspace.com` here only produced a 403 after the allowlist admitted it.
   return [
-    `https://spineworkspace.com`,
     // Human Workbench, both the in-repo reference app and its registered host.
     `https://workbench.${suffix}`,
     `https://platform.${suffix}`,

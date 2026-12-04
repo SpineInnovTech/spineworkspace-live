@@ -3631,9 +3631,12 @@ const handler = {
         // actor still holds a usable membership rather than trusting the reference.
         verifyActor: async () => handoffActor,
       };
-      return url.pathname.endsWith("/issue")
-        ? handleHandoffIssue(request, handoffActor, handoffCredential, handoffDeps)
-        : handleHandoffRedeem(request, handoffCredential, handoffDeps);
+      // The handlers' own replies carry no CORS headers; an allowlisted frontend calling across origins must be able
+      // to read them (issuance returns the reference, and redemption consumes it before the reply is read).
+      const handoffResponse = url.pathname.endsWith("/issue")
+        ? await handleHandoffIssue(request, handoffActor, handoffCredential, handoffDeps)
+        : await handleHandoffRedeem(request, handoffCredential, handoffDeps);
+      return withAllowlistedCors(handoffResponse, request, allowedOrigins);
     }
 
     if (path === "/api/v1/connectors/catalog" && request.method === "GET" && url.searchParams.get("view") === "marketplace") {
