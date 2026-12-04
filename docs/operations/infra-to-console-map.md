@@ -25,6 +25,23 @@ exists. **`401` is a wall, not a door.** Any existence claim must come from the 
 
 Authoritative source: `GET /api/v1/platform/openapi.json` (public, 200) — **122 paths**.
 
+## 1a. Second correction — most "absent" paths are the Console's own BFF
+
+`apps/platform/app/api/v1/**/route.ts` contains **36 app-local API routes**. The Console does not call the Gateway
+directly for most surfaces: it calls its own `/api/v1/*` handler, which then calls the Gateway. Comparing those BFF paths
+against the Gateway spec is therefore measuring the wrong thing — a path absent from the spec can be an app-local handler
+that proxies to a _different_ upstream path.
+
+Counts line up almost exactly (36 BFF routes, 36 "absent" paths), which is why this matters: the "36 missing contracts"
+figure is not established. What is established is:
+
+- 24 of the 60 paths are genuinely Gateway routes (they appear in the spec).
+- Up to 36 are BFF paths whose upstream is unknown until each `route.ts` is read.
+
+**Consequence for Phase 4:** the blocker is not "36 Gateway routes are unimplemented" — that claim is withdrawn. The
+correct statement is that each BFF route must be read to determine whether its upstream exists. That is file-level work,
+not a build task, and it is the honest next step.
+
 ## 2. Real coverage
 
 | Measure                          | Count  |
@@ -111,8 +128,9 @@ Authoritative source: `GET /api/v1/platform/openapi.json` (public, 200) — **12
    state, which will read as an authentication problem when the route is simply not there.
 3. **Service Management is affected too.** `/api/v1/operations/services` — the endpoint the service registry was built
    on — is absent from the spec.
-4. **Phase 4 cannot complete most screens.** The `ContractState` shells are correct: flags, analytics, compliance,
-   support grants and metering have no route at all.
+4. **Phase 4 is undetermined, not impossible.** The `ContractState` shells may be correct (no route anywhere) or may be
+   premature (a BFF route upstreams to a real Gateway path). Reading the 36 `route.ts` files settles it; §1a explains why
+   the earlier "36 missing" claim is withdrawn.
 5. Two paths are visibly placeholders (`/api/v1/example`, `/api/v1/example/item`) and one is a sample with a literal
    argument (`/api/v1/activation/runs/run-a/resume`).
 

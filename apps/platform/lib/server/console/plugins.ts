@@ -11,5 +11,7 @@ type Viewer = {
 
 /** Plugin packages. A listing never implies installation, entitlement or execution permission. */
 export function readPlugins(viewer: Viewer, request?: Request): Promise<GatewayCollectionResult> {
-  return readGatewayCollection(viewer, "/api/v1/plugins", request);
+  // Source serves `/api/v1/plugin/install` (gateway/src/ai-plugin-marketplace.ts). Not in the deployed
+  // contract yet; the screen refuses honestly rather than inventing packages.
+  return readGatewayCollection(viewer, "/api/v1/plugin/install", request);
 }
