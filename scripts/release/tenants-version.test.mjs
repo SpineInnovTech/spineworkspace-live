@@ -12,7 +12,10 @@ const version = () => ({ annotations: { "workers/message": `production-candidate
 test("Tenants uses its production lane and isolated test database without inventing a prod lane", () => {
   assert.equal(assertTenantsSource(configs).worker, "spineworkspace-tenants");
   assert.equal(assertTenantsSource(configs, "test").databaseId, TENANTS_DATABASES.test);
-  assert.equal(configs.tenants.env.prod, undefined);
+  // One production Worker, two descriptions: the guarded release reads [env.production] (releaseEnvironment), and
+  // Workers Builds uploads from [env.prod] (scripts/cloudflare-workers-build.sh requires it; added in 4d63a1d9c).
+  // Neither may invent a different production lane, so the two must stay identical.
+  assert.deepEqual(configs.tenants.env.prod, configs.tenants.env.production);
 });
 test("exact deployed D1, issuer, secret metadata and release SHA are independently checked", () => {
   assert.doesNotThrow(() => assertTenantsBindings(version(), configs, sha));

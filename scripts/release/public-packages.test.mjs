@@ -172,9 +172,18 @@ test("the registry is consistent with the repository", () => {
     ),
     []
   );
+  // Proprietary packages, each recorded with its ADR in the registry: design-system and spine-schema
+  // (ADR-2026-11-26-03), app-shell and the six experience packages (ADR-2026-12-02-03, added 2026-12-02).
   assert.deepEqual((live.private ?? []).map((p) => p.name).sort(), [
+    "@spineworkspace/agentic-home-ui",
+    "@spineworkspace/app-shell",
     "@spineworkspace/design-system",
+    "@spineworkspace/governance-ui",
+    "@spineworkspace/marketplace-ui",
+    "@spineworkspace/platform-ui",
+    "@spineworkspace/spine-fabric-ui",
     "@spineworkspace/spine-schema",
+    "@spineworkspace/workbench-ui",
   ]);
   for (const pkg of live.packages) {
     const json = JSON.parse(

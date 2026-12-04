@@ -58,10 +58,11 @@ test("schema consumers cover owners and consuming Gateway/Console without expand
   // apps/platform is frozen (ADR-2026-11-26-02): it is no longer a reviewed release target.
   assert.throws(() => requiredContinuitySchemas(["platform"]), /reviewed release targets/);
   assert.deepEqual(requiredContinuitySchemas(["marketing"]), []);
-  assert.throws(
-    () => requiredContinuitySchemas(["integration-management-mcp"]),
-    /reviewed release targets/
-  );
+  // integration-management-mcp became a reviewed release target on 2026-11-28 (486959105). It binds no D1
+  // database, so it requires neither continuity schema.
+  assert.deepEqual(requiredContinuitySchemas(["integration-management-mcp"]), []);
+  // A Worker that is not a release unit is still refused: the schema review never widens the publish targets.
+  assert.throws(() => requiredContinuitySchemas(["dev-mcp"]), /reviewed release targets/);
 });
 for (const kind of ["personal", "refusal"])
   test(`missing ${kind} migration blocks with no write or backfill`, async () => {
