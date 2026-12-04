@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { csManifest } from "./manifest.js";
-import { csViews } from "./views.js";
-import { csEntities } from "./entities.js";
-import { csKPIs } from "./kpis.js";
-import { csSignals } from "./signals.js";
-import { csCapabilities } from "./capabilities.js";
-import { csTwins, csWorkflows, csRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { csManifest } from "./manifest";
+import { csViews } from "./views";
+import { csEntities } from "./entities";
+import { csKPIs } from "./kpis";
+import { csSignals } from "./signals";
+import { csCapabilities } from "./capabilities";
+import { csTwins, csWorkflows, csRoles } from "./context";
 
 export const csWorkbench: DomainWorkbenchDefinition = {
   manifest: csManifest,

@@ -1,36 +1,102 @@
 # Required gates for iworg/spineworkspace-live.
+# Canonical CI/CD engine: Bitbucket Pipelines. CircleCI is retired and GitHub Actions
+# is not the gate for this repository. Deployment credentials come from Bitbucket
+# secured variables populated from Infisical, never from the repository.
 # This pipeline does not publish. Production upload stays a separate manual action.
 image: node:22
 
 definitions:
   caches:
     pnpm: .pnpm-store
+  services:
+    # Disposable PostgreSQL for the local storage proofs that check-runtime-boundaries.sh runs
+    # (scripts/verification/check-storage.mjs). Same pinned image and trust authentication as the
+    # retired GitHub gate. It lives only for the step: never a deployed TEST Worker or customer database.
+    postgres:
+      image: postgres@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297
+      variables:
+        POSTGRES_HOST_AUTH_METHOD: trust
+        POSTGRES_DB: postgres
   steps:
     - step: &required-gates
         name: Required gates
+        # vault-check diffs this branch against origin/main, so the clone must carry it.
+        clone:
+          depth: full
         caches:
           - pnpm
+        services:
+          - postgres
         script:
           - corepack enable
           - corepack prepare pnpm@10.4.1 --activate
           - pnpm install --frozen-lockfile
+          # The typecheck gates resolve workspace packages through their built
+          # dist (e.g. @spineworkspace/spine-schema main/types are ./dist/*), so
+          # the package layer must be built before those gates run. Without this
+          # step a clean clone fails with TS2307 on @spineworkspace/spine-schema
+          # and @spineworkspace/contracts before reaching any real check.
+          - pnpm -r --filter './packages/*' build
+          # Repository engineering contract: proof footers and evidence artifacts.
+          - node scripts/validate/check-commit-proof.mjs HEAD
+          - node scripts/validate/check-evidence.mjs
           - pnpm run test:repository-boundary
           - pnpm run check:architecture
+          - pnpm run check:ownership:packages
+          - node --test scripts/validate/retired-packages.test.mjs
+          # The storage proofs refuse to run unless the database is explicitly owned and disposable.
+          - export SPINE_LOCAL_STORAGE_TEST_OWNED=true SPINE_STORAGE_TEST_PORT=5432
           - bash scripts/validate/check-runtime-boundaries.sh
-          - bash scripts/validate/check-web-authority.sh
           - pnpm --filter @spineworkspace/signals typecheck
           - pnpm --filter @spineworkspace/signals test
           - pnpm run test:governed-chain
           - node scripts/validate/check-deployment-policy.mjs
           - node scripts/validate/check-deployment-ownership.mjs
           - node scripts/validate/check-cloudflare-build-bindings.mjs
+          - node scripts/validate/check-external-coverage.mjs --check
+          - pnpm run check:applications
+          - pnpm run test:developer-surfaces
+          # Fails only when this branch introduces a secret-shaped name that is not
+          # registered in Infisical, so it cannot block unrelated changes. Requires the
+          # INFISICAL_TOKEN secured repository variable.
+          - node scripts/vault-check.mjs
+    - step: &web-authority
+        name: Web authority (until apps/web leaves)
+        # apps/web is leaving this repository (founder, 2026-12-04; ADR-2026-11-12-03 criterion M5). Until its
+        # platform responsibilities move out (governed capability routes, One Auth, connector intake), its identity,
+        # tenant and approval contracts keep their gate here, in a step of their own: a cold `tsc --noEmit` of apps/web
+        # peaks at about 2.2 GB, which a 1x step holds only without the PostgreSQL service (build 66 ran out of heap
+        # beside it). Delete this step together with apps/web.
+        caches:
+          - pnpm
+        script:
+          - corepack enable
+          - corepack prepare pnpm@10.4.1 --activate
+          - export NODE_OPTIONS=--max-old-space-size=3072
+          - pnpm install --frozen-lockfile
+          - pnpm -r --filter './packages/*' build
+          - bash scripts/validate/check-web-authority.sh
 
 pipelines:
   default:
-    - step: *required-gates
+    - parallel:
+        - step: *required-gates
+        - step: *web-authority
   pull-requests:
     "**":
-      - step: *required-gates
+      - parallel:
+          - step: *required-gates
+          - step: *web-authority
   custom:
     required-gates:
-      - step: *required-gates
+      - parallel:
+          - step: *required-gates
+          - step: *web-authority
+    # Manual mirror of the codebase to the downstream Lovable-connected repository. It is not on the default
+    # branch path because it force-pushes a snapshot: a human starts it.
+    mirror-downstream:
+      - step:
+          name: Mirror to spine-intelligence-platform
+          script:
+            - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping mirror"; exit 0; fi
+            - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/spine-intelligence-platform.sh

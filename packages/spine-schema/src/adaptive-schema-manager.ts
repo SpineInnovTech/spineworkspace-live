@@ -13,6 +13,7 @@ import {
   SchemaInvarianceViolationError,
   validateBaseAccountInvariants,
 } from "./account-base-schema.js";
+import { canonicalize } from "./fortress-hash.js";
 
 /**
  * Reserved base field names that can never be overwritten by extensions.
@@ -183,6 +184,8 @@ export interface DataPropagationInput {
   domains?: string[];
   capabilities?: string[];
   industryVertical?: string;
+  /** JSON-compatible mapping metadata, not observations. Supplied top-level
+   * keys replace their prior value; omitted and undefined keys are kept. */
   attributes?: Record<string, unknown>;
   rawPayloadId?: string;
   confidenceScore?: number;
@@ -244,12 +247,13 @@ export function createInitialBaseTenantSchema(params: {
 /**
  * Phase 2: Adapts a tenant's Spine schema as real data propagates from connectors,
  * webhooks, MCP tools, or workbench actions while guarding Base Spine invariance.
+ * A no-op preserves the version and the provenance of the last change. Raw
+ * observations and delivery replay are the responsibility of the ingestion path.
  */
 export function propagateDataAndAdaptTenantSchema(
   current: TenantAdaptiveSchemaState,
   propagation: DataPropagationInput
 ): TenantAdaptiveSchemaState {
-  const now = propagation.propagatedAt ?? new Date().toISOString();
   const connectorId = normalizeKebabKey(propagation.connectorId);
   if (!connectorId) {
     throw new SchemaInvarianceViolationError("Data propagation requires a non-empty connectorId");
@@ -264,6 +268,20 @@ export function propagateDataAndAdaptTenantSchema(
       `Propagated namespace "${ns}" collides with protected Base Spine invariant field`
     );
   }
+
+  const previous = Object.hasOwn(current.extensions, ns) ? current.extensions[ns] : undefined;
+  if (previous && previous.connector_source !== connectorId) {
+    throw new SchemaInvarianceViolationError(
+      `Adaptive namespace "${ns}" belongs to another connector`
+    );
+  }
+
+  const patch = Object.fromEntries(
+    Object.entries(propagation.attributes ?? {}).filter(([, value]) => value !== undefined)
+  );
+  const previousAttributes = previous?.attributes ?? {};
+  const attributes = { ...previousAttributes, ...patch };
+  const nextIndustry = propagation.industryVertical ?? current.industryVertical;
 
   const nextEntityTypes = new Set(current.entityTypes);
   for (const et of propagation.entityTypes ?? []) {
@@ -283,6 +301,21 @@ export function propagateDataAndAdaptTenantSchema(
     if (normalized) nextCapabilities.add(normalized);
   }
 
+  const namespaceChanged =
+    !previous || canonicalize(attributes) !== canonicalize(previousAttributes);
+  if (
+    !namespaceChanged &&
+    current.activeNamespaces.includes(ns) &&
+    current.propagatedConnectors.includes(connectorId) &&
+    nextEntityTypes.size === current.entityTypes.length &&
+    nextDomains.size === current.domains.length &&
+    nextCapabilities.size === current.capabilities.length &&
+    nextIndustry === current.industryVertical
+  ) {
+    return current;
+  }
+
+  const now = propagation.propagatedAt ?? new Date().toISOString();
   const nextCount = current.adaptationCount + 1;
   const nextVersion = bumpPatchVersion(current.schemaVersion, nextCount);
   const nextExtensions: Record<string, DomainExtension> = {
@@ -291,7 +324,7 @@ export function propagateDataAndAdaptTenantSchema(
       connector_source: connectorId,
       schema_version: nextVersion,
       last_updated_at: now,
-      attributes: { ...(propagation.attributes ?? {}) },
+      attributes: structuredClone(attributes),
       provenance: {
         raw_payload_id: propagation.rawPayloadId,
         confidence_score: propagation.confidenceScore,
@@ -309,7 +342,7 @@ export function propagateDataAndAdaptTenantSchema(
     capabilities: [...nextCapabilities].sort(),
     activeNamespaces: [...new Set([...current.activeNamespaces, ns])].sort(),
     propagatedConnectors: [...new Set([...current.propagatedConnectors, connectorId])].sort(),
-    industryVertical: propagation.industryVertical ?? current.industryVertical,
+    industryVertical: nextIndustry,
     extensions: nextExtensions,
     updatedAt: now,
   };

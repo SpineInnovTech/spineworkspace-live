@@ -2,7 +2,7 @@ import "server-only";
 
 import { createTraceId } from "@spineworkspace/projection-contracts";
 
-import { resolveActor } from "../session";
+import { changeAuthorityRequired, resolveActor } from "../session";
 import {
   BOARD_POLICY_VERSION,
   permissionsForRole,
@@ -28,6 +28,9 @@ export {
   roleForProfile,
   TENANT_WIDE_SCOPE,
 } from "./policy";
+
+/** A member's change is refused by role, not by the age of the sign-in. */
+export { changeAuthorityRequired };
 
 /**
  * Resolve the effective Board actor. Returns `null` when there is no verified

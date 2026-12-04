@@ -9,7 +9,7 @@ import { BoardScopeProvider } from "@/lib/board-scope-context";
 import type { BoardSurface, BoardOverview } from "@/lib/board-client";
 import { BoardSurfaceView } from "./board-surface-view";
 import { OverviewBoard } from "./overview-board";
-import KnowledgePage from "@/app/(shell)/knowledge/page";
+import MemoryPage from "@/app/(shell)/memory/page";
 
 const scope: BoardScope = { userId: "fixture-user", tenantId: "fixture-tenant", workspaceId: "fixture-workspace" };
 const surface: BoardSurface = {
@@ -106,9 +106,9 @@ it("withholds previous overview summaries after a denied refresh", async () => {
 });
 
 it("keeps one console heading when a board surface is framed", async () => {
-  await act(async () => root.render(<KnowledgePage />));
+  await act(async () => root.render(<MemoryPage />));
   expect(container.querySelectorAll("h1")).toHaveLength(1);
-  expect(container.querySelector("h1")?.textContent).toBe("Knowledge");
+  expect(container.querySelector("h1")?.textContent).toBe("Memory");
   expect(container.textContent).toContain("Workspace scope unavailable");
   expect(container.textContent).toContain("Platform");
 });

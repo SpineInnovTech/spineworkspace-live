@@ -1,0 +1,2036 @@
+{
+  "executive": {
+    "num": "01",
+    "name": "Executive",
+    "slug": "executive",
+    "h1": "See the company as one operating picture.",
+    "work": "Goals, risk, revenue, and decisions sit in different reviews.",
+    "workBold": "The executive view should not be rebuilt from decks.",
+    "icon": "fa-solid fa-compass text-[10px]",
+    "workSection": {
+      "h2": "Goals, risk, revenue, and decisions sit in different reviews.",
+      "body": "The executive view should not be rebuilt from decks.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-chart-pie",
+          "title": "BI dashboards",
+          "sub": "KPIs & variance"
+        },
+        {
+          "icon": "fa-solid fa-handshake",
+          "title": "CRM",
+          "sub": "Pipeline & renewals"
+        },
+        {
+          "icon": "fa-solid fa-book",
+          "title": "ERP / ledger",
+          "sub": "Cash & margin"
+        },
+        {
+          "icon": "fa-solid fa-ticket",
+          "title": "Support desk",
+          "sub": "Incidents"
+        },
+        {
+          "icon": "fa-solid fa-code-branch",
+          "title": "Issue tracker",
+          "sub": "Delivery"
+        },
+        {
+          "icon": "fa-solid fa-file-contract",
+          "title": "CLM",
+          "sub": "Obligations"
+        }
+      ],
+      "projectionLabel": "Executive projection",
+      "projectionTitle": "One operating picture",
+      "chips": [
+        "goals · 14 tracked",
+        "risk · 5 domains",
+        "decisions · 3 open"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-bullseye",
+        "title": "Goals, KPIs, variance, and owners on one projection",
+        "label": "Role-aware projection"
+      },
+      {
+        "icon": "fa-solid fa-triangle-exclamation",
+        "title": "Cross-domain risk: renewal, cash, delivery, compliance, and incidents",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-scale-balanced",
+        "title": "Decision context with rationale, evidence, and the next commitment",
+        "label": "Continuity"
+      },
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "title": "Twin briefing for what changed and what needs a decision",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-shield-halved",
+        "title": "Approval only where the action is consequential",
+        "label": "Governed execution"
+      },
+      {
+        "icon": "fa-solid fa-diagram-project",
+        "title": "The same account, pipeline, and operation the rest of the company is working from",
+        "label": "Contextual memory"
+      }
+    ],
+    "workflow": {
+      "item": "Q3 Operating Review",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "Runway dips below plan",
+          "meta": "ledger · cash −4.1% vs plan"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Twin assembles the cause",
+          "meta": "hiring · renewals · collections"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Pause 2 G&A requisitions",
+          "meta": "target · Workday HP-Q3 v12"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "CEO approves",
+          "meta": "authority · executive"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Hiring plan confirmed",
+          "meta": "source · Workday v13 ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Strategy and trade-offs",
+        "Board and investor relationships",
+        "Exceptions to plan",
+        "Consequential capital decisions"
+      ],
+      "twin": [
+        "Weekly what-changed briefing",
+        "Variance analysis across domains",
+        "Pre-read assembly for reviews",
+        "Monitoring goals and owners"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-coins",
+        "title": "Finance",
+        "desc": "Cash, runway, and variance behind the picture"
+      },
+      {
+        "icon": "fa-solid fa-chart-line",
+        "title": "RevOps",
+        "desc": "Forecast and revenue on the same thread"
+      },
+      {
+        "icon": "fa-solid fa-handshake",
+        "title": "Account Success",
+        "desc": "Renewal risk with the account assembled"
+      }
+    ],
+    "prevNext": [
+      [
+        "Overview",
+        "All 12 domains"
+      ],
+      [
+        "Next · 02",
+        "Account Success"
+      ]
+    ],
+    "mock": {
+      "person": "Daniel Okafor",
+      "role": "CEO · executive authority",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/96fc06e2188855cb0d1a84d3cb9e1d03-eb12aa08.jpg",
+      "itemTitle": "Q3 Operating Review",
+      "metrics": [
+        {
+          "label": "ARR",
+          "value": "$48.2M",
+          "note": "+3.1% QoQ"
+        },
+        {
+          "label": "Plan variance",
+          "value": "−2.4%",
+          "note": "vs. Q3 goal"
+        },
+        {
+          "label": "Open decisions",
+          "value": "3",
+          "note": "1 consequential"
+        }
+      ],
+      "context": [
+        {
+          "title": "Northwind renewal moved to at-risk",
+          "src": "Account Success · health 54"
+        },
+        {
+          "title": "Collections over 60 days up 18%",
+          "src": "Finance · NetSuite"
+        },
+        {
+          "title": "Billing v4 release slipped to Sep 12",
+          "src": "Engineering · Jira"
+        },
+        {
+          "title": "SOC 2 evidence due in 14 days",
+          "src": "Legal · Vanta"
+        }
+      ],
+      "proposal": "Three changes need a decision. Recommend pausing two G&A hires to protect runway and naming an executive sponsor for Northwind.",
+      "rail": [
+        {
+          "title": "Q3 operating review",
+          "meta": "Briefing ready · 6:40 am"
+        },
+        {
+          "title": "Cash runway below plan",
+          "meta": "Finance · needs decision"
+        },
+        {
+          "title": "Northwind renewal at risk",
+          "meta": "Account Success · $1.2M ARR"
+        },
+        {
+          "title": "Billing v4 release slipped",
+          "meta": "Engineering · 9 days late"
+        }
+      ],
+      "fields": {
+        "Target": "Workday · Hiring plan HP-Q3",
+        "State": "v12 · draft",
+        "Evidence": "7 sources"
+      },
+      "evidence": "7 sources"
+    }
+  },
+  "support": {
+    "num": "05",
+    "name": "Support",
+    "slug": "support",
+    "h1": "Resolve the case with the customer still in view.",
+    "work": "The ticket has a status.",
+    "workBold": "It does not, by itself, have the contract, the recent incident, or the commitment made on the last call.",
+    "icon": "fa-solid fa-headset text-[10px]",
+    "workSection": {
+      "h2": "The ticket has a status.",
+      "body": "It does not, by itself, have the contract, the recent incident, or the commitment made on the last call.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-headset",
+          "title": "Support desk",
+          "sub": "Tickets & SLA"
+        },
+        {
+          "icon": "fa-solid fa-bell",
+          "title": "Incident tool",
+          "sub": "Incidents"
+        },
+        {
+          "icon": "fa-solid fa-cloud",
+          "title": "CRM",
+          "sub": "Account & contract"
+        },
+        {
+          "icon": "fa-solid fa-microphone",
+          "title": "Call notes",
+          "sub": "Promises made"
+        },
+        {
+          "icon": "fa-solid fa-code-branch",
+          "title": "Issue tracker",
+          "sub": "Fixes"
+        },
+        {
+          "icon": "fa-solid fa-signal",
+          "title": "Status page",
+          "sub": "Customer comms"
+        }
+      ],
+      "projectionLabel": "Support projection",
+      "projectionTitle": "Case with context",
+      "chips": [
+        "contract · SLA 4h",
+        "incident · INC-772",
+        "commitment · weekly status"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-ticket",
+        "title": "Ticket, incident, and SLA on the account",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-gauge-high",
+        "title": "Severity, priority, customer impact, and sentiment",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-stopwatch",
+        "title": "First response, resolution, and escalation state",
+        "label": "Continuity"
+      },
+      {
+        "icon": "fa-solid fa-magnifying-glass",
+        "title": "Root cause kept as evidence, not only a closed code",
+        "label": "Reconciled outcomes"
+      },
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "title": "Twin-prepared response or escalation brief for review",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-arrow-rotate-left",
+        "title": "The case outcome returns to the account the CSM and the seller see",
+        "label": "Role-aware projection"
+      }
+    ],
+    "workflow": {
+      "item": "Orbit Health — Routing API Failures",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "P1 ticket opened",
+          "meta": "support desk · #48213"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Incident and SLA attached",
+          "meta": "INC-772 · MSA · call note"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Reply and escalate on-call",
+          "meta": "target · Zendesk #48213"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "Agent approves",
+          "meta": "authority · case owner"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Case linked to the account",
+          "meta": "source · desk + CRM ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Tone and empathy with the customer",
+        "Credits and exceptions",
+        "Promises about timelines",
+        "Escalation judgment"
+      ],
+      "twin": [
+        "Linking incidents and history",
+        "Response drafts for review",
+        "SLA monitoring",
+        "Root-cause evidence capture"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-code-branch",
+        "title": "Engineering",
+        "desc": "Incident state with customer impact"
+      },
+      {
+        "icon": "fa-solid fa-handshake",
+        "title": "Account Success",
+        "desc": "Case outcome on the account"
+      },
+      {
+        "icon": "fa-solid fa-coins",
+        "title": "Finance",
+        "desc": "Credits proposed, not applied"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 04",
+        "RevOps"
+      ],
+      [
+        "Next · 06",
+        "Marketing"
+      ]
+    ],
+    "mock": {
+      "person": "Jordan Ellis",
+      "role": "Support Lead",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/928b6f301836b7d27488372f9bc6dcd6-b069884e.jpg",
+      "itemTitle": "Orbit Health — Routing API Failures",
+      "metrics": [
+        {
+          "label": "Severity",
+          "value": "P1",
+          "note": "customer-facing"
+        },
+        {
+          "label": "First response",
+          "value": "12m",
+          "note": "within SLA"
+        },
+        {
+          "label": "Sentiment",
+          "value": "Negative",
+          "note": "last 3 replies"
+        }
+      ],
+      "context": [
+        {
+          "title": "Linked to incident INC-772 (routing)",
+          "src": "Incident tool · active"
+        },
+        {
+          "title": "Enterprise SLA: 4h resolution",
+          "src": "Contract · Orbit MSA"
+        },
+        {
+          "title": "CSM promised weekly status on the last call",
+          "src": "Call notes · Jul 30"
+        },
+        {
+          "title": "Fix in review, ETA tomorrow",
+          "src": "GitHub · PR #3381"
+        }
+      ],
+      "proposal": "Acknowledge INC-772 impact, share the fix ETA, and offer a status call with the CSM. Escalate to Engineering on-call.",
+      "rail": [
+        {
+          "title": "Escalation · Orbit Health",
+          "meta": "P1 · SLA 2h left"
+        },
+        {
+          "title": "Routing API errors",
+          "meta": "14 linked tickets"
+        },
+        {
+          "title": "Refund request · Vela",
+          "meta": "Needs Finance"
+        },
+        {
+          "title": "CSAT dip · EU",
+          "meta": "Weekly · −6 pts"
+        }
+      ],
+      "fields": {
+        "Target": "Zendesk · Ticket #48213",
+        "State": "Open · P1",
+        "Evidence": "8 sources"
+      },
+      "evidence": "8 sources"
+    }
+  },
+  "sales": {
+    "num": "03",
+    "name": "Sales",
+    "slug": "sales",
+    "h1": "Carry the deal with the context that actually moves it.",
+    "work": "Stage, amount, and next step live in the CRM.",
+    "workBold": "The reason, the last conversation, and the risk often do not.",
+    "icon": "fa-solid fa-briefcase text-[10px]",
+    "workSection": {
+      "h2": "Stage, amount, and next step live in the CRM.",
+      "body": "The reason, the last conversation, and the risk often do not.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-cloud",
+          "title": "CRM",
+          "sub": "Stage & amount"
+        },
+        {
+          "icon": "fa-solid fa-microphone",
+          "title": "Call recordings",
+          "sub": "Objections"
+        },
+        {
+          "icon": "fa-solid fa-envelope",
+          "title": "Email",
+          "sub": "Stakeholders"
+        },
+        {
+          "icon": "fa-solid fa-calendar",
+          "title": "Calendar",
+          "sub": "Next steps"
+        },
+        {
+          "icon": "fa-solid fa-tags",
+          "title": "CPQ",
+          "sub": "Quotes"
+        },
+        {
+          "icon": "fa-solid fa-file-contract",
+          "title": "CLM",
+          "sub": "Redlines"
+        }
+      ],
+      "projectionLabel": "Sales projection",
+      "projectionTitle": "Halcyon deal room",
+      "chips": [
+        "14 stakeholders mapped",
+        "6 meetings summarized",
+        "1 competitor tracked"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-building",
+        "title": "Account, people, opportunity, and contract in one view",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-gauge",
+        "title": "Stage, amount, probability, forecast category, and expected close",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-comments",
+        "title": "Next step grounded in the last meeting, email, and note",
+        "label": "Continuity"
+      },
+      {
+        "icon": "fa-solid fa-chess-knight",
+        "title": "Competitive and use-case context beside the deal",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "title": "Twin-prepared deal brief and follow-up, written back only after approval",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-right-left",
+        "title": "Handoff to Account Success with the commitment still attached",
+        "label": "Bridge"
+      }
+    ],
+    "workflow": {
+      "item": "Halcyon — Platform Expansion",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "CFO asks for 3-year pricing",
+          "meta": "call recording · Aug 2"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Deal brief assembled",
+          "meta": "usage · quotes · redlines"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Send ramped 3-year option",
+          "meta": "target · CPQ quote Q-881"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "AE approves the send",
+          "meta": "authority · deal owner"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Quote and stage updated",
+          "meta": "source · Salesforce v7 ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Relationships with buyers",
+        "Pricing and discount judgment",
+        "Negotiation",
+        "Commitments made to the customer"
+      ],
+      "twin": [
+        "Call and email summaries",
+        "A deal brief before each meeting",
+        "Follow-up drafts",
+        "CRM updates after approval"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-handshake",
+        "title": "Account Success",
+        "desc": "Handoff with commitments attached"
+      },
+      {
+        "icon": "fa-solid fa-bullhorn",
+        "title": "Marketing",
+        "desc": "Source and evidence intact"
+      },
+      {
+        "icon": "fa-solid fa-chart-line",
+        "title": "RevOps",
+        "desc": "Forecast built from the same deal"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 02",
+        "Account Success"
+      ],
+      [
+        "Next · 04",
+        "RevOps"
+      ]
+    ],
+    "mock": {
+      "person": "Diego Ramírez",
+      "role": "Account Executive",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/813b5d7d77ddba0794087b58fe750ce8-c712d7b3.jpg",
+      "itemTitle": "Halcyon — Platform Expansion",
+      "metrics": [
+        {
+          "label": "Amount",
+          "value": "$340K",
+          "note": "+$90K vs. last"
+        },
+        {
+          "label": "Probability",
+          "value": "70%",
+          "note": "Stage 4 · Proposal"
+        },
+        {
+          "label": "Expected close",
+          "value": "Aug 29",
+          "note": "in 23 days"
+        }
+      ],
+      "context": [
+        {
+          "title": "CFO asked for 3-year pricing on the last call",
+          "src": "Call recording · Aug 2"
+        },
+        {
+          "title": "Procurement contact added to thread",
+          "src": "Email · Aug 3"
+        },
+        {
+          "title": "Competitor in evaluation",
+          "src": "Notes · champion"
+        },
+        {
+          "title": "MSA redlines returned by legal",
+          "src": "CLM · v3"
+        }
+      ],
+      "proposal": "Send a 3-year pricing option with ramped seats and move the next step to CFO review on Aug 12.",
+      "rail": [
+        {
+          "title": "Halcyon expansion",
+          "meta": "Proposal due Fri"
+        },
+        {
+          "title": "Vela · security review",
+          "meta": "Blocked 4 days"
+        },
+        {
+          "title": "Orbit Health new logo",
+          "meta": "Discovery complete"
+        },
+        {
+          "title": "Northwind handoff",
+          "meta": "To Account Success"
+        }
+      ],
+      "fields": {
+        "Target": "Salesforce · Opp HAL-2207",
+        "State": "Stage 4 · v6",
+        "Evidence": "9 sources"
+      },
+      "evidence": "9 sources"
+    }
+  },
+  "marketing": {
+    "num": "06",
+    "name": "Marketing",
+    "slug": "marketing",
+    "h1": "Connect the campaign to the pipeline it actually created.",
+    "work": "Spend, audience, and leads sit apart from opportunity, revenue, and the account story.",
+    "workBold": "Spine keeps the campaign attached to the accounts it reached.",
+    "icon": "fa-solid fa-bullhorn text-[10px]",
+    "workSection": {
+      "h2": "Spend, audience, and leads sit apart from opportunity, revenue, and the account story.",
+      "body": "Spine keeps the campaign attached to the accounts it reached.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-envelope-open-text",
+          "title": "Marketing automation",
+          "sub": "Leads & MQLs"
+        },
+        {
+          "icon": "fa-solid fa-rectangle-ad",
+          "title": "Ad platforms",
+          "sub": "Spend & audience"
+        },
+        {
+          "icon": "fa-solid fa-cloud",
+          "title": "CRM",
+          "sub": "Opportunities"
+        },
+        {
+          "icon": "fa-solid fa-chart-area",
+          "title": "Web analytics",
+          "sub": "Engagement"
+        },
+        {
+          "icon": "fa-solid fa-file-lines",
+          "title": "CMS",
+          "sub": "Content"
+        },
+        {
+          "icon": "fa-solid fa-file-invoice-dollar",
+          "title": "Billing",
+          "sub": "Revenue"
+        }
+      ],
+      "projectionLabel": "Marketing projection",
+      "projectionTitle": "Campaign → pipeline",
+      "chips": [
+        "41 accounts reached",
+        "9 opportunities",
+        "$2.8M attributed"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-bullhorn",
+        "title": "Campaign, audience, channel, budget, and spend",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-filter",
+        "title": "Leads, MQL, SQL, and opportunities generated",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-sack-dollar",
+        "title": "Pipeline and revenue attributed, with CPL, CAC, ROI, and ROAS",
+        "label": "Reconciled outcomes"
+      },
+      {
+        "icon": "fa-solid fa-file-lines",
+        "title": "Content tied to the campaign and the accounts it reached",
+        "label": "Continuity"
+      },
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "title": "Twin brief on what moved pipeline and what did not",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-right-left",
+        "title": "Handoff into Sales with source and evidence intact",
+        "label": "Bridge"
+      }
+    ],
+    "workflow": {
+      "item": "Q3 ABM — Logistics Accounts",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "Paid social CPL up 31%",
+          "meta": "ads · 14-day trend"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Pipeline traced by source",
+          "meta": "automation · CRM · web"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Reallocate $20K budget",
+          "meta": "target · HubSpot ABM-Q3 v4"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "Marketing lead approves",
+          "meta": "authority · budget owner"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Budget and ads updated",
+          "meta": "source · HubSpot v5 ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Positioning and message",
+        "Brand and creative judgment",
+        "Handoff agreements with Sales",
+        "Budget trade-offs"
+      ],
+      "twin": [
+        "Attribution across systems",
+        "What-moved-pipeline briefs",
+        "Spend and pacing monitoring",
+        "Lead context for the Sales handoff"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-briefcase",
+        "title": "Sales",
+        "desc": "Leads arrive with source and evidence"
+      },
+      {
+        "icon": "fa-solid fa-chart-line",
+        "title": "RevOps",
+        "desc": "CAC and win rate on one thread"
+      },
+      {
+        "icon": "fa-solid fa-coins",
+        "title": "Finance",
+        "desc": "Spend against budget and return"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 05",
+        "Support"
+      ],
+      [
+        "Next · 07",
+        "Finance"
+      ]
+    ],
+    "mock": {
+      "person": "Sofia Laurent",
+      "role": "Demand Generation Lead",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/0b07b0c984ae473ea8ac8e319b1402ef-20046400.jpg",
+      "itemTitle": "Q3 ABM — Logistics Accounts",
+      "metrics": [
+        {
+          "label": "Pipeline",
+          "value": "$2.8M",
+          "note": "from 41 accounts"
+        },
+        {
+          "label": "CAC",
+          "value": "$18.4K",
+          "note": "−12% vs Q2"
+        },
+        {
+          "label": "ROAS",
+          "value": "3.6×",
+          "note": "spend $182K"
+        }
+      ],
+      "context": [
+        {
+          "title": "Halcyon opportunity sourced from ABM",
+          "src": "CRM · $340K"
+        },
+        {
+          "title": "MQL → SQL conversion up to 34%",
+          "src": "Automation · 30 days"
+        },
+        {
+          "title": "Paid social spend 22% over plan",
+          "src": "Ads · budget"
+        },
+        {
+          "title": "Case study reached 17 target accounts",
+          "src": "CMS · engagement"
+        }
+      ],
+      "proposal": "Shift $20K from paid social to the logistics webinar series — it sourced 3 of the 4 new opportunities.",
+      "rail": [
+        {
+          "title": "Q3 ABM · Logistics",
+          "meta": "$182K spend"
+        },
+        {
+          "title": "Webinar · Ops leaders",
+          "meta": "412 registrants"
+        },
+        {
+          "title": "Paid search · EMEA",
+          "meta": "CPL up 31%"
+        },
+        {
+          "title": "Content refresh",
+          "meta": "8 assets"
+        }
+      ],
+      "fields": {
+        "Target": "HubSpot · Budget ABM-Q3",
+        "State": "v4 · active",
+        "Evidence": "7 sources"
+      },
+      "evidence": "7 sources"
+    }
+  },
+  "account-success": {
+    "num": "02",
+    "name": "Account Success",
+    "slug": "account-success",
+    "h1": "Walk into the renewal with the account already assembled.",
+    "work": "Health, usage, tickets, billing, and the last promise live in different systems.",
+    "workBold": "The CSM should not have to rebuild them.",
+    "icon": "fa-solid fa-handshake text-[10px]",
+    "workSection": {
+      "h2": "Health, usage, tickets, billing, and the last promise live in different systems.",
+      "body": "The CSM should not have to rebuild them.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-cloud",
+          "title": "CRM",
+          "sub": "Renewal & sponsor"
+        },
+        {
+          "icon": "fa-solid fa-chart-line",
+          "title": "Product analytics",
+          "sub": "Usage & adoption"
+        },
+        {
+          "icon": "fa-solid fa-headset",
+          "title": "Support desk",
+          "sub": "Tickets & SLA"
+        },
+        {
+          "icon": "fa-solid fa-file-invoice",
+          "title": "Billing",
+          "sub": "Invoices"
+        },
+        {
+          "icon": "fa-solid fa-microphone",
+          "title": "Call notes",
+          "sub": "Promises made"
+        },
+        {
+          "icon": "fa-solid fa-list-check",
+          "title": "Success plans",
+          "sub": "Milestones"
+        }
+      ],
+      "projectionLabel": "Account Success projection",
+      "projectionTitle": "Northwind Logistics",
+      "chips": [
+        "6 systems → 1 account",
+        "412 events in order",
+        "38 evidence items"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-heart-pulse",
+        "title": "Health, adoption, and usage next to the renewal date",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-triangle-exclamation",
+        "title": "Renewal risk, open tickets, and the success plan",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-chart-simple",
+        "title": "NRR, GRR, and time to value on the account",
+        "label": "Reconciled outcomes"
+      },
+      {
+        "icon": "fa-solid fa-user-tie",
+        "title": "Executive sponsor, last review, and next review",
+        "label": "Continuity"
+      },
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "title": "Twin-prepared risk summary and proposed next step",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-user-check",
+        "title": "The CSM keeps the relationship and the commercial judgment",
+        "label": "Governed execution"
+      }
+    ],
+    "workflow": {
+      "item": "Northwind Logistics",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "Usage down 22%",
+          "meta": "product · WAU 4-week trend"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Account assembled",
+          "meta": "tickets · billing · sponsor"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Risk → High, exec review",
+          "meta": "target · Salesforce RN-4521"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "CSM approves",
+          "meta": "authority · renewal owner"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "CRM confirms the update",
+          "meta": "source · Salesforce v8 ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "The customer relationship",
+        "Concessions and negotiation",
+        "Escalation to leadership",
+        "Commercial judgment on the renewal"
+      ],
+      "twin": [
+        "Health and usage monitoring",
+        "Risk summary before every call",
+        "QBR and success-plan preparation",
+        "Follow-up drafts after meetings"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-headset",
+        "title": "Support",
+        "desc": "Case outcomes return to the account"
+      },
+      {
+        "icon": "fa-solid fa-briefcase",
+        "title": "Sales",
+        "desc": "Commitments carried over from the deal"
+      },
+      {
+        "icon": "fa-solid fa-coins",
+        "title": "Finance",
+        "desc": "Payment status beside the renewal"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 01",
+        "Executive"
+      ],
+      [
+        "Next · 03",
+        "Sales"
+      ]
+    ],
+    "mock": {
+      "person": "Maya Chen",
+      "role": "CSM · renewal authority",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/816957d99a8eb87c7b5b9c35125a3a0b-8c644f2e.jpg",
+      "itemTitle": "Northwind Logistics",
+      "metrics": [
+        {
+          "label": "Health",
+          "value": "54",
+          "note": "↓ 12 in 30 days"
+        },
+        {
+          "label": "Renewal",
+          "value": "Jul 14",
+          "note": "in 18 days"
+        },
+        {
+          "label": "NRR",
+          "value": "104%",
+          "note": "GRR 96%"
+        }
+      ],
+      "context": [
+        {
+          "title": "Weekly active users down 22%",
+          "src": "Product usage · 4 weeks"
+        },
+        {
+          "title": "2 open P1 tickets on routing API",
+          "src": "Zendesk · SLA 7h"
+        },
+        {
+          "title": "Invoice 14 days past due",
+          "src": "Billing · $48,200"
+        },
+        {
+          "title": "Executive sponsor changed roles",
+          "src": "Call notes · last QBR"
+        }
+      ],
+      "proposal": "Set renewal risk to High and schedule an executive review with the new sponsor before Jul 1.",
+      "rail": [
+        {
+          "title": "Northwind renewal risk",
+          "meta": "Renews in 18 days"
+        },
+        {
+          "title": "Failed payment · Halcyon",
+          "meta": "Billing · 3 days ago"
+        },
+        {
+          "title": "Escalation · Orbit Health",
+          "meta": "P1 · SLA at risk"
+        },
+        {
+          "title": "QBR prep · Vela",
+          "meta": "Next review Thu"
+        }
+      ],
+      "fields": {
+        "Target": "Salesforce · Opp RN-4521",
+        "State": "Stage: Negotiation",
+        "Evidence": "11 sources"
+      },
+      "evidence": "11 sources"
+    }
+  },
+  "people": {
+    "num": "11",
+    "name": "People",
+    "slug": "people",
+    "h1": "See capacity, role, and the work a team is actually carrying.",
+    "work": "Headcount, skills, and open roles sit apart from the goals and the load on the team.",
+    "workBold": "Spine keeps each person connected to the work they carry.",
+    "icon": "fa-solid fa-users text-[10px]",
+    "workSection": {
+      "h2": "Headcount, skills, and open roles sit apart from the goals and the load on the team.",
+      "body": "Spine keeps each person connected to the work they carry.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-id-badge",
+          "title": "HRIS",
+          "sub": "People & roles"
+        },
+        {
+          "icon": "fa-solid fa-user-plus",
+          "title": "ATS",
+          "sub": "Open roles"
+        },
+        {
+          "icon": "fa-solid fa-list-check",
+          "title": "Project tools",
+          "sub": "Current work"
+        },
+        {
+          "icon": "fa-solid fa-cloud",
+          "title": "CRM",
+          "sub": "Accounts owned"
+        },
+        {
+          "icon": "fa-solid fa-bullseye",
+          "title": "Goals",
+          "sub": "OKRs"
+        },
+        {
+          "icon": "fa-solid fa-calendar",
+          "title": "Calendar",
+          "sub": "Commitments"
+        }
+      ],
+      "projectionLabel": "People projection",
+      "projectionTitle": "Person with their work",
+      "chips": [
+        "11 accounts",
+        "19 commitments",
+        "3 colleagues to cover"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-id-badge",
+        "title": "Person, team, title, manager, and location",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-briefcase",
+        "title": "Employment status, type, start, and cost center",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-gauge",
+        "title": "Skills and capacity against current work",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-user-plus",
+        "title": "Open roles beside the team that needs them",
+        "label": "Role-aware projection"
+      },
+      {
+        "icon": "fa-solid fa-bullseye",
+        "title": "Goals connected to the work, not only to a review form",
+        "label": "Continuity"
+      },
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "title": "Twin preparation for a handoff when someone leaves, so the context does not leave with them",
+        "label": "Your Twin"
+      }
+    ],
+    "workflow": {
+      "item": "Sam Park — Senior CSM",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "Resignation recorded",
+          "meta": "HRIS · Jul 31"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Work and commitments mapped",
+          "meta": "CRM · calendar · goals"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Reassign 11 accounts",
+          "meta": "target · Salesforce owners"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "Manager approves",
+          "meta": "authority · people manager"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Owners updated everywhere",
+          "meta": "source · CRM + HRIS ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Conversations with people",
+        "Compensation and policy",
+        "Sensitive exceptions",
+        "Hiring and performance decisions"
+      ],
+      "twin": [
+        "Capacity against current work",
+        "Handoff preparation",
+        "Goal and check-in reminders",
+        "Open-role context for hiring"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-gears",
+        "title": "Operations",
+        "desc": "Owners behind every process"
+      },
+      {
+        "icon": "fa-solid fa-compass",
+        "title": "Executive",
+        "desc": "Capacity in the operating picture"
+      },
+      {
+        "icon": "fa-solid fa-handshake",
+        "title": "Account Success",
+        "desc": "Accounts never lose their owner"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 10",
+        "Engineering"
+      ],
+      [
+        "Next · 12",
+        "Legal"
+      ]
+    ],
+    "mock": {
+      "person": "Grace Mensah",
+      "role": "People Partner",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/9cffd0845fb8480bed91dca6a62122a2-ca8c6dc2.jpg",
+      "itemTitle": "Sam Park — Senior CSM",
+      "metrics": [
+        {
+          "label": "Accounts",
+          "value": "11",
+          "note": "$7.8M ARR"
+        },
+        {
+          "label": "Commitments",
+          "value": "19",
+          "note": "4 due this month"
+        },
+        {
+          "label": "Team capacity",
+          "value": "112%",
+          "note": "after departure"
+        }
+      ],
+      "context": [
+        {
+          "title": "Resignation recorded",
+          "src": "HRIS · Jul 31"
+        },
+        {
+          "title": "Leads the Northwind renewal (Jul 14)",
+          "src": "Account Success"
+        },
+        {
+          "title": "3 QBRs scheduled next month",
+          "src": "Calendar"
+        },
+        {
+          "title": "CSM requisition approved, not posted",
+          "src": "ATS · REQ-221"
+        }
+      ],
+      "proposal": "Reassign 11 accounts across 3 CSMs by capacity, with each account's open commitments and history attached.",
+      "rail": [
+        {
+          "title": "Handoff · S. Park leaving",
+          "meta": "Last day Aug 16"
+        },
+        {
+          "title": "Platform team capacity",
+          "meta": "118% loaded"
+        },
+        {
+          "title": "Open role · SRE",
+          "meta": "42 days open"
+        },
+        {
+          "title": "Goal check-ins",
+          "meta": "6 overdue"
+        }
+      ],
+      "fields": {
+        "Target": "Salesforce · Account owners",
+        "State": "11 records",
+        "Evidence": "8 sources"
+      },
+      "evidence": "8 sources"
+    }
+  },
+  "revops": {
+    "num": "04",
+    "name": "RevOps",
+    "slug": "revops",
+    "h1": "Keep pipeline, forecast, and revenue on one continuity thread.",
+    "work": "Pipeline, quota, forecast, expansion, and churn are calculated in different places.",
+    "workBold": "Then they are reconciled by hand.",
+    "icon": "fa-solid fa-chart-line text-[10px]",
+    "workSection": {
+      "h2": "Pipeline, quota, forecast, expansion, and churn are calculated in different places.",
+      "body": "Then they are reconciled by hand.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-cloud",
+          "title": "CRM",
+          "sub": "Pipeline"
+        },
+        {
+          "icon": "fa-solid fa-file-invoice-dollar",
+          "title": "Billing",
+          "sub": "ARR & MRR"
+        },
+        {
+          "icon": "fa-solid fa-sitemap",
+          "title": "Planning",
+          "sub": "Quota"
+        },
+        {
+          "icon": "fa-solid fa-database",
+          "title": "Warehouse",
+          "sub": "Conversion"
+        },
+        {
+          "icon": "fa-solid fa-bullhorn",
+          "title": "Marketing automation",
+          "sub": "Source & CAC"
+        },
+        {
+          "icon": "fa-solid fa-heart-pulse",
+          "title": "CS platform",
+          "sub": "Expansion & churn"
+        }
+      ],
+      "projectionLabel": "RevOps projection",
+      "projectionTitle": "One revenue context",
+      "chips": [
+        "pipeline · $38.6M",
+        "ARR · reconciled daily",
+        "4 exceptions flagged"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-filter",
+        "title": "Pipeline value, coverage, conversion, and velocity",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-bullseye",
+        "title": "Forecast against quota, with accuracy over time",
+        "label": "Reconciled outcomes"
+      },
+      {
+        "icon": "fa-solid fa-chart-column",
+        "title": "ARR, MRR, expansion, contraction, and churn beside the account",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-calculator",
+        "title": "CAC, LTV, and win rate tied to the work that produced them",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-flag",
+        "title": "Exceptions flagged before the forecast meeting",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-link",
+        "title": "One revenue context for Sales, Finance, and Account Success",
+        "label": "Role-aware projection"
+      }
+    ],
+    "workflow": {
+      "item": "Q3 Forecast — North America",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "ARR drift detected",
+          "meta": "billing ≠ CRM · $84K"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Drift traced to 3 accounts",
+          "meta": "invoices · amendments"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Correct CRM ARR fields",
+          "meta": "target · Salesforce · 3 records"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "RevOps lead approves",
+          "meta": "authority · revenue data"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Billing and CRM match",
+          "meta": "source · billing = CRM ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Forecast calls and judgment",
+        "Territory and quota design",
+        "Comp plan exceptions",
+        "What gets reported upward"
+      ],
+      "twin": [
+        "Drift detection across systems",
+        "Exception flags before meetings",
+        "Coverage and velocity analysis",
+        "Snapshot and accuracy tracking"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-briefcase",
+        "title": "Sales",
+        "desc": "Forecast built from the deal itself"
+      },
+      {
+        "icon": "fa-solid fa-coins",
+        "title": "Finance",
+        "desc": "Revenue on the same context"
+      },
+      {
+        "icon": "fa-solid fa-handshake",
+        "title": "Account Success",
+        "desc": "Expansion and churn beside the account"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 03",
+        "Sales"
+      ],
+      [
+        "Next · 05",
+        "Support"
+      ]
+    ],
+    "mock": {
+      "person": "Priya Nair",
+      "role": "RevOps Lead",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/916d1a011da9eaee42823d47d4ec0235-ff57a106.jpg",
+      "itemTitle": "Q3 Forecast — North America",
+      "metrics": [
+        {
+          "label": "Forecast",
+          "value": "$12.4M",
+          "note": "94% of quota"
+        },
+        {
+          "label": "Coverage",
+          "value": "3.2×",
+          "note": "pipeline / gap"
+        },
+        {
+          "label": "Accuracy",
+          "value": "91%",
+          "note": "trailing 4 qtrs"
+        }
+      ],
+      "context": [
+        {
+          "title": "Two commit deals slipped to Q4",
+          "src": "CRM · $610K"
+        },
+        {
+          "title": "ARR in billing ≠ CRM by $84K",
+          "src": "Billing · CRM"
+        },
+        {
+          "title": "Contraction on Vela flagged",
+          "src": "Account Success · −40 seats"
+        },
+        {
+          "title": "Mid-market velocity 9 days faster",
+          "src": "Pipeline · 30 days"
+        }
+      ],
+      "proposal": "Move the 2 slipped deals to Best Case and reconcile the $84K ARR drift to billing before Monday's call.",
+      "rail": [
+        {
+          "title": "Q3 forecast call",
+          "meta": "Mon 9:00 · 4 exceptions"
+        },
+        {
+          "title": "Coverage gap · EMEA",
+          "meta": "2.1× vs 3× target"
+        },
+        {
+          "title": "ARR drift · billing vs CRM",
+          "meta": "$84K difference"
+        },
+        {
+          "title": "Comp plan audit",
+          "meta": "12 reps"
+        }
+      ],
+      "fields": {
+        "Target": "Salesforce · Forecast FC-Q3-NA",
+        "State": "Snapshot v21",
+        "Evidence": "6 sources"
+      },
+      "evidence": "6 sources"
+    }
+  },
+  "operations": {
+    "num": "08",
+    "name": "Operations",
+    "slug": "operations",
+    "h1": "Move the work without rebuilding the handoff.",
+    "work": "Process, SLA, and blockers are tracked.",
+    "workBold": "The reason the work is waiting is usually in another system or another person's thread.",
+    "icon": "fa-solid fa-gears text-[10px]",
+    "workSection": {
+      "h2": "Process, SLA, and blockers are tracked.",
+      "body": "The reason the work is waiting is usually in another system or another person's thread.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-list-check",
+          "title": "Project tool",
+          "sub": "Tasks & owners"
+        },
+        {
+          "icon": "fa-solid fa-ticket",
+          "title": "Ticketing",
+          "sub": "Requests & SLA"
+        },
+        {
+          "icon": "fa-solid fa-hashtag",
+          "title": "Slack",
+          "sub": "Threads"
+        },
+        {
+          "icon": "fa-solid fa-file-signature",
+          "title": "CLM",
+          "sub": "Approvals"
+        },
+        {
+          "icon": "fa-solid fa-id-badge",
+          "title": "HRIS",
+          "sub": "Availability"
+        },
+        {
+          "icon": "fa-solid fa-boxes-stacked",
+          "title": "ERP",
+          "sub": "Orders"
+        }
+      ],
+      "projectionLabel": "Operations projection",
+      "projectionTitle": "Process with its reason",
+      "chips": [
+        "7 steps · 2 blocked",
+        "3 owners · 2 teams",
+        "1 SLA at risk"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-sitemap",
+        "title": "Process, owner, status, and dependencies",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-gauge",
+        "title": "Cycle time, throughput, backlog, and exception rate",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-stopwatch",
+        "title": "SLA state and the blocker, with the evidence",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "title": "Twin preparation of the next step and the people who must act",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-right-left",
+        "title": "Governed handoff across teams",
+        "label": "Governed execution"
+      },
+      {
+        "icon": "fa-solid fa-check-double",
+        "title": "Completion reconciled back to the systems the process touches",
+        "label": "Reconciled outcomes"
+      }
+    ],
+    "workflow": {
+      "item": "Vela — Enterprise Onboarding",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "Onboarding blocked 3 days",
+          "meta": "project tool · step 3"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Blockers traced",
+          "meta": "CLM · calendar · email"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Reassign + request DPA",
+          "meta": "target · Asana ONB-Vela"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "Ops manager approves",
+          "meta": "authority · process owner"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Step completes in every tool",
+          "meta": "source · Asana + CLM ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Priorities across teams",
+        "Vendor and partner relationships",
+        "Escalation decisions",
+        "Exceptions to process"
+      ],
+      "twin": [
+        "Finding why work is waiting",
+        "Preparing the next step and owners",
+        "SLA and backlog monitoring",
+        "Status updates across tools"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-scale-balanced",
+        "title": "Legal",
+        "desc": "Approvals attached to the process"
+      },
+      {
+        "icon": "fa-solid fa-users",
+        "title": "People",
+        "desc": "Capacity behind every owner"
+      },
+      {
+        "icon": "fa-solid fa-headset",
+        "title": "Support",
+        "desc": "Requests with the customer in view"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 07",
+        "Finance"
+      ],
+      [
+        "Next · 09",
+        "Product"
+      ]
+    ],
+    "mock": {
+      "person": "Marcus Lee",
+      "role": "Operations Manager",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/cafb3b184ede74b835d2a5b690805ea2-13a33198.jpg",
+      "itemTitle": "Vela — Enterprise Onboarding",
+      "metrics": [
+        {
+          "label": "Cycle time",
+          "value": "11 days",
+          "note": "target 8"
+        },
+        {
+          "label": "Backlog",
+          "value": "23",
+          "note": "−4 this week"
+        },
+        {
+          "label": "Exception rate",
+          "value": "6%",
+          "note": "3 open"
+        }
+      ],
+      "context": [
+        {
+          "title": "SSO setup waiting on customer IT",
+          "src": "Email · Jul 29"
+        },
+        {
+          "title": "DPA signature pending with Legal",
+          "src": "CLM · step 3"
+        },
+        {
+          "title": "Implementation engineer on PTO",
+          "src": "Calendar · until Aug 9"
+        },
+        {
+          "title": "Customer asked for a go-live date",
+          "src": "Slack · #vela-onboard"
+        }
+      ],
+      "proposal": "Reassign implementation to A. Kim, request the DPA signature from Legal, and send customer IT the SSO checklist.",
+      "rail": [
+        {
+          "title": "Enterprise onboarding · Vela",
+          "meta": "Blocked 3 days"
+        },
+        {
+          "title": "Vendor renewal · cloud",
+          "meta": "Needs Legal"
+        },
+        {
+          "title": "Q3 access review",
+          "meta": "68% complete"
+        },
+        {
+          "title": "Fulfillment SLA · EU",
+          "meta": "2 breaches"
+        }
+      ],
+      "fields": {
+        "Target": "Asana · Project ONB-Vela",
+        "State": "Step 3 of 7",
+        "Evidence": "5 sources"
+      },
+      "evidence": "5 sources"
+    }
+  },
+  "legal": {
+    "num": "12",
+    "name": "Legal",
+    "slug": "legal",
+    "h1": "Keep the obligation attached to the work it governs.",
+    "work": "Contracts, notice periods, and approvals are filed.",
+    "workBold": "The renewal, the deal, and the operating exception often proceed without them.",
+    "icon": "fa-solid fa-scale-balanced text-[10px]",
+    "workSection": {
+      "h2": "Contracts, notice periods, and approvals are filed.",
+      "body": "The renewal, the deal, and the operating exception often proceed without them.",
+      "sources": [
+        {
+          "icon": "fa-solid fa-file-contract",
+          "title": "CLM",
+          "sub": "Contracts & clauses"
+        },
+        {
+          "icon": "fa-solid fa-cloud",
+          "title": "CRM",
+          "sub": "Deals & renewals"
+        },
+        {
+          "icon": "fa-solid fa-tags",
+          "title": "CPQ",
+          "sub": "Quotes"
+        },
+        {
+          "icon": "fa-solid fa-clipboard-check",
+          "title": "Compliance",
+          "sub": "Controls"
+        },
+        {
+          "icon": "fa-solid fa-signature",
+          "title": "E-signature",
+          "sub": "Approvals"
+        },
+        {
+          "icon": "fa-solid fa-folder-open",
+          "title": "Matter mgmt",
+          "sub": "Matters"
+        }
+      ],
+      "projectionLabel": "Legal projection",
+      "projectionTitle": "Obligation on the work",
+      "chips": [
+        "§7.2 · price cap",
+        "renewal · Sep 30",
+        "1 conflicting quote"
+      ]
+    },
+    "features": [
+      {
+        "icon": "fa-solid fa-file-contract",
+        "title": "Contract type, effective date, end date, and renewal date",
+        "label": "Contextual memory"
+      },
+      {
+        "icon": "fa-solid fa-bell",
+        "title": "Notice period and named obligations",
+        "label": "Continuity"
+      },
+      {
+        "icon": "fa-solid fa-shield-halved",
+        "title": "Compliance status, risk level, and legal owner",
+        "label": "Adaptive Workbench"
+      },
+      {
+        "icon": "fa-solid fa-gavel",
+        "title": "Matter and approval state beside the account or the deal",
+        "label": "Role-aware projection"
+      },
+      {
+        "icon": "fa-solid fa-magnifying-glass",
+        "title": "Twin extraction of what must be reviewed, not a silent rewrite of the contract",
+        "label": "Your Twin"
+      },
+      {
+        "icon": "fa-solid fa-stamp",
+        "title": "Approval before any consequential change to a term or a record",
+        "label": "Governed execution"
+      }
+    ],
+    "workflow": {
+      "item": "Vela — Master Services Agreement",
+      "steps": [
+        {
+          "label": "01 · Signal",
+          "icon": "fa-solid fa-bolt",
+          "title": "Notice window opens",
+          "meta": "CLM · 60 days"
+        },
+        {
+          "label": "02 · Context",
+          "icon": "fa-solid fa-layer-group",
+          "title": "Quote conflicts with §7.2",
+          "meta": "CPQ Q-902 · MSA v4"
+        },
+        {
+          "label": "03 · Proposal",
+          "icon": "fa-solid fa-wand-magic-sparkles",
+          "title": "Hold the quote for review",
+          "meta": "target · CPQ Q-902"
+        },
+        {
+          "label": "04 · Decision",
+          "icon": "fa-solid fa-user-check",
+          "title": "Counsel approves",
+          "meta": "authority · legal owner"
+        },
+        {
+          "label": "05 · Reconciled",
+          "icon": "fa-solid fa-circle-check",
+          "title": "Quote revised to the cap",
+          "meta": "source · CPQ v2 ✓"
+        }
+      ]
+    },
+    "allocation": {
+      "keep": [
+        "Interpretation of terms",
+        "Negotiation positions",
+        "Risk acceptance",
+        "Any change to a term or record"
+      ],
+      "twin": [
+        "Extracting what must be reviewed",
+        "Notice-period monitoring",
+        "Linking contracts to deals and renewals",
+        "Compliance evidence gathering"
+      ]
+    },
+    "related": [
+      {
+        "icon": "fa-solid fa-briefcase",
+        "title": "Sales",
+        "desc": "Obligations beside the deal"
+      },
+      {
+        "icon": "fa-solid fa-coins",
+        "title": "Finance",
+        "desc": "Terms behind every invoice"
+      },
+      {
+        "icon": "fa-solid fa-handshake",
+        "title": "Account Success",
+        "desc": "Notice periods before the renewal"
+      }
+    ],
+    "prevNext": [
+      [
+        "Previous · 11",
+        "People"
+      ],
+      [
+        "Back to start · 01",
+        "Executive"
+      ]
+    ],
+    "mock": {
+      "person": "Elena Costa",
+      "role": "Legal Counsel",
+      "avatar": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/8421887a77d36de65620821a1139275d-93bc4b7d.jpg",
+      "itemTitle": "Vela — Master Services Agreement",
+      "metrics": [
+        {
+          "label": "Notice period",
+          "value": "60 days",
+          "note": "closes Aug 1"
+        },
+        {
+          "label": "Risk level",
+          "value": "Medium",
+          "note": "price-cap clause"
+        },
+        {
+          "label": "Renewal",
+          "value": "Sep 30",
+          "note": "auto-renew"
+        }
+      ],
+      "context": [
+        {
+          "title": "Contraction flagged (−40 seats)",
+          "src": "Account Success · Jul 28"
+        },
+        {
+          "title": "Uplift capped at 5% by §7.2",
+          "src": "CLM · clause"
+        },
+        {
+          "title": "Renewal quote drafted at +9%",
+          "src": "CPQ · Q-902"
+        },
+        {
+          "title": "DPA lists an outdated sub-processor",
+          "src": "Compliance"
+        }
+      ],
+      "proposal": "§7.2 caps uplift at 5%; quote Q-902 exceeds it. Flagged for review — no change made to the contract.",
+      "rail": [
+        {
+          "title": "Contract notice · Vela",
+          "meta": "Notice window open"
+        },
+        {
+          "title": "Halcyon MSA redlines",
+          "meta": "v3 returned"
+        },
+        {
+          "title": "DPA · Orbit Health",
+          "meta": "Signature pending"
+        },
+        {
+          "title": "SOC 2 evidence",
+          "meta": "Due in 14 days"
+        }
+      ],
+      "fields": {
+        "Target": "CPQ · Quote Q-902",
+        "State": "Draft · v1",
+        "Evidence": "5 sources"
+      },
+      "evidence": "5 sources"
+    }
+  }
+}

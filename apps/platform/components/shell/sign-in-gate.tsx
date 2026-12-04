@@ -8,8 +8,8 @@ import { consoleLoginPath } from "@/lib/console-login";
 
 /**
  * Rendered when a request has no Console session. The Console has its own
- * administrator sign-in (ADR-2026-11-20-01); the page the person asked for is
- * kept as the return path.
+ * sign-in (ADR-2026-11-20-01, ADR-2026-12-02-01); the page the person asked
+ * for is kept as the return path.
  */
 export function SignInGate() {
   const [destination, setDestination] = useState(consoleLoginPath());
@@ -30,7 +30,7 @@ export function SignInGate() {
             </p>
           </div>
         </div>
-        <Panel title="Sign in required" description="The Platform Console needs an administrator sign-in.">
+        <Panel title="Sign in required" description="Sign in to the Platform Console to continue.">
           <Button asChild>
             <a href={destination}>Sign in</a>
           </Button>

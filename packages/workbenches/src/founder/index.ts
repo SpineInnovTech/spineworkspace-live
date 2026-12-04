@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { founderManifest } from "./manifest.js";
-import { founderViews } from "./views.js";
-import { founderEntities } from "./entities.js";
-import { founderKPIs } from "./kpis.js";
-import { founderSignals } from "./signals.js";
-import { founderCapabilities } from "./capabilities.js";
-import { founderTwins, founderWorkflows, founderRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { founderManifest } from "./manifest";
+import { founderViews } from "./views";
+import { founderEntities } from "./entities";
+import { founderKPIs } from "./kpis";
+import { founderSignals } from "./signals";
+import { founderCapabilities } from "./capabilities";
+import { founderTwins, founderWorkflows, founderRoles } from "./context";
 
 export const founderWorkbench: DomainWorkbenchDefinition = {
   manifest: founderManifest,

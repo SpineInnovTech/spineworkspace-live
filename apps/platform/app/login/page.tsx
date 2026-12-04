@@ -9,7 +9,7 @@ import { getViewer } from "@/lib/server/viewer";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Administrator sign-in · Platform Console",
+  title: "Sign in · Platform Console",
   robots: { index: false, follow: false },
 };
 

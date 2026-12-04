@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "iw-continuity",
+  "displayName": "IntegrateWise Continuity",
+  "version": "0.1.1",
+  "description": "One memory and one always-on agent across every Claude app: continuity through a shared Supermemory namespace, and a gateway that hands work to the founder's Hermes agent on Nous Portal.",
+  "author": {
+    "name": "IntegrateWise"
+  },
+  "homepage": "https://github.com/SpineInnovTech/spineworkspace-live/tree/main/plugins/iw-continuity",
+  "keywords": ["continuity", "memory", "supermemory", "hermes", "handoff"]
+}

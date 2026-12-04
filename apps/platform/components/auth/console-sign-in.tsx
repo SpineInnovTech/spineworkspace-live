@@ -277,13 +277,13 @@ export function ConsoleSignIn({
             <Fingerprint className="size-5" />
           </span>
           <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--cs-muted)]">
-            Administrators
+            Platform Console
           </p>
           <h2 id="console-sign-in-title" className="mt-1 text-2xl font-semibold leading-8">
-            Welcome back
+            Sign in to the Platform Console
           </h2>
           <p className="mt-2 max-w-md text-sm leading-6 text-[var(--cs-muted)]">
-            Sign in through One Auth to administer your organizations and the Platform.
+            Sign in through One Auth to see your organization&apos;s platform state. Owners and admins can also make changes.
           </p>
 
           {!authUrl ? (

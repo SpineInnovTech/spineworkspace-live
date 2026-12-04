@@ -220,7 +220,7 @@ export function CumulativePlan() {
         description="Planning notes. NOT A LIVE INVENTORY. These repository and project counts are not rechecked."
         links={[
           { href: "/monitor/estate", label: "Estate Hub" },
-          { href: platformHref("/overview"), label: "Platform Console" },
+          { href: platformHref("/"), label: "Platform Console" },
         ]}
       />
       <div className="border-b bg-card">

@@ -36,7 +36,9 @@ export const BACKEND_SERVICES = [
   "tenants",
   "gateway",
 ];
-export const SERVICES = [...BACKEND_SERVICES, "marketing", "web"];
+import { FRONTEND_TARGETS } from "./frontend-targets.mjs";
+
+export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "admin", "agentic-home", "spine-fabric", "docs", "one-auth"];
 
 // platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02). apps/platform deploys to
 // the same Worker, so releasing it would overwrite the live console. It stays frozen until it is retired.
@@ -90,8 +92,8 @@ export function releaseTarget(target) {
   if (BACKEND_SERVICES.includes(target)) {
     return { type: "backend", config: `services/${target}/wrangler.toml` };
   }
-  if (["web", "marketing", "platform"].includes(target)) {
-    return { type: "frontend", config: `apps/${target}/wrangler.jsonc` };
+  if (target in FRONTEND_TARGETS) {
+    return { type: "frontend", config: `${FRONTEND_TARGETS[target].app}/wrangler.jsonc` };
   }
   throw new Error(`Unsupported release target: ${target}`);
 }
@@ -240,6 +242,22 @@ export function selectTargets(changedPaths) {
     if (name.startsWith("apps/platform/")) continue; // frozen: FROZEN_RELEASE_TARGETS.platform
     if (name.startsWith("apps/marketing/")) {
       targets.add("marketing");
+      continue;
+    }
+    if (name.startsWith("apps/admin/")) {
+      targets.add("admin");
+      continue;
+    }
+    if (name.startsWith("apps/agentic-home/")) {
+      targets.add("agentic-home");
+      continue;
+    }
+    if (name.startsWith("apps/spine-fabric/")) {
+      targets.add("spine-fabric");
+      continue;
+    }
+    if (name.startsWith("apps/one-auth/")) {
+      targets.add("one-auth");
       continue;
     }
     const match = name.match(/^services\/([^/]+)\//);

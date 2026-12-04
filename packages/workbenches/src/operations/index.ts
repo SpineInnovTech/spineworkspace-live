@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { operationsManifest } from "./manifest.js";
-import { operationsViews } from "./views.js";
-import { operationsEntities } from "./entities.js";
-import { operationsKPIs } from "./kpis.js";
-import { operationsSignals } from "./signals.js";
-import { operationsCapabilities } from "./capabilities.js";
-import { operationsTwins, operationsWorkflows, operationsRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { operationsManifest } from "./manifest";
+import { operationsViews } from "./views";
+import { operationsEntities } from "./entities";
+import { operationsKPIs } from "./kpis";
+import { operationsSignals } from "./signals";
+import { operationsCapabilities } from "./capabilities";
+import { operationsTwins, operationsWorkflows, operationsRoles } from "./context";
 
 export const operationsWorkbench: DomainWorkbenchDefinition = {
   manifest: operationsManifest,

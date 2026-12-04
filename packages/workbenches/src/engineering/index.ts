@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { engineeringManifest } from "./manifest.js";
-import { engineeringViews } from "./views.js";
-import { engineeringEntities } from "./entities.js";
-import { engineeringKPIs } from "./kpis.js";
-import { engineeringSignals } from "./signals.js";
-import { engineeringCapabilities } from "./capabilities.js";
-import { engineeringTwins, engineeringWorkflows, engineeringRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { engineeringManifest } from "./manifest";
+import { engineeringViews } from "./views";
+import { engineeringEntities } from "./entities";
+import { engineeringKPIs } from "./kpis";
+import { engineeringSignals } from "./signals";
+import { engineeringCapabilities } from "./capabilities";
+import { engineeringTwins, engineeringWorkflows, engineeringRoles } from "./context";
 
 export const engineeringWorkbench: DomainWorkbenchDefinition = {
   manifest: engineeringManifest,

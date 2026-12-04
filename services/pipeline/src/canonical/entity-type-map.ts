@@ -310,6 +310,38 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Release",
     inherits_from: [],
   },
+  // ── Infrastructure domain: the deployed estate is context, not a separate
+  // schema. Workers, MCP servers, integrations and agents are Assets; a
+  // dependency is expressed as a `depends_on` edge, never as a new root type.
+  service: {
+    canonical_type: "Asset",
+    inherits_from: [],
+  },
+  worker: {
+    canonical_type: "Asset",
+    inherits_from: [],
+  },
+  mcp_server: {
+    canonical_type: "Asset",
+    inherits_from: [],
+  },
+  integration: {
+    canonical_type: "Asset",
+    inherits_from: [],
+  },
+  agent: {
+    canonical_type: "Asset",
+    inherits_from: [],
+  },
+  // Provider resource classes (D1, KV, R2, queues, Durable Objects, workflows,
+  // Vectorize, Hyperdrive, AI Gateway, Cloud Run, Neon, repositories, Composio,
+  // Agent Registry, MCP Pool, Model Gateway, observability) share one source
+  // type. `resource_kind` on the record keeps the specific class; the canonical
+  // root stays Asset, so no provider gets a schema of its own.
+  infra_resource: {
+    canonical_type: "Asset",
+    inherits_from: [],
+  },
 
   // ── Product domain (Canon 6.1 §4.8) ──
   product: {

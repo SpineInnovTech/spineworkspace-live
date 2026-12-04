@@ -185,6 +185,64 @@ describe("handleOnboardingSchema", () => {
     expect(propUpstream.calls[0].url).toBe("https://schema-ai/schema/versions/propagate");
   });
 
+  it("forwards approved mapping metadata only, dropping a raw provider payload", async () => {
+    const upstream = schemaAi(Response.json({ idempotent: false, record: { version: 2 } }, { status: 201 }));
+    const res = await handleOnboardingSchema(
+      new Request("https://gateway/api/v1/onboarding/schema", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "propagate",
+          propagation: {
+            connectorId: "cloudflare",
+            entityTypes: ["asset"],
+            attributes: { bindingCount: 18, metadataReadback: true },
+            // Anything below is an observation, not mapping metadata.
+            payload: { secretish: "raw provider body" },
+            records: [{ id: "abc" }],
+            sampleResponse: "<html/>",
+          },
+        }),
+      }),
+      scope,
+      deps({ schemaAi: upstream.fetcher }),
+      cors
+    );
+    expect(res.status).toBe(201);
+    const forwarded = JSON.parse(String(upstream.calls[0].init.body));
+    expect(forwarded).toEqual({
+      propagation: {
+        connectorId: "cloudflare",
+        entityTypes: ["asset"],
+        attributes: { bindingCount: 18, metadataReadback: true },
+      },
+    });
+  });
+
+  it("refuses a secret-shaped or malformed propagation instead of forwarding it", async () => {
+    const cases: Array<[unknown, string]> = [
+      [{ connectorId: "cloudflare", attributes: { apiToken: "abc" } }, "attribute_secret_shaped"],
+      [{ connectorId: "cloudflare", attributes: { nested: { a: 1 } } }, "attribute_value_invalid"],
+      [{ connectorId: "cloudflare", entityTypes: "asset" }, "entityTypes_invalid"],
+      [{ connectorId: "" }, "connector_id_required"],
+      [{}, "connector_id_required"],
+    ];
+    for (const [propagation, reason] of cases) {
+      const upstream = schemaAi(Response.json({}, { status: 201 }));
+      const res = await handleOnboardingSchema(
+        new Request("https://gateway/api/v1/onboarding/schema", {
+          method: "POST",
+          body: JSON.stringify({ action: "propagate", propagation }),
+        }),
+        scope,
+        deps({ schemaAi: upstream.fetcher }),
+        cors
+      );
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "propagation_invalid", reason });
+      expect(upstream.calls).toHaveLength(0);
+    }
+  });
+
   it("returns an existing organization's evolved v2 schema when a second member joins", async () => {
     const evolvedRecord = {
       schemaId: "sv_acme_2",

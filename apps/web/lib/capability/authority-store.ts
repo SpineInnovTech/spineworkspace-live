@@ -796,7 +796,7 @@ export async function recordExecutionReconciliation(options: {
           continuity_thread_id: existingWork.continuity_thread_id as string || undefined,
           proposal_refs: existingWork.proposal_refs as string[] || [],
           execution_plan_refs: existingWork.execution_plan_refs as string[] || [],
-          outcome_refs: [outcomeRef],
+          outcome_refs: executionId ? [executionId] : [],
           verification_state: "verified_in_source_provider",
           reconciliation_state: "reconciled",
           next_action: existingWork.next_action as string || undefined,

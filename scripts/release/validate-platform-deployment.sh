@@ -98,6 +98,18 @@ GATEWAY_SERVICE="gateway"
 # Loader and the foundational authorities are explicit standalone targets;
 # the default core fleet is unchanged.
 
+service_config() {
+  local svc="$1"
+  local resolved
+  resolved="$(node -e '
+    const fs = require("node:fs");
+    const m = JSON.parse(fs.readFileSync("config/deployments/deployment-ownership.json", "utf8"));
+    const u = (m.units || []).find((e) => e.id === process.argv[1]);
+    if (u && u.config) process.stdout.write(u.config);
+  ' "$svc" 2>/dev/null)"
+  if [[ -n "$resolved" && -f "$resolved" ]]; then printf '%s' "$resolved"; else printf 'services/%s/wrangler.toml' "$svc"; fi
+}
+
 contains_core_service() {
   local candidate="$1"
   local service
@@ -107,6 +119,20 @@ contains_core_service() {
   return 1
 }
 
+# A named service is releasable when config/deployments/deployment-ownership.json marks it a release
+# target. Reading that manifest keeps the validator from drifting behind the ownership ledger: a unit
+# added there becomes deployable without a second hardcoded list.
+is_release_target() {
+  local candidate="$1"
+  node -e '
+    const fs = require("node:fs");
+    const file = "config/deployments/deployment-ownership.json";
+    const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+    const unit = (manifest.units || []).find((entry) => entry.id === process.argv[1]);
+    process.exit(unit && unit.releaseTarget ? 0 : 1);
+  ' "$candidate" 2>/dev/null
+}
+
 if [[ "$SERVICE" == "all" ]]; then
   echo '"all" is intentionally not a release target. Use "core" or one named core service.' >&2
   exit 2
@@ -114,11 +140,11 @@ fi
 
 if [[ "$SERVICE" == "core" ]]; then
   TARGET_SERVICES=("${CORE_SERVICES[@]}")
-elif [[ "$SERVICE" == "$GATEWAY_SERVICE" || "$SERVICE" == "loader" || "$SERVICE" == "spine" || "$SERVICE" == "govern" || "$SERVICE" == "signals" ]] || contains_core_service "$SERVICE"; then
+elif [[ "$SERVICE" == "$GATEWAY_SERVICE" ]] || contains_core_service "$SERVICE" || is_release_target "$SERVICE"; then
   TARGET_SERVICES=("$SERVICE")
 else
   echo "Unknown core release service: $SERVICE" >&2
-  printf 'Allowed services: core, gateway, loader, spine, govern, signals, %s\n' "${CORE_SERVICES[*]}" >&2
+  printf 'Allowed services: core, gateway, or any named release target in config/deployments/deployment-ownership.json (previous explicit list: %s)\n' "${CORE_SERVICES[*]}" >&2
   exit 2
 fi
 
@@ -128,22 +154,9 @@ if [[ "$ENVIRONMENT" != "dev" && ( "$SERVICE" == "loader" || "$SERVICE" == "conn
 fi
 
 environment_worker_name() {
-  local config="$1"
-  local environment="$2"
-
-  if [[ "$environment" == "dev" ]]; then
-    awk '
-      /^\[/ { exit }
-      $1 == "name" { gsub(/"/, "", $3); print $3; exit }
-    ' "$config"
-    return
-  fi
-
-  awk -v header="[env.${environment}]" '
-    $0 == header { in_section = 1; next }
-    in_section && /^\[/ { exit }
-    in_section && $1 == "name" { gsub(/"/, "", $3); print $3; exit }
-  ' "$config"
+  # One reader for TOML and JSONC (scripts/release/wrangler-config.mjs). The env name is per environment;
+  # only dev falls back to the top-level name, which is Wrangler's own rule.
+  node scripts/release/wrangler-config.mjs "$1" "$2" --name 2>/dev/null
 }
 
 failed=0
@@ -151,7 +164,7 @@ echo "Validating SpineWorkspace ${CANONICAL_PROFILE} (${ENVIRONMENT}) release su
 echo
 
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
 
   if [[ ! -f "$config" ]]; then
     echo "FAIL  ${service}: missing ${config}"
@@ -159,10 +172,28 @@ for service in "${TARGET_SERVICES[@]}"; do
     continue
   fi
 
-  if ! grep -Eq '^main[[:space:]]*=[[:space:]]*"' "$config"; then
+  entry="$(node scripts/release/entry-point.mjs "$config" 2>/dev/null || true)"
+  if [[ -z "$entry" ]]; then
     echo "FAIL  ${service}: missing Worker entry point"
     failed=1
     continue
+  fi
+
+  # Source stage for OpenNext units: configuration and build script must exist. The generated entry point
+  # (.open-next/worker.js) is produced by build:cf during the deploy step and is never committed.
+  if [[ "$entry" == .open-next/* ]]; then
+    unit_dir="$(dirname "$config")"
+    if [[ ! -f "$unit_dir/open-next.config.ts" ]]; then
+      echo "FAIL  ${service}: OpenNext entry point without open-next.config.ts"
+      failed=1
+      continue
+    fi
+    if ! node -e 'const p=require(require("node:path").resolve(process.argv[1]));process.exit(Object.keys(p.scripts||{}).some((k)=>k.startsWith("build:cf"))?0:1)' "$unit_dir/package.json" 2>/dev/null; then
+      echo "FAIL  ${service}: OpenNext unit without a build:cf script"
+      failed=1
+      continue
+    fi
+    echo "OK    ${service} OpenNext source (artifacts produced by build:cf at deploy)"
   fi
 
   name="$(environment_worker_name "$config" "$ENVIRONMENT")"
@@ -212,7 +243,7 @@ section_route_patterns() {
 }
 
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
   [[ -f "$config" ]] || continue
 
   duplicate_routes="$(
@@ -439,7 +470,7 @@ if [[ -f "$GW_CONFIG" ]]; then
 fi
 
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
   [[ -f "$config" ]] || continue
 
   shared="$(comm -12 \
@@ -459,7 +490,7 @@ done
 # An empty or scaffold database_id resolves to nothing at runtime. The guard
 # around it then stays permanently false and the write is silently skipped.
 for service in "${TARGET_SERVICES[@]}"; do
-  config="services/${service}/wrangler.toml"
+  config="$(service_config "$service")"
   [[ -f "$config" ]] || continue
 
   placeholders="$(grep -nE '^[[:space:]]*(database_id|id)[[:space:]]*=[[:space:]]*(""|"YOUR_.*"|"<.*>"|"CHANGE_ME"|"TODO.*")' "$config" || true)"

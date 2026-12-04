@@ -1222,6 +1222,106 @@
         ".node-version",
         "scripts/**"
       ]
+    },
+    {
+      "worker": "spineworkspace-admin",
+      "service": "admin",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/admin build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/admin exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/admin/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-agentic-home",
+      "service": "agentic-home",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/agentic-home build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/agentic-home exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/agentic-home/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-fabric",
+      "service": "spine-fabric",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/spine-fabric build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/spine-fabric exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/spine-fabric/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-one-auth",
+      "service": "one-auth",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/one-auth build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/one-auth exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/one-auth/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-docs",
+      "service": "docs",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/docs build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/docs exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/docs/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
     }
   ]
 }

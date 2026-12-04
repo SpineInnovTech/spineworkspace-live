@@ -15,7 +15,7 @@ interface PlatformHeaderProps {
 }
 
 const commands = [
-  { label: "Go to Overview", href: "/overview" },
+  { label: "Go to Overview", href: "/" },
   { label: "Connected Ecosystem", href: "/integrate/marketplace" },
   { label: "Integration Manager", href: "/integrate" },
   { label: "Knowledge", href: "/context/knowledge" },
@@ -171,7 +171,7 @@ export function PlatformHeader({
                 ) : null}
               </div>
               <Link
-                href="/overview"
+                href="/"
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
                 onClick={() => setUserMenuOpen(false)}
               >

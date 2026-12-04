@@ -9,7 +9,7 @@ const refreshMock = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
-  usePathname: () => "/overview",
+  usePathname: () => "/",
 }));
 
 import { notifyConsoleRuntimeChanged, RuntimeSyncPill } from "./runtime-sync-pill";

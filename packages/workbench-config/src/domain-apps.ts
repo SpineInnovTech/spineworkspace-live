@@ -305,7 +305,7 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     entries: ["humanresources"],
     primaryEntry: "humanresources",
     projections: ["humanresources"],
-    domainPackages: [],
+    domainPackages: ["people"],
     delivery: "unified-runtime",
     remixBlueprint: {
       template: "account-success-tam",
@@ -323,7 +323,7 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     entries: ["legal"],
     primaryEntry: "legal",
     projections: ["legal"],
-    domainPackages: [],
+    domainPackages: ["legal"],
     delivery: "unified-runtime",
     remixBlueprint: {
       template: "account-success-tam",
@@ -344,13 +344,15 @@ export const DOMAIN_APPS: readonly DomainApp[] = [
     entries: [],
     primaryEntry: null,
     projections: [],
-    domainPackages: [],
+    domainPackages: ["platform-administration"],
     delivery: "unified-runtime",
     remixBlueprint: {
       template: "business-intelligence",
       workbenchRepository: "SpineInnovTech/spineworkspace-live",
       repositoryStatus: "active",
-      targetHost: "platform.spineworkspace.com",
+      // Admin's own host. `platform.spineworkspace.com` is the Lovable Platform console
+      // (ADR-2026-11-26-02 §4) and must not be claimed by a Workbench domain app.
+      targetHost: "admin.spineworkspace.com",
       registeredCapabilities: [...SHARED_CORE_WORKBENCH_CAPABILITIES],
       platformCapabilities: [...SHARED_PLATFORM_CAPABILITIES],
     },

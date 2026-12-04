@@ -1,0 +1,161 @@
+# Platform Console — apps/platform. Integrations, connectors, MCP, configuration, activation, governance and the
+# organization. Spine Fabric owns the context and data experience (ADR-2026-12-02-02).
+# routes: page files that exist in `implementedIn` today (evidence, checked by the validator).
+# contracts: PL ids in docs/build-prompts/platform-page-manifest.json. designs: UX Pilot freeze frame codes.
+# candidates: UX Pilot screens outside the freeze (Wireframe Index pages), by name, not yet frozen.
+application: PLT
+implementedIn: apps/platform
+groups:
+  - name: Home
+    screens: [Platform Overview, Activity & Readiness, Platform Health, Quick Actions]
+    routes: [/, /activity, /readiness, /health]
+    contracts: [PL01, PL02, PL35]
+    designs: [PLT-HOME-001, PLT-HOME-002]
+  - name: Product Marketplace
+    screens: [Domain Packages, Package Details, Installed Packages, Package Activation, Entitlements]
+    contracts: [PL19]
+  - name: Connector Marketplace
+    screens: [Catalog, Connector Details, Supported Entities, Supported Operations, Compatibility]
+    routes: [/integrate/marketplace]
+    contracts: [PL12]
+    designs: [PLT-CON-001]
+  - name: MCP Marketplace
+    screens: [MCP Catalog, Server Details, Tools, Transport Configuration, Version History]
+    routes: [/capabilities/mcp-marketplace]
+    contracts: [PL13]
+    designs: [PLT-MCP-001]
+  - name: Plugins
+    screens: [Plugin Catalog, Plugin Details, Installed Plugins]
+    routes: [/capabilities/assets]
+    contracts: [PL19]
+    designs: [PLT-PKG-001]
+  - name: Skills
+    screens: [Skill Catalog, Skill Details, Skill Activation]
+    routes: [/capabilities/assets]
+    contracts: [PL19]
+    designs: [PLT-PKG-001]
+  - name: Workflows
+    screens: [Workflow Catalog, Workflow Details, Workflow Builder]
+    routes: [/pipelines/workflows]
+    contracts: [PL29]
+  - name: Accelerators
+    screens: [Accelerator Catalog, Accelerator Details, Installed Accelerators]
+    routes: [/capabilities/assets]
+    contracts: [PL19]
+    designs: [PLT-PKG-001]
+  - name: AI Hosts
+    screens: [Host Directory, Connected Hosts, Host Details, Host Permissions, Host Activity]
+    routes: [/integrate/hosts]
+    contracts: [PL10]
+    designs: [PLT-HST-001]
+  - name: Integration Manager
+    screens: [Integrations Overview, Integration List, Integration Details, Create Integration, Connection Health, Sync History, Error Diagnostics]
+    routes: [/integrate, "/integrate/connections/[id]"]
+    contracts: [PL09, PL11]
+    designs: [PLT-INT-001]
+  - name: Activation Manager
+    screens: [Activation Overview, Activation Queue, Activation Wizard, Dependency Validation, Activation History, Deactivation]
+    routes: [/integrate/activate]
+    contracts: [PL14]
+    designs: [PLT-ACT-001]
+  - name: Configuration Manager
+    screens: [Configuration Overview, Connector Configuration, MCP Configuration, Environment Configuration, Secret References, Version History, Configuration Diff]
+    routes: [/configure, /configure/versions, /configuration, "/configuration/versions/[id]", /platform/configuration-fabric]
+    contracts: [PL08]
+    designs: [PLT-CFG-001]
+  - name: Integration Routes
+    screens: [Routes Overview, Route Builder, Route Details, Routing Conditions, Route Testing]
+    routes: [/configure/routes]
+    contracts: [PL24]
+    designs: [PLT-RTE-001]
+  - name: Mapping Manager
+    screens: [Entity Mapping, Field Mapping, Transformation Rules, Schema Mapping, Mapping Validation]
+    routes: [/configure/mappings]
+    contracts: [PL24]
+    designs: [PLT-RTE-001]
+  - name: Capability Fabric
+    screens: [Capability Overview, Capability Registry, Capability Details, Capability Dependencies]
+    routes: [/capabilities]
+    contracts: [PL16]
+    designs: [PLT-CAP-001]
+  - name: MCP Pool
+    screens: [Tenant MCP Pool, Server Bindings, Tool Bindings, Capability Bindings, Host Bindings, Role Bindings, Usage Limits]
+    routes: [/capabilities/mcp-pool]
+    contracts: [PL15]
+    designs: [PLT-CAP-001]
+  - name: MCP Registry
+    screens: [Registered Servers, Tool Registry, Capability Discovery, Version Management]
+    contracts: [PL15]
+  - name: Spine Network
+    screens: [Network Overview, Network Map, Connected Applications, Registered Frontends, Connection Manifests]
+    routes: [/capabilities/network]
+    contracts: [PL41]
+  - name: Pipelines
+    screens: [Pipeline Overview, Pipeline Registry, Pipeline Builder, Pipeline Details, Pipeline Runs, Run Details]
+    routes: [/pipelines, /pipelines/runs]
+    contracts: [PL30, PL31]
+    candidates: [Pipelines & Event Backbone]
+  - name: Normalization
+    screens: [Normalization Stages, Processing Queue, Validation Results, Failed Records]
+    contracts: [PL30]
+  - name: Events
+    screens: [Event Backbone, Event Streams, Event Details, Dead-letter Queue, Retry Operations]
+    contracts: [PL31]
+    candidates: [Pipelines & Event Backbone]
+  - name: Governance
+    screens: [Policy Overview, Policy Registry, Policy Details, Policy Builder, Approval Rules, Permission Policies]
+    routes: [/govern/policies, /configure/policies]
+    contracts: [PL32]
+  - name: Approvals
+    screens: [Approval Queue, Approval Details, Approval History, Delegated Approval]
+    routes: [/govern/approvals, "/govern/approvals/[planId]"]
+    contracts: [PL33]
+    candidates: [Approvals & Execution Plans]
+  - name: Hermes
+    screens: [Execution Overview, Execution Plans, Plan Inspection, Active Executions, Execution History, Execution Receipts]
+    routes: [/govern/executions]
+    contracts: [PL31]
+    candidates: [Hermes Executions & Readback]
+  - name: Reconciliation
+    screens: [Provider Readback, Reconciliation Results, Promotion Status, Failed Execution Recovery]
+    routes: [/pipelines/reconciliation]
+  - name: Audit
+    screens: [Fortress Audit, Security Events, Authorization Decisions, Correlation Traces]
+    routes: [/govern/audit, /govern/traces]
+    contracts: [PL34]
+    candidates: [Fortress Audit & Traces]
+  - name: Developer Platform
+    screens: [Developer Overview, API Reference, API Playground, MCP Playground, Webhooks, SDKs]
+    routes: [/developers, /developers/playground, /developers/webhooks, /developers/logs, /developers/usage]
+    contracts: [PL40, PL41]
+    candidates: [API Reference & Playground]
+  - name: API Access
+    screens: [API Keys, Service Principals, Capability Scopes, Key Creation, Credential Rotation, Revocation]
+    routes: [/developers/keys]
+    contracts: [PL40]
+    candidates: [API Keys & Service Principals]
+  - name: Organization
+    screens: [Organization Profile, Workspaces, Teams, Members, Invitations]
+    routes: [/admin/organizations, /admin/members]
+    contracts: [PL03, PL04, PL05]
+    designs: [PLT-ORG-001]
+  - name: One Access
+    screens: [Roles, Permissions, Account Scopes, Access Policies, Access Review]
+    routes: [/roles, /intelligence/domains]
+    contracts: [PL06]
+  - name: Billing
+    screens: [Subscription, Entitlements, Usage, Metering, Quotas, Invoices, Plan Management]
+    routes: [/admin/billing, /usage]
+    contracts: [PL36, PL37]
+    candidates: [Billing, Metering & Quotas]
+  - name: Observability
+    screens: [Service Health, Integration Health, Capability Health, Performance, Alerts]
+    routes: [/govern/observability, /health]
+    contracts: [PL35]
+  - name: Settings
+    screens: [General Settings, Security Settings, Notification Settings, Environment Settings, Feature Preferences]
+    routes: [/admin/security]
+    contracts: [PL07, PL42]
+  - name: Support
+    screens: [Support Cases, Case Details, Support Access Grants]
+    contracts: [PL42]

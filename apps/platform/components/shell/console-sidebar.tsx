@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AppWindow, Boxes, Check, ChevronDown, ChevronRight, PanelLeftClose, Search, TerminalSquare, Users, X } from "lucide-react";
+import { AppWindow, Boxes, Check, ChevronDown, ChevronRight, Lock, PanelLeftClose, Search, TerminalSquare, Users, X } from "lucide-react";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { activeConsoleGroup, matchesConsoleRoute } from "@/lib/console-navigation";
 import { destinationIcon, groupIcon } from "@/lib/navigation-icons";
@@ -38,6 +38,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
   // The overlay on small screens always shows labels.
   const compact = collapsed && !isOpen;
   const isControl = surface === "internal-control";
+  const lockedForMember = viewer.profile !== "admin";
   const activeGroup = !isControl ? activeConsoleGroup(pathname, groups) : null;
   const isOpenGroup = (group: NavGroup) => manual[group.id] ?? (activeGroup === group.id || group.defaultOpen);
   const isDestinationActive = (group: NavGroup, route: string) => matchesConsoleRoute(pathname, route) && !group.destinations.some((other) => other.route.length > route.length && matchesConsoleRoute(pathname, other.route));
@@ -124,9 +125,12 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
           const Icon = groupIcon(group.icon);
           const active = activeGroup === group.id;
           if (compact) {
-            return <Link key={group.id} href={group.route} title={group.label} aria-label={group.label} aria-current={active ? "page" : undefined} onClick={onClose}
-              className={`${item} mb-0.5 justify-center px-0 ${active ? `${selected} ${marker}` : idle}`}>
+            const groupLocked = lockedForMember && group.destinations.every((destination) => destination.adminOnly);
+            const label = groupLocked ? `${group.label} (organization owners and admins only)` : group.label;
+            return <Link key={group.id} href={group.route} title={label} aria-label={label} aria-current={active ? "page" : undefined} onClick={onClose}
+              className={`${item} relative mb-0.5 justify-center px-0 ${active ? `${selected} ${marker}` : idle}`}>
               <Icon className="size-4" aria-hidden="true" />
+              {groupLocked ? <Lock className="absolute bottom-1 right-2 size-2.5" aria-hidden="true" /> : null}
             </Link>;
           }
           const open = isOpenGroup(group);
@@ -135,6 +139,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
               className={`mb-1 flex h-7 w-full items-center gap-1.5 rounded-sm px-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-foreground hover:bg-accent ${focus}`}>
               <Icon className="size-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{group.label}</span>
+              {lockedForMember && group.destinations.every((destination) => destination.adminOnly) ? <Lock className="size-3 shrink-0" aria-hidden="true" /> : null}
               <ChevronDown className={`size-3 shrink-0 transition-transform motion-reduce:transition-none ${open ? "" : "-rotate-90"}`} aria-hidden="true" />
             </button>
             {open ? <ul id={`nav-group-${group.id}`} className="space-y-0.5">
@@ -145,6 +150,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
                   <Link href={destination.route} title={destination.description} onClick={onClose} aria-current={current ? "page" : undefined} className={`${item} ${current ? `${selected} ${marker}` : idle}`}>
                     <ItemIcon className="size-4 shrink-0" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate">{destination.label}</span>
+                    {lockedForMember && destination.adminOnly ? <span className="shrink-0 text-muted-foreground"><Lock className="size-3.5" aria-hidden="true" /><span className="sr-only">Organization owners and admins only</span></span> : null}
                     {destination.binding !== "bound" ? <span className="inline-flex size-1.5 shrink-0 rounded-full border border-current opacity-60" title={destination.binding === "contract" ? "Binding not verified" : "Unsupported"}><span className="sr-only">{destination.binding === "contract" ? "Binding not verified" : "Unsupported"}</span></span> : null}
                     {current ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
                   </Link>

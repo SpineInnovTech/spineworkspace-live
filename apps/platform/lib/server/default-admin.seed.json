@@ -1,0 +1,9 @@
+{
+  "$comment": "Development seed identity. Committed on purpose: a known local admin is standard practice (Django createsuperuser, Supabase local, Strapi bootstrap). It is safe only because every consumer refuses to run in production \u2014 see lib/server/dev-credentials.ts. Override with SPINE_DEV_ADMIN_EMAIL / SPINE_DEV_ADMIN_PASSWORD. Never reuse this credential outside a developer machine.",
+  "email": "admin@domain.com",
+  "password": "admin@123",
+  "displayName": "Dev Admin",
+  "profile": "admin",
+  "tenantId": "spineworkspace",
+  "workspaceId": "dev-workspace"
+}

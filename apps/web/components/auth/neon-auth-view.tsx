@@ -33,7 +33,7 @@ async function establishWorkspaceSession(next?: string, requestedTenantId?: stri
   let opaqueToken: string | undefined;
 
   if (client?.auth) {
-    const sessionRes = (await client.auth.getSession?.({}).catch(() => null)) as {
+    const sessionRes = (await client.auth.getSession?.({ query: {} }).catch(() => null)) as {
       data?: { session?: { token?: string } | null } | null;
     } | null;
     const sessionToken = sessionRes?.data?.session?.token?.trim();

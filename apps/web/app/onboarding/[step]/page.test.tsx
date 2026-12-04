@@ -9,8 +9,18 @@ vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT:${url}`);
   },
+  // The rendered onboarding tree navigates client-side (DiscoverOnboarding), so the module needs
+  // the hook surface, not just `redirect`. Omitting it failed the legacy-link recovery cases with a
+  // mock error that read like a product defect.
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: state.identity }));
+vi.mock("@/components/onboarding/onboarding-container", () => ({
+  OnboardingContainer: ({ routeStep, nextPath }: { routeStep: string; nextPath: string }) => (
+    <p data-testid="guided-container" data-step={routeStep} data-next={nextPath} />
+  ),
+}));
 vi.mock("@/components/onboarding/discover-onboarding", () => ({
   DiscoverOnboarding: ({ entryDomain, nextPath, startSetup }: { entryDomain: string; nextPath: string; startSetup: boolean }) => (
     <p data-testid="automatic-entry" data-next={nextPath} data-setup={String(startSetup)}>
@@ -74,8 +84,15 @@ it("retains setup when the requested solution differs from the saved profile", a
   render(await Page(props({ next: "/workspace/work/content/dashboard" })));
   expect(screen.getByText("content")).toBeTruthy();
 });
+/**
+ * Since the seven-segment route contract (lib/onboarding/routes.ts), only `/onboarding/welcome`
+ * admits automatically; every named step hands off to the guided container at that step. These cases
+ * used to expect the automatic entry for every legacy segment, which the page stopped doing when the
+ * segments gained a step mapping. The property they protect is unchanged: the requested destination
+ * survives the hand-off.
+ */
 it.each(["identity", "organization", "discover", "connect", "review", "ready"])(
-  "recovers legacy %s links with the original destination",
+  "hands legacy %s links to the guided container with the original destination",
   async (step) => {
     state.identity.mockResolvedValue({
       status: 200,
@@ -89,10 +106,13 @@ it.each(["identity", "organization", "discover", "connect", "review", "ready"])(
     render(
       await Page({ params: Promise.resolve({ step }), searchParams: Promise.resolve({ next }) })
     );
-    expect(screen.getByTestId("automatic-entry").getAttribute("data-next")).toBe(next);
+    const container = screen.getByTestId("guided-container");
+    expect(container.getAttribute("data-next")).toBe(next);
+    expect(container.getAttribute("data-step")).toBeTruthy();
+    expect(screen.queryByTestId("automatic-entry")).toBeNull();
   }
 );
-it("resumes automatic setup when a missing profile has an old ready link", async () => {
+it("keeps a missing profile on the guided container for an old ready link", async () => {
   state.identity.mockResolvedValue({
     status: 200,
     user: { tenantId: "org", needsTenantSelection: false, workProfile: null },
@@ -104,6 +124,6 @@ it("resumes automatic setup when a missing profile has an old ready link", async
       searchParams: Promise.resolve({ next }),
     })
   );
-  expect(screen.getByTestId("automatic-entry").getAttribute("data-next")).toBe(next);
-  expect(screen.getByTestId("automatic-entry").getAttribute("data-setup")).toBe("true");
+  expect(screen.getByTestId("guided-container").getAttribute("data-next")).toBe(next);
+  expect(screen.queryByTestId("automatic-entry")).toBeNull();
 });

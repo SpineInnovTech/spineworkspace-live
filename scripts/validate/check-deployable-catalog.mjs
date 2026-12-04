@@ -180,6 +180,6 @@ if (isDirectExecution) {
   console.log(`   Classes represented: ${result.stats.classes.join(", ")}`);
   console.log(`   Registered units: ${result.stats.registeredCount}`);
   if (result.stats.liveUnmanaged.length > 0) {
-    console.log(`   ⚠️ Live-unmanaged workers detected: ${result.stats.liveUnmanaged.join(", ")}`);
+    console.log(`   ⚠️ Entries marked live-unmanaged (catalog claim, not a live probe): ${result.stats.liveUnmanaged.join(", ")}`);
   }
 }

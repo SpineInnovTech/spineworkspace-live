@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { URL as NodeURL } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   applySchemaVersion,
   createBaseSpineProposal,
@@ -9,58 +12,28 @@ import {
   validateProposedSchema,
 } from "./schema-versions";
 
-type Row = Record<string, unknown>;
+const migration = readFileSync(new NodeURL("../migrations/0004_schema_versions.sql", import.meta.url), "utf8");
+const databases = new Set<DatabaseSync>();
+afterEach(() => {
+  for (const database of databases) database.close();
+  databases.clear();
+});
 
-/** Minimal D1 stand-in that enforces the migration's UNIQUE constraints. */
-function fakeD1() {
-  const rows: Row[] = [];
-  const db = {
-    rows,
-    prepare(sql: string) {
-      let params: unknown[] = [];
-      const stmt = {
-        bind(...values: unknown[]) {
-          params = values;
-          return stmt;
-        },
-        async first<T>(): Promise<T | null> {
-          const [tenant, workspace, third] = params;
-          const scoped = rows.filter((r) => r.tenant_id === tenant && r.workspace_id === workspace);
-          if (sql.includes("content_hash = ?")) {
-            return (scoped.find((r) => r.content_hash === third) as T) ?? null;
-          }
-          if (sql.includes("MAX(version)")) {
-            const max = scoped.reduce<number | null>(
-              (m, r) => Math.max(m ?? 0, r.version as number),
-              null
-            );
-            return { max_version: max } as T;
-          }
-          if (sql.includes("ORDER BY version DESC")) {
-            const sorted = [...scoped].sort((a, b) => (b.version as number) - (a.version as number));
-            return (sorted[0] as T) ?? null;
-          }
-          throw new Error(`unexpected query: ${sql}`);
-        },
-        async run() {
-          const [id, tenant_id, workspace_id, version, content_hash, status, schema_json, validation_json, applied_by, created_at] = params;
-          // The migration's id PRIMARY KEY is table-wide; the other keys are per workspace.
-          if (rows.some((r) => r.id === id)) throw new Error("UNIQUE constraint failed: schema_versions.id");
-          const clash = rows.some(
-            (r) =>
-              r.tenant_id === tenant_id &&
-              r.workspace_id === workspace_id &&
-              (r.content_hash === content_hash || r.version === version)
-          );
-          if (clash) throw new Error("UNIQUE constraint failed");
-          rows.push({ id, tenant_id, workspace_id, version, content_hash, status, schema_json, validation_json, applied_by, created_at });
-          return { success: true };
+/** Execute the exact D1 migration and query text against local SQLite. */
+function openSchemaDb() {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(migration);
+  databases.add(sqlite);
+  return {
+    get rows() { return sqlite.prepare("SELECT * FROM schema_versions ORDER BY version").all(); },
+    prepare(query: string) {
+      return {
+        bind(...values: SQLInputValue[]) {
+          return { async first<T>() { return (sqlite.prepare(query).get(...values) ?? null) as T | null; } };
         },
       };
-      return stmt;
     },
   };
-  return db;
 }
 
 const schema = {
@@ -95,7 +68,7 @@ describe("validateProposedSchema", () => {
 
 describe("applySchemaVersion", () => {
   it("persists version 1 as validated and reads it back as current", async () => {
-    const db = fakeD1() as unknown as D1Database;
+    const db = openSchemaDb() as unknown as D1Database;
     const result = await applySchemaVersion(db, { ...scope, schema });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -107,7 +80,7 @@ describe("applySchemaVersion", () => {
   });
 
   it("is idempotent for the same content regardless of key order", async () => {
-    const db = fakeD1();
+    const db = openSchemaDb();
     const first = await applySchemaVersion(db as unknown as D1Database, { ...scope, schema });
     const retry = await applySchemaVersion(db as unknown as D1Database, {
       ...scope,
@@ -119,7 +92,7 @@ describe("applySchemaVersion", () => {
   });
 
   it("increments the version when the content changes", async () => {
-    const db = fakeD1() as unknown as D1Database;
+    const db = openSchemaDb() as unknown as D1Database;
     await applySchemaVersion(db, { ...scope, schema });
     const next = await applySchemaVersion(db, {
       ...scope,
@@ -129,7 +102,7 @@ describe("applySchemaVersion", () => {
   });
 
   it("gives each tenant and workspace its own version 1 of identical content", async () => {
-    const db = fakeD1();
+    const db = openSchemaDb();
     const first = await applySchemaVersion(db as unknown as D1Database, { ...scope, schema });
     const otherTenant = await applySchemaVersion(db as unknown as D1Database, {
       ...scope,
@@ -152,7 +125,7 @@ describe("applySchemaVersion", () => {
   });
 
   it("isolates workspaces and persists nothing for an invalid schema", async () => {
-    const db = fakeD1();
+    const db = openSchemaDb();
     await applySchemaVersion(db as unknown as D1Database, { ...scope, schema });
     expect(await getCurrentSchemaVersion(db as unknown as D1Database, "t1", "w2")).toBeNull();
     const invalid = await applySchemaVersion(db as unknown as D1Database, {
@@ -175,7 +148,7 @@ describe("internalTokenMatches", () => {
 
 describe("Two-Phase Adaptive Spine Schema Lifecycle in schema-ai", () => {
   it("provisions the exact same Base Spine Schema v1 for every new user or org", async () => {
-    const db = fakeD1() as unknown as D1Database;
+    const db = openSchemaDb() as unknown as D1Database;
 
     const tenantA = await ensureInitialBaseSchemaVersion(db, {
       tenantId: "user-tenant-1",
@@ -200,7 +173,7 @@ describe("Two-Phase Adaptive Spine Schema Lifecycle in schema-ai", () => {
   });
 
   it("adapts a tenant schema dynamically as connector data propagates", async () => {
-    const db = fakeD1() as unknown as D1Database;
+    const db = openSchemaDb() as unknown as D1Database;
 
     const first = await propagateAndPersistSchemaVersion(db, {
       tenantId: "org-tenant-3",
@@ -216,7 +189,7 @@ describe("Two-Phase Adaptive Spine Schema Lifecycle in schema-ai", () => {
 
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    expect(first.record.version).toBe(1);
+    expect(first.record.version).toBe(2);
     expect(first.record.schema.entityTypes).toEqual(
       expect.arrayContaining(["account", "contact", "deal", "opportunity"])
     );
@@ -240,14 +213,71 @@ describe("Two-Phase Adaptive Spine Schema Lifecycle in schema-ai", () => {
 
     expect(second.ok).toBe(true);
     if (!second.ok) return;
-    expect(second.record.version).toBe(2);
+    expect(second.record.version).toBe(3);
     expect(second.record.schema.entityTypes).toContain("ticket");
     expect(second.record.schema.domains).toContain("customer-support");
     expect(second.record.schema.capabilities).toEqual(["crm-sync", "ticket-triage"]);
   });
 
+  it("retains namespace ownership and attributes across cold calls without versioning replay metadata", async () => {
+    const store = openSchemaDb();
+    const db = store as unknown as D1Database;
+    const times = ["2026-11-27T02:00:00Z", "2026-11-27T03:00:00Z", "2026-11-27T04:00:00Z"];
+    await ensureInitialBaseSchemaVersion(db, scope, () => "2026-11-27T01:00:00Z");
+    const propagation = {
+      connectorId: "cloudflare",
+      entityTypes: ["asset"],
+      domains: ["engineering"],
+      attributes: { versionedMapping: true, bindingPolicy: { mode: "metadata" } },
+      rawPayloadId: "observation-one",
+    };
+    const first = await propagateAndPersistSchemaVersion(db, { ...scope, propagation }, () => times[0]);
+    const replay = await propagateAndPersistSchemaVersion(db, {
+      ...scope,
+      propagation: { ...propagation, rawPayloadId: "replayed-observation" },
+    }, () => times[1]);
+    expect(first.ok && first.record.version).toBe(2);
+    expect(replay.ok && replay.idempotent && replay.record.version).toBe(2);
+    expect(replay.adaptiveState).toEqual(first.adaptiveState);
+    expect(store.rows).toHaveLength(2);
+
+    const changed = await propagateAndPersistSchemaVersion(db, {
+      ...scope,
+      propagation: { connectorId: "cloudflare", attributes: { versionedMapping: false } },
+    }, () => times[2]);
+    expect(changed.ok && changed.record.version).toBe(3);
+    expect(changed.adaptiveState?.extensions.cloudflare.attributes).toEqual({
+      versionedMapping: false, bindingPolicy: { mode: "metadata" },
+    });
+    expect(changed.adaptiveState?.schemaVersion).toBe("1.0.2");
+    expect((await getCurrentSchemaVersion(db, scope.tenantId, scope.workspaceId))?.version).toBe(3);
+    expect((await getCurrentSchemaVersion(db, scope.tenantId, "foreign"))).toBeNull();
+    const collision = await propagateAndPersistSchemaVersion(db, {
+      ...scope, propagation: { connectorId: "foreign", namespace: "cloudflare" },
+    });
+    expect(collision.ok).toBe(false);
+    expect(store.rows).toHaveLength(3);
+  });
+
+  it("keeps both additions and does not duplicate a concurrent retry", async () => {
+    const store = openSchemaDb();
+    const db = store as unknown as D1Database;
+    const cloudflare = { ...scope, propagation: { connectorId: "cloudflare", entityTypes: ["asset"] } };
+    const bitbucket = { ...scope, propagation: { connectorId: "bitbucket", entityTypes: ["repository"] } };
+    const attempts = await Promise.all([
+      propagateAndPersistSchemaVersion(db, cloudflare),
+      propagateAndPersistSchemaVersion(db, bitbucket),
+      propagateAndPersistSchemaVersion(db, cloudflare),
+    ]);
+    expect(attempts.every((result) => result.ok)).toBe(true);
+    const readback = await getCurrentSchemaVersion(db, scope.tenantId, scope.workspaceId);
+    expect(readback?.schema.entityTypes).toEqual(expect.arrayContaining(["account", "asset", "repository"]));
+    expect(store.rows).toHaveLength(3); // Base plus two meaningful additions.
+    expect((await propagateAndPersistSchemaVersion(db, bitbucket)).adaptiveState?.activeNamespaces).toEqual(["bitbucket", "cloudflare"]);
+  });
+
   it("lets a joining organization member inherit the evolved schema without resetting to Base v1", async () => {
-    const db = fakeD1() as unknown as D1Database;
+    const db = openSchemaDb() as unknown as D1Database;
 
     const initial = await ensureInitialBaseSchemaVersion(db, {
       tenantId: "tenant_acme",

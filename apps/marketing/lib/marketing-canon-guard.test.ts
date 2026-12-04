@@ -35,7 +35,7 @@ describe("Canon Guard: brand and frame", () => {
 
   it("locks the section-00 header nav labels and destinations", () => {
     const byLabel = Object.fromEntries(SITE_NAV.map((g) => [g.label, g.href]));
-    expect(byLabel["Product"]).toBe("/product");
+    expect(byLabel["Workbenches"]).toBe("/product");
     expect(byLabel["Platform"]).toBe("/platform");
     expect(byLabel["Solutions"]).toBe("/solutions");
     expect(byLabel["Integrations"]).toBe("/connections");

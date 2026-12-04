@@ -40,9 +40,9 @@ it("lists recorded surfaces without presenting analytics or incidents as live", 
   expect(text).not.toContain("5,286");
   expect(container.querySelector('a[href^="/control"]')).toBeNull();
   expect(text).toContain("operator Admin console");
-  const platform = container.querySelector(`a[href="${platformHref("/overview")}"]`);
+  const platform = container.querySelector(`a[href="${platformHref("/")}"]`);
   expect(platform?.textContent).toBe("Platform Console");
-  expect(platformHref("/overview")).toMatch(/^https:\/\/platform\.[^/]+\/overview$/);
+  expect(platformHref("/")).toMatch(/^https:\/\/platform\.[^/]+\/$/);
   expect(text).not.toContain("Add to sidebar");
   expect(container.innerHTML).not.toContain("bg-[#f38020]");
   expect(container.innerHTML).not.toContain("bg-[#ff3b30]");

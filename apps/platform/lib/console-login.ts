@@ -45,5 +45,5 @@ export function consoleLoginPath(currentPath?: string | null): string {
 export function consoleDestination(next: string | null | undefined): string {
   const path = boundedConsolePath(next);
   if (path && path !== "/" && !isRetiredControlBoard(path)) return path;
-  return "/overview";
+  return "/";
 }

@@ -3,13 +3,20 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
+import { unstable_readConfig } from "wrangler";
+
+export function validateAgentRegistryIngress(config, lane) {
+  if (config.workers_dev === false && config.preview_urls === false && !config.route && !config.routes?.length) return [];
+  return [`agent-registry/${lane}: must be service-binding-only (disable workers.dev, preview URLs and public routes)`];
+}
 
 export function circleCiConfigPresent(root) {
   return ["config.yml", "config.yaml", "deploy.yml", "rollback.yml", "cci-agent-setup.yml"]
     .some(file => existsSync(path.join(root, ".circleci", file)));
 }
 
-const FRONTEND_WORKERS = new Set(["web", "marketing"]);
+// OpenNext applications: built from apps/<name>, configured by apps/<name>/wrangler.jsonc.
+const FRONTEND_WORKERS = new Set(["web", "marketing", "admin", "agentic-home", "spine-fabric", "one-auth", "docs"]);
 const REGISTERED_SERVICES = [
   "spine",
   "govern",
@@ -41,7 +48,16 @@ const REGISTERED_SERVICES = [
   "gateway",
   "marketing",
   "web",
+  "admin",
+  "agentic-home",
+  "spine-fabric",
+  "one-auth",
+  "docs",
 ];
+
+// Applications registered after the separate TEST Worker fleet was retired (AGENTS.md, founder deployment correction
+// 2026-10-28: "do not recreate it"). They bind production only; a TEST binding for them would create a new TEST Worker.
+const PRODUCTION_ONLY_SERVICES = new Set(["admin", "agentic-home", "spine-fabric", "one-auth", "docs"]);
 
 export function validateBindings(manifest) {
   const errors = [];
@@ -49,12 +65,17 @@ export function validateBindings(manifest) {
   if (manifest.repository !== "iworg/spineworkspace-live") errors.push("Unexpected repository binding");
   if (!Array.isArray(manifest.bindings) || !manifest.bindings.length) return [...errors, "No native build bindings"];
   const requiredBindings = new Set(
-    REGISTERED_SERVICES.flatMap((service) => [`${service}/test`, `${service}/prod`])
+    REGISTERED_SERVICES.flatMap((service) =>
+      PRODUCTION_ONLY_SERVICES.has(service) ? [`${service}/prod`] : [`${service}/test`, `${service}/prod`]
+    )
   );
   const workers = new Set();
   for (const binding of manifest.bindings) {
     const { worker, service, environment, branch, rootDirectory, buildCommand, deployCommand, pathIncludes } = binding;
     const key = `${service}/${environment}`;
+    if (PRODUCTION_ONLY_SERVICES.has(service) && environment === "test") {
+      errors.push(`${worker}: the TEST Worker fleet was retired; do not register a new TEST binding`);
+    }
     if (!requiredBindings.delete(key)) errors.push(`${worker}: duplicate or unsupported service/environment binding`);
     if (workers.has(worker)) errors.push(`Duplicate worker binding: ${worker}`);
     workers.add(worker);
@@ -108,6 +129,11 @@ function checkRepository(root) {
       actual = body?.match(/^name\s*=\s*"([^"]+)"/m)?.[1];
     }
     if (actual !== binding.worker) errors.push(`${binding.service}/${binding.environment}: worker name differs from explicit Wrangler environment`);
+  }
+  const registryConfig = path.join(root, "services/agent-registry/wrangler.toml");
+  for (const env of [undefined, "dev", "test", "prod"]) {
+    const config = unstable_readConfig({ config: registryConfig, env }, { hideWarnings: true });
+    errors.push(...validateAgentRegistryIngress(config, env ?? "default"));
   }
   if (errors.length) {
     for (const error of errors) console.error(error);

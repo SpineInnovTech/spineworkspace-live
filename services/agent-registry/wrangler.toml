@@ -2,6 +2,9 @@ name = "spineworkspace-agent-registry"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+# The registry consumes tenant headers from trusted service-binding callers only.
+workers_dev = false
+preview_urls = false
 
 [observability]
 enabled = true
@@ -26,10 +29,13 @@ name = "spineworkspace-agent-registry-dev"
 [env.dev.vars]
 ENVIRONMENT = "development"
 
-[[env.dev.d1_databases]]
-binding = "DB"
-database_name = "spineworkspace-spine-cache-dev"
-database_id = "to-be-created-agent-registry-dev"
+# TODO(dev-provisioning): no dev D1 exists. The previous binding pointed at the placeholder
+# "to-be-created-agent-registry-dev", which cannot be deployed. Provision a dev database and restore the
+# block, or delete it if local development keeps using miniflare's local D1.
+# [[env.dev.d1_databases]]
+# binding = "DB"
+# database_name = "spineworkspace-spine-cache-dev"
+# database_id = "to-be-created-agent-registry-dev"
 
 [env.test]
 name = "spineworkspace-agent-registry-test"

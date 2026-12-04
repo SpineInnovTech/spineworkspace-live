@@ -1,0 +1,32 @@
+// Documentation is an independently released application: its own Worker, its own
+// host, its own version. Releasing another frontend must not change this file.
+// It is product and developer reference only - no session, no Gateway binding.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spineworkspace-docs-local",
+  "main": ".open-next/worker.js",
+  "keep_names": false,
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
+  "env": {
+    "prod": {
+      "name": "spineworkspace-docs",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "docs.spineworkspace.com", "custom_domain": true }],
+      "vars": { "ENVIRONMENT": "production" }
+    },
+    "test": {
+      "name": "spineworkspace-docs-test",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [],
+      "vars": { "ENVIRONMENT": "test" }
+    }
+  }
+}

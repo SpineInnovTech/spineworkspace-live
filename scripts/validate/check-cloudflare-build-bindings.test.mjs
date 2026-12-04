@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateBindings, circleCiConfigPresent } from "./check-cloudflare-build-bindings.mjs";
+import { unstable_readConfig } from "wrangler";
+import { validateBindings, circleCiConfigPresent, validateAgentRegistryIngress } from "./check-cloudflare-build-bindings.mjs";
 
 const manifest = () => JSON.parse(readFileSync("config/deployments/cloudflare-workers-builds.json", "utf8"));
 
@@ -52,4 +53,25 @@ test("a removed Worker binding is detected", () => {
   const value = manifest();
   value.bindings.pop();
   assert.ok(validateBindings(value).some(error => error.includes("Missing native build binding")));
+});
+
+test("Agent Registry is service-binding-only in every Wrangler environment", () => {
+  for (const env of [undefined, "dev", "test", "prod"]) {
+    const lane = unstable_readConfig({ config: "services/agent-registry/wrangler.toml", env }, { hideWarnings: true });
+    assert.deepEqual(validateAgentRegistryIngress(lane, env ?? "default"), []);
+  }
+});
+
+test("Agent Registry release check refuses public ingress and implicit defaults", () => {
+  const internal = { workers_dev: false, preview_urls: false, routes: [] };
+  for (const override of [
+    { workers_dev: true },
+    { workers_dev: undefined },
+    { preview_urls: true },
+    { preview_urls: undefined },
+    { route: { pattern: "registry.example.invalid", custom_domain: true } },
+    { routes: ["registry.example.invalid/*"] },
+  ]) {
+    assert.match(validateAgentRegistryIngress({ ...internal, ...override }, "prod").join("\n"), /agent-registry\/prod:.*service-binding-only/);
+  }
 });

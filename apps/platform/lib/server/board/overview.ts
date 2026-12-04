@@ -200,7 +200,7 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
         id: "context-freshness",
         label: "Business context",
         surface: "context/quality",
-        drilldown: { href: "/context/quality", label: "Open context quality" },
+        drilldown: { href: "/context", label: "Open business context" },
         value: (surface) => surface.rows.find((row) => row.id === "verdict")?.cells.value ?? "",
         detail: (surface) =>
           surface.rows.find((row) => row.id === "coverage")
