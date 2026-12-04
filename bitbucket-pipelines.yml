@@ -92,6 +92,30 @@ pipelines:
       - parallel:
           - step: *required-gates
           - step: *web-authority
+    # Deployment environments. Nothing runs these automatically: they exist so Bitbucket creates the `test` and
+    # `production` environments, which is the only place environment-scoped variables can live. With no `deployment:`
+    # key on any step, Bitbucket never creates an environment, so no deployment environment could be set up and
+    # `scripts/release/setup-bitbucket-deployments.mjs` had no target.
+    # Start by hand: Pipelines -> Run pipeline -> Custom -> deploy-test / deploy-production.
+    deploy-test:
+      - step:
+          name: Deploy test services
+          deployment: test
+          script:
+            - corepack enable && corepack prepare pnpm@10.4.1 --activate
+            - pnpm install --frozen-lockfile
+            - bash scripts/release/deploy-platform.sh --environment test --service core
+    deploy-production:
+      # Manual, and deploy-platform.sh still refuses without CONFIRM_PRODUCTION, which belongs in the production
+      # environment's variables -- never in this file.
+      - step:
+          name: Deploy production services
+          deployment: production
+          trigger: manual
+          script:
+            - corepack enable && corepack prepare pnpm@10.4.1 --activate
+            - pnpm install --frozen-lockfile
+            - bash scripts/release/deploy-platform.sh --environment prod --service core
     # Manual mirror of the codebase to the downstream Lovable-connected repository. It is not on the default
     # branch path because it force-pushes a snapshot: a human starts it.
     mirror-downstream:
