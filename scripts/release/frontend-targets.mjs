@@ -1,4 +1,4 @@
-// The seven frontend deployment targets.
+// The frontend deployment targets: six product applications plus the Human Workbench during migration (ADR-2026-12-04-01).
 //
 // Each application is released, versioned and rolled back on its own: its own Worker, its own host, its own
 // version tag. Nothing in here requires another target to be present in the same release — deploying Marketing
