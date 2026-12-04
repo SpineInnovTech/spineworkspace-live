@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-04 — The approval queue becomes a shared governance component (Pure Platform step 8a)
+
+- **One reader for every application.** The workspace approval queue's validation was private to the Console:
+  scope matching the asking workspace, at most 50 rows, one malformed row rejecting the whole reply, and a personal
+  plan keeping its Workbench reference only when that reference is valid. It now lives in
+  `@spineworkspace/contracts` as `parseApprovalQueue`, `parseApprovalQueueEntry` and `approvalQueueStateForStatus`,
+  next to `parseApprovalOutcome`.
+- **The first component moves into `@spineworkspace/governance-ui`.** `ApprovalQueuePanel` left the Console's
+  `/govern/approvals` page; it was moved, not copied. The host supplies the queue result, its own link component and
+  its review and Workbench destinations. The package reads no session and imports no framework router, so a domain
+  Workbench can embed the same slice (ADR-2026-12-02-03 decision 3).
+- **Members get an explanation instead of a 404.** The Console header already showed members an "Approvals" link that
+  led to a not-found page. They now see that owners and admins review the queue. The Gateway still refuses members
+  (403 `workspace_approval_read_forbidden`), which conflicts with ADR-2026-12-02-01 decision 6. That conflict is
+  recorded in the plan for a founder decision and is not resolved silently.
+- **Found, not fixed here:** the public SDK's `GovernanceClient` calls `/api/v1/governance/approvals`, `/approve`,
+  `/reject` and `/policies`. The Gateway serves none of these, and nothing in this repository calls the client. The
+  real operations are `/api/v1/govern/approvals*`. Correcting a published client is a versioned SDK change (step 8b).
+- Proof:
+  - `packages/contracts`: `npx vitest run` passes 188/188, including 3 new queue cases; `tsc --noEmit` is clean.
+  - `packages/governance-ui`: `npx vitest run` passes 5/5; `tsc --noEmit` is clean.
+  - `apps/platform`: the approval queue, board and route suites pass 136/136, with a new member case; `tsc --noEmit`
+    is clean.
+  - `node --test scripts/packages/experience-packages.test.mjs` passes 3/3.
+- Boundary: no deployment and no Gateway change.
+
 ## 2026-12-02 — Human Workbench renderable for all thirteen domains
 
 - **Three domains had no definition at all.** People & Talent (D11), Legal & Compliance (D12) and Platform &

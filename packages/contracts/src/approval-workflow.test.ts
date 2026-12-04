@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { parseApprovalOutcome, parseApprovalWorkResumption, reviewableActionInput } from "./approval-workflow";
+import { APPROVAL_QUEUE_LIMIT, approvalQueueStateForStatus, parseApprovalOutcome, parseApprovalQueue, parseApprovalQueueEntry, parseApprovalWorkResumption, reviewableActionInput } from "./approval-workflow";
 
 const expected = { tenantId: "tenant", workspaceId: "workspace", planId: "xpl_test", planHash: "a".repeat(64) };
 const outcome = { scope: expected, execution_plan_id: expected.planId, governance_decision_id: "gvd_test", plan_hash: expected.planHash,
@@ -26,4 +26,24 @@ it("does not restore foreign Work or claim continuity is ready before independen
   expect(parseApprovalWorkResumption(resumption, scope)).toMatchObject({ work: { id: "work" }, continuity: { state: "pending" } });
   for (const change of [{ scope: { ...scope, actorId: "other" } }, { work: { ...resumption.work, id: "other" } }, { continuity: { state: "ready", runId: "run" } }])
     expect(parseApprovalWorkResumption({ ...resumption, ...change }, scope)).toBeNull();
+});
+
+const queueScope = { tenantId: "tenant", workspaceId: "workspace" };
+const workspaceRow = { kind: "workspace", issuedAt: "2026-12-04T10:00:00Z", expiresAt: "2026-12-05T10:00:00Z",
+  capabilityId: "hubspot.contacts.update", planId: "xpl_queue", risk: "high" };
+const work = { grantId: "0".repeat(8) + "-0000-4000-8000-" + "0".repeat(12), planId: "xpl_work", workId: "work-1" };
+it("rebuilds the approval queue for the workspace that asked and drops fields it does not define", () => {
+  const personal = { kind: "personal_hubspot", issuedAt: workspaceRow.issuedAt, expiresAt: workspaceRow.expiresAt, work, approval_token: "private" };
+  expect(parseApprovalQueue({ scope: queueScope, approvals: [{ ...workspaceRow, approval_token: "private" }, personal], truncated: false }, queueScope))
+    .toEqual({ approvals: [workspaceRow, { kind: "personal_hubspot", issuedAt: workspaceRow.issuedAt, expiresAt: workspaceRow.expiresAt, work }], truncated: false });
+  expect(parseApprovalQueueEntry({ ...personal, work: { ...work, grantId: "not-a-grant" } })).toEqual({ kind: "personal_hubspot", issuedAt: workspaceRow.issuedAt, expiresAt: workspaceRow.expiresAt });
+});
+it("rejects a queue for another workspace, an oversized page or any malformed row", () => {
+  const reply = { scope: queueScope, approvals: [workspaceRow], truncated: true };
+  for (const changed of [{ scope: { ...queueScope, workspaceId: "other" } }, { approvals: Array.from({ length: APPROVAL_QUEUE_LIMIT + 1 }, () => workspaceRow) },
+    { approvals: [workspaceRow, { ...workspaceRow, expiresAt: "never" }] }, { approvals: [{ ...workspaceRow, kind: "unknown" }] }, { truncated: "no" }])
+    expect(parseApprovalQueue({ ...reply, ...changed }, queueScope)).toBeNull();
+});
+it("maps Gateway refusals to the queue state a host renders", () => {
+  expect([200, 401, 403, 404, 503].map(approvalQueueStateForStatus)).toEqual([null, "denied", "denied", "unavailable", "unavailable"]);
 });

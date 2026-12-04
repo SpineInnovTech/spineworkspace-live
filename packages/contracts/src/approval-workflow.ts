@@ -161,3 +161,65 @@ export function reviewableActionInput(value: unknown): ReviewJson | undefined {
   const result = visit(value, 0);
   return result !== undefined && JSON.stringify(result).length <= 24_000 ? result : undefined;
 }
+
+/** Version 1: the workspace approval queue served at `GET /api/v1/govern/approvals` (newest first, at most 50 rows). */
+export const APPROVAL_QUEUE_LIMIT = 50;
+
+/** The Workbench work item a personal HubSpot approval continues; only its grant owner reviews it. */
+export interface ApprovalQueueWorkReference {
+  grantId: string;
+  planId: string;
+  workId: string;
+}
+
+export type ApprovalQueueEntry = { issuedAt: string; expiresAt: string } & (
+  | { kind: "workspace"; capabilityId: string; planId: string; risk: string }
+  | { kind: "personal_hubspot"; work?: ApprovalQueueWorkReference }
+);
+
+/** What a host reports after reading the queue. `unbound`: the host has no Gateway to ask. */
+export type ApprovalQueueResult =
+  | { state: "ready"; approvals: ApprovalQueueEntry[]; truncated: boolean }
+  | { state: "denied" | "unbound" | "unavailable" };
+
+/** A refused or failed Gateway reply: 401 and 403 mean this session may not read the queue. `null` for success. */
+export function approvalQueueStateForStatus(status: number): "denied" | "unavailable" | null {
+  if (status === 401 || status === 403) return "denied";
+  return status >= 200 && status < 300 ? null : "unavailable";
+}
+
+/** Rebuild one queue row; extra fields never pass through. A personal row keeps its work only when every reference is valid. */
+export function parseApprovalQueueEntry(value: unknown): ApprovalQueueEntry | null {
+  const row = record(value);
+  if (!row || typeof row.issuedAt !== "string" || !Number.isFinite(Date.parse(row.issuedAt)) ||
+    typeof row.expiresAt !== "string" || !Number.isFinite(Date.parse(row.expiresAt))) return null;
+  const { issuedAt, expiresAt } = row;
+  if (row.kind === "personal_hubspot") {
+    const work = record(row.work);
+    if (typeof work?.grantId === "string" && /^[a-f0-9-]{36}$/.test(work.grantId) &&
+      typeof work.planId === "string" && /^xpl_[\w-]{1,150}$/.test(work.planId) &&
+      typeof work.workId === "string" && work.workId.trim() && work.workId.length <= 240) {
+      return { kind: row.kind, issuedAt, expiresAt, work: { grantId: work.grantId, planId: work.planId, workId: work.workId } };
+    }
+    return { kind: row.kind, issuedAt, expiresAt };
+  }
+  if (row.kind !== "workspace" || typeof row.planId !== "string" || typeof row.capabilityId !== "string" ||
+    typeof row.risk !== "string") return null;
+  return { kind: row.kind, issuedAt, expiresAt, capabilityId: row.capabilityId, planId: row.planId, risk: row.risk };
+}
+
+/** The whole reply, bound to the workspace that asked. One malformed row rejects the reply rather than hiding a plan. */
+export function parseApprovalQueue(value: unknown, expected: { tenantId: string; workspaceId: string }):
+  { approvals: ApprovalQueueEntry[]; truncated: boolean } | null {
+  const body = record(value);
+  const scope = record(body?.scope);
+  if (!body || scope?.tenantId !== expected.tenantId || scope.workspaceId !== expected.workspaceId ||
+    !Array.isArray(body.approvals) || body.approvals.length > APPROVAL_QUEUE_LIMIT || typeof body.truncated !== "boolean") return null;
+  const approvals: ApprovalQueueEntry[] = [];
+  for (const value of body.approvals) {
+    const row = parseApprovalQueueEntry(value);
+    if (!row) return null;
+    approvals.push(row);
+  }
+  return { approvals, truncated: body.truncated };
+}

@@ -19,6 +19,7 @@
     "@spineworkspace/connectors": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/governance-ui": "workspace:*",
     "@spineworkspace/model-gateway": "workspace:*",
     "@spineworkspace/omni-router": "workspace:*",
     "@spineworkspace/projection-contracts": "workspace:*",
