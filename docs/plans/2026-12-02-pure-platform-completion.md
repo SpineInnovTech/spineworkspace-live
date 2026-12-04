@@ -32,6 +32,29 @@ No deploys, DNS or production configuration changes without the founder's approv
    owners and admins change; people, money, credentials and compiled configuration stay admin-only reads.
 3. Work starts from `main` (GitHub `dev` is 4 commits behind `main`).
 
+## Decisions (founder, 2026-12-04): `apps/web` leaves; Workbenches are domain repositories
+
+1. **The Gateway is released** once the canonical Bitbucket pipeline is green. The release goes through the release
+   authority (ADR-2026-12-03-01 decision 5); it does not wait for the `apps/web` exit below.
+2. **`apps/web` moves to `SpineInnovTech/human-workbench`.** It is preserved there as `legacy/web/`, source to port
+   from (human-workbench PR #2). The live Workbenches are the domain repositories, each the Control Center for one
+   domain, bound to the Platform only through its API, MCP and connector interfaces:
+   - Account Success: `SpineInnovTech/account-success`;
+   - Business Operations: `SpineInnovTech/start-bloom-now`;
+   - both through `@spineworkspace/workbench-platform-adapter`.
+3. **The exit is phased, in ADR-2026-11-12-03's order**, because `apps/web` still implements platform
+   responsibilities. Its 113 API routes include the governed approval and execution path that the public MCP's
+   `approve_action` hands off to (`/api/capability/*`), One Auth sign-in and onboarding, and connector and webhook
+   intake. Deleting it first would strand their source.
+
+| Phase | Work | Exit criterion |
+| --- | --- | --- |
+| W0 | Bitbucket: `apps/web`'s gate runs in its own step, "Web authority (until apps/web leaves)", beside the platform gates | Pipeline green on the candidate |
+| W1 | Capability prepare, approve, execute and verify-receipt, and the authority store, move behind Govern and the Gateway; the MCP approval hand-off is repointed | M3 for capability |
+| W2 | Onboarding and auth move to `apps/one-auth` on Clerk (step 11) | M2 |
+| W3 | Connector, webhook and integration handlers move to the Gateway or Integration Manager | M3 complete |
+| W4 | Delete `apps/web`, its `web` Workers Builds bindings and the web-authority step; cut its hosts over | M1, M4–M6 |
+
 ## Current state (audited on `main` at `5a457962`)
 
 - **`apps/platform`**: 117 page routes. 66 are Console pages; 33 are redirect aliases or legacy Board

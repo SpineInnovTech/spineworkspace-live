@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-04 — `apps/web` leaves in phases; its gate gets a step of its own
+
+- **Decision (founder):** `apps/web` moves to `SpineInnovTech/human-workbench`, where it is preserved as `legacy/web/`
+  (human-workbench PR #2). The domain repositories (`account-success`, `start-bloom-now`) are the live Workbenches.
+  The exit follows ADR-2026-11-12-03's order, because `apps/web` still serves the governed approval path, One Auth and
+  connector intake. The phases are in the Pure Platform plan.
+- **Bitbucket build 66** passed the first ten gates, including all 80 PostgreSQL storage proofs, then ran out of heap in
+  the `apps/web` typecheck. A cold `tsc --noEmit` of `apps/web` peaks at about 2.2 GB. Beside the PostgreSQL service, a
+  1x step leaves Node about 1.5 GB. `apps/web`'s gate now runs in its own parallel step, with no service and a 3 GB heap
+  ceiling. The platform gates keep PostgreSQL. No gate is removed, and both steps stay at 1x.
+- **The base's new Workbench adapter** (`packages/workbench-platform-adapter`) was missing from the lockfile and the
+  package ownership record. Both now include it.
+- Boundary: measured locally with pnpm 10.4.1; not yet run on a Bitbucket runner. Nothing is deleted or deployed.
+
 ## 2026-12-04 — Bitbucket's required gates can pass again
 
 Every Bitbucket Pipelines run from build 52 to build 64 (2026-12-03) contained the broken lockfile and stopped in under a
