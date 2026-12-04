@@ -6,9 +6,9 @@ import { FRONTEND_ORDER, FRONTEND_TARGETS, PRODUCT_TARGETS, hostsFor, missingTar
 const ROOT = new URL("../..", import.meta.url).pathname;
 
 test("the canonical seven product applications are declared, plus the Human Workbench during migration", () => {
-  assert.deepEqual(PRODUCT_TARGETS, ["marketing", "agentic-home", "platform", "admin", "spine-fabric", "docs", "one-auth"]);
+  assert.deepEqual(PRODUCT_TARGETS, ["marketing", "agentic-home", "platform", "admin", "spine-fabric", "docs"]);
   assert.equal(PRODUCT_TARGETS.length, 7);
-  assert.deepEqual(FRONTEND_ORDER, ["marketing", "web", "agentic-home", "platform", "admin", "spine-fabric", "docs", "one-auth"]);
+  assert.deepEqual(FRONTEND_ORDER, ["marketing", "web", "agentic-home", "platform", "admin", "spine-fabric", "docs"]);
   assert.equal(FRONTEND_TARGETS.web.migration, true, "apps/web stays deployable while work moves to domain repos");
   for (const target of FRONTEND_ORDER) {
     const entry = FRONTEND_TARGETS[target];

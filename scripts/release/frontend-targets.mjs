@@ -17,7 +17,7 @@ export const FRONTEND_TARGETS = {
   web: {
     app: "apps/web",
     worker: "spineworkspace-web",
-    // Human Workbench: not one of the seven product applications, but must stay deployable on its own while its
+    // Human Workbench: not one of the six product applications, but must stay deployable on its own while its
     // responsibilities move to domain repositories. Migration target, released independently like the rest.
     role: "human-workbench",
     migration: true,
@@ -92,17 +92,6 @@ export const FRONTEND_TARGETS = {
       ["AUTH_COOKIE_DOMAIN", "plain_text"],
     ],
   },
-  "one-auth": {
-    app: "apps/one-auth",
-    worker: "spineworkspace-one-auth",
-    host: "auth.spineworkspace.com",
-    hosts: ["auth.spineworkspace.com"],
-    bindings: [
-      ["GATEWAY", "service"],
-      ["NEON_AUTH_URL", "plain_text"],
-      ["AUTH_COOKIE_DOMAIN", "plain_text"],
-    ],
-  },
 };
 
 /** Deterministic order for release plans and CI matrices. */
@@ -114,10 +103,9 @@ export const FRONTEND_ORDER = [
   "admin",
   "spine-fabric",
   "docs",
-  "one-auth",
 ];
 
-/** The seven product applications: everything except the Human Workbench migration target. */
+/** The six product applications: everything except the Human Workbench migration target (ADR-2026-12-04-01). */
 export const PRODUCT_TARGETS = FRONTEND_ORDER.filter((target) => !FRONTEND_TARGETS[target].migration);
 
 /** The Worker that owns a hostname, per the registry. Independence means exactly one owner per host. */
