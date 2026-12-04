@@ -51,10 +51,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {
-    "@spineworkspace/capability": "workspace:*"
-  },
   "devDependencies": {
+    "@spineworkspace/capability": "workspace:*",
     "tsup": "^8.5.1",
     "typescript": "^5.5.0",
     "vitest": "^4.1.9"

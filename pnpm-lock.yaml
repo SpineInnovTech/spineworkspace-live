@@ -2220,11 +2220,10 @@ importers:
         version: 3.2.7(@types/debug@4.1.12)(@types/node@20.19.37)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.1)
 
   packages/sdk:
-    dependencies:
+    devDependencies:
       '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../capability
-    devDependencies:
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(@swc/core@1.15.18(@swc/helpers@0.5.23))(jiti@2.7.0)(postcss@8.5.28)(tsx@4.23.1)(typescript@5.9.3)(yaml@2.9.1)

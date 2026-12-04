@@ -1,24 +1,19 @@
-import {
-  UNIFIED_MCP_REGISTRY_CATALOG,
-  type RegistryCategory,
-  type RegistryProfile,
-} from "@spineworkspace/capability";
 import { ApiError } from "../errors.js";
 import type { GovernedTransport, JsonBody } from "../transport.js";
 import type { SpineWorkspace } from "../platform-client.js";
+import {
+  SDK_REGISTERED_CAPABILITIES,
+  type RegisteredCapabilityDescriptor,
+  type SdkRegistryProfile,
+} from "./registry-descriptors.js";
 
-export type SdkRegistryProfile = RegistryProfile;
-
-export interface RegisteredCapabilityDescriptor {
-  id: string;
-  title: string;
-  profile: SdkRegistryProfile;
-  category: RegistryCategory;
-  requiresApproval: boolean;
-  description?: string;
-  riskClass?: string;
-  route?: string;
-}
+export {
+  REGISTRY_CATEGORIES,
+  SDK_REGISTERED_CAPABILITIES,
+  type RegisteredCapabilityDescriptor,
+  type RegistryCategory,
+  type SdkRegistryProfile,
+} from "./registry-descriptors.js";
 
 /** Registry capabilities with headless invoke wiring in this SDK release. */
 export const SDK_INVOKE_CAPABILITY_IDS = [
@@ -46,24 +41,6 @@ export const SDK_INVOKE_CAPABILITY_IDS = [
   "schema.adaptive.get",
   "schema.adaptive.propagate",
 ] as const;
-
-const catalogById = new Map(UNIFIED_MCP_REGISTRY_CATALOG.map((entry) => [entry.id, entry]));
-
-export const SDK_REGISTERED_CAPABILITIES: readonly RegisteredCapabilityDescriptor[] =
-  SDK_INVOKE_CAPABILITY_IDS.map((id) => {
-    const entry = catalogById.get(id);
-    if (!entry) throw new Error(`Missing unified registry catalog entry for ${id}`);
-    return {
-      id: entry.id,
-      title: entry.title,
-      description: entry.description,
-      profile: entry.profile,
-      category: entry.category,
-      requiresApproval: entry.requiresApproval,
-      riskClass: entry.riskClass,
-      route: entry.route,
-    };
-  });
 
 const INVOKE_IDS = new Set<string>(SDK_INVOKE_CAPABILITY_IDS);
 
