@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "./index";
 
+// Secret-shaped fixture assembled at runtime: scrub tests still see a ghp_ credential,
+// while the repository and build output never contain a contiguous token literal.
+const GITHUB_TOKEN_FIXTURE = ["ghp_", "testfixture", "0".repeat(20)].join("");
+
 const REPO = "SpineInnovTech/spineworkspace-live";
 const runnerCalls: { op: string; body: any; auth: string | null }[] = [];
 let runnerReplies: Record<string, (body: any) => unknown>;
@@ -152,7 +156,7 @@ describe("authorization and policy", () => {
   it("reads through the runner with its secret and scrubs credentials from results", async () => {
     runnerReplies.read = () => ({
       path: "a.ts",
-      content: "const token = 'ghp_abcdefghijklmnopqrstuvwxyz0123456789';",
+      content: `const token = '${GITHUB_TOKEN_FIXTURE}';`,
     });
     const result = await callTool("file_read", { repo: REPO, ref: "main", path: "a.ts" });
     expect(result.isError).toBe(false);
@@ -358,5 +362,137 @@ describe("MCP Pool invocation", () => {
       "commit_push",
       "pull_request_create",
     ]);
+  });
+
+  it("fails closed on /invoke in production without configured secret or valid bearer", async () => {
+    const noSecretRes = await worker.fetch(
+      new Request("https://dev-mcp/invoke", {
+        method: "POST",
+        body: JSON.stringify({
+          capability: "dev.agent.discover",
+          args: { arguments: {} },
+          context: { tenantId: "tenant-a", userId: "user-1", devPermissions: ["dev:read"] },
+        }),
+      }),
+      env({ ENVIRONMENT: "production", DEV_MCP_INGRESS_SECRET: "" })
+    );
+    expect(noSecretRes.status).toBe(503);
+
+    const missingAuthRes = await worker.fetch(
+      new Request("https://dev-mcp/invoke", {
+        method: "POST",
+        body: JSON.stringify({
+          capability: "dev.agent.discover",
+          args: { arguments: {} },
+          context: { tenantId: "tenant-a", userId: "user-1", devPermissions: ["dev:read"] },
+        }),
+      }),
+      env({ ENVIRONMENT: "production", MCP_POOL_API_KEY: "pool-key" })
+    );
+    expect(missingAuthRes.status).toBe(401);
+
+    const validAuthRes = await worker.fetch(
+      new Request("https://dev-mcp/invoke", {
+        method: "POST",
+        headers: { Authorization: "Bearer pool-key" },
+        body: JSON.stringify({
+          capability: "dev.agent.discover",
+          args: { arguments: {} },
+          context: { tenantId: "tenant-a", userId: "user-1", devPermissions: ["dev:read"] },
+        }),
+      }),
+      env({ ENVIRONMENT: "production", MCP_POOL_API_KEY: "pool-key" })
+    );
+    expect(validAuthRes.status).toBe(200);
+  });
+});
+
+describe("delegation and contract evidence tools", () => {
+  it("discovers agents, delegates bounded tasks, reads status/result, and computes contract SHA-256 evidence", async () => {
+    runnerReplies.agent_delegate = (body) => ({
+      taskId: body.taskId,
+      status: "queued",
+    });
+    runnerReplies.task_status = (body) => ({
+      taskId: body.taskId,
+      status: "completed",
+      checks: { typecheck: "passed" },
+    });
+    runnerReplies.task_result = (body) => ({
+      taskId: body.taskId,
+      status: "completed",
+      diffSummary: "1 file changed",
+      tokenLeak: GITHUB_TOKEN_FIXTURE,
+    });
+
+    const discovered = await callTool("agent_discover", {});
+    expect(discovered.isError).toBe(false);
+    expect(discovered.structuredContent.result.agents.length).toBe(3);
+
+    const listed = await callTool("agent_list", {});
+    expect(listed.isError).toBe(false);
+    expect(listed.structuredContent.result.agents.length).toBe(3);
+
+    const delegated = await callTool("agent_delegate", {
+      repo: REPO,
+      ref: "main",
+      branch: "dev-mcp/fix-tests",
+      task: "Run typecheck and update registry contracts safely",
+      targetPaths: ["services/dev-mcp/src/tools.ts"],
+      checks: ["typecheck", "test"],
+    });
+    expect(delegated.isError).toBe(false);
+    const taskId = delegated.structuredContent.result.taskId;
+    expect(taskId).toMatch(/^devtask_/);
+
+    const taskDelegated = await callTool("task_delegate", {
+      repo: REPO,
+      ref: "main",
+      branch: "dev-mcp/fix-tests-2",
+      task: "Run typecheck via task_delegate alias cleanly",
+      targetPaths: ["services/dev-mcp/src/tools.ts"],
+      checks: ["typecheck"],
+    });
+    expect(taskDelegated.isError).toBe(false);
+    expect(taskDelegated.structuredContent.result.taskId).toMatch(/^devtask_/);
+
+    const status = await callTool("task_status", { taskId });
+    expect(status.isError).toBe(false);
+    expect(status.structuredContent.result.status).toBe("completed");
+
+    const result = await callTool("task_result", { taskId });
+    expect(result.isError).toBe(false);
+    expect(result.structuredContent.result.tokenLeak).toBe("[redacted]");
+    expect(JSON.stringify(result.structuredContent.result)).not.toContain(GITHUB_TOKEN_FIXTURE);
+
+    const evidence = await callTool("contract_evidence", {
+      repo: REPO,
+      ref: "main",
+      paths: ["packages/contracts/src/mcp-effective-tools.ts"],
+    });
+    expect(evidence.isError).toBe(false);
+    expect(evidence.structuredContent.result.files[0].sha256).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it("refuses delegation targeting main or sensitive files", async () => {
+    const mainRes = await callTool("agent_delegate", {
+      repo: REPO,
+      ref: "main",
+      branch: "main",
+      task: "Try to bypass dev-mcp branch guard",
+      targetPaths: ["services/dev-mcp/src/tools.ts"],
+    });
+    expect(mainRes.isError).toBe(true);
+    expect(mainRes.structuredContent.error.code).toBe("branch_not_allowed");
+
+    const envRes = await callTool("agent_delegate", {
+      repo: REPO,
+      ref: "main",
+      branch: "dev-mcp/bad-path",
+      task: "Try to touch env secrets",
+      targetPaths: [".env.production"],
+    });
+    expect(envRes.isError).toBe(true);
+    expect(envRes.structuredContent.error.code).toBe("path_not_allowed");
   });
 });

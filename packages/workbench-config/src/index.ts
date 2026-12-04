@@ -374,6 +374,7 @@ export * from "./solution-compositions";
 
 // Thirteen domain apps, one per ontology domain (ADR-2026-11-17-01)
 export * from "./domain-apps";
+export * from "./domain-identity";
 
 // Domain pricing contract (Detail C)
 export * from "./domain-pricing-contract";
@@ -404,3 +405,35 @@ export type {
   DomainGateEvidence,
   DomainCompletionEvidence,
 } from "./domain-product-manifest";
+
+export {
+  SHARED_APPLICATIONS,
+  assertContextRef,
+  buildSwitchUrl,
+  isDomainWorkbenchHost,
+  parseSwitchQuery,
+  switchTargets,
+  type SharedApplicationId,
+  type SwitchTarget,
+} from "./application-switching";
+
+export {
+  ENTITLEMENTS,
+  ROLES,
+  SwitchContextError,
+  resolveSwitchContext,
+  switchTargetsForActor,
+  type ActorRole,
+  type Entitlement,
+  type GatewayActor,
+  type SwitchContext,
+} from "./switch-context";
+
+export {
+  SESSION_HOSTS,
+  applicationSessionScope,
+  sharedDomainCookie,
+  type ApplicationSessionScope,
+  type SharedDomainCookie,
+  type SharedDomainCookieRequest,
+} from "./session-scope";

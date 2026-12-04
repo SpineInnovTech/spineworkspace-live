@@ -484,10 +484,7 @@ A filesystem scan of `packages/*` reveals exactly **60 package directories** (59
 - [`package.json`](../../package.json): Root monorepo orchestration manifest (`spineworkspace` v1.0.0, private). Configures `pnpm@10.4.1`, Turborepo pipelines (`turbo dev`, `turbo build`, `turbo lint`, `turbo test`, `turbo typecheck`), and architectural enforcement scripts (`pnpm check:architecture`, `pnpm test:governed-chain`, `pnpm test:workbench-governed-path`).
 - [`turbo.json`](../../turbo.json): Turborepo build task pipeline definition. Defines concurrency limit (`50`), caching boundaries, and topological dependency ordering (`build` depends on `^build`, `test` and `typecheck` depend on `^build`).
 - [`tsconfig.json`](../../tsconfig.json) & [`tsconfig.base.json`](../../tsconfig.base.json): Root TypeScript compiler configuration. Enforces `ES2022` target, `Bundler` module resolution, strict mode, and project references linking root path aliases (`@spineworkspace/*` -> `packages/*/src`).
-- [`wrangler.toml`](../../wrangler.toml): Root orchestration manifest declaring deployment order and base service bindings across the Cloudflare Workers fleet. Supported by environment overlays:
-  - `wrangler.dev.toml`: Local development bindings and simulated resources.
-  - `wrangler.customer-zero.toml`: Customer Zero single-tenant verification environment.
-  - `wrangler.external-users.toml`: Multi-tenant production environment.
+- [`wrangler.toml`](../../wrangler.toml): Root orchestration manifest declaring deployment order and base service bindings across the Cloudflare Workers fleet. The legacy overlays `wrangler.dev.toml`, `wrangler.customer-zero.toml` and `wrangler.external-users.toml` were removed on 2026-11-26: each pointed at a root `src/index.ts` that does not exist (see `docs/operations/archived-folders.md`).
 
 #### 2.5.2 Tooling Subsystems (`tools/*`)
 - **Spreadsheet Importer ([`tools/scripts/spreadsheet-importer`](../../tools/scripts/spreadsheet-importer)):** Reads canonical workbench spreadsheets (`.xlsx`) via SheetJS and emits typed TypeScript navigation artifacts into `packages/spine-schema`, `packages/spine-entities`, and `packages/workbench-config`. *(Note: Active working truth is currently the committed generated files per `AGENTS.md`).*
@@ -495,9 +492,9 @@ A filesystem scan of `packages/*` reveals exactly **60 package directories** (59
 
 #### 2.5.3 Script Subsystems (`scripts/*`)
 Contains 266 scripts and 13 subdirectories organized into 4 critical operational categories:
-1. **Architecture & Boundary Enforcement:** `scripts/check-architecture-boundaries.mjs` (enforces all 26 boundary rules), `scripts/check-architecture-boundaries-r13.test.mjs` (enforces Rule R13 edge SQL write rules), `scripts/check-deployment-policy.mjs`, `scripts/check-governed-url-literals.mjs`.
+1. **Architecture & Boundary Enforcement:** `scripts/validate/check-architecture-boundaries.mjs` (enforces all 26 boundary rules), `scripts/validate/check-architecture-boundaries-r13.test.mjs` (enforces Rule R13 edge SQL write rules), `scripts/validate/check-deployment-policy.mjs`, `scripts/validate/check-governed-url-literals.mjs`.
 2. **Fabric Compilation & Storage Audit:** `scripts/fabric-validate.ts`, `scripts/fabric-compile.ts`, `scripts/fabric-verify-equivalence.mjs`, `scripts/fabric-storage-alignment-audit.mjs`.
-3. **Continuous Verification & Proofs:** `scripts/verify-workbench-governed-live.mjs`, `scripts/verify-p0-6-certification.mjs`, `scripts/verify-gateway-bindings.mjs`, `scripts/verify-intelligence-govern.mjs`, `scripts/verify-authority-convergence.mjs`.
+3. **Continuous Verification & Proofs:** `scripts/smoke/verify-workbench-governed-live.mjs`, `scripts/smoke/verify-p0-6-certification.mjs`, `scripts/smoke/verify-gateway-bindings.mjs`, `scripts/smoke/verify-intelligence-govern.mjs`, `scripts/smoke/verify-authority-convergence.mjs`.
 4. **Cloudflare Deployment & Git Lifecycle:** `scripts/cloudflare-deploy.sh`, `scripts/cloudflare-workers-build.sh`, `scripts/branch-guard.sh` (enforces 3-lane Git branching discipline and PR cleanliness).
 
 

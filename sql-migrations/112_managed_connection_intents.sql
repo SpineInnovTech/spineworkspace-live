@@ -54,9 +54,15 @@ ALTER TABLE spine.managed_connection_intents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE spine.managed_connection_flows ENABLE ROW LEVEL SECURITY;
 
 -- Policy: tenant isolation
+DROP POLICY IF EXISTS managed_connection_intents_tenant_isolation
+  ON spine.managed_connection_intents;
+
 CREATE POLICY managed_connection_intents_tenant_isolation
   ON spine.managed_connection_intents
   USING (tenant_id = current_setting('app.current_tenant_id')::uuid);
+
+DROP POLICY IF EXISTS managed_connection_flows_tenant_isolation
+  ON spine.managed_connection_flows;
 
 CREATE POLICY managed_connection_flows_tenant_isolation
   ON spine.managed_connection_flows

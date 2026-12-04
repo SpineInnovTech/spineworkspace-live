@@ -52,8 +52,10 @@ export const MANIFEST = Object.freeze([
   entry("pg-111-intelligence-runs", "sql-migrations/111_intelligence_runs.sql", "e156fe31ba998d7fefd0bede1f6e282726181ffaf2898d92d45536b753dbea08", "pg", ["intelligence"]),
   entry("pg-112-intelligence-run-scope", "sql-migrations/112_intelligence_run_scope.sql", "97d4e98e73f0bde74919f209c959a57ed7113862f28c40562ea9895bd82ec189", "pg", ["intelligence"], { after: ["pg-111-intelligence-runs"] }),
   entry("pg-113-canonical-intake-receipts", "sql-migrations/113_canonical_intake_event_receipts.sql", "1587d244799b1aafb8fde8ae82b27b5757a701fa0630ad3f93db90a6a895266f", "pg", ["pipeline", "gateway"]),
-  entry("pg-112-managed-connection-intents", "sql-migrations/112_managed_connection_intents.sql", "a7b5c47e88023d073bd6484c3591a9a3bfe0f0a25870a36d723844804f8ebea7", "pg", ["connector", "gateway"]),
-  entry("pg-113-managed-connection-revocations", "sql-migrations/113_managed_connection_revocations.sql", "c3e3b1fe9f621c47db2c13a02315113ce34fb2b92a1e5694794226edf8bfba91", "pg", ["connector", "gateway"], { after: ["pg-112-managed-connection-intents"] }),
+  entry("pg-112-managed-connection-intents", "sql-migrations/112_managed_connection_intents.sql", "ddd648bde1eaff04657882b1c00add6416b59f03b55892caf8a96a25ed2532e2", "pg", ["connector", "gateway"]),
+  entry("pg-113-managed-connection-revocations", "sql-migrations/113_managed_connection_revocations.sql", "d9794b0701414251ac2e49001c2dddf96ce44a1de78861bd223f8be34806dc71", "pg", ["connector", "gateway"], { after: ["pg-112-managed-connection-intents"] }),
+  // Note: 114_spine_field_definitions_legacy_081.sql is a conditional pre-Base-Schema-v1 move of 081 (no-op if 081 absent; run manually/via run-114-115.sh before Base Schema v1).
+  entry("pg-115-spine-tenant-context", "sql-migrations/115_spine_tenant_context.sql", "f0e888663dc2f7d3541138d8752dc113af99aec6770f8f2a9b6555bf04a6e672", "pg", ["pipeline", "gateway", "spine"]),
   entry("d1-100-pipeline-outbox", "sql-migrations/100_pipeline_outbox_and_tenant_promotion_policy.sql", "c54583c3fef14cdeea27a9967a0fe96c31fc58f7a0815f2847a37123fcbf5682", "spine-cache", ["pipeline"]),
   entry("d1-103-work-retry-outbox", "sql-migrations/103_work_canonical_retry_outbox.sql", "f3be031e1bfcadf437a0b72dc9c51f029589306fc95a2dc3b686308df3167f71", "spine-cache", ["pipeline"]),
   entry("d1-109-work-retry-revisions", "sql-migrations/109_work_retry_revisions.sql", "d99bbfe13ce2176153cd185d470f288737c87abaf1c4d05d360e4e069e4bff60", "spine-cache", ["pipeline"], { after: ["d1-103-work-retry-outbox"] }),
@@ -64,7 +66,8 @@ export const MANIFEST = Object.freeze([
   entry("d1-041-organization-installations", "sql-migrations/d1/041_organization_installations.sql", "69a9cf37a3eb968aea748d786a09702836918c7de19a87d09b8f7877001b3d98", "spine-cache", ["gateway"]),
   entry("d1-042-mcp-server-instances", "sql-migrations/d1/042_mcp_server_instances.sql", "dc75c781663b550f4beb7a401c19ce935618c9bc0c8cdc396b7044963108904b", "spine-cache", ["gateway"], { after: ["d1-039-mcp-discovery"] }),
   entry("d1-043-mcp-resource-prompt-discovery", "sql-migrations/d1/043_mcp_resource_prompt_discovery.sql", "124919b9cfa76f70fed6cc771b9c41b8964ba1ea986afdf51dc306c500b74659", "spine-cache", ["gateway"], { after: ["d1-042-mcp-server-instances"] }),
-  entry("d1-044-managed-connection-revocations", "sql-migrations/d1/044_managed_connection_revocations.sql", "ff3f6fda5d49fe32445791e365e08363e68d73f76729ced3be6e60cb237abeb4", "spine-cache", ["gateway"], { after: ["d1-043-mcp-resource-prompt-discovery"] }),
+  entry("d1-044-managed-connection-revocations", "sql-migrations/d1/044_managed_connection_revocations.sql", "670f079d9e3bf4091ee817b232b94e33b29d56f29c66166546475feb77fdb2fd", "spine-cache", ["gateway"], { after: ["d1-043-mcp-resource-prompt-discovery"] }),
+  entry("d1-045-mcp-tenant-pool-and-audit", "sql-migrations/d1/045_mcp_tenant_pool_and_audit.sql", "d399b9d4d4bd489ffc0af5b1429b9237ee2b589d3051ef0e7d64ce03b21eda1b", "spine-cache", ["gateway"], { after: ["d1-044-managed-connection-revocations"] }),
   entry("d1-intelligence-0005-console", "services/intelligence/migrations/0005_workspace_intelligence_console.sql", "2578047f24ceb581003d224c69f4121a372db283cc41ca5718452e8d8605250e", "spine-cache", ["intelligence"]),
   entry("d1-pipeline-0016-hydration-evidence", "services/pipeline/migrations/0016_workspace_hydration_evidence.sql", "8cf2be16350f3835cd381d8c30332028fcfe0a4e9f1b59628595c27ac3602951", "spine-cache", ["pipeline"]),
   entry("d1-pipeline-0017-console", "services/pipeline/migrations/0017_pipeline_console.sql", "7ceb8dfa6b347ff72e590711e760d36fc34a9ceb2097b5c4c2b1ed0cbc9234ea", "spine-cache", ["pipeline"]),
@@ -155,6 +158,8 @@ export function classifyPg(text) {
   if ((m = t.match(/^CREATE (UNLOGGED )?TABLE (IF NOT EXISTS )?([\w."]+)/i))) return { kind: "table", name: qualify(m[3]), rerunnable: Boolean(m[2]), text };
   if ((m = t.match(/^CREATE (UNIQUE )?INDEX (CONCURRENTLY )?(IF NOT EXISTS )?([\w"]+) ON (ONLY )?([\w."]+)/i)))
     return { kind: "index", name: `${qualify(m[6]).split(".")[0]}.${unquote(m[4])}`, rerunnable: Boolean(m[3]) && !m[2], text };
+  if ((m = t.match(/^ALTER TABLE (IF EXISTS )?(ONLY )?([\w."]+) ENABLE ROW LEVEL SECURITY$/i)))
+    return { kind: "rls", table: qualify(m[3]), rerunnable: true, text };
   if ((m = t.match(/^ALTER TABLE (IF EXISTS )?(ONLY )?([\w."]+) (.*)$/i))) {
     const columns = [...m[4].matchAll(/ADD COLUMN (IF NOT EXISTS )?"?(\w+)"?/gi)];
     if (!columns.length || /\b(DROP|RENAME|ALTER COLUMN|ADD CONSTRAINT|SET DATA TYPE)\b/i.test(m[4])) return { kind: "unsupported", text };
@@ -164,6 +169,8 @@ export function classifyPg(text) {
     const body = text.match(/(\$[A-Za-z_]*\$)([\s\S]*?)\1/)?.[2];
     return { kind: "function", name: qualify(m[2]), body, rerunnable: Boolean(m[1]), text };
   }
+  if ((m = t.match(/^DROP POLICY IF EXISTS ([\w"]+) ON ([\w."]+)$/i))) return { kind: "drop-policy", name: unquote(m[1]), table: qualify(m[2]), text };
+  if ((m = t.match(/^CREATE POLICY ([\w"]+) ON ([\w."]+)\b/i))) return { kind: "policy", name: unquote(m[1]), table: qualify(m[2]), text };
   if ((m = t.match(/^DROP TRIGGER IF EXISTS ([\w"]+) ON ([\w."]+)$/i))) return { kind: "drop-trigger", name: unquote(m[1]), table: qualify(m[2]), text };
   if ((m = t.match(/^CREATE (OR REPLACE )?TRIGGER ([\w"]+) .*? ON ([\w."]+)/i))) return { kind: "trigger", name: unquote(m[2]), table: qualify(m[3]), orReplace: Boolean(m[1]), text };
   if (/^DO (\$[A-Za-z_]*\$)[\s\S]*\1$/i.test(t)) {
@@ -188,11 +195,14 @@ export function readSources(entries = MANIFEST, root = process.cwd()) {
 }
 export function assertRerunnablePg(e, statements) {
   const dropped = new Set();
+  const droppedPolicies = new Set();
   for (const s of statements) {
     if (s.kind === "unsupported") throw new Error(`${e.id}: unsupported PostgreSQL statement: ${words(s.text).slice(0, 80)}`);
     if (s.kind === "drop-trigger") dropped.add(`${s.table}.${s.name}`);
+    if (s.kind === "drop-policy") droppedPolicies.add(`${s.table}.${s.name}`);
     if (["table", "index", "columns", "function"].includes(s.kind) && !s.rerunnable) throw new Error(`${e.id}: PostgreSQL statement is not re-runnable: ${words(s.text).slice(0, 80)}`);
     if (s.kind === "trigger" && !s.orReplace && !dropped.has(`${s.table}.${s.name}`)) throw new Error(`${e.id}: trigger ${s.name} must be OR REPLACE or follow DROP TRIGGER IF EXISTS`);
+    if (s.kind === "policy" && !droppedPolicies.has(`${s.table}.${s.name}`)) throw new Error(`${e.id}: policy ${s.name} must follow DROP POLICY IF EXISTS`);
   }
 }
 export function selectEntries(targets) {
@@ -318,6 +328,7 @@ export function pgObjects(source) {
     if (st.kind === "columns") for (const c of st.names) objs.push({ kind: "column", name: `${st.table}.${c}` });
     if (st.kind === "function") objs.push({ kind: "function", name: st.name, body: st.body });
     if (st.kind === "trigger") objs.push({ kind: "trigger", name: st.name, table: st.table });
+    if (st.kind === "policy") objs.push({ kind: "policy", name: st.name, table: st.table });
     if (st.kind === "do") { for (const t of st.tables) objs.push({ kind: "table", name: t }); for (const c of st.constraints) objs.push({ kind: "constraint", name: c }); }
   }
   return objs;
@@ -330,6 +341,7 @@ SELECT o->>'kind' AS kind, o->>'name' AS name, o->>'table' AS tbl,
     WHEN 'column' THEN EXISTS (SELECT 1 FROM information_schema.columns c WHERE c.table_schema = split_part(o->>'name','.',1) AND c.table_name = split_part(o->>'name','.',2) AND c.column_name = split_part(o->>'name','.',3))
     WHEN 'function' THEN EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = split_part(o->>'name','.',1) AND p.proname = split_part(o->>'name','.',2))
     WHEN 'trigger' THEN EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgname = o->>'name' AND t.tgrelid = to_regclass(o->>'table') AND NOT t.tgisinternal)
+    WHEN 'policy' THEN EXISTS (SELECT 1 FROM pg_policies p WHERE p.policyname = o->>'name' AND (p.schemaname || '.' || p.tablename) = o->>'table')
     WHEN 'constraint' THEN EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conname = o->>'name')
   END AS present,
   CASE WHEN o->>'kind' = 'function' THEN (SELECT array_agg(p.prosrc) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = split_part(o->>'name','.',1) AND p.proname = split_part(o->>'name','.',2)) END AS bodies

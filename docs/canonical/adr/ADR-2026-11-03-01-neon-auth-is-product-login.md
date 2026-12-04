@@ -1,7 +1,11 @@
 # ADR-2026-11-03-01 — Neon Auth is product login; Descope is host-credential scope; Clerk path retires
 
 - **Status:** Accepted (2026-11-04) — founder-confirmed during the platform
-  publish-readiness pass; see `docs/plans/2026-11-04-platform-publish-readiness-scope.md`
+  publish-readiness pass; see `docs/plans/2026-11-04-platform-publish-readiness-scope.md`.
+  **Partially superseded (2026-12-02):** the customer-facing login authority is Clerk per
+  `ADR-2026-12-02-04`; Neon Auth becomes transitional compatibility pending an approved
+  migration. The Descope host-credential scope and the no-token-carried-tenancy rule
+  remain in force.
 - **Date:** 2026-11-03
 - **Resolves:** register Q-1 / G-28 (`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`)
 - **Related:** `00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` ("One Auth", plane 1), no-stub rule (`08-STUB-AND-VERIFICATION-POLICY.md`), `docs/evidence/2026-11-03/gap-analysis.md` §5

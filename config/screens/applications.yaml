@@ -1,0 +1,162 @@
+# Spine Workspace — Master Screen Registry: applications, shared shell, states, journeys.
+# Target inventory (founder, 2026-12-02), not a claim of implementation. Readiness is derived from evidence by
+# scripts/screens/registry.mjs; nothing here marks a screen complete. See config/screens/README.md.
+schemaVersion: 1
+
+applications:
+  - code: MKT
+    name: Marketing
+    target: apps/marketing
+    access: public
+    productSurface: marketing
+  - code: AUTH
+    name: One Auth
+    target: apps/one-auth
+    access: identity-and-onboarding
+    productSurface: workbench          # today inside apps/web (ADR-2026-12-02-02 decision 2)
+    implementedToday: apps/web
+  - code: PLT
+    name: Platform Console
+    target: apps/platform
+    access: customer
+    productSurface: platform           # product-surfaces.json calls apps/platform "platform"
+  - code: FAB
+    name: Spine Fabric
+    target: apps/spine-fabric
+    access: customer
+    productSurface: null               # new application (ADR-2026-12-02-02); its modules live in apps/platform today
+    implementedToday: apps/platform
+  - code: AI
+    name: Agentic Home
+    target: apps/agentic-home
+    access: customer
+    productSurface: agentic-home
+  - code: ADM
+    name: Platform Admin
+    target: apps/admin
+    access: internal-operator
+    productSurface: platform-console   # naming drift: product-surfaces.json calls apps/admin "platform-console"
+  - code: DOC
+    name: Documentation
+    target: apps/docs
+    access: public-and-restricted
+    productSurface: documentation
+  - code: WB
+    name: Human Workbench
+    target: independent domain repositories
+    access: customer
+    productSurface: workbench
+    implementedToday: apps/web          # legacy shared workbench, retiring; Account Success lives in NirmalPrinceJ/account-success
+
+# UX Pilot designs of record that are not in the exported freeze (docs/design/master-design-freeze/), added to
+# page Pm8OPC1phTS2h0BRASEg on 2026-12-02 (89 designs: 69 active, 20 archived variants).
+designAdditions:
+  - id: uxpilot:KhfWWAUxoMteAZSZ4iRA
+    name: Memory Stores
+  - id: uxpilot:7pnhFX5FAXoC6Wwwin2X
+    name: Event Store
+  - id: uxpilot:qi8h1V41Jf3ZlEibMmqU
+    name: Data Lineage
+  - id: uxpilot:diiCuJz7H4KNAturPup6
+    name: Data Quality and Reconciliation
+  - id: uxpilot:KG8omcL5rt0xAd3PPNZK
+    name: Storage Policies
+  - id: uxpilot:7cKTnejXy0WQwGQybdk2
+    name: Usage and Health
+  - id: uxpilot:7ae439d3-559c-4f96-aeef-065d61c8e20e
+    name: Chat Design
+  - id: uxpilot:Ty0JpdHKGZthVX8YkmIi
+    name: React App
+  # 12 — Human Workbench Foundation, D04 Account Success & TAM, D08 Business Operations (reused designs)
+  - {id: uxpilot:quQ9rzRdoxGGaks9cwTY, code: WB-SHELL-001, name: Shared Workbench Shell}
+  - {id: uxpilot:Y3YNXuzQ1MiNydcBOOXR, code: WB-WRK-007, name: Approval Inbox}
+  - {id: uxpilot:v3h5HYQXKtipB5HRrIju, code: WB-TWN-005, name: Twin Proposal}
+  - {id: uxpilot:8mafgf14gKSMdBApglol, code: CS-001, name: Customer Success Today}
+  - {id: uxpilot:xmKEqErAP84mbb9kW44U, code: CS-003, name: Account Portfolio}
+  - {id: uxpilot:1hEox8EMr4iiyKMcoEtK, code: CS-004, name: Account360}
+  - {id: uxpilot:5RR0plcgaay6wfIKbSkj, code: CS-027, name: Technical Account Overview}
+  - {id: uxpilot:DoV5LdNyde7Fca5qPzSi, code: OPS-001, name: Operations Today}
+  - {id: uxpilot:xN2T5koGyenWvXaw7EvD, code: OPS-002, name: Operations Command Center}
+
+shell:
+  target: packages/app-shell
+  designs: [PLT-HOME-003, uxpilot:quQ9rzRdoxGGaks9cwTY]
+  note: >-
+    The freeze's "04 — Shared Application Shell" note specifies the topbar, application switcher, Live Gateway
+    indicator, actor and tenant context, collapsible sidebar and status bar; organization and workspace selector,
+    universal search, command palette, notifications, inspector slot and breadcrumbs are marked not yet designed.
+  screens:
+    - Workspace Home
+    - Application Switcher
+    - Domain Switcher
+    - Organization Switcher
+    - Workspace Switcher
+    - Account Selector
+    - Global Search
+    - Command Palette
+    - Notifications
+    - Universal Inbox
+    - Approvals Center
+    - Activity Center
+    - Twin Inspector
+    - Context Inspector
+    - User Profile
+    - Personal Settings
+    - Help Center
+    - Access Denied
+    - Session Management
+    - Connection Status
+
+states:
+  designs: [AI-CNV-002]
+  items:
+    - Loading
+    - Populated
+    - Empty
+    - No search results
+    - Unauthorized
+    - Access denied
+    - Session expired
+    - Tenant selection required
+    - Provider consent required
+    - Disconnected
+    - Synchronizing
+    - Stale context
+    - Degraded service
+    - Read-only
+    - Validation failed
+    - Approval required
+    - Execution pending
+    - Execution failed
+    - Backend unavailable
+    - Feature not entitled
+    - Coming soon
+    - Local Sandbox
+    - Live Gateway
+    - Verified completion
+
+journeys:
+  - name: Website-first acquisition
+    sequence: [Marketing, Domain Package, One Auth, Onboarding, Workbench]
+  - name: Marketplace-first acquisition
+    sequence: [External AI Host, Spine Network, Authorization, Organization, Capabilities]
+  - name: Existing customer expansion
+    sequence: [Product Marketplace, New Domain Package, Entitlement, Activation]
+  - name: Application switching
+    sequence: [Human Workbench, Agentic Home, Spine Fabric, Platform]
+  - name: Integration activation
+    sequence: [Connector Marketplace, Authorization, Configuration, Activation, Health]
+  - name: Context ingestion
+    sequence: [Integration, Pipeline, Normalization, Spine Fabric, Workbench Projection]
+  - name: Schema evolution
+    sequence: [Schema Proposal, Validation, Approval, Schema Promotion]
+  - name: Human–AI collaboration
+    sequence: [Workbench, Twin, Proposal, Canvas, Review]
+  - name: Governed execution
+    sequence: [Proposal, Plan, Approval, Hermes, Readback, Reconciliation]
+  - name: Operational continuity
+    sequence: [AI Host, Checkpoint, Human Workbench, Resume in another authorized host]
+  - name: Developer integration
+    sequence: [Documentation, API Access, Beacon Pairing, Connection Manifest]
+  - name: Incident recovery
+    sequence: [Platform Alert, Admin Incident, Recovery, Verification]

@@ -116,7 +116,7 @@ for (const [path, file] of browserApiCalls) {
 // 5. Gateway bindings: meshed or documented.
 const gatewayToml = readFileSync(join(root, "services/gateway/wrangler.toml"), "utf8");
 const declaredBindings = [...gatewayToml.matchAll(/^\[\[services\]\]\s*\nbinding\s*=\s*"([A-Z_]+)"/gm)].map((m) => m[1]);
-const meshScript = readFileSync(join(root, "scripts/local-dev-mesh.sh"), "utf8");
+const meshScript = readFileSync(join(root, "scripts/bootstrap/local-dev-mesh.sh"), "utf8");
 const meshedServices = [...meshScript.matchAll(/^  "([a-z-]+):\d+:/gm)].map((m) => m[1]);
 // Bindings intentionally not in the local mesh, with the reason:
 //   BFF → spineworkspace-workflow (workflow service, not on the V1 E2E path)

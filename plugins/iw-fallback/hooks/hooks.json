@@ -1,0 +1,16 @@
+{
+  "description": "StopFailure: when Claude's usage limit stops a turn, show the command that continues this session on OpenRouter.",
+  "hooks": {
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/on-stop-failure.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

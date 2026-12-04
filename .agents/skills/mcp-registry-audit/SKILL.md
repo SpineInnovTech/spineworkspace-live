@@ -12,7 +12,7 @@ Audit keeps them honest.
 ## Checks
 
 ```bash
-node scripts/validate-mcp-registry.mjs
+node scripts/validate/validate-mcp-registry.mjs
 node scripts/project-profiles.mjs --check
 ```
 

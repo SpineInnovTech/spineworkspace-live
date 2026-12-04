@@ -314,10 +314,10 @@ export interface SharedHostDefinition {
     | "platform_console";
   owner:
     | "apps/marketing"
-    | "apps/auth"
+    | "services/gateway"
     | "apps/platform"
-    | "apps/platform-console"
-    | "apps/mcp-servers"
+    | "apps/admin"
+    | "services/mcp-gateway"
     | "services/admin"
     | "services/connector"
     | "services/marketplace-installation"

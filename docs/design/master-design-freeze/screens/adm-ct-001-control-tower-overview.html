@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Overview – Spine Admin</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],mono:['JetBrains Mono','monospace']},colors:{brand:{DEFAULT:'#1D4ED8',50:'#EFF6FF',100:'#DBEAFE'},ink:'#0B1B3A'}}}}</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans text-[13px] antialiased">
+<div id="operator-banner" class="h-6 bg-ink text-sky-200 text-[11px] flex items-center justify-center gap-2"><i class="fa-solid fa-user-lock"></i>Internal operator console · Spine InnovTech · Customer content is not accessible without an active support grant</div>
+<header id="header" class="h-12 bg-white border-b border-slate-200 flex items-center gap-2 px-3 sticky top-0 z-30">
+  <div class="w-6 h-6 rounded bg-ink flex items-center justify-center"><i class="fa-solid fa-diagram-project text-sky-300 text-[11px]"></i></div>
+  <span class="font-semibold text-ink">Spine</span><span class="text-slate-300">/</span>
+  <button class="flex items-center gap-1.5 px-2 h-7 rounded hover:bg-slate-100 font-medium">Platform Admin <i class="fa-solid fa-grip text-slate-400 text-[10px]"></i></button>
+  <span class="hidden md:inline-flex items-center gap-1.5 h-6 px-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Production · All tenants</span>
+  <button class="mx-auto hidden md:flex w-full max-w-sm h-8 items-center gap-2 px-3 rounded-md bg-slate-100 text-slate-500"><i class="fa-solid fa-magnifying-glass text-[11px]"></i>Search tenants, services, traces…<kbd class="ml-auto text-[10px] border border-slate-300 rounded px-1 bg-white">⌘K</kbd></button>
+  <div class="ml-auto flex items-center gap-1"><button class="h-7 px-2 rounded bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-triangle-exclamation mr-1"></i>1 incident</button><button class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600"><i class="fa-regular fa-bell"></i></button><img data-avatar="Black man, 40s, short beard, glasses; studio photo" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/79994d4e794be35c0385b57023a93709-ba726085.jpg" alt="Daniel Mensah" class="w-7 h-7 rounded-full object-cover"></div>
+</header>
+<div class="flex">
+<aside id="sidebar" class="hidden lg:block w-56 shrink-0 bg-white border-r border-slate-200 h-[calc(100vh-72px)] sticky top-[72px] overflow-y-auto p-2 space-y-3">
+  <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Control Tower</p>
+    <a class="flex items-center gap-2 px-2 h-7 rounded bg-brand-50 text-brand font-medium"><i class="fa-solid fa-gauge-high w-4"></i>Admin Overview</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-heart-pulse w-4"></i>Platform Status</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-tower-broadcast w-4"></i>Operations Command</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-fire w-4"></i>Incidents<span class="ml-auto text-[10px] bg-amber-100 text-amber-700 px-1.5 rounded">1</span></a></div>
+  <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tenants</p>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-building w-4"></i>Organization Directory</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-shield w-4"></i>Tenant Isolation</a></div>
+  <div><p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Estate</p>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-cloud w-4"></i>Cloudflare Workers</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-server w-4"></i>Runtime Fleet</a>
+    <a class="flex items-center gap-2 px-2 h-7 rounded text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rocket w-4"></i>Deployments</a></div>
+  <p class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Registries · Data &amp; Intelligence · Security · Operations · Commercial · Support</p>
+</aside>
+<main class="flex-1 min-w-0 p-4 space-y-4 max-w-[1400px]">
+  <div class="flex flex-wrap items-end justify-between gap-2"><div><p class="text-[11px] text-slate-400">Control Tower / Admin Overview</p><h1 class="text-xl font-semibold text-ink">Admin Overview</h1></div>
+    <div class="flex gap-2"><span class="h-8 px-3 inline-flex items-center rounded-md border border-slate-200 bg-white">Last 24 hours <i class="fa-solid fa-chevron-down ml-2 text-[9px] text-slate-400"></i></span><button class="h-8 px-3 rounded-md bg-brand text-white">Open command center</button></div></div>
+
+  <section id="incident-banner" class="bg-amber-50 border border-amber-200 rounded-lg p-3 flex flex-wrap items-center gap-3">
+    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+    <div class="flex-1 min-w-[240px]"><p class="font-semibold text-amber-900">INC-2041 · Elevated queue latency on pipeline-normalizer (eu-west)</p><p class="text-[12px] text-amber-800">Detected 14:02 UTC · 6 tenants affected · mitigation in progress</p></div>
+    <button class="h-7 px-3 rounded border border-amber-300 bg-white text-amber-800">View trace</button><button class="h-7 px-3 rounded bg-amber-600 text-white">Open incident</button>
+  </section>
+
+  <section id="kpis" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3">
+    <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Organizations</p><p class="text-2xl font-semibold text-ink mt-1">482</p><p class="text-[11px] text-slate-500">431 active tenants</p></div>
+    <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Platform health</p><p class="text-2xl font-semibold text-amber-600 mt-1">Degraded</p><p class="text-[11px] text-slate-500">1 of 38 services</p></div>
+    <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">API traffic</p><p class="text-2xl font-semibold text-ink mt-1">3.8k<span class="text-sm text-slate-400"> rps</span></p><p class="text-[11px] text-emerald-600">p95 212 ms</p></div>
+    <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Execution reliability</p><p class="text-2xl font-semibold text-ink mt-1">99.2%</p><p class="text-[11px] text-slate-500">Verified by readback</p></div>
+    <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Queue depth</p><p class="text-2xl font-semibold text-ink mt-1">18.4k</p><p class="text-[11px] text-amber-600">↑ 3.2× baseline</p></div>
+    <div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-[11px] text-slate-500">Security events</p><p class="text-2xl font-semibold text-ink mt-1">12</p><p class="text-[11px] text-slate-500">0 critical</p></div>
+  </section>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+    <section id="fleet" class="xl:col-span-2 bg-white border border-slate-200 rounded-lg">
+      <div class="px-4 h-11 flex items-center justify-between border-b border-slate-200"><h2 class="font-semibold text-ink">Runtime fleet</h2><div class="flex gap-1 text-[11px]"><span class="px-2 py-0.5 rounded bg-brand-50 text-brand">All</span><span class="px-2 py-0.5 rounded text-slate-500">Degraded</span><span class="px-2 py-0.5 rounded text-slate-500">Regions</span></div></div>
+      <div class="overflow-x-auto"><table class="w-full text-left min-w-[640px]">
+        <thead class="text-[11px] text-slate-400 bg-slate-50"><tr><th class="px-4 py-2 font-medium">Service</th><th class="font-medium">Region</th><th class="font-medium">Build</th><th class="font-medium">Status</th><th class="font-medium">p95</th><th class="font-medium">Errors</th><th class="font-medium">Queue</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">gateway-edge</td><td>global</td><td class="font-mono text-[11px] text-slate-500">v2.14.1 · a3f9c2e</td><td><span class="text-emerald-700"><i class="fa-solid fa-circle text-[6px] mr-1 align-middle"></i>Healthy</span></td><td>118 ms</td><td>0.02%</td><td>—</td></tr>
+          <tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">one-access</td><td>global</td><td class="font-mono text-[11px] text-slate-500">v1.9.0 · 7be10d4</td><td><span class="text-emerald-700"><i class="fa-solid fa-circle text-[6px] mr-1 align-middle"></i>Healthy</span></td><td>64 ms</td><td>0.00%</td><td>—</td></tr>
+          <tr class="bg-amber-50/50 hover:bg-amber-50"><td class="px-4 py-2 font-medium">pipeline-normalizer</td><td>eu-west</td><td class="font-mono text-[11px] text-slate-500">v3.2.4 · c81d09b</td><td><span class="text-amber-700"><i class="fa-solid fa-circle text-[6px] mr-1 align-middle"></i>Degraded</span></td><td>1.9 s</td><td>1.8%</td><td class="text-amber-700">14.1k</td></tr>
+          <tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">hermes-executor</td><td>us-east</td><td class="font-mono text-[11px] text-slate-500">v1.4.2 · 90ab3e1</td><td><span class="text-emerald-700"><i class="fa-solid fa-circle text-[6px] mr-1 align-middle"></i>Healthy</span></td><td>240 ms</td><td>0.1%</td><td>212</td></tr>
+          <tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">mcp-registry</td><td>global</td><td class="font-mono text-[11px] text-slate-500">v2.0.3 · 41ce7aa</td><td><span class="text-emerald-700"><i class="fa-solid fa-circle text-[6px] mr-1 align-middle"></i>Healthy</span></td><td>51 ms</td><td>0.00%</td><td>—</td></tr>
+        </tbody></table></div>
+    </section>
+    <section id="load" class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+      <h2 class="font-semibold text-ink">Infrastructure utilization</h2>
+      <div><div class="flex justify-between text-[11px]"><span>Worker CPU</span><span>58%</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-brand rounded w-[58%]"></div></div></div>
+      <div><div class="flex justify-between text-[11px]"><span>Compute hosts</span><span>71%</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-brand rounded w-[71%]"></div></div></div>
+      <div><div class="flex justify-between text-[11px]"><span>Queue capacity</span><span>88%</span></div><div class="h-1.5 bg-slate-100 rounded"><div class="h-1.5 bg-amber-500 rounded w-[88%]"></div></div></div>
+      <div class="border-t border-slate-100 pt-3"><h3 class="font-semibold text-ink mb-2">Latest deployments</h3>
+        <ul class="space-y-2 text-[12px]"><li class="flex justify-between"><span>gateway-edge <span class="font-mono text-[11px] text-slate-400">a3f9c2e</span></span><span class="text-emerald-600">Live · 2h</span></li><li class="flex justify-between"><span>pipeline-normalizer <span class="font-mono text-[11px] text-slate-400">c81d09b</span></span><span class="text-amber-600">Rollback available</span></li></ul></div>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <section id="connector-failures" class="bg-white border border-slate-200 rounded-lg">
+      <div class="px-4 h-11 flex items-center border-b border-slate-200"><h2 class="font-semibold text-ink">Connector failures</h2></div>
+      <ul class="divide-y divide-slate-100"><li class="px-4 py-2.5 flex items-center gap-3"><i class="fa-solid fa-plug-circle-exclamation text-rose-500"></i><div class="flex-1"><p class="font-medium">Jira Cloud · OAuth refresh failing</p><p class="text-[11px] text-slate-500">9 tenants · tenant data hidden</p></div><span class="text-[11px] text-slate-400">38 min</span></li>
+      <li class="px-4 py-2.5 flex items-center gap-3"><i class="fa-solid fa-plug-circle-exclamation text-amber-500"></i><div class="flex-1"><p class="font-medium">HubSpot · rate limited</p><p class="text-[11px] text-slate-500">4 tenants</p></div><span class="text-[11px] text-slate-400">1 h</span></li></ul>
+    </section>
+    <section id="support-boundary" class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+      <h2 class="font-semibold text-ink">Tenant access boundary</h2>
+      <div class="flex gap-3 p-3 bg-slate-50 rounded border border-slate-200"><i class="fa-solid fa-lock text-brand mt-0.5"></i><p class="text-[12px] text-slate-600">Operator identity does not grant access to customer content. Diagnostics show metadata only. Content views require a time-boxed, audited support grant approved by the tenant.</p></div>
+      <div class="flex items-center justify-between text-[12px]"><span>Active support grants</span><b>2</b></div>
+      <div class="flex items-center justify-between text-[12px]"><span>Pending grant requests</span><b>1</b></div>
+      <button class="h-8 px-3 rounded-md border border-slate-200 w-full hover:bg-slate-50">Review support grants</button>
+    </section>
+  </div>
+</main>
+</div>
+</body></html>

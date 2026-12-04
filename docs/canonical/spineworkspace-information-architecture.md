@@ -182,7 +182,7 @@ Alias normalization examples: `cs` → `account-success`,
 `businessops` → `operations`, `service` → `support`,
 `engineering` → `productengineering`.
 
-Audit: `node --experimental-strip-types scripts/audit-domain-estate.mjs`.
+Audit: `node --experimental-strip-types scripts/inventory/audit-domain-estate.mjs`.
 
 ---
 

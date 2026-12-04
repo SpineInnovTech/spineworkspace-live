@@ -110,12 +110,83 @@ interface ActorCtx {
   workspaceId: string;
 }
 
-function actorFromHeaders(c: any): ActorCtx {
+function timingSafeEqual(a: string, b: string): boolean {
+  const left = new TextEncoder().encode(a);
+  const right = new TextEncoder().encode(b);
+  let diff = left.length ^ right.length;
+  for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+    diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+async function resolveSecret(
+  val?: string | { get(): Promise<string> }
+): Promise<string | undefined> {
+  if (!val) return undefined;
+  const resolved = typeof val === "string" ? val : await val.get();
+  return resolved.trim() || undefined;
+}
+
+async function authorizeInternalInvoke(
+  c: any,
+  env: Env
+): Promise<{ ok: true } | { ok: false; status: 401 | 403 | 503; error: string }> {
+  const poolKey = await resolveSecret(env.MCP_POOL_API_KEY);
+  const serviceSecret = await resolveSecret(env.SERVICE_SECRET);
+  if (!poolKey && !serviceSecret) {
+    if (env.ENVIRONMENT === "production" || env.ENVIRONMENT === "test") {
+      return { ok: false, status: 503, error: "deployment_auth_unconfigured" };
+    }
+    return { ok: true };
+  }
+  const auth = c.req.header("Authorization") ?? c.req.header("authorization") ?? "";
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  const bearer = match?.[1]?.trim();
+  const suppliedServiceSecret = c.req.header("x-service-secret")?.trim();
+  const validBearer = Boolean(poolKey && bearer && timingSafeEqual(bearer, poolKey));
+  const validServiceSecret = Boolean(
+    serviceSecret && suppliedServiceSecret && timingSafeEqual(suppliedServiceSecret, serviceSecret)
+  );
+  if (validBearer || validServiceSecret) return { ok: true };
+  if (!bearer && !suppliedServiceSecret) {
+    return { ok: false, status: 401, error: "unauthorized" };
+  }
+  return { ok: false, status: 403, error: "forbidden" };
+}
+
+function resolveActor(
+  c: any,
+  env: Env,
+  bodyContext?: { tenantId?: string; userId?: string; actorId?: string; actorType?: string; workspaceId?: string }
+): { ok: true; actor: ActorCtx } | { ok: false; error: string } {
+  const operatorTenant = (env.PLATFORM_TENANT_ID ?? "iw-platform-operator").trim();
+  const headerTenant = c.req.header("x-tenant-id")?.trim();
+  const tenantId = (bodyContext?.tenantId ?? headerTenant ?? "").trim();
+  if (!tenantId || (headerTenant && bodyContext?.tenantId && headerTenant !== bodyContext.tenantId.trim())) {
+    return { ok: false, error: "verified_tenant_required" };
+  }
+  if (tenantId !== operatorTenant) {
+    return { ok: false, error: "operator_tenant_required" };
+  }
+  const actorId = (
+    bodyContext?.actorId ??
+    bodyContext?.userId ??
+    c.req.header("x-actor-id") ??
+    c.req.header("x-user-id") ??
+    ""
+  ).trim();
+  if (!actorId) {
+    return { ok: false, error: "verified_actor_required" };
+  }
   return {
-    actorId: c.req.header("x-actor-id") ?? "unknown-agent",
-    actorType: c.req.header("x-actor-type") ?? "agent",
-    tenantId: c.req.header("x-tenant-id") ?? "unknown-tenant",
-    workspaceId: c.req.header("x-workspace-id") ?? "unknown-workspace",
+    ok: true,
+    actor: {
+      actorId,
+      actorType: (bodyContext?.actorType ?? c.req.header("x-actor-type") ?? "agent").trim(),
+      tenantId,
+      workspaceId: (bodyContext?.workspaceId ?? c.req.header("x-workspace-id") ?? operatorTenant).trim(),
+    },
   };
 }
 
@@ -289,15 +360,34 @@ export function buildApp(env: Env) {
   app.get("/capabilities", (c) => c.json({ capabilities: CAPABILITIES }));
 
   app.post("/invoke", async (c) => {
-    const body = await c.req.json<{ capability: string; args?: Args }>().catch(() => null);
+    const auth = await authorizeInternalInvoke(c, env);
+    if (!auth.ok) return c.json({ error: auth.error }, auth.status);
+
+    const body = await c.req
+      .json<{
+        capability: string;
+        args?: Args;
+        context?: {
+          tenantId?: string;
+          userId?: string;
+          actorId?: string;
+          actorType?: string;
+          workspaceId?: string;
+        };
+      }>()
+      .catch(() => null);
     if (!body?.capability) return c.json({ error: "Missing 'capability'" }, 400);
 
     const handler = handlers[body.capability];
     if (!handler) return c.json({ error: `Unknown capability: ${body.capability}` }, 400);
 
-    const actor = actorFromHeaders(c);
+    const actorRes = resolveActor(c, env, body.context);
+    if (!actorRes.ok) {
+      return c.json({ error: actorRes.error, code: "governance_denied" }, 403);
+    }
+
     try {
-      const result = await handler(env, body.args ?? {}, actor, c);
+      const result = await handler(env, body.args ?? {}, actorRes.actor, c);
       return c.json({ result });
     } catch (e: any) {
       if (e instanceof z.ZodError) {

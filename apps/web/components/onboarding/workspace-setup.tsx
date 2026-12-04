@@ -5,7 +5,9 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type { WorkProfile } from "@spineworkspace/workbench-config";
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
+import { ProviderAuthorizationPanel } from "@/components/connections/provider-authorization-panel";
 import { WorkspaceInitialData } from "./workspace-initial-data";
+import { OnboardingShell, type OnboardingShellStep } from "./onboarding-shell";
 import { resolveDomainLabel } from "./discover-onboarding";
 
 type Category = "product" | "services";
@@ -57,6 +59,7 @@ export function WorkspaceSetup({
   const [industry, setIndustry] = useState(workProfile.industry ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [showInlineProviders, setShowInlineProviders] = useState(false);
   const savingRef = useRef(false);
   const sequence = useRef(0);
   const lifecycle = useRef<AbortController | null>(null);
@@ -181,47 +184,59 @@ export function WorkspaceSetup({
   const estate = ecosystem.data?.estate;
   const observed = !ecosystem.loading && !ecosystem.error && Boolean(estate);
   const verified = observed && estate?.bindings.some((binding) => binding.status === "verified");
+  const connectedProviderCount = observed ? (estate?.providers?.length ?? 0) : 0;
+  const verifiedBindingCount = observed
+    ? (estate?.bindings.filter((binding) => binding.status === "verified").length ?? 0)
+    : 0;
+  const setupSteps: OnboardingShellStep[] = (
+    [
+      ["profile", "Business profile"],
+      ["connection", "Connect a source"],
+      ["data", "First data"],
+    ] as const
+  ).map(([id, label]) => ({
+    id,
+    label,
+    disabled: !navigationReady,
+    onSelect: () => goTo(id),
+    status: step === id ? "current" : id === "profile" && profile ? "complete" : id === "connection" && verified ? "complete" : "upcoming",
+  }));
+  const setupContext =
+    step === "connection"
+      ? {
+          title: "How a source connects",
+          points: [
+            "Provider sign-in stays in the Integration Console.",
+            "This workbench does not ask for a connector password.",
+            "A verified connection still needs a first-data check.",
+          ],
+        }
+      : step === "data"
+        ? {
+            title: "What first data means",
+            points: [
+              "A connection is not the same as records in the workbench.",
+              "The check uses the source you authorized.",
+              "You can open the workbench and finish this later.",
+            ],
+          }
+        : {
+            title: "What this profile changes",
+            points: [
+              "Organization and product or services set the workbench context.",
+              "It does not create account records.",
+              "An owner or admin saves the shared profile. Members can continue.",
+            ],
+          };
   return (
-    <div
-      className="workspace-setup-surface mx-auto w-full max-w-4xl space-y-6 p-5 sm:p-8"
-      data-testid="workspace-setup"
+    <OnboardingShell
+      frame="embedded"
+      steps={setupSteps}
+      title="Bring your workspace to life"
+      lede={`${resolveDomainLabel(workProfile.projectionId)}. Your account is ready. These three steps bring business context and tools into the workbench.`}
+      contextTitle={setupContext.title}
+      contextPoints={setupContext.points}
     >
-      <header className="space-y-3">
-        <p className="text-sm font-medium text-primary">
-          {resolveDomainLabel(workProfile.projectionId)}
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Bring your workspace to life
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Your account is ready. Three steps bring your business context and tools into your
-          workbench.
-        </p>
-        <nav aria-label="Workspace setup steps" className="grid grid-cols-3 gap-2 pt-3 text-sm">
-          {[
-            ["profile", "Business profile"],
-            ["connection", "Connect a source"],
-            ["data", "First data"],
-          ].map(([id, title], index) => (
-            <button
-              key={id}
-              type="button"
-              disabled={!navigationReady}
-              aria-current={step === id ? "step" : undefined}
-              onClick={() => goTo(id)}
-              className={`flex min-h-16 items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs sm:px-4 sm:text-sm ${step === id ? "border-primary bg-primary/5 font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50"}`}
-            >
-              <span
-                className="flex size-6 shrink-0 items-center justify-center rounded-full border"
-                aria-hidden="true"
-              >
-                {index + 1}
-              </span>
-              {title}
-            </button>
-          ))}
-        </nav>
-      </header>
       <section
         hidden={step !== "profile"}
         id="setup-profile"
@@ -376,6 +391,19 @@ export function WorkspaceSetup({
           >
             Check connection
           </button>
+          <button
+            type="button"
+            onClick={() => setShowInlineProviders((open) => !open)}
+            className="min-h-11 rounded-lg border px-4 text-sm font-medium"
+          >
+            {showInlineProviders ? "Hide provider authorization" : "Authorize SaaS providers inline"}
+          </button>
+          <Link
+            href={`/onboarding/connect?next=${encodeURIComponent(nextPath)}`}
+            className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-medium"
+          >
+            Guided host & app onboarding
+          </Link>
         </div>
         <p role="status" className="text-sm">
           {ecosystem.loading
@@ -386,6 +414,23 @@ export function WorkspaceSetup({
                 ? "A connection is verified. Check your first data before relying on dashboard metrics."
                 : "No verified connection has been reported yet."}
         </p>
+        {observed ? (
+          <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
+            Observed estate: {connectedProviderCount} provider{connectedProviderCount === 1 ? "" : "s"}, {verifiedBindingCount} verified host binding{verifiedBindingCount === 1 ? "" : "s"}.{" "}
+            <Link href="/platform/connector-marketplace" className="text-primary underline underline-offset-4">
+              In-app Connector Marketplace
+            </Link>{" "}
+            ·{" "}
+            <Link href="/platform/integration-manager" className="text-primary underline underline-offset-4">
+              In-app Integration Manager
+            </Link>
+          </div>
+        ) : null}
+        {showInlineProviders ? (
+          <div className="rounded-xl border border-border bg-background p-4">
+            <ProviderAuthorizationPanel browseCatalog />
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <Link
             href="/auth/platform?target=integrations"
@@ -411,6 +456,6 @@ export function WorkspaceSetup({
       >
         Explore the workbench and finish setup later
       </Link>
-    </div>
+    </OnboardingShell>
   );
 }

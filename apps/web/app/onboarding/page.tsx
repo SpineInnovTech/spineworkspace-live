@@ -16,7 +16,11 @@ export const metadata = {
 export default async function OnboardingPage({ searchParams }: OnboardingIndexPageProps) {
   const [query, incoming] = await Promise.all([searchParams, headers()]);
   const rawNext = Array.isArray(query.next) ? query.next[0] : query.next;
-  const next = typeof rawNext === "string" && rawNext.trim() ? workspaceEntryPath(rawNext) : null;
+  const requested = typeof rawNext === "string" && rawNext.trim() ? workspaceEntryPath(rawNext) : null;
+  // A visitor who opens the onboarding host asked to onboard. Without an explicit destination the
+  // step page used to fall back to My Work, which sends them onward instead of back here after
+  // sign-in; the proxy would only recover them later. Keep onboarding as the post-auth destination.
+  const next = requested ?? "/onboarding/welcome";
 
   const entryDomain = onboardingEntryDomain(query, new Headers(incoming), next);
 

@@ -1,11 +1,14 @@
 {
   "schema": "spineworkspace/deployment-ownership/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
+  "repository": "iworg/spineworkspace-live",
   "principle": "The Spine Platform stays central: one governed release path deploys every platform unit, and identity, business context, the Twin and governance stay in the Platform. Workbenches and other frontends are portable: any declared frontend tool may build, host and deploy them, and they reach the Platform only through its published contract.",
   "sharedGate": {
-    "authority": ".circleci/config.yml#jobs.gate",
-    "mirrors": ["scripts/vercel-ci/gates.json", ".github/workflows/gate.yml"],
-    "note": "The same hard gates run for every unit, whichever tool deploys it."
+    "authority": "scripts/cloudflare-workers-build.sh",
+    "mirrors": [
+      "scripts/validate/check-cloudflare-build-bindings.mjs",
+      "config/deployments/cloudflare-workers-builds.json"
+    ],
+    "note": "Cloudflare Workers Builds is the build path. dev deploys the test environment. main uploads an inactive production version. CircleCI does not run."
   },
   "frontendTools": [
     {
@@ -165,10 +168,73 @@
       "releaseTarget": true
     },
     {
+      "id": "projection",
+      "tier": "platform",
+      "path": "services/projection",
+      "config": "services/projection/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "schema-ai",
+      "tier": "platform",
+      "path": "services/schema-ai",
+      "config": "services/schema-ai/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "agent-registry",
+      "tier": "platform",
+      "path": "services/agent-registry",
+      "config": "services/agent-registry/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "task-management",
+      "tier": "platform",
+      "path": "services/task-management",
+      "config": "services/task-management/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "webhook-ingress",
+      "tier": "platform",
+      "path": "services/webhook-ingress",
+      "config": "services/webhook-ingress/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "marketplace-installation",
+      "tier": "platform",
+      "path": "services/marketplace-installation",
+      "config": "services/marketplace-installation/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "integration-management-mcp",
+      "tier": "platform",
+      "path": "services/integration-management-mcp",
+      "config": "services/integration-management-mcp/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "provider-management-mcp",
+      "tier": "platform",
+      "path": "services/provider-management-mcp",
+      "config": "services/provider-management-mcp/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
+      "id": "twin-orchestrator",
+      "tier": "platform",
+      "path": "services/twin-orchestrator",
+      "config": "services/twin-orchestrator/wrangler.toml",
+      "releaseTarget": true
+    },
+    {
       "id": "mcp-gateway",
       "tier": "platform",
-      "path": "apps/mcp-servers",
-      "config": "apps/mcp-servers/wrangler.toml",
+      "path": "services/mcp-gateway",
+      "config": "services/mcp-gateway/wrangler.toml",
       "releaseTarget": true
     },
     {
@@ -201,30 +267,47 @@
       "releaseTarget": true
     },
     {
+      "id": "admin",
+      "tier": "control-app",
+      "path": "apps/admin",
+      "config": "apps/admin/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
+      "id": "agentic-home",
+      "tier": "workbench",
+      "path": "apps/agentic-home",
+      "config": "apps/agentic-home/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
+      "id": "spine-fabric",
+      "tier": "workbench",
+      "path": "apps/spine-fabric",
+      "config": "apps/spine-fabric/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
+      "id": "one-auth",
+      "tier": "workbench",
+      "path": "apps/one-auth",
+      "config": "apps/one-auth/wrangler.jsonc",
+      "releaseTarget": true
+    },
+    {
       "id": "platform",
       "tier": "control-app",
       "path": "apps/platform",
       "config": "apps/platform/wrangler.jsonc",
-      "releaseTarget": true,
-      "note": "Platform control app; a frontend over the Platform contract."
-    },
-    {
-      "id": "vercel-gateway",
-      "tier": "transport",
-      "path": "apps/vercel-gateway",
-      "note": "Private Vercel transport to the Cloudflare Gateway; holds no identity or policy."
-    },
-    {
-      "id": "vercel-connect",
-      "tier": "transport",
-      "path": "apps/vercel-connect",
       "releaseTarget": false,
-      "note": "Isolated Vercel Connect installation runner (ADR-2026-11-12-01); deployed from Vercel, no Cloudflare config."
+      "note": "Frozen (ADR-2026-11-26-02): platform.spineworkspace.com is served by the Lovable Platform console (NirmalPrinceJ/archive-to-app-bridge-85) on the same Worker; this app must not be released until it is retired."
     },
     {
       "id": "docs",
       "tier": "site",
-      "path": "apps/docs"
+      "path": "apps/docs",
+      "config": "apps/docs/wrangler.jsonc",
+      "releaseTarget": true
     },
     {
       "id": "lovable-workbenches",
@@ -239,6 +322,14 @@
       "external": true,
       "source": "GitHub SpineInnovTech/spinemarketing; Cloudflare Worker spineinnovtech-marketing (wrangler.jsonc in that repository)",
       "note": "Company website for spineinnovtech.com and www.spineinnovtech.com (ADR-2026-11-16-06). apps/marketing is the product site for spineworkspace.com and answers 404 for the company hosts (apps/marketing/proxy.ts)."
+    },
+    {
+      "id": "workbench",
+      "tier": "workbench",
+      "path": "apps/workbench",
+      "config": "apps/workbench/wrangler.jsonc",
+      "releaseTarget": false,
+      "note": "Host-routed placeholder with no host attachment; not one of the seven independent frontend targets until it gains real views."
     }
   ],
   "deployers": [
@@ -246,27 +337,28 @@
       "id": "circleci-release",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "primary",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["production"],
-      "targets": "release-registry",
+      "environments": [],
+      "targets": [],
       "evidence": [
-        ".circleci/config.yml#jobs.deploy-release",
-        "scripts/release/circleci-release-plan.mjs",
+        "scripts/cloudflare-workers-build.sh",
         "docs/operations/circleci-daily-release-policy.md"
       ],
-      "note": "On-demand release from main with an approval hold, explicit reviewed targets and one production serial group."
+      "note": "Retired 2026-12-02. The CircleCI project is disabled and does not report GitHub status. Cloudflare Workers Builds builds this repository."
     },
     {
       "id": "github-release-production",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "fallback",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["production"],
-      "targets": "release-registry",
-      "evidence": [".github/workflows/release-production.yml"],
-      "note": "Same executor through the protected main-only production environment. Never run it while a CircleCI publisher runs."
+      "environments": [],
+      "targets": [],
+      "evidence": [
+        ".github/workflows/release-production.yml"
+      ],
+      "note": "Retired GitHub Actions production workflow; direct Cloudflare Git Linking is primary and CircleCI is fallback."
     },
     {
       "id": "github-bootstrap-platform",
@@ -274,74 +366,69 @@
       "trigger": "manual",
       "status": "bootstrap",
       "configured": "repository",
-      "environments": ["production"],
-      "targets": ["platform"],
-      "evidence": [".github/workflows/bootstrap-platform-production.yml"],
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "platform"
+      ],
+      "evidence": [
+        ".github/workflows/bootstrap-platform-production.yml"
+      ],
       "note": "Creates only the inert, unrouted Platform Worker."
     },
     {
       "id": "github-deploy-workers",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["test", "production"],
-      "targets": [
-        "pipeline",
-        "connector",
-        "mcp-connector",
-        "connector-sync",
-        "knowledge",
-        "continuity",
-        "intelligence",
-        "iw-agent-runtime",
-        "hermes",
-        "workflow",
-        "mcp-pool"
+      "environments": [],
+      "targets": [],
+      "evidence": [
+        ".github/workflows/deploy-workers.yml",
+        "scripts/release/deploy-platform.sh"
       ],
-      "evidence": [".github/workflows/deploy-workers.yml", "scripts/release/deploy-platform.sh"],
-      "note": "Core profile and single services through release:deploy. The TEST fleet it offers was removed."
+      "note": "Retired GitHub Actions workflow."
     },
     {
       "id": "github-deploy-services",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["test", "production"],
-      "targets": [
-        "pipeline",
-        "connector",
-        "mcp-connector",
-        "connector-sync",
-        "loader",
-        "knowledge",
-        "continuity",
-        "intelligence",
-        "workflow"
+      "environments": [],
+      "targets": [],
+      "evidence": [
+        ".github/workflows/deploy-services.yml"
       ],
-      "evidence": [".github/workflows/deploy-services.yml"]
+      "note": "Retired GitHub Actions workflow."
     },
     {
       "id": "github-deploy-gateway",
       "platform": "cloudflare",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["test", "production"],
-      "targets": ["gateway"],
-      "evidence": [".github/workflows/deploy-gateway.yml"]
+      "environments": [],
+      "targets": [],
+      "evidence": [
+        ".github/workflows/deploy-gateway.yml"
+      ],
+      "note": "Retired GitHub Actions workflow."
     },
     {
       "id": "github-deploy-pages",
       "platform": "cloudflare-pages",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["preview", "production"],
-      "targets": ["web", "marketing"],
-      "evidence": [".github/workflows/deploy-cloudflare.yml"],
-      "note": "Cloudflare Pages path; not the Worker release path."
+      "environments": [],
+      "targets": [],
+      "evidence": [
+        ".github/workflows/deploy-cloudflare.yml"
+      ],
+      "note": "Retired GitHub Actions Pages workflow."
     },
     {
       "id": "github-ci-cd-disabled",
@@ -351,19 +438,23 @@
       "configured": "repository",
       "environments": [],
       "targets": [],
-      "evidence": [".github/workflows/ci-cd.yml"],
+      "evidence": [
+        ".github/workflows/ci-cd.yml"
+      ],
       "note": "Disabled workflow that points to deploy-workers.yml."
     },
     {
       "id": "github-aws-dev-deploy",
       "platform": "aws",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["development"],
-      "targets": ["web"],
-      "evidence": [".github/workflows/aws-dev-deploy.yml"],
-      "note": "Legacy ECS path; its service input is free-form and defaults to web."
+      "environments": [],
+      "targets": [],
+      "evidence": [
+        ".github/workflows/aws-dev-deploy.yml"
+      ],
+      "note": "Retired legacy ECS workflow."
     },
     {
       "id": "vercel-git",
@@ -378,8 +469,14 @@
         "dev": "preview",
         "main": "production"
       },
-      "environments": ["preview", "production"],
-      "targets": ["web", "marketing", "vercel-gateway", "vercel-connect"],
+      "environments": [
+        "preview",
+        "production"
+      ],
+      "targets": [
+        "web",
+        "marketing"
+      ],
       "evidence": [
         "vercel.json",
         "docs/operations/vercel-services.md",
@@ -391,15 +488,15 @@
       "platform": "vercel",
       "tool": "vercel",
       "trigger": "manual",
-      "status": "legacy",
+      "status": "retired",
       "configured": "repository",
-      "environments": ["preview"],
-      "targets": ["web", "marketing", "vercel-gateway"],
+      "environments": [],
+      "targets": [],
       "evidence": [
         ".circleci/config.yml#jobs.deploy-vercel-dev",
         ".circleci/config.yml#jobs.assign-vercel-dev-domain"
       ],
-      "note": "Runs only from the v0/vercel-preview-ignore branch."
+      "note": "Retired CircleCI Vercel preview job; trigger branch v0/vercel-preview-ignore no longer exists."
     },
     {
       "id": "vercel-git-platform",
@@ -409,24 +506,35 @@
       "status": "declared",
       "configured": "dashboard",
       "project": "spinewokspaceplatform",
-      "environments": ["preview", "production"],
-      "targets": ["platform"],
-      "evidence": ["docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md"],
+      "environments": [
+        "preview",
+        "production"
+      ],
+      "targets": [
+        "platform"
+      ],
+      "evidence": [
+        "docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md"
+      ],
       "note": "Project root is apps/platform, so the root vercel.json branch filter does not apply to it."
     },
     {
       "id": "cloudflare-workers-builds",
       "platform": "cloudflare",
       "trigger": "push",
-      "status": "retired",
-      "configured": "dashboard",
-      "environments": ["test", "production"],
-      "targets": ["gateway", "context-fetch", "pipeline", "web"],
+      "status": "primary",
+      "configured": "repository",
+      "environments": [
+        "test",
+        "production"
+      ],
+      "targets": "release-registry",
       "evidence": [
         "config/deployments/cloudflare-workers-builds.json",
-        "docs/operations/circleci-daily-release-policy.md"
+        "scripts/cloudflare-workers-build.sh",
+        "docs/operations/deployment-ownership.md"
       ],
-      "note": "Replaced by the on-demand CircleCI release (2026-10-28). Disconnect only after ownership and the replacement are verified."
+      "note": "Primary deployment authority via Direct Cloudflare Git Linking. Branch dev deploys to test; branch main runs application build gates and uploads candidate versions (wrangler versions upload) for gated production promotion."
     },
     {
       "id": "mintlify",
@@ -435,9 +543,15 @@
       "trigger": "push",
       "status": "declared",
       "configured": "dashboard",
-      "environments": ["production"],
-      "targets": ["docs"],
-      "evidence": ["apps/docs/docs.json"]
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "docs"
+      ],
+      "evidence": [
+        "apps/docs/docs.json"
+      ]
     },
     {
       "id": "lovable-cloud",
@@ -446,8 +560,12 @@
       "trigger": "publish",
       "status": "declared",
       "configured": "dashboard",
-      "environments": ["production"],
-      "targets": ["lovable-workbenches"],
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "lovable-workbenches"
+      ],
       "evidence": [
         "docs/canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md",
         "services/gateway/src/lovable-cloud-auth.ts"
@@ -459,10 +577,17 @@
       "trigger": "push",
       "status": "active",
       "configured": "external-repository",
-      "environments": ["development", "test"],
-      "targets": ["corporate-site"],
+      "environments": [
+        "development",
+        "test"
+      ],
+      "targets": [
+        "corporate-site"
+      ],
       "note": "GitHub Actions deploy-environments.yml in spinemarketing: dev deploys spineinnovtech-marketing-dev to dev.spineinnovtech.com, test deploys spineinnovtech-marketing-test to test.spineinnovtech.com.",
-      "evidence": ["docs/evidence/2026-11-16/production-launch-discovery.md"]
+      "evidence": [
+        "docs/evidence/2026-11-16/production-launch-discovery.md"
+      ]
     },
     {
       "id": "spinemarketing-guarded-production",
@@ -470,16 +595,22 @@
       "trigger": "manual",
       "status": "declared",
       "configured": "external-repository",
-      "environments": ["production"],
-      "targets": ["corporate-site"],
+      "environments": [
+        "production"
+      ],
+      "targets": [
+        "corporate-site"
+      ],
       "note": "npm run deploy:cloudflare from main through scripts/prod-deploy-guard.mjs in spinemarketing, on an explicit human OK; that repository deliberately has no automatic production job.",
-      "evidence": ["docs/evidence/2026-11-16/production-launch-discovery.md"]
+      "evidence": [
+        "docs/evidence/2026-11-16/production-launch-discovery.md"
+      ]
     }
   ],
   "unmanaged": {
     "wranglerConfigs": [
       {
-        "config": "configs/templates/services/wrangler.toml",
+        "config": "config/templates/services/wrangler.toml",
         "reason": "Template for new services; not deployable."
       },
       {
@@ -487,20 +618,16 @@
         "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
       },
       {
-        "config": "packages/spineworkspace-mcp-tool-connector/wrangler.toml",
-        "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
-      },
-      {
         "config": "packages/webhooks/wrangler.toml",
         "reason": "Package-level Worker config; not a registered release target and no deployer in this repository."
       },
       {
-        "config": "services/admin/wrangler.toml",
-        "reason": "Bundled into the Gateway Worker (scripts/detect-deploy-targets.sh); not deployed separately."
+        "config": "plugins/iw-continuity/gateway/wrangler.example.toml",
+        "reason": "Template for the founder's optional Nous Hermes gateway (Claude developer tooling, not a product unit); not deployed from this repository, and deploying it needs the founder's approval."
       },
       {
-        "config": "services/agent-registry/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
+        "config": "services/admin/wrangler.toml",
+        "reason": "Bundled into the Gateway Worker (scripts/detect-deploy-targets.sh); not deployed separately."
       },
       {
         "config": "services/ai-provider-mcp/wrangler.toml",
@@ -547,31 +674,11 @@
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
-        "config": "services/integration-management-mcp/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/marketplace-installation/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
         "config": "services/normalizer/wrangler.toml",
         "reason": "Bundled into the Pipeline Worker (scripts/detect-deploy-targets.sh); not deployed separately."
       },
       {
         "config": "services/one-access/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/projection/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/provider-management-mcp/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/schema-ai/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
@@ -587,36 +694,12 @@
         "reason": "Bundled into the Connector Worker (scripts/detect-deploy-targets.sh); not deployed separately."
       },
       {
-        "config": "services/task-management/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
         "config": "services/telemetry/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/twin-orchestrator/wrangler.toml",
-        "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "services/webhook-ingress/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
       },
       {
         "config": "services/workbench/wrangler.toml",
         "reason": "Not a registered release target; no deployer in this repository."
-      },
-      {
-        "config": "wrangler.customer-zero.toml",
-        "reason": "Root-level legacy config; Customer Zero is a tenant profile, not a separate Worker fleet."
-      },
-      {
-        "config": "wrangler.dev.toml",
-        "reason": "Root-level legacy dev config; live remote dev publication is retired."
-      },
-      {
-        "config": "wrangler.external-users.toml",
-        "reason": "Root-level legacy config with no public routes; not a registered release target."
       },
       {
         "config": "wrangler.jsonc",
@@ -627,43 +710,6 @@
         "reason": "Root orchestration config naming legacy prod, staging and dev Workers; not a registered release target."
       }
     ],
-    "apps": [
-      {
-        "path": "apps/activation",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/auth",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/connector",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/desktop",
-        "reason": "Electron app; its package scripts build local installers. No distribution pipeline in this repository."
-      },
-      {
-        "path": "apps/mobile",
-        "reason": "Expo app; no build or store distribution pipeline in this repository."
-      },
-      {
-        "path": "apps/one-access",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/one-access-console",
-        "reason": "One Access app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/platform-console",
-        "reason": "Operator Console app; no deployment configuration or deployer in this repository."
-      },
-      {
-        "path": "apps/portfolio",
-        "reason": "No deployment configuration or deployer in this repository."
-      }
-    ]
+    "apps": []
   }
 }

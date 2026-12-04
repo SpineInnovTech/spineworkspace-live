@@ -103,16 +103,16 @@ export function McpPoolPanel() {
   };
 
   if (state === "loading") {
-    return <p className="text-sm text-muted-foreground">Loading MCP pool evidence…</p>;
+    return <p className="text-sm text-muted-foreground">Loading MCP registry evidence…</p>;
   }
   if (state === "denied") {
-    return <p className="text-sm text-muted-foreground">Sign in to read MCP pool bindings.</p>;
+    return <p className="text-sm text-muted-foreground">Sign in to read MCP registry bindings.</p>;
   }
   if (state === "error" || !data) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          The MCP pool service did not respond. Invocation still requires a governed capability
+          The MCP registry service did not respond. Invocation still requires a governed capability
           plan — not a browser tool call.
         </p>
         <PlatformSurfacePanel
@@ -139,7 +139,7 @@ export function McpPoolPanel() {
 
   return (
     <div className="space-y-6">
-      <nav aria-label="MCP Pool" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <nav aria-label="MCP Registry" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
           ["MCP Servers", "Registered endpoints and transports."],
           ["Tools", "Discovered tool names."],
@@ -357,16 +357,16 @@ export function McpPoolPanel() {
         </div>
       </section>
 
-      {/* 4. Secondary Collapsible Audit Section for Legacy Sibling Pool Services */}
+      {/* 4. Secondary Collapsible Audit Section for Registry Services */}
       <details className="rounded-lg border bg-muted/30 group">
         <summary className="flex cursor-pointer items-center justify-between p-3 text-left text-xs font-medium text-muted-foreground hover:text-foreground">
-          <span>Legacy Sibling Pool Services & Capabilities (Audit Trail)</span>
+          <span>Registry Services & Capabilities (Audit Trail)</span>
           <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" />
         </summary>
 
         <div className="space-y-4 border-t p-4">
             <p className="text-xs text-muted-foreground">
-              Read-only pool projection from Gateway. Pool healthy:{" "}
+              Read-only MCP Registry projection from Gateway. Registry healthy:{" "}
               {data.poolHealthy ? "yes" : "no"}. Generated{" "}
               {new Date(data.generatedAt).toLocaleString()}.
             </p>

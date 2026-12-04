@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { productManifest } from "./manifest.js";
-import { productViews } from "./views.js";
-import { productEntities } from "./entities.js";
-import { productKPIs } from "./kpis.js";
-import { productSignals } from "./signals.js";
-import { productCapabilities } from "./capabilities.js";
-import { productTwins, productWorkflows, productRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { productManifest } from "./manifest";
+import { productViews } from "./views";
+import { productEntities } from "./entities";
+import { productKPIs } from "./kpis";
+import { productSignals } from "./signals";
+import { productCapabilities } from "./capabilities";
+import { productTwins, productWorkflows, productRoles } from "./context";
 
 export const productWorkbench: DomainWorkbenchDefinition = {
   manifest: productManifest,

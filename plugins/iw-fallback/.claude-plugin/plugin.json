@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "iw-fallback",
+  "displayName": "IntegrateWise Fallback",
+  "version": "0.1.1",
+  "description": "Run Claude Code on OpenRouter model routing instead of Claude models — any session, or the same session after Claude's 5-hour or weekly limit — with the model left to you (IW_MODEL, a launch menu, or /model).",
+  "author": {
+    "name": "IntegrateWise"
+  },
+  "homepage": "https://github.com/SpineInnovTech/spineworkspace-live/tree/main/plugins/iw-fallback",
+  "keywords": ["openrouter", "fallback", "usage-limit", "session", "continuity"]
+}

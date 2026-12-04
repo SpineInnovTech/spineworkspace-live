@@ -1,0 +1,79 @@
+# Platform Admin — apps/admin. Internal Spine InnovTech operators only; the engineering and customer-runtime
+# readiness profiles stay distinct (ADR-2026-11-27-02). Routes are Admin's existing surfaces that cover part of a
+# group; a route present does not mean every screen in the group exists.
+application: ADM
+implementedIn: apps/admin
+groups:
+  - name: Control Tower
+    screens: [Global Overview, Platform KPIs, System Status, Operational Alerts]
+    routes: [/overview, /monitor/estate]
+    designs: [ADM-CT-001]
+  - name: Tenant Administration
+    screens: [Tenant Directory, Tenant Details, Tenant Lifecycle, Tenant Isolation, Tenant Usage]
+    routes: [/tenants, "/tenants/[id]"]
+  - name: Organizations
+    screens: [Organization Directory, Organization Details, Workspace Directory]
+  - name: Identity Operations
+    screens: [User Directory, Identity Details, Authentication Events, Session Operations]
+  - name: Access Operations
+    screens: [Role Registry, Global Policies, Authorization Diagnostics, Access Reviews]
+  - name: Infrastructure Estate
+    screens: [Service Estate, Infrastructure Map, Compute Hosts, Runtime Environments]
+    routes: [/services, /environments, /monitor/architecture]
+  - name: Cloudflare
+    screens: [Worker Fleet, Worker Details, Routes, Bindings, Cron Jobs, Queues]
+    routes: [/queues, /schedulers]
+  - name: Deployment Management
+    screens: [Deployment Overview, Releases, Deployment Details, Promotion History, Rollback]
+    routes: [/rollouts]
+  - name: Storage Infrastructure
+    screens: [Neon, D1, KV, R2, CouchDB, Redis, Vector Infrastructure]
+    routes: [/data]
+  - name: Connector Operations
+    screens: [Global Connector Registry, Connector Health, Provider Failures, Connector Versions]
+    routes: [/connections]
+  - name: MCP Operations
+    screens: [Global MCP Registry, Server Health, Tenant Pool Operations, Tool Availability]
+    routes: [/network/mcp, /routing]
+  - name: Application Registry
+    screens: [Registered Applications, Application Versions, Beacon Registry, Pairing Diagnostics]
+    routes: [/registries, /monitor/screens]
+  - name: Product Registry
+    screens: [Domain Packages, Package Versions, Publication Management, Product Availability]
+  - name: Adaptive Spine Operations
+    screens: [Schema Registry, Schema Evolution, Tenant Schema Health, Migration Status]
+  - name: Intelligence Operations
+    screens: [Agent Registry, Agent Health, Twin Runtime, Model Routing, Model Usage]
+    routes: [/agents, /sentinels, /tuning]
+  - name: Memory Operations
+    screens: [Memory Pipeline Health, Triage Operations, Promotion Failures]
+    routes: [/continuity]
+  - name: Pipeline Operations
+    screens: [Pipeline Fleet, Queue Operations, Failed Jobs, Dead-letter Recovery]
+    routes: [/queues, /reconciliation]
+  - name: Hermes Operations
+    screens: [Execution Fleet, Execution Diagnostics, Retry and Reconciliation Operations]
+    routes: [/executions, /promotion-queue]
+  - name: Security
+    screens: [Security Overview, Threat Events, Credential Health, Secret References, Security Policies]
+    routes: [/security]
+  - name: Fortress Audit
+    screens: [Global Audit, Security Traces, Authorization Traces, Data Access Events]
+    routes: [/audit]
+  - name: Observability
+    screens: [Metrics, Logs, Traces, Dependencies, Latency, Error Rates]
+  - name: Incidents
+    screens: [Incident Overview, Active Incidents, Incident Details, Incident Timeline, Postmortems]
+    routes: [/incidents, "/incidents/[id]"]
+  - name: Engineering Readiness
+    screens: [Internal MCPs, Engineering Integrations, Tool Access, Secret Wiring, CI/CD Readiness]
+  - name: Runtime Readiness
+    screens: [Customer Connectors, Marketplace Readiness, Host Connectivity, Tenant Capability Readiness]
+    routes: [/activation]
+  - name: Billing Operations
+    screens: [Plans, Global Metering, Tenant Usage, Billing Events, Entitlements]
+    routes: [/commercial, /capacity]
+  - name: Support Operations
+    screens: [Support Queue, Customer Cases, Expiring Access Grants, Resolution History]
+  - name: Administration
+    screens: [Operator Roles, Operator Accounts, Audit Export, Platform Settings]

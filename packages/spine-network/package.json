@@ -39,7 +39,8 @@
     "vitest": "^4.1.9"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "keywords": [
     "spineworkspace",
@@ -53,5 +54,12 @@
     "claude"
   ],
   "author": "SpineWorkspace",
-  "license": "UNLICENSED"
+  "license": "Apache-2.0",
+  "mcpName": "com.spineworkspace/spine-network",
+  "homepage": "https://spineworkspace.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://bitbucket.org/iworg/spineworkspace-live.git",
+    "directory": "packages/spine-network"
+  }
 }

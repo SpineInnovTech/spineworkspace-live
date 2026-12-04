@@ -37,4 +37,4 @@ jobs:
         run: node --test scripts/gateway/deployment-guard.test.mjs
 
       - name: Confirm this workflow does not publish
-        run: node scripts/check-deployment-policy.mjs
+        run: node scripts/validate/check-deployment-policy.mjs

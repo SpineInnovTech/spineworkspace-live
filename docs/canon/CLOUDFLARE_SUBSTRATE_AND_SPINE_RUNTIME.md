@@ -26,7 +26,7 @@ apps / domain
 
 Not: business logic calling Cloudflare SDKs directly everywhere.
 
-Ports live in **`@spineworkspace/contracts/infrastructure`** (`WorkflowEngine`, `ModelGateway`, `ObjectStore`, `VectorIndex`, `EventLog`, `SqlStore`, …). Cloudflare bindings live in **`@spineworkspace/cloudflare-adapters`** (`createWorkflowEngineFromStep`, `createCloudflareModelGateway`, …). Domain agents and BFF code import ports only; **Rule R23** in `scripts/check-architecture-boundaries.mjs` enforces this in CI strict mode.
+Ports live in **`@spineworkspace/contracts/infrastructure`** (`WorkflowEngine`, `ModelGateway`, `ObjectStore`, `VectorIndex`, `EventLog`, `SqlStore`, …). Cloudflare bindings live in **`@spineworkspace/cloudflare-adapters`** (`createWorkflowEngineFromStep`, `createCloudflareModelGateway`, …). Domain agents and BFF code import ports only; **Rule R23** in `scripts/validate/check-architecture-boundaries.mjs` enforces this in CI strict mode.
 
 ---
 

@@ -16,6 +16,21 @@ export const CONNECTED_LOVABLE_PROJECT = {
   editorUrl: "https://lovable.dev/projects/7961e42c-9b6e-465a-aaa1-e798fdba1f14",
 } as const;
 
+export const CONNECTED_LOVABLE_PROJECTS = {
+  accountSuccess: {
+    id: "7961e42c-9b6e-465a-aaa1-e798fdba1f14",
+    editorUrl: "https://lovable.dev/projects/7961e42c-9b6e-465a-aaa1-e798fdba1f14",
+    repository: "NirmalPrinceJ/account-success",
+    surfaceOrigin: "https://cs.spineworkspace.com",
+  },
+  platformConsole: {
+    id: "801cd4e6-d812-43c6-809c-4a0bbb6bc210",
+    editorUrl: "https://lovable.dev/projects/801cd4e6-d812-43c6-809c-4a0bbb6bc210",
+    repository: "NirmalPrinceJ/archive-to-app-bridge-85",
+    surfaceOrigin: "https://platform.spineworkspace.com",
+  },
+} as const;
+
 const registeredHostIds = new Set(
   (hostAdapters.adapters as ReadonlyArray<{ id: string }>).map((adapter) => adapter.id),
 );

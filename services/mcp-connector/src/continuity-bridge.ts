@@ -36,6 +36,10 @@ import {
   hasContinuityBridgeToolScope,
 } from "./lib/oauth-scopes";
 import {
+  enforceTenantRegistryToolAccess,
+  filterToolsByTenantRegistryPolicy,
+} from "./lib/tenant-registry-policy";
+import {
   ActiveContextEventSchema,
   getActiveContext,
   upsertActiveContext,
@@ -140,7 +144,7 @@ const GOVERNED_WRITE = {
 /**
  * The complete public Spine Tools MCP contract.
  *
- * This list is fixed at 24 semantic Spine Tools. Provider, transport,
+ * This list is fixed at 29 semantic Spine Tools. Provider, transport,
  * context-relay, and agent-handoff operations remain internal capabilities and
  * must never leak through tools/list.
  */
@@ -3182,9 +3186,14 @@ export function createContinuityBridgeServer(
     { capabilities: { tools: {} } }
   );
 
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: filterContinuityBridgeToolsByScope(CONTINUITY_BRIDGE_TOOL_DEFINITIONS, actor.scope),
-  }));
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    const scopeFiltered = filterContinuityBridgeToolsByScope(
+      CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+      actor.scope
+    );
+    const tools = await filterToolsByTenantRegistryPolicy(env.DB, actor, scopeFiltered);
+    return { tools };
+  });
 
   server.setRequestHandler(CallToolRequestSchema, async (request: any) => {
     const { name, arguments: args } = request.params;
@@ -3192,6 +3201,28 @@ export function createContinuityBridgeServer(
       return {
         content: [
           { type: "text", text: JSON.stringify({ error: "Forbidden: insufficient scope" }) },
+        ],
+        isError: true,
+      };
+    }
+
+    const policyDecision = await enforceTenantRegistryToolAccess(
+      env.DB,
+      actor,
+      name,
+      (args || {}) as Record<string, unknown>
+    );
+    if (!policyDecision.allowed) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              error: policyDecision.code || "tenant_registry_policy_denied",
+              code: policyDecision.code || "tenant_registry_policy_denied",
+              message: policyDecision.reason || "Tool blocked by tenant MCP registry policy",
+            }),
+          },
         ],
         isError: true,
       };

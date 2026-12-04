@@ -5,7 +5,7 @@
  */
 
 import type { Registry } from "./registry";
-import type { PoolHealthSummary, PoolHealthEntry } from "./types";
+import type { PoolEntry, PoolHealthSummary, PoolHealthEntry } from "./types";
 
 export class HealthMonitor {
   private registry: Registry;
@@ -15,17 +15,23 @@ export class HealthMonitor {
   }
 
   /**
-   * Generate a health summary across all registered services.
+   * Generate a health summary across visible registered services.
+   * Capability lists are omitted by default so health probes never leak restricted internals.
    */
-  summary(): PoolHealthSummary {
-    const entries = this.registry.list();
+  summary(
+    options: { includeCapabilities?: boolean; entries?: PoolEntry[]; redactServices?: boolean } = {}
+  ): PoolHealthSummary {
+    const entries = options.entries ?? this.registry.list();
     const services: PoolHealthEntry[] = entries.map((e) => ({
       serviceId: e.manifest.id,
       serviceName: e.manifest.name,
       version: e.manifest.version,
-      status: e.status.kind,
+      status: e.revoked ? "unhealthy" : e.status.kind,
       lastChecked: e.status.lastChecked,
-      capabilities: e.manifest.capabilities.map((c) => c.name),
+      capabilityCount: e.manifest.capabilities.length,
+      ...(options.includeCapabilities
+        ? { capabilities: e.manifest.capabilities.map((c) => c.name) }
+        : {}),
     }));
 
     const healthy = services.filter((s) => s.status === "healthy").length;
@@ -36,7 +42,7 @@ export class HealthMonitor {
 
     return {
       overall: unhealthy > 0 ? "unhealthy" : degraded > 0 ? "degraded" : "healthy",
-      services,
+      services: options.redactServices ? [] : services,
       total: services.length,
       healthy,
       degraded,

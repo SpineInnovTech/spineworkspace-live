@@ -1,5 +1,91 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-12-02 Gateway handoff routes
+
+**Proven locally** for `POST /api/v1/auth/handoff/issue` and `POST /api/v1/auth/handoff/redeem`: the credential digest
+is derived from the bearer the Gateway verified (a body-supplied digest is ignored and provably cannot redeem), the
+destination allowlist is exact, `host`/`guest` sessions are refused, redemption is atomic and single-use, and
+revalidation fails closed — an unverifiable credential leaves the reference intact, a revalidation failure burns it.
+15 route tests, gateway typecheck clean, 1827 gateway tests pass. **Not implemented** for the estate: no credential
+establishment (the destination still receives no credential), no browser-cookie flow, no per-application entitlement
+source (`entitlement_source: "membership"`), migration 286 unapplied to any D1 database and no expiry cron. No
+deployment and no live Clerk acceptance. [Evidence](evidence/2026-12-02/gateway-handoff-routes.md)
+
+## 2026-12-02 Documentation build target; Platform Console freeze
+
+**Proven locally** for the Documentation application's independent release: a Worker config for
+`docs.spineworkspace.com`, an OpenNext config, build scripts, two Workers Builds bindings scoped to
+`apps/docs/**`, an owned release target and a release-plan entry — with `check-deployment-ownership`
+exiting 0, `frontend-targets` 5/5, the release plan 79/79 and `pnpm install --frozen-lockfile` passing.
+**Deliberately not done** for the Platform Console: ADR-2026-11-26-02 freezes its Worker while
+`platform.spineworkspace.com` is served by the Lovable console, so it keeps zero build bindings and the
+"seven of seven" objective is six of seven in source. **Not verified** for the live estate:
+`GET /workers/domains` answers 401 with the approved token, so host → Worker attachment is unread, and
+nothing was deployed, routed or built. [Evidence](evidence/2026-12-02/docs-build-target-and-platform-freeze.md)
+
+## 2026-12-02 Handoff credential binding and redemption revalidation
+
+**Proven locally** for the cross-application handoff contract: the reference is bound to the
+credential's SHA-256 at issue and must be presented at redemption, the destination's tenant is
+compared rather than assumed, and membership/entitlement are revalidated by a required
+trusted-authority callback that fails closed when it answers "no" or cannot answer. 25 tests pass in
+`packages/session`, including 4 that run the shipped 285/286 migrations against SQLite to prove
+one-winner concurrent redemption, the expiry guard, the sweep and replay refusal. **Not implemented**
+for the runtime: no Gateway route issues or redeems a handoff, there is no credential transport, and
+no D1 database was migrated — the launcher and destination session readers stay unconnected until a
+handoff can actually be redeemed end to end. [Evidence](evidence/2026-12-02/cross-app-handoff-binding-and-revalidation.md)
+
+## 2026-12-02 Gateway release closure and estate-wide infrastructure context
+
+**Proven locally** for the two release-blocking Gateway type errors (typecheck 0 errors, 1798 tests
+pass), and for infrastructure mapping across the observed estate: 23 resource kinds on one
+`infra_resource → Asset` source type, environment/ownership, `depends_on` vs `uses` vs `part_of`
+edges, and `verification: declared | observed | executed` where `executed` requires an execution
+reference. **Verified against the account** for 148 Cloudflare resources across nine readable classes
+(R2 refused `403`); the 103 platform-prefixed resources produced 103 canonical `Asset` entities and
+115 edges in the local fixture, and `readContextGraph` returned its documented 100-node bound with a
+foreign tenant seeing nothing. **Not started** for connector mapping, role mapping, infrastructure
+projections, frontend synchronization, MCP continuity and end-to-end acceptance. **Blocked** for
+deployment and canonical landing — no Bitbucket credential, R2 not activated with the approved token.
+Nothing is deployed and no authenticated journey ran.
+[Evidence](evidence/2026-12-02/adaptive-estate-and-gateway-closure.md)
+
+## 2026-12-02 Adaptive Spine propagation and infrastructure context
+
+**Proven locally** for idempotent tenant propagation (a replay returns the same state and
+provenance), shallow attribute merge inside a namespace, normalised namespace ownership, a guarded
+version insert that survives concurrent connectors, parent-chained adaptive hashes, and a Gateway
+boundary that drops raw payloads and refuses secret-shaped propagation attributes. 222 `spine-schema`
+tests, 15 `schema-ai` tests, 422 `pipeline` tests and 13 `onboarding-schema` tests pass; the storage
+suite runs 4/4 against a disposable local PostgreSQL 17.12. **Verified against a real readback** for
+one Worker: `spineworkspace-hermes` deployment `3b26d866` became 9 `Asset` entities and 8
+`depends_on` edges through the admitted intake path; replay inserted 0 edges and 0 versions, and
+`readContextGraph` returned 9 nodes / 8 edges with tenant isolation intact. **Blocked** for canonical
+landing: no Bitbucket credential exists in Infisical `dev`/`prod` (five names, all 404), HTTPS and SSH
+both refuse, so this is on the GitHub mirror only. Nothing is deployed and no authenticated journey
+was run. [Evidence](evidence/2026-12-02/adaptive-infrastructure-context.md)
+
+## 2026-12-02 Verification attestations — commit-proof sequencing debt
+
+**In progress** for the engineering record of six commits pushed on `feat/verification-attestations`
+without the footer this repository requires: `c173df9`, `7a735ea`, `5b65f70`, `5ce2f22`, `0d387f7`,
+`157e928`. Each carried prose results instead of `Proof:` / `Boundary:` / `Trace:` / `Evidence:`, and
+each fails `scripts/validate/check-commit-proof.mjs` on its own. **Cause:** the enforcement is
+per-clone opt-in — `.githooks/commit-msg` and `.githooks/pre-push` both run the checker, but
+`core.hooksPath` was never set in the working clone, and the CI gates
+(`.github/workflows/gate.yml`, `.circleci/config.yml`) run `scripts/validate/check-evidence.mjs`, not
+the commit-proof checker. Published history is preserved; the debt is discharged by corrective commit
+`76b093a` (changelog entry plus evidence artifact, 5 verification entries) rather than by rewriting
+those commits.
+
+**Proven locally** for the attestation module (`node --test scripts/verification/attestation.test.mjs`,
+8/8), the credential registry reconciliation (74 entries, 34 credential names declared,
+`check:external-coverage` green, `js-yaml` parse clean) and the runtime binding inventory (8 Workers
+inspected, 15 distinct secret names, names only). **Blocked** for authenticated MCP execution:
+`initialize` returns `401 invalid_token` and the failing check is not isolated; no token will be
+minted outside the supported issuance flow. Nothing above is deployed or published.
+[Evidence](evidence/2026-12-02/verification-attestations-and-secrets.md)
+
 ## 2026-11-11 Platform authority closure
 
 **Proven locally** for bounded canonical Work/Account domain execution, immutable pre-dispatch refusal receipts, Pipeline Personal note continuity, L1-constrained registry authority, closure of the 15 high dependency findings and all six restored builds. Workspace checks: 117 types, 19 lint, 51 builds and 94 regression tasks. **In progress** for hosted canonical attribution of legacy HubSpot Work, reviewed migrations/bindings/secrets, Integration Management release-cohort inclusion, exact-source CI, live provider/frontend acceptance and publication. Production remains held. [Evidence and explicit boundaries](evidence/2026-11-11/platform-authority-closure.md).
@@ -49,7 +135,6 @@ The production alias repair preserves the existing binding-equality regression, 
 ## 2026-11-09 Platform Console main panels
 
 **Proven locally** for the supported workspace metadata lifecycle, context/capability/MCP panels, definition catalogues, scoped queue count and recorded fixture browser checks. [Main-panel evidence](evidence/2026-11-09/platform-console-main-panels.md). **In progress** for full Platform Console closure: exact-plan queue recovery and durable rejection, mapping/policy management, full MCP activation, remaining operational screens and independent frontend boundary. Production and live-provider acceptance are not established by this increment.
-
 
 ## 2026-11-03 AUTH-01 acceptance matrix
 
@@ -186,14 +271,14 @@ PR 686 review adds actual signup/login issuance proof and closes the semantic na
 
 Evidence: [production readiness blocker repairs](evidence/2026-10-27/production-readiness-blocker-repairs.md). This is the current release decision for the all-domain customer journey; earlier rows retain their historical scope.
 
-| Path | Requirement | Status | Acceptance |
-| --- | --- | --- | --- |
-| SPINE-AUTH → SPINE-GOV | Fresh authority and immutable policy before execution | Proven locally | SQLite revocation, expiry, policy-content and service-boundary tests; live membership/consent acceptance pending |
-| SPINE-EXEC → SPINE-VERIFY | Real host execution and independent canonical outcome | Blocked | Safe claims/pending states implemented; registered ChatGPT consumer, approved field assertions and provider readback missing |
-| SPINE-MEM | Private session ownership and asserted runtime identity | Proven locally | Scoped session/runtime tests; external lifecycle and cross-host resume pending |
-| SPINE-UI → SPINE-PROJ | All-domain entry and truthful first work | In progress | All 13 entry fixtures, Inbox source repair and Sales binding; real initial data, structured proposals and durable resume pending |
-| SPINE-SIG | Authorized signals and durable subscriber retries | Proven locally | 37 tests on exact local migrations, including real context fan-out; live resources, schema and receiver acceptance pending |
-| SPINE-OPS | TEST deployment and protected production promotion | Blocked | Missing TEST fleet/resources, unsupported release lanes and fresh CI/live evidence; no production promotion |
+| Path                      | Requirement                                             | Status         | Acceptance                                                                                                                       |
+| ------------------------- | ------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| SPINE-AUTH → SPINE-GOV    | Fresh authority and immutable policy before execution   | Proven locally | SQLite revocation, expiry, policy-content and service-boundary tests; live membership/consent acceptance pending                 |
+| SPINE-EXEC → SPINE-VERIFY | Real host execution and independent canonical outcome   | Blocked        | Safe claims/pending states implemented; registered ChatGPT consumer, approved field assertions and provider readback missing     |
+| SPINE-MEM                 | Private session ownership and asserted runtime identity | Proven locally | Scoped session/runtime tests; external lifecycle and cross-host resume pending                                                   |
+| SPINE-UI → SPINE-PROJ     | All-domain entry and truthful first work                | In progress    | All 13 entry fixtures, Inbox source repair and Sales binding; real initial data, structured proposals and durable resume pending |
+| SPINE-SIG                 | Authorized signals and durable subscriber retries       | Proven locally | 37 tests on exact local migrations, including real context fan-out; live resources, schema and receiver acceptance pending       |
+| SPINE-OPS                 | TEST deployment and protected production promotion      | Blocked        | Missing TEST fleet/resources, unsupported release lanes and fresh CI/live evidence; no production promotion                      |
 
 > This repository is evidence-oriented.
 >
@@ -230,25 +315,25 @@ statuses. Historical validation is context, not go-live evidence.
 
 ### All-domain marketing and entry — 27 October 2026
 
-| Work | Evidence | Boundary | Status |
-| --- | --- | --- | --- |
+| Work                                                                                              | Evidence                                                                                 | Boundary                                                                                                                                                     | Status         |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
 | Shared Magic UI, real product imagery, domain-preserving SaaS entry and frontend release recovery | [Implementation and validation](evidence/2026-10-27/all-domain-marketing-and-release.md) | All 13 canonical domains plus existing additional doors; no fixed proving ground. TEST bootstrap, live authenticated outcome and publication remain pending. | Proven locally |
 
 ### Public marketing presentation — 18 October 2026
 
-| Scope | Evidence | Boundary | Status |
-| --- | --- | --- | --- |
+| Scope                                                               | Evidence                                                                                                                                                                                                                                                          | Boundary                                                                                                                                          | Status       |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | Marketing positioning, responsive components and preview navigation | [Marketing verification](evidence/2026-10-18/marketing-positioning-update.md): 52 unit tests; nine local-production browser checks; nine deployed TEST browser cases including one isolated browser-start retry; strict architecture and full monorepo build pass | Public presentation only. Production activation is recorded separately; no host interoperability or authenticated business-outcome certification. | Demonstrated |
 
 Structured E2E gap analysis for Cloudflare **`[env.test]`** (`gateway.test.spineworkspace.com`,
 `spineworkspace-workbench-test`, test D1 / Neon pool) — **not** Customer Zero, **not** staging/production
 release certification.
 
-| Tier | Intent | Go/no-go @ certification SHA `690d9a35` (live operator run 2026-10-07) |
-| --- | --- | --- |
-| T1 API / UAT | Dry-run + seeded demo tenant on gateway-test | **No-go** — gateway **`5d8509f1`** loopback deploy + fabric/deploy readiness **Proven locally**; dry-run **Blocked** without `UAT_BEARER` / synced `DEMO_AUTH_SECRET`; prior 503/continuity not re-proven on this revision |
-| T2 Workbench E2E | Signed session + live Neon readback on test | **No-go** — workbench-test deployed; seed counts OK; no Neon readback / Playwright in agent session; ledger not promoted |
-| T3 P0.6 C14 | Renewal-risk loop with real providers | **No-go** — local harness **ready_for_live_execution**; TEST freeze gateway revision updated; not RUNTIME OBSERVED |
+| Tier             | Intent                                       | Go/no-go @ certification SHA `690d9a35` (live operator run 2026-10-07)                                                                                                                                                     |
+| ---------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1 API / UAT     | Dry-run + seeded demo tenant on gateway-test | **No-go** — gateway **`5d8509f1`** loopback deploy + fabric/deploy readiness **Proven locally**; dry-run **Blocked** without `UAT_BEARER` / synced `DEMO_AUTH_SECRET`; prior 503/continuity not re-proven on this revision |
+| T2 Workbench E2E | Signed session + live Neon readback on test  | **No-go** — workbench-test deployed; seed counts OK; no Neon readback / Playwright in agent session; ledger not promoted                                                                                                   |
+| T3 P0.6 C14      | Renewal-risk loop with real providers        | **No-go** — local harness **ready_for_live_execution**; TEST freeze gateway revision updated; not RUNTIME OBSERVED                                                                                                         |
 
 Evidence: [`docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md`](evidence/2026-10-07/test-env-e2e-gap-analysis.md) · status: [`test-lane-certification-status.md`](evidence/2026-10-07/test-lane-certification-status.md)
 
@@ -298,13 +383,13 @@ Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**c
 
 P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
 Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
-Harness: `node scripts/p0-6-operator-certification-run.mjs` · `node scripts/p0-6-release-readiness-audit.mjs` · `node scripts/p0-6-operator-env-check.mjs` · `node scripts/p0-6-live-harness-bundle.mjs` · `node scripts/p0-6-certification-status.mjs` · `node scripts/p0-6-live-wiring-audit.mjs` · `node scripts/p0-6-record-live-trace.mjs` · `node scripts/p0-6-operator-runbook.mjs` · `node scripts/p0-6-preview-deploy-plan.mjs` · `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-ecosystem-freeze-candidates.mjs` · `node scripts/p0-6-preflight-apply.mjs` · `node scripts/p0-6-preflight-blockers.mjs` · `node scripts/p0-6-scaffold-live-evidence.mjs` · `node scripts/p0-6-verify-operator-artifacts.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-field-guide.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-capture-revisions.mjs` · `node scripts/p0-6-c01-multi-source-harness.mjs` · `node scripts/p0-6-g42-host-install-harness.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-operator-env-check.test.mjs` · `node --test scripts/p0-6-live-harness-bundle.test.mjs` · `node --test scripts/p0-6-release-readiness-audit.test.mjs` · `node --test scripts/p0-6-preflight-apply.test.mjs` · `node --test scripts/p0-6-scaffold-live-evidence.test.mjs` · `node --test scripts/p0-6-verify-operator-artifacts.test.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
+Harness: `node scripts/p0-6-operator-certification-run.mjs` · `node scripts/p0-6-release-readiness-audit.mjs` · `node scripts/p0-6-operator-env-check.mjs` · `node scripts/p0-6-live-harness-bundle.mjs` · `node scripts/p0-6-certification-status.mjs` · `node scripts/p0-6-live-wiring-audit.mjs` · `node scripts/p0-6-record-live-trace.mjs` · `node scripts/p0-6-operator-runbook.mjs` · `node scripts/p0-6-preview-deploy-plan.mjs` · `node scripts/smoke/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-ecosystem-freeze-candidates.mjs` · `node scripts/p0-6-preflight-apply.mjs` · `node scripts/p0-6-preflight-blockers.mjs` · `node scripts/p0-6-scaffold-live-evidence.mjs` · `node scripts/p0-6-verify-operator-artifacts.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-field-guide.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-capture-revisions.mjs` · `node scripts/p0-6-c01-multi-source-harness.mjs` · `node scripts/p0-6-g42-host-install-harness.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-operator-env-check.test.mjs` · `node --test scripts/p0-6-live-harness-bundle.test.mjs` · `node --test scripts/p0-6-release-readiness-audit.test.mjs` · `node --test scripts/p0-6-preflight-apply.test.mjs` · `node --test scripts/p0-6-scaffold-live-evidence.test.mjs` · `node --test scripts/p0-6-verify-operator-artifacts.test.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
 
-| Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
-| --- | --- | --- | --- | --- |
-| C00–C14 program | In progress | C12 slice PASS (80 P0 regression tests) | Pending Customer Zero | Pending |
-| C11 readiness | PASS | **PASS** (bindings 23/23; deploy-readiness gate PASS; runtime revisions captured 7/7; folder-watcher-prod deployed v1) | — | — |
-| C13 Supermemory | PASS | PASS (grounding mirror + continuity historical-recall API + Twin recall + failure-matrix) | Pending live ingest | Pending |
+| Certification   | DEFINED     | WIRED                                                                                                                  | RUNTIME OBSERVED      | PRODUCTION PROVEN |
+| --------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------------- |
+| C00–C14 program | In progress | C12 slice PASS (80 P0 regression tests)                                                                                | Pending Customer Zero | Pending           |
+| C11 readiness   | PASS        | **PASS** (bindings 23/23; deploy-readiness gate PASS; runtime revisions captured 7/7; folder-watcher-prod deployed v1) | —                     | —                 |
+| C13 Supermemory | PASS        | PASS (grounding mirror + continuity historical-recall API + Twin recall + failure-matrix)                              | Pending live ingest   | Pending           |
 
 Gap register at this revision (post consolidation on `main`):
 **~24 Implemented**, **~21 Partial (mostly WIRING/PROJECTION)**, **~3 Conflicting (pre-existing docs drift only)**,
@@ -504,11 +589,11 @@ dedicated pass, not opportunistic. **Status: Pending.**
 P1 (PR #342): compiler → EffectiveConfig → Wrangler + runtime consumers + CI gates.
 Evidence: `docs/evidence/2026-10-07/platform-url-bindings-p1.md`. Status: **Proven locally** pending merge + ops cleanup.
 
-| ID | Requirement | Status | Acceptance |
-| --- | --- | --- | --- |
-| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt | **In progress** | Manifest + reference graph (`graph:infrastructure-config`); layout canon `REPO-LAYOUT-CONFIG-MAP.md`; commit `b73c90b2d`; evidence `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md` |
-| **URL-P2-B** | Production uses strict compiled bindings (`SPINE_URL_BINDINGS_STRICT`) | **In progress** | Helper in `@spineworkspace/config/runtime-url-binding`; deploy injects vars + strict flag on prod |
-| **URL-P2-C** | GitHub branch protection matches Cloudflare/CircleCI only | **Blocked** | Vercel/Netlify required checks removed; evidence in ops runbook |
+| ID           | Requirement                                                            | Status          | Acceptance                                                                                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt   | **In progress** | Manifest + reference graph (`graph:infrastructure-config`); layout canon `REPO-LAYOUT-CONFIG-MAP.md`; commit `b73c90b2d`; evidence `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md` |
+| **URL-P2-B** | Production uses strict compiled bindings (`SPINE_URL_BINDINGS_STRICT`) | **In progress** | Helper in `@spineworkspace/config/runtime-url-binding`; deploy injects vars + strict flag on prod                                                                                                     |
+| **URL-P2-C** | GitHub branch protection matches Cloudflare/CircleCI only              | **Blocked**     | Vercel/Netlify required checks removed; evidence in ops runbook                                                                                                                                       |
 
 Plan: `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
 
@@ -518,13 +603,13 @@ Plan: `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
 `docs/evidence/2026-10-07/architecture-discipline-external-assessment.md`). Percentile claims are
 **not** release criteria; these rows are.
 
-| ID | Requirement | Status | Acceptance |
-| --- | --- | --- | --- |
-| **G-23** | Documented developer entry points; PRs hook blessed APIs | **In progress** | `DEVELOPER-ENTRY-POINTS.md`; `check:developer-entry-points-alignment` blocks runtime `infrastructure/config` refs |
-| **QUAL-URL** | Governed product URL literals trend down | **Pending** | `check:governed-url-literals` + P2-B strict on prod |
-| **QUAL-DUP** | `infrastructure/config` authority shrinks | **In progress** | URL-P2-A inventory; parity baselines shrink over time |
-| **QUAL-EXEC** | No new govern bypass paths | **Integrated** | Govern → Hermes boundary (see G-22 era audits); extend on new routes |
-| **QUAL-ONBOARD** | “First safe PR” path documented | **In progress** | Entry points + `docs/canon/README.md` reading order |
+| ID               | Requirement                                              | Status          | Acceptance                                                                                                        |
+| ---------------- | -------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **G-23**         | Documented developer entry points; PRs hook blessed APIs | **In progress** | `DEVELOPER-ENTRY-POINTS.md`; `check:developer-entry-points-alignment` blocks runtime `infrastructure/config` refs |
+| **QUAL-URL**     | Governed product URL literals trend down                 | **Pending**     | `check:governed-url-literals` + P2-B strict on prod                                                               |
+| **QUAL-DUP**     | `infrastructure/config` authority shrinks                | **In progress** | URL-P2-A inventory; parity baselines shrink over time                                                             |
+| **QUAL-EXEC**    | No new govern bypass paths                               | **Integrated**  | Govern → Hermes boundary (see G-22 era audits); extend on new routes                                              |
+| **QUAL-ONBOARD** | “First safe PR” path documented                          | **In progress** | Entry points + `docs/canon/README.md` reading order                                                               |
 
 ## Boundary — changelog ≠ observability
 
@@ -540,13 +625,13 @@ Limited** (display **Spine InnovTech**). Recorded in
 `docs/canonical/adr/ADR-2026-10-16-01-spine-innovtech-parent-company-name.md`,
 superseding the "Spine InnovLabs" naming from ADR-2026-09-28-01.
 
-| ID | Requirement | Status | Acceptance |
-| --- | --- | --- | --- |
-| **NAME-01** | ADR records the founder decision and supersession | **Proven locally** | `ADR-2026-10-16-01`; supersedes ADR-2026-09-28-01 parent-name layer |
-| **NAME-02** | Authority docs corrected (canon `00`, `AGENTS.md`, `README.md`) | **Proven locally** | `grep -n InnovLabs` in those files shows only supersession notes + filename/clone-URL refs |
-| **NAME-03** | Mechanical sweep of remaining live references | **In progress** | Config + marketing-lib done (Approach A — internal keys `spine_innovtech*` renamed; emitted env var names `SPINE_INNOVLABS_*` kept stable with InnovTech default URLs + transitional flag alias; config `37/37`, marketing `47/47`, typecheck clean). Remaining: `18-CANONICAL-GLOSSARY.md`, broader docs copy, and the wire-level env var rename (NAME-05). `grep` should trend to zero outside historical ADRs, session memory, and the GitHub org/clone URL |
-| **NAME-05** | Wire-level env var rename `SPINE_INNOVLABS_* → SPINE_INNOVTECH_*` | **Pending** | Coordinated ops change: emit both names during a transition window, grep all apps for readers, then drop the legacy names + the `SPINE_INNOVLABS_CANONICAL_LIVE` flag alias |
-| **NAME-04** | `feat/marketing-product-site` legal line adds "Private Limited" + rebased onto current `dev` | **Pending** | `COMPANY_NAME`/footer read `Spine InnovTech Private Limited`; branch 0 behind `origin/dev` |
+| ID          | Requirement                                                                                  | Status             | Acceptance                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **NAME-01** | ADR records the founder decision and supersession                                            | **Proven locally** | `ADR-2026-10-16-01`; supersedes ADR-2026-09-28-01 parent-name layer                                                                                                                                                                                                                                                                                                                                                                                            |
+| **NAME-02** | Authority docs corrected (canon `00`, `AGENTS.md`, `README.md`)                              | **Proven locally** | `grep -n InnovLabs` in those files shows only supersession notes + filename/clone-URL refs                                                                                                                                                                                                                                                                                                                                                                     |
+| **NAME-03** | Mechanical sweep of remaining live references                                                | **In progress**    | Config + marketing-lib done (Approach A — internal keys `spine_innovtech*` renamed; emitted env var names `SPINE_INNOVLABS_*` kept stable with InnovTech default URLs + transitional flag alias; config `37/37`, marketing `47/47`, typecheck clean). Remaining: `18-CANONICAL-GLOSSARY.md`, broader docs copy, and the wire-level env var rename (NAME-05). `grep` should trend to zero outside historical ADRs, session memory, and the GitHub org/clone URL |
+| **NAME-05** | Wire-level env var rename `SPINE_INNOVLABS_* → SPINE_INNOVTECH_*`                            | **Pending**        | Coordinated ops change: emit both names during a transition window, grep all apps for readers, then drop the legacy names + the `SPINE_INNOVLABS_CANONICAL_LIVE` flag alias                                                                                                                                                                                                                                                                                    |
+| **NAME-04** | `feat/marketing-product-site` legal line adds "Private Limited" + rebased onto current `dev` | **Pending**        | `COMPANY_NAME`/footer read `Spine InnovTech Private Limited`; branch 0 behind `origin/dev`                                                                                                                                                                                                                                                                                                                                                                     |
 
 **Deliberately not swept:** historical ADRs, `SpineInnovLabs - Memory/` session
 logs, prior evidence files (historical record), and the GitHub org / clone URL

@@ -92,9 +92,29 @@ export interface PipelineContinuityRun {
   metadata?: Record<string, unknown>;
 }
 
+export interface PipelineDecisionRecord {
+  decision_id: string;
+  tenant_id: string;
+  title: string;
+  question: string;
+  decision: string;
+  rationale: string;
+  alternatives?: string[];
+  decided_by: string;
+  authority_basis?: string;
+  decided_at: string;
+  effective_at?: string;
+  affected_entity_ids?: string[];
+  evidence_refs?: string[];
+  work_id?: string;
+  supersedes_decision_id?: string;
+  status?: string;
+  metadata?: Record<string, unknown>;
+}
+
 export interface PipelineWriteResult {
   success: boolean;
-  record_type: "work" | "continuity_run";
+  record_type: "work" | "decision" | "continuity_run";
   record_id: string;
   neon_written: boolean;
   retry_persisted?: boolean;
@@ -108,14 +128,15 @@ export interface PipelineWriteResult {
  */
 async function callPipelineCanonicalWriter(
   tenantId: string,
-  recordType: "work" | "continuity_run",
-  record: PipelineWorkRecord | PipelineContinuityRun
+  recordType: "work" | "decision" | "continuity_run",
+  record: PipelineWorkRecord | PipelineDecisionRecord | PipelineContinuityRun
 ): Promise<PipelineWriteResult> {
   const fetcher = await resolveGatewayFetcher();
   const origin = process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL || process.env.NEXT_PUBLIC_IW_API_URL || defaultGatewayOrigin();
   
   const endpointMap: Record<string, string> = {
     work: "/api/v1/pipeline/v1/spine/work",
+    decision: "/api/v1/pipeline/v1/spine/decision",
     continuity_run: "/api/v1/pipeline/v1/spine/continuity-run",
   };
   
@@ -150,6 +171,16 @@ export async function writeWorkRecordViaPipeline(
   record: PipelineWorkRecord
 ): Promise<PipelineWriteResult> {
   return callPipelineCanonicalWriter(record.tenant_id, "work", record);
+}
+
+/**
+ * Write a Decision record (execution plan, governance decision, reconciliation)
+ * through Pipeline's canonical DecisionCanonicalWriter (migration 110 fence).
+ */
+export async function writeDecisionRecordViaPipeline(
+  record: PipelineDecisionRecord
+): Promise<PipelineWriteResult> {
+  return callPipelineCanonicalWriter(record.tenant_id, "decision", record);
 }
 
 /**
@@ -199,8 +230,8 @@ export async function advanceContinuityRunStageViaPipeline(
     return false;
   }
   
-  const result = await response.json();
-  return result.success === true;
+  const result = (await response.json()) as { success?: boolean } | null;
+  return result?.success === true;
 }
 
 /**

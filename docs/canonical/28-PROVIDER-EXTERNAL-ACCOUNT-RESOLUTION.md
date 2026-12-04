@@ -157,6 +157,6 @@ technical_debt: LOCAL_UNVERSIONED_HOST_ORCHESTRATION
 ## Tooling
 
 ```bash
-node scripts/discover-host-estate.mjs --snapshot     # scan → continuity-graph.json
+node scripts/inventory/discover-host-estate.mjs --snapshot     # scan → continuity-graph.json
 node scripts/resolve-external-accounts.mjs --write   # resolve → ecosystem-graph.json
 ```

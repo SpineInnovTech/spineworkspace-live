@@ -216,9 +216,9 @@ export const COMMON_PLATFORM_HOSTS: readonly CommonPlatformHost[] = [
   { hostname: "connector.spineworkspace.com", label: "Connector", owner: "apps/platform" },
   { hostname: "mcp.spineworkspace.com", label: "Spine Network MCP", owner: "services/mcp-connector" },
   { hostname: "marketplace.spineworkspace.com", label: "Marketplace", owner: "apps/platform" },
-  { hostname: "mcp-gateway.spineworkspace.com", label: "MCP Gateway", owner: "apps/mcp-servers" },
+  { hostname: "mcp-gateway.spineworkspace.com", label: "MCP Gateway", owner: "services/mcp-gateway" },
   { hostname: "admin.spineworkspace.com", label: "Administration", owner: "apps/platform" },
-  { hostname: "console.spineworkspace.com", label: "Platform Console", owner: "apps/platform-console" },
+  { hostname: "console.spineworkspace.com", label: "Platform Console", owner: "apps/admin" },
   { hostname: "gateway.spineworkspace.com", label: "API Gateway", owner: "system" },
   {
     hostname: "platform.spineworkspace.com",

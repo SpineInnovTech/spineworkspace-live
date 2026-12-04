@@ -48,8 +48,29 @@ describe("named frontend root entry", () => {
   });
 
   it.each([
-    null, "https://app.spineworkspace.com", "https://account-success.spineworkspace.com",
+    ["https://account-success.spineworkspace.com", "/workspace/work/account-success/dashboard"],
+    ["https://cs.spineworkspace.com", "/workspace/work/account-success/dashboard"],
+    ["https://sales.spineworkspace.com", "/workspace/work/sales/dashboard"],
+    ["https://businessops.spineworkspace.com", "/workspace/work/operations/dashboard"],
+    ["https://engineering.spineworkspace.com", "/workspace/work/productengineering/dashboard"],
+    ["https://executive.spineworkspace.com", "/workspace/work/founderops/dashboard"],
+    ["https://people.spineworkspace.com", "/workspace/work/humanresources/dashboard"],
+    ["https://marketing-workbench.spineworkspace.com", "/workspace/work/marketing/dashboard"],
+    ["https://marketing.spineworkspace.com", "/workspace/work/marketing/dashboard"],
+    ["https://revops.spineworkspace.com", "/workspace/work/revops/dashboard"],
+    ["https://finance.spineworkspace.com", "/workspace/work/finance/dashboard"],
+    ["https://operations.spineworkspace.com", "/workspace/work/operations/dashboard"],
+    ["https://product.spineworkspace.com", "/workspace/work/product/dashboard"],
+    ["https://legal.spineworkspace.com", "/workspace/work/legal/dashboard"],
+    ["https://support.spineworkspace.com", "/workspace/work/support/dashboard"],
+  ])("opens the domain Workbench for %s", (origin, destination) => {
+    expect(webRootDestination(origin)).toBe(destination);
+  });
+
+  it.each([
+    null, "https://app.spineworkspace.com",
     "https://spine-preview.vercel.app", "http://localhost:3000", "https://unknown.spineworkspace.com",
+    "https://account-success.spineworkspace.com.evil.example",
     "https://connector.spineworkspace.com.evil.example", "http://connector.spineworkspace.com",
     "https://connector.spineworkspace.com:444", "https://connector.spineworkspace.com/path",
   ])("keeps generic My Work entry for %s", (origin) => {

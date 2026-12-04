@@ -93,14 +93,48 @@ invocations from those callers return 401.
 The Pool is part of the canonical release surface (`CORE_SERVICES` in
 `scripts/release/deploy-platform.sh`), deployed after the services it binds to
 and before the Gateway. After deploy, binding attachment is verified by
-`scripts/verify-mcp-pool.sh <env>` (also run automatically inside the deploy
-script). Worker names are `spineworkspace-mcp-pool` (dev),
-`spineworkspace-mcp-pool-test`, and `spineworkspace-mcp-pool-prod`.
+`scripts/smoke/verify-mcp-pool.sh <env>` (also run automatically inside the deploy
+script). Worker names are `spineworkspace-mcp-pool-dev` (`[env.dev]` sets no name,
+so Wrangler appends the environment), `spineworkspace-mcp-pool-test`, and
+`spineworkspace-mcp-pool` (prod).
+
+Development and test never route to production. For dev and test, the verifier
+also resolves prod's bindings and fails if a data-plane binding
+(`PROVIDER_MANAGEMENT`, `INTEGRATION_MANAGEMENT`, `TASK_MANAGEMENT`, `SPINE`,
+`CONTINUITY`) shares prod's target. Dev and test bind the `-test` workers.
+`DEPLOYMENT` and `DEV_MCP` are single, operator-only control-plane workers that
+serve every environment, so they are not compared.
 
 ```bash
 pnpm run deploy:mcp-pool:test     # deploy + verify bindings (customer-zero)
 pnpm run verify:mcp-pool:test     # verify bindings only
 ```
+
+## Capability contract
+
+The Pool invokes every capability as `POST http://mcp/invoke { capability, version, args, context }` on the bound
+Worker. A pre-wired registration may advertise only names that Worker's `/invoke` dispatcher serves.
+`src/registrations.contract.test.ts` checks every registration against its Worker's source, parsed with the TypeScript
+compiler:
+
+- the Worker registers `POST /invoke` (`app.post("/invoke", …)` or `pathname === "/invoke"`);
+- every advertised name is a key of the dispatcher that route calls, declared per binding in `WORKERS`.
+
+Comments, other strings, tests, specs and fixtures do not count. A new Worker or a moved dispatcher needs its entry in
+`WORKERS`.
+
+| Registration | Bound Worker | Status |
+| --- | --- | --- |
+| `provider-management` (15) | `provider-management-mcp` | Served (`providers.list` and `providers.health` renamed to match the Worker) |
+| `integration-management` (27) | `integration-management-mcp` | Served |
+| `task-management` (16) | `task-management` | Served |
+| `deployment` (5) | `deployment-mcp` | Served |
+| `dev-mcp` (15) | `dev-mcp` | Served |
+| `spine` (22) | `spine` | **Unserved**: Spine has no `/invoke`; its REST API is `/api/v1/spine/*` |
+| `memory-mcp`, `session-mcp`, `tool-mcp` (20) | `continuity` | **Unserved**: Continuity has no `/invoke`; the Continuity Bridge lives in `mcp-connector` |
+
+The unserved registrations are listed in `UNSERVED_PENDING_DECISION`, which may only shrink. Each one needs an owner
+decision: wire its capabilities to the Worker that implements them, or retire the advertisement.
 
 ## Tests
 

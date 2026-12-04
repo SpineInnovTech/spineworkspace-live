@@ -23,11 +23,28 @@ export const BACKEND_SERVICES = [
   "workflow",
   "mcp-pool",
   "context-fetch",
+  "projection",
+  "schema-ai",
+  "agent-registry",
+  "task-management",
+  "webhook-ingress",
+  "marketplace-installation",
+  "integration-management-mcp",
+  "provider-management-mcp",
+  "twin-orchestrator",
   "mcp-gateway",
   "tenants",
   "gateway",
 ];
-export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "platform"];
+import { FRONTEND_TARGETS } from "./frontend-targets.mjs";
+
+export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "admin", "agentic-home", "spine-fabric", "docs", "one-auth"];
+
+// platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02). apps/platform deploys to
+// the same Worker, so releasing it would overwrite the live console. It stays frozen until it is retired.
+export const FROZEN_RELEASE_TARGETS = Object.freeze({
+  platform: "apps/platform is frozen: platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02)",
+});
 
 // A binding to a newly introduced named entrypoint cannot be uploaded until
 // its provider is live. These edges order the explicitly reviewed batch only;
@@ -37,8 +54,7 @@ export const RELEASE_DEPENDENCIES = Object.freeze({
   "context-fetch": ["pipeline"],
   web: ["pipeline", "gateway"],
   marketing: ["web"],
-  platform: ["gateway"],
-  gateway: ["connector", "tenants"],
+  gateway: ["connector", "tenants", "schema-ai"],
   connector: ["loader"],
 });
 
@@ -72,14 +88,12 @@ export const FOUNDATIONAL_FABRIC_SERVICES = new Set([
 export const INTERNAL_SERVICES = new Set(["conformance"]);
 
 export function releaseTarget(target) {
-  if (target === "mcp-gateway") {
-    return { type: "backend", config: "apps/mcp-servers/wrangler.toml" };
-  }
+  if (FROZEN_RELEASE_TARGETS[target]) throw new Error(FROZEN_RELEASE_TARGETS[target]);
   if (BACKEND_SERVICES.includes(target)) {
     return { type: "backend", config: `services/${target}/wrangler.toml` };
   }
-  if (["web", "marketing", "platform"].includes(target)) {
-    return { type: "frontend", config: `apps/${target}/wrangler.jsonc` };
+  if (target in FRONTEND_TARGETS) {
+    return { type: "frontend", config: `${FRONTEND_TARGETS[target].app}/wrangler.jsonc` };
   }
   throw new Error(`Unsupported release target: ${target}`);
 }
@@ -225,16 +239,25 @@ export function selectTargets(changedPaths) {
       targets.add("web");
       continue;
     }
-    if (name.startsWith("apps/platform/")) {
-      targets.add("platform");
-      continue;
-    }
+    if (name.startsWith("apps/platform/")) continue; // frozen: FROZEN_RELEASE_TARGETS.platform
     if (name.startsWith("apps/marketing/")) {
       targets.add("marketing");
       continue;
     }
-    if (name.startsWith("apps/mcp-servers/")) {
-      targets.add("mcp-gateway");
+    if (name.startsWith("apps/admin/")) {
+      targets.add("admin");
+      continue;
+    }
+    if (name.startsWith("apps/agentic-home/")) {
+      targets.add("agentic-home");
+      continue;
+    }
+    if (name.startsWith("apps/spine-fabric/")) {
+      targets.add("spine-fabric");
+      continue;
+    }
+    if (name.startsWith("apps/one-auth/")) {
+      targets.add("one-auth");
       continue;
     }
     const match = name.match(/^services\/([^/]+)\//);
@@ -264,6 +287,8 @@ export function requireCommitSha(sha) {
 
 export function explicitReleaseTargets(value) {
   const targets = typeof value === "string" ? value.split(",").map(s => s.trim()) : [];
+  const frozen = targets.find(s => FROZEN_RELEASE_TARGETS[s]);
+  if (frozen) throw new Error(FROZEN_RELEASE_TARGETS[frozen]);
   if (!targets.length || targets.some(s => !SERVICES.includes(s)))
     throw new Error("release_services must list registered production services");
   if (new Set(targets).size !== targets.length) throw new Error("Duplicate release target");

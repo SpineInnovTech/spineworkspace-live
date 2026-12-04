@@ -75,5 +75,5 @@ Physical substrate may change via a new ADR, but these product semantics may not
 
 - Audit language like "Neon is the real Spine" or "all operational reads must use D1" is retired. Correct language: _"the Spine contract is the authority; physical placement is this ADR."_
 - `neon-workbench.ts`, loader Neon writes, and intelligence-policy Neon reads are reclassified from "violations" to "placement under ADR review" — each must demonstrate tenant scoping, provenance, and projection discipline rather than be assumed wrong.
-- The missing piece this ADR exposes: there is no runtime enforcement that Neon reads are tenant-scoped and projection-shaped, and no declared authoritative home for AI Continuity. The architecture contract tests (`scripts/check-architecture-boundaries.mjs` R19+) are extended to enforce the invariants in §3 that are mechanically checkable.
+- The missing piece this ADR exposes: there is no runtime enforcement that Neon reads are tenant-scoped and projection-shaped, and no declared authoritative home for AI Continuity. The architecture contract tests (`scripts/validate/check-architecture-boundaries.mjs` R19+) are extended to enforce the invariants in §3 that are mechanically checkable.
 - Any future migration of a plane's substrate requires an ADR revising §2 and a demonstration that §3 invariants still hold.

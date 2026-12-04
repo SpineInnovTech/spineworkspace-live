@@ -2,8 +2,9 @@
  * Console sign-in paths (ADR-2026-11-20-01). Safe in client and server code.
  *
  * A `next` path is only ever a same-origin Console path. It never carries a
- * credential, never points at the sign-in or API routes, and the operator
- * Control Board is a destination for platform operators only.
+ * credential and never points at the sign-in or API routes. The operator
+ * Control Board left Platform (ADR-2026-11-26-04), so `/control` is no longer a
+ * destination for anyone; operators use the external operator console link.
  */
 
 export const CONSOLE_LOGIN_PATH = "/login";
@@ -29,7 +30,7 @@ export function boundedConsolePath(path: string | null | undefined): string | nu
   return `${pathname}${url.search}${url.hash}`;
 }
 
-function isControlBoard(path: string): boolean {
+function isRetiredControlBoard(path: string): boolean {
   const pathname = new URL(path, "https://console.invalid").pathname;
   return pathname === "/control" || pathname.startsWith("/control/");
 }
@@ -40,9 +41,9 @@ export function consoleLoginPath(currentPath?: string | null): string {
   return next && next !== "/" ? `${CONSOLE_LOGIN_PATH}?${new URLSearchParams({ next })}` : CONSOLE_LOGIN_PATH;
 }
 
-/** Where a verified administrator lands after sign-in. */
-export function consoleDestination(next: string | null | undefined, platformOwner: boolean): string {
+/** Where a verified administrator, platform owner or not, lands after sign-in. */
+export function consoleDestination(next: string | null | undefined): string {
   const path = boundedConsolePath(next);
-  if (path && path !== "/" && (platformOwner || !isControlBoard(path))) return path;
-  return platformOwner ? "/control" : "/overview";
+  if (path && path !== "/" && !isRetiredControlBoard(path)) return path;
+  return "/";
 }

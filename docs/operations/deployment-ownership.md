@@ -2,15 +2,19 @@
 
 Trace: SPINE-OPS → SPINE-GOV
 
-Current as of 2026-11-15. [`config/deployments/deployment-ownership.json`](../../config/deployments/deployment-ownership.json)
+Current as of 2026-11-28. [`config/deployments/deployment-ownership.json`](../../config/deployments/deployment-ownership.json)
 is the source. This page explains it.
 
 ## Model
 
 - **The Platform stays central.** The Cloudflare Workers behind the Gateway (Tier 2 in
   [ADR-2026-11-04-01](../canonical/adr/ADR-2026-11-04-01-two-tier-frontends-over-one-gateway.md))
-  hold identity, business context, the Twin and governance. One governed release path deploys
-  them: the on-demand CircleCI release, with `release-production.yml` as its fallback. Never run both at once.
+  hold identity, business context, the Twin and governance. **Direct Cloudflare Git Linking**
+  (`cloudflare-workers-builds`) is the `primary` deployment authority: pushes to `dev` deploy to
+  `test`, while pushes to `main` run application build gates and upload inactive candidate versions
+  (`wrangler versions upload`) so production promotion remains gated. `circleci-release` is retained
+  as the `fallback` validation, promotion, and recovery executor, and GitHub Actions publishing
+  workflows are `retired`.
 - **Frontends deploy from any compatible tool.** Workbenches, control apps and sites use their
   tool's own pipeline: Vercel Git for the root project, Lovable Cloud for the commercial
   workbenches, Mintlify for docs, and Figma Make, Replit or a custom pipeline when a workbench is
@@ -47,8 +51,11 @@ is the source. This page explains it.
 `pnpm run check:deployment-ownership` also runs inside `check:deployment-policy`, which the
 CircleCI gate, Vercel CI, the GitHub gate and the production executor already call.
 
-1. A Platform unit is deployed only by the central release path: exactly one primary in
-   production, never a frontend tool, and no push publisher unless it is retired.
+1. A Platform unit is deployed by the central governed release path: **Direct Cloudflare Git Linking**
+   (`cloudflare-workers-builds`) is `primary` (push to `dev` deploys `test`; push to `main` uploads
+   inactive candidate versions via `wrangler versions upload` for gated promotion), never a frontend
+   tool, and never an unapproved direct-prod push publisher. `circleci-release` stays `fallback` for
+   validation, promotion, and recovery.
 2. A frontend has at most one automatic deployer per platform and environment.
 3. Every registered release target, `vercel.json` service, Workers Builds binding, Wrangler
    config, app and publishing workflow has a declared owner.
@@ -56,16 +63,14 @@ CircleCI gate, Vercel CI, the GitHub gate and the production executor already ca
 
 Open items are printed as notes and do not fail the gate.
 
-## Open items (2026-11-15)
+## Open items (2026-11-28)
 
 | Item                                                                                                                                           | Why it matters                                                                                                                                                                        | Next step                                                                                                     |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `deploy-workers.yml`, `deploy-services.yml`, `deploy-gateway.yml` and `deploy-cloudflare.yml` can still publish production after confirmation. | Their concurrency groups are separate from `spine-production` and from CircleCI's serial group, so they can overlap a governed release.                                               | Retire them or route them through `release-production.yml`. This needs a maintainer with workflow permission. |
-| Cloudflare Workers Builds is retired in source.                                                                                                | A connected dashboard build would be a second, automatic publisher.                                                                                                                   | Confirm in Cloudflare that the connections are gone.                                                          |
+| `release-production.yml`, `deploy-workers.yml`, `deploy-services.yml`, `deploy-gateway.yml`, `deploy-cloudflare.yml` and `aws-dev-deploy.yml` are `retired` in `deployment-ownership.json`. | GitHub remains source control and non-deploy CI (`gate.yml`, `ci.yml`, `apps-typecheck.yml`); GitHub Actions publishing workflows must stay disabled.                                | Confirm GitHub workflow triggers remain disabled for publishing.                                              |
+| Cloudflare Workers Builds is `primary` in source (`config/deployments/cloudflare-workers-builds.json` and `deployment-ownership.json`).       | Direct Cloudflare Git Linking uploads inactive prod candidates on `main` and deploys `test` on `dev`.                                                                                 | Verify Cloudflare Workers Builds Git connections on the Cloudflare dashboard match `cloudflare-workers-builds.json`. |
 | Web, Marketing and Platform deploy to production on Cloudflare and on Vercel.                                                                  | Each host must have one owner. The production `spineworkspace.com` hosts are Cloudflare release entrypoints; the Vercel project's production target carries `dev.spineworkspace.com`. | Keep each custom domain on one platform.                                                                      |
 | The `spinewokspaceplatform` Vercel project is rooted at `apps/platform`.                                                                       | The root `vercel.json` branch filter does not apply to it, so other branches may deploy.                                                                                              | Verify its Git settings, or add an `apps/platform/vercel.json` filter for dev and main only.                  |
-| The CircleCI Vercel preview runs only from `v0/vercel-preview-ignore`.                                                                         | That branch no longer exists on origin.                                                                                                                                               | Retire the job or document its trigger.                                                                       |
-| `scripts/github/gate-parity.test.mjs` fails on dev.                                                                                            | `gate.yml` lacks the "Product surface ownership and shared design system (hard gate)" step that CircleCI and Vercel CI gained on 2026-11-15.                                          | Add the step. This needs workflow permission.                                                                 |
 | `dev` and `main` are unprotected.                                                                                                              | GitHub's API reports that branch protection and rulesets need a plan upgrade for this private repository.                                                                             | Until then, shared checks are mandatory by convention only.                                                   |
 | PR triage protects `package.json` and `vercel.json` but not the manifest or its check.                                                         | An auto-approved edit could weaken ownership rules.                                                                                                                                   | Add both paths to `openclaw-triage.yml`. This needs workflow permission.                                      |
 

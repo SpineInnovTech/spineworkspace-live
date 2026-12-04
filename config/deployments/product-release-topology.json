@@ -1,19 +1,13 @@
 {
   "schema": "spineworkspace/product-release-topology/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
-  "releaseAuthority": "circleci",
+  "repository": "iworg/spineworkspace-live",
+  "releaseAuthority": "cloudflare-workers-builds",
   "surfaces": [
     {
       "id": "product-marketing",
       "owner": "apps/marketing",
       "artifactTargets": ["marketing"],
       "entrypoints": ["https://spineworkspace.com", "https://www.spineworkspace.com"]
-    },
-    {
-      "id": "platform-console",
-      "owner": "apps/platform",
-      "artifactTargets": ["platform", "gateway"],
-      "entrypoints": ["https://platform.spineworkspace.com"]
     },
     {
       "id": "human-workbench",
@@ -42,12 +36,12 @@
     {
       "id": "connector-provisioning",
       "owner": "services/gateway",
-      "artifactTargets": ["platform", "gateway", "connector", "tenants"],
+      "artifactTargets": ["gateway", "connector", "tenants"],
       "entrypoints": ["https://gateway.spineworkspace.com/api/v1/connectors/catalog"]
     },
     {
       "id": "spine-network-mcp",
-      "owner": "apps/mcp-servers",
+      "owner": "services/mcp-gateway",
       "artifactTargets": ["mcp-gateway", "gateway"],
       "entrypoints": ["https://mcp.spineworkspace.com/mcp"]
     }
@@ -63,13 +57,32 @@
         "https://spineinnovtech.spineworkspace.com"
       ],
       "evidence": "docs/evidence/2026-11-16/production-launch-discovery.md"
+    },
+    {
+      "id": "platform-console",
+      "repository": "NirmalPrinceJ/archive-to-app-bridge-85",
+      "deployment": "Cloudflare Worker spineworkspace-platform (custom domain platform.spineworkspace.com), built in Lovable project 801cd4e6; apps/platform in this repository is frozen (ADR-2026-11-26-02)",
+      "entrypoints": ["https://platform.spineworkspace.com"],
+      "evidence": "docs/evidence/2026-11-26/live-frontend-inventory.md"
+    },
+    {
+      "id": "account-success-workbench",
+      "repository": "NirmalPrinceJ/account-success",
+      "deployment": "Cloudflare Worker spineworkspace-account-success (custom domain cs.spineworkspace.com), built in Lovable project 7961e42c",
+      "entrypoints": ["https://cs.spineworkspace.com"],
+      "evidence": "docs/evidence/2026-11-26/live-frontend-inventory.md"
     }
   ],
   "knownGaps": [
     {
       "id": "platform-control-board",
-      "owner": "apps/platform-console",
+      "owner": "apps/admin",
       "reason": "No registered production release target or verified hostname."
+    },
+    {
+      "id": "agentic-home",
+      "owner": "apps/agentic-home",
+      "reason": "No registered production release target or verified hostname; no One Auth session for ai.spineworkspace.com yet."
     }
   ]
 }

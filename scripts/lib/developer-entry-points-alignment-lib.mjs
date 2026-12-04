@@ -2,24 +2,24 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
 /** Substrings that tie code to the legacy infra config tree (not EffectiveConfig input). */
-export const INFRA_CONFIG_NEEDLE = "infrastructure/config";
+export const INFRA_CONFIG_NEEDLE = "infra/config";
 
 /**
  * Transitional seed + inventory tooling only (URL-P2-A).
  * @type {ReadonlySet<string>}
  */
 export const INFRA_CONFIG_REFERENCE_ALLOWLIST = new Set([
-  "scripts/seed-connector-catalog.ts",
-  "scripts/seed-connector-catalog-d1.ts",
-  "scripts/seed-d1-connector-catalog.ts",
-  "scripts/seed-marketplace-apps.ts",
+  "scripts/bootstrap/seed-connector-catalog.ts",
+  "scripts/bootstrap/seed-connector-catalog-d1.ts",
+  "scripts/bootstrap/seed-d1-connector-catalog.ts",
+  "scripts/bootstrap/seed-marketplace-apps.ts",
   "scripts/lib/connector-seed-catalog.ts",
-  "scripts/check-infrastructure-config-fabric.mjs",
-  "scripts/check-infrastructure-config-fabric.test.mjs",
-  "scripts/infrastructure-config-inventory.mjs",
-  "scripts/infrastructure-config-reference-graph.mjs",
-  "scripts/check-developer-entry-points-alignment.mjs",
-  "scripts/check-developer-entry-points-alignment.test.mjs",
+  "scripts/validate/check-infrastructure-config-fabric.mjs",
+  "scripts/validate/check-infrastructure-config-fabric.test.mjs",
+  "scripts/inventory/infrastructure-config-inventory.mjs",
+  "scripts/inventory/infrastructure-config-reference-graph.mjs",
+  "scripts/validate/check-developer-entry-points-alignment.mjs",
+  "scripts/validate/check-developer-entry-points-alignment.test.mjs",
   "scripts/lib/infrastructure-config-inventory-lib.mjs",
   "scripts/lib/infrastructure-config-parity-lib.mjs",
   "scripts/lib/infrastructure-config-reference-graph-lib.mjs",

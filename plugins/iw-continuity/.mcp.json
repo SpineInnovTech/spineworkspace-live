@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "nous-hermes": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/gateway/stdio.mjs"],
+      "env": {
+        "HERMES_API_URL": "${HERMES_API_URL:-}",
+        "HERMES_API_KEY": "${HERMES_API_KEY:-}",
+        "HERMES_SESSION_PREFIX": "${HERMES_SESSION_PREFIX:-claude}"
+      }
+    }
+  }
+}

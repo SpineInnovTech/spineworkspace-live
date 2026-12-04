@@ -1,5 +1,13 @@
 # dev/main delivery and v0 working policy
 
+> **Superseded 2026-11-26** by [ADR-2026-11-26-01](../canonical/adr/ADR-2026-11-26-01-consolidation-and-final-state.md), decision 1: `main` is the only long-lived branch; `dev` and `staging` are retired. Kept as history.
+>
+> **Since 2026-11-26, at the founder's direction:**
+> - `dev` is a downstream mirror of `main`. It is moved only by fast-forward to `main`, first to `d21d704a`, the six-application organization.
+> - No work lands on `dev`, and it is never force-reset.
+> - A push to `dev` still triggers the Vercel Git integration's preview build, per `vercel.json`.
+> - `staging` stays retired as history.
+
 Current user direction: 2026-11-03. Supersedes staging-required source promotion
 and the temporary main-first V1 exception for new work. It does not remove any
 review, CI, production approval or authenticated acceptance requirement.

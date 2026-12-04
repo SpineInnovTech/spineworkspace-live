@@ -1,21 +1,7 @@
 # Spine Dev MCP
 
 Free-model development connector for SpineWorkspace. Registry entry: `dev-mcp` in
-`config/capabilities/mcp-global.json` (state `registered`).
-
-## Source, CI and commits
-
-- **Bitbucket is the canonical source and CI.** `iworg/spineworkspace-live` holds the code and
-  `bitbucket-pipelines.yml` runs the required gates. GitHub (`SpineInnovTech/spineworkspace-live`)
-  is a mirror and the public distribution destination; a pull request opened there is a review
-  convenience, not the merge path.
-- **The runner's pull requests follow the source of record.** `RUNNER_GIT_PROVIDER=bitbucket`
-  opens draft pull requests through the Bitbucket Cloud API; the default `github` keeps the
-  existing mirror flow. Nothing merges, deletes a branch, force-pushes or deploys.
-- **Main only.** Branches are short-lived and deleted after merge; a dev branch exists only for
-  the review of a proposed change. The runner writes only `DEV_BRANCH_PREFIX*` branches.
-- **Every commit carries Proof, Boundary, Trace and Evidence** (`AGENTS.md`;
-  `scripts/validate/check-commit-proof.mjs`). A commit the runner makes follows the same rule.
+`config/capabilities/mcp-global.json` (state `registered`: implemented, not deployed).
 
 ## Shape
 
@@ -99,18 +85,21 @@ Runner environment:
 - `RUNNER_WORKSPACE`
 - `RUNNER_REPOS`, as JSON: `{"owner/name": {"source": "/path/to/clone"}}`
 - `RUNNER_BRANCH_PREFIX`
-- `RUNNER_GIT_PROVIDER`: `bitbucket` for the canonical source, `github` (default) for a mirror
-- `BITBUCKET_TOKEN`: a workspace or repository access token with `pullrequest:write`, or a
-  repository/workspace app password paired with `BITBUCKET_USERNAME`
-- `BITBUCKET_USERNAME`: only for app-password auth (Basic); an access token uses Bearer alone
-- `GITHUB_TOKEN`: optional, only when opening pull requests against the GitHub mirror; a
-  fine-grained token or GitHub App installation token limited to the allowlisted repositories
+- **Source providers.** Bitbucket is canonical; GitHub is the mirror. Canonical repository
+  operations (`pr_create`, `pipelines_*`, `pipeline_trigger`) require a Bitbucket credential and
+  **fail closed** when it is absent — they never fall back to GitHub. A repository is treated as a
+  GitHub mirror only when it is listed in `RUNNER_MIRROR_REPOS`, and a mirror may open distribution
+  pull requests and read build status but cannot trigger delivery.
+  Configuration: `DEV_SOURCE_PROVIDER` (bitbucket default), `BITBUCKET_ACCESS_TOKEN` or
+  `BITBUCKET_API_TOKEN` + `BITBUCKET_USERNAME`, `BITBUCKET_WORKSPACE`, `RUNNER_MIRROR_REPOS`.
+  App Passwords are deprecated and unsupported.
+- `GITHUB_TOKEN`: a fine-grained token or GitHub App installation token limited to the
+  allowlisted repositories, with Contents (read and write) and Pull requests (read and write)
 - `PORT`
 
 ## Connecting
 
-Dev MCP has no public endpoint: no route and `workers_dev = false`. Its only reachable path is
-the MCP Pool's `DEV_MCP` binding. Meanwhile:
+Dev MCP has no public endpoint until its deployment is approved. Until then:
 
 - **Local (verified).** Run the acceptance harness, which drives the real handler and runner:
 
@@ -126,28 +115,11 @@ the MCP Pool's `DEV_MCP` binding. Meanwhile:
   is not built yet. Lovable can add a custom MCP server only once that URL is live; Lovable's
   own AI agent stays Lovable's own, because Dev MCP gives it tools, not a model.
 
-## Deployment state (read back 2026-12-02)
+## First deployment (needs approval)
 
-The Worker is deployed, but not usable yet:
-
-- `spineworkspace-dev-mcp` has 8 deployments; the latest (2026-11-28T09:38Z) serves 100% of
-  traffic. `workers_dev = false` and it has no route.
-- Bound secrets: `DEV_MCP_INGRESS_SECRET`, `OPENROUTER_API_KEY`, `CLOUDFLARE_API_TOKEN`,
-  `SERVICE_SECRET`. `DEV_RUNNER_SECRET` is absent and `DEV_RUNNER_URL` is empty.
-- `services/mcp-pool/wrangler.toml` already declares `[[services]] binding = "DEV_MCP"` at top
-  level and in `[env.dev]`, `[env.test]` and `[env.prod]`.
-- Because no runner is configured, every runner-backed tool (`repo_*`, `file_read`,
-  `patch_*`, `branch_create`, `commit_push`, `pr_create`, `checks_run`) fails closed with
-  `runner_unavailable`. `model_free_*`, `deploy_status`, `design_read` and `lovable_projects`
-  do not need it.
-
-## Remaining work (needs approval)
-
-1. **The sandboxed runner**, which does not exist yet. It needs a host that the Worker can reach
-   (`DEV_RUNNER` service binding, or an HTTPS `DEV_RUNNER_URL`), `RUNNER_REPOS` with the canonical
-   Bitbucket clone, and `BITBUCKET_TOKEN` for pull requests. A container inside the agent
-   environment cannot be reached from a Worker, so this is a provisioning decision, not a code one.
-2. **An authenticated ingress for `/mcp`** — the Gateway route stays unbuilt. MCP Pool
-   `POST /invoke` is the only working path meanwhile.
-3. **Move the registry entry to `available`** only after a real tool call has succeeded through
-   the Pool and the evidence is recorded. Configuration presence is not availability.
+1. Provision the runner container with `RUNNER_*` and a least-privilege `GITHUB_TOKEN`.
+2. Deploy `spineworkspace-dev-mcp`, set its secrets and `DEV_ALLOWED_TENANTS`, and record it as
+   a release unit in `config/deployments/deployment-ownership.json`.
+3. Add `[[services]] binding = "DEV_MCP" service = "spineworkspace-dev-mcp"` to the MCP Pool and
+   release the Pool.
+4. Build and release the Gateway ingress route, then move the registry entry to `available`.

@@ -20,8 +20,8 @@ import {
 } from "@spineworkspace/workbench-config";
 import { domainFromWorkspaceEntryPath } from "@/lib/auth/marketing-entry";
 import { Button } from "@/components/ui/button";
-import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
-import { Loader2, ArrowRight, Building2, PanelsTopLeft } from "lucide-react";
+import { OnboardingShell, type OnboardingShellStep } from "./onboarding-shell";
+import { Loader2, ArrowRight, Building2 } from "lucide-react";
 
 interface RoleResponse {
   availableWorkRoles?: WorkRole[];
@@ -98,6 +98,74 @@ export function resolveDomainLabel(domain: string): string {
 }
 
 class EntryError extends Error {}
+
+function entryTitle(phase: "finding" | "choosing" | "responsibility" | "preparing" | "opening" | "error"): string {
+  if (phase === "choosing") return "Where would you like to work?";
+  if (phase === "responsibility") return "What are you responsible for?";
+  if (phase === "error") return "Let's get you in";
+  if (phase === "opening") return "Opening your workbench…";
+  return "Preparing your workbench";
+}
+
+function entryContext(phase: "finding" | "choosing" | "responsibility" | "preparing" | "opening" | "error"): {
+  title: string;
+  points: string[];
+} {
+  if (phase === "responsibility") {
+    return {
+      title: "What this choice does",
+      points: [
+        "It opens the Account Success workbench that matches your responsibility.",
+        "It does not grant access you do not already have.",
+        "Your organization and how the business delivers value come next.",
+      ],
+    };
+  }
+  if (phase === "choosing") {
+    return {
+      title: "What this choice does",
+      points: [
+        "You pick a workbench your account is already allowed to open.",
+        "The choice does not create a second organization.",
+        "A saved profile can still resume setup later.",
+      ],
+    };
+  }
+  if (phase === "error") {
+    return {
+      title: "What is saved",
+      points: [
+        "This step is not finished until the workspace check succeeds.",
+        "Try again with the same account.",
+        "Sign in again if the session is no longer valid.",
+      ],
+    };
+  }
+  if (phase === "opening") {
+    return {
+      title: "What happens next",
+      points: [
+        "A new workspace continues with the business profile.",
+        "Connecting a source is a separate choice.",
+        "You can leave and resume. Nothing connects on its own.",
+      ],
+    };
+  }
+  return {
+    title: "What we are checking",
+    points: [
+      "Which workspace this account can open.",
+      "Whether a work profile is already saved.",
+      "Where to resume if setup is still open.",
+    ],
+  };
+}
+
+/** First-run users finish on the existing workspace setup. A saved profile stays on its workbench. */
+function setupDestination(next: string, startSetup: boolean): string {
+  if (!startSetup || next.startsWith("/workspace/setup")) return next;
+  return `/workspace/setup?${new URLSearchParams({ next })}`;
+}
 
 export function DiscoverOnboarding({
   nextPath,
@@ -256,10 +324,7 @@ export function DiscoverOnboarding({
         )
           throw new EntryError("We couldn't verify workspace access. Try again or sign in again.");
         if (!active()) return;
-        const destination =
-          startSetup && !isAccountSuccessProjection(canonical) && !next.startsWith("/workspace/setup")
-            ? `/workspace/setup?${new URLSearchParams({ next })}`
-            : next;
+        const destination = setupDestination(next, startSetup);
         setDestination(destination);
         setPhase("opening");
         router.replace(destination);
@@ -296,33 +361,52 @@ export function DiscoverOnboarding({
     };
   }, [prepare, retry]);
 
+  const openingSetup = phase === "opening" && Boolean(destination?.startsWith("/workspace/setup"));
+  const entrySteps: OnboardingShellStep[] = [
+    {
+      id: "workbench",
+      label: "Your workbench",
+      status: phase === "opening" ? "complete" : "current",
+    },
+    {
+      id: "profile",
+      label: "Business profile",
+      status: openingSetup ? "current" : "upcoming",
+    },
+    { id: "source", label: "A source you choose", status: "upcoming" },
+  ];
+  const context = entryContext(phase);
+
   return (
-    <main className="flex min-h-screen flex-col bg-[#F5F8FC] text-foreground dark:bg-background">
-      <div className="mx-auto w-full max-w-6xl px-6 py-7 sm:px-10">
-        <PlatformBrandLink />
-      </div>
-      <div className="flex flex-1 items-center justify-center px-5 pb-24">
-        <section
-          className="w-full max-w-md rounded-2xl border bg-card p-7 text-card-foreground shadow-sm sm:p-10"
-          aria-busy={phase === "finding" || phase === "preparing"}
-        >
-          <span className="mb-7 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <PanelsTopLeft className="size-6" aria-hidden="true" />
-          </span>
-          <p className="mb-2 text-sm font-medium text-primary">{domainLabel || "Your workspace"}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {phase === "choosing"
-              ? "Where would you like to work?"
-              : phase === "responsibility"
-                ? "What are you responsible for?"
-              : phase === "error"
-                ? "Let's get you in"
-                : phase === "opening"
-                  ? "Opening your workbench…"
-                  : "Preparing your workbench"}
-          </h1>
+    <OnboardingShell
+      frame="entry"
+      steps={entrySteps}
+      title={entryTitle(phase)}
+      lede={domainLabel || "Your workspace"}
+      contextTitle={context.title}
+      contextPoints={context.points}
+      busy={phase === "finding" || phase === "preparing"}
+      footer={
+        <>
+          {destination ? (
+            <a
+              href={destination}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Open workbench <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          ) : null}
+          <a
+            href={`/onboarding/connect?next=${encodeURIComponent(destination || safeWorkspacePath(nextPath) || "/workspace/my-work")}`}
+            className="mt-4 block min-h-11 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Open full onboarding and integrations setup
+          </a>
+        </>
+      }
+    >
           {tenantName ? (
-            <p className="mt-3 flex items-center gap-2 text-sm text-[#526479] dark:text-slate-400">
+            <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
               <Building2 className="size-4" aria-hidden="true" />
               {tenantName}
             </p>
@@ -393,9 +477,10 @@ export function DiscoverOnboarding({
                             "We couldn't verify workspace access. Try again or sign in again."
                           );
                         }
-                        setDestination(next);
+                        const destination = setupDestination(next, startSetup);
+                        setDestination(destination);
                         setPhase("opening");
-                        router.replace(next);
+                        router.replace(destination);
                       } catch (failure) {
                         setError(
                           failure instanceof EntryError
@@ -463,16 +548,6 @@ export function DiscoverOnboarding({
               </span>
             </div>
           )}
-          {destination ? (
-            <a
-              href={destination}
-              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary underline underline-offset-4"
-            >
-              Open workbench <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
-          ) : null}
-        </section>
-      </div>
-    </main>
+    </OnboardingShell>
   );
 }

@@ -273,7 +273,6 @@ spineworkspace-live/
 │   ├── workbenches/         # Workbench configurations
 │   └── ...
 ├── sql-migrations/          # ALL database migrations (Neon Postgres + D1)
-├── migrations/              # Additional migrations
 ├── docs/                    # Documentation
 ├── scripts/                 # Build, deploy, verification scripts
 └── tests/                   # E2E, functional, edge tests
@@ -284,7 +283,10 @@ spineworkspace-live/
 ### Repository boundary (ADR-2026-11-12-03)
 
 This repository is the **Spine Intelligence Platform**. `apps/web` (the Workbench) and `apps/marketing`
-(the public site) are product apps: customers of the platform, being extracted to their own repository.
+(the public site) are product apps: customers of the platform. They stay in this repository, one of five
+frontend applications (`apps/platform`, `apps/web`, `apps/admin`, `apps/marketing`, `apps/docs`), per
+[ADR-2026-11-25-01](docs/canonical/adr/ADR-2026-11-25-01-five-application-canonical-monorepo.md), which
+supersedes only the extraction decision in ADR-2026-11-12-03. The boundary below still applies.
 
 - A product app reaches the platform only through the published surface (`@spineworkspace/sdk`,
   `@spineworkspace/contracts`, `@spineworkspace/design-system`), HTTPS APIs and MCP.
@@ -523,26 +525,23 @@ first-line imports). Until it is eliminated or rescoped:
 
 ---
 
-## Branching discipline — dev integration and main production
+## Branching discipline — main only
 
-Current policy: [dev/main branch rules](docs/operations/dev-main-branch-policy.md).
+Current policy: [ADR-2026-11-26-01](docs/canonical/adr/ADR-2026-11-26-01-consolidation-and-final-state.md),
+decision 1. It supersedes the [dev/main branch rules](docs/operations/dev-main-branch-policy.md) of 2026-11-03.
 
-1. **dev first:** v0 may work directly on updated `dev`, subject to actual server
-   permissions, or pull `dev` into its existing work. No automatic feature branch.
-2. **One workstream:** if any PR is open, continue the existing candidate; do not
-   create another feature branch or start unrelated work. Run
-   `bash scripts/branch-guard.sh pre-branch` before optional feature branches.
-   Unavailable GitHub PR state is a failure, not permission to proceed.
-3. **Promote dev → main:** require reviewed candidate CI and human approval. main
-   remains the production branch. Back-sync main → dev after each promotion and
-   before new work, preserving all dev commits. Run the branch guard's `status`
-   command to inspect drift; never force-reset one branch onto the other.
-4. **Preserve history:** keep main, dev and historical staging. Never force-push,
-   delete protected lanes, discard dev-only work, or merge unrelated open PRs just
-   to empty the queue. Old PRs need explicit reconciliation.
-5. **Separate code and release:** source merge is not live acceptance. Keep Neon
-   Auth, tenant isolation, deployment provenance, release gates and rollback proof.
-   main deployments are production; dev deployments use Preview configuration.
+1. **main only:** `main` is the only long-lived branch. `dev` and `staging` are retired.
+   `continuity/sessions` holds session memory, has its own history and never merges.
+2. **One branch per agent:** every agent (Claude, Cursor, Grok, Replit, v0, Lovable output) starts its branch
+   from current `main`, pushes only to that branch and lands through a pull request into `main`.
+3. **Harvest, never dump:** a tool's workspace export is harvested by asset type; it is never pushed wholesale.
+4. **Preserve history:** never force-push `main` or rewrite another author's branch. Delete a branch once its
+   pull request merges or closes; keep superseded work as an `archive/<date>/<branch>` tag before deleting.
+5. **Separate code and release:** source merge is not live acceptance. Keep Neon Auth, tenant isolation,
+   deployment provenance, release gates and rollback proof. CircleCI releases from `main` only.
+
+`scripts/branch-guard.sh` still encodes the retired dev-first flow; do not use its `pre-branch` or `work-dev`
+commands until it is updated for main-only.
 
 Local preflight checks cannot prevent arbitrary local `git branch` commands or
 configure GitHub/v0 server settings. Required server rules and v0's selected Git
@@ -567,7 +566,7 @@ feat(signals): wire KPI evaluation trigger to canonical write
 
 Proof: pnpm --filter ./services/signals exec tsc --noEmit — clean
 Proof: vitest src/kpi-evaluator.test.ts — 23/23 pass
-Proof: node scripts/check-architecture-boundaries.mjs — 22/22 pass
+Proof: node scripts/validate/check-architecture-boundaries.mjs — 22/22 pass
 
 Boundary: work instantiation consumer pending; no deployment performed.
 Trace: SPINE-KPI → SPINE-SIG
@@ -606,11 +605,11 @@ Rules:
 behavior affected`.
 - Evidence is redaction-first: no tokens, customer identifiers, unredacted
   screenshots, or raw infra config — see `docs/evidence/README.md`.
-- Enforcement: `scripts/check-commit-proof.mjs` validates HEAD or any ref
-  (`node scripts/check-commit-proof.mjs <ref>`). A `commit-msg` hook ships in
+- Enforcement: `scripts/validate/check-commit-proof.mjs` validates HEAD or any ref
+  (`node scripts/validate/check-commit-proof.mjs <ref>`). A `commit-msg` hook ships in
   `.githooks/` — enable once per clone with
   `git config core.hooksPath .githooks`.
-- History: `scripts/audit-commit-proof.mjs` audits previous commits for the
+- History: `scripts/inventory/audit-commit-proof.mjs` audits previous commits for the
   evidence they actually carry and writes a ledger to `docs/canonical/`.
   Previous commits are classified, not rewritten — a commit cannot
   retroactively claim checks that were never recorded.
@@ -627,7 +626,7 @@ behavior affected`.
   (Proven / Proven locally / Integrated / Demonstrated / Release-ready /
   In progress / Pending / Blocked / Historical / Superseded) — never "done"
   or "live" without one of these.
-- CI validation: `scripts/check-evidence.mjs` scans `docs/evidence/` for
+- CI validation: `scripts/validate/check-evidence.mjs` scans `docs/evidence/` for
   forbidden secret patterns, enforces the traceability status vocabulary, and
   verifies referenced evidence files exist.
 - Boundary: Git records intent and implementation proof. Runtime observability
@@ -880,7 +879,7 @@ The agent-facing MCP surface is governed by three config layers. **Persist broad
 
 - **One public agent gateway**: `https://mcp.spineworkspace.com/mcp` (`iw-spine`). `mcp.spineworkspace.com`, `spine.spineworkspace.com/mcp`, and `spineworkspace-mcp-bridge.mjs` are legacy/internal — never expose them as agent surfaces. `api.spineworkspace.com` is the platform API, not an MCP authority.
 - **Two planes stay separate**: OmniRoute is the model gateway (IntelligenceIntent → Model Router → `iw-*` combo → provider/model). Spine MCP is the capability gateway (CapabilityIntent → resolver → tool/provider). Neither absorbs the other; agents never see provider/model topology.
-- **Generated IDE configs are projections, not sources.** `.mcp.json`, `~/.cursor/mcp.json`, `~/.claude.json` etc. are rendered from the registry by **Perplexity Command Center** (local developer control plane). Do not hand-edit them — update `mcp-global.json` / profiles and regenerate. Do not build another IDE-sync framework.
+- **Generated IDE configs are projections, not sources.** The four project files committed here (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, the `mcp` section of `opencode.json`) are rendered by `pnpm mcp:agents` (`scripts/mcp/render-agent-configs.mjs`): the engineering profile's `always_loaded` servers plus each client's extras in `config/capabilities/agent-clients.json`, with connection details from `mcp-global.json`. `pnpm mcp:agents:check` fails on drift (part of `validate:config`); `pnpm mcp:agents:probe` contacts every server. User-level configs (`~/.cursor/mcp.json`, `~/.claude.json`) stay with **Perplexity Command Center** (local developer control plane). Do not hand-edit either — update `mcp-global.json` / profiles / `agent-clients.json` and regenerate. Do not build a third IDE-sync path.
 - **Semantic names only.** Agents and skills reference capabilities (`crm.account.update`, `email.send`), never servers (`hubspot`, `salesforce-mcp`). Capability contracts live in `packages/capability` + `config/capabilities/capability-registry.json`.
 - **Secrets stay referenced.** Configs carry `${VAR}`/`${input:VAR}` only; values resolve via Infisical `iw-providers` or the client env. A literal secret in any config is a P0 defect — see Commit convention.
 - **New MCPs/plugins are registered, not added to configs.** Add to `mcp-global.json` with correct lifecycle state; they become discoverable through the gateway automatically.
@@ -982,7 +981,7 @@ Repo-managed Cloud Agent setup lives in `.cursor/environment.json`:
 
 Representative hello-world: mint cookie → open `/workspace/work/tickets` → Tickets projection loads via mock gateway (empty/degraded data is expected without real Spine services).
 
-**MCP servers** (`.cursor/mcp.json`): Cloudflare deploy/observability, **Infisical** (secrets vault `iw-providers`), and **Descope** (identity management). Set `INFISICAL_TOKEN` as a Cursor environment secret so the Infisical MCP can resolve `${VAR}` references (e.g. `CLOUDFLARE_API_TOKEN` for prod deploys). Descope MCP uses OAuth on first connect.
+**MCP servers** (`.cursor/mcp.json`, rendered by `pnpm mcp:agents`): Spine Network (`iw-spine`, One Auth OAuth sign-in), Cloudflare API and product servers, Neon, Lovable, **Infisical** (secrets vault `iw-providers`) and the docs servers. Set `INFISICAL_TOKEN` as a Cursor environment secret so the Infisical MCP can resolve `${env:VAR}` references (e.g. `CLOUDFLARE_API_TOKEN` for prod deploys). Remote servers that answer 401 sign in with OAuth on first connect. Descope is `disabled` in the registry (superseded by One Auth) and is no longer loaded.
 
 **Full-stack wiring live probes:** Mock gateway `:8786` proves Workbench UI contracts only. To run Neon readback tests in `pnpm run check:customer-zero-local-proofs`, set Cursor environment secrets `DATABASE_URL` (Customer Zero dev branch) and optionally `FULL_STACK_WIRING_TENANT_ID` (default `tenant-a`). See `docs/evidence/2026-10-04/live-neon-full-stack-probes.md`.
 

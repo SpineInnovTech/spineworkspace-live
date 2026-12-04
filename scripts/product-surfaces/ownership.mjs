@@ -5,9 +5,11 @@ import { pathToFileURL } from 'node:url';
 const expected = {
   'headless-platform': ['services', 'shared-platform'],
   platform: ['apps/platform', 'tenant-workspace'],
-  'platform-console': ['apps/platform-console', 'operator'],
+  'platform-console': ['apps/admin', 'operator'],
+  'agentic-home': ['apps/agentic-home', 'membership-projection'], // ADR-2026-11-26-05; Monitor is a section of Admin
+  'spine-fabric': ['apps/spine-fabric', 'membership-projection'], // ADR-2026-12-02-02
   workbench: ['apps/web', 'membership-projection'],
-  identity: ['apps/auth', 'shared-platform'],
+  identity: ['services/gateway', 'shared-platform'],
   'design-system': ['packages/design-system', 'none'],
   marketing: ['apps/marketing', 'public'],
   documentation: ['apps/docs', 'public'],

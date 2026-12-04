@@ -1,7 +1,13 @@
 import { readOperationalInbox, type InboxReadStatus } from "./inbox-authority";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
-import { writeWorkRecordViaPipeline, verifyWorkChainViaPipeline, advanceContinuityRunStageViaPipeline, type PipelineWorkRecord } from "./pipeline-client";
+import {
+  writeDecisionRecordViaPipeline,
+  writeWorkRecordViaPipeline,
+  verifyWorkChainViaPipeline,
+  advanceContinuityRunStageViaPipeline,
+  type PipelineWorkRecord,
+} from "./pipeline-client";
 
 /**
  * Authority Store for Governed Plans, Decisions, Connections, Work, and Reconciled Action Audits.
@@ -438,28 +444,25 @@ export class DurableD1IdempotencyStore {
 export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
   globalPlans.set(authorityCacheKey(plan.tenantId, plan.id), plan);
   try {
-    const recordId = `plan_${plan.id}`;
-    await executeRuntimeNeonSql(
-      `INSERT INTO spine.decision_records (
-         id, decision_id, tenant_id, title, question, decision, rationale,
-         decided_by, authority_basis, decided_at, work_id, status, metadata, created_at, updated_at
-       ) VALUES (
-         $1, $2, $3, $4, $5, 'execution_plan', 'Immutable Governed Execution Plan',
-         $6, 'capability_fabric', NOW(), $7, 'prepared', $8::jsonb, NOW(), NOW()
-       ) ON CONFLICT (id) DO UPDATE SET
-         metadata = EXCLUDED.metadata,
-         updated_at = NOW();`,
-      [
-        recordId,
-        plan.id,
-        plan.tenantId,
-        plan.capabilityId,
-        plan.toolCapabilityId,
-        plan.actorId,
-        plan.workId || null,
-        JSON.stringify(plan),
-      ]
-    );
+    if (forceNeonFailureForTesting) {
+      throw new Error("Forced Neon database write failure for testing");
+    }
+    if (!isTestEnv()) {
+      await writeDecisionRecordViaPipeline({
+        decision_id: plan.id,
+        tenant_id: plan.tenantId,
+        title: plan.capabilityId,
+        question: plan.toolCapabilityId,
+        decision: "execution_plan",
+        rationale: "Immutable Governed Execution Plan",
+        decided_by: plan.actorId,
+        authority_basis: "capability_fabric",
+        decided_at: new Date().toISOString(),
+        work_id: plan.workId || undefined,
+        status: "prepared",
+        metadata: plan as unknown as Record<string, unknown>,
+      });
+    }
     await executeCloudflareD1HttpSql(
       `INSERT INTO execution_plans (id, tenant_id, workspace_id, actor_id, capability_id, tool_capability_id, connection_id, idempotency_key, correlation_id, risk_class, reversibility, plan_hash, plan_json, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -535,32 +538,25 @@ export async function saveGovernanceDecision(
   decision = { ...decision, tenantId };
   globalDecisions.set(authorityCacheKey(tenantId, decision.id), decision);
   try {
-    const recordId = `dec_${decision.id}`;
+    if (forceNeonFailureForTesting) {
+      throw new Error("Forced Neon database write failure for testing");
+    }
     const extDecision = decision as unknown as Record<string, unknown>;
-    await executeRuntimeNeonSql(
-      `INSERT INTO spine.decision_records (
-         id, decision_id, tenant_id, title, question, decision, rationale,
-         decided_by, authority_basis, decided_at, status, metadata, created_at, updated_at
-       ) VALUES (
-         $1, $2, $3, 'governance_decision', $4, $5, $6,
-         $7, $8, NOW(), $5, $9::jsonb, NOW(), NOW()
-       ) ON CONFLICT (id) DO UPDATE SET
-         decision = EXCLUDED.decision,
-         status = EXCLUDED.status,
-         metadata = EXCLUDED.metadata,
-         updated_at = NOW();`,
-      [
-        recordId,
-        decision.id,
-        tenantId,
-        String(extDecision.executionPlanId || ""),
-        decision.decision,
-        JSON.stringify(extDecision.reasonCodes || decision.reasons || []),
-        String(extDecision.actorId || "governance"),
-        String(extDecision.policySnapshotId || "default_policy"),
-        JSON.stringify(decision),
-      ]
-    );
+    if (!isTestEnv()) {
+      await writeDecisionRecordViaPipeline({
+        decision_id: decision.id,
+        tenant_id: tenantId,
+        title: "governance_decision",
+        question: String(extDecision.executionPlanId || ""),
+        decision: decision.decision,
+        rationale: JSON.stringify(extDecision.reasonCodes || decision.reasons || []),
+        decided_by: String(extDecision.actorId || "governance"),
+        authority_basis: String(extDecision.policySnapshotId || "default_policy"),
+        decided_at: new Date().toISOString(),
+        status: decision.decision,
+        metadata: decision as unknown as Record<string, unknown>,
+      });
+    }
     await executeCloudflareD1HttpSql(
       `INSERT INTO governance_decisions (id, tenant_id, workspace_id, actor_id, execution_plan_id, plan_hash, decision, reason_codes, policy_snapshot_id, decision_json, issued_at, expires_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), NULL)
@@ -671,58 +667,80 @@ export async function recordExecutionReconciliation(options: {
     reconciled_at: new Date().toISOString(),
   };
 
-  // Step 1: Attempt canonical Business Context Spine persistence in Neon
+  // Step 1: Attempt canonical Business Context Spine persistence via Pipeline (pg-110 single writer)
   try {
-    // 1.1 Persist durable reconciliation record in Neon spine.decision_records
-    await executeRuntimeNeonSql(
-      `INSERT INTO spine.decision_records (
-         id, decision_id, tenant_id, title, question, decision, rationale,
-         decided_by, authority_basis, decided_at, work_id, status, metadata, created_at, updated_at
-       ) VALUES (
-         $1, $2, $3, 'execution_reconciliation', $4, 'reconciled', $5,
-         $6, 'hermes_reconciliation', NOW(), $7, 'reconciled', $8::jsonb, NOW(), NOW()
-       ) ON CONFLICT (id) DO UPDATE SET
-         decision = 'reconciled',
-         status = 'reconciled',
-         metadata = EXCLUDED.metadata,
-         updated_at = NOW();`,
-      [
-        `recon_${executionId}`,
-        actionId,
-        tenantId,
-        executionId,
-        capabilityId,
-        actorId,
-        workId || null,
-        JSON.stringify(metadataPayload),
-      ]
-    );
+    if (forceNeonFailureForTesting) {
+      throw new Error("Forced Neon database write failure for testing");
+    }
+    // 1.1 Persist durable reconciliation decision record through Pipeline canonical writer
+    if (!isTestEnv()) {
+      await writeDecisionRecordViaPipeline({
+        decision_id: actionId,
+        tenant_id: tenantId,
+        title: "execution_reconciliation",
+        question: executionId,
+        decision: "reconciled",
+        rationale: capabilityId,
+        decided_by: actorId,
+        authority_basis: "hermes_reconciliation",
+        decided_at: metadataPayload.reconciled_at,
+        work_id: workId || undefined,
+        status: "reconciled",
+        metadata: metadataPayload,
+      });
+    }
 
-    // 1.2 Update associated governance decision record to 'reconciled'
+    // 1.2 Advance associated governance decision record to 'reconciled' via Pipeline
     const targetDecisionId =
       decisionId ||
       (resultPayload.decision_id as string) ||
       (resultPayload.governance_decision_id as string);
     if (targetDecisionId) {
-      await executeRuntimeNeonSql(
-        `UPDATE spine.decision_records
-            SET status = 'reconciled',
-                updated_at = NOW()
-          WHERE decision_id = $1 AND tenant_id = $2;`,
-        [targetDecisionId, tenantId]
-      );
+      const existingDecision = await getGovernanceDecision(targetDecisionId, tenantId);
       const inMemDec = globalDecisions.get(authorityCacheKey(tenantId, targetDecisionId));
       if (inMemDec) {
         (inMemDec as unknown as Record<string, unknown>).status = "reconciled";
       }
-    } else if (planId) {
-      await executeRuntimeNeonSql(
-        `UPDATE spine.decision_records
-            SET status = 'reconciled',
-                updated_at = NOW()
-          WHERE question = $1 AND tenant_id = $2 AND status != 'reconciled';`,
-        [planId, tenantId]
-      );
+      if (!isTestEnv()) {
+        await writeDecisionRecordViaPipeline({
+          decision_id: targetDecisionId,
+          tenant_id: tenantId,
+          title: "governance_decision",
+          question: planId,
+          decision: "approved",
+          rationale: "reconciled",
+          decided_by: actorId,
+          authority_basis: "hermes_reconciliation",
+          decided_at: metadataPayload.reconciled_at,
+          work_id: workId || undefined,
+          status: "reconciled",
+          metadata: {
+            ...(existingDecision ?? {}),
+            status: "reconciled",
+            reconciled_at: metadataPayload.reconciled_at,
+          },
+        });
+      }
+    } else if (planId && !isTestEnv()) {
+      const existingPlan = await getExecutionPlan(planId, tenantId);
+      await writeDecisionRecordViaPipeline({
+        decision_id: planId,
+        tenant_id: tenantId,
+        title: existingPlan?.capabilityId || "execution_plan",
+        question: planId,
+        decision: "execution_plan",
+        rationale: "reconciled",
+        decided_by: actorId,
+        authority_basis: "hermes_reconciliation",
+        decided_at: metadataPayload.reconciled_at,
+        work_id: workId || undefined,
+        status: "reconciled",
+        metadata: {
+          ...(existingPlan ?? {}),
+          status: "reconciled",
+          reconciled_at: metadataPayload.reconciled_at,
+        },
+      });
     }
 
     // 1.3 If a workId is bound, update canonical spine.work_records reconciliation & verification state via Pipeline canonical writer
@@ -778,7 +796,7 @@ export async function recordExecutionReconciliation(options: {
           continuity_thread_id: existingWork.continuity_thread_id as string || undefined,
           proposal_refs: existingWork.proposal_refs as string[] || [],
           execution_plan_refs: existingWork.execution_plan_refs as string[] || [],
-          outcome_refs: [outcomeRef],
+          outcome_refs: executionId ? [executionId] : [],
           verification_state: "verified_in_source_provider",
           reconciliation_state: "reconciled",
           next_action: existingWork.next_action as string || undefined,

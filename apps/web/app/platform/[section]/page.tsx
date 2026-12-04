@@ -28,9 +28,9 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
     description: "Authorized semantic capability routes from connected-ecosystem evidence; plans use Govern.",
   },
   "mcp-pool": {
-    title: "MCP Pool",
+    title: "MCP Registry",
     description:
-      "MCP servers, tools, capability mappings, runtime health, and binding eligibility. This page does not connect providers.",
+      "Canonical MCP registry entries, servers, tools, capability mappings, runtime health, and binding eligibility. This page does not connect providers.",
   },
   "ai-models": {
     title: "AI Models",
@@ -80,6 +80,7 @@ import { SectionLedger } from "@/components/shell/section-ledger";
 import { PLATFORM_SURFACE_BY_ID } from "@spineworkspace/workbench-config";
 import { getControlPlaneUrl } from "@/lib/platform/control-plane-origin";
 import { ConnectedEcosystemView } from "@/components/iw/views/connected-ecosystem-view";
+import { ActivationHubSurface } from "@/components/platform/activation-hub-surface";
 import { ProviderAuthorizationPanel } from "@/components/connections/provider-authorization-panel";
 import { CapabilityManagerPanel } from "@/components/platform/capability-manager-panel";
 import { ContextAssemblyDashboard } from "@/components/platform/context-assembly-dashboard";
@@ -359,12 +360,9 @@ export default function PlatformDynamicPage() {
 
   if (sectionKey === "activation-hub") {
     return (
-      <div className="p-6">
-        <PlatformSectionHeader
-          title="Connected Ecosystem"
-          description="Activation readiness lives here after you lock into Work — not as a separate sidebar item."
-        />
-        <ConnectedEcosystemView />
+      <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
+        <PlatformSectionHeader {...config} />
+        <ActivationHubSurface variant="standalone" />
       </div>
     );
   }

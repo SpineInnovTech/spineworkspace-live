@@ -150,6 +150,7 @@ export * from "./organization-installations";
 export * from "./connection-registry";
 // Stage-by-stage revocation evidence (Spine access, broker account, provider credential).
 export * from "./connection-revocation";
+export * from "./connection-state";
 
 // Spine compounding loop (context → propose → HITL → execute → reconcile)
 export * from "./spine/compounding-loop";
@@ -182,3 +183,9 @@ export * from "./domain-roles";
 export * from "./twin-domain-context";
 
 export * from "./personal-continuity";
+
+// Build and deployment markers (ADR-2026-11-26-02)
+export * from "./build-marker";
+
+// Shared Platform Runtime Projection & Marketplace Provenance Contract
+export * from "./platform-runtime";

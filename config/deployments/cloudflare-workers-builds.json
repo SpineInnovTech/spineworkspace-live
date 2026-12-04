@@ -1,67 +1,30 @@
 {
   "schema": "spineworkspace/cloudflare-workers-builds/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
+  "repository": "iworg/spineworkspace-live",
   "nodeVersion": "22",
   "packageManager": "pnpm@10.4.1",
+  "branchPolicy": {
+    "dev": {
+      "environment": "test",
+      "mode": "deploy"
+    },
+    "main": {
+      "environment": "production",
+      "mode": "upload",
+      "notes": "Uploads an inactive candidate version via wrangler versions upload; production activation remains gated by pre-release and smoke verification."
+    }
+  },
   "bindings": [
     {
-      "worker": "gateway-test",
-      "service": "gateway",
+      "worker": "spineworkspace-spine-test",
+      "service": "spine",
       "environment": "test",
       "branch": "dev",
       "rootDirectory": ".",
-      "buildCommand": "bash scripts/cloudflare-workers-build.sh gateway test build",
-      "deployCommand": "bash scripts/cloudflare-workers-build.sh gateway test deploy",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh spine test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh spine test deploy",
       "pathIncludes": [
-        "services/gateway/**",
-        "packages/**",
-        "config/**",
-        "pnpm-lock.yaml",
-        "pnpm-workspace.yaml",
-        "package.json",
-        ".npmrc",
-        ".node-version",
-        "scripts/**",
-        "services/admin/**",
-        "services/billing/**",
-        "services/tenants/**",
-        "services/pipeline/src/canonical/**"
-      ]
-    },
-    {
-      "worker": "spineworkspace-gateway",
-      "service": "gateway",
-      "environment": "prod",
-      "branch": "main",
-      "rootDirectory": ".",
-      "buildCommand": "bash scripts/cloudflare-workers-build.sh gateway prod build",
-      "deployCommand": "bash scripts/cloudflare-workers-build.sh gateway prod upload",
-      "pathIncludes": [
-        "services/gateway/**",
-        "packages/**",
-        "config/**",
-        "pnpm-lock.yaml",
-        "pnpm-workspace.yaml",
-        "package.json",
-        ".npmrc",
-        ".node-version",
-        "scripts/**",
-        "services/admin/**",
-        "services/billing/**",
-        "services/tenants/**",
-        "services/pipeline/src/canonical/**"
-      ]
-    },
-    {
-      "worker": "context-fetch-test",
-      "service": "context-fetch",
-      "environment": "test",
-      "branch": "dev",
-      "rootDirectory": ".",
-      "buildCommand": "bash scripts/cloudflare-workers-build.sh context-fetch test build",
-      "deployCommand": "bash scripts/cloudflare-workers-build.sh context-fetch test deploy",
-      "pathIncludes": [
-        "services/context-fetch/**",
+        "services/spine/**",
         "packages/**",
         "config/**",
         "pnpm-lock.yaml",
@@ -73,15 +36,95 @@
       ]
     },
     {
-      "worker": "spineworkspace-context-fetch",
-      "service": "context-fetch",
+      "worker": "spineworkspace-spine",
+      "service": "spine",
       "environment": "prod",
       "branch": "main",
       "rootDirectory": ".",
-      "buildCommand": "bash scripts/cloudflare-workers-build.sh context-fetch prod build",
-      "deployCommand": "bash scripts/cloudflare-workers-build.sh context-fetch prod upload",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh spine prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh spine prod upload",
       "pathIncludes": [
-        "services/context-fetch/**",
+        "services/spine/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "govern-test",
+      "service": "govern",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh govern test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh govern test deploy",
+      "pathIncludes": [
+        "services/govern/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-govern",
+      "service": "govern",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh govern prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh govern prod upload",
+      "pathIncludes": [
+        "services/govern/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-signals-test",
+      "service": "signals",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh signals test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh signals test deploy",
+      "pathIncludes": [
+        "services/signals/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-signals",
+      "service": "signals",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh signals prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh signals prod upload",
+      "pathIncludes": [
+        "services/signals/**",
         "packages/**",
         "config/**",
         "pnpm-lock.yaml",
@@ -133,6 +176,1014 @@
       ]
     },
     {
+      "worker": "connector-test",
+      "service": "connector",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh connector test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh connector test deploy",
+      "pathIncludes": [
+        "services/connector/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-connector",
+      "service": "connector",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh connector prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh connector prod upload",
+      "pathIncludes": [
+        "services/connector/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "mcp-connector-test",
+      "service": "mcp-connector",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh mcp-connector test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh mcp-connector test deploy",
+      "pathIncludes": [
+        "services/mcp-connector/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-mcp-connector",
+      "service": "mcp-connector",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh mcp-connector prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh mcp-connector prod upload",
+      "pathIncludes": [
+        "services/mcp-connector/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "loader-test",
+      "service": "loader",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh loader test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh loader test deploy",
+      "pathIncludes": [
+        "services/loader/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-loader",
+      "service": "loader",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh loader prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh loader prod upload",
+      "pathIncludes": [
+        "services/loader/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "connector-sync-test",
+      "service": "connector-sync",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh connector-sync test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh connector-sync test deploy",
+      "pathIncludes": [
+        "services/connector-sync/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-connector-sync",
+      "service": "connector-sync",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh connector-sync prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh connector-sync prod upload",
+      "pathIncludes": [
+        "services/connector-sync/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "knowledge-test",
+      "service": "knowledge",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh knowledge test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh knowledge test deploy",
+      "pathIncludes": [
+        "services/knowledge/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-knowledge",
+      "service": "knowledge",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh knowledge prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh knowledge prod upload",
+      "pathIncludes": [
+        "services/knowledge/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "continuity-test",
+      "service": "continuity",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh continuity test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh continuity test deploy",
+      "pathIncludes": [
+        "services/continuity/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-continuity",
+      "service": "continuity",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh continuity prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh continuity prod upload",
+      "pathIncludes": [
+        "services/continuity/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "intelligence-test",
+      "service": "intelligence",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh intelligence test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh intelligence test deploy",
+      "pathIncludes": [
+        "services/intelligence/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-intelligence",
+      "service": "intelligence",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh intelligence prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh intelligence prod upload",
+      "pathIncludes": [
+        "services/intelligence/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "iw-agent-runtime-test",
+      "service": "iw-agent-runtime",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh iw-agent-runtime test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh iw-agent-runtime test deploy",
+      "pathIncludes": [
+        "services/iw-agent-runtime/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-agent-runtime",
+      "service": "iw-agent-runtime",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh iw-agent-runtime prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh iw-agent-runtime prod upload",
+      "pathIncludes": [
+        "services/iw-agent-runtime/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-hermes-test",
+      "service": "hermes",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh hermes test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh hermes test deploy",
+      "pathIncludes": [
+        "services/hermes/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-hermes",
+      "service": "hermes",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh hermes prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh hermes prod upload",
+      "pathIncludes": [
+        "services/hermes/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "workflow-test",
+      "service": "workflow",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh workflow test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh workflow test deploy",
+      "pathIncludes": [
+        "services/workflow/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-workflow",
+      "service": "workflow",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh workflow prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh workflow prod upload",
+      "pathIncludes": [
+        "services/workflow/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-mcp-pool-test",
+      "service": "mcp-pool",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh mcp-pool test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh mcp-pool test deploy",
+      "pathIncludes": [
+        "services/mcp-pool/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-mcp-pool",
+      "service": "mcp-pool",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh mcp-pool prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh mcp-pool prod upload",
+      "pathIncludes": [
+        "services/mcp-pool/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "context-fetch-test",
+      "service": "context-fetch",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh context-fetch test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh context-fetch test deploy",
+      "pathIncludes": [
+        "services/context-fetch/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-context-fetch",
+      "service": "context-fetch",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh context-fetch prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh context-fetch prod upload",
+      "pathIncludes": [
+        "services/context-fetch/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-projection-worker-test",
+      "service": "projection",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh projection test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh projection test deploy",
+      "pathIncludes": [
+        "services/projection/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-projection-worker",
+      "service": "projection",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh projection prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh projection prod upload",
+      "pathIncludes": [
+        "services/projection/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-schema-ai-test",
+      "service": "schema-ai",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh schema-ai test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh schema-ai test deploy",
+      "pathIncludes": [
+        "services/schema-ai/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-schema-ai",
+      "service": "schema-ai",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh schema-ai prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh schema-ai prod upload",
+      "pathIncludes": [
+        "services/schema-ai/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-agent-registry-test",
+      "service": "agent-registry",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh agent-registry test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh agent-registry test deploy",
+      "pathIncludes": [
+        "services/agent-registry/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-agent-registry",
+      "service": "agent-registry",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh agent-registry prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh agent-registry prod upload",
+      "pathIncludes": [
+        "services/agent-registry/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-task-management-test",
+      "service": "task-management",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh task-management test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh task-management test deploy",
+      "pathIncludes": [
+        "services/task-management/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-task-management",
+      "service": "task-management",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh task-management prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh task-management prod upload",
+      "pathIncludes": [
+        "services/task-management/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "webhook-ingress-test",
+      "service": "webhook-ingress",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress test deploy",
+      "pathIncludes": [
+        "services/webhook-ingress/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-webhook-ingress",
+      "service": "webhook-ingress",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh webhook-ingress prod upload",
+      "pathIncludes": [
+        "services/webhook-ingress/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-marketplace-installation-test",
+      "service": "marketplace-installation",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation test deploy",
+      "pathIncludes": [
+        "services/marketplace-installation/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-marketplace-installation",
+      "service": "marketplace-installation",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh marketplace-installation prod upload",
+      "pathIncludes": [
+        "services/marketplace-installation/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-integration-management-mcp-test",
+      "service": "integration-management-mcp",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp test deploy",
+      "pathIncludes": [
+        "services/integration-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-integration-management-mcp",
+      "service": "integration-management-mcp",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh integration-management-mcp prod upload",
+      "pathIncludes": [
+        "services/integration-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-provider-management-mcp-test",
+      "service": "provider-management-mcp",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp test deploy",
+      "pathIncludes": [
+        "services/provider-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-provider-management-mcp",
+      "service": "provider-management-mcp",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh provider-management-mcp prod upload",
+      "pathIncludes": [
+        "services/provider-management-mcp/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "twin-orchestrator-test",
+      "service": "twin-orchestrator",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator test deploy",
+      "pathIncludes": [
+        "services/twin-orchestrator/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-twin-orchestrator",
+      "service": "twin-orchestrator",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh twin-orchestrator prod upload",
+      "pathIncludes": [
+        "services/twin-orchestrator/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spine-mcp-gateway-test",
+      "service": "mcp-gateway",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh mcp-gateway test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh mcp-gateway test deploy",
+      "pathIncludes": [
+        "services/mcp-gateway/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-mcp-gateway",
+      "service": "mcp-gateway",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh mcp-gateway prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh mcp-gateway prod upload",
+      "pathIncludes": [
+        "services/mcp-gateway/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-tenants-test",
+      "service": "tenants",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh tenants test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh tenants test deploy",
+      "pathIncludes": [
+        "services/tenants/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-tenants",
+      "service": "tenants",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh tenants prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh tenants prod upload",
+      "pathIncludes": [
+        "services/tenants/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "gateway-test",
+      "service": "gateway",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh gateway test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh gateway test deploy",
+      "pathIncludes": [
+        "services/gateway/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        "services/admin/**",
+        "services/billing/**",
+        "services/tenants/**",
+        "services/pipeline/src/canonical/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-gateway",
+      "service": "gateway",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh gateway prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh gateway prod upload",
+      "pathIncludes": [
+        "services/gateway/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        "services/admin/**",
+        "services/billing/**",
+        "services/tenants/**",
+        "services/pipeline/src/canonical/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-marketing-test",
+      "service": "marketing",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/marketing build:cf:test",
+      "deployCommand": "pnpm --filter @spineworkspace/marketing exec opennextjs-cloudflare deploy --env test",
+      "pathIncludes": [
+        "apps/marketing/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-marketing",
+      "service": "marketing",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/marketing build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/marketing exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/marketing/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
       "worker": "spineworkspace-web-test",
       "service": "web",
       "environment": "test",
@@ -162,6 +1213,106 @@
       "deployCommand": "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare upload --env prod",
       "pathIncludes": [
         "apps/web/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-admin",
+      "service": "admin",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/admin build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/admin exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/admin/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-agentic-home",
+      "service": "agentic-home",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/agentic-home build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/agentic-home exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/agentic-home/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-fabric",
+      "service": "spine-fabric",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/spine-fabric build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/spine-fabric exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/spine-fabric/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-one-auth",
+      "service": "one-auth",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/one-auth build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/one-auth exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/one-auth/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-docs",
+      "service": "docs",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/docs build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/docs exec opennextjs-cloudflare upload --env prod",
+      "pathIncludes": [
+        "apps/docs/**",
         "packages/**",
         "config/**",
         "pnpm-lock.yaml",

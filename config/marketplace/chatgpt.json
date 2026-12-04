@@ -18,7 +18,7 @@
   "mcp": {
     "transport": "streamable-http",
     "url": "https://mcp.spineworkspace.com/mcp",
-    "tools_manifest": "services/mcp-connector/server.json"
+    "tools_manifest": "services/mcp-connector/tool-manifest.json"
   },
   "entry": {
     "model": "federated_auth_then_workspace",
@@ -99,7 +99,7 @@
     },
     {
       "name": "approve_action",
-      "description": "Approve a prepared action for execution. This is the human approval gate."
+      "description": "Request human review and approval in the Workbench for a prepared action. Consequential actions cannot be autonomously approved over MCP."
     },
     {
       "name": "store_in_spine",

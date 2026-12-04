@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { onboardingEntryDomain } from "@/lib/onboarding/entry-context";
 import { DiscoverOnboarding } from "@/components/onboarding/discover-onboarding";
+import { OnboardingContainer } from "@/components/onboarding/onboarding-container";
 import { onboardingStepForRoute, ONBOARDING_ROUTE_SEGMENTS } from "@/lib/onboarding/routes";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
@@ -56,6 +57,20 @@ export default async function OnboardingStepPage({
         </a>
       </main>
     );
+  const flowMode = Array.isArray(query.flow) ? query.flow[0] : query.flow;
+  if (step !== "welcome" || flowMode === "guided") {
+    return (
+      <OnboardingContainer
+        userId={identity.user.userId}
+        tenantId={identity.user.tenantId ?? ""}
+        initialName={identity.user.name ?? ""}
+        initialEmail={identity.user.email ?? ""}
+        existingTenant={identity.user.tenantId}
+        routeStep={routeStep}
+        nextPath={next}
+      />
+    );
+  }
   // Identity/profile admission stays automatic. New users then see real setup;
   // a saved personal profile alone does not mean sources or data are ready.
   return <DiscoverOnboarding nextPath={next} entryDomain={entryDomain}

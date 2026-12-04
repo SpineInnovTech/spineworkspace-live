@@ -35,7 +35,7 @@ Static references are **not runtime proof**. Conversely, static non-use is **not
 
 ## Preserve-first governance
 
-1. Maintain an explicit top-level baseline in `config/governance/component-value-inventory.json`. As of 2026-11-01, it records **15 apps + 44 services + 60 packages = 119 components**, including the deferred private `apps/vercel-gateway`. Registration preserves source; it does not add a Cloudflare release target. These counts cover primary directories, not every code file.
+1. Maintain an explicit top-level baseline in `config/governance/component-value-inventory.json`. As of 2026-11-26, it records **6 apps + 46 services + 62 packages = 114 components**. Folders retired or archived under the layout plan leave the baseline only with a row in `docs/operations/archived-folders.md`. Registration preserves source; it does not add a Cloudflare release target. These counts cover primary directories, not every code file.
 2. Run `pnpm run audit:component-value`: inspect presence, package dependencies, declared Cloudflare Workers Builds mappings, possible entrypoints and references in the service catalog / wiring backlog. Emit read-only JSON and Markdown under `.tmp/component-value-audit/`.
 3. **Zero unmatched components is not the same as 100% runtime wiring.** The report's `runtimeVerified` and `businessOutcomeVerified` remain false until separately established in authoritative test evidence.
 4. Triage unconnected candidates against `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` and `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`. For each, record purpose, owner, missing graph edge, authority boundary, activation condition, test, and user or platform outcome in the wiring backlog.

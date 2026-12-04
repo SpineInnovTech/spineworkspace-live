@@ -11,10 +11,15 @@
     {
       "name": "web",
       "command": "bash .cursor/cloud-agent-web-dev.sh"
+    },
+    {
+      "name": "platform",
+      "command": "bash .cursor/cloud-agent-platform-dev.sh"
     }
   ],
   "ports": [
     { "name": "web", "port": 3000 },
+    { "name": "platform", "port": 3002 },
     { "name": "gateway", "port": 8786 }
   ]
 }

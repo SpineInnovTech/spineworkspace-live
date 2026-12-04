@@ -48,12 +48,22 @@ service = "spineworkspace-spine"
 binding = "CONTINUITY"
 service = "spineworkspace-continuity"
 
+[[services]]
+binding = "DEPLOYMENT"
+service = "spineworkspace-deployment-mcp"
+
+[[services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
+
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.services]]
 binding = "PROVIDER_MANAGEMENT"
-service = "spineworkspace-provider-management-mcp"
+# Development must never route to production: the dev profile uses the
+# isolated -test worker, as INTEGRATION_MANAGEMENT and TASK_MANAGEMENT do.
+service = "spineworkspace-provider-management-mcp-test"
 
 [[env.dev.services]]
 binding = "TASK_MANAGEMENT"
@@ -70,13 +80,24 @@ service = "spineworkspace-integration-management-mcp-test"
 
 [[env.dev.services]]
 binding = "SPINE"
-service = "spineworkspace-spine"
+# Spine holds tenant business data; dev reads and writes the -test worker only.
+service = "spineworkspace-spine-test"
 
 # Continuity Bridge — canonical 20-tool surface (memory.*, session.*, TOOL group).
 # Locked by decision D-2026-06-06-008; see docs/ip/tech/CONTINUITY_BRIDGE_DEPLOYMENT_STATUS.md §4.
 [[env.dev.services]]
 binding = "CONTINUITY"
-service = "continuity"
+# "continuity" is the retired name (the Gateway dropped it for
+# spineworkspace-continuity). Dev uses the -test continuity worker.
+service = "continuity-test"
+
+[[env.dev.services]]
+binding = "DEPLOYMENT"
+service = "spineworkspace-deployment-mcp"
+
+[[env.dev.services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
 
 # ── Customer Zero (test) profile ──
 # The canonical deploy script (scripts/release/deploy-platform.sh) maps
@@ -113,6 +134,11 @@ service = "spineworkspace-spine-test"
 binding = "CONTINUITY"
 service = "continuity-test"
 
+# Developer-only services are not bound in the customer-zero (test) pool: neither
+# spineworkspace-dev-mcp nor spineworkspace-deployment-mcp has a test-family Worker, so any
+# binding here would point the test pool at the production runtime (Platform Lock isolation).
+# The developer profile uses the production pool, where both bindings remain.
+
 [env.prod]
 name = "spineworkspace-mcp-pool"
 vars = { ENVIRONMENT = "production" }
@@ -140,3 +166,11 @@ service = "spineworkspace-spine"
 [[env.prod.services]]
 binding = "CONTINUITY"
 service = "spineworkspace-continuity"
+
+[[env.prod.services]]
+binding = "DEPLOYMENT"
+service = "spineworkspace-deployment-mcp"
+
+[[env.prod.services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"

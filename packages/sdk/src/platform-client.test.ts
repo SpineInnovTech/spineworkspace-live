@@ -169,4 +169,19 @@ describe("@spineworkspace/sdk public capability client", () => {
       }
     );
   });
+
+  it("reads the published marketplace without a session or browser credentials", async () => {
+    const marketplace = { version: "spine-marketplace.v1", counts: { apps: 191 } };
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ connectors: [], marketplace }), { headers: { "Content-Type": "application/json" } })
+    );
+    const client = createPlatformClient({ baseUrl: "https://gateway.spineworkspace.com", fetch });
+
+    await expect(client.marketplace()).resolves.toEqual(marketplace);
+    expect(fetch).toHaveBeenCalledWith("https://gateway.spineworkspace.com/api/v1/connectors/catalog", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+    });
+  });
 });

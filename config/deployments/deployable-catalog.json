@@ -1,6 +1,6 @@
 {
   "$schema": "spineworkspace/deployable-catalog/v1",
-  "repository": "SpineInnovTech/spineworkspace-live",
+  "repository": "iworg/spineworkspace-live",
   "classes": [
     "product-runtime",
     "domain-app",
@@ -56,80 +56,6 @@
       "notes": "Customer-facing Platform application."
     },
     {
-      "id": "runtime-auth",
-      "source": "apps/auth",
-      "class": "product-runtime",
-      "group": "One Auth Entry",
-      "runtime": "auth",
-      "release": "not-registered",
-      "hosts": [
-        "auth.spineworkspace.com"
-      ],
-      "lifecycle": "gap",
-      "notes": "Sign-in currently runs at app.spineworkspace.com/login; auth. returns 404."
-    },
-    {
-      "id": "runtime-activation",
-      "source": "apps/activation",
-      "class": "product-runtime",
-      "group": "Activation",
-      "runtime": "activation",
-      "release": "not-registered",
-      "hosts": [
-        "activation.spineworkspace.com"
-      ],
-      "lifecycle": "retire-candidate",
-      "notes": "Hostname already served by apps/web."
-    },
-    {
-      "id": "runtime-connector",
-      "source": "apps/connector",
-      "class": "product-runtime",
-      "group": "Connector UI",
-      "runtime": "connector",
-      "release": "not-registered",
-      "hosts": [
-        "connector.spineworkspace.com"
-      ],
-      "lifecycle": "retire-candidate",
-      "notes": "Hostname already served by apps/web."
-    },
-    {
-      "id": "runtime-one-access",
-      "source": "apps/one-access",
-      "class": "product-runtime",
-      "group": "One Access UI",
-      "runtime": "one-access",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Standalone One Access frontend stub; decision pending consolidation with web/platform."
-    },
-    {
-      "id": "runtime-portfolio",
-      "source": "apps/portfolio",
-      "class": "product-runtime",
-      "group": "Portfolio Experience",
-      "runtime": "portfolio",
-      "release": "not-registered",
-      "hosts": [
-        "portfolio.spineworkspace.com"
-      ],
-      "lifecycle": "decision-pending",
-      "notes": "portfolio.spineworkspace.com currently returns 522."
-    },
-    {
-      "id": "runtime-vercel-gateway",
-      "source": "apps/vercel-gateway",
-      "class": "product-runtime",
-      "group": "Gateway Proxy",
-      "runtime": "vercel-gateway",
-      "release": "registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Vercel edge proxy stub registered in deployment ownership."
-    },
-    {
       "id": "domain-executive-strategy",
       "source": "apps/web",
       "class": "domain-app",
@@ -137,10 +63,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "executive.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Executive & Strategy Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (executive.spineworkspace.com). Observed missing in DNS on 2026-12-02. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-sales-pipeline",
@@ -150,10 +76,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "sales.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Sales & Pipeline Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (sales.spineworkspace.com). Observed DNS exists; currently attached to spineworkspace-marketing. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-revenue-operations",
@@ -163,10 +89,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "revops.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Revenue Operations Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (revops.spineworkspace.com). Observed DNS exists; currently attached to spineworkspace-marketing. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-customer-success",
@@ -176,10 +102,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "account-success.spineworkspace.com"
       ],
       "lifecycle": "active",
-      "notes": "Reference domain application; first complete domain app."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (account-success.spineworkspace.com). Observed DNS exists; currently attached to spineworkspace-marketing. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-customer-support",
@@ -189,10 +115,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "support.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Customer Support Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (support.spineworkspace.com). Observed DNS exists; currently attached to spineworkspace-marketing. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-product-adoption",
@@ -202,10 +128,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "product.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Product & Adoption Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (product.spineworkspace.com). Observed missing in DNS; business-intelligence and productengineering hostnames exist instead. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-engineering-delivery",
@@ -215,10 +141,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "engineering.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Engineering & Delivery Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (engineering.spineworkspace.com). Observed missing in DNS; productengineering.spineworkspace.com exists instead. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-finance-billing",
@@ -228,10 +154,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "finance.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Finance & Billing Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (finance.spineworkspace.com). Observed DNS exists; currently attached to spineworkspace-marketing. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-operations-process",
@@ -241,10 +167,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "operations.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Operations & Process Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (operations.spineworkspace.com). Observed missing in DNS; ops.spineworkspace.com exists instead. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-people-talent",
@@ -254,10 +180,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "people.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "People & Talent Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (people.spineworkspace.com). Observed missing in DNS; humanresources.spineworkspace.com exists instead. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-legal-compliance",
@@ -267,10 +193,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "legal.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Legal & Compliance Workbench module; grouped under Operations, People & Compliance pending bundle confirmation."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (legal.spineworkspace.com). Observed DNS exists; currently attached to spineworkspace-marketing. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-marketing-demand",
@@ -280,10 +206,10 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "marketing-workbench.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Marketing & Demand Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (marketing-workbench.spineworkspace.com). Observed missing in DNS; marketing-site and marketing hostnames exist instead. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
       "id": "domain-platform-administration",
@@ -293,34 +219,36 @@
       "runtime": "web",
       "release": "not-registered",
       "hosts": [
-        "app.spineworkspace.com"
+        "platform.spineworkspace.com"
       ],
       "lifecycle": "decision-pending",
-      "notes": "Platform Administration Workbench module inside apps/web."
+      "notes": "Final topology: one Workbench per domain on its own subdomain (platform.spineworkspace.com). Observed DNS exists; attached to spineworkspace-platform. No Workbench application is deployed behind this host yet; see docs/evidence/2026-12-02/domain-workbench-subdomain-reconciliation.md."
     },
     {
-      "id": "operator-platform-console",
-      "source": "apps/platform-console",
+      "id": "operator-admin",
+      "source": "apps/admin",
       "class": "operator-app",
       "group": "Platform Operations",
-      "runtime": "platform-console",
+      "runtime": "admin",
       "release": "not-registered",
       "hosts": [
         "console.spineworkspace.com"
       ],
       "lifecycle": "gap",
-      "notes": "Internal operator console; console.spineworkspace.com currently lacks DNS record."
+      "notes": "Internal operator admin console; console.spineworkspace.com currently lacks DNS record."
     },
     {
-      "id": "operator-one-access-console",
-      "source": "apps/one-access-console",
-      "class": "operator-app",
-      "group": "Access Operations",
-      "runtime": "one-access-console",
+      "id": "runtime-agentic-home",
+      "source": "apps/agentic-home",
+      "class": "product-runtime",
+      "group": "Agentic Home",
+      "runtime": "agentic-home",
       "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "One Access operator console stub."
+      "hosts": [
+        "ai.spineworkspace.com"
+      ],
+      "lifecycle": "gap",
+      "notes": "Agentic AI Workspace (ADR-2026-11-26-05): Twin, agents, tools, skills, workflows and memory. Established before its surfaces move from apps/web; ai.spineworkspace.com has no route and the app has no One Auth session yet."
     },
     {
       "id": "public-marketing",
@@ -362,28 +290,6 @@
       ],
       "lifecycle": "active",
       "notes": "External repository spinemarketing; Cloudflare deploy pending."
-    },
-    {
-      "id": "client-desktop",
-      "source": "apps/desktop",
-      "class": "client-app",
-      "group": "Desktop Client",
-      "runtime": "desktop",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Electron desktop wrapper stub."
-    },
-    {
-      "id": "client-mobile",
-      "source": "apps/mobile",
-      "class": "client-app",
-      "group": "Mobile Client",
-      "runtime": "mobile",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Expo mobile wrapper stub."
     },
     {
       "id": "paired-platform-spine",
@@ -508,12 +414,12 @@
       "class": "platform-service",
       "group": "Spine Fabric / Gateway",
       "runtime": "projection",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Domain projection compiler and view builder."
+      "lifecycle": "active",
+      "notes": "Domain projection compiler, invalidation state, and authoritative Context Bundle assembler."
     },
     {
       "id": "service-core-engine",
@@ -573,11 +479,11 @@
       "class": "platform-service",
       "group": "One Auth / One Access",
       "runtime": "provider-management-mcp",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "MCP interface for identity provider management."
     },
     {
@@ -625,11 +531,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "integration-management-mcp",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Integration Manager MCP endpoint."
     },
     {
@@ -638,11 +544,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "marketplace-installation",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Handles Marketplace app activations and bindings."
     },
     {
@@ -651,11 +557,11 @@
       "class": "platform-service",
       "group": "Integration Manager",
       "runtime": "webhook-ingress",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
+      "lifecycle": "active",
       "notes": "Inbound webhook gateway for third-party events."
     },
     {
@@ -709,6 +615,19 @@
       ],
       "lifecycle": "decision-pending",
       "notes": "MCP server exposing deployment operations."
+    },
+    {
+      "id": "service-dev-mcp",
+      "source": "services/dev-mcp",
+      "class": "platform-service",
+      "group": "Spine Network MCP",
+      "runtime": "dev-mcp",
+      "release": "not-registered",
+      "hosts": [
+        "dev-mcp.spineworkspace.com"
+      ],
+      "lifecycle": "live-unmanaged",
+      "notes": "Verified 2026-12-02 against the Cloudflare API: deployed as `spineworkspace-dev-mcp` (last modified 2026-11-28). Not a release unit; its runner is unprovisioned. Decision pending: register it as a dev-tool release unit or retire it."
     },
     {
       "id": "service-govern",
@@ -820,12 +739,12 @@
       "class": "platform-service",
       "group": "Automation / Pipelines",
       "runtime": "task-management",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Task creation, assignment, and status updates."
+      "lifecycle": "active",
+      "notes": "Task creation, assignment, scheduling, and status updates."
     },
     {
       "id": "service-normalizer",
@@ -851,7 +770,7 @@
         "watcher.spineworkspace.com"
       ],
       "lifecycle": "live-unmanaged",
-      "notes": "Runs live at watcher.spineworkspace.com outside official release process."
+      "notes": "Verified 2026-12-02: one logical service, two environment deployments from services/folder-watcher/wrangler.toml - folder-watcher-prod (2026-10-23T02:49:30) and the unqualified spineworkspace-folder-watcher (02:54:57), identical bindings, no routes. Both produce to the production pipeline-process queue; isolation defect recorded in docs/evidence/2026-12-02/folder-watcher-deployment-identity.md. Canonical owner: services/folder-watcher."
     },
     {
       "id": "service-intelligence",
@@ -898,12 +817,12 @@
       "class": "platform-service",
       "group": "Intelligence & models",
       "runtime": "schema-ai",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "AI-assisted schema mapping service."
+      "lifecycle": "active",
+      "notes": "Workspace versioned schema authority and AI-assisted schema adaptation service."
     },
     {
       "id": "service-iw-agent-runtime",
@@ -924,12 +843,12 @@
       "class": "platform-service",
       "group": "Agents & Twin",
       "runtime": "twin-orchestrator",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "twin.spineworkspace.com"
       ],
-      "lifecycle": "live-unmanaged",
-      "notes": "Live unmanaged deployment at twin.spineworkspace.com."
+      "lifecycle": "active",
+      "notes": "Cognitive Twin orchestration runtime registered in governed release pipeline."
     },
     {
       "id": "service-agent-registry",
@@ -937,12 +856,12 @@
       "class": "platform-service",
       "group": "Agents & Twin",
       "runtime": "agent-registry",
-      "release": "not-registered",
+      "release": "registered",
       "hosts": [
         "internal"
       ],
-      "lifecycle": "decision-pending",
-      "notes": "Registry for role definitions and agent skills."
+      "lifecycle": "active",
+      "notes": "Tenant-scoped registry for agent role definitions and skills."
     },
     {
       "id": "service-admin",
@@ -955,7 +874,7 @@
         "admin.spineworkspace.com"
       ],
       "lifecycle": "live-unmanaged",
-      "notes": "Live unmanaged deployment at admin.spineworkspace.com."
+      "notes": "Verified 2026-12-02: deployed as `spineworkspace-admin` (last modified 2026-10-23). Administration perimeter owner to confirm before it becomes a release unit."
     },
     {
       "id": "service-billing",
@@ -1019,17 +938,6 @@
       "notes": "Local development harness for macOS."
     },
     {
-      "id": "tooling-mcp-servers",
-      "source": "apps/mcp-servers",
-      "class": "tooling",
-      "group": "MCP Servers",
-      "runtime": "none",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Bundled MCP server packages."
-    },
-    {
       "id": "tooling-pkg-api",
       "source": "packages/api",
       "class": "tooling",
@@ -1052,15 +960,158 @@
       "notes": "Carries independent Worker configuration; decision-pending."
     },
     {
-      "id": "tooling-pkg-mcp-tool-connector",
-      "source": "packages/spineworkspace-mcp-tool-connector",
+      "id": "app-activation",
+      "source": "apps/activation",
+      "class": "product-runtime",
+      "group": "Identity",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Next application (156 files) with no package.json; purpose not established from code alone. Candidate: activation surface for One Auth onboarding. Owner and deploy target to confirm."
+    },
+    {
+      "id": "app-auth",
+      "source": "apps/auth",
+      "class": "product-runtime",
+      "group": "Identity",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Next application (166 files) with no package.json. Candidate: One Auth sign-in surface. Canonical identity remains One Auth/Neon Auth."
+    },
+    {
+      "id": "app-connector",
+      "source": "apps/connector",
+      "class": "product-runtime",
+      "group": "Integrations",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Next application (221 files) with no package.json. Candidate: connector/activation front end. Does not replace services/connector."
+    },
+    {
+      "id": "app-desktop",
+      "source": "apps/desktop",
       "class": "tooling",
-      "group": "Package Tooling",
+      "group": "Tooling Applications",
       "runtime": "none",
       "release": "not-registered",
       "hosts": [],
-      "lifecycle": "decision-pending",
-      "notes": "Carries independent Worker configuration; decision-pending."
+      "lifecycle": "gap",
+      "notes": "Only a dist/ directory and node_modules; no source. Treat as an artifact, not an application, until a build entry point appears."
+    },
+    {
+      "id": "app-mcp-servers",
+      "source": "apps/mcp-servers",
+      "class": "tooling",
+      "group": "Tooling Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Empty apart from node_modules. No source, no owner. MCP servers live under services/mcp-*."
+    },
+    {
+      "id": "app-mobile",
+      "source": "apps/mobile",
+      "class": "tooling",
+      "group": "Tooling Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Empty apart from node_modules. No mobile implementation exists in this repository."
+    },
+    {
+      "id": "app-one-access",
+      "source": "apps/one-access",
+      "class": "product-runtime",
+      "group": "Identity",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Next application (155 files) with no package.json. Candidate: One Access console for roles and grants."
+    },
+    {
+      "id": "app-one-access-console",
+      "source": "apps/one-access-console",
+      "class": "product-runtime",
+      "group": "Identity",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Next application (204 files) with no package.json; overlaps app-one-access. Decide which is canonical before either is released."
+    },
+    {
+      "id": "app-platform-console",
+      "source": "apps/platform-console",
+      "class": "product-runtime",
+      "group": "Customer Platform",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Next application (261 files) with no package.json; overlaps apps/platform, which serves platform.spineworkspace.com. Evaluate as a source of reusable UI before treating it as a separate deployment."
+    },
+    {
+      "id": "app-portfolio",
+      "source": "apps/portfolio",
+      "class": "public-site",
+      "group": "Marketing",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Next application (183 files) with no package.json. Candidate: portfolio/marketing site; apps/marketing is the canonical public site today."
+    },
+    {
+      "id": "app-spine-fabric",
+      "source": "apps/spine-fabric",
+      "class": "product-runtime",
+      "group": "Customer Platform",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Spine Fabric (ADR-2026-12-02-02): Fabric Home plus 27 module routes on the shared shell, all signed-out until One Auth lands. Not deployed; Console redirects (plan 6c) wait for a live host."
+    },
+    {
+      "id": "app-vercel-connect",
+      "source": "apps/vercel-connect",
+      "class": "tooling",
+      "group": "Tooling Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Empty apart from node_modules. Vercel connectivity is configured through the deployment provider, not an app."
+    },
+    {
+      "id": "app-vercel-gateway",
+      "source": "apps/vercel-gateway",
+      "class": "tooling",
+      "group": "Tooling Applications",
+      "runtime": "none",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "Empty apart from node_modules. No implementation; do not treat as a runtime."
+    },
+    {
+      "id": "app-workbench",
+      "source": "apps/workbench",
+      "class": "product-runtime",
+      "group": "Domain Workbenches",
+      "runtime": "next",
+      "release": "not-registered",
+      "hosts": [],
+      "lifecycle": "gap",
+      "notes": "One Workbench runtime for the 13 domain Workbenches: the request host selects the domain (apps/workbench/src/lib/domains.ts), and an unmapped host renders the unknown-domain state instead of another domain's data. Built and tested; not deployed, and no hostname is attached until its domain is approved."
     }
   ]
 }

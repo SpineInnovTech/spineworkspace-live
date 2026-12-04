@@ -89,7 +89,10 @@ docs/archive/
 !.cursor/cloud-agent-install.sh
 !.cursor/cloud-agent-start.sh
 !.cursor/cloud-agent-web-dev.sh
+!.cursor/cloud-agent-platform-dev.sh
 !.cursor/mock-gateway.mjs
+!.cursor/mock-platform-console.mjs
+!.cursor/mock-platform-console.test.mjs
 !.cursor/agentic-bindings.json
 !.cursor/MCP_TROUBLESHOOTING.md
 !.cursor/mcp.json
@@ -161,7 +164,6 @@ apps/marketing-sites/
 
 # Build artifacts
 releases/
-!apps/platform/app/(control)/control/releases/
 .gstack/
 
 # AI Runtime State — NEVER commit

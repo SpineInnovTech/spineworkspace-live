@@ -1,0 +1,35 @@
+{
+  "manifestVersion": "spineworkspace-frontend-environment.v1",
+  "recorded": "2026-11-27",
+  "experience": "Full Platform Wireframe (Platform Console, Agentic Home, Admin + Monitor, Marketing)",
+  "tool": "figma-make",
+  "project": {
+    "name": "Platform-ui-wireframe",
+    "stack": "Next.js 16.4.2, React 19, Tailwind CSS v4, @spineworkspace/design-system",
+    "note": "Authoritative Figma wireframe source for Full Platform UI components wired to spineworkspace-live via the Unified MCP Registry."
+  },
+  "repository": {
+    "github": "NirmalPrinceJ/Platform-ui-wireframe",
+    "branch": "main",
+    "note": "Maps Figma wireframe components to registered capability IDs in SpineInnovTech/spineworkspace-live (apps/platform, apps/agentic-home, apps/admin, apps/marketing)."
+  },
+  "surfaceMapping": {
+    "PlatformOverview, IntegrationManager, ConnectorMarketplace, ManagedConnectors, ActivationHub, ConfigurationManager, CapabilityManager, McpMarketplace, McpManagementConsole, SpineTools, PluginMarketplace, SpineFabricConsole, MemoryConsole, ContinuityBridge, PipelineOperations, ApprovalGate, SecretKeyConsole, AdminConsole, SettingsConsole": "apps/platform",
+    "TwinWorkbench, RoleAwareTwinWorkbench, AiStudio, AgentTasks, DeveloperStudio": "apps/agentic-home",
+    "consoleExperienceGroups, OneAccessConsole, ApiRuntime, FunctionalBlueprint": "apps/admin (including apps/admin/monitor)",
+    "LandingPage, EntryExperience": "apps/marketing & apps/web",
+    "DocsSite": "apps/docs"
+  },
+  "platform": {
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "platformContract": "spineworkspace-platform-contract.v2",
+    "pairingProfile": "spineworkspace-frontend-pairing.v1",
+    "capabilityResolution": "unified-mcp-registry",
+    "identityHandoff": "one-auth-session",
+    "browserCallsGateway": false
+  },
+  "localDataStores": {
+    "payloadCollections": "excluded-from-monorepo",
+    "disposition": "Wireframe Payload collections, sample-spine.ts, and test-identities.ts are strictly excluded. All runtime state routes through Unified MCP Registry -> SpineWorkspace SDK -> Gateway."
+  }
+}

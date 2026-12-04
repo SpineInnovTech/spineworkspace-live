@@ -4,7 +4,7 @@
 # SpineWorkspace Secrets Manager
 # 
 # Centralized secret distribution CLI
-# Distributes secrets from infrastructure/secrets/registry.yaml to:
+# Distributes secrets from infra/secrets/registry.yaml to:
 #  - Cloudflare Workers (wrangler .dev.vars and Secrets Store)
 #  - Local development (.env.local)
 #  - External tools via Secrets API
@@ -18,10 +18,10 @@
 
 set -euo pipefail
 
-REGISTRY_FILE="infrastructure/secrets/registry.yaml"
-AUDIT_LOG="infrastructure/secrets/.audit.log"
+REGISTRY_FILE="infra/secrets/registry.yaml"
+AUDIT_LOG="infra/secrets/.audit.log"
 ENV_LOCAL=".env.local"
-ENV_TEMPLATE="infrastructure/config/.env.template"
+ENV_TEMPLATE="infra/config/.env.template"
 
 # Color output
 RED='\033[0;31m'

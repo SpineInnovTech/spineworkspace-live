@@ -20,6 +20,7 @@ import { managedProviderConfigurations, type ManagedProviderRuntime } from "./ma
 import { resolveSpineSchema, type Identity } from "./spine-schema";
 // Import real connector catalog from workspace package (browser-safe scoped exports already defined)
 import { CONNECTOR_CATALOG, getSerializableCatalog } from "@spineworkspace/connectors/catalog";
+import { buildMarketplace } from "@spineworkspace/connectors/marketplace";
 import {
   ACCELERATOR_CATALOG,
   MCP_SERVERS,
@@ -1657,6 +1658,14 @@ export async function getConnectorCatalog(
       description: t.description,
       required_connector_ids: t.required_connector_ids,
     })),
+    // Published marketplace, external and internal (ADR-2026-11-25-02); additive within v1.
+    marketplace: buildMarketplace({
+      spineNetwork: publishedNetwork
+        ? { id: publishedNetwork.id, name: publishedNetwork.name, description: publishedNetwork.description, endpoint: spineNetworkMcpEndpoint(env) }
+        : null,
+      accelerators: ACCELERATOR_CATALOG,
+      mcpTools: MCP_TOOLS,
+    }),
   });
 }
 

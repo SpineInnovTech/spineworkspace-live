@@ -9,14 +9,21 @@ const actor = {
   via: "session",
 };
 
-const { resolveActor, getGatewaySessionCredential, gatewayBase } = vi.hoisted(() => ({
-  resolveActor: vi.fn(),
-  getGatewaySessionCredential: vi.fn(),
-  gatewayBase: vi.fn(),
-}));
+const { resolveActor, getGatewaySessionCredential, gatewayBase, changeAuthorityRequired } =
+  vi.hoisted(() => ({
+    resolveActor: vi.fn(),
+    getGatewaySessionCredential: vi.fn(),
+    gatewayBase: vi.fn(),
+    changeAuthorityRequired: vi.fn(),
+  }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
+vi.mock("@/lib/server/session", () => ({
+  resolveActor,
+  getGatewaySessionCredential,
+  changeAuthorityRequired,
+  CHANGE_AUTHORITY_MESSAGE: "Requires an organization owner or admin",
+}));
 vi.mock("@/lib/server/board/upstream", () => ({ gatewayBase }));
 
 import { POST } from "./route";
@@ -40,8 +47,10 @@ describe("Nango Connect session boundary", () => {
     resolveActor.mockReset();
     getGatewaySessionCredential.mockReset();
     gatewayBase.mockReset();
+    changeAuthorityRequired.mockReset();
     gatewayBase.mockReturnValue("https://gateway.test");
     getGatewaySessionCredential.mockResolvedValue("gateway-verified-session");
+    changeAuthorityRequired.mockResolvedValue(false);
   });
 
   it("refuses an unverified browser tenant before calling Gateway", async () => {

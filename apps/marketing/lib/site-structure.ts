@@ -24,18 +24,6 @@ export type NavGroup = { label: string; href?: string; children?: NavChild[] };
  */
 export const SITE_NAV: NavGroup[] = [
   {
-    label: "Product",
-    href: "/product",
-    children: [
-      { label: "Human Workbench", href: "/platform/workbench" },
-      { label: "Twin Workbench", href: "/platform/twin" },
-      { label: "Business Context", href: "/features#business-context" },
-      { label: "Application Mode", href: "/platform/workbench#application-mode" },
-      { label: "Canvas Mode", href: "/platform/workbench#canvas-mode" },
-      { label: "Approvals and Governance", href: "/security" },
-    ],
-  },
-  {
     label: "Platform",
     href: "/platform",
     children: [
@@ -49,6 +37,18 @@ export const SITE_NAV: NavGroup[] = [
       { label: "Activation Hub", href: "/platform/runtime#activation" },
       { label: "Agentic Memory", href: "/platform/fabric#memory" },
       { label: "Governance and Observability", href: "/security" },
+    ],
+  },
+  {
+    label: "Workbenches",
+    href: "/product",
+    children: [
+      { label: "Human Workbench", href: "/platform/workbench" },
+      { label: "Twin Workbench", href: "/platform/twin" },
+      { label: "Business Context", href: "/features#business-context" },
+      { label: "Application Mode", href: "/platform/workbench#application-mode" },
+      { label: "Canvas Mode", href: "/platform/workbench#canvas-mode" },
+      { label: "Approvals and Governance", href: "/security" },
     ],
   },
   {
@@ -76,8 +76,8 @@ export const SOLUTIONS_MENU_SUPPORTING =
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [
-  { label: "Product", href: "/product" },
   { label: "Platform", href: "/platform" },
+  { label: "Workbenches", href: "/product" },
   { label: "Solutions", href: "/solutions" },
   { label: "Integrations", href: "/connections" },
   { label: "Resources", href: "/insights" },

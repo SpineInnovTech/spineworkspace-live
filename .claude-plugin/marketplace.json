@@ -1,0 +1,43 @@
+{
+  "name": "spine-network",
+  "owner": {
+    "name": "Spine InnovTech"
+  },
+  "metadata": {
+    "description": "Core Spine Network MCP bootstrap and SpineWorkspace multi-host agent skills.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "spine-network",
+      "source": "./skills/spine-network",
+      "skills": "./",
+      "description": "Bootstrap Spine Network MCP (https://mcp.spineworkspace.com/mcp), OAuth protected-resource discovery, and host registration."
+    },
+    {
+      "name": "iw-continuity",
+      "source": "./plugins/iw-continuity",
+      "description": "One memory and one always-on agent across every Claude app: Supermemory continuity and a gateway to the founder's Hermes agent.",
+      "version": "0.1.1",
+      "category": "productivity",
+      "keywords": [
+        "continuity",
+        "memory",
+        "hermes"
+      ]
+    },
+    {
+      "name": "iw-fallback",
+      "source": "./plugins/iw-fallback",
+      "description": "Run Claude Code on OpenRouter model routing instead of Claude models, for any session or after Claude's usage limit; the model is your choice.",
+      "version": "0.1.1",
+      "category": "productivity",
+      "keywords": [
+        "openrouter",
+        "fallback",
+        "usage-limit",
+        "session"
+      ]
+    }
+  ]
+}

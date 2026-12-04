@@ -1,4 +1,6 @@
 import { handlePersonalContinuityGateway } from "./personal-continuity";
+import { handlePlatformClosureRoute } from "./platform-closure-routes";
+import { readBuildMarker, type BuildMarkerEnv } from "@spineworkspace/contracts";
 import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
  * SpineWorkspace Gateway - Single Entry Point (KT Note §5.2)
@@ -161,12 +163,20 @@ import { handleContextGraphGateway } from "./context-graph";
 import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
+import { handleMcpRegistryManagement } from "./mcp-pool-management";
 import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
 import { handlePersonalActivation } from "./personal-activation";
 import { handleInvitationEntry } from "./invitation-entry";
 import { handleMembershipRecoveryEntry } from "./membership-recovery-entry";
 import { handleAccessGrantsGateway } from "./access-grants";
+import {
+  deriveHandoffCredential,
+  handleHandoffIssue,
+  handleHandoffRedeem,
+  handoffAudiences,
+} from "./auth-handoff";
+import { d1HandoffStore } from "@spineworkspace/session";
 import { handleApiKeysGateway, handleApiKeyAccessGateway } from "./api-keys";
 import { handleRegistryConsoleGateway } from "./registry-console";
 import { handleDomainRolesGateway } from "./domain-roles";
@@ -231,12 +241,15 @@ export interface Env {
   SPINE?: Fetcher;
   MCP_POOL?: Fetcher;
   /**
-   * Opt-in shared secret for the MCP Pool's bearer guard. When set, the
-   * /api/v1/mcp-pool proxy forwards `Authorization: Bearer <key>` to the Pool;
-   * when unset, no header is sent and the Pool's guard (if active) would 401.
+   * Opt-in shared secret for the MCP Pool / Registry bearer guard.
    * Provisioned via `wrangler secret put MCP_POOL_API_KEY`.
    */
   MCP_POOL_API_KEY?: string;
+  /** Isolated engineering Dev MCP worker (`services/dev-mcp`). */
+  DEV_MCP?: Fetcher;
+  DEV_MCP_INGRESS_SECRET?: string;
+  PLATFORM_OPERATOR_TENANT_ID?: string;
+  DEV_ALLOWED_TENANTS?: string;
   /**
    * MarketplaceInstallation state machine. Owns the governed onboarding
    * sequence for every entry channel:
@@ -380,6 +393,13 @@ export interface Env {
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
   /** Clerk secret key for server-side session validation. */
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
+  /** Clerk JWT verification SPKI public key, issuer, JWKS URL, API URL, and authorized parties. */
+  CLERK_JWT_KEY?: string | { get(): Promise<string> };
+  CLERK_ISSUER?: string;
+  CLERK_API_URL?: string;
+  CLERK_JWKS_URL?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
   /** Hyperdrive pool to the Neon Business Context Spine (TCP Postgres). */
   HYPERDRIVE?: Hyperdrive;
   CANONICAL_REGISTRATION_TARGET?: string;
@@ -518,7 +538,6 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/loader", "CONNECTOR"],
   ["/api/v1/pipeline", "PIPELINE"],
   ["/api/v1/spine", "SPINE"],
-  ["/api/v1/mcp-pool", "MCP_POOL"],
   ["/api/v1/intelligence", "INTELLIGENCE"],
   ["/api/v1/cognitive/spine", "PIPELINE"],
   ["/api/v1/cognitive/entity360", "PIPELINE"],
@@ -888,13 +907,6 @@ async function routeRequest(
       if (target === "HERMES") {
         const secret = await resolveSecretString(env.SERVICE_SECRET);
         if (secret) reqHeaders.set("x-service-secret", secret);
-      }
-      // Opt-in MCP Pool bearer forwarding: the Pool's API-key guard is dormant
-      // unless MCP_POOL_API_KEY is provisioned on it, and this header is only
-      // sent when the same secret is provisioned here. Never forward the pool
-      // secret to any other target.
-      if (target === "MCP_POOL" && env.MCP_POOL_API_KEY) {
-        reqHeaders.set("Authorization", `Bearer ${env.MCP_POOL_API_KEY}`);
       }
       const traceCtx = resolveMultiTenantTraceContext({
         headers: reqHeaders,
@@ -2181,7 +2193,7 @@ const handler = {
 
     // Health check
     if (url.pathname === "/health") {
-      return new Response(JSON.stringify({ status: "ok", service: "gateway", ts: Date.now() }), {
+      return new Response(JSON.stringify({ status: "ok", service: "gateway", ts: Date.now(), build: readBuildMarker(env as unknown as BuildMarkerEnv) }), {
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
@@ -2204,8 +2216,6 @@ const handler = {
         { name: "bff", binding: "BFF", fetcher: env.BFF },
         { name: "webhook-ingress", binding: "WEBHOOK_INGRESS", fetcher: env.WEBHOOK_INGRESS },
         { name: "folder-watcher", binding: "FOLDER_WATCHER", fetcher: env.FOLDER_WATCHER },
-
-        { name: "hub-controller", binding: "HUB_CONTROLLER", fetcher: env.HUB_CONTROLLER },
       ];
 
       const results = await Promise.all(
@@ -2371,6 +2381,7 @@ const handler = {
 
       return new Response(
         JSON.stringify({
+          contract: "capability-fabric.list",
           tier,
           capabilities: available.map((c: any) => ({
             name: c.name,
@@ -2387,6 +2398,36 @@ const handler = {
         }
       );
     }
+
+    const platformClosureResponse = await handlePlatformClosureRoute({
+      request,
+      pathname: url.pathname,
+      env,
+      corsOrigin,
+      resolveAuthority: async () => {
+        const authority = await resolveRequestAuthority(request, env);
+        if (!authority.ok) {
+          return { ok: false, response: authorityDenialResponse(authority, corsOrigin) };
+        }
+        return {
+          ok: true,
+          authority: {
+            tenantId: authority.tenantId as string,
+            userId: authority.userId,
+            // AuthorityOk carries no workspace, and `resolveWorkspaceScope`
+            // is declared much later in this handler: calling it here would be
+            // a temporal-dead-zone failure. Derive the tenant's primary
+            // workspace instead, which is the same rule used below.
+            workspaceId:
+              authority.tenantId && env.DB
+                ? ((await findTenantPrimaryWorkspaceId(env.DB, authority.tenantId)) ?? undefined)
+                : undefined,
+            role: authority.role,
+          },
+        };
+      },
+    });
+    if (platformClosureResponse) return platformClosureResponse;
 
     // LEGACY INTROSPECTION — not a canonical capability path.
     //
@@ -2650,6 +2691,30 @@ const handler = {
         authHeader = `Bearer ${tokenParam}`;
       }
     }
+    const isRetiredLegacyAuthPath =
+      path === "/api/auth/register" ||
+      path === "/api/auth/login" ||
+      path === "/api/auth/register/" ||
+      path === "/api/auth/login/" ||
+      path === "/api/auth/me";
+
+    if (isRetiredLegacyAuthPath) {
+      if (request.method === "OPTIONS") {
+        return corsPreflight(request, allowedOrigins, { credentials: true });
+      }
+      return withAllowlistedCors(
+        new Response(
+          JSON.stringify({
+            error: "legacy_auth_retired",
+            message: "Legacy Hub Controller auth routes are retired. Use Neon Auth / One Auth at /api/v1/auth/*.",
+          }),
+          { status: 410, headers: { "Content-Type": "application/json" } }
+        ),
+        request,
+        allowedOrigins
+      );
+    }
+
     const isAuthApiPath =
       path === "/api/v1/auth/signup" ||
       path === "/api/v1/auth/login" ||
@@ -2657,11 +2722,6 @@ const handler = {
       path === "/api/v1/auth/login/" ||
       path === "/api/v1/auth/me" ||
       path === "/api/v1/auth/update" ||
-      path === "/api/auth/register" ||
-      path === "/api/auth/login" ||
-      path === "/api/auth/register/" ||
-      path === "/api/auth/login/" ||
-      path === "/api/auth/me" ||
       // Social OAuth (Google/GitHub) start + callback — public browser navigations.
       /^\/api\/v1\/auth\/oauth\/(google|github)\/(start|callback)$/.test(path);
     const isPublicAuthRoute =
@@ -3536,6 +3596,49 @@ const handler = {
       );
     }
 
+    // Cross-application handoff: issue a reference for a destination, or redeem one.
+    // The credential digest is derived from the credential this request carried;
+    // nothing in the body can supply or override it.
+    if (
+      (url.pathname === "/api/v1/auth/handoff/issue" ||
+        url.pathname === "/api/v1/auth/handoff/redeem") &&
+      request.method === "POST"
+    ) {
+      const handoffHeaders = {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": corsOrigin,
+      };
+      const fail = (error: string, status: number) =>
+        new Response(JSON.stringify({ error }), { status, headers: handoffHeaders });
+      if (!env.DB) return fail("handoff_store_unavailable", 503);
+      if (!tenantId) return fail("tenant_required", 409);
+      if ((profile?.role || "").toLowerCase() === "host") return fail("human_session_required", 403);
+      const handoffCredential = await deriveHandoffCredential(request);
+      if (!handoffCredential) return fail("handoff_credential_required", 400);
+      const handoffWorkspaceId = await resolveWorkspaceScope();
+      if (!handoffWorkspaceId) return workspaceUnresolvedResponse();
+      const handoffActor = {
+        actorId: user.id,
+        tenantId,
+        workspaceId: handoffWorkspaceId,
+        role: profile?.role || "member",
+      };
+      const handoffDeps = {
+        store: d1HandoffStore(env.DB),
+        allowedAudiences: handoffAudiences(env as { ENVIRONMENT?: string; HANDOFF_AUDIENCES?: string }),
+        // The Gateway has already verified this request; redeem re-checks that the
+        // actor still holds a usable membership rather than trusting the reference.
+        verifyActor: async () => handoffActor,
+      };
+      // The handlers' own replies carry no CORS headers; an allowlisted frontend calling across origins must be able
+      // to read them (issuance returns the reference, and redemption consumes it before the reply is read).
+      const handoffResponse = url.pathname.endsWith("/issue")
+        ? await handleHandoffIssue(request, handoffActor, handoffCredential, handoffDeps)
+        : await handleHandoffRedeem(request, handoffCredential, handoffDeps);
+      return withAllowlistedCors(handoffResponse, request, allowedOrigins);
+    }
+
     if (path === "/api/v1/connectors/catalog" && request.method === "GET" && url.searchParams.get("view") === "marketplace") {
       const catalogResponse = await getConnectorCatalog(env as Env & { DB: D1Database }, undefined, {
         marketplace: true,
@@ -3698,6 +3801,31 @@ const handler = {
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
       }, { pipeline: env.PIPELINE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
       return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (
+      path === "/api/v1/mcp-registry" ||
+      path.startsWith("/api/v1/mcp-registry/") ||
+      path === "/api/v1/mcp-pool" ||
+      path.startsWith("/api/v1/mcp-pool/") ||
+      path === "/api/v1/dev-mcp" ||
+      path.startsWith("/api/v1/dev-mcp/")
+    ) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleMcpRegistryManagement(
+        request,
+        {
+          tenantId,
+          workspaceId,
+          actorId: user.id,
+          membershipRole: profile?.role || "member",
+          productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+          hostAdapter: resolvedHostAdapter ?? null,
+        },
+        env
+      );
+      if (result) return withAllowlistedCors(result, request, allowedOrigins);
     }
 
     if (path === "/api/v1/mcp-inventory" || path.startsWith("/api/v1/mcp-inventory/")) {

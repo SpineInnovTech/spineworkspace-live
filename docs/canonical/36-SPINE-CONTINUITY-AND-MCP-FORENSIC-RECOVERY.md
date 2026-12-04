@@ -196,7 +196,7 @@ sequenceDiagram
 ```
 
 ### Verification & Conformance Evidence
-1. **Scripted Verification Battery (`scripts/verify-cross-host-continuity-transaction.mjs`):**
+1. **Scripted Verification Battery (`scripts/smoke/verify-cross-host-continuity-transaction.mjs`):**
    - 9 of 9 steps PASS against deployed Neon Postgres, remote D1, deployed MCP, and live GitHub REST API.
    - Proof: [`docs/evidence/2026-10-16/cross-host-continuity/README.md`](file:///Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-16/cross-host-continuity/README.md).
 2. **Tool Registry Parity:**

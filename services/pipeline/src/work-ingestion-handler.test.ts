@@ -41,7 +41,7 @@ vi.mock("@neondatabase/serverless", () => ({
     const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
       const sql = strings.join("?").replace(/\s+/g, " ").trim();
       sqlCalls.push(sql);
-      if (sql.includes("INSERT INTO spine.work_records")) {
+      if (sql.includes("INSERT INTO spine.work_records") || sql.includes("INSERT INTO spine.decision_records")) {
         workFence = {
           write_revision: Number(values.at(-2)),
           write_intent_id: values.at(-1) as string | null,
@@ -260,6 +260,60 @@ describe("Pipeline handler: Work promotion (G-20)", () => {
         work: { work_id: "w1", work_type: "task", title: "t" },
       }),
     });
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(401);
+  });
+
+  it("POST /v1/spine/decision writes spine.decision_records via DecisionCanonicalWriter with tenant isolation", async () => {
+    const req = new Request("http://pipeline/api/v1/pipeline/v1/spine/decision", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        decision_id: "gdc_canonical_001",
+        tenant_id: "spoofed-tenant",
+        title: "governance_decision",
+        question: "xpl_001",
+        decision: "approved",
+        rationale: "human_approval",
+        decided_by: "user-1",
+        authority_basis: "policy-v1",
+        decided_at: "2026-11-24T00:00:00.000Z",
+        status: "approved",
+        metadata: { planHash: "hash-1" },
+      }),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      success?: boolean;
+      record_type?: string;
+      decision_id?: string;
+    };
+    expect(body.success).toBe(true);
+    expect(body.record_type).toBe("decision");
+    expect(body.decision_id).toBe("gdc_canonical_001");
+    expect(sqlCalls.some((q) => q.includes("INSERT INTO spine.decision_records"))).toBe(true);
+    expect(sqlCalls.some((q) => q.includes("write_revision"))).toBe(true);
+  });
+
+  it("POST /v1/spine/decision rejects missing x-tenant-id", async () => {
+    const req = new Request("http://pipeline/v1/spine/decision", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        decision_id: "gdc_missing_tenant",
+        decision: "approved",
+      }),
+    });
+
     const res = await pipeline.fetch(req, makeEnv(), ctx);
     expect(res.status).toBe(401);
   });

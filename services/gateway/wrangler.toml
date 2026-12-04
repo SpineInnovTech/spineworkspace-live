@@ -200,6 +200,10 @@ service = "spineworkspace-webhook-ingress"
 binding = "MCP_POOL"
 service = "spineworkspace-mcp-pool"
 
+[[services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
+
 # MarketplaceInstallation state machine. Owns the governed onboarding sequence
 # for every entry channel (connected-tool OAuth, MCP workbench, plugin host).
 # consent_required is a governance gate; only this service enforces it.
@@ -296,9 +300,12 @@ service = "spineworkspace-integration-management-mcp"
 # binding = "PROVIDER_MANAGEMENT_MCP"
 # service = "spineworkspace-provider-management-mcp"
 
-# [[services]]
-# binding = "SCHEMA_AI"
-# service = "spineworkspace-schema-ai"
+# Onboarding schema route (/api/v1/onboarding/schema) -> Schema AI's
+# /schema/versions endpoints, authenticated with SCHEMA_AI_INTERNAL_TOKEN on both
+# Workers. Locally the dev mesh runs schema-ai under this top-level name.
+[[services]]
+binding = "SCHEMA_AI"
+service = "spineworkspace-schema-ai"
 
 # [[services]]
 # binding = "TASK_MANAGEMENT"
@@ -388,6 +395,10 @@ PUBLIC_FORM_ORIGINS = "http://localhost:3000,https://marketing-site.test.spinewo
 # branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
 # Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+CLERK_ISSUER = "https://clerk.spineworkspace.com"
+CLERK_API_URL = "https://api.clerk.com"
+CLERK_JWKS_URL = "https://clerk.spineworkspace.com/.well-known/jwks.json"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuc3BpbmV3b3Jrc3BhY2UuY29tJA"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
@@ -565,6 +576,12 @@ service = "twin-orchestrator-test"
 binding = "CONTEXT_FETCH"
 service = "context-fetch-test"
 
+# SCHEMA_AI -> spineworkspace-schema-ai-test (services/schema-ai [env.test]).
+# Must NOT target the prod worker spineworkspace-schema-ai.
+[[env.test.services]]
+binding = "SCHEMA_AI"
+service = "spineworkspace-schema-ai-test"
+
 # PROJECTION_AUTHORITY / PROJECTION_AUDIENCE: co-hosted on gateway-test via
 # enable_ctx_exports + PROJECTION_INLINE_RESOLVERS (no self-service binding;
 # gateway-test#* fails at runtime without registry write).
@@ -647,7 +664,7 @@ ENABLE_SIGNALS = "true"
 # CORS allowlist — frontend origins that may call the gateway cross-origin.
 # Without this, the gateway sends no Access-Control-Allow-Origin, so the
 # browser blocks even 401 responses as a NetworkError (e.g. "Unable to Load Connectors").
-ALLOWED_ORIGINS = "https://platform.spineworkspace.com,https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
+ALLOWED_ORIGINS = "https://platform.spineworkspace.com,https://app.spineworkspace.com,https://cs.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,https://archive-to-app-bridge-85.lovable.app,https://account-success.lovable.app,https://id-preview--801cd4e6-d812-43c6-809c-4a0bbb6bc210.lovable.app,https://id-preview--7961e42c-9b6e-465a-aaa1-e798fdba1f14.lovable.app,http://localhost:3099,http://localhost:5173,http://localhost:8786"
 
 # PUBLIC_FORM_ORIGINS (PROD) — the marketing website's real production hosts
 # ONLY (apex + www, per apps/marketing/wrangler.jsonc env.prod routes). These
@@ -662,6 +679,10 @@ PUBLIC_FORM_ORIGINS = "https://spineworkspace.com,https://www.spineworkspace.com
 # branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
 # Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
+CLERK_ISSUER = "https://clerk.spineworkspace.com"
+CLERK_API_URL = "https://api.clerk.com"
+CLERK_JWKS_URL = "https://clerk.spineworkspace.com/.well-known/jwks.json"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuc3BpbmV3b3Jrc3BhY2UuY29tJA"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
@@ -853,6 +874,10 @@ binding = "TWIN_ORCHESTRATOR"
 service = "spineworkspace-twin-orchestrator"
 
 [[env.prod.services]]
+binding = "SCHEMA_AI"
+service = "spineworkspace-schema-ai"
+
+[[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
 service = "spineworkspace-integration-management-mcp"
 
@@ -860,9 +885,16 @@ service = "spineworkspace-integration-management-mcp"
 binding = "PROVIDER_MANAGEMENT_MCP"
 service = "spineworkspace-provider-management-mcp"
 
-# [[env.prod.services]] — SCHEMA_AI unbound: spineworkspace-schema-ai-prod not deployed (only -test deployed)
+# SCHEMA_AI (onboarding schema route) is bound in local dev and test. In prod it
+# stays commented until spineworkspace-schema-ai (services/schema-ai [env.prod])
+# is deployed, as this file does for every binding to an undeployed Worker
+# (TASK_MANAGEMENT below is the same). Until then the route answers
+# 503 schema_service_unavailable. Go-live order, in services/schema-ai/README.md:
+# D1 migrations, SCHEMA_AI_INTERNAL_TOKEN on both Workers, deploy schema-ai,
+# then uncomment this block and release the Gateway.
+# [[env.prod.services]]
 # binding = "SCHEMA_AI"
-# service = "spineworkspace-schema-ai-prod"
+# service = "spineworkspace-schema-ai"
 
 # [[env.prod.services]] — TASK_MANAGEMENT unbound: spineworkspace-task-management not deployed (only -test deployed)
 # binding = "TASK_MANAGEMENT"
@@ -875,6 +907,10 @@ service = "spineworkspace-folder-watcher"
 [[env.prod.services]]
 binding = "MCP_POOL"
 service = "spineworkspace-mcp-pool"
+
+[[env.prod.services]]
+binding = "DEV_MCP"
+service = "spineworkspace-dev-mcp"
 
 [[env.prod.services]]
 binding = "CONTEXT_FETCH"

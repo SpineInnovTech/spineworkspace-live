@@ -1,22 +1,20 @@
 # ────────────────────────────────────────────────────────────────────────────
-# CircleCI — automated tests + manual release pipelines (dev / prod)
+# CircleCI config is retained for the release-plan tests. It is not the builder.
 #
-# Why CircleCI: GitHub Actions is unusable for this org's private repos
-# (Actions billing lock since 2026-07-22 — every run dies as startup_failure
-# with zero jobs). This config is the working CI/CD surface meanwhile.
+# 2026-12-02: the CircleCI project is disabled (disable-running) and does not
+# report GitHub status. Builds run on Cloudflare Workers Builds:
+#   dev  -> test deploy
+#   main -> inactive production version upload
+# See config/deployments/cloudflare-workers-builds.json
+# and scripts/cloudflare-workers-build.sh.
 #
-# Pipeline 1 — `ci` (automatic): the test gate, runs on every push/PR.
-#   Hard gates: deployment policy, frozen install, configured build, evidence,
-#               architecture boundaries and governed execution chain.
-#   Soft signals: broad typecheck, lint and active-package unit tests retain
-#                 separately tracked debt; a green CI gate does not certify
-#                 production or waive affected-package and live acceptance.
+# There is no automatic `ci` workflow. A push does not start a CircleCI job.
 #
-# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): dev and dry runs.
+# Pipeline — `deploy-*` (MANUAL ONLY, parameterized): dev and dry runs.
 #   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
 #   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
 #   Push-triggered publishing is deliberately impossible — the repo's
-#   deployment policy (scripts/check-deployment-policy.mjs) forbids publishing
+#   deployment policy (scripts/validate/check-deployment-policy.mjs) forbids publishing
 #   workflows on push; this config honors that rule by construction.
 #   Generic live production publishing is rejected. Use release_mode=release or
 #   hotfix on protected main, with reviewed candidate evidence and the release hold;
@@ -310,15 +308,15 @@ jobs:
             pnpm --filter @spineworkspace/signals test
       - run:
           name: Runtime identity and continuity (hard gate)
-          command: bash scripts/check-runtime-boundaries.sh
+          command: bash scripts/validate/check-runtime-boundaries.sh
       - run:
           name: Web authority and verified outcomes (hard gate)
-          command: bash scripts/check-web-authority.sh
+          command: bash scripts/validate/check-web-authority.sh
       - run:
           name: Evidence integrity (hard gate)
           command: |
-            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
-            node scripts/check-evidence.mjs
+            node --test scripts/validate/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/pr-auto-approval.test.mjs scripts/validate/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/validate/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
+            node scripts/validate/check-evidence.mjs
       - run:
           name: Collect CI gate evidence
           when: always
@@ -394,7 +392,7 @@ jobs:
       - setup_pnpm
       - run:
           name: Enforce manual deployment policy
-          command: node --test scripts/check-governed-wiring-bindings.test.mjs && pnpm run check:governed-wiring-bindings && pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting && pnpm run test:governed-url-literals && pnpm run check:governed-url-literals && pnpm run test:infrastructure-config-fabric && pnpm run check:infrastructure-config-fabric
+          command: node --test scripts/validate/check-governed-wiring-bindings.test.mjs && pnpm run check:governed-wiring-bindings && pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting && pnpm run test:governed-url-literals && pnpm run check:governed-url-literals && pnpm run test:infrastructure-config-fabric && pnpm run check:infrastructure-config-fabric
       - run:
           name: Validate the canonical release surface
           command: |
@@ -623,15 +621,14 @@ jobs:
             node -e '
               const c = require("./vercel.json");
               const fail = (m) => { console.error("ERROR: " + m); process.exit(1); };
-              // Mirrors scripts/check-external-hosting-bindings.mjs. The policy is the
+              // Mirrors scripts/validate/check-external-hosting-bindings.mjs. The policy is the
               // per-branch map, not the legacy boolean: a bare `false` would disable the
               // dev/main Git deployments that docs/operations/dev-main-branch-policy.md requires.
               const d = c.git?.deploymentEnabled;
               if (!d || typeof d !== "object" || Array.isArray(d) || Object.keys(d).length !== 3 ||
                   d["**"] !== false || d.main !== true || d.dev !== true)
                 fail("vercel.json must keep git.deploymentEnabled = { \"**\": false, \"main\": true, \"dev\": true }");
-              for (const s of ["web", "marketing", "gateway"]) if (!c.services?.[s]) fail("missing service: " + s);
-              if (c.services.gateway.entrypoint !== "src/index.ts") fail("gateway entrypoint changed");
+              for (const s of ["web", "marketing"]) if (!c.services?.[s]) fail("missing service: " + s);
               for (const s of Object.values(c.services)) for (const k of ["buildCommand", "devCommand"]) if (/\bvercel\b/.test(s[k] || "")) fail(k + " must not invoke the Vercel CLI");
               console.log("vercel.json OK: services=" + Object.keys(c.services).join(","));
             '
@@ -641,11 +638,6 @@ jobs:
           command: |
             pnpm run test:deployment-policy
             pnpm run check:deployment-policy
-      - run:
-          name: Gateway bridge regression tests + typecheck (hard gate)
-          command: |
-            pnpm --filter @spineworkspace/vercel-gateway exec vitest run src/index.test.ts
-            pnpm --filter @spineworkspace/vercel-gateway run typecheck
       - run:
           name: Marketing entry tests (hard gate)
           command: pnpm --filter @spineworkspace/marketing test
@@ -779,17 +771,6 @@ jobs:
             echo "Assigned ${VERCEL_DEV_DOMAIN} -> ${url}"
 
 workflows:
-  ci:
-    when:
-      and:
-        - equal: ["", << pipeline.parameters.verification_scope >>]
-        - equal: ["", << pipeline.parameters.deploy_component >>]
-        - equal: [ci, << pipeline.parameters.release_mode >>]
-        - equal: [false, << pipeline.parameters.deploy_vercel_dev >>]
-        - equal: [false, << pipeline.parameters.schema_prerequisites >>]
-    jobs:
-      - gate
-
   requested-verification:
     when:
       not:

@@ -1,0 +1,79 @@
+# Agentic Home — apps/agentic-home. One dynamically role-aware Twin; every group consumes the canonical Twin
+# runtime, knowledge, memory, governance and Hermes. Today apps/agentic-home has one placeholder page; the Twin
+# home and model pages are served elsewhere (`elsewhere`, by application) until they move.
+application: AI
+implementedIn: apps/agentic-home
+groups:
+  - name: Twin Home
+    screens: [Twin Overview, Current Objectives, Recommended Actions, Business Signals, Intelligence Activity]
+    routes: [/]
+    designs: [AI-TWN-001, AI-TWN-002]
+    elsewhere: {apps/web: [/workspace/twin]}
+  - name: Conversations
+    screens: [New Conversation, Active Conversation, Chat History, Saved Conversations, Shared Conversations]
+    designs: [AI-CNV-001, AI-CNV-002, uxpilot:7ae439d3-559c-4f96-aeef-065d61c8e20e]
+  - name: Conversation Tools
+    screens: [Model Selector, Tool Selector, Context Selector, Source Inspector, Attachment Manager]
+    designs: [AI-CNV-001]
+  - name: Agents
+    screens: [Agent Registry, Agent Details, Agent Configuration, Agent Activity, Agent Runs]
+    contracts: [PL18]
+    designs: [AI-AGT-001, AI-AGT-002]
+  - name: Models
+    screens: [Model Catalog, Model Details, Model Providers, Model Preferences, Model Usage]
+    contracts: [PL17]
+    candidates: [Agentic Home — Models & Providers]
+    elsewhere: {apps/platform: [/intelligence/models, /intelligence/routing]}
+  - name: AI Hosts
+    screens: [Connected Hosts, Host Details, Host Capabilities, Host Sessions]
+    contracts: [PL10]
+  - name: Tools
+    screens: [Tool Registry, Tool Details, Available Tools, Tool Permissions, Tool Execution History]
+  - name: MCP Capabilities
+    screens: [Available MCP Servers, Available Tools, Capability Details, Capability Permissions]
+    contracts: [PL16]
+  - name: Plugins
+    screens: [Available Plugins, Plugin Details, Installed Plugins]
+    contracts: [PL19]
+  - name: Skills
+    screens: [Skill Library, Skill Details, Active Skills, Skill Execution]
+    contracts: [PL19]
+  - name: Workflows
+    screens: [Workflow Library, Workflow Details, Workflow Execution, Workflow History]
+    contracts: [PL29]
+  - name: Research
+    screens: [Research Workspace, Research Sources, Research Results]
+  - name: Business Context
+    screens: [Context Explorer, Entity360, Context Bundles, Relevant Business Signals]
+    contracts: [PL22]
+    candidates: [Agentic Home — Context & Memory]
+  - name: Knowledge
+    screens: [Knowledge Search, Retrieved Documents, Source Evidence]
+    contracts: [PL26]
+  - name: Memory
+    screens: [Organization Memory, Personal Memory, Agentic Memory]
+    contracts: [PL27]
+    candidates: [Agentic Home — Context & Memory]
+  - name: Continuity
+    screens: [Session Continuity, Resume Work, Cross-host Context, Checkpoint History]
+    contracts: [PL28]
+  - name: Proposals
+    screens: [Proposal Inbox, Proposal Details, Proposed Actions, Proposal Comparison]
+    candidates: [Agentic Home — Governed Proposal Card]
+  - name: Execution Plans
+    screens: [Plan Overview, Plan Details, Action Parameters, Plan Review]
+    contracts: [PL33]
+  - name: Approvals
+    screens: [Pending Approvals, Approval Details, Decision History]
+    contracts: [PL33]
+    candidates: [Agentic Home — Proposal Post-Approval]
+  - name: Execution
+    screens: [Active Executions, Execution Progress, Execution Results, Execution History]
+    contracts: [PL31]
+  - name: Verification
+    screens: [Provider Readback, Reconciliation Results, Verified Outcomes]
+  - name: Objectives
+    screens: [Assigned Objectives, Objective Details, Progress, Supporting Evidence]
+    contracts: [PL39]
+  - name: Settings
+    screens: [Twin Preferences, Model Preferences, Context Preferences, Memory Preferences, Tool Permissions, Usage]

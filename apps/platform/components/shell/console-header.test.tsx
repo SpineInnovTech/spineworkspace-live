@@ -64,7 +64,7 @@ it("renders the enterprise shell bar with the Platform identity and no scope con
         viewer={viewer}
         groups={[]}
         controlGroup={null}
-        surface="console"
+        surface="customer-platform"
         navigationOpen={false}
         twinOpen={false}
         onMenuClick={() => undefined}
@@ -74,7 +74,8 @@ it("renders the enterprise shell bar with the Platform identity and no scope con
   });
 
   const header = host.querySelector("header");
-  expect(header?.className).toContain("bg-shell");
+  expect(header?.className).toContain("bg-white");
+  expect(header?.className).not.toContain("bg-shell");
   expect(header?.className).toContain("h-12");
   const home = host.querySelector("a[aria-label='Spine Intelligence Platform home']");
   expect(home?.getAttribute("href")).toBe("/");
@@ -124,7 +125,7 @@ const groups: NavGroup[] = [
 ];
 
 it("keeps customer account navigation out of the legacy operator header", () => {
-  act(() => root.render(<ConsoleHeader viewer={viewer} groups={[]} controlGroup={null} surface="control" navigationOpen={false} twinOpen={false} onMenuClick={() => undefined} onTwinClick={() => undefined} />));
+  act(() => root.render(<ConsoleHeader viewer={viewer} groups={[]} controlGroup={null} surface="internal-control" navigationOpen={false} twinOpen={false} onMenuClick={() => undefined} onTwinClick={() => undefined} />));
   expect(host.querySelector("a[href='/account']")).toBeNull();
   act(() => host.querySelector<HTMLButtonElement>("button[aria-label='Account menu']")!.click());
   expect(host.querySelector("a[href='/account']")).toBeNull();
@@ -138,7 +139,7 @@ function renderHeader() {
         viewer={viewer}
         groups={groups}
         controlGroup={null}
-        surface="console"
+        surface="customer-platform"
         navigationOpen={false}
         twinOpen={false}
         onMenuClick={() => undefined}
@@ -175,6 +176,7 @@ it("filters the page list and opens the matching page", () => {
   const overlay = commandOverlay();
   expect(overlay.parentElement).toBe(document.body);
   expect(host.querySelector("header")?.contains(overlay)).toBe(false);
+  expect(overlay.querySelector("button[aria-label='Close search']")).not.toBeNull();
   expect(document.body.textContent).toContain("Approvals");
   expect(document.body.textContent).toContain("Connections");
   const input = typeQuery("audit");

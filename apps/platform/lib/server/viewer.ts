@@ -1,8 +1,12 @@
 import "server-only";
 
+import { createElement, type ReactElement } from "react";
 import { notFound } from "next/navigation";
 
+import { ConsoleAdminOnly } from "@/components/console/console-admin-only";
+import { SessionRecovery } from "@/components/shell/session-recovery";
 import type { UserProfile } from "../env";
+import { devViewer, devViewerEnabled } from "./dev-viewer";
 import { getSession } from "./session";
 
 /**
@@ -27,8 +31,13 @@ export interface Viewer {
    */
   platformOwner: boolean;
   environment: ConsoleEnvironment;
-  /** The viewer is only ever established from a verified One Auth session. */
+  /** How identity was established. Only ever a verified One Auth session in a real deployment. */
   via: "session";
+  /**
+   * True when the viewer was minted by the build-time harness (`dev-viewer.ts`) rather than a session. Absent on every
+   * real viewer. Screens that print a person's name must print the synthetic label when this is set.
+   */
+  synthetic?: boolean;
 }
 
 const DEFAULT_OWNER_TENANTS = ["spineworkspace"];
@@ -64,6 +73,9 @@ export function resolvePlatformOwner(profile: UserProfile, tenantId: string): bo
  * closed when Gateway cannot verify the session.
  */
 export async function getViewer(): Promise<Viewer | null> {
+  // Build harness: only when SPINE_DEV_VIEWER=1 and not production (dev-viewer.ts throws in production).
+  if (devViewerEnabled()) return devViewer();
+
   const session = await getSession().catch(() => null);
   const environment = consoleEnvironment();
 
@@ -87,6 +99,25 @@ export async function requirePlatformOwner(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer || !viewer.platformOwner) notFound();
   return viewer;
+}
+
+/** An admin-only page resolves either the viewer or the locked state to render. */
+export type ConsoleAdminAccess = Viewer | ReactElement;
+
+export function isConsoleViewer(access: ConsoleAdminAccess): access is Viewer {
+  return typeof access === "object" && access !== null && "profile" in access && "tenantId" in access;
+}
+
+/**
+ * Admin-only read boundary (ADR-2026-12-02-01, decision 4). Returns the viewer
+ * for an admin; every other profile gets the locked state instead of data.
+ */
+export async function requireConsoleAdmin(): Promise<ConsoleAdminAccess> {
+  const viewer = await getViewer();
+  // Signed out: offer sign-in, never the admin lock (which would imply a session).
+  if (!viewer) return createElement(SessionRecovery);
+  if (viewer.profile === "admin") return viewer;
+  return createElement(ConsoleAdminOnly, { organization: viewer.tenantId });
 }
 
 /**

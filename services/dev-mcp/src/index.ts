@@ -131,7 +131,47 @@ const invocation = z.object({
     .passthrough(),
 });
 
+async function authorizeInvokeRequest(
+  request: Request,
+  env: Env
+): Promise<{ ok: true } | { ok: false; status: 401 | 403 | 503; error: string }> {
+  const poolKey = env.MCP_POOL_API_KEY?.trim();
+  const serviceSecret = env.SERVICE_SECRET?.trim();
+  const ingressSecret = env.DEV_MCP_INGRESS_SECRET?.trim();
+  const isStrictEnv = env.ENVIRONMENT === "production" || env.ENVIRONMENT === "test";
+
+  if (!poolKey && !serviceSecret) {
+    if (isStrictEnv && !ingressSecret) {
+      return { ok: false, status: 503, error: "dev_mcp_auth_unconfigured" };
+    }
+    if (!isStrictEnv) return { ok: true };
+  }
+
+  const authHeader = request.headers.get("Authorization") ?? request.headers.get("authorization") ?? "";
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const bearer = match?.[1]?.trim() ?? "";
+  const suppliedService = request.headers.get("x-service-secret")?.trim() ?? "";
+  const suppliedIngress = request.headers.get("x-dev-mcp-ingress")?.trim() ?? "";
+
+  if (poolKey && bearer && timingSafeEqual(bearer, poolKey)) return { ok: true };
+  if (serviceSecret && suppliedService && timingSafeEqual(suppliedService, serviceSecret)) {
+    return { ok: true };
+  }
+  if (ingressSecret && suppliedIngress && timingSafeEqual(suppliedIngress, ingressSecret)) {
+    return { ok: true };
+  }
+
+  if (!bearer && !suppliedService && !suppliedIngress) {
+    return { ok: false, status: 401, error: "unauthorized" };
+  }
+  return { ok: false, status: 403, error: "forbidden" };
+}
+
 async function handleInvoke(request: Request, env: Env): Promise<Response> {
+  const auth = await authorizeInvokeRequest(request, env);
+  if (!auth.ok) {
+    return Response.json({ error: auth.error }, { status: auth.status, headers: NO_STORE });
+  }
   const parsed = invocation.safeParse(await request.json().catch(() => null));
   if (!parsed.success)
     return Response.json({ error: "invalid_invocation" }, { status: 400, headers: NO_STORE });
@@ -139,7 +179,14 @@ async function handleInvoke(request: Request, env: Env): Promise<Response> {
   const candidates = toolsForCapability(capability);
   if (candidates.length === 0)
     return Response.json({ error: "capability_not_found" }, { status: 404, headers: NO_STORE });
-  const toolName = args.tool ?? (candidates.length === 1 ? candidates[0].name : undefined);
+  const primaryCandidates = candidates.filter((tool) => !tool.isAlias);
+  const toolName =
+    args.tool ??
+    (candidates.length === 1
+      ? candidates[0].name
+      : primaryCandidates.length === 1
+        ? primaryCandidates[0].name
+        : undefined);
   if (!toolName || !candidates.some((tool) => tool.name === toolName))
     return Response.json(
       { error: "tool_required", tools: candidates.map((tool) => tool.name) },

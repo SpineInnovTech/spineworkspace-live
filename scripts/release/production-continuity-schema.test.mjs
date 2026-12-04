@@ -55,7 +55,8 @@ test("schema consumers cover owners and consuming Gateway/Console without expand
   assert.deepEqual(requiredContinuitySchemas(["pipeline"]), ["personal"]);
   assert.deepEqual(requiredContinuitySchemas(["govern"]), ["refusal"]);
   assert.deepEqual(requiredContinuitySchemas(["gateway"]), ["personal", "refusal"]);
-  assert.deepEqual(requiredContinuitySchemas(["platform"]), ["personal", "refusal"]);
+  // apps/platform is frozen (ADR-2026-11-26-02): it is no longer a reviewed release target.
+  assert.throws(() => requiredContinuitySchemas(["platform"]), /reviewed release targets/);
   assert.deepEqual(requiredContinuitySchemas(["marketing"]), []);
   assert.throws(
     () => requiredContinuitySchemas(["integration-management-mcp"]),
@@ -95,7 +96,7 @@ test("exact immutable schema on both databases passes only schema readiness and 
     );
     const result = await runContinuitySchema({
       action: "preflight",
-      targets: ["gateway", "platform"],
+      targets: ["gateway"],
       request: f.request,
     });
     assert.equal(result.status, "SCHEMA_READY");

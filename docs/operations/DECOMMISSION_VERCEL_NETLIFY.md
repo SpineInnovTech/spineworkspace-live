@@ -75,4 +75,4 @@ After disconnect:
 | Workers / Gateway | Manual `deploy-workers.yml` / `deploy-gateway.yml` / CircleCI `deploy_component=services\|gateway` |
 | Frontends (`web`, `marketing`) | Manual `deploy-cloudflare.yml` / CircleCI `deploy_component=pages` + `deploy_pages_target` |
 
-No push-triggered publish to any host — enforced by `scripts/check-deployment-policy.mjs`.
+No push-triggered publish to any host — enforced by `scripts/validate/check-deployment-policy.mjs`.

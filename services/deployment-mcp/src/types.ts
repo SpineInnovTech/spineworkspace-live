@@ -102,6 +102,10 @@ export interface Env {
   /** Secrets — held by THIS service alone; agents never carry them. */
   CLOUDFLARE_API_TOKEN?: string;
   CLOUDFLARE_ACCOUNT_ID?: string;
+  /** Internal caller secrets — fails closed in test/production if unset. */
+  SERVICE_SECRET?: string | { get(): Promise<string> };
+  MCP_POOL_API_KEY?: string | { get(): Promise<string> };
+  ENVIRONMENT?: string;
   /** Platform-operator tenant per the deployment-domain scoping freeze. */
   PLATFORM_TENANT_ID?: string;
 }

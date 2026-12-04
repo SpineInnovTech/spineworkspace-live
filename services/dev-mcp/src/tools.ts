@@ -17,7 +17,7 @@ import {
   type DevPolicy,
   type Tier,
 } from "./policy";
-import { freeModels, runner, type Env } from "./runtime";
+import { freeModels, loadDelegatedTask, runner, saveDelegatedTask, type Env } from "./runtime";
 
 export interface ToolContext {
   env: Env;
@@ -30,6 +30,7 @@ export interface DevTool {
   name: string;
   capability: string;
   tier: Tier;
+  isAlias?: boolean;
   description: string;
   input: z.ZodType;
   run(args: any, context: ToolContext): Promise<unknown>;
@@ -624,7 +625,312 @@ export const TOOLS: DevTool[] = [
       };
     },
   },
+  {
+    name: "agent_discover",
+    capability: "dev.agent.discover",
+    tier: "read",
+    description:
+      "Discover available Spine Dev MCP development agents, free-model routing capabilities, and allowlisted repository targets.",
+    input: z
+      .object({
+        capability: z.string().max(120).optional(),
+      })
+      .strict(),
+    run: async (args, c) => {
+      const runnerConfigured = Boolean(c.env.DEV_RUNNER || c.env.DEV_RUNNER_URL?.trim());
+      const configuredEndpoints = [
+        ...(c.env.OPENROUTER_API_KEY?.trim() ? ["openrouter"] : []),
+        ...(c.env.OLLAMA_BASE_URL?.trim() ? ["ollama"] : []),
+        ...(c.env.FREE_MODEL_ENDPOINTS?.trim() ? ["openai-compatible"] : []),
+      ];
+      let modelCount = 0;
+      if (configuredEndpoints.length > 0) {
+        const models = await freeModels(c.env, c.fetchImpl)
+          .models()
+          .catch(() => []);
+        modelCount = models.length;
+      }
+      const freeModelStatus = {
+        configured: configuredEndpoints.length > 0,
+        endpoints: configuredEndpoints,
+        availableFreeModels: modelCount,
+      };
+
+      const agents = [
+        {
+          id: "free-model-patch-agent",
+          role: "Code Patch & Check Agent",
+          plane: "development",
+          requiresApprovalToMerge: true,
+          capabilities: [
+            "dev.repo.discover",
+            "dev.code.read",
+            "dev.code.edit",
+            "dev.git.action",
+            "dev.checks.run",
+            "dev.model.free_infer",
+          ],
+          status: runnerConfigured ? "ready" : "runner_unconfigured",
+        },
+        {
+          id: "contract-evidence-agent",
+          role: "Contract & Deployment Evidence Inspector",
+          plane: "development",
+          requiresApprovalToMerge: true,
+          capabilities: [
+            "dev.deploy.inspect",
+            "dev.design.inspect",
+            "dev.manifest.prepare",
+            "dev.contract.evidence",
+          ],
+          status: runnerConfigured ? "ready" : "runner_unconfigured",
+        },
+        {
+          id: "lovable-sync-agent",
+          role: "Lovable Consumer Contract Verifier",
+          plane: "development",
+          requiresApprovalToMerge: true,
+          capabilities: ["dev.lovable.inspect", "dev.contract.evidence"],
+          status: "ready",
+        },
+      ];
+
+      const filtered = args.capability
+        ? agents.filter((a) => a.capabilities.includes(args.capability))
+        : agents;
+
+      return {
+        plane: "development",
+        allowlistedRepos: c.policy.repos,
+        branchPrefix: c.policy.branchPrefix,
+        runnerConfigured,
+        freeModels: freeModelStatus,
+        agents: filtered,
+      };
+    },
+  },
+  {
+    name: "agent_delegate",
+    capability: "dev.agent.delegate",
+    tier: "write",
+    description:
+      "Delegate a bounded coding task on an allowlisted repo and isolated dev-mcp/ branch to the sandboxed runner for human-reviewed PR output.",
+    input: z
+      .object({
+        repo,
+        ref,
+        branch: z.string().min(1),
+        task: z.string().min(5).max(4000),
+        targetPaths: z.array(z.string()).min(1).max(30),
+        checks: z.array(z.enum(CHECKS)).max(4).default(["typecheck", "test"]),
+        agentId: z.string().min(1).max(80).default("free-model-patch-agent"),
+      })
+      .strict(),
+    run: async (args, c) => {
+      const repoName = checkRepo(c.policy, args.repo);
+      const base = checkRef(args.ref);
+      const branch = checkDevBranch(c.policy, args.branch);
+      const safePaths = args.targetPaths.map(checkPath);
+      const taskId = `devtask_${crypto.randomUUID()}`;
+      const delegated = await runner<{ status?: string; runId?: string; detail?: string }>(
+        c.env,
+        "agent_delegate",
+        {
+          taskId,
+          agentId: args.agentId,
+          repo: repoName,
+          ref: base,
+          branch,
+          task: args.task,
+          targetPaths: safePaths,
+          checks: args.checks,
+          requestedBy: c.caller.userId,
+        },
+        c.caller
+      );
+      const record = {
+        taskId,
+        tenantId: c.caller.tenantId,
+        userId: c.caller.userId,
+        correlationId: c.caller.correlationId,
+        agentId: args.agentId,
+        repo: repoName,
+        ref: base,
+        branch,
+        status: typeof delegated.status === "string" ? delegated.status : "queued",
+        targetPaths: safePaths,
+        checks: args.checks,
+        result: delegated,
+        updatedAt: new Date().toISOString(),
+      };
+      await saveDelegatedTask(c.env, record);
+      return {
+        taskId: record.taskId,
+        agentId: record.agentId,
+        repo: record.repo,
+        branch: record.branch,
+        targetPaths: record.targetPaths,
+        checks: record.checks,
+        status: record.status,
+        approvalRequiredToMerge: true,
+      };
+    },
+  },
+  {
+    name: "task_status",
+    capability: "dev.task.status",
+    tier: "read",
+    description: "Inspect status for a delegated Dev MCP task scoped to the verified caller tenant.",
+    input: z
+      .object({
+        taskId: z.string().min(1).max(120),
+      })
+      .strict(),
+    run: async (args, c) => {
+      const stored = await loadDelegatedTask(c.env, args.taskId, c.caller.tenantId);
+      if (c.env.DEV_RUNNER || c.env.DEV_RUNNER_URL?.trim()) {
+        const live = await runner<Record<string, unknown>>(
+          c.env,
+          "task_status",
+          { taskId: args.taskId },
+          c.caller
+        ).catch(() => null);
+        if (live) {
+          return { taskId: args.taskId, tenantId: c.caller.tenantId, ...live };
+        }
+      }
+      if (!stored) {
+        throw Object.assign(new Error("Delegated task not found for caller tenant"), {
+          code: "task_not_found",
+        });
+      }
+      return {
+        taskId: stored.taskId,
+        agentId: stored.agentId,
+        repo: stored.repo,
+        branch: stored.branch,
+        status: stored.status,
+        checks: stored.checks,
+        updatedAt: stored.updatedAt,
+      };
+    },
+  },
+  {
+    name: "task_result",
+    capability: "dev.task.result",
+    tier: "read",
+    description:
+      "Retrieve scrubbed diff summary, check outputs, and evidence references for a delegated Dev MCP task.",
+    input: z
+      .object({
+        taskId: z.string().min(1).max(120),
+      })
+      .strict(),
+    run: async (args, c) => {
+      const stored = await loadDelegatedTask(c.env, args.taskId, c.caller.tenantId);
+      if (c.env.DEV_RUNNER || c.env.DEV_RUNNER_URL?.trim()) {
+        const live = await runner<Record<string, unknown>>(
+          c.env,
+          "task_result",
+          { taskId: args.taskId },
+          c.caller
+        ).catch(() => null);
+        if (live) {
+          return scrub({ taskId: args.taskId, tenantId: c.caller.tenantId, ...live });
+        }
+      }
+      if (!stored) {
+        throw Object.assign(new Error("Delegated task result not found for caller tenant"), {
+          code: "task_not_found",
+        });
+      }
+      return scrub({
+        taskId: stored.taskId,
+        agentId: stored.agentId,
+        repo: stored.repo,
+        branch: stored.branch,
+        status: stored.status,
+        targetPaths: stored.targetPaths,
+        checks: stored.checks,
+        result: stored.result ?? null,
+        updatedAt: stored.updatedAt,
+      });
+    },
+  },
+  {
+    name: "contract_evidence",
+    capability: "dev.contract.evidence",
+    tier: "read",
+    description:
+      "Collect SHA-256 digests, line counts, and scrubbed contract evidence for allowlisted repository contracts and manifests.",
+    input: z
+      .object({
+        repo,
+        ref,
+        paths: z.array(z.string()).min(1).max(20),
+      })
+      .strict(),
+    run: async (args, c) => {
+      const repoName = checkRepo(c.policy, args.repo);
+      const base = checkRef(args.ref);
+      const evidence = await Promise.all(
+        (args.paths as string[]).map(async (rawPath) => {
+          const safePath = checkPath(rawPath);
+          const file = await runner<{ content: string; size?: number }>(
+            c.env,
+            "read",
+            { repo: repoName, ref: base, path: safePath },
+            c.caller
+          );
+          const digestBytes = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(file.content ?? "")
+          );
+          const sha256 = Array.from(new Uint8Array(digestBytes), (b) =>
+            b.toString(16).padStart(2, "0")
+          ).join("");
+          return {
+            path: safePath,
+            ref: base,
+            sha256,
+            bytes: file.size ?? file.content.length,
+            lines: (file.content ?? "").split("\n").length,
+          };
+        })
+      );
+      return {
+        repo: repoName,
+        ref: base,
+        correlationId: c.caller.correlationId,
+        files: evidence,
+      };
+    },
+  },
 ];
+
+// Canonical orchestration lifecycle aliases expected by host callers (agent_list -> agent_discover, task_delegate -> agent_delegate).
+const DISCOVER_TOOL = TOOLS.find((t) => t.name === "agent_discover")!;
+const DELEGATE_TOOL = TOOLS.find((t) => t.name === "agent_delegate")!;
+TOOLS.push(
+  {
+    name: "agent_list",
+    capability: DISCOVER_TOOL.capability,
+    tier: DISCOVER_TOOL.tier,
+    isAlias: true,
+    description: DISCOVER_TOOL.description,
+    input: DISCOVER_TOOL.input,
+    run: DISCOVER_TOOL.run,
+  },
+  {
+    name: "task_delegate",
+    capability: DELEGATE_TOOL.capability,
+    tier: DELEGATE_TOOL.tier,
+    isAlias: true,
+    description: DELEGATE_TOOL.description,
+    input: DELEGATE_TOOL.input,
+    run: DELEGATE_TOOL.run,
+  }
+);
 
 export function toolByName(name: string): DevTool | undefined {
   return TOOLS.find((tool) => tool.name === name);

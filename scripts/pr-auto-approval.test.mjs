@@ -142,7 +142,7 @@ for (const filename of [
   "apps/web/lib/permissions.ts", "apps/web/lib/payments.ts", "supabase/migrations/010.sql",
   "sql-migrations/010.sql", "packages/core/schema.sql", "infra/main.tf",
   "scripts/release/publish.mjs", "scripts/circleci/deploy.mjs", "scripts/branch-guard.sh",
-  "scripts/pr-auto-approval.test.mjs", "scripts/check-deployment-policy.mjs",
+  "scripts/pr-auto-approval.test.mjs", "scripts/validate/check-deployment-policy.mjs",
   "package.json", "apps/web/package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
   "apps/web/wrangler.toml", "apps/web/next.config.mjs", "vercel.json", ".env.production", ".npmrc",
 ]) {
@@ -158,8 +158,8 @@ for (const filename of [
 for (const filename of [
   "packages/capability/src/resolver.ts", "services/pipeline/src/index.ts",
   "services/spine/src/index.ts", "apps/web/lib/connect/runtime.ts",
-  "apps/web/lib/capability/actor.ts", "scripts/check-runtime-boundaries.sh",
-  "scripts/check-web-authority.sh", "apps/web/app/api/new-service/route.ts",
+  "apps/web/lib/capability/actor.ts", "scripts/validate/check-runtime-boundaries.sh",
+  "scripts/validate/check-web-authority.sh", "apps/web/app/api/new-service/route.ts",
   "services/new-service/src/index.ts", "packages/new-package/src/index.ts",
   "apps/web/components/new-feature.tsx", "docs/new-policy.md",
   "packages/ui/src/components/auth-button.tsx",

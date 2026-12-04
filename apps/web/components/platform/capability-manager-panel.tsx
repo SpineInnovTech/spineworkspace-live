@@ -13,8 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 function McpPoolRuntimeLink() {
   return (
     <p className="text-sm text-muted-foreground">
-      MCP Pool is the runtime under Capabilities. It registers servers, tools, mappings, health,
-      and binding eligibility. Provider connect stays on{" "}
+      MCP Registry is the governed catalog under Capabilities. It registers servers, tools,
+      mappings, health, and binding eligibility. Provider connect stays on{" "}
       <Link href="/platform/integration-manager" className="font-medium text-primary underline-offset-4 hover:underline">
         Integrations
       </Link>

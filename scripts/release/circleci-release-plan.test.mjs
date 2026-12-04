@@ -57,7 +57,7 @@ describe("circleci-release-plan", () => {
   });
 
   test("public MCP gateway source selects its own Worker, separate from internal mcp-pool", () => {
-    assert.deepEqual(selectTargets(["apps/mcp-servers/src/index.ts"]), ["mcp-gateway"]);
+    assert.deepEqual(selectTargets(["services/mcp-gateway/src/index.ts"]), ["mcp-gateway"]);
     assert.deepEqual(selectTargets(["services/mcp-pool/src/index.ts"]), ["mcp-pool"]);
   });
 
@@ -88,30 +88,45 @@ describe("circleci-release-plan", () => {
   }
 
   for (const service of [
+    "projection",
+    "schema-ai",
+    "agent-registry",
+    "task-management",
+    "webhook-ingress",
+    "marketplace-installation",
+    "integration-management-mcp",
+    "provider-management-mcp",
+    "twin-orchestrator",
+  ]) {
+    test(`${service} is a registered Pure Platform backend release target`, () => {
+      assert.deepEqual(selectTargets([`services/${service}/src/index.ts`]), [service]);
+      assert.deepEqual(releaseTarget(service), {
+        type: "backend",
+        config: `services/${service}/wrangler.toml`,
+      });
+    });
+  }
+
+  test("schema-ai precedes gateway when both are selected for release", () => {
+    assert.deepEqual(explicitReleaseTargets("gateway,schema-ai"), ["schema-ai", "gateway"]);
+  });
+
+  for (const service of [
     "admin",
     "billing",
     "normalizer",
     "context",
-    "task-management",
-    "twin-orchestrator",
     "twin-local",
-    "schema-ai",
-    "webhook-ingress",
-    "provider-management-mcp",
-    "integration-management-mcp",
     "ai-provider-mcp",
     "deployment-mcp",
-    "projection",
     "one-access",
     "capability",
     "folder-watcher",
     "huggingface-inference",
-    "marketplace-installation",
     "session-logs",
     "store",
     "telemetry",
     "workbench",
-    "agent-registry",
     "core-engine",
   ]) {
     test(`${service} cannot disappear behind a consumer or shared dependency release`, () => {
@@ -169,7 +184,7 @@ test("backend and frontend targets resolve to their actual config types", () => 
   });
   assert.deepEqual(releaseTarget("mcp-gateway"), {
     type: "backend",
-    config: "apps/mcp-servers/wrangler.toml",
+    config: "services/mcp-gateway/wrangler.toml",
   });
   assert.deepEqual(releaseTarget("marketing"), {
     type: "frontend",
@@ -194,7 +209,8 @@ test("Tenants is standalone, maps the exact named environments, and precedes Gat
   assert.deepEqual(selectTargets(["services/tenants/src/api-keys.ts"]), ["tenants"]);
   assert.equal(releaseEnvironment("tenants", "prod"), "production");
   assert.equal(releaseEnvironment("tenants", "test"), "test");
-  assert.deepEqual(explicitReleaseTargets("gateway,platform,tenants"), ["tenants", "gateway", "platform"]);
+  assert.deepEqual(explicitReleaseTargets("gateway,tenants"), ["tenants", "gateway"]);
+  assert.throws(() => explicitReleaseTargets("gateway,platform,tenants"), /frozen/);
   assert.deepEqual(explicitReleaseTargets("gateway"), ["gateway"]);
   assert.deepEqual(validateReleaseTargetConfigs({ tenants: fixtureConfig("spineworkspace-tenants") }, "prod"), ["tenants: missing explicit env.production"]);
 });
@@ -242,7 +258,7 @@ test("actual production planner accepts prod-only configs without provisioning T
     "commit", "--quiet", "-m", "candidate");
   const result = spawnSync(process.execPath,
     [join(root, "scripts/release/circleci-release-plan.mjs"), "--output", join(directory, "plan.json")], {
-      cwd: directory, encoding: "utf8", env: { PATH: process.env.PATH,
+      cwd: directory, encoding: "utf8", env: { HOME: directory, PATH: process.env.PATH,
         RELEASE_MODE: "release", RELEASE_SERVICES: "signals", RELEASE_REASON: "reviewed candidate",
         CIRCLE_BRANCH: "main", CIRCLE_SHA1: git("rev-parse", "HEAD") },
     });
@@ -711,7 +727,7 @@ test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in or
     "node scripts/release/mcp-gateway-version.mjs preflight",
     "pnpm --filter spine-mcp-gateway typecheck",
     "pnpm --filter spine-mcp-gateway test",
-    "pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run",
+    "pnpm exec wrangler deploy -c services/mcp-gateway/wrangler.toml --env production --keep-vars --dry-run",
   ]);
 });
 
@@ -730,7 +746,7 @@ test("public MCP gateway rollback uses the saved version and production Wrangler
   });
   assert.equal(result.status, 0, result.stderr);
   assert.equal((await readFile(calls, "utf8")).trim(),
-    "exec wrangler rollback 12345678-1234-1234-1234-123456789012 -c apps/mcp-servers/wrangler.toml --env production --yes");
+    "exec wrangler rollback 12345678-1234-1234-1234-123456789012 -c services/mcp-gateway/wrangler.toml --env production --yes");
 });
 
 test("protected batch marker uses a distinct CircleCI identity and exact source SHA", async (t) => {
@@ -845,14 +861,12 @@ test("validation-only exits without a marker; a planned failure emits FAILED", a
 });
 
 
-test("Platform is independently selected and ordered after selected Gateway without breaking the Web pair", () => {
-  assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), ["platform"]);
-  assert.deepEqual(releaseTarget("platform"), { type: "frontend", config: "apps/platform/wrangler.jsonc" });
-  assert.deepEqual(explicitReleaseTargets("platform"), ["platform"]);
-  assert.deepEqual(explicitReleaseTargets("platform,gateway,connector"), ["connector", "gateway", "platform"]);
-  assert.deepEqual(explicitReleaseTargets("platform,marketing,web"), ["web", "marketing", "platform"]);
-  for (const invalid of ["platform,web", "platform,marketing"]) assert.throws(() => explicitReleaseTargets(invalid), /coordinated release/);
-  const configs = readReleaseTargetConfigs(["web", "platform"], root);
+test("apps/platform is frozen: the Lovable Platform console serves platform.spineworkspace.com (ADR-2026-11-26-02)", () => {
+  assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), []);
+  assert.throws(() => releaseTarget("platform"), /frozen/);
+  for (const value of ["platform", "platform,gateway,connector", "platform,marketing,web"])
+    assert.throws(() => explicitReleaseTargets(value), /frozen/);
+  assert.equal(SERVICES.includes("platform"), false);
+  const configs = readReleaseTargetConfigs(["web"], root);
   assert.equal(configs.web.env.prod.routes.some(route => route.pattern === "platform.spineworkspace.com"), false);
-  assert.deepEqual(configs.platform.env.prod.routes, [{ pattern: "platform.spineworkspace.com", custom_domain: true }]);
 });

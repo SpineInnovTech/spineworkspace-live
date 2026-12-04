@@ -5,7 +5,7 @@
  * Merges:
  *   1) Local discover-host-estate --reports envelopes (filesystem/MCP config)
  *   2) Customer Zero Devin inventory CRM/support/communication candidates
- *      (from scripts/inventory-devin-host-estate.mjs epoch evidence)
+ *      (from scripts/inventory/inventory-devin-host-estate.mjs epoch evidence)
  *
  * Capability-First: surfaces host-attached connectors with auth state.
  * Unauthorized/degraded host connectors are discovered but do NOT mark the
@@ -26,7 +26,7 @@ const snapshotPath = join(root, "docs/evidence/2026-10-03/p0-6-host-estate-snaps
 
 /**
  * Devin host inventory — CRM / communication / support-relevant MCP attachments.
- * Source: scripts/inventory-devin-host-estate.mjs + cz_host_estate_inventory.sql
+ * Source: scripts/inventory/inventory-devin-host-estate.mjs + cz_host_estate_inventory.sql
  * (epoch 2026-09-30). Re-probe live before PRODUCTION PROVEN.
  */
 const DEVIN_INVENTORY_CONNECTORS = [
@@ -124,7 +124,7 @@ function parseReportsFromDiscoverOutput(text) {
 
 function runDiscoverReports() {
   try {
-    const out = execFileSync("node", ["scripts/discover-host-estate.mjs", "--reports"], {
+    const out = execFileSync("node", ["scripts/inventory/discover-host-estate.mjs", "--reports"], {
       cwd: root,
       encoding: "utf8",
       maxBuffer: 16 * 1024 * 1024,

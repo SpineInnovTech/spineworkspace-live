@@ -19,6 +19,90 @@ export interface OnboardingSchemaScope {
   actorId: string;
 }
 
+const PROPAGATION_FIELDS = [
+  "connectorId",
+  "namespace",
+  "entityTypes",
+  "domains",
+  "capabilities",
+  "industryVertical",
+  "attributes",
+  "rawPayloadId",
+  "confidenceScore",
+  "propagatedAt",
+] as const;
+const ATTRIBUTE_KEY = /^[a-z][a-zA-Z0-9_.-]{0,63}$/;
+const SECRET_SHAPED = /(secret|token|password|passwd|credential|private[_-]?key|api[_-]?key|authorization|cookie|signature)/i;
+const MAX_LIST = 200;
+const MAX_ATTRIBUTE_BYTES = 4096;
+
+export type PropagationSanitization =
+  | { ok: true; value: Record<string, unknown> }
+  | { ok: false; reason: string };
+
+function scalarList(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length > MAX_LIST) return null;
+  if (!value.every((item) => typeof item === "string" && item.length > 0 && item.length <= 64)) return null;
+  return value as string[];
+}
+
+/**
+ * The schema journal records approved mapping metadata, never an observation.
+ * Unknown keys (a raw provider payload, records, samples) are dropped here so
+ * they cannot reach Schema AI by being passed through, and a secret-shaped
+ * attribute is refused rather than stored or silently dropped.
+ */
+export function sanitizePropagation(input: unknown): PropagationSanitization {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { ok: false, reason: "propagation_required" };
+  }
+  const raw = input as Record<string, unknown>;
+  const connectorId = typeof raw.connectorId === "string" ? raw.connectorId.trim() : "";
+  if (!connectorId || connectorId.length > 120) return { ok: false, reason: "connector_id_required" };
+
+  const value: Record<string, unknown> = { connectorId };
+  for (const field of PROPAGATION_FIELDS.slice(1)) {
+    if (!Object.hasOwn(raw, field) || raw[field] === undefined) continue;
+    const item = raw[field];
+    if (field === "entityTypes" || field === "domains" || field === "capabilities") {
+      const list = scalarList(item);
+      if (!list) return { ok: false, reason: `${field}_invalid` };
+      value[field] = list;
+    } else if (field === "attributes") {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return { ok: false, reason: "attributes_invalid" };
+      const attributes: Record<string, string | number | boolean | null> = {};
+      for (const [key, attribute] of Object.entries(item as Record<string, unknown>)) {
+        if (!ATTRIBUTE_KEY.test(key)) return { ok: false, reason: "attribute_key_invalid" };
+        if (attribute === null || typeof attribute === "boolean") attributes[key] = attribute;
+        else if (typeof attribute === "number" && Number.isFinite(attribute)) attributes[key] = attribute;
+        else if (typeof attribute === "string" && attribute.length <= 512) {
+          if (SECRET_SHAPED.test(key)) return { ok: false, reason: "attribute_secret_shaped" };
+          attributes[key] = attribute;
+        } else return { ok: false, reason: "attribute_value_invalid" };
+      }
+      if (new TextEncoder().encode(JSON.stringify(attributes)).byteLength > MAX_ATTRIBUTE_BYTES) {
+        return { ok: false, reason: "attributes_too_large" };
+      }
+      value.attributes = attributes;
+    } else if (field === "confidenceScore") {
+      if (typeof item !== "number" || !Number.isFinite(item) || item < 0 || item > 1) {
+        return { ok: false, reason: "confidence_score_invalid" };
+      }
+      value[field] = item;
+    } else if (field === "propagatedAt") {
+      if (typeof item !== "string" || !Number.isFinite(Date.parse(item))) {
+        return { ok: false, reason: "propagated_at_invalid" };
+      }
+      value[field] = item;
+    } else if (typeof item === "string" && item.length <= 240) {
+      value[field] = item;
+    } else {
+      return { ok: false, reason: `${field}_invalid` };
+    }
+  }
+  return { ok: true, value };
+}
+
 function respond(body: unknown, status: number, corsOrigin: string): Response {
   return Response.json(body, {
     status,
@@ -58,17 +142,43 @@ export async function handleOnboardingSchema(
   let upstream: Response;
   try {
     if (request.method === "GET") {
-      upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/current", {
+      const reqUrl = new URL(request.url);
+      const provision = reqUrl.searchParams.get("provision");
+      const targetUrl =
+        provision === "base"
+          ? "https://schema-ai/schema/versions/current?provision=base"
+          : "https://schema-ai/schema/versions/current";
+      upstream = await deps.schemaAi.fetch(targetUrl, {
         method: "GET",
         headers,
       });
     } else {
-      const body = (await request.json().catch(() => null)) as { schema?: unknown } | null;
-      upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/apply", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ schema: body?.schema }),
-      });
+      const body = (await request.json().catch(() => null)) as {
+        action?: string;
+        schema?: unknown;
+        propagation?: unknown;
+      } | null;
+      if (body?.action === "bootstrap") {
+        upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/bootstrap", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({}),
+        });
+      } else if (body?.action === "propagate") {
+        const sanitized = sanitizePropagation(body.propagation);
+        if (!sanitized.ok) return respond({ error: "propagation_invalid", reason: sanitized.reason }, 400, corsOrigin);
+        upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/propagate", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ propagation: sanitized.value }),
+        });
+      } else {
+        upstream = await deps.schemaAi.fetch("https://schema-ai/schema/versions/apply", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ schema: body?.schema }),
+        });
+      }
     }
   } catch {
     return respond({ error: "schema_service_unavailable", retryable: true }, 503, corsOrigin);

@@ -1,0 +1,475 @@
+/*
+ * Operator Console surface.
+ *
+ * A dark, compact, monospace-dense surface that must never be mistaken for a customer workspace. The palette is the
+ * approved operator system (#080E2B canvas, #0F1838 panels, #1E293B rules, #38BDF8 sky, #F59E0B amber, #FB7185 rose),
+ * scoped here so no customer screen inherits it. Colour carries severity only; every state also carries a word, so the
+ * table stays readable without colour perception.
+ */
+
+.surface {
+  --op-canvas: #080e2b;
+  --op-panel: #0f1838;
+  --op-panel-2: #121d42;
+  --op-rule: #1e293b;
+  --op-ink: #e2e8f0;
+  --op-muted: #a3b0c2;
+  --op-sky: #38bdf8;
+  --op-amber: #f59e0b;
+  --op-rose: #fb7185;
+  --op-ok: #34d399;
+
+  background: var(--op-canvas);
+  color: var(--op-ink);
+  margin: -1.5rem;
+  padding: 1.5rem;
+  min-height: calc(100% + 3rem);
+}
+
+@media (min-width: 1024px) {
+  .surface {
+    margin: -1.75rem;
+    padding: 1.75rem;
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--op-rule);
+  padding-bottom: 0.875rem;
+}
+
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.125rem;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.subtitle {
+  color: var(--op-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  max-width: 62ch;
+  margin-top: 0.25rem;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+}
+
+.badge {
+  border: 1px solid var(--op-rule);
+  border-radius: 3px;
+  padding: 0.1875rem 0.4375rem;
+  color: var(--op-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.badgeSky {
+  border-color: color-mix(in srgb, var(--op-sky) 45%, transparent);
+  color: var(--op-sky);
+}
+
+/* Instrument strip — one rectangle divided by hairlines, not four floating cards. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--op-rule);
+  background: var(--op-panel);
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cell {
+  padding: 0.75rem 0.875rem;
+  border-top: 1px solid var(--op-rule);
+}
+
+@media (min-width: 900px) {
+  .cell {
+    border-top: 0;
+    border-left: 1px solid var(--op-rule);
+  }
+  .cell:first-child {
+    border-left: 0;
+  }
+}
+
+.cellLabel {
+  color: var(--op-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cellValue {
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 1.5rem;
+  line-height: 1;
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellNote {
+  color: var(--op-muted);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  margin-top: 0.375rem;
+}
+
+.columns {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 1180px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: start;
+  }
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--op-rule);
+  padding-bottom: 0.375rem;
+}
+
+.sectionTitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.count {
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  color: var(--op-muted);
+}
+
+.note {
+  color: var(--op-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  margin-top: 0.5rem;
+  max-width: 74ch;
+}
+
+.tableWrap {
+  border: 1px solid var(--op-rule);
+  border-top: 0;
+  background: var(--op-panel);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  min-width: 46rem;
+}
+
+.table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--op-panel-2);
+  color: var(--op-muted);
+  font-weight: 500;
+  text-align: left;
+  padding: 0.4375rem 0.625rem;
+  border-bottom: 1px solid var(--op-rule);
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+.table tbody td {
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--op-rule) 65%, transparent);
+  vertical-align: top;
+  line-height: 1.45;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody td:nth-child(4) {
+  white-space: nowrap;
+}
+
+.table tbody tr:hover td {
+  background: color-mix(in srgb, var(--op-sky) 6%, transparent);
+}
+
+.mono {
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem;
+}
+
+.muted {
+  color: var(--op-muted);
+}
+
+.workers {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  color: var(--op-muted);
+  word-break: break-word;
+}
+
+.severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  display: inline-block;
+}
+
+.blocking .dot {
+  background: var(--op-rose);
+}
+.blocking {
+  color: var(--op-rose);
+}
+.watch .dot {
+  background: var(--op-amber);
+}
+.watch {
+  color: var(--op-amber);
+}
+.noteState .dot {
+  background: var(--op-muted);
+}
+.noteState {
+  color: var(--op-muted);
+}
+
+.action {
+  border: 1px solid var(--op-rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--op-muted);
+  font-size: 0.6875rem;
+  padding: 0.1875rem 0.4375rem;
+  cursor: not-allowed;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--op-sky);
+  outline-offset: 1px;
+}
+
+/* Availability ladder — a rung rail, not seven cards. */
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--op-rule);
+  border-top: 0;
+  background: var(--op-panel);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 780px) {
+  .ladder {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1180px) {
+  .ladder {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.rung {
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid var(--op-rule);
+  border-left: 1px solid transparent;
+}
+
+@media (min-width: 780px) {
+  .rung {
+    border-left-color: var(--op-rule);
+  }
+}
+
+.rungReached {
+  box-shadow: inset 0 2px 0 0 var(--op-sky);
+}
+
+.rungIndex {
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 0.625rem;
+  color: var(--op-muted);
+}
+
+.rungLabel {
+  font-size: 0.75rem;
+  margin-top: 0.125rem;
+}
+
+.rungValue {
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 1.125rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.rungEmpty {
+  color: var(--op-muted);
+}
+
+.rungUnprovable {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--op-rule) 55%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+.rungNote {
+  color: var(--op-muted);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  margin-top: 0.25rem;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel {
+  border: 1px solid var(--op-rule);
+  background: var(--op-panel);
+}
+
+.panelHead {
+  padding: 0.4375rem 0.625rem;
+  border-bottom: 1px solid var(--op-rule);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--op-muted);
+}
+
+.panelBody {
+  padding: 0.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.contract {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--op-rule) 60%, transparent);
+}
+
+.contract:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.code,
+.contractPath code {
+  word-break: break-word;
+}
+
+.contractPath {
+  font-family: var(--iw-font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  color: var(--op-sky);
+}
+
+.contractState {
+  font-size: 0.6875rem;
+  color: var(--op-amber);
+}
+
+.contractWhy {
+  color: var(--op-muted);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+.factList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  color: var(--op-muted);
+}
+
+.factList strong {
+  color: var(--op-ink);
+  font-weight: 500;
+}
+
+.foot {
+  margin-top: 1.25rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--op-rule);
+  color: var(--op-muted);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}

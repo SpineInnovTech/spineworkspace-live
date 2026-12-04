@@ -48,7 +48,6 @@
     "mcp_surface": {
       "eligible": [
         "Perplexity",
-        "mintlify-index",
         "notion",
         "openaiDeveloperDocs",
         "web-reader",
@@ -58,6 +57,10 @@
         {
           "integration_id": "firecrawl",
           "state": "disabled"
+        },
+        {
+          "integration_id": "mintlify-index",
+          "state": "unreachable"
         }
       ]
     },

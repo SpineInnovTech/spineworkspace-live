@@ -424,7 +424,7 @@ alongside `services/continuity`, or something else. This is an architecture choi
 # 2026-09-27 verification addendum — describes commit `4b05d4cb0`
 
 Re-surveyed the estate after the September freeze work. Verified green today:
-`scripts/validate-mcp-registry.mjs` (86 persisted MCP, 88 semantic capabilities, 16
+`scripts/validate/validate-mcp-registry.mjs` (86 persisted MCP, 88 semantic capabilities, 16
 profiles), `scripts/project-profiles.mjs --check`, and `scripts/customer-zero-gate.sh`
 (170 tests across six suites — proof-harness 54, onboarding guard 28, context actions
 46, action ledger 24, BFF boundary 8, MCP-pool parity 10). The OmniRoute daemon
@@ -439,7 +439,7 @@ Entries G-11 through G-15 are new findings. Earlier entries were not re-audited.
 ## G-11 · Provider/External-Account resolution lives only on an unmerged branch — **HIGH**
 
 **Code on `main`:** `apps/web/app/api/onboarding/host-discovery/route.ts` emits
-`{provider, account, hosts}` tuples and `scripts/discover-host-estate.mjs` writes
+`{provider, account, hosts}` tuples and `scripts/inventory/discover-host-estate.mjs` writes
 `config/capabilities/continuity-graph.json` — but nothing on `main` resolves those
 strings into canonical ExternalAccount entities.
 
@@ -453,7 +453,7 @@ strings into canonical ExternalAccount entities.
   metadata → host/config evidence → non-destructive provider probes → human review).
 - `config/capabilities/ecosystem-graph.json` — generated resolution output for
   `iw-customer-zero` (57 providers, 6-key `auth_graph`).
-- `scripts/persist-ecosystem-graph.mjs` + `sql-migrations/d1/019_ecosystem_graph.sql`
+- `scripts/inventory/persist-ecosystem-graph.mjs` + `sql-migrations/d1/019_ecosystem_graph.sql`
   — persists resolved entities as `spine_entities` + new `spine_entity_links`.
 - Canon 26–29 — Host Identity Federation, Secret Reference Hierarchy,
   Provider→External-Account Resolution, Unified Authentication Graph.
@@ -980,7 +980,7 @@ regress-clean on the unified path.
    `mcp` binding) — the canonical multi-route-per-capability shape. Re-verified
    live: `GET /v1/capabilities` → full surface intact; `prepare repo.read` →
    `resolved_host` unchanged. Seed artifact:
-   `scripts/inventory-devin-host-estate.mjs` (+ `scripts/sql/cz_host_estate_*`).
+   `scripts/inventory/inventory-devin-host-estate.mjs` (+ `scripts/sql/cz_host_estate_*`).
 
    **Deployed + endpoint-verified (2026-09-30):** `spineworkspace-integration-
    management-mcp-prod` `3a3597a1` — `GET host-inventory` returns the 97-asset
@@ -1127,7 +1127,7 @@ regress-clean on the unified path.
   is editable form scaffolding (identity/org-DNA fields), not asserted
   truth.
 - ~~Capability-registry validator schema drift~~ — **closed.**
-  `scripts/validate-capability-registry.mjs` still read the v1 registry
+  `scripts/validate/validate-capability-registry.mjs` still read the v1 registry
   shape (`capabilities[]`, `candidates[]`, top-level `risk_class`) while
   the registry file has carried the v2 shape (`semantic_capabilities[]`,
   `default_policy`, `candidate_routes`, `discovery_keywords`) since the

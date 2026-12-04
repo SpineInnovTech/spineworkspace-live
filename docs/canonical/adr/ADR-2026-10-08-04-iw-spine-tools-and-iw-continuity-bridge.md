@@ -105,7 +105,7 @@ Business work becomes confirmed only when observed effects match the authorized 
 
 ## Factual reconciliation — the ratified public tool set is 29; npm parity is 19 of 29
 
-- **Enforced truth (R9, `scripts/check-architecture-boundaries.mjs`): 29 ratified public semantic tools** — 19 core continuity/context/action tools + 5 projection readers (ADR-2026-09-27-01: Work, Evidence, Goals, KPIs, Signals) + 5 BC-depth/governed change-analysis reads (ADR-2026-09-27-02). The R9 *label* ("19") was stale and is corrected; the founder document's "24" was also a stale snapshot. 29 is authoritative until a future ratification changes the gate.
+- **Enforced truth (R9, `scripts/validate/check-architecture-boundaries.mjs`): 29 ratified public semantic tools** — 19 core continuity/context/action tools + 5 projection readers (ADR-2026-09-27-01: Work, Evidence, Goals, KPIs, Signals) + 5 BC-depth/governed change-analysis reads (ADR-2026-09-27-02). The R9 *label* ("19") was stale and is corrected; the founder document's "24" was also a stale snapshot. 29 is authoritative until a future ratification changes the gate.
 - **npm parity: `iw-spine-network@1.0.0` (published 2026-08-20) declares 19 of the 29 ratified tools** — verified in the package source. The 10 later ratifications (both ADR-2026-09-27 reads) are absent from the npm client. Published metadata also carries the retired "IntegrateWise" brand and a "19 tools" description. **Alignment is required**: a corrected republish (29 tools, current naming) is an implementation item.
 
 ## Naming reconciliation with the existing estate

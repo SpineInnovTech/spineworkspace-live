@@ -10,8 +10,10 @@ const authMock = vi.hoisted(() => ({
   push: vi.fn(),
   navigate: null as null | ((href: string) => void),
   viewPaths: null as null | Record<string, string>,
+  socialConfig: null as null | { providers?: readonly string[] },
   signUpEmail: vi.fn(),
   signInEmailOtp: vi.fn(),
+  signInSocial: vi.fn(),
   verifyEmail: vi.fn(),
   sendVerificationOtp: vi.fn(),
 }));
@@ -23,9 +25,10 @@ vi.mock("next/navigation", () => {
   return { useRouter: () => router };
 });
 vi.mock("@neondatabase/auth/react/ui", () => ({
-  NeonAuthUIProvider: ({ children, navigate, viewPaths }: { children: React.ReactNode; navigate?: (href: string) => void; viewPaths?: Record<string, string> }) => {
+  NeonAuthUIProvider: ({ children, navigate, viewPaths, social }: { children: React.ReactNode; navigate?: (href: string) => void; viewPaths?: Record<string, string>; social?: { providers?: readonly string[] } }) => {
     authMock.navigate = navigate || null;
     authMock.viewPaths = viewPaths || null;
+    authMock.socialConfig = social || null;
     return <div>{children}</div>;
   },
   AuthView: ({ path }: { path?: string }) => <div>Neon auth {path}</div>,
@@ -36,7 +39,7 @@ vi.mock("@/lib/auth/neon-client", () => {
     useSession: () => authMock.session,
     signOut: vi.fn(),
     signUp: { email: authMock.signUpEmail },
-    signIn: { emailOtp: authMock.signInEmailOtp },
+    signIn: { emailOtp: authMock.signInEmailOtp, social: authMock.signInSocial },
     emailOtp: { verifyEmail: authMock.verifyEmail, sendVerificationOtp: authMock.sendVerificationOtp },
   } };
   return {
@@ -53,8 +56,10 @@ afterEach(() => {
   authMock.push.mockReset();
   authMock.navigate = null;
   authMock.viewPaths = null;
+  authMock.socialConfig = null;
   authMock.signUpEmail.mockReset();
   authMock.signInEmailOtp.mockReset();
+  authMock.signInSocial.mockReset();
   authMock.verifyEmail.mockReset();
   authMock.sendVerificationOtp.mockReset();
   vi.unstubAllGlobals();
@@ -388,6 +393,23 @@ describe("Neon Auth sign-in", () => {
     fireEvent.click(screen.getByRole("button", { name: "Organization A" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("workspace session could not be established"));
     expect(authMock.replace).not.toHaveBeenCalled();
+  });
+
+  it("enables Google social login in NeonAuthUIProvider and sign-up flow", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.signInSocial.mockResolvedValue({ data: { url: "https://accounts.google.com/o/oauth2/v2/auth" }, error: null });
+    render(<NeonAuthSignIn next="/workspace/work/account-success/dashboard" mode="sign-in" />);
+    expect(authMock.socialConfig?.providers).toContain("google");
+
+    cleanup();
+    render(<NeonAuthSignIn next="/workspace/work/account-success/dashboard" mode="sign-up" />);
+    fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+    await waitFor(() =>
+      expect(authMock.signInSocial).toHaveBeenCalledWith({
+        provider: "google",
+        callbackURL: expect.stringContaining("/signup?next=%2Fworkspace%2Fwork%2Faccount-success%2Fdashboard"),
+      }),
+    );
   });
 
 });

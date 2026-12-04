@@ -58,9 +58,9 @@ describe("Admin Service", () => {
     });
 
     it.each([
-      ["https://admin.spineworkspace.com/", "https://platform.spineworkspace.com/control"],
-      ["https://admin.test.spineworkspace.com/", "https://platform.test.spineworkspace.com/control"],
-    ])("sends browser navigation on %s to the operator Console", async (url, consoleUrl) => {
+      ["https://admin.spineworkspace.com/", "https://platform.spineworkspace.com/overview"],
+      ["https://admin.test.spineworkspace.com/", "https://platform.test.spineworkspace.com/overview"],
+    ])("sends browser navigation on %s to the Platform Console overview", async (url, consoleUrl) => {
       const res = await app.request(url, { headers: { accept: "text/html,application/xhtml+xml" } }, env());
 
       expect(res.status).toBe(302);

@@ -40,6 +40,11 @@ export interface NavDestination {
   binding: Binding;
   /** Name of the contract that would bind this module, when `binding !== "bound"`. */
   contractName?: string;
+  /**
+   * Admin-only read area (ADR-2026-12-02-01, decision 4). Members see the entry
+   * with a lock and can open the page, which renders the locked state.
+   */
+  adminOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -58,7 +63,7 @@ export interface NavGroup {
 const MANAGE: PlatformRole[] = ["admin", "operator", "integrator"];
 const ADMIN: PlatformRole[] = ["admin"];
 
-export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
+const BASE_NAV_GROUPS: NavGroup[] = [
   {
     id: "home",
     label: "Home",
@@ -274,26 +279,6 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
     module: "twin-ai-home",
     destinations: [
       {
-        id: "twin",
-        label: "Twin Home",
-        route: "/intelligence/twin",
-        roles: [],
-        surface: "customer-platform",
-        module: "twin-ai-home",
-        binding: "bound",
-        description: "Select business records, explore objectives, and resume Work",
-      },
-      {
-        id: "twin-agents",
-        label: "Twin › Contributors",
-        route: "/intelligence/twin/agents",
-        roles: ["admin"],
-        surface: "customer-platform",
-        module: "twin-ai-home",
-        binding: "bound",
-        description: "Enroll workspace reasoning helpers with scoped permissions",
-      },
-      {
         id: "domains",
         label: "Domain Intelligence",
         route: "/intelligence/domains",
@@ -323,16 +308,6 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         binding: "bound",
         description: "Control admitted model routes for this workspace",
       },
-      {
-        id: "ai-playground",
-        label: "AI Playground",
-        route: "/intelligence/playground",
-        roles: MANAGE,
-        surface: "customer-platform",
-        module: "twin-ai-home",
-        binding: "bound",
-        description: "Review prompt and context preflight without model execution",
-      },
     ],
   },
   {
@@ -351,8 +326,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         roles: MANAGE,
         surface: "customer-platform",
         module: "shared",
-        binding: "contract",
-        contractName: "capability-fabric.list",
+        binding: "bound",
+        description: "Activated capabilities resolved via Gateway capability-fabric.list",
       },
       {
         id: "mcp-pool",
@@ -380,8 +355,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         roles: MANAGE,
         surface: "customer-platform",
         module: "mcp-marketplace",
-        binding: "contract",
-        contractName: "network.publications",
+        binding: "bound",
+        description: "Published Spine Network MCP endpoints and host distribution via network.publications",
       },
       {
         id: "assets",
@@ -390,8 +365,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         roles: MANAGE,
         surface: "customer-platform",
         module: "shared",
-        binding: "contract",
-        contractName: "capability-fabric.assets",
+        binding: "bound",
+        description: "Activated provider assets, domain packs, skills, and workflows via capability-fabric.assets",
       },
     ],
   },
@@ -411,8 +386,8 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         roles: [],
         surface: "customer-platform",
         module: "memory-business-context",
-        binding: "contract",
-        contractName: "spine.entities",
+        binding: "bound",
+        description: "Canonical Spine Fabric coverage, freshness, and entity evidence via spine.entities",
       },
       {
         id: "knowledge",
@@ -453,105 +428,6 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         module: "memory-business-context",
         binding: "bound",
         description: "Explore admitted entities, relationships and provenance",
-      },
-    ],
-  },
-  {
-    id: "customer-success",
-    label: "Customer Success",
-    route: "/customer-success",
-    icon: "users",
-    defaultOpen: false,
-    surface: "customer-platform",
-    module: "memory-business-context",
-    destinations: [
-      {
-        id: "account-success",
-        label: "Account Success",
-        route: "/customer-success/accounts",
-        roles: [],
-        surface: "customer-platform",
-        module: "memory-business-context",
-        binding: "contract",
-        contractName: "account-360",
-        description: "Account 360, health scores, adoption, renewals, risks",
-      },
-      {
-        id: "tam-workbench",
-        label: "Technical Account Management",
-        route: "/customer-success/tam",
-        roles: ["admin", "operator", "integrator"],
-        surface: "customer-platform",
-        module: "memory-business-context",
-        binding: "contract",
-        contractName: "tam-workbench",
-        description: "Technical onboarding, implementation tracking, escalation management",
-      },
-      {
-        id: "health-scores",
-        label: "Health Scores & Adoption",
-        route: "/customer-success/health",
-        roles: [],
-        surface: "customer-platform",
-        module: "memory-business-context",
-        binding: "contract",
-        contractName: "health-scores",
-        description: "Product adoption, usage analytics, health scoring",
-      },
-      {
-        id: "renewals",
-        label: "Renewals & Expansion",
-        route: "/customer-success/renewals",
-        roles: [],
-        surface: "customer-platform",
-        module: "memory-business-context",
-        binding: "contract",
-        contractName: "renewals",
-        description: "Renewal pipeline, expansion opportunities, churn risk",
-      },
-    ],
-  },
-  {
-    id: "technical-operations",
-    label: "Technical Operations",
-    route: "/technical-operations",
-    icon: "wrench",
-    defaultOpen: false,
-    surface: "customer-platform",
-    module: "integration-manager",
-    destinations: [
-      {
-        id: "tam-onboarding",
-        label: "TAM Onboarding",
-        route: "/technical-operations/onboarding",
-        roles: ["admin", "operator", "integrator"],
-        surface: "customer-platform",
-        module: "integration-manager",
-        binding: "contract",
-        contractName: "tam-onboarding",
-        description: "Technical onboarding plans, implementation tracking, milestone management",
-      },
-      {
-        id: "tam-escalations",
-        label: "TAM Escalations",
-        route: "/technical-operations/escalations",
-        roles: ["admin", "operator", "integrator"],
-        surface: "customer-platform",
-        module: "integration-manager",
-        binding: "contract",
-        contractName: "tam-escalations",
-        description: "Technical escalation management, SLA tracking, resolution tracking",
-      },
-      {
-        id: "implementation-tracking",
-        label: "Implementation Tracking",
-        route: "/technical-operations/implementation",
-        roles: ["admin", "operator", "integrator"],
-        surface: "customer-platform",
-        module: "integration-manager",
-        binding: "contract",
-        contractName: "implementation-tracking",
-        description: "Technical implementation milestones, resource allocation, timeline tracking",
       },
     ],
   },
@@ -675,6 +551,18 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         binding: "bound",
         description: "Outcomes in the current bounded workflow evidence",
       },
+      {
+        id: "service-manager",
+        label: "Service Manager",
+        route: "/operations/services",
+        roles: ADMIN,
+        surface: "platform-administration",
+        module: "governance-operations",
+        binding: "contract",
+        contractName: "operations.service.inventory — GET /api/v1/operations/services",
+        adminOnly: true,
+        description: "Platform services, their source, environments and release status",
+      },
     ],
   },
   {
@@ -704,6 +592,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "governance-operations",
         binding: "bound",
+        adminOnly: true,
         description: "Issue expiring scoped read keys, review usage and revoke access",
       },
       {
@@ -724,6 +613,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "governance-operations",
         binding: "bound",
+        adminOnly: true,
         description: "Register receivers and review durable delivery attempts",
       },
       {
@@ -765,6 +655,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "organization-admin",
         binding: "bound",
+        adminOnly: true,
       },
       {
         id: "members",
@@ -774,6 +665,7 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "organization-admin",
         binding: "bound",
+        adminOnly: true,
       },
       {
         id: "security",
@@ -783,86 +675,136 @@ export const CUSTOMER_NAV_GROUPS: NavGroup[] = [
         surface: "platform-administration",
         module: "organization-admin",
         binding: "bound",
+        adminOnly: true,
       },
-      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound", surface: "platform-administration", module: "organization-admin" },
+      { id: "billing", label: "Billing", route: "/admin/billing", roles: ADMIN, binding: "bound", surface: "platform-administration", module: "organization-admin", adminOnly: true },
     ],
   },
 ];
 
-/** Platform Control Board — rendered only for a server-resolved platform owner. */
-export const CONTROL_NAV_GROUP: NavGroup = {
-  id: "control",
-  label: "Control Board",
-  route: "/control",
-  icon: "terminal",
-  defaultOpen: true,
-  surface: "internal-control",
-  module: "shared",
-  destinations: [
-    { id: "fleet", label: "Fleet", route: "/control/fleet", roles: [], binding: "bound", surface: "internal-control", module: "shared" },
-    {
-      id: "tenants",
-      label: "Tenants",
-      route: "/control/tenants",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Inspect organizations and audit display-name changes",
-    },
-    {
-      id: "releases",
-      label: "Releases",
-      route: "/control/releases",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Review exact release records without publishing",
-    },
-    {
-      id: "registries",
-      label: "Registries",
-      route: "/control/registries",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Inspect source provenance and record exact registry reviews",
-    },
-    {
-      id: "incidents",
-      label: "Drift & Incidents",
-      route: "/control/incidents",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Record, acknowledge and resolve operator incidents",
-    },
-    {
-      id: "control-reconciliation",
-      label: "Reconciliation Failures",
-      route: "/control/reconciliation",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-    },
-    {
-      id: "control-access",
-      label: "One Access Console",
-      route: "/control/access",
-      roles: [],
-      binding: "bound",
-      surface: "internal-control",
-      module: "shared",
-      description: "Current operator authority and immutable operator events",
-    },
-  ],
-};
+
+/** A proposed management view: it names the group that receives it and nothing else about the catalogue. */
+type ProposedDestination = Omit<NavDestination, "roles" | "surface" | "module"> & { group: string };
+
+const PROPOSED: ProposedDestination[] = [
+  // Overview & Operations
+  { group: "integrate", id: "integration-inventory", label: "Integration inventory", route: "/integrate/inventory", binding: "bound", description: "The curated connector, MCP and AI-host catalog beneath the Integration Manager" },
+  { group: "govern", id: "control-plane", label: "Control plane", route: "/control-plane", binding: "bound", description: "The platform estate read from committed inventories — services, capabilities, MCP servers and AI hosts" },
+  { group: "govern", id: "operations-center", label: "Operations Center", route: "/operations/center", binding: "contract", contractName: "GET /api/v1/operations/services — runtime state, logs and metrics", description: "The platform estate from committed configuration, with an availability ladder and a release-blocking queue" },
+  { group: "govern", id: "operations-incidents", label: "Incidents", route: "/operations/incidents", binding: "unsupported", contractName: "operations.incidents — no incident store exists", description: "Open and resolved platform incidents" },
+
+  // Organization & Identity
+  { group: "admin", id: "workspaces", label: "Workspaces", route: "/admin/workspaces", binding: "unsupported", contractName: "admin.workspaces — no workspace administration read", description: "Workspaces inside the current organization" },
+  { group: "admin", id: "teams", label: "Teams", route: "/admin/teams", binding: "unsupported", contractName: "admin.teams — no team store exists", description: "Teams and their membership" },
+  { group: "admin", id: "machine-identities", label: "Machine Identities", route: "/admin/machine-identities", binding: "unsupported", contractName: "admin.machine-identities — One Auth issues none yet", description: "Non-human identities and their scopes" },
+
+  // Integration
+  { group: "integrate", id: "connection-health", label: "Connection Health", route: "/integrate/connection-health", binding: "unsupported", contractName: "integration.connection.health — no health projection exists", description: "Authorization, scope and sync health per connection" },
+
+  // MCP & Capabilities
+  { group: "capabilities", id: "mcp-registry", label: "MCP Registry", route: "/capabilities/mcp-registry", binding: "contract", contractName: "mcp.registry.list — registry states are static config", description: "Registered MCP servers and their lifecycle states" },
+  { group: "capabilities", id: "mcp-clients", label: "MCP Clients", route: "/capabilities/mcp-clients", binding: "unsupported", contractName: "mcp.clients.list — no client registry exists", description: "Connected MCP clients and their host bindings" },
+  { group: "capabilities", id: "capability-testing", label: "Capability Testing", route: "/capabilities/testing", binding: "unsupported", contractName: "capability.test — no invocation sandbox contract exists", description: "Exercise a capability against a test payload" },
+
+  // Agents & Intelligence
+  { group: "intelligence", id: "agent-manager", label: "Agent Manager", route: "/agents", binding: "contract", contractName: "agents.registry.list — the registry service has no Console contract", description: "Registered agents, activation and runtime assignment" },
+  { group: "intelligence", id: "agent-registry", label: "Agent Registry", route: "/agents/registry", binding: "contract", contractName: "agents.registry.list", description: "Agent definitions and their versions" },
+  { group: "intelligence", id: "agent-runtime", label: "Agent Runtime", route: "/agents/runtime", binding: "unsupported", contractName: "agents.runtime.status — no runtime read exists", description: "Agent runtime health and capacity" },
+  { group: "intelligence", id: "agent-executions", label: "Agent Executions", route: "/agents/executions", binding: "unsupported", contractName: "agents.executions.list — executions are not recorded for reading", description: "Agent runs, triggers and outcomes" },
+  { group: "intelligence", id: "twin-management", label: "Twin Management", route: "/agents/twin", binding: "unsupported", contractName: "twin.management — Twin lives in Agentic Home", description: "Twin configuration and boundaries" },
+  { group: "intelligence", id: "agent-autotuner", label: "Adaptive Autotuner", route: "/agents/autotuner", binding: "unsupported", contractName: "agents.autotune — no tuning contract exists", description: "Adaptive tuning proposals for agents" },
+  { group: "intelligence", id: "agent-schedules", label: "Agent Schedules", route: "/agents/schedules", binding: "unsupported", contractName: "agents.schedules — no scheduler contract exists", description: "Scheduled and triggered agent runs" },
+
+  // AI Providers & Models
+  { group: "intelligence", id: "fallback-policies", label: "Fallback Policies", route: "/intelligence/fallback", binding: "unsupported", contractName: "models.fallback.policy — routing contract does not expose policies", description: "Model fallback order and conditions" },
+
+  // Skills & Automation
+  { group: "pipelines", id: "automation-manager", label: "Automation Manager", route: "/pipelines/automation", binding: "unsupported", contractName: "automation.rules — no automation store exists", description: "Automation rules and their state" },
+  { group: "pipelines", id: "trigger-manager", label: "Trigger Manager", route: "/pipelines/triggers", binding: "unsupported", contractName: "pipeline.triggers — triggers are not readable", description: "Event and schedule triggers" },
+  { group: "pipelines", id: "task-manager", label: "Task Manager", route: "/pipelines/tasks", binding: "unsupported", contractName: "pipeline.tasks — no task projection exists", description: "Long-running tasks and their progress" },
+  { group: "pipelines", id: "job-scheduler", label: "Job Scheduler", route: "/pipelines/scheduler", binding: "unsupported", contractName: "pipeline.scheduler — no scheduler contract exists", description: "Scheduled jobs and their next run" },
+
+  // Data & Context
+  { group: "pipelines", id: "loader-manager", label: "Loader Manager", route: "/pipelines/loaders", binding: "unsupported", contractName: "pipeline.loaders — loaders are bundled into the Pipeline Worker", description: "Source loaders and their coverage" },
+  { group: "pipelines", id: "normalizer-manager", label: "Normalizer Manager", route: "/pipelines/normalizers", binding: "unsupported", contractName: "pipeline.normalizers — normalizers are bundled into the Pipeline Worker", description: "Normalization rules and their results" },
+  { group: "context", id: "data-quality", label: "Data Quality", route: "/context/data-quality", binding: "unsupported", contractName: "spine.quality.report — no quality projection exists", description: "Duplicates, validation failures and stale records" },
+
+  // Knowledge & Continuity
+  { group: "context", id: "context-inspector", label: "Context Inspector", route: "/context/inspector", binding: "unsupported", contractName: "context.inspect — no authorized composition read exists", description: "What an authorized actor or agent can see" },
+  { group: "context", id: "retrieval-testing", label: "Retrieval Testing", route: "/context/retrieval-testing", binding: "unsupported", contractName: "knowledge.retrieve.test — retrieval has no test contract", description: "Exercise retrieval against a question" },
+
+  // Infrastructure & Deployment
+  { group: "govern", id: "infrastructure-manager", label: "Infrastructure Manager", route: "/operations/infrastructure", binding: "unsupported", contractName: "operations.infrastructure — no infrastructure read exists", description: "Cloudflare, Neon and storage resources" },
+  { group: "govern", id: "environment-manager", label: "Environment Manager", route: "/operations/environments", binding: "unsupported", contractName: "operations.environments — environments are deploy config only", description: "Environments and their configuration" },
+  { group: "govern", id: "deployment-manager", label: "Deployment Manager", route: "/operations/deployments", binding: "unsupported", contractName: "operations.deployments — Bitbucket Pipelines is not read", description: "Deployments, versions and rollback points" },
+  { group: "govern", id: "bitbucket-pipelines", label: "Bitbucket Pipelines", route: "/operations/pipelines", binding: "unsupported", contractName: "operations.pipelines — no pipeline API client exists", description: "Pipeline runs and their gates" },
+  { group: "govern", id: "resource-bindings", label: "Resource Bindings", route: "/operations/bindings", binding: "unsupported", contractName: "operations.bindings — Worker settings are not read", description: "Runtime bindings per service and environment" },
+  { group: "govern", id: "secrets-manager", label: "Secrets Manager", route: "/operations/secrets", binding: "unsupported", contractName: "operations.secrets — Infisical is read out-of-band, names only", description: "Secret references and coverage, never values" },
+  { group: "govern", id: "networking", label: "Networking", route: "/operations/networking", binding: "unsupported", contractName: "operations.networking — no DNS or route read exists", description: "Routes, DNS and zones" },
+  { group: "govern", id: "backup-recovery", label: "Backup & Recovery", route: "/operations/recovery", binding: "unsupported", contractName: "operations.recovery — no backup contract exists", description: "Backups, restore points and recovery drills" },
+
+  // Observability
+  { group: "govern", id: "metrics", label: "Metrics", route: "/govern/metrics", binding: "unsupported", contractName: "observability.metrics — no telemetry query exists", description: "Service and runtime metrics" },
+  { group: "govern", id: "alerts", label: "Alerts", route: "/govern/alerts", binding: "unsupported", contractName: "observability.alerts — no alert store exists", description: "Open alerts and their thresholds" },
+  { group: "govern", id: "dependency-health", label: "Dependency Health", route: "/govern/dependencies", binding: "unsupported", contractName: "observability.dependencies — dependency graph is not served", description: "Upstream and downstream dependency health" },
+  { group: "govern", id: "performance", label: "Performance", route: "/govern/performance", binding: "unsupported", contractName: "observability.performance — no latency read exists", description: "Latency, saturation and error rates" },
+
+  // Marketplace & Distribution
+  { group: "capabilities", id: "extension-manager", label: "Extension Manager", route: "/capabilities/extensions", binding: "unsupported", contractName: "marketplace.extensions — no extension catalogue exists", description: "Installed and available extensions" },
+  { group: "capabilities", id: "distribution-channels", label: "Distribution Channels", route: "/capabilities/distribution", binding: "unsupported", contractName: "marketplace.channels — publication has no API", description: "Where packages and packs are distributed" },
+  { group: "capabilities", id: "release-manager", label: "Release Manager", route: "/capabilities/releases", binding: "unsupported", contractName: "marketplace.releases — no release record exists", description: "Package releases and their readiness" },
+  { group: "capabilities", id: "verification-center", label: "Verification Center", route: "/capabilities/verification", binding: "unsupported", contractName: "marketplace.verification — evidence is not served", description: "Package verification evidence and freshness" },
+
+  // Developer Center
+  { group: "developers", id: "developer-workbench", label: "Developer Workbench", route: "/developers/workbench", binding: "unsupported", contractName: "dev.workbench — Dev MCP has no runner or ingress", description: "Repositories, patches, checks and pull requests" },
+  { group: "developers", id: "sdk-manager", label: "SDK Manager", route: "/developers/sdk", binding: "unsupported", contractName: "sdk.versions — no SDK publication read exists", description: "SDK and contract package versions" },
+  { group: "developers", id: "developer-mcp-pool", label: "Developer MCP Pool", route: "/developers/mcp-pool", binding: "unsupported", contractName: "dev.mcp.pool — pool binding exists, no runner behind it", description: "Engineering tools available to authorized developers" },
+  { group: "developers", id: "testing-center", label: "Testing Center", route: "/developers/testing", binding: "unsupported", contractName: "dev.tests — no test-result read exists", description: "Contract and browser test results" },
+  { group: "developers", id: "repository-manager", label: "Repository Manager", route: "/developers/repositories", binding: "unsupported", contractName: "dev.repos — Bitbucket is not reached from the Console", description: "Canonical repositories and their state" },
+  { group: "developers", id: "developer-docs", label: "Documentation", route: "/developers/docs", binding: "unsupported", contractName: "docs.index — no documentation read exists", description: "Engineering documentation and contracts" },
+
+  // Commercial Operations
+  { group: "admin", id: "entitlements", label: "Entitlements", route: "/admin/entitlements", binding: "unsupported", contractName: "billing.entitlements — no entitlement read exists", description: "What the plan entitles this organization to" },
+  { group: "admin", id: "quotas", label: "Quotas", route: "/admin/quotas", binding: "unsupported", contractName: "billing.quotas — metering is not exposed", description: "Quota consumption and limits" },
+  { group: "admin", id: "invoices", label: "Invoices", route: "/admin/invoices", binding: "unsupported", contractName: "billing.invoices — no invoice read exists", description: "Issued invoices and their status" },
+  { group: "admin", id: "cost-management", label: "Cost Management", route: "/admin/costs", binding: "unsupported", contractName: "billing.costs — no cost breakdown exists", description: "Cost by service and model" },
+
+  // Settings
+  { group: "admin", id: "workspace-settings", label: "Workspace Settings", route: "/settings/workspaces", binding: "unsupported", contractName: "settings.workspaces — no workspace settings API exists", description: "Per-workspace configuration" },
+  { group: "admin", id: "preferences", label: "Preferences", route: "/settings/preferences", binding: "unsupported", contractName: "settings.preferences — no preference store exists", description: "Personal display and behaviour preferences" },
+  { group: "admin", id: "notifications", label: "Notifications", route: "/settings/notifications", binding: "unsupported", contractName: "settings.notifications — no notification channel exists", description: "What the platform notifies you about" },
+  { group: "admin", id: "feature-flags", label: "Feature Flags", route: "/settings/feature-flags", binding: "unsupported", contractName: "settings.flags — no flag service exists", description: "Feature availability for this organization" },
+  { group: "admin", id: "support", label: "Support", route: "/settings/support", binding: "unsupported", contractName: "support.request — no support contract exists", description: "Support requests and their status" },
+];
+
+/** Destinations added to `CUSTOMER_NAV_GROUPS`, keyed by the group that receives them. */
+export const PROPOSED_MANAGEMENT_DESTINATIONS: Record<string, NavDestination[]> = PROPOSED.reduce(
+  (groups, proposed) => {
+    const { group, ...destination } = proposed;
+    const entry: NavDestination = {
+      ...destination,
+      roles: ADMIN,
+      surface: "platform-administration",
+      module: "governance-operations",
+    };
+    (groups[group] ??= []).push(entry);
+    return groups;
+  },
+  {} as Record<string, NavDestination[]>,
+);
+
+/** Every surface consumes the same catalogue: the curated groups plus the proposed management destinations. */
+export const CUSTOMER_NAV_GROUPS: NavGroup[] = BASE_NAV_GROUPS.map((group) => {
+  const proposed = PROPOSED_MANAGEMENT_DESTINATIONS[group.id];
+  return proposed ? { ...group, destinations: [...group.destinations, ...proposed] } : group;
+});
 
 export function isDestinationVisible(dest: NavDestination, profile: string, surface?: string): boolean {
+  if (dest.adminOnly) {
+    // Admin-only areas stay in the navigation for members, with a lock. The
+    // page enforces the boundary; the entry never grants it.
+    return profile !== "guest" && (surface === undefined || dest.surface === surface);
+  }
   if (dest.roles.length === 0) return true;
   // Role-based visibility (primary gate)
   const roleMatch = dest.roles.includes(profile as PlatformRole);
@@ -899,7 +841,7 @@ export function allCustomerRoutes(): string[] {
 }
 
 export function findDestination(route: string): { group: NavGroup; destination: NavDestination } | null {
-  for (const group of [...CUSTOMER_NAV_GROUPS, CONTROL_NAV_GROUP]) {
+  for (const group of CUSTOMER_NAV_GROUPS) {
     const destination = group.destinations.find((d) => d.route === route);
     if (destination) return { group, destination };
   }

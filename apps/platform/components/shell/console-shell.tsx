@@ -11,6 +11,7 @@ import { ConsoleSidebar } from "./console-sidebar";
 import { ConsoleHeader } from "./console-header";
 import { TwinRail } from "./twin-rail";
 import { PlatformSessionRenewal } from "./session-renewal";
+import { RuntimeSyncPill } from "./runtime-sync-pill";
 
 /** Serialisable facts resolved on the server. These are not client-editable grants. */
 export interface ViewerFacts {
@@ -34,7 +35,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
   viewer: ViewerFacts;
   groups: NavGroup[];
   controlGroup: NavGroup | null;
-  surface: "console" | "control";
+  surface: ViewerFacts["surface"];
   session?: { authUrl: string | null };
   children: ReactNode;
 }) {
@@ -72,7 +73,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
           {session && <PlatformSessionRenewal authUrl={session.authUrl} />}
           <div className="flex min-h-0 flex-1">
             <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
-            {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
+            {surface !== "internal-control" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
           </div>
         </div>
       </div>
@@ -85,23 +86,24 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
 export function ConsoleContextBar({ groups, controlGroup, surface, environment }: {
   groups: NavGroup[];
   controlGroup: NavGroup | null;
-  surface: "console" | "control";
+  surface: ViewerFacts["surface"];
   environment: ViewerFacts["environment"];
 }) {
   const pathname = usePathname() ?? "/";
-  const pool = surface === "control" && controlGroup ? [controlGroup] : groups;
+  const isControl = surface === "internal-control";
+  const pool = isControl && controlGroup ? [controlGroup] : groups;
   const groupId = activeConsoleGroup(pathname, pool);
   const group = pool.find((entry) => entry.id === groupId) ?? null;
   const page = group?.destinations
     .filter((destination) => matchesConsoleRoute(pathname, destination.route))
     .sort((a, b) => b.route.length - a.route.length)[0] ?? null;
-  const area = surface === "control" ? "Legacy Control Board" : "Platform";
+  const area = isControl ? "Legacy Control Board" : "Platform";
   const production = environment === "production";
   return (
     <div className="relative z-10 flex min-h-12 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 shadow-sm backdrop-blur-md">
       <nav aria-label="Current location" className="min-w-0">
         <ol className="flex min-w-0 items-center gap-2 text-xs">
-          <li className="truncate text-muted-foreground">{group && surface === "console" ? group.label : area}</li>
+          <li className="truncate text-muted-foreground">{group && !isControl ? group.label : area}</li>
           {page ? <>
             <li aria-hidden="true"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
             <li aria-current="page" className="truncate font-semibold">{page.label}</li>
@@ -109,6 +111,7 @@ export function ConsoleContextBar({ groups, controlGroup, surface, environment }
         </ol>
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <RuntimeSyncPill />
         <PlatformBadge variant={production ? "success" : "warning"} className="capitalize">
           <span className={`size-1.5 rounded-full ${production ? "bg-success" : "bg-warning"}`} aria-hidden="true" />
           {environment}

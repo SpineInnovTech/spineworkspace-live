@@ -3,7 +3,7 @@
 **Provenance:** founder-supplied design document, 2026-10-10. Status:
 **proposed coverage model** — the tool names below are candidate public
 interfaces, not a claim that every method is implemented. The live endpoint
-today serves the 29 tools in `services/mcp-connector/server.json`; the
+today serves the 29 tools in `services/mcp-connector/tool-manifest.json`; the
 publish manifests list only what the endpoint honors. This document is the
 expansion contract — families graduate into the live manifest only when the
 governed surface actually exists.

@@ -7,6 +7,7 @@ import {
   type ProvisionedHost,
   type ProvisionedMcpServer,
 } from "./provisioned-catalog.generated";
+import { CURATED_CATEGORIES, CURATED_CONNECTORS, type CuratedConnector } from "@spineworkspace/connectors/curated-catalog";
 
 /**
  * Presentation model for the provisioned catalog. What exists ships with the release; who has
@@ -124,12 +125,41 @@ function personalRoute(tier: ComposioEntry["tier"]): CatalogRoute {
 
 const connectHref = (slug: string) => `/integrate?view=apps&app=${encodeURIComponent(slug)}`;
 
-export function appItems(connectors: readonly CanonicalConnector[], composio: readonly ComposioEntry[]): CatalogItem[] {
+const curatedRank = new Map(CURATED_CATEGORIES.map((category, index) => [category, index]));
+
+/** Category, domains and review state from the curated inventory; never a connection state. */
+function curate(item: CatalogItem, entry: CuratedConnector): CatalogItem {
+  const badges = [...item.badges];
+  if (entry.liveRead) badges.push({ label: "Live read available", tone: "info" });
+  if (entry.vetting === "to-review") badges.push({ label: "In review", tone: "neutral" });
+  return {
+    ...item,
+    facet: entry.category,
+    badges,
+    search: `${item.search} ${entry.category} ${entry.domains.join(" ")}`.toLowerCase(),
+  };
+}
+
+/**
+ * Apps in the marketplace (ADR-2026-11-25-02). The curated inventory comes first, by category: each
+ * entry keeps its connection routes (host, Composio for the person's own account, Spine connector),
+ * and an entry with no route yet says so instead of offering Connect. Spine connectors outside the
+ * inventory follow, then the rest of the provisioned Composio toolkits.
+ */
+export function appItems(
+  connectors: readonly CanonicalConnector[],
+  composio: readonly ComposioEntry[],
+  curated: readonly CuratedConnector[] = CURATED_CONNECTORS,
+): CatalogItem[] {
   const claimed = new Set<string>();
   const toolkits = new Set(composio.map((toolkit) => toolkit.slug));
+  const spineBySlug = new Map<string, string>();
   const items: CatalogItem[] = connectors.map((connector) => {
     const personal = PROVISIONED_APP_ROUTES[connector.id];
-    if (personal) claimed.add(personal.composio);
+    if (personal) {
+      claimed.add(personal.composio);
+      spineBySlug.set(personal.composio, connector.id);
+    }
     const routes = [
       hostRoute(connector.id, connector.plane === "host_managed"),
       personal ? personalRoute(personal.tier) : null,
@@ -152,13 +182,50 @@ export function appItems(connectors: readonly CanonicalConnector[], composio: re
       search: `${connector.name} ${connector.id} ${connector.category}`.toLowerCase(),
     };
   });
-  const known = new Set(items.map((item) => item.id));
+
+  const rank = new Map<string, number>();
+  const index = new Map(items.map((item, position) => [item.id, position]));
+  curated.forEach((entry, order) => {
+    const position = index.get(entry.id) ?? (entry.composio ? index.get(spineBySlug.get(entry.composio.slug) ?? "") : undefined);
+    const weight = (curatedRank.get(entry.category) ?? CURATED_CATEGORIES.length) * 1000 + order;
+    if (position !== undefined) {
+      items[position] = curate(items[position], entry);
+      rank.set(items[position].id, weight);
+      return;
+    }
+    if (entry.composio) claimed.add(entry.composio.slug);
+    const routes = [hostRoute(entry.id), entry.composio ? personalRoute(entry.composio.tier) : null].filter(
+      (route): route is CatalogRoute => route !== null,
+    );
+    const item: CatalogItem = {
+      id: entry.id,
+      title: entry.name,
+      subtitle: entry.category,
+      logo: entry.composio ? composioLogo(entry.composio.slug) : logoFor(entry.id, toolkits),
+      scope: "user",
+      facet: entry.category,
+      badges: routes.length ? [] : [{ label: "Not available yet", tone: "neutral" }],
+      routes,
+      action: entry.composio
+        ? { label: "Connect", href: connectHref(entry.composio.slug) }
+        : routes[0]?.key === "host"
+          ? { label: "Use through your host", href: "/integrate/hosts" }
+          : undefined,
+      search: `${entry.name} ${entry.id}`.toLowerCase(),
+    };
+    index.set(entry.id, items.push(curate(item, entry)) - 1);
+    rank.set(entry.id, weight);
+  });
+
+  // A curated entry with no Composio route but the same id as a toolkit was excluded on purpose:
+  // the toolkit is a different product with the same name (Tally Forms is not Tally accounting).
+  const distinct = new Set(curated.filter((entry) => !entry.composio).map((entry) => entry.id));
   for (const toolkit of composio) {
-    if (claimed.has(toolkit.slug) || known.has(toolkit.slug)) continue;
+    if (claimed.has(toolkit.slug) || (index.has(toolkit.slug) && !distinct.has(toolkit.slug))) continue;
     const category = toolkit.categories[0] ?? "other";
     const routes = [hostRoute(toolkit.slug), personalRoute(toolkit.tier)].filter((route): route is CatalogRoute => route !== null);
     items.push({
-      id: toolkit.slug,
+      id: index.has(toolkit.slug) ? `composio-${toolkit.slug}` : toolkit.slug,
       title: toolkit.name,
       subtitle: `${label(category)}${toolkit.tools ? ` · ${toolkit.tools} tools` : ""}`,
       logo: composioLogo(toolkit.slug),
@@ -170,8 +237,10 @@ export function appItems(connectors: readonly CanonicalConnector[], composio: re
       search: `${toolkit.name} ${toolkit.slug} ${toolkit.categories.join(" ")}`.toLowerCase(),
     });
   }
-  // Spine connectors first, then the rest alphabetically.
-  return items.sort((a, b) => Number(!a.routes.some((r) => r.key === "spine")) - Number(!b.routes.some((r) => r.key === "spine")) || a.title.localeCompare(b.title));
+  // The curated inventory first, then other Spine connectors, then the rest alphabetically.
+  const order = (item: CatalogItem) =>
+    rank.get(item.id) ?? (item.routes.some((route) => route.key === "spine") ? 1e6 : 2e6);
+  return items.sort((a, b) => order(a) - order(b) || a.title.localeCompare(b.title));
 }
 
 const stateTone: Record<string, CatalogTone> = { available: "success", configured: "info", disabled: "neutral", deprecated: "warning" };

@@ -59,6 +59,18 @@ function asVisibility(v: string): "internal" | "external" {
   throw new Error(`Visibility must be "internal" or "external", got "${v}"`);
 }
 
+function asPlane(v: unknown): CapabilityDeclaration["plane"] | undefined {
+  if (v === "operational" || v === "cognitive" || v === "development") {
+    return v;
+  }
+  return undefined;
+}
+
+function optionalBoolean(obj: Record<string, unknown>, key: string): boolean | undefined {
+  const v = obj[key];
+  return typeof v === "boolean" ? v : undefined;
+}
+
 function asCapabilityArray(v: unknown): CapabilityDeclaration[] {
   if (!Array.isArray(v)) {
     throw new Error("Manifest must have a 'capabilities' array");
@@ -71,6 +83,9 @@ function asCapabilityArray(v: unknown): CapabilityDeclaration[] {
       description: optionalString(cap, "description"),
       inputSchema: optionalRecord(cap, "inputSchema"),
       outputSchema: optionalRecord(cap, "outputSchema"),
+      plane: asPlane(cap.plane),
+      crossTenant: optionalBoolean(cap, "crossTenant"),
+      machineClient: optionalBoolean(cap, "machineClient"),
     };
   });
 }

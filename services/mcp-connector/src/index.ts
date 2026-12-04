@@ -23,6 +23,7 @@ import {
   type ContinuityBridgeActor,
 } from "./continuity-bridge";
 import { hasContinuityBridgeToolScope } from "./lib/oauth-scopes";
+import { enforceTenantRegistryToolAccess } from "./lib/tenant-registry-policy";
 import { handleMcpRequest } from "./mcp-transport";
 import { ActiveContextEventSchema, getActiveContext, upsertActiveContext } from "./active-context";
 import {
@@ -180,7 +181,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
   return {
     tenant_id: auth.tenant_id, user_id: auth.user_id, roles,
     organization_id: trusted ? c.req.header("x-organization-id") || undefined : undefined,
-    client_id: trusted ? c.req.header("x-client-id") || undefined : undefined,
+    client_id: (trusted ? c.req.header("x-client-id") || undefined : undefined) || auth.client_id || undefined,
     account_id: trusted ? c.req.header("x-account-id") || undefined : undefined,
     workspace_id: workspaceId, scope: auth.scope, host_adapter: auth.host_adapter,
   };
@@ -763,6 +764,30 @@ app.post("/v1/continuity-bridge/actions", async (c) => {
         400
       );
     }
+    const canonicalToolMap: Record<string, string> = {
+      STORE_IN_SPINE: "store_in_spine",
+      ASK_YOUR_TWIN: "ask_twin",
+      ASSIGN_YOUR_TWIN: "assign_twin",
+      APPROVE_TWINS_ACTION: "approve_action",
+    };
+    const mappedTool = canonicalToolMap[request.action];
+    if (mappedTool) {
+      const policyDecision = await enforceTenantRegistryToolAccess(
+        c.env.DB,
+        actor,
+        mappedTool,
+        request as unknown as Record<string, unknown>
+      );
+      if (!policyDecision.allowed) {
+        return c.json(
+          {
+            error: policyDecision.code || "tenant_registry_policy_denied",
+            message: policyDecision.reason || "Blocked by tenant MCP registry policy",
+          },
+          403
+        );
+      }
+    }
     const active = c.env.DB
       ? await getActiveContext(c.env.DB, { tenantId: actor.tenant_id, userId: actor.user_id })
       : null;
@@ -852,6 +877,22 @@ app.post("/v1/continuity-bridge/tools/:toolName", async (c) => {
   const args = body.arguments ?? body;
   if (!args || typeof args !== "object" || Array.isArray(args)) {
     return c.json({ error: "invalid_request", message: "Tool arguments must be a JSON object." }, 400);
+  }
+
+  const policyDecision = await enforceTenantRegistryToolAccess(
+    c.env.DB,
+    actor,
+    toolName,
+    args as Record<string, unknown>
+  );
+  if (!policyDecision.allowed) {
+    return c.json(
+      {
+        error: policyDecision.code || "tenant_registry_policy_denied",
+        message: policyDecision.reason || "Tool blocked by tenant MCP registry policy",
+      },
+      403
+    );
   }
 
   try {

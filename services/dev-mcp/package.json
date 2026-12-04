@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "wrangler dev --config wrangler.toml --inspector-port=0",
     "runner": "node runner/runner.mjs",
+    "diagnose:routes": "tsx scripts/free-route-diagnostic.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:routes": "vitest run scripts/free-route-diagnostic.test.ts"
   },
   "dependencies": {
     "@spineworkspace/model-gateway": "workspace:*",
@@ -17,7 +19,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
     "typescript": "^5.5.0",
-    "vitest": "^2.1.0",
+    "vitest": "^3.2.7",
     "wrangler": "4.76.0"
   }
 }

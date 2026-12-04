@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/coda-pack",
+  "private": true,
   "version": "1.0.0",
   "description": "SpineWorkspace Coda Pack — Control Surface for managing IW operations",
   "main": "pack.ts",

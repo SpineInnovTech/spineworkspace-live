@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { financeManifest } from "./manifest.js";
-import { financeViews } from "./views.js";
-import { financeEntities } from "./entities.js";
-import { financeKPIs } from "./kpis.js";
-import { financeSignals } from "./signals.js";
-import { financeCapabilities } from "./capabilities.js";
-import { financeTwins, financeWorkflows, financeRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { financeManifest } from "./manifest";
+import { financeViews } from "./views";
+import { financeEntities } from "./entities";
+import { financeKPIs } from "./kpis";
+import { financeSignals } from "./signals";
+import { financeCapabilities } from "./capabilities";
+import { financeTwins, financeWorkflows, financeRoles } from "./context";
 
 export const financeWorkbench: DomainWorkbenchDefinition = {
   manifest: financeManifest,

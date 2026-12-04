@@ -49,10 +49,10 @@ Classes: **Connected (L)**: Console route → Gateway handler → owning service
 | 4 | Initiate authorization | Organization: `organization-installations` (POST bind). Per-user: `nango-session`, `hubspot-authorization` | `/api/v1/organization-installations` → D1 041 → Vercel Connect (`apps/vercel-connect`); `/api/v1/managed-connection-intents/…` → Nango | Organization path Connected (L), unpublished. Per-user path **Blocked**: Nango is frozen (ADR-2026-11-12-01); per-user Vercel Connect runs only in `apps/web` |
 | 5 | Persist activation and configuration state | `organization-installations`; `/integrate/activate` → `activation/[...]` | D1 041 (versioned, leased); `/api/v1/activation/runs` (`activation-run.ts`) | Connected (L) |
 | 6 | Test connectivity with authorized operations | Installation `sync` action | `/api/v1/organization-installations/{id}/sync` → `/internal/connect/jobs/*` | Partial. A sync run is the only test; there is no separate connectivity probe. The registry reports how each status is known, so a stored credential is not shown as healthy |
-| 7 | Display discovered objects and schemas | `/configure/schemas`, `/configure/mappings` | None. Rendered from `CANONICAL_OBJECT_INVENTORY` (spine-schema) and `PROVIDER_OBJECT_CLASS_MAP` (connectors) | **Static.** These are the platform's declared catalogues, not objects discovered in the tenant's sources, though the pages are marked `binding="bound"`. Schema Agent output has no Console path. The only owner, `SchemaManager` in `services/integration-management-mcp`, keeps schemas in process memory, so showing it would present non-durable state. **Blocked on backend:** a durable, tenant-scoped schema owner |
+| 7 | Display discovered objects and schemas | `/configure/schemas`, `/configure/mappings` | Workspace schema record: Console `workspace-schema` → `GET /api/v1/onboarding/schema` → schema-ai current version. Catalogues: `CANONICAL_OBJECT_INVENTORY` and `PROVIDER_OBJECT_CLASS_MAP` | **Partial.** The current validated workspace schema record is Connected (L) through the existing schema owner, including a labeled local fixture when schema-ai is absent. The object and provider catalogues on these pages stay **Static** package metadata. They are not objects discovered in the tenant's sources. `SchemaManager` in `services/integration-management-mcp` stays out of the Console because it keeps schemas in process memory. Mapping writes remain row 8 |
 | 8 | Create or update configuration mappings | none | none | **Disconnected.** No mutation route exists in the Console or the Gateway for mappings. **Blocked on backend:** the same durable owner as row 7, plus a versioned mapping revision |
 | 9 | Validate and compile effective configuration | `/configuration` (workspace versions); `/configure/versions` → `fabric/effective-config` | Workspace versions through the Board; compiled view from bundled `lib/generated/effective-config.json` | Partial. Workspace versions are runtime-backed. The compiled view is **Static**: the artifact of the deployment lane, not a tenant compile |
-| 10 | Read governed business context | `/context/*` → Board `knowledge`, `memories`, `continuity` | `/api/v1/knowledge`, `/api/v1/cognitive/memories`, `/api/v1/continuity` | Connected (L). Probe: knowledge and memories require a resolved workspace (409 `WORKSPACE_UNRESOLVED` under the mock); continuity 200 |
+| 10 | Read governed business context | `/context/*` → Board `knowledge`, `memories`, `continuity` | `/api/v1/knowledge/documents`, `/api/v1/cognitive/memories`, `/api/v1/continuity` | Connected (L). Continuity is 200. The Knowledge board reads `GET /api/v1/knowledge/documents` (one labeled document on loopback). The Memory board reads `GET /api/v1/cognitive/memories` (one labeled approved note; not a promotion). Knowledge search is a separate proven read. The bare path `GET /api/v1/knowledge` has no list owner |
 | 11 | Invoke an authorized capability | none in the Console | Capability prepare, approve, execute and receipt routes live in `apps/web` (ADR-2026-11-12-03, finding 2) | **Disconnected from the Console.** The Gateway already has a governed Capability Fabric: `POST /api/v1/workbench/capabilities/resolve`, `…/{id}/invoke` (creates a plan), `GET /api/v1/workbench/capability-plans`, `…/{planId}/approve` and `…/cancel`, and `GET /api/v1/workbench/action-audit/{id}`. However, capabilities resolve only against the person's **active Workbench context** (`getActiveContext`). **Blocked on a backend decision:** invoking from the Console, an API or MCP without the Workbench needs the fabric to accept an explicit, verified entity context |
 | 12 | Show approval requirements and execution results | `/govern/approvals` → `govern/approvals/[planId]/[action]`; `governance-console/[view]` | `/api/v1/govern/approvals/…`, `/api/v1/governance-console/…` → Govern | Connected (L). Production: Govern lacks `PIPELINE`/`SPINE` bindings and schema 001–003 (PL-08) |
 | 13 | Verify provider readback and reconciliation | Customer: installation last-run status. Operator: `/control/reconciliation` | `/api/v1/control-reconciliation` → Pipeline, grant-checked | Partial. No customer-facing readback of a provider write |
@@ -61,6 +61,14 @@ Classes: **Connected (L)**: Console route → Gateway handler → owning service
 **Result: 7 connected locally, 3 partial, 1 blocked, 2 disconnected, 1 static.** No row is live. The first
 vertical slice cannot be proven end to end until rows 4 (per-user), 7, 8 and 11 have a runtime path, and
 the integration chain is published (readiness audit, critical path 1–5).
+
+**Connection State Resolver (2026-11-25, contract only).** `packages/contracts/src/connection-state.ts`
+derives ten presentation lifecycle states and eight independent readiness dimensions (connection, discovery,
+authorization, execution, ingestion, persistence, continuity, verification) from row 2's registry record and
+observed runtime evidence. The five persisted registry states are unchanged. It is presentation only, never an
+authorization authority, and it reports missing evidence as `unverified` or `unknown` instead of filling it in.
+No row changes state: no Console surface consumes it yet (next slice), row 6 still has no probe, and the
+first-sync and consent-expiry facts it accepts are not produced by any owner yet.
 
 ## Disconnected Console reads (found by the probe)
 
@@ -78,7 +86,7 @@ Both reads now come from existing owners; no new backend was added. The Board re
 | --- | --- | --- | --- |
 | Integration Manager | `integration-manager/{connection-registry, organization-installations, providers, nango-session, hubspot-authorization, hubspot-adoption, hubspot-company-grants}` | Gateway (see table above) | Connected (L); Nango-brokered paths frozen |
 | Activation | `activation/[...]`, `personal-activation/[...]` | `/api/v1/activation/*` | Connected (L) |
-| Board | `board/[...segments]` (dispatcher for every Board surface) | Gateway paths in `surfaces.ts`, through one `callGateway` | Connected except `hosts` and activation readiness |
+| Board | `board/[...segments]` (dispatcher for every Board surface) | Gateway paths in `surfaces.ts`, through one `callGateway` | Connected (L); hosts reads `access/grants`; usage reads `GET /api/v1/billing/usage/{tenantId}` (one labeled zero meter; not a live charge); activation readiness fixed per table above |
 | Discovery and catalogue | `workspace/discovery`, `console/[resource]` (discovery, onboarding schema, platform endpoints, connected ecosystem, MCP servers, knowledge search) | Gateway | Connected (L); `onboarding/schema` 503 without its schema service |
 | Configuration Fabric | `fabric/effective-config` | bundled artifact | Static |
 | Access and roles | `access-grants/[...]`, `domain-roles/[...]`, `keys`, `keys/[keyId]` | `/api/v1/access/*`, `/api/v1/keys` → Tenants (assertion) | Connected (L). Production: assertion pair not bound (PL-02) |
@@ -117,13 +125,15 @@ scope header (a stale workspace answers 409), and send `Authorization`, `x-tenan
   - intelligence, governance, pipeline;
   - control console, control registries.
 - The Board reader now sends `x-correlation-id` and `x-expected-workspace-id`.
+- `console/[resource]` uses the shared client and returns the same machine code in both `error` and `code`, plus one correlation ID.
+- Workspace discovery calls the shared client, sends the verified workspace, and requires the board-scope header. The discovery hook sends that header. The approval queue sends one correlation ID.
 
 **Still open for phase 2:**
 
 - Move the remaining routes onto the same client:
-  - access grants, domain roles, MCP inventory, developers;
-  - personal continuity, personal activation, activation, workspace Twin;
-  - governed approvals, `console/[resource]`, workspace discovery.
+  - MCP inventory, developers. Access grants and domain roles now send one correlation ID on the Gateway call and the response; they keep their own fetch so a caller abort stays attached.
+  - personal continuity, personal activation, activation, workspace Twin.
+- Approval review and action now send one correlation ID, matching the queue. They are not yet on `callPlatform`.
 - Move the server modules onto it: `api-key-management`, `console/approval-review`, `console/approvals`,
   `console/governance`, `console/intelligence`, `twin-context`, `board/configuration-owner`.
 - All of these already forward to the Gateway with verified scope. What remains is correlation IDs and one

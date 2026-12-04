@@ -9,7 +9,7 @@ import { getViewer } from "@/lib/server/viewer";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Administrator sign-in · Platform Console",
+  title: "Sign in · Platform Console",
   robots: { index: false, follow: false },
 };
 
@@ -21,6 +21,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
   const viewer = await getViewer();
-  if (viewer) redirect(consoleDestination(nextPath, viewer.platformOwner));
+  if (viewer) redirect(consoleDestination(nextPath));
   return <ConsoleSignIn authUrl={consoleAuthUrl()} next={nextPath} workbenchOrigin={workbenchOrigin()} />;
 }

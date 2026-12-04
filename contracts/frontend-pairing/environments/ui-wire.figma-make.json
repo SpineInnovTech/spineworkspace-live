@@ -1,0 +1,131 @@
+{
+  "manifestVersion": "spineworkspace-frontend-environment.v1",
+  "recorded": "2026-11-26",
+  "experience": "Six-surface Figma Make UI build (Platform, Human Workbench, Agentic Home, Admin, Monitor, Marketing)",
+  "tool": "figma-make",
+  "project": {
+    "name": "Spineworkspace-ui-wire",
+    "stack": "React 19, Vite 8, Tailwind CSS v4, TypeScript 5.7, @spineworkspace/design-system",
+    "note": "Replaces the blocked UX Pilot Phase 0/screen build per founder direction (2026-11-26)."
+  },
+  "repository": {
+    "github": "NirmalPrinceJ/Spineworkspace-ui-wire",
+    "branch": "main",
+    "commit": "d1ce6d9a1091ac9eb213d20435b9ffc97eab6484",
+    "note": "Personal-account Figma Make repository; move or mirror under SpineInnovTech before any production pipeline connection. Serves as the UI screen build source wired into SpineInnovTech/spineworkspace-live apps."
+  },
+  "environments": {
+    "development": {
+      "host": "localhost:8443",
+      "use": "Figma Make preview and local multi-entrypoint Vite builds (PORT default 8443)",
+      "oneAuthSessionReachable": false
+    },
+    "production": {
+      "targetHosts": {
+        "marketing": "spineworkspace.com",
+        "workbench": "app.spineworkspace.com",
+        "platform": "platform.spineworkspace.com",
+        "agenticHome": "ai.spineworkspace.com",
+        "admin": "admin.spineworkspace.com",
+        "docs": "docs.spineworkspace.com"
+      },
+      "targetStatus": "Design-preview UI source only; monorepo apps/* in SpineInnovTech/spineworkspace-live own production wiring, One Auth, Gateway integration, and deployment."
+    }
+  },
+  "surfaceMapping": {
+    "apps/web": "apps/web",
+    "apps/platform": "apps/platform",
+    "apps/agentic-home": "apps/agentic-home",
+    "apps/admin": "apps/admin (Monitor as its /monitor section)",
+    "apps/marketing": "apps/marketing",
+    "apps/docs": "apps/docs (no design screens)"
+  },
+  "platform": {
+    "gatewayOrigin": "https://gateway.spineworkspace.com",
+    "platformContract": "spineworkspace-platform-contract.v2",
+    "pairingProfile": "spineworkspace-frontend-pairing.v1",
+    "identityHandoff": "none-configured (browser-local illustrative preview only)",
+    "browserCallsGateway": false
+  },
+  "variables": [
+    {
+      "name": "VITE_WORKBENCH_URL",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "purpose": "Target URL for Human Workbench in ApplicationSwitcher; falls back to #/workbench locally."
+    },
+    {
+      "name": "VITE_PLATFORM_URL",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "purpose": "Target URL for Platform in ApplicationSwitcher; falls back to #/platform locally."
+    },
+    {
+      "name": "VITE_AGENTIC_HOME_URL",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "purpose": "Target URL for Agentic Home in ApplicationSwitcher; falls back to #/agentic locally."
+    },
+    {
+      "name": "VITE_ADMIN_URL",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "purpose": "Target URL for Admin in ApplicationSwitcher; falls back to #/admin locally."
+    },
+    {
+      "name": "VITE_MONITOR_URL",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "purpose": "Target URL for Monitor in ApplicationSwitcher; falls back to #/monitor locally."
+    },
+    {
+      "name": "VITE_MARKETING_URL",
+      "scope": "public",
+      "secret": false,
+      "required": false,
+      "purpose": "Target URL for Marketing in ApplicationSwitcher; falls back to #/marketing locally."
+    },
+    {
+      "name": "FIGMA_PUBLIC_URL",
+      "scope": "build",
+      "secret": false,
+      "required": false,
+      "purpose": "Base URL prefix for Vite static build in Figma Make preview."
+    },
+    {
+      "name": "FIGMA_DEV_SERVER_HOST",
+      "scope": "server",
+      "secret": false,
+      "required": false,
+      "default": "0.0.0.0",
+      "purpose": "Dev/preview host binding in vite.config.ts."
+    },
+    {
+      "name": "PORT",
+      "scope": "server",
+      "secret": false,
+      "required": false,
+      "default": "8443",
+      "purpose": "Local Figma Make Vite dev/preview server port."
+    }
+  ],
+  "localDataStores": {
+    "lovableCloudDatabase": "none",
+    "disposition": "Browser-local setup draft and illustrative state only; no database, OAuth provider, or platform authority.",
+    "knownLocalAuthority": [
+      "src/context/UserContext.ts provides illustrative browser-local composition preview.",
+      "src/registry.ts indexes S001-S400 and src/workbench/screen-registry.ts indexes 139 Workbench views.",
+      "libraries/design-system is a copied v2.0.0 snapshot of @spineworkspace/design-system; monorepo packages/design-system remains the editable canonical source."
+    ]
+  },
+  "monitoring": "Not configured (design-preview repository).",
+  "rollback": {
+    "frontend": "Revert the pairing manifest or stop pulling screen source commits from NirmalPrinceJ/Spineworkspace-ui-wire.",
+    "data": "None required."
+  }
+}

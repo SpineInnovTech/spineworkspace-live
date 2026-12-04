@@ -1,4 +1,4 @@
-import type { DomainManifest } from "../types.js";
+import type { DomainManifest } from "../types";
 
 export const accountSuccessManifest: DomainManifest = {
   id: "account-success",

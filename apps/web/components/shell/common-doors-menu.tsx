@@ -29,7 +29,7 @@ const DOOR_LABELS: Readonly<Record<string, string>> = {
   onboarding: "Onboarding",
   connector: "Connectors",
   platform: "Platform console",
-  mcp: "MCP pool",
+  mcp: "MCP Registry",
   marketplace: "Marketplace",
   admin: "Administration",
 };

@@ -3,8 +3,8 @@
 **Target:** `SpineInnovTech/spineworkspace-live`  
 **Base Commit:** `2f9f1f1fdf2ff0dc8ee4aa537df4bb54e5562860` (`dev`)  
 **Catalog Manifest:** `config/deployments/deployable-catalog.json`  
-**Validator:** `scripts/check-deployable-catalog.mjs`  
-**Automated Tests:** `scripts/check-deployable-catalog.test.mjs`  
+**Validator:** `scripts/validate/check-deployable-catalog.mjs`  
+**Automated Tests:** `scripts/validate/check-deployable-catalog.test.mjs`  
 
 ---
 
@@ -123,6 +123,6 @@ All 13 domain applications map to the canonical `web` runtime (`apps/web`), shar
 
 ## 6. Verification and Validation Results
 
-- **Validator Execution:** `node scripts/check-deployable-catalog.mjs` → **PASSED** (82 entries valid).
-- **Unit Tests Execution:** `node --test scripts/check-deployable-catalog.test.mjs` → **PASSED** (4/4 tests passed).
+- **Validator Execution:** `node scripts/validate/check-deployable-catalog.mjs` → **PASSED** (82 entries valid).
+- **Unit Tests Execution:** `node --test scripts/validate/check-deployable-catalog.test.mjs` → **PASSED** (4/4 tests passed).
 - **Topology Integrity:** All registered release targets in `config/deployments/product-release-topology.json` and `deployment-ownership.json` match catalog entries.

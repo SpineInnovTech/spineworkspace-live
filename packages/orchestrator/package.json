@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/orchestrator",
+  "private": true,
   "version": "0.1.0",
   "description": "SpineWorkspace Orchestrator — execution engine for capabilities, agents, and connectors",
   "type": "module",

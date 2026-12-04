@@ -32,9 +32,9 @@ aws ecr get-login-password --region "$REGION" | docker login --username AWS --pa
 
 # Build image
 echo ">> Building image..."
-DOCKERFILE="deploy/docker/web.Dockerfile"
+DOCKERFILE="infra/docker/web.Dockerfile"
 if [ "$SERVICE" != "web" ] && [ "$SERVICE" != "marketing" ] && [ "$SERVICE" != "platform" ] && [ "$SERVICE" != "auth" ]; then
-  DOCKERFILE="deploy/docker/node-service.Dockerfile"
+  DOCKERFILE="infra/docker/node-service.Dockerfile"
   docker build -f "$DOCKERFILE" --build-arg SERVICE_DIR="services/${SERVICE}" -t "$IMAGE" .
 else
   docker build -f "$DOCKERFILE" -t "$IMAGE" .

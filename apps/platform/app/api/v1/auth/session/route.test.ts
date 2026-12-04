@@ -99,11 +99,11 @@ describe("Console administrator sign-in", () => {
     expect(mocks.verifyCredential).not.toHaveBeenCalled();
   });
 
-  it("signs an operator in to the Control Board with host-only, strict cookies", async () => {
+  it("signs a platform owner in to the Console overview with host-only, strict cookies", async () => {
     mocks.verifyCredential.mockResolvedValue(admin("owner-tenant"));
     const response = await signIn({ credential: "Bearer a.b.c" });
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ authenticated: true, destination: "/control", platformOwner: true });
+    expect(await response.json()).toMatchObject({ authenticated: true, destination: "/", platformOwner: true });
     const cookies = cookiesOf(response);
     for (const name of [CONSOLE_CREDENTIAL_COOKIE, CONSOLE_STATE_COOKIE]) {
       const line = cookies[name].toLowerCase();
@@ -116,15 +116,15 @@ describe("Console administrator sign-in", () => {
     expect(cookies[CONSOLE_CREDENTIAL_COOKIE]).toContain(`${CONSOLE_CREDENTIAL_COOKIE}=a.b.c;`);
   });
 
-  it("keeps organization admins out of the operator Control Board and off foreign destinations", async () => {
+  it("keeps organization admins off the retired Control Board and foreign destinations", async () => {
     mocks.verifyCredential.mockResolvedValue(admin("customer-tenant"));
     const cases: [string | undefined, string][] = [
-      [undefined, "/overview"],
-      ["/control/tenants", "/overview"],
+      [undefined, "/"],
+      ["/control/tenants", "/"],
       ["/members?tab=pending", "/members?tab=pending"],
-      ["//attacker.test/phish", "/overview"],
-      ["/api/v1/auth/session", "/overview"],
-      ["/connections?token=leak", "/overview"],
+      ["//attacker.test/phish", "/"],
+      ["/api/v1/auth/session", "/"],
+      ["/connections?token=leak", "/"],
     ];
     for (const [next, destination] of cases) {
       const body = await (await signIn({ credential: "a.b.c", ...(next ? { next } : {}) })).json();
@@ -132,8 +132,30 @@ describe("Console administrator sign-in", () => {
     }
   });
 
-  it("gives an ordinary member no Console session", async () => {
+  it("sends nobody, platform owners included, to the retired Control Board", async () => {
+    mocks.verifyCredential.mockResolvedValue(admin("owner-tenant"));
+    for (const next of ["/control", "/control/tenants"]) {
+      const body = await (await signIn({ credential: "a.b.c", next })).json();
+      expect(body).toMatchObject({ destination: "/", platformOwner: true });
+    }
+  });
+
+  it("gives an ordinary member a Console session exactly like an admin", async () => {
     mocks.verifyCredential.mockResolvedValue({ ...admin("customer-tenant"), profile: "member" });
+    const response = await signIn({ credential: "a.b.c" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ authenticated: true, tenantId: "customer-tenant", platformOwner: false });
+    const cookies = cookiesOf(response);
+    for (const name of [CONSOLE_CREDENTIAL_COOKIE, CONSOLE_STATE_COOKIE]) {
+      const line = cookies[name].toLowerCase();
+      expect(line).toContain("httponly");
+      expect(line).toContain("secure");
+      expect(line).toContain("samesite=strict");
+    }
+  });
+
+  it("never gives a guest a Console session", async () => {
+    mocks.verifyCredential.mockResolvedValue({ ...admin("customer-tenant"), profile: "guest" });
     const response = await signIn({ credential: "a.b.c" });
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ error: "console_admin_required" });
@@ -201,12 +223,13 @@ describe("Console session renewal", () => {
     expect(await response.json()).toEqual({ error: "console_session_ended" });
   });
 
-  it("ends the session when the person is no longer an administrator", async () => {
+  it("keeps a demoted member signed in, read-only", async () => {
     await existingSession();
     mocks.verifyCredential.mockResolvedValue({ ...admin("customer-tenant"), profile: "member" });
     const response = await signIn({ credential: "new.cred.ential", intent: "renewal" });
-    expect(response.status).toBe(403);
-    expect(cookiesOf(response)[CONSOLE_STATE_COOKIE].toLowerCase()).toContain("max-age=0");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ authenticated: true, tenantId: "customer-tenant" });
+    expect(cookiesOf(response)[CONSOLE_STATE_COOKIE].toLowerCase()).not.toContain("max-age=0");
   });
 });
 

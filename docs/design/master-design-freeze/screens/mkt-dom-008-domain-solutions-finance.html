@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance — SpineWorkspace</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+tailwind.config={theme:{extend:{colors:{ink:'#0B1533',paper:'#F4F7FC',accent:'#1A5CFF',line:'#E2E8F2',slate2:'#5E6785'},fontFamily:{sans:['"Plus Jakarta Sans"','ui-sans-serif','system-ui'],mono:['"JetBrains Mono"','ui-monospace','monospace']}}}}
+</script>
+<style>
+body{-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+.bg-grid{background:radial-gradient(900px 520px at 88% -10%,rgba(26,92,255,.13),transparent 60%),radial-gradient(700px 420px at -10% 35%,rgba(26,92,255,.06),transparent 60%),linear-gradient(180deg,#F8FAFE 0%,#F1F5FC 100%)}
+.bg-glow{background:radial-gradient(760px 480px at 78% 50%,rgba(26,92,255,.12),transparent 65%),linear-gradient(180deg,#F8FAFE,#EDF2FB)}
+.bg-grid-dark{background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px}
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+</style>
+</head>
+<body class="bg-paper font-sans text-ink">
+
+<header id="header" class="sticky top-0 z-50 border-b border-black/[0.06] bg-paper/85 backdrop-blur-md">
+  <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3.5 lg:px-8">
+    <a href="#" class="flex items-center gap-2.5">
+      <svg viewBox="0 0 32 32" class="h-8 w-8 shrink-0" aria-hidden="true"><defs><linearGradient id="lgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D82FF"/><stop offset="1" stop-color="#0A3FD6"/></linearGradient></defs><path d="M16 1.5 29 9v14L16 30.5 3 23V9z" fill="url(#lgH)"/><path d="M21.5 10.6 16 7.5l-5.5 3.1v4.2l11 2.4v4.2L16 24.5l-5.5-3.1" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span class="text-[17px] font-bold tracking-[-0.03em]">Spine<span class="text-accent">Workspace</span></span>
+    </a>
+    <nav class="hidden items-center gap-7 text-[13.5px] text-ink/60 lg:flex">
+      <a href="#" class="hover:text-ink">Product</a>
+      <a href="#" class="flex items-center gap-1.5 font-medium text-ink">Domains <span class="rounded bg-black/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-ink/60">12</span></a>
+      <a href="#" class="hover:text-ink">How it works</a>
+      <a href="#" class="hover:text-ink">Governance</a>
+      <a href="#" class="hover:text-ink">Demo</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="#" class="hidden px-3 py-2 text-[13.5px] font-medium text-ink/70 hover:text-ink sm:inline-flex">Activate Workspace</a>
+      <a href="#" class="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#0F4BE8]">Book a Demo <i class="fa-solid fa-arrow-right text-[11px]"></i></a>
+      <button class="ml-1 grid h-9 w-9 place-items-center rounded-lg border border-black/10 lg:hidden" aria-label="Menu"><i class="fa-solid fa-bars text-sm"></i></button>
+    </div>
+  </div>
+</header>
+
+<!--@subnav-->
+<div id="domain-nav" class="sticky top-[61px] z-40 border-b border-black/[0.06] bg-paper/90 backdrop-blur-md">
+  <div class="mx-auto flex w-full max-w-7xl items-center gap-4 px-5 lg:px-8">
+    <span class="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40 xl:block">Domains</span>
+    <nav class="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto py-2"><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">01</span>Executive</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">02</span>Account Success<span class="h-1.5 w-1.5 rounded-full bg-accent"></span></a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">03</span>Sales</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">04</span>RevOps</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">05</span>Support</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">06</span>Marketing</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium bg-accent text-white"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">07</span>Finance</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">08</span>Operations</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">09</span>Product</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">10</span>Engineering</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">11</span>People</a><a href="#" class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate2 hover:bg-black/[0.04] hover:text-ink"><span class="hidden font-mono text-[10px] opacity-50 2xl:inline">12</span>Legal</a></nav>
+  </div>
+</div>
+<!--/@subnav-->
+
+<main id="main">
+<!--@hero-->
+<section id="hero" class="relative overflow-hidden bg-grid">
+  <div class="pointer-events-none absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full bg-accent/10 blur-[120px]"></div>
+  <div class="relative mx-auto w-full max-w-7xl px-5 pb-20 pt-10 lg:px-8 lg:pt-14">
+    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/40"><a href="#" class="hover:text-ink">Domains</a><i class="fa-solid fa-chevron-right text-[8px]"></i><span class="text-ink/70">Finance</span></div>
+    <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <div class="flex flex-wrap items-center gap-y-2"><span class="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-white/70 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-accent"><i class="fa-solid fa-coins text-[10px]"></i>07 / 12 · Finance</span></div>
+        <h1 class="mt-6 text-[40px] font-bold leading-[1.04] tracking-[-0.04em] sm:text-[54px] lg:text-[62px]">See cash, revenue, and the account in the same context.</h1>
+        <span class="mt-8 block h-0.5 w-14 rounded-full bg-accent"></span>
+      </div>
+      <div class="lg:col-span-5 lg:pb-2">
+        <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40">The work</p>
+        <p class="mt-3 text-[17px] leading-relaxed text-ink/60">Invoices, payments, and margin are in the ledger. <span class="font-medium text-ink">The customer situation that explains them is not.</span></p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#" class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(26,92,255,.9)] hover:bg-[#0F4BE8]">Book a Demo <i class="fa-solid fa-arrow-right text-[11px]"></i></a>
+          <a href="#workflow" class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-[14px] font-semibold hover:border-black/20">See this workflow</a>
+          <a href="#" class="px-2 py-3 text-[14px] font-medium text-ink/60 hover:text-ink">Activate Workspace</a>
+        </div>
+      </div>
+    </div>
+    <div id="workbench-mock" class="mt-14 overflow-hidden rounded-3xl border border-white bg-white shadow-[0_40px_90px_-40px_rgba(26,60,140,0.35)]">
+      <div class="flex items-center justify-between border-b border-line px-4 py-3">
+        <div class="flex gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-black/10"></span><span class="h-2.5 w-2.5 rounded-full bg-black/10"></span><span class="h-2.5 w-2.5 rounded-full bg-black/10"></span></div>
+        <div class="hidden font-mono text-[11px] text-ink/40 sm:block">Workbench · Finance · Hannah Weiss</div>
+        <div class="flex items-center gap-1.5 font-mono text-[11px] text-emerald-600"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Synced · fresh 2m</div>
+      </div>
+      <div class="grid lg:grid-cols-12">
+        <aside id="work-rail" class="hidden flex-col border-r border-line bg-paper/60 p-3 lg:col-span-3 lg:flex">
+          <p class="px-2.5 pt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40">Work in front of you</p>
+          <ul class="mt-3 space-y-1"><li class="flex items-start gap-3 rounded-lg px-2.5 py-2.5 bg-white shadow-sm ring-1 ring-black/5"><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-accent/10 text-accent"><i class="fa-solid fa-credit-card text-[11px]"></i></span><span class="min-w-0"><span class="block truncate text-[12.5px] font-medium text-ink">Failed payment · Halcyon</span><span class="block truncate text-[11px] text-ink/40">$48,200 · 14 days</span></span></li><li class="flex items-start gap-3 rounded-lg px-2.5 py-2.5 "><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-black/[0.04] text-ink/45"><i class="fa-solid fa-hourglass-half text-[11px]"></i></span><span class="min-w-0"><span class="block truncate text-[12.5px] font-medium text-ink/75">Collections · aging 60+</span><span class="block truncate text-[11px] text-ink/40">9 accounts</span></span></li><li class="flex items-start gap-3 rounded-lg px-2.5 py-2.5 "><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-black/[0.04] text-ink/45"><i class="fa-solid fa-scale-unbalanced text-[11px]"></i></span><span class="min-w-0"><span class="block truncate text-[12.5px] font-medium text-ink/75">Budget vs actual · Aug</span><span class="block truncate text-[11px] text-ink/40">G&amp;A +6%</span></span></li><li class="flex items-start gap-3 rounded-lg px-2.5 py-2.5 "><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-black/[0.04] text-ink/45"><i class="fa-solid fa-receipt text-[11px]"></i></span><span class="min-w-0"><span class="block truncate text-[12.5px] font-medium text-ink/75">Credit request · Orbit</span><span class="block truncate text-[11px] text-ink/40">From Support</span></span></li></ul>
+          <div class="mt-auto flex items-center gap-3 border-t border-line px-2.5 pt-4">
+            <img data-avatar="white woman, 50s, grey-streaked hair in a low bun, reading glasses; editorial studio portrait, soft natural light, neutral background" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/gen/b16f35e84898ec20/00ebf8ffcf7a10e531bc01f6e99164fb-7e0e77a2.jpg" alt="Hannah Weiss" class="h-8 w-8 rounded-full object-cover">
+            <div class="min-w-0"><p class="truncate text-[12.5px] font-medium">Hannah Weiss</p><p class="truncate text-[11px] text-ink/40">Controller · finance authority</p></div>
+          </div>
+        </aside>
+        <div id="work-item" class="p-5 sm:p-7 lg:col-span-5">
+          <div class="flex flex-wrap items-center gap-2"><span class="rounded-md bg-amber-50 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-amber-700 ring-1 ring-amber-200">Collections risk</span><span class="font-mono text-[10px] uppercase tracking-wider text-ink/40">INV-2024-0841</span></div>
+          <h3 class="mt-3 text-[21px] font-semibold tracking-tight">Halcyon — Failed Payment</h3>
+          <div class="mt-5 grid grid-cols-3 gap-2"><div class="rounded-xl border border-line p-3 sm:p-3.5"><p class="truncate font-mono text-[9.5px] uppercase tracking-wider text-ink/40">Balance</p><p class="mt-1.5 text-[17px] font-semibold tracking-tight sm:text-[19px]">$48,200</p><p class="mt-0.5 truncate text-[11px] text-amber-600">14 days overdue</p></div><div class="rounded-xl border border-line p-3 sm:p-3.5"><p class="truncate font-mono text-[9.5px] uppercase tracking-wider text-ink/40">DSO</p><p class="mt-1.5 text-[17px] font-semibold tracking-tight sm:text-[19px]">42 days</p><p class="mt-0.5 truncate text-[11px] text-amber-600">+5 vs target</p></div><div class="rounded-xl border border-line p-3 sm:p-3.5"><p class="truncate font-mono text-[9.5px] uppercase tracking-wider text-ink/40">Account ARR</p><p class="mt-1.5 text-[17px] font-semibold tracking-tight sm:text-[19px]">$1.1M</p><p class="mt-0.5 truncate text-[11px] text-emerald-600">expansion open</p></div></div>
+          <p class="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40">What changed · assembled context</p>
+          <ul class="mt-1 divide-y divide-line"><li class="flex items-start gap-3 py-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-paper text-slate2"><i class="fa-solid fa-credit-card text-[11px]"></i></span><span class="min-w-0"><span class="block text-[13px] font-medium leading-snug">Card declined on auto-renewal charge</span><span class="mt-0.5 block font-mono text-[10.5px] text-ink/40">Payments · Aug 1</span></span></li><li class="flex items-start gap-3 py-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-paper text-slate2"><i class="fa-solid fa-briefcase text-[11px]"></i></span><span class="min-w-0"><span class="block text-[13px] font-medium leading-snug">$340K expansion in negotiation</span><span class="mt-0.5 block font-mono text-[10.5px] text-ink/40">Sales · Stage 4</span></span></li><li class="flex items-start gap-3 py-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-paper text-slate2"><i class="fa-solid fa-user text-[11px]"></i></span><span class="min-w-0"><span class="block text-[13px] font-medium leading-snug">AP contact left the company</span><span class="mt-0.5 block font-mono text-[10.5px] text-ink/40">Email · bounce</span></span></li><li class="flex items-start gap-3 py-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-paper text-slate2"><i class="fa-solid fa-handshake text-[11px]"></i></span><span class="min-w-0"><span class="block text-[13px] font-medium leading-snug">CSM flagged a procurement change</span><span class="mt-0.5 block font-mono text-[10.5px] text-ink/40">Account Success · note</span></span></li></ul>
+        </div>
+        <div id="twin-panel" class="border-t border-line bg-[#F7F9FD] p-5 sm:p-6 lg:col-span-4 lg:border-l lg:border-t-0">
+          <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="grid h-7 w-7 place-items-center rounded-lg bg-ink text-white"><i class="fa-solid fa-circle-nodes text-[11px]"></i></span><span class="text-[13.5px] font-semibold">Your Twin</span></div><span class="font-mono text-[10px] text-ink/40">Scoped to Hannah</span></div>
+          <div id="proposal-card" class="mt-4 rounded-xl border border-amber-300/70 bg-white p-4 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2"><span id="proposal-badge" class="rounded-md bg-amber-50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-700 ring-1 ring-amber-200">Proposal · awaiting you</span><span class="font-mono text-[10px] text-ink/40">Proposed reminder</span></div>
+            <p class="mt-3 text-[13.5px] font-medium leading-snug">Send a payment reminder to the new AP contact and hold dunning for 7 days while the expansion closes.</p>
+            <dl class="mt-4 space-y-1.5 font-mono text-[10.5px]">
+              <div class="flex justify-between gap-3"><dt class="text-ink/40">Target</dt><dd class="truncate text-right text-ink/75">NetSuite · Invoice INV-0841</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-ink/40">State</dt><dd class="text-right text-ink/75">Open · aging 14d</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-ink/40">Evidence</dt><dd class="text-right text-accent">6 sources <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i></dd></div>
+            </dl>
+            <div class="mt-4 flex gap-2"><button id="approve-btn" class="flex-1 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-[12.5px] font-medium text-white hover:bg-ink/90"><i class="fa-solid fa-check mr-1.5"></i>Approve</button><button class="rounded-lg border border-black/10 px-3 py-2 text-[12.5px] font-medium hover:bg-paper">Edit</button><button class="rounded-lg border border-black/10 px-3 py-2 text-[12.5px] font-medium text-slate2 hover:bg-paper">Decline</button></div>
+          </div>
+          <ul class="mt-5 space-y-2.5 text-[12px]">
+            <li class="flex items-center gap-2.5 text-ink/65"><span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>Context assembled from 6 sources</li>
+            <li class="flex items-center gap-2.5 text-ink/65"><span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>Proposed reminder · ready for your review</li>
+            <li id="status-3" class="flex items-center gap-2.5 text-ink/40"><span class="h-2 w-2 shrink-0 rounded-full border border-ink/30"></span>Receipt &amp; reconciliation after approval</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!--/@hero-->
+<section id="pillars" class="border-t border-line bg-white/70">
+  <div class="mx-auto grid w-full max-w-7xl gap-8 px-5 py-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line lg:px-8">
+    <div id="pillar-systems" class="flex items-start gap-4 md:pr-8"><i class="fa-solid fa-database mt-1 text-[22px] text-accent"></i><div><p class="text-[16px] font-bold tracking-tight">Your systems stay authoritative.</p><p class="mt-1 text-[14px] text-slate2">CRM, support, finance, contracts and more.</p></div></div>
+    <div id="pillar-control" class="flex items-start gap-4 md:px-8"><i class="fa-solid fa-user-group mt-1 text-[20px] text-accent"></i><div><p class="text-[16px] font-bold tracking-tight">Humans stay in control.</p><p class="mt-1 text-[14px] text-slate2">Review, decide and approve.</p></div></div>
+    <div id="pillar-context" class="flex items-start gap-4 md:pl-8"><i class="fa-solid fa-bolt mt-1 text-[22px] text-accent"></i><div><p class="text-[16px] font-bold tracking-tight">Context stays with the work.</p><p class="mt-1 text-[14px] text-slate2">From insight to action, across every handoff.</p></div></div>
+  </div>
+</section>
+<!--@work-->
+<section id="the-work" class="border-y border-line bg-white">
+  <div class="mx-auto grid w-full max-w-7xl gap-12 px-5 py-20 lg:grid-cols-12 lg:px-8 lg:py-28">
+    <div class="lg:col-span-5">
+      <p class="text-[13px] font-semibold tracking-[-0.005em] text-accent">The work today</p>
+      <h2 class="mt-4 text-[30px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[38px]">Invoices, payments, and margin are in the ledger.</h2>
+      <p class="mt-5 text-[17px] leading-relaxed text-slate2">The customer situation that explains them is not.</p>
+      <div class="mt-8 flex items-start gap-3 rounded-xl bg-paper p-4 text-[13.5px] leading-relaxed text-ink/65"><i class="fa-solid fa-circle-info mt-0.5 text-accent"></i><span>SpineWorkspace does not replace these systems. They stay the place of record. Spine is the contextual business memory between them.</span></div>
+    </div>
+    <div class="lg:col-span-7">
+      <div id="sources-panel" class="rounded-2xl border border-line bg-paper p-5 sm:p-6">
+        <div class="flex items-center justify-between"><p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/45">Where the pieces live</p><p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/35">6 systems of record</p></div>
+        <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"><div class="rounded-lg border border-line bg-white p-3"><i class="fa-solid fa-book text-[13px] text-ink/45"></i><p class="mt-2.5 text-[13px] font-semibold">ERP / ledger</p><p class="mt-0.5 font-mono text-[10.5px] text-ink/40">Invoices &amp; GL</p></div><div class="rounded-lg border border-line bg-white p-3"><i class="fa-solid fa-credit-card text-[13px] text-ink/45"></i><p class="mt-2.5 text-[13px] font-semibold">Payments</p><p class="mt-0.5 font-mono text-[10.5px] text-ink/40">Charges</p></div><div class="rounded-lg border border-line bg-white p-3"><i class="fa-solid fa-repeat text-[13px] text-ink/45"></i><p class="mt-2.5 text-[13px] font-semibold">Billing</p><p class="mt-0.5 font-mono text-[10.5px] text-ink/40">Subscriptions</p></div><div class="rounded-lg border border-line bg-white p-3"><i class="fa-solid fa-cloud text-[13px] text-ink/45"></i><p class="mt-2.5 text-[13px] font-semibold">CRM</p><p class="mt-0.5 font-mono text-[10.5px] text-ink/40">Contracts &amp; deals</p></div><div class="rounded-lg border border-line bg-white p-3"><i class="fa-solid fa-sitemap text-[13px] text-ink/45"></i><p class="mt-2.5 text-[13px] font-semibold">Planning</p><p class="mt-0.5 font-mono text-[10.5px] text-ink/40">Budget</p></div><div class="rounded-lg border border-line bg-white p-3"><i class="fa-solid fa-building-columns text-[13px] text-ink/45"></i><p class="mt-2.5 text-[13px] font-semibold">Banking</p><p class="mt-0.5 font-mono text-[10.5px] text-ink/40">Cash &amp; runway</p></div></div>
+        <div class="my-5 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40"><span class="h-px flex-1 bg-black/10"></span><i class="fa-solid fa-arrow-down text-accent"></i><span class="text-center">Spine Fabric resolves, orders, keeps evidence</span><span class="h-px flex-1 bg-black/10"></span></div>
+        <div class="flex flex-col gap-4 rounded-xl bg-ink p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div><p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8FB0FF]">Finance projection</p><p class="mt-1.5 text-[18px] font-semibold tracking-tight">Cash with context</p></div>
+          <div class="flex flex-wrap gap-1.5"><span class="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10.5px] text-white/60">invoice · INV-0841</span><span class="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10.5px] text-white/60">contract · 3-year MSA</span><span class="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10.5px] text-white/60">deal · expansion open</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!--/@work-->
+<!--@features-->
+<section id="features" class="bg-paper">
+  <div class="mx-auto w-full max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div><p class="text-[13px] font-semibold tracking-[-0.005em] text-accent">Features</p><h2 class="mt-4 text-[30px] font-bold tracking-[-0.035em] sm:text-[40px]">Finance features.</h2></div>
+      <p class="max-w-sm text-[15px] leading-relaxed text-slate2">The same SpineWorkspace features, pointed at finance work. Not a second product.</p>
+    </div>
+    <div class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3"><div id="feature-1" class="group bg-white p-7 transition hover:bg-[#F7F9FD]"><div class="flex items-center justify-between"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent/[0.07] text-accent"><i class="fa-solid fa-file-invoice-dollar text-[15px]"></i></span><span class="font-mono text-[11px] text-ink/30">01</span></div><p class="mt-6 text-[16px] font-semibold leading-snug tracking-tight">Invoice, due date, balance, payment status, and aging</p><span class="mt-5 inline-flex rounded-md bg-paper px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink/50">Contextual memory</span></div><div id="feature-2" class="group bg-white p-7 transition hover:bg-[#F7F9FD]"><div class="flex items-center justify-between"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent/[0.07] text-accent"><i class="fa-solid fa-file-contract text-[15px]"></i></span><span class="font-mono text-[11px] text-ink/30">02</span></div><p class="mt-6 text-[16px] font-semibold leading-snug tracking-tight">Subscription, contract, and order beside the account</p><span class="mt-5 inline-flex rounded-md bg-paper px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink/50">Contextual memory</span></div><div id="feature-3" class="group bg-white p-7 transition hover:bg-[#F7F9FD]"><div class="flex items-center justify-between"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent/[0.07] text-accent"><i class="fa-solid fa-chart-line text-[15px]"></i></span><span class="font-mono text-[11px] text-ink/30">03</span></div><p class="mt-6 text-[16px] font-semibold leading-snug tracking-tight">MRR, ARR, gross margin, cash, burn, and runway</p><span class="mt-5 inline-flex rounded-md bg-paper px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink/50">Adaptive Workbench</span></div><div id="feature-4" class="group bg-white p-7 transition hover:bg-[#F7F9FD]"><div class="flex items-center justify-between"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent/[0.07] text-accent"><i class="fa-solid fa-scale-balanced text-[15px]"></i></span><span class="font-mono text-[11px] text-ink/30">04</span></div><p class="mt-6 text-[16px] font-semibold leading-snug tracking-tight">Budget, actual, and variance</p><span class="mt-5 inline-flex rounded-md bg-paper px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink/50">Adaptive Workbench</span></div><div id="feature-5" class="group bg-white p-7 transition hover:bg-[#F7F9FD]"><div class="flex items-center justify-between"><span class="grid h-10 w-10 place-items-center rounded-xl bg-ink text-white"><i class="fa-solid fa-hourglass-half text-[15px]"></i></span><span class="font-mono text-[11px] text-ink/30">05</span></div><p class="mt-6 text-[16px] font-semibold leading-snug tracking-tight">DSO and collections risk with the customer context</p><span class="mt-5 inline-flex rounded-md bg-paper px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink/50">Your Twin</span></div><div id="feature-6" class="group bg-white p-7 transition hover:bg-[#F7F9FD]"><div class="flex items-center justify-between"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent/[0.07] text-accent"><i class="fa-solid fa-shield-halved text-[15px]"></i></span><span class="font-mono text-[11px] text-ink/30">06</span></div><p class="mt-6 text-[16px] font-semibold leading-snug tracking-tight">A proposed adjustment or reminder stays a proposal until Finance approves it</p><span class="mt-5 inline-flex rounded-md bg-paper px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink/50">Governed execution</span></div></div>
+  </div>
+</section>
+<!--/@features-->
+<!--@loop-->
+<section id="workflow" class="relative overflow-hidden bg-ink text-white">
+  <div class="absolute inset-0 bg-grid-dark"></div>
+  <div class="relative mx-auto w-full max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div><p class="text-[13px] font-semibold tracking-[-0.005em] text-[#8FB0FF]">See this workflow</p><h2 class="mt-4 text-[30px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[40px]">AI can propose.<br><span class="text-white/40">Governance decides.</span></h2></div>
+      <div class="max-w-md"><p class="text-[15px] leading-relaxed text-white/55">One real finance item: the work, the assembled context, the proposal, the human decision, and the write to the system of record.</p><p class="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] text-white/70"><i class="fa-solid fa-coins text-[10px] text-[#8FB0FF]"></i>Halcyon — Failed Payment</p></div>
+    </div>
+    <ol class="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><li class="rounded-xl border border-white/10 bg-white/[0.03] p-5"><div class="flex items-center justify-between"><span class="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">01 · Signal</span><i class="fa-solid fa-bolt text-[12px] text-white/40"></i></div><p class="mt-7 text-[15px] font-semibold leading-snug">Auto-renewal charge fails</p><p class="mt-2 font-mono text-[10.5px] leading-relaxed text-white/45">payments · decline</p></li><li class="rounded-xl border border-white/10 bg-white/[0.03] p-5"><div class="flex items-center justify-between"><span class="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">02 · Context</span><i class="fa-solid fa-layer-group text-[12px] text-white/40"></i></div><p class="mt-7 text-[15px] font-semibold leading-snug">Deal and AP change found</p><p class="mt-2 font-mono text-[10.5px] leading-relaxed text-white/45">sales · email · CSM note</p></li><li class="rounded-xl border border-white/10 bg-white/[0.03] p-5"><div class="flex items-center justify-between"><span class="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">03 · Proposal</span><i class="fa-solid fa-wand-magic-sparkles text-[12px] text-white/40"></i></div><p class="mt-7 text-[15px] font-semibold leading-snug">Reminder + 7-day dunning hold</p><p class="mt-2 font-mono text-[10.5px] leading-relaxed text-white/45">target · NetSuite INV-0841</p></li><li class="rounded-xl border border-accent bg-accent/15 p-5"><div class="flex items-center justify-between"><span class="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">04 · Decision</span><i class="fa-solid fa-user-check text-[12px] text-[#8FB0FF]"></i></div><p class="mt-7 text-[15px] font-semibold leading-snug">Controller approves</p><p class="mt-2 font-mono text-[10.5px] leading-relaxed text-white/45">authority · finance</p></li><li class="rounded-xl border border-emerald-400/30 bg-emerald-400/[0.06] p-5"><div class="flex items-center justify-between"><span class="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">05 · Reconciled</span><i class="fa-solid fa-circle-check text-[12px] text-emerald-400"></i></div><p class="mt-7 text-[15px] font-semibold leading-snug">Payment posts to the ledger</p><p class="mt-2 font-mono text-[10.5px] leading-relaxed text-white/45">source · NetSuite paid ✓</p></li></ol>
+    <div class="mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-[13px] text-white/60"><i class="fa-solid fa-arrows-rotate text-[#8FB0FF]"></i>Nothing important writes back silently. The outcome returns, is reconciled, and becomes the context for the next piece of work.</div>
+  </div>
+</section>
+<!--/@loop-->
+<!--@alloc-->
+<section id="allocation" class="bg-white">
+  <div class="mx-auto w-full max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7"><p class="text-[13px] font-semibold tracking-[-0.005em] text-accent">Allocation · Finance</p><h2 class="mt-4 text-[30px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[40px]">Let humans and AI share the work — not the authority.</h2></div>
+      <p class="text-[15px] leading-relaxed text-slate2 lg:col-span-5">Your Twin is one AI work partner, scoped to you and the work. It is not a set of named agents, and it is not an authority of its own.</p>
+    </div>
+    <div class="mt-12 grid gap-4 md:grid-cols-2">
+      <div id="humans-keep" class="rounded-2xl border border-line bg-paper p-6 sm:p-7"><div class="flex items-center justify-between"><p class="text-[15px] font-semibold">You keep</p><span class="grid h-8 w-8 place-items-center rounded-lg bg-white text-ink/60 ring-1 ring-black/5"><i class="fa-solid fa-user text-[12px]"></i></span></div><ul class="mt-3 divide-y divide-black/[0.07]"><li class="flex items-center justify-between py-3.5 text-[14px] text-ink/75">Collections escalation<i class="fa-solid fa-check text-ink/25 text-[11px]"></i></li><li class="flex items-center justify-between py-3.5 text-[14px] text-ink/75">Close and reporting judgment<i class="fa-solid fa-check text-ink/25 text-[11px]"></i></li><li class="flex items-center justify-between py-3.5 text-[14px] text-ink/75">Budget approvals<i class="fa-solid fa-check text-ink/25 text-[11px]"></i></li><li class="flex items-center justify-between py-3.5 text-[14px] font-medium text-ink">Adjustments and credits<i class="fa-solid fa-lock text-accent text-[11px]"></i></li></ul></div>
+      <div id="twin-takes" class="rounded-2xl border border-line bg-white p-6 sm:p-7"><div class="flex items-center justify-between"><p class="text-[15px] font-semibold">Your Twin takes</p><span class="grid h-8 w-8 place-items-center rounded-lg bg-ink text-white"><i class="fa-solid fa-circle-nodes text-[12px]"></i></span></div><ul class="mt-3 divide-y divide-black/[0.07]"><li class="flex items-center justify-between py-3.5 text-[14px] text-ink/75">Aging and DSO monitoring<i class="fa-solid fa-check text-ink/25 text-[11px]"></i></li><li class="flex items-center justify-between py-3.5 text-[14px] text-ink/75">Customer context behind each balance<i class="fa-solid fa-check text-ink/25 text-[11px]"></i></li><li class="flex items-center justify-between py-3.5 text-[14px] text-ink/75">Reminder drafts<i class="fa-solid fa-check text-ink/25 text-[11px]"></i></li><li class="flex items-center justify-between py-3.5 text-[14px] text-ink/75">Variance explanation prep<i class="fa-solid fa-check text-ink/25 text-[11px]"></i></li></ul></div>
+    </div>
+    <div class="mt-4 flex items-center gap-3 rounded-xl bg-ink px-5 py-3.5 text-[13.5px] text-white"><i class="fa-solid fa-lock text-amber-400"></i>Consequential actions wait for the person who has authority.</div>
+  </div>
+</section>
+<!--/@alloc-->
+
+<section id="shared-features" class="border-t border-line bg-paper">
+  <div class="mx-auto w-full max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="text-[13px] font-semibold tracking-[-0.005em] text-accent">One product</p>
+        <h2 class="mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-[36px]">The features of SpineWorkspace.</h2>
+      </div>
+      <p class="max-w-md text-[15px] leading-relaxed text-slate2">Every domain is a projection of the same Spine. Domain pages show the same features, pointed at that domain's work.</p>
+    </div>
+    <div class="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+      <div id="sf-memory" class="bg-white p-6"><i class="fa-solid fa-database text-accent"></i><p class="mt-4 text-[14px] font-semibold">Contextual business memory</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">Connected records, relationships, signals, and evidence from the systems you already use.</p></div>
+      <div id="sf-workbench" class="bg-white p-6"><i class="fa-solid fa-table-columns text-accent"></i><p class="mt-4 text-[14px] font-semibold">Adaptive Workbench</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">The current state, the change, the evidence, and the next action for this role.</p></div>
+      <div id="sf-twin" class="bg-white p-6"><i class="fa-solid fa-circle-nodes text-accent"></i><p class="mt-4 text-[14px] font-semibold">Your Twin</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">One AI work partner that prepares and coordinates inside your authority.</p></div>
+      <div id="sf-governed" class="bg-white p-6"><i class="fa-solid fa-shield-halved text-accent"></i><p class="mt-4 text-[14px] font-semibold">Governed execution</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">Proposal, named target, evidence, human approval, then action.</p></div>
+      <div id="sf-reconciled" class="bg-white p-6"><i class="fa-solid fa-circle-check text-accent"></i><p class="mt-4 text-[14px] font-semibold">Reconciled outcomes</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">The source system confirms the result; the draft is not the record.</p></div>
+      <div id="sf-continuity" class="bg-white p-6"><i class="fa-solid fa-link text-accent"></i><p class="mt-4 text-[14px] font-semibold">Continuity</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">Decisions, owners, and next commitments stay attached to the work.</p></div>
+      <div id="sf-projection" class="bg-white p-6"><i class="fa-solid fa-eye text-accent"></i><p class="mt-4 text-[14px] font-semibold">Role-aware projection</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">Same context, different view, no second copy of the truth.</p></div>
+      <div id="sf-bridge" class="bg-white p-6"><i class="fa-solid fa-bridge text-accent"></i><p class="mt-4 text-[14px] font-semibold">Bridge</p><p class="mt-1.5 text-[13px] leading-relaxed text-slate2">The work continues in Slack, email, and meetings without dropping the story.</p></div>
+    </div>
+  </div>
+</section>
+
+<!--@related-->
+<section id="connected" class="bg-paper">
+  <div class="mx-auto w-full max-w-7xl px-5 pb-20 lg:px-8 lg:pb-28">
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-[0_24px_60px_-30px_rgba(26,60,140,.25)] sm:p-10">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4"><p class="text-[13px] font-semibold tracking-[-0.005em] text-accent">Same Spine</p><h3 class="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em]">Finance works from the same context as</h3><p class="mt-3 text-[14px] leading-relaxed text-slate2">Same context, different view — no second copy of the truth.</p></div>
+        <div class="grid gap-3 sm:grid-cols-3 lg:col-span-8"><a href="#" class="group flex flex-col rounded-xl border border-line p-5 transition hover:border-ink/20 hover:bg-paper/60"><div class="flex items-center justify-between"><span class="grid h-9 w-9 place-items-center rounded-lg bg-paper text-ink/60 group-hover:bg-white"><i class="fa-solid fa-chart-line text-[13px]"></i></span><i class="fa-solid fa-arrow-right -rotate-45 text-[11px] text-ink/30 transition group-hover:rotate-0 group-hover:text-ink"></i></div><p class="mt-5 text-[15px] font-semibold">RevOps</p><p class="mt-1 text-[13px] leading-relaxed text-slate2">Revenue on the same continuity thread</p></a><a href="#" class="group flex flex-col rounded-xl border border-line p-5 transition hover:border-ink/20 hover:bg-paper/60"><div class="flex items-center justify-between"><span class="grid h-9 w-9 place-items-center rounded-lg bg-paper text-ink/60 group-hover:bg-white"><i class="fa-solid fa-handshake text-[13px]"></i></span><i class="fa-solid fa-arrow-right -rotate-45 text-[11px] text-ink/30 transition group-hover:rotate-0 group-hover:text-ink"></i></div><p class="mt-5 text-[15px] font-semibold">Account Success</p><p class="mt-1 text-[13px] leading-relaxed text-slate2">The customer behind the balance</p></a><a href="#" class="group flex flex-col rounded-xl border border-line p-5 transition hover:border-ink/20 hover:bg-paper/60"><div class="flex items-center justify-between"><span class="grid h-9 w-9 place-items-center rounded-lg bg-paper text-ink/60 group-hover:bg-white"><i class="fa-solid fa-compass text-[13px]"></i></span><i class="fa-solid fa-arrow-right -rotate-45 text-[11px] text-ink/30 transition group-hover:rotate-0 group-hover:text-ink"></i></div><p class="mt-5 text-[15px] font-semibold">Executive</p><p class="mt-1 text-[13px] leading-relaxed text-slate2">Cash and runway in the operating picture</p></a></div>
+      </div>
+      <div class="mt-10 flex items-center justify-between gap-4 border-t border-line pt-6"><a href="#" class="group flex items-center gap-3 "><i class="fa-solid fa-arrow-left text-[11px] text-ink/40 group-hover:text-ink"></i><span><span class="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40">Previous · 06</span><span class="text-[14px] font-medium">Marketing</span></span></a><a href="#" class="group flex items-center gap-3 text-right"><span><span class="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40">Next · 08</span><span class="text-[14px] font-medium">Operations</span></span><i class="fa-solid fa-arrow-right text-[11px] text-ink/40 group-hover:text-ink"></i></a></div>
+    </div>
+  </div>
+</section>
+<!--/@related-->
+
+<section id="close" class="relative overflow-hidden bg-glow">
+  <div class="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-20 lg:grid-cols-12 lg:px-8 lg:py-28">
+    <div class="lg:col-span-6">
+      <p class="text-[13px] font-semibold text-accent">Same Spine. Different work.</p>
+      <h2 class="mt-5 text-[36px] font-bold leading-[1.06] tracking-[-0.035em] sm:text-[46px] lg:text-[52px]">The tools keep the record. The Workbench shows the work. <span class="text-slate2">Your Twin prepares. You decide.</span></h2>
+      <span class="mt-8 block h-0.5 w-14 rounded-full bg-accent"></span>
+      <p class="mt-8 max-w-lg text-[16px] leading-relaxed text-slate2">See one real piece of work, not a platform tour: the work, the assembled context, the proposal, your decision, and the write to the system of record.</p>
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        <a href="#" class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(26,92,255,.7)] hover:bg-[#0F4BE8]">Book a Demo <i class="fa-solid fa-arrow-right text-[11px]"></i></a>
+        <a href="#workflow" class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-[14px] font-semibold hover:border-accent/30">See this workflow</a>
+        <a href="#" class="px-2 py-3 text-[14px] font-semibold text-slate2 hover:text-ink">Activate Workspace</a>
+      </div>
+    </div>
+    <div class="relative lg:col-span-6">
+      <div id="context-diagram" class="relative rounded-[28px] border border-white bg-white/50 p-5 shadow-[0_30px_80px_-40px_rgba(26,60,140,.45)] backdrop-blur sm:p-7">
+        <div class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-3">
+          <div class="space-y-2.5 sm:w-[34%]">
+            <p class="px-1 text-[12px] font-semibold text-slate2">Your tools · keep the record</p>
+            <div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_-16px_rgba(26,60,140,.35)] ring-1 ring-black/[0.03]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#EAF0FF] text-accent"><i class="fa-solid fa-cloud text-[13px]"></i></span><div class="min-w-0"><p class="truncate text-[13px] font-semibold tracking-tight">CRM</p><p class="truncate text-[11px] text-slate2">Accounts & deals</p></div></div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_-16px_rgba(26,60,140,.35)] ring-1 ring-black/[0.03]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#EAF0FF] text-accent"><i class="fa-solid fa-headset text-[13px]"></i></span><div class="min-w-0"><p class="truncate text-[13px] font-semibold tracking-tight">Support</p><p class="truncate text-[11px] text-slate2">Tickets & SLA</p></div></div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_-16px_rgba(26,60,140,.35)] ring-1 ring-black/[0.03]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#EAF0FF] text-accent"><i class="fa-solid fa-file-invoice-dollar text-[13px]"></i></span><div class="min-w-0"><p class="truncate text-[13px] font-semibold tracking-tight">Finance</p><p class="truncate text-[11px] text-slate2">Invoices & cash</p></div></div>
+          </div>
+          <div class="hidden h-[3px] flex-1 rounded-full bg-gradient-to-r from-accent/20 via-accent to-accent/20 sm:block"></div>
+          <div class="rounded-3xl bg-white p-4 shadow-[0_20px_50px_-22px_rgba(26,60,140,.45)] ring-1 ring-black/[0.03] sm:w-[30%]">
+            <div class="grid grid-cols-3 gap-1.5"><span class="aspect-square rounded-lg bg-accent shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-[#9DBBFF] shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-[#D6E2FF] shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-[#D6E2FF] shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-accent shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-[#5E8FFF] shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-[#5E8FFF] shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-[#D6E2FF] shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span><span class="aspect-square rounded-lg bg-accent shadow-[inset_0_-4px_0_rgba(0,0,0,.08)]"></span></div>
+            <p class="mt-3 text-[13px] font-bold tracking-tight">Shared context</p>
+            <p class="text-[11px] text-slate2">One business view</p>
+          </div>
+          <div class="hidden h-[3px] flex-1 rounded-full bg-gradient-to-r from-accent/20 via-accent to-accent/20 sm:block"></div>
+          <div class="space-y-2.5 sm:w-[30%]">
+            <div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_-16px_rgba(26,60,140,.35)] ring-1 ring-black/[0.03]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_10px_24px_-10px_rgba(26,92,255,.8)]"><i class="fa-solid fa-lock text-[13px]"></i></span><div class="min-w-0"><p class="truncate text-[13px] font-semibold tracking-tight">Governed</p><p class="truncate text-[11px] text-slate2">Approved & traceable</p></div></div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_-16px_rgba(26,60,140,.35)] ring-1 ring-black/[0.03]"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-[0_10px_24px_-10px_rgba(26,92,255,.8)]"><i class="fa-solid fa-circle-check text-[13px]"></i></span><div class="min-w-0"><p class="truncate text-[13px] font-semibold tracking-tight">Outcome</p><p class="truncate text-[11px] text-slate2">With full context</p></div></div>
+          </div>
+        </div>
+        <div class="mt-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_10px_30px_-18px_rgba(26,60,140,.35)]"><span class="grid h-8 w-8 place-items-center rounded-lg bg-[#EAF0FF] text-accent"><i class="fa-solid fa-user-group text-[12px]"></i></span><p class="text-[13px] font-semibold">People + AI <span class="font-normal text-slate2">work together, with people in control.</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="footer" class="bg-ink text-white">
+  <div class="mx-auto w-full max-w-7xl border-t border-white/10 px-5 py-14 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <div class="flex items-center gap-2.5"><svg viewBox="0 0 32 32" class="h-8 w-8 shrink-0" aria-hidden="true"><defs><linearGradient id="lgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D82FF"/><stop offset="1" stop-color="#0A3FD6"/></linearGradient></defs><path d="M16 1.5 29 9v14L16 30.5 3 23V9z" fill="url(#lgF)"/><path d="M21.5 10.6 16 7.5l-5.5 3.1v4.2l11 2.4v4.2L16 24.5l-5.5-3.1" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="text-[17px] font-bold tracking-[-0.03em]">Spine<span class="text-[#8FB0FF]">Workspace</span></span></div>
+        <p class="mt-4 max-w-xs text-[13px] leading-relaxed text-white/50">Where humans and AI work together on business work using shared contextual business memory.</p>
+      </div>
+      <div class="md:col-span-2">
+        <p class="text-[13px] font-semibold">Product</p>
+        <ul class="mt-4 space-y-2.5 text-[13px] text-white/50"><li><a href="#" class="hover:text-white">Spine Fabric</a></li><li><a href="#" class="hover:text-white">Workbench</a></li><li><a href="#" class="hover:text-white">Twin</a></li><li><a href="#" class="hover:text-white">Governance</a></li></ul>
+      </div>
+      <div class="md:col-span-4">
+        <p class="text-[13px] font-semibold">Domains</p>
+        <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[13px] text-white/50"><li><a href="#" class="hover:text-white">Executive</a></li><li><a href="#" class="hover:text-white">Account Success</a></li><li><a href="#" class="hover:text-white">Sales</a></li><li><a href="#" class="hover:text-white">RevOps</a></li><li><a href="#" class="hover:text-white">Support</a></li><li><a href="#" class="hover:text-white">Marketing</a></li><li><a href="#" class="hover:text-white">Finance</a></li><li><a href="#" class="hover:text-white">Operations</a></li><li><a href="#" class="hover:text-white">Product</a></li><li><a href="#" class="hover:text-white">Engineering</a></li><li><a href="#" class="hover:text-white">People</a></li><li><a href="#" class="hover:text-white">Legal</a></li></ul>
+      </div>
+      <div class="md:col-span-2">
+        <p class="text-[13px] font-semibold">Get started</p>
+        <ul class="mt-4 space-y-2.5 text-[13px] text-white/50"><li><a href="#" class="hover:text-white">Book a Demo</a></li><li><a href="#" class="hover:text-white">Activate Workspace</a></li><li><a href="#" class="hover:text-white">See a workflow</a></li></ul>
+      </div>
+    </div>
+    <div class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 font-mono text-[11px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
+      <p>© 2025 IntegrateWise. SpineWorkspace is a product of IntegrateWise.</p>
+      <p>spineworkspace.com</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest('#approve-btn');
+  if(!b)return;
+  b.innerHTML='<i class="fa-solid fa-check mr-1.5"></i>Approved';
+  b.classList.remove('bg-ink');b.classList.add('bg-emerald-600');
+  var s=document.getElementById('proposal-badge');
+  if(s){s.textContent='Approved · executing';s.className='rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200';}
+  var c=document.getElementById('proposal-card');
+  if(c){c.classList.remove('border-amber-300/70');c.classList.add('border-emerald-300');}
+  var r=document.getElementById('status-3');
+  if(r){r.innerHTML='<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>Receipt returned · reconciling with source';r.className='flex items-center gap-2.5 text-emerald-700';}
+});
+</script>
+</body>
+</html>

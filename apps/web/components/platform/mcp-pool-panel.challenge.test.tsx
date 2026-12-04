@@ -72,7 +72,7 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
     it("renders loading state initially while fetch is pending", () => {
       vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
       render(<McpPoolPanel />);
-      expect(screen.getByText("Loading MCP pool evidence…")).toBeDefined();
+      expect(screen.getByText("Loading MCP registry evidence…")).toBeDefined();
     });
 
     it("renders denied state on 401 unauthenticated response", async () => {
@@ -86,9 +86,9 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
 
       render(<McpPoolPanel />);
       await waitFor(() => {
-        expect(screen.getByText("Sign in to read MCP pool bindings.")).toBeDefined();
+        expect(screen.getByText("Sign in to read MCP registry bindings.")).toBeDefined();
       });
-      expect(screen.queryByText("Loading MCP pool evidence…")).toBeNull();
+      expect(screen.queryByText("Loading MCP registry evidence…")).toBeNull();
       expect(screen.queryByText("Spine Network MCP Bridge (spinenetworkMCP)")).toBeNull();
     });
 
@@ -105,7 +105,7 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
       await waitFor(() => {
         expect(
           screen.getByText(
-            /The MCP pool service did not respond. Invocation still requires a governed capability plan/
+            /The MCP registry service did not respond. Invocation still requires a governed capability plan/
           )
         ).toBeDefined();
       });
@@ -142,7 +142,7 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
       await waitFor(() => {
         expect(
           screen.getByText(
-            /The MCP pool service did not respond. Invocation still requires a governed capability plan/
+            /The MCP registry service did not respond. Invocation still requires a governed capability plan/
           )
         ).toBeDefined();
       });
@@ -165,7 +165,7 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
       await waitFor(() => {
         expect(
           screen.getByText(
-            /The MCP pool service did not respond. Invocation still requires a governed capability plan/
+            /The MCP registry service did not respond. Invocation still requires a governed capability plan/
           )
         ).toBeDefined();
       });
@@ -181,7 +181,7 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
       await waitFor(() => {
         expect(
           screen.getByText(
-            /The MCP pool service did not respond. Invocation still requires a governed capability plan/
+            /The MCP registry service did not respond. Invocation still requires a governed capability plan/
           )
         ).toBeDefined();
       });
@@ -203,7 +203,7 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
       await waitFor(() => {
         expect(
           screen.getByText(
-            /The MCP pool service did not respond. Invocation still requires a governed capability plan/
+            /The MCP registry service did not respond. Invocation still requires a governed capability plan/
           )
         ).toBeDefined();
       });
@@ -560,7 +560,7 @@ describe("Empirical Challenge: McpPoolPanel Deep Verification", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText("Legacy Sibling Pool Services & Capabilities (Audit Trail)")
+          screen.getByText("Registry Services & Capabilities (Audit Trail)")
         ).toBeDefined();
       });
 

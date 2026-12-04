@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { bookOfRecordsManifest } from "./manifest.js";
-import { bookOfRecordsViews } from "./views.js";
-import { bookOfRecordsEntities } from "./entities.js";
-import { bookOfRecordsKPIs } from "./kpis.js";
-import { bookOfRecordsSignals } from "./signals.js";
-import { bookOfRecordsCapabilities } from "./capabilities.js";
-import { bookOfRecordsTwins, bookOfRecordsWorkflows, bookOfRecordsRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { bookOfRecordsManifest } from "./manifest";
+import { bookOfRecordsViews } from "./views";
+import { bookOfRecordsEntities } from "./entities";
+import { bookOfRecordsKPIs } from "./kpis";
+import { bookOfRecordsSignals } from "./signals";
+import { bookOfRecordsCapabilities } from "./capabilities";
+import { bookOfRecordsTwins, bookOfRecordsWorkflows, bookOfRecordsRoles } from "./context";
 
 export const bookOfRecordsWorkbench: DomainWorkbenchDefinition = {
   manifest: bookOfRecordsManifest,

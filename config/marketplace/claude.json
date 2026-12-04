@@ -11,7 +11,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SpineInnovTech/spineworkspace-live"
+    "url": "https://bitbucket.org/iworg/spineworkspace-live"
   },
   "servers": [
     {
@@ -101,7 +101,7 @@
     },
     {
       "name": "approve_action",
-      "description": "Approve a prepared action for execution. This is the human approval gate."
+      "description": "Request human review and approval in the Workbench for a prepared action. Consequential actions cannot be autonomously approved over MCP."
     },
     {
       "name": "store_in_spine",
@@ -148,5 +148,5 @@
       "description": "Get ranked impact analysis across the active window: what changed that actually matters, which direction each change is moving, and severity — ordered by effect on goals, KPIs, and work."
     }
   ],
-  "canonical_tools_manifest_note": "services/mcp-connector/server.json (authoritative schemas; names/descriptions mirrored here)"
+  "canonical_tools_manifest_note": "services/mcp-connector/tool-manifest.json (authoritative schemas; names/descriptions mirrored here)"
 }

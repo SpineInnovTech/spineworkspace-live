@@ -9,7 +9,11 @@
 > **Status: FROZEN (v1.0)** — 2026-09-02  
 > **Contract:** `docs/web-legacy/designs/SPINE_DESIGN_LANGUAGE_V1.md`  
 > **Showcase:** `apps/web/app/design-system/page.tsx` — live at `/design-system`  
-> **Source ownership:** This monorepo is the editable implementation. The standalone repository is a generated distribution target. Source export does not establish npm publication.
+> **Source ownership:** This monorepo is the editable implementation. The standalone repository is a generated distribution target.
+> **npm:** `npm install @spineworkspace/design-system` installs the compiled package (ESM, with types). Apps outside Next.js
+> import `/primitives`, `/components/*` and `/styles.css`; the package root also re-exports the Next.js-only `/legacy`
+> shell. Tailwind v4 apps add `@source "../node_modules/@spineworkspace/design-system/dist";` so the component classes
+> are generated. Published by `pnpm release:packages:publish` (see `docs/operations/public-packages.md`).
 
 One visual system. Multiple product surfaces. One interaction grammar.
 
@@ -184,7 +188,7 @@ Connector, capability, grant, lifecycle and matrix states; banners; empty states
 |---------|-----|---------|
 | Workbench | `apps/web` | Comfortable |
 | Marketing | `apps/marketing` | Comfortable |
-| Platform Console | `apps/platform-console` | Compact |
+| Admin | `apps/admin` | Compact |
 | One Access | `apps/auth`, `activation`, `connector`, `one-access-console` | Compact |
 | Docs | `apps/docs` | Comfortable |
 

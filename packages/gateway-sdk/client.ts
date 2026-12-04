@@ -7,10 +7,15 @@ import type {
   GatewayMemoryEntry,
 } from "./types";
 
-const BASE_URL = process.env.NEXT_PUBLIC_GATEWAY_URL || "/api/gateway";
+// Read lazily and guarded: browsers built by Vite or other bundlers have no `process`, and importing this module must
+// never throw there.
+function baseUrl(): string {
+  const env = typeof process === "undefined" ? undefined : process.env?.NEXT_PUBLIC_GATEWAY_URL;
+  return env || "/api/gateway";
+}
 
 async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const url = `${BASE_URL}${endpoint}`;
+  const url = `${baseUrl()}${endpoint}`;
   const res = await fetch(url, {
     cache: "no-store",
     ...options,

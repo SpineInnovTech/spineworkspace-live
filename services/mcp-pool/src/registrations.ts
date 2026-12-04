@@ -6,7 +6,7 @@
  */
 
 import type { Pool } from "./pool";
-import type { MCPServiceManifest } from "./types";
+import type { MCPServiceManifest, McpCapabilityPlane } from "./types";
 
 export interface PreWiredRegistration {
   /** The service binding name in wrangler.toml. */
@@ -14,11 +14,15 @@ export interface PreWiredRegistration {
   /** The manifest describing this MCP's capabilities. */
   manifest: MCPServiceManifest;
   /** Capability plane for governance/routing. */
-  plane?: "operational" | "cognitive";
+  plane?: McpCapabilityPlane;
   /** Tenant IDs allowed to invoke this MCP. Empty = all tenants. */
   allowedTenants?: string[];
+  /** Workspace IDs allowed to invoke this MCP. Empty = all workspaces. */
+  allowedWorkspaces?: string[];
   /** User IDs allowed to invoke this MCP. Empty = all users. */
   allowedUsers?: string[];
+  /** Roles allowed to invoke this MCP. Empty = all roles. */
+  allowedRoles?: string[];
 }
 
 /**
@@ -38,12 +42,12 @@ const PRE_WIRED: PreWiredRegistration[] = [
       healthEndpoint: "/health",
       capabilities: [
         {
-          name: "provider.list",
+          name: "providers.list",
           version: "1.0.0",
           description: "List all registered provider backends",
         },
         {
-          name: "provider.health",
+          name: "providers.health",
           version: "1.0.0",
           description: "Check health of a specific provider backend",
         },
@@ -569,9 +573,16 @@ const PRE_WIRED: PreWiredRegistration[] = [
         { name: "dev.deploy.inspect", version: "1.0.0", description: "Read Cloudflare and Vercel deployment state" },
         { name: "dev.design.inspect", version: "1.0.0", description: "Read design-system sources and Figma file summaries" },
         { name: "dev.manifest.prepare", version: "1.0.0", description: "Prepare deployment manifests and rollback plans (no deploy)" },
+        { name: "dev.agent.discover", version: "1.0.0", description: "Discover available development agents and free-model capabilities" },
+        { name: "dev.agent.delegate", version: "1.0.0", description: "Delegate bounded tasks on isolated dev branches to the sandboxed runner" },
+        { name: "dev.task.status", version: "1.0.0", description: "Inspect status of delegated Dev MCP tasks" },
+        { name: "dev.task.result", version: "1.0.0", description: "Retrieve scrubbed results for delegated Dev MCP tasks" },
+        { name: "dev.contract.evidence", version: "1.0.0", description: "Collect SHA-256 contract and verification evidence" },
       ],
     },
-    plane: "operational",
+    plane: "development",
+    allowedTenants: ["iw-platform-operator"],
+    allowedUsers: [],
   },
 ];
 
@@ -588,6 +599,9 @@ export function registerPreWired(pool: Pool, env: Record<string, unknown>): numb
   const missing: string[] = [];
 
   for (const registration of PRE_WIRED) {
+    if (pool.registry.get(registration.manifest.id)) {
+      continue;
+    }
     const binding = env[registration.bindingName];
     if (!binding) {
       // Binding not available — record it so a misconfigured Worker is obvious.
@@ -600,7 +614,13 @@ export function registerPreWired(pool: Pool, env: Record<string, unknown>): numb
       registration.manifest,
       registration.bindingName,
       registration.allowedTenants,
-      registration.allowedUsers
+      registration.allowedUsers,
+      {
+        plane: registration.plane,
+        allowedWorkspaces: registration.allowedWorkspaces,
+        allowedRoles: registration.allowedRoles,
+        trust: "first_party",
+      }
     );
     if (result.success) {
       console.log(

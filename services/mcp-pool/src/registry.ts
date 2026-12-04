@@ -13,7 +13,21 @@ import type {
   CapabilityQuery,
   CapabilityResolution,
   InvocationContext,
+  McpCapabilityPlane,
+  McpTrustClassification,
+  McpBindingSubject,
+  McpRegistryEntrySummary,
 } from "./types";
+
+const PLATFORM_OPERATOR_TENANT = "iw-platform-operator";
+
+export interface RegistryRegistrationOptions {
+  allowedWorkspaces?: string[];
+  allowedRoles?: string[];
+  plane?: McpCapabilityPlane;
+  trust?: McpTrustClassification;
+  supportedBindingSubjects?: McpBindingSubject[];
+}
 
 export class Registry {
   /** Service ID → PoolEntry */
@@ -22,17 +36,21 @@ export class Registry {
   /** Capability name → array of service IDs that provide it (ordered by registration). */
   private capabilityIndex = new Map<string, string[]>();
 
+  /** Revoked tenant ID → revocation reason. */
+  private revokedTenants = new Map<string, string>();
+
   // ── Registration ────────────────────────────────────────────────────────
 
   /**
-   * Register an MCP service with the pool.
+   * Register an MCP service with the registry.
    * Throws if a service with the same ID is already registered.
    */
   register(
     manifest: MCPServiceManifest,
     targetBinding: string,
     allowedTenants: string[] = [],
-    allowedUsers: string[] = []
+    allowedUsers: string[] = [],
+    options: RegistryRegistrationOptions = {}
   ): PoolEntry {
     if (this.services.has(manifest.id)) {
       throw new Error(`MCP service "${manifest.id}" is already registered`);
@@ -45,6 +63,14 @@ export class Registry {
       registeredAt: new Date().toISOString(),
       allowedTenants,
       allowedUsers,
+      allowedWorkspaces: options.allowedWorkspaces ?? [],
+      allowedRoles: options.allowedRoles ?? [],
+      plane: options.plane ?? (manifest.id === "dev-mcp" ? "development" : undefined),
+      revoked: false,
+      trust: options.trust ?? "first_party",
+      supportedBindingSubjects:
+        options.supportedBindingSubjects ??
+        (allowedTenants.length > 0 ? ["platform"] : ["platform", "organization"]),
     };
 
     this.services.set(manifest.id, entry);
@@ -57,6 +83,46 @@ export class Registry {
     }
 
     return entry;
+  }
+
+  /** Revoke a registered MCP service immediately so all lookups & invocations deny it. */
+  revokeService(serviceId: string, reason = "revoked_by_operator"): boolean {
+    const entry = this.services.get(serviceId);
+    if (!entry) return false;
+    entry.revoked = true;
+    entry.revokedAt = new Date().toISOString();
+    entry.revocationReason = reason;
+    return true;
+  }
+
+  /** Restore a previously revoked MCP service. */
+  restoreService(serviceId: string): boolean {
+    const entry = this.services.get(serviceId);
+    if (!entry) return false;
+    entry.revoked = false;
+    entry.revokedAt = undefined;
+    entry.revocationReason = undefined;
+    return true;
+  }
+
+  /** Revoke all MCP registry access for a tenant immediately. */
+  revokeTenant(tenantId: string, reason = "tenant_revoked"): void {
+    const normalized = tenantId.trim();
+    if (!normalized) return;
+    this.revokedTenants.set(normalized, reason);
+  }
+
+  /** Restore MCP registry access for a tenant. */
+  restoreTenant(tenantId: string): boolean {
+    return this.revokedTenants.delete(tenantId.trim());
+  }
+
+  isServiceRevoked(serviceId: string): boolean {
+    return Boolean(this.services.get(serviceId)?.revoked);
+  }
+
+  isTenantRevoked(tenantId: string): boolean {
+    return this.revokedTenants.has(tenantId.trim());
   }
 
   /**
@@ -105,6 +171,162 @@ export class Registry {
     return Array.from(this.capabilityIndex.keys()).sort();
   }
 
+  /**
+   * Evaluate whether a caller scope is permitted to view/use a registry entry.
+   * Unscoped callers (no verified tenantId) never see tenant-restricted,
+   * user/workspace/role-restricted, revoked, or development-plane services.
+   */
+  isEntryAuthorizedForScope(
+    entry: PoolEntry,
+    scope?: Partial<InvocationContext>,
+    options: { requireUserIfRestricted?: boolean } = {}
+  ): { allowed: true } | { allowed: false; reason: string } {
+    if (entry.revoked) {
+      return {
+        allowed: false,
+        reason: `Service "${entry.manifest.id}" is revoked (${entry.revocationReason ?? "revoked"})`,
+      };
+    }
+
+    const effectivePlane = this.resolveEntryPlane(entry);
+    const tenantId = scope?.tenantId?.trim() ?? "";
+
+    if (!tenantId) {
+      if (
+        entry.allowedTenants.length > 0 ||
+        entry.allowedUsers.length > 0 ||
+        (entry.allowedWorkspaces?.length ?? 0) > 0 ||
+        (entry.allowedRoles?.length ?? 0) > 0 ||
+        effectivePlane === "development" ||
+        entry.manifest.id === "dev-mcp"
+      ) {
+        return {
+          allowed: false,
+          reason: `Verified tenant scope required for service "${entry.manifest.id}"`,
+        };
+      }
+      return { allowed: true };
+    }
+
+    if (this.revokedTenants.has(tenantId)) {
+      return {
+        allowed: false,
+        reason: `Tenant "${tenantId}" MCP registry access is revoked (${this.revokedTenants.get(tenantId)})`,
+      };
+    }
+
+    if (entry.allowedTenants.length > 0 && !entry.allowedTenants.includes(tenantId)) {
+      return {
+        allowed: false,
+        reason: `Tenant "${tenantId}" is not allowed to invoke service "${entry.manifest.id}"`,
+      };
+    }
+
+    if (
+      (effectivePlane === "development" || entry.manifest.id === "dev-mcp") &&
+      tenantId !== PLATFORM_OPERATOR_TENANT
+    ) {
+      return {
+        allowed: false,
+        reason: `Development plane service "${entry.manifest.id}" is isolated to platform operators`,
+      };
+    }
+
+    const allowedWorkspaces = entry.allowedWorkspaces ?? [];
+    if (allowedWorkspaces.length > 0) {
+      const workspaceId = scope?.workspaceId?.trim() ?? "";
+      if (!workspaceId || !allowedWorkspaces.includes(workspaceId)) {
+        return {
+          allowed: false,
+          reason: `Workspace "${workspaceId}" is not allowed to invoke service "${entry.manifest.id}"`,
+        };
+      }
+    }
+
+    if (entry.allowedUsers.length > 0) {
+      const userId = scope?.userId?.trim() ?? "";
+      if (userId || options.requireUserIfRestricted) {
+        if (!userId || !entry.allowedUsers.includes(userId)) {
+          return {
+            allowed: false,
+            reason: `User "${userId}" is not allowed to invoke service "${entry.manifest.id}"`,
+          };
+        }
+      }
+    }
+
+    const allowedRoles = entry.allowedRoles ?? [];
+    if (allowedRoles.length > 0) {
+      const callerRoles = Array.isArray(scope?.roles) ? scope.roles : [];
+      const hasRole = callerRoles.some((role) => allowedRoles.includes(role));
+      if (!hasRole) {
+        return {
+          allowed: false,
+          reason: `Caller role is not allowed to invoke service "${entry.manifest.id}"`,
+        };
+      }
+    }
+
+    return { allowed: true };
+  }
+
+  /** List entries visible to a verified caller scope (fail-closed). */
+  listAuthorized(scope?: Partial<InvocationContext>): PoolEntry[] {
+    return this.list().filter(
+      (entry) =>
+        this.isEntryAuthorizedForScope(entry, scope, { requireUserIfRestricted: true }).allowed
+    );
+  }
+
+  /** List manifests visible to a verified caller scope. */
+  listAuthorizedManifests(scope?: Partial<InvocationContext>): MCPServiceManifest[] {
+    return this.listAuthorized(scope).map((e) => e.manifest);
+  }
+
+  /** List unique capability names visible to a verified caller scope. */
+  listAuthorizedCapabilityNames(scope?: Partial<InvocationContext>): string[] {
+    const names = new Set<string>();
+    for (const entry of this.listAuthorized(scope)) {
+      for (const cap of entry.manifest.capabilities) {
+        names.add(cap.name);
+      }
+    }
+    return Array.from(names).sort();
+  }
+
+  /** Project authorized services into canonical mcp-registry-entry.v1 descriptors. */
+  listRegistryEntries(scope?: Partial<InvocationContext>): McpRegistryEntrySummary[] {
+    return this.listAuthorized(scope).map((entry) => ({
+      version: "mcp-registry-entry.v1",
+      resourceId: `mcp:${entry.manifest.id}`,
+      serverKey: entry.manifest.id,
+      serverName: entry.manifest.name,
+      releaseVersion: entry.manifest.version,
+      trust: entry.trust ?? "first_party",
+      supportedBindingSubjects:
+        entry.supportedBindingSubjects ??
+        (entry.allowedTenants.length > 0 ? ["platform"] : ["platform", "organization"]),
+      registrationStatus: entry.revoked ? "revoked" : "published",
+      plane: this.resolveEntryPlane(entry),
+      declaredCapabilities: entry.manifest.capabilities.map((c) => c.name),
+      allowedTenants: [...entry.allowedTenants],
+      status: entry.status.kind,
+    }));
+  }
+
+  private resolveEntryPlane(entry: PoolEntry): McpCapabilityPlane {
+    if (entry.plane) return entry.plane;
+    if (entry.manifest.id === "dev-mcp") return "development";
+    if (
+      entry.manifest.description?.includes("AI") ||
+      entry.manifest.description?.includes("reasoning") ||
+      entry.manifest.description?.includes("search")
+    ) {
+      return "cognitive";
+    }
+    return "operational";
+  }
+
   // ── Resolution ──────────────────────────────────────────────────────────
 
   /**
@@ -149,6 +371,13 @@ export class Registry {
     query: CapabilityQuery,
     context: InvocationContext
   ): CapabilityResolution | { status: "error"; error: string } {
+    if (!context.tenantId?.trim() || !context.userId?.trim()) {
+      return {
+        status: "error",
+        error: "Verified tenantId and userId are required in invocation context",
+      };
+    }
+
     const resolution = this.resolve(query);
     if (!resolution) {
       return {
@@ -167,29 +396,27 @@ export class Registry {
       };
     }
 
-    if (entry.allowedTenants.length > 0 && !entry.allowedTenants.includes(context.tenantId)) {
+    // 1. Revocation + tenant + dev-plane + workspace + user + role checks (before binding)
+    const scopeDecision = this.isEntryAuthorizedForScope(entry, context, {
+      requireUserIfRestricted: true,
+    });
+    if (!scopeDecision.allowed) {
       return {
         status: "error",
-        error: `Tenant "${context.tenantId}" is not allowed to invoke service "${service.id}"`,
+        error: scopeDecision.reason,
       };
     }
 
-    if (entry.allowedUsers.length > 0 && !entry.allowedUsers.includes(context.userId)) {
+    const capabilityPlane = capability.plane ?? this.resolveEntryPlane(entry);
+
+    // 2. Plane compatibility + isolated development-plane check
+    if (capabilityPlane === "development" && context.tenantId !== PLATFORM_OPERATOR_TENANT) {
       return {
         status: "error",
-        error: `User "${context.userId}" is not allowed to invoke service "${service.id}"`,
+        error: `Development plane capability "${query.capability}" is isolated to platform operators`,
       };
     }
 
-    const inferredPlane =
-      service.description?.includes("AI") ||
-      service.description?.includes("reasoning") ||
-      service.description?.includes("search")
-        ? "cognitive"
-        : "operational";
-    const capabilityPlane = capability.plane ?? inferredPlane;
-
-    // 2. Plane compatibility
     if (context.plane && context.plane !== capabilityPlane) {
       return {
         status: "error",
@@ -253,3 +480,5 @@ export class Registry {
     };
   }
 }
+
+export { Registry as McpRegistry };

@@ -18,8 +18,8 @@ application manifests and lockfile stay unchanged:
 
 ```bash
 npm install --prefix /workspace/.tools/infisical-mcp --cache /workspace/.cache/npm --ignore-scripts --no-audit --no-fund @infisical/mcp@0.0.24
-node scripts/check-infisical-access.mjs
-node scripts/check-infisical-access.mjs --secret NEON_CZ_TEST_DATABASE_URL
+node scripts/validate/check-infisical-access.mjs
+node scripts/validate/check-infisical-access.mjs --secret NEON_CZ_TEST_DATABASE_URL
 ```
 
 For another installation location, set `INFISICAL_MCP_ROOT` to that package prefix.

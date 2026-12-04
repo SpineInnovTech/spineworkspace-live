@@ -1,0 +1,17 @@
+# Hermes gateway for claude.ai web and mobile (a custom connector).
+# Template only: copy to wrangler.toml outside the repository's deployable
+# catalog, or deploy with `wrangler deploy -c wrangler.example.toml`.
+# Deploying needs the founder's approval (ADR-2026-11-26-02: Cloudflare hosts,
+# the Platform holds authority).
+#
+# Secrets (never in this file):
+#   wrangler secret put GATEWAY_TOKEN    # 32+ random characters; becomes part of the connector URL
+#   wrangler secret put HERMES_API_KEY   # the agent's API_SERVER_KEY
+name = "iw-nous-hermes-gateway"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# The Hermes agent's API server address, without /v1.
+HERMES_API_URL = ""
