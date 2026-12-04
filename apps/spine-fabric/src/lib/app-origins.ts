@@ -27,7 +27,7 @@ export const AGENTIC_HOME_ORIGIN = `https://ai.${WORKSPACE_DOMAIN}`;
 
 const join = (origin: string, path: `/${string}`) => `${origin.replace(/\/+$/, "")}${path}`;
 
-/** A Human Workbench page (One Auth sign-in lives there until apps/one-auth exists). */
+/** A Human Workbench page (One Auth sign-in is presented there until the Gateway serves it, ADR-2026-12-04-01). */
 export const workbenchHref = (path: `/${string}`) => join(WORKBENCH_ORIGIN, path);
 /** A Platform Console page. */
 export const platformHref = (path: `/${string}`) => join(PLATFORM_ORIGIN, path);

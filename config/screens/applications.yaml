@@ -11,10 +11,10 @@ applications:
     productSurface: marketing
   - code: AUTH
     name: One Auth
-    target: apps/one-auth
+    target: services/gateway           # a Gateway capability, not an application (ADR-2026-12-04-01)
     access: identity-and-onboarding
-    productSurface: workbench          # today inside apps/web (ADR-2026-12-02-02 decision 2)
-    implementedToday: apps/web
+    productSurface: identity
+    implementedToday: apps/web         # sign-in presentation until W2 moves it to the Gateway
   - code: PLT
     name: Platform Console
     target: apps/platform

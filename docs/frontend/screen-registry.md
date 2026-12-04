@@ -18,7 +18,7 @@ field is proven; this report shows evidence, not claims.
 | App | Target | Today | Screens | Design frozen | Candidate | Missing | Route present | Elsewhere | Absent | Contract |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | MKT Marketing | `apps/marketing` | — | 83 | 13 | 0 | 70 | 61 | 0 | 22 | 0 |
-| AUTH One Auth | `apps/one-auth` | `apps/web` | 53 | 35 | 18 | 0 | 0 | 42 | 11 | 0 |
+| AUTH One Auth | `services/gateway` | `apps/web` | 53 | 35 | 18 | 0 | 0 | 42 | 11 | 0 |
 | PLT Platform Console | `apps/platform` | — | 167 | 74 | 44 | 49 | 146 | 0 | 21 | 163 |
 | FAB Spine Fabric | `apps/spine-fabric` | `apps/platform` | 138 | 93 | 41 | 4 | 0 | 34 | 104 | 104 |
 | AI Agentic Home | `apps/agentic-home` | — | 94 | 20 | 19 | 55 | 5 | 5 | 84 | 58 |

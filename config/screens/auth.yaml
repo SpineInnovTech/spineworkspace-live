@@ -1,4 +1,4 @@
-# One Auth — apps/one-auth (apps/web becomes One Auth, ADR-2026-12-02-02 decision 2). Clerk is the provider
+# One Auth — a Gateway capability served at auth.spineworkspace.com (ADR-2026-12-04-01). Clerk is the provider
 # (ADR-2026-12-02-04); Neon Auth is a transitional path until an approved migration. Served by apps/web today. IDs are the founder's (AUTH-nn, ONB-nn).
 application: AUTH
 implementedIn: apps/web

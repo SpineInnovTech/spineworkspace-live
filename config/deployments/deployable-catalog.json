@@ -1101,17 +1101,6 @@
       "hosts": [],
       "lifecycle": "gap",
       "notes": "Empty apart from node_modules. No implementation; do not treat as a runtime."
-    },
-    {
-      "id": "app-workbench",
-      "source": "apps/workbench",
-      "class": "product-runtime",
-      "group": "Domain Workbenches",
-      "runtime": "next",
-      "release": "not-registered",
-      "hosts": [],
-      "lifecycle": "gap",
-      "notes": "One Workbench runtime for the 13 domain Workbenches: the request host selects the domain (apps/workbench/src/lib/domains.ts), and an unmapped host renders the unknown-domain state instead of another domain's data. Built and tested; not deployed, and no hostname is attached until its domain is approved."
     }
   ]
 }
