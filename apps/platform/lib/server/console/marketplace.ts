@@ -14,5 +14,7 @@ export function readMarketplace(
   viewer: Viewer,
   request?: Request
 ): Promise<GatewayCollectionResult> {
-  return readGatewayCollection(viewer, "/api/v1/marketplace/listings", request);
+  // Source serves `/api/v1/marketplace/apps` (gateway/src/index.ts). It is not yet in the deployed
+  // OpenAPI document, so the screen states the refusal until a Gateway release carries it.
+  return readGatewayCollection(viewer, "/api/v1/marketplace/apps", request);
 }
