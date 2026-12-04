@@ -8,6 +8,15 @@ image: node:22
 definitions:
   caches:
     pnpm: .pnpm-store
+  services:
+    # Disposable PostgreSQL for the local storage proofs that check-runtime-boundaries.sh runs
+    # (scripts/verification/check-storage.mjs). Same pinned image and trust authentication as the
+    # retired GitHub gate. It lives only for the step: never a deployed TEST Worker or customer database.
+    postgres:
+      image: postgres@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297
+      variables:
+        POSTGRES_HOST_AUTH_METHOD: trust
+        POSTGRES_DB: postgres
   steps:
     - step: &required-gates
         name: Required gates
@@ -16,6 +25,8 @@ definitions:
           depth: full
         caches:
           - pnpm
+        services:
+          - postgres
         script:
           - corepack enable
           - corepack prepare pnpm@10.4.1 --activate
@@ -33,6 +44,8 @@ definitions:
           - pnpm run check:architecture
           - pnpm run check:ownership:packages
           - node --test scripts/validate/retired-packages.test.mjs
+          # The storage proofs refuse to run unless the database is explicitly owned and disposable.
+          - export SPINE_LOCAL_STORAGE_TEST_OWNED=true SPINE_STORAGE_TEST_PORT=5432
           - bash scripts/validate/check-runtime-boundaries.sh
           - bash scripts/validate/check-web-authority.sh
           - pnpm --filter @spineworkspace/signals typecheck

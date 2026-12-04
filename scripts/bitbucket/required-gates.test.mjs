@@ -27,3 +27,12 @@ test("the Bitbucket pipeline runs the required gates and does not publish", () =
   assert.equal(sameGate(config.pipelines.custom["required-gates"][0].step), true);
   assert.doesNotMatch(script, /wrangler|deploy:cf|versions upload|git push/);
 });
+
+test("the storage proofs run against the step's own disposable PostgreSQL service", () => {
+  const step = config.definitions.steps[0].step;
+  assert.deepEqual(step.services, ["postgres"]);
+  assert.equal(config.definitions.services.postgres.variables.POSTGRES_HOST_AUTH_METHOD, "trust");
+  assert.match(config.definitions.services.postgres.image, /^postgres@sha256:[0-9a-f]{64}$/);
+  const owned = step.script.indexOf("export SPINE_LOCAL_STORAGE_TEST_OWNED=true SPINE_STORAGE_TEST_PORT=5432");
+  assert.ok(owned >= 0 && owned < step.script.indexOf("bash scripts/validate/check-runtime-boundaries.sh"));
+});
