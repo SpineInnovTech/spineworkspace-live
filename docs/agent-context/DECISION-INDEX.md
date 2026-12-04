@@ -9,12 +9,12 @@ links to the ADR that governs it; where an ADR is `Superseded`, follow the point
 
 | ADR                                                                                                          | Status                    | Decision                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [ADR-2026-12-02-07](adr/ADR-2026-12-02-07-workbench-repositories.md)                                         | Accepted                  | One repository per Workbench; the Platform is consumed by contract                                                         |
+| [ADR-2026-12-02-06](adr/ADR-2026-12-02-06-platform-is-the-product.md)                                        | Accepted                  | The Platform is the product; every UI is a client                                                                          |
+| [ADR-2026-12-02-05](adr/ADR-2026-12-02-05-integration-engine-boundary.md)                                    | Proposed                  | Integration engine boundary — absorb breadth, own depth                                                                    |
 | [ADR-2026-12-02-04](adr/ADR-2026-12-02-04-one-auth-clerk-canonical.md)                                       | Accepted                  | Clerk is the canonical One Auth authority; estate subdomains preserved                                                     |
 | [ADR-2026-12-02-03](adr/ADR-2026-12-02-03-package-based-domain-composition.md)                               | Accepted                  | Domain products are composed from NPM packages and Marketplace packages                                                    |
-| [ADR-2026-12-02-03](adr/ADR-2026-12-02-03-workbench-repositories.md)                                         | Accepted                  | One repository per Workbench; the Platform is consumed by contract                                                         |
-| [ADR-2026-12-02-02](adr/ADR-2026-12-02-02-platform-is-the-product.md)                                        | Accepted                  | The Platform is the product; every UI is a client                                                                          |
 | [ADR-2026-12-02-02](adr/ADR-2026-12-02-02-spine-fabric-application-and-domain-packages.md)                   | Accepted                  | Spine Fabric becomes an application; domain packages compose the customer product                                          |
-| [ADR-2026-12-02-01](adr/ADR-2026-12-02-01-integration-engine-boundary.md)                                    | Proposed                  | Integration engine boundary — absorb breadth, own depth                                                                    |
 | [ADR-2026-12-02-01](adr/ADR-2026-12-02-01-platform-console-role-scoped-access.md)                            | Accepted                  | The Platform Console admits every organization member, read-only unless owner or admin                                     |
 | [ADR-2026-11-27-02](adr/ADR-2026-11-27-02-unified-mcp-registry-capability-runtime-and-domain-workbenches.md) | Accepted                  | Unified MCP Registry, Capability Runtime & 13-Domain Remix Architecture                                                    |
 | [ADR-2026-11-27-01](adr/ADR-2026-11-27-01-neon-auth-and-one-tenant-setting.md)                               | Partially superseded      | Neon Auth is the canonical sign-in; `app.tenant_id` is the one tenant setting — decision 1 superseded by ADR-2026-12-02-04 |
@@ -34,30 +34,29 @@ links to the ADR that governs it; where an ADR is `Superseded`, follow the point
 - **`apps/platform` is frozen as a release target** (ADR-2026-11-26-02 §4). `platform.spineworkspace.com` is served by the Lovable console (`archive-to-app-bridge-85`, project `801cd4e6`); the release plan refuses `apps/platform` and the ownership registry marks it not releasable. Building screens there and deploying them is not a supported path — the supported path is porting tested logic, or amending the ADR.
 - **One Cloudflare runtime for hosting** (ADR-2026-11-26-02 §1–2): six applications across three planes — Workbench `app.`, Marketing `spineworkspace.com`, Docs `docs.`, Platform `platform.`, Admin `admin.`, Monitor `monitor.` Admin changes, Monitor observes.
 - **The Platform Console admits every organization member, read-only unless owner or admin** (ADR-2026-12-02-01). A console screen is not open to anonymous visitors by that decision, which is what the session-free screens in this branch are.
-- **The Platform is the product; every UI is a client** (ADR-2026-12-02-02): UIs hold no authority of their own.
+- **The Platform is the product; every UI is a client** (ADR-2026-12-02-06): UIs hold no authority of their own.
 
 ## Colliding identifiers
 
-Two ADRs sharing an identifier make citation ambiguous. Not resolved here — recorded:
+Two ADRs sharing an identifier make citation ambiguous. The three 2026-12-02 collisions were resolved on 2026-12-04:
+the later files (first committed 2026-12-03) became ADR-2026-12-02-05, -06 and -07; every citation was checked against
+its commit date. The rest are recorded, not resolved:
 
 | ADR id            | Files                                                                                                                                                      |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ADR-2026-11-13-01 | `ADR-2026-11-13-01-spine-hub-projection-spokes.md`<br>`ADR-2026-11-13-01-three-core-experiences.md`<br>`ADR-2026-11-13-01-work-loop-and-agent-contract.md` |
 | ADR-2026-11-15-02 | `ADR-2026-11-15-02-canonical-documentation-reconciliation.md`<br>`ADR-2026-11-15-02-platform-central-workbench-pairing.md`                                 |
-| ADR-2026-12-02-01 | `ADR-2026-12-02-01-integration-engine-boundary.md`<br>`ADR-2026-12-02-01-platform-console-role-scoped-access.md`                                           |
-| ADR-2026-12-02-02 | `ADR-2026-12-02-02-platform-is-the-product.md`<br>`ADR-2026-12-02-02-spine-fabric-application-and-domain-packages.md`                                      |
-| ADR-2026-12-02-03 | `ADR-2026-12-02-03-package-based-domain-composition.md`<br>`ADR-2026-12-02-03-workbench-repositories.md`                                                   |
 
 ## Every ADR
 
 | ADR                                                                                                          | Date       | Status                    | Title                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [ADR-2026-12-02-07](adr/ADR-2026-12-02-07-workbench-repositories.md)                                         | 2026-12-02 | Accepted                  | One repository per Workbench; the Platform is consumed by contract                                                            |
+| [ADR-2026-12-02-06](adr/ADR-2026-12-02-06-platform-is-the-product.md)                                        | 2026-12-02 | Accepted                  | The Platform is the product; every UI is a client                                                                             |
+| [ADR-2026-12-02-05](adr/ADR-2026-12-02-05-integration-engine-boundary.md)                                    | 2026-12-02 | Proposed                  | Integration engine boundary — absorb breadth, own depth                                                                       |
 | [ADR-2026-12-02-04](adr/ADR-2026-12-02-04-one-auth-clerk-canonical.md)                                       | 2026-12-02 | Accepted                  | Clerk is the canonical One Auth authority; estate subdomains preserved                                                        |
 | [ADR-2026-12-02-03](adr/ADR-2026-12-02-03-package-based-domain-composition.md)                               | 2026-12-02 | Accepted                  | Domain products are composed from NPM packages and Marketplace packages                                                       |
-| [ADR-2026-12-02-03](adr/ADR-2026-12-02-03-workbench-repositories.md)                                         | 2026-12-02 | Accepted                  | One repository per Workbench; the Platform is consumed by contract                                                            |
-| [ADR-2026-12-02-02](adr/ADR-2026-12-02-02-platform-is-the-product.md)                                        | 2026-12-02 | Accepted                  | The Platform is the product; every UI is a client                                                                             |
 | [ADR-2026-12-02-02](adr/ADR-2026-12-02-02-spine-fabric-application-and-domain-packages.md)                   | 2026-12-02 | Accepted                  | Spine Fabric becomes an application; domain packages compose the customer product                                             |
-| [ADR-2026-12-02-01](adr/ADR-2026-12-02-01-integration-engine-boundary.md)                                    | 2026-12-02 | Proposed                  | Integration engine boundary — absorb breadth, own depth                                                                       |
 | [ADR-2026-12-02-01](adr/ADR-2026-12-02-01-platform-console-role-scoped-access.md)                            | 2026-12-02 | Accepted                  | The Platform Console admits every organization member, read-only unless owner or admin                                        |
 | [ADR-2026-11-27-02](adr/ADR-2026-11-27-02-unified-mcp-registry-capability-runtime-and-domain-workbenches.md) | 2026-11-27 | Accepted                  | Unified MCP Registry, Capability Runtime & 13-Domain Remix Architecture                                                       |
 | [ADR-2026-11-27-01](adr/ADR-2026-11-27-01-neon-auth-and-one-tenant-setting.md)                               | 2026-11-27 | Partially superseded      | Neon Auth is the canonical sign-in; `app.tenant_id` is the one tenant setting — decision 1 superseded by ADR-2026-12-02-04    |

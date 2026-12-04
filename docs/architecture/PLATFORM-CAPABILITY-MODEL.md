@@ -2,7 +2,7 @@
 
 Date: 2026-12-02
 Status: capability model + gap register. No runtime change.
-Read with ADR-2026-12-02-01 (integration boundary) and ADR-2026-12-02-02 (the Platform is the product).
+Read with ADR-2026-12-02-05 (integration boundary) and ADR-2026-12-02-06 (the Platform is the product).
 
 ---
 

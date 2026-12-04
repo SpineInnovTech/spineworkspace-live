@@ -1,5 +1,6 @@
-# ADR-2026-12-02-02: The Platform is the product; every UI is a client
+# ADR-2026-12-02-06: The Platform is the product; every UI is a client
 
+**Renumbered 2026-12-04** from ADR-2026-12-02-02, which an earlier ADR already held (first recorded 2026-12-02); content unchanged.
 **Status:** Accepted — founder decision, recorded 2026-12-02
 **Supersedes:** nothing. Narrows how the earlier UI briefs are read.
 
@@ -22,18 +23,18 @@
 
 A custom UI is only possible if these are complete, documented and versioned:
 
-| Contract | Purpose | Current state |
-| --- | --- | --- |
-| One Auth (Clerk) identity | sign-in, invitations, organisation selection | exists |
-| Application handoff | audience-bound, single-use, credential-bound session transfer between origins | contract proven, Gateway routes landed, credential transport open |
-| `packages/session` | application-scoped cookie codec, purpose-bound, credential-bound | exists |
-| Projections and view specs | the data contract a UI renders — entities, metrics, filters, layout | engine exists; view specs exist as YAML; authoring UI missing |
-| Capabilities / `spine.invoke` | governed actions | registry and SDK exist |
-| Entity and context APIs | Entity 360, context graph, related entities | exists, partially wired |
-| Approval and execution | propose → approve → execute → readback → reconcile | exists end to end only for the Hermes path |
-| Freshness and provenance | declared / observed / executed, sync times, lineage | partial; must be part of the contract, not the UI |
-| Design tokens | so a client can look like us if it wants to | `docs/design/*` + `packages/design-system` |
-| Documentation | the API, SDK, MCP and schema reference a third party needs | Docs app exists; API/SDK reference incomplete |
+| Contract                      | Purpose                                                                       | Current state                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| One Auth (Clerk) identity     | sign-in, invitations, organisation selection                                  | exists                                                            |
+| Application handoff           | audience-bound, single-use, credential-bound session transfer between origins | contract proven, Gateway routes landed, credential transport open |
+| `packages/session`            | application-scoped cookie codec, purpose-bound, credential-bound              | exists                                                            |
+| Projections and view specs    | the data contract a UI renders — entities, metrics, filters, layout           | engine exists; view specs exist as YAML; authoring UI missing     |
+| Capabilities / `spine.invoke` | governed actions                                                              | registry and SDK exist                                            |
+| Entity and context APIs       | Entity 360, context graph, related entities                                   | exists, partially wired                                           |
+| Approval and execution        | propose → approve → execute → readback → reconcile                            | exists end to end only for the Hermes path                        |
+| Freshness and provenance      | declared / observed / executed, sync times, lineage                           | partial; must be part of the contract, not the UI                 |
+| Design tokens                 | so a client can look like us if it wants to                                   | `docs/design/*` + `packages/design-system`                        |
+| Documentation                 | the API, SDK, MCP and schema reference a third party needs                    | Docs app exists; API/SDK reference incomplete                     |
 
 ## Consequences
 

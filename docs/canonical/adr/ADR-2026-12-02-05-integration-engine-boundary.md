@@ -1,5 +1,6 @@
-# ADR-2026-12-02-01: Integration engine boundary — absorb breadth, own depth
+# ADR-2026-12-02-05: Integration engine boundary — absorb breadth, own depth
 
+**Renumbered 2026-12-04** from ADR-2026-12-02-01, which an earlier ADR already held (first recorded 2026-12-02); content unchanged.
 **Status:** Proposed (needs founder ratification; nothing here changes runtime behaviour)
 **Date:** 2026-12-02
 **Context owners:** Platform, Connectors, Pipeline, Projection
@@ -8,26 +9,26 @@
 
 ## Context
 
-The question raised: does the Platform need a full integration engine, so that a customer's *existing* tools — not only
+The question raised: does the Platform need a full integration engine, so that a customer's _existing_ tools — not only
 Human Workbench — can be integrated and projected into a final dashboard?
 
 Measured state of the estate, 2026-12-02:
 
-| Capability | Exists? | Where |
-| --- | --- | --- |
-| Curated connectors | **191** | `config/connectors/catalog-curation.json` |
-| Host connectors (supported) | **9** | same, `aiHosts` |
-| MCP servers (curated / registered) | **15 / 94** | curation + `config/capabilities/mcp-global.json` |
-| Managed OAuth provisioning | yes | Composio-managed plane, `packages/connectors` |
-| Ingestion, normalisation, schema inference | yes | `services/{loader,pipeline,schema-ai}` |
-| Field mapping plane | yes | `sql-migrations/085_spine_mapping_plane.sql` |
-| Entity resolution, canonical write | yes | `CanonicalSpineWriter`, intake receipts |
-| Projection composition | yes | `packages/projection-engine` (composer, assemblers, mappers, resolvers) |
-| View specifications as configuration | yes | `config/fabric/views/{view.base, org.acme, user.analyst}.yaml` |
-| Activation | yes | `/api/v1/activation/sources`, `/activation/runs` |
-| Dashboard authoring by a customer | **no** | views are hand-written YAML today |
-| Connector added without code | **no** | connectors are TypeScript modules in `packages/connectors` |
-| Per-view lineage and freshness | **partial** | record-level exists; view-level does not |
+| Capability                                 | Exists?     | Where                                                                   |
+| ------------------------------------------ | ----------- | ----------------------------------------------------------------------- |
+| Curated connectors                         | **191**     | `config/connectors/catalog-curation.json`                               |
+| Host connectors (supported)                | **9**       | same, `aiHosts`                                                         |
+| MCP servers (curated / registered)         | **15 / 94** | curation + `config/capabilities/mcp-global.json`                        |
+| Managed OAuth provisioning                 | yes         | Composio-managed plane, `packages/connectors`                           |
+| Ingestion, normalisation, schema inference | yes         | `services/{loader,pipeline,schema-ai}`                                  |
+| Field mapping plane                        | yes         | `sql-migrations/085_spine_mapping_plane.sql`                            |
+| Entity resolution, canonical write         | yes         | `CanonicalSpineWriter`, intake receipts                                 |
+| Projection composition                     | yes         | `packages/projection-engine` (composer, assemblers, mappers, resolvers) |
+| View specifications as configuration       | yes         | `config/fabric/views/{view.base, org.acme, user.analyst}.yaml`          |
+| Activation                                 | yes         | `/api/v1/activation/sources`, `/activation/runs`                        |
+| Dashboard authoring by a customer          | **no**      | views are hand-written YAML today                                       |
+| Connector added without code               | **no**      | connectors are TypeScript modules in `packages/connectors`              |
+| Per-view lineage and freshness             | **partial** | record-level exists; view-level does not                                |
 
 So the engine largely exists. What does not exist is the **product surface** that lets a customer turn their own tools
 into their own dashboard.
