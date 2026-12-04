@@ -1,5 +1,6 @@
-# ADR-2026-12-02-03: One repository per Workbench; the Platform is consumed by contract
+# ADR-2026-12-02-07: One repository per Workbench; the Platform is consumed by contract
 
+**Renumbered 2026-12-04** from ADR-2026-12-02-03, which an earlier ADR already held (first recorded 2026-12-02); content unchanged.
 **Status:** Accepted — founder direction, 2026-12-02
 **Supersedes:** the "18 manifests served by one `apps/workbench` router" arrangement in `packages/workbenches/src`.
 
@@ -27,11 +28,11 @@ invoking the Platform over MCP, auth or REST.**
    for the purposes of interface stability.
 4. **Three invocation channels, no fourth:**
 
-| Channel | Use it for | Never |
-| --- | --- | --- |
-| **REST (Gateway)** | projections and view specs, entity/context reads, capability invocation, approvals, continuity | direct database access |
-| **MCP** | tools for AI hosts, agentic and cross-host actions, partner integrations | privileged internal endpoints |
-| **Auth (One Auth + session + handoff)** | sign-in, workspace scope, application switching | any local identity or credential store |
+| Channel                                 | Use it for                                                                                     | Never                                  |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------- |
+| **REST (Gateway)**                      | projections and view specs, entity/context reads, capability invocation, approvals, continuity | direct database access                 |
+| **MCP**                                 | tools for AI hosts, agentic and cross-host actions, partner integrations                       | privileged internal endpoints          |
+| **Auth (One Auth + session + handoff)** | sign-in, workspace scope, application switching                                                | any local identity or credential store |
 
 5. **A Workbench owns no infrastructure.** No database, no schema, no connector credentials, no mapping table, no
    authorisation logic, no memory store. If a workbench needs one of those, the Platform is missing a contract.

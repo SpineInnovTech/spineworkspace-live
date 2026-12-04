@@ -1,6 +1,6 @@
 # Workbench repository template
 
-For each of the fourteen Workbench repositories created under ADR-2026-12-02-03. Copy this file's structure into the new
+For each of the fourteen Workbench repositories created under ADR-2026-12-02-07. Copy this file's structure into the new
 repo; it is the checklist a reviewer uses before the first release.
 
 ---

@@ -1,5 +1,77 @@
 # Changelog
 
+## 2026-12-04 — `apps/web` leaves in phases; its gate gets a step of its own
+
+- **Decision (founder):** `apps/web` moves to `SpineInnovTech/human-workbench`, where it is preserved as `legacy/web/`
+  (human-workbench PR #2). The domain repositories (`account-success`, `start-bloom-now`) are the live Workbenches.
+  The exit follows ADR-2026-11-12-03's order, because `apps/web` still serves the governed approval path, One Auth and
+  connector intake. The phases are in the Pure Platform plan.
+- **Bitbucket build 66** passed the first ten gates, including all 80 PostgreSQL storage proofs, then ran out of heap in
+  the `apps/web` typecheck. A cold `tsc --noEmit` of `apps/web` peaks at about 2.2 GB. Beside the PostgreSQL service, a
+  1x step leaves Node about 1.5 GB. `apps/web`'s gate now runs in its own parallel step, with no service and a 3 GB heap
+  ceiling. The platform gates keep PostgreSQL. No gate is removed, and both steps stay at 1x.
+- **The base's new Workbench adapter** (`packages/workbench-platform-adapter`) was missing from the lockfile and the
+  package ownership record. Both now include it.
+- Boundary: measured locally with pnpm 10.4.1; not yet run on a Bitbucket runner. Nothing is deleted or deployed.
+
+## 2026-12-04 — Bitbucket's required gates can pass again
+
+Every Bitbucket Pipelines run from build 52 to build 64 (2026-12-03) contained the broken lockfile and stopped in under a
+minute. Build 64's log shows the stop: `pnpm install --frozen-lockfile`. Pipelines stop at the first failing command,
+so five more failures were hidden behind the install. Each one had been on the base branch since 2026-12-02 or
+2026-12-03.
+
+- **Lockfile.** 047e1ba6 rewrote `pnpm-lock.yaml` with a different pnpm. pnpm 10.4.1, the version the pipeline
+  activates, rejected it with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. Regenerating it with 10.4.1 changed 19 lines. Most
+  are hash formats, but two resolutions change.
+  - vite 8.1.6, under vitest 4.1.9, now resolves its optional esbuild peer to 0.28.1 instead of 0.25.0, as the
+    existing `vite@8.1.6>esbuild` override requires.
+  - `packages/governance-ui`'s vitest 3.2.7 entry no longer lists esbuild 0.28.1 as a peer. That entry had been written
+    by hand in step 8a.
+
+  No package is added or removed, and no manifest changes. The ccb40a41 commit message says "no dependency versions";
+  this entry replaces that wording.
+- **Storage proofs had no database on Bitbucket.** The retired GitHub gate started a disposable PostgreSQL for
+  `check-runtime-boundaries.sh`; the Bitbucket step did not. It now starts the same pinned image with trust
+  authentication, which lives only for the step.
+- **Production lost its dead-letter producer.** c68618c1 added dead-letter intake consumers. It also removed
+  production's `DLQ_QUEUE` → `ops-dlq` producer, without stating a reason, while the normalizer still sends quarantined
+  messages to it. The binding is restored (configuration only; it applies at the next manual production upload). The
+  queue test now tells intake consumers apart from ordinary ones.
+- **Five applications were invisible to the build-binding check.** admin, agentic-home, spine-fabric, one-auth and docs
+  already followed the application rule (OpenNext build, TEST deploy, inactive production upload). They are now
+  registered with the check, which had been crashing on a `services/agentic-home` path.
+- **A development credential was undeclared.** `SPINE_DEV_ADMIN_PASSWORD` is now in `infra/secrets/registry.yaml`, as a
+  development-only value that production refuses.
+- Boundary: every gate was run locally, with pnpm 10.4.1 and PostgreSQL 16. None has run on a Bitbucket runner, and
+  `vault-check` needs the `INFISICAL_TOKEN` secured variable, which only Bitbucket has.
+
+## 2026-12-04 — The approval queue becomes a shared governance component (Pure Platform step 8a)
+
+- **One reader for every application.** The workspace approval queue's validation was private to the Console:
+  scope matching the asking workspace, at most 50 rows, one malformed row rejecting the whole reply, and a personal
+  plan keeping its Workbench reference only when that reference is valid. It now lives in
+  `@spineworkspace/contracts` as `parseApprovalQueue`, `parseApprovalQueueEntry` and `approvalQueueStateForStatus`,
+  next to `parseApprovalOutcome`.
+- **The first component moves into `@spineworkspace/governance-ui`.** `ApprovalQueuePanel` left the Console's
+  `/govern/approvals` page; it was moved, not copied. The host supplies the queue result, its own link component and
+  its review and Workbench destinations. The package reads no session and imports no framework router, so a domain
+  Workbench can embed the same slice (ADR-2026-12-02-03 decision 3).
+- **Members get an explanation instead of a 404.** The Console header already showed members an "Approvals" link that
+  led to a not-found page. They now see that owners and admins review the queue. The Gateway still refuses members
+  (403 `workspace_approval_read_forbidden`), which conflicts with ADR-2026-12-02-01 decision 6. That conflict is
+  recorded in the plan for a founder decision and is not resolved silently.
+- **Found, not fixed here:** the public SDK's `GovernanceClient` calls `/api/v1/governance/approvals`, `/approve`,
+  `/reject` and `/policies`. The Gateway serves none of these, and nothing in this repository calls the client. The
+  real operations are `/api/v1/govern/approvals*`. Correcting a published client is a versioned SDK change (step 8b).
+- Proof:
+  - `packages/contracts`: `npx vitest run` passes 188/188, including 3 new queue cases; `tsc --noEmit` is clean.
+  - `packages/governance-ui`: `npx vitest run` passes 5/5; `tsc --noEmit` is clean.
+  - `apps/platform`: the approval queue, board and route suites pass 136/136, with a new member case; `tsc --noEmit`
+    is clean.
+  - `node --test scripts/packages/experience-packages.test.mjs` passes 3/3.
+- Boundary: no deployment and no Gateway change.
+
 ## 2026-12-02 — Human Workbench renderable for all thirteen domains
 
 - **Three domains had no definition at all.** People & Talent (D11), Legal & Compliance (D12) and Platform &

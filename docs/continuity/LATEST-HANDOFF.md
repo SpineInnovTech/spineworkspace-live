@@ -5,24 +5,24 @@
 
 ## 1. Session Provenance
 
-- **Last Active Host:** `hermes`
-- **Timestamp (UTC):** `2026-12-03T12:58:49.420Z`
-- **Branch:** `feat/verification-attestations`
-- **HEAD Commit SHA:** `9f6ae4696103a525c4f6210af8212b8b2fc62750`
+- **Last Active Host:** `claude-code`
+- **Timestamp (UTC):** `2026-12-04T06:41:40.490Z`
+- **Branch:** `claude/pure-platform`
+- **HEAD Commit SHA:** `1ef5f594a48f228d111c0271abbb2dbd874fb4af`
 - **Supermemory Container Tag:** `spineworkspace`
 
 ## 2. Goal Completed
 
-Built twelve of the thirteen missing Platform Console surfaces from the UX Pilot 59-screen index into the console repository: 47 Platform Analytics, 48 Tenant Usage, 52 Unified Inbox, 53 Global Search, 54 Feature Flags, 55 Support Access, 56 Compliance, 57-59 Agentic Home artifacts/functions/settings, 43 Service Management, 46 Application Registry, 45 Deployment and Release. Two of them sit on live Gateway contracts (operations/services and control-console/releases); the rest state a contract requirement rather than inventing data. Screen 44 (15-tab service detail) is deliberately unbuilt: the endpoint returns declarations, not observation fields.
+Unblock Bitbucket Pipelines (the release authority, ADR-2026-12-03-01 decision 5): every run from build 52 to 64 failed at pnpm install --frozen-lockfile; then answer the Copilot review of step 8a on PR #906.
 
 ## 3. Architectural & Implementation Decisions
 
-- A console screen may read a real contract or state the missing one; it never fabricates a figure, a toggle or a grant. - Service Management reads the Gateway (browser never probes a worker); the release console never deploys, it observes and requests, because review_release needs a request key a browser cannot mint. - Application Registry reads suiteApplications so the page and the product switcher cannot disagree; unregistered clients are absent, not greyed. - Operator screens dispatch inside the existing /admin/$ surface so they inherit the operator authority check. - Every new /platform route is registered in screenMeta and the nav inventory guard was raised 35 to 40 with each screen named.
+Bitbucket is the CI; GitHub Netlify/Vercel checks are deploy previews, not gates. Lockfile regenerated with pnpm 10.4.1 (047e1ba6 had used another pnpm; 19 lines, no version changes). Five hidden gate failures fixed rather than left behind the install: storage proofs get a step-scoped PostgreSQL service (pinned digest, trust auth) in bitbucket-pipelines.yml; production's DLQ_QUEUE -> ops-dlq producer restored in services/pipeline/wrangler.toml (c68618c1 removed it without a reason while the normalizer still sends to it; config only, applies at the next manual production upload); admin, agentic-home, spine-fabric, one-auth and docs registered with check-cloudflare-build-bindings (they already followed the application rule); SPINE_DEV_ADMIN_PASSWORD declared development-only in infra/secrets/registry.yaml; package ownership regenerated for governance-ui. Copilot review: workspace queue rows now require the Gateway's xpl_ plan-ID pattern and bounded capabilityId/risk; renderLink returns ReactElement; time locale en-US. Declined: vitest catalog (none exists) and README pipes (already single).
 
 ## 4. Verification Gates Executed
 
-Console repo: bun run build exit 0 on every screen, tsc --noEmit 0 errors, 265 tests across 40 files. the nav-integrity suite enforces screenMeta coverage and the 40-item inventory. Spineworkspace-live: fourteen commits merged with bitbucket/main and pushed to canonical iworg/spineworkspace-live on branch feat/verification-attestations (9f6ae4696).
+All 18 Bitbucket required gates pass locally in pipeline order at HEAD with pnpm 10.4.1 and a disposable PostgreSQL 16 (frozen install, commit proof, evidence, repository boundary, architecture, ownership, retired packages, runtime boundaries incl. 80 storage proofs, web authority, signals typecheck/test, governed chain, deployment policy/ownership, Cloudflare bindings, external coverage, applications, developer surfaces). Not run: vault-check (needs INFISICAL_TOKEN). Nothing has run on a Bitbucket runner: the commits are on GitHub claude/pure-platform (PR #906) only.
 
 ## 5. Open Items & Next Steps for the Next Host Agent
 
-1) The console repository has no canonical Bitbucket lineage: iworg/archive-to-app-bridge-85 mirrors SpineInnovTech (an older frontend, no src/routes registry) and iworg/platform-spine is a Nov 13 Lovable snapshot. The live console (platform.spineworkspace.com, Vite/Nitro) exists only on NirmalPrinceJ/archive-to-app-bridge-85, where all twelve screens sit. A mirror repository needs a name from the founder. 2) Marketing positioning is committed but not live: spineworkspace.com/product still serves 'The full story. The next step.'; the new hero is on feat/verification-attestations and the Netlify site builds from main. 3) Screen 44 needs observation fields (version, last deploy, health, dependencies) on /api/v1/operations/services before its tabs are worth building. 4) Business Intelligence host is attached and declared in apps/web routes but renders My Work until spineworkspace-web is released through Pipelines.
+1) Get these commits onto Bitbucket (feat/verification-attestations or a Bitbucket branch) so Pipelines actually runs them; confirm Bitbucket accepts a service image by digest and that 3 GB is enough for the step once Postgres takes 1 GB. 2) Founder: Clerk allowed origins; accept ADR-2026-12-03-01; Workbench hosting; G1; ADR-2026-12-02-01 decision 6 vs the Gateway; paid npm org; remove the Clerk secret from the Lovable config; approve any release. 3) Step 8b: decision card + audit trail into governance-ui; SDK govern methods (/api/v1/govern/approvals*). 4) Declare the five Gateway contracts in platform-contract.json. 5) governance-queue.tsx still imports fixture proposals (no-fixture rule).

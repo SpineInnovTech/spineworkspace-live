@@ -2,7 +2,7 @@
 
 Date: 2026-12-02
 Status: capability plan. Nothing here is claimed production-ready.
-Companions: `PLATFORM-CAPABILITY-MODEL.md`, `PLATFORM-PRESSURE-TEST.md`, ADR-2026-12-02-01/02.
+Companions: `PLATFORM-CAPABILITY-MODEL.md`, `PLATFORM-PRESSURE-TEST.md`, ADR-2026-12-02-05 (integration boundary) and ADR-2026-12-02-06 (the Platform is the product).
 
 ---
 
@@ -13,7 +13,7 @@ The business mapping is right in shape and wrong in two rows. Both matter becaus
 | Claim | Reality today |
 | --- | --- |
 | "Import Excel and CSV files → Loader and file ingestion" | **No file ingestion exists.** No CSV/XLSX parser in `services/loader` or `services/pipeline`, no `/import` or `/upload` route in the Gateway. This is the single most requested entry point and it is absent. |
-| "Interactive dashboards → Custom Human Workbench" | Per ADR-2026-12-02-02 a dashboard is a **view spec** consumed by *any* client — Workbench, a customer app, or a BI tool. Tying it to the Workbench reproduces the dependency the ADR removes. |
+| "Interactive dashboards → Custom Human Workbench" | Per ADR-2026-12-02-06 a dashboard is a **view spec** consumed by *any* client — Workbench, a customer app, or a BI tool. Tying it to the Workbench reproduces the dependency the ADR removes. |
 
 ## 2. What actually exists (verified)
 

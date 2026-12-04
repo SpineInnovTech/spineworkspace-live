@@ -15,7 +15,8 @@ export function circleCiConfigPresent(root) {
     .some(file => existsSync(path.join(root, ".circleci", file)));
 }
 
-const FRONTEND_WORKERS = new Set(["web", "marketing"]);
+// OpenNext applications: built from apps/<name>, configured by apps/<name>/wrangler.jsonc.
+const FRONTEND_WORKERS = new Set(["web", "marketing", "admin", "agentic-home", "spine-fabric", "one-auth", "docs"]);
 const REGISTERED_SERVICES = [
   "spine",
   "govern",
@@ -47,6 +48,11 @@ const REGISTERED_SERVICES = [
   "gateway",
   "marketing",
   "web",
+  "admin",
+  "agentic-home",
+  "spine-fabric",
+  "one-auth",
+  "docs",
 ];
 
 export function validateBindings(manifest) {

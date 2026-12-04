@@ -3,6 +3,9 @@
 **Status:** Phase 3 artefact, **corrected** (Platform plan v2.2). Measured 2026-12-03, read-only.
 **Correction:** the first version of this document concluded "57 guarded, 0 missing" from unauthenticated probes. That
 conclusion was wrong and is retracted — see §2.
+**Second correction (2026-12-04):** "absent from the spec" means undeclared in `platform-contract.json`, not unserved.
+Of the 36, 16 have Gateway handlers or forwarding in source, 15 are the Console's own API routes and 5 have no route —
+see §5.
 
 ## 1. Method, and why the first method failed
 
@@ -135,3 +138,37 @@ not a build task, and it is the honest next step.
 
 Either the Gateway implements these 36 routes, or the Console stops calling them. The OpenAPI document is the only
 artefact that can settle a route's existence without a session; probing is not evidence.
+
+## 5. Second correction (2026-12-04): the spec under-declares; it does not settle existence either
+
+§4 makes the OpenAPI document the only authority. It is not: `GET /api/v1/platform/openapi.json` is generated from
+`services/gateway/src/platform-contract.json` (`platform-catalog.ts` → `platform-contract.ts`), so "absent from the
+spec" means **not declared in the contract**, not "not served". Reading the Gateway's route code (`index.ts` explicit
+handlers, its `ROUTES` prefix table and path rewrites) and the Console's own API routes (`apps/platform/app/api/v1/**`)
+splits the 36 four ways:
+
+| Class                                                        | Count | Paths                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Gateway handler in source, undeclared**                    | 9     | `activation/runs` (and `…/runs/{id}/resume`, the `run-a` sample), `capabilities/status`, `govern/approvals`, `marketplace/connections`, `onboarding/schema`, `operations/services`, `projections/enterprise`, `projections/spineworkspace` |
+| **Gateway rewrite or prefix to a bound service, undeclared** | 7     | `billing/subscriptions` → billing, `cognitive/govern` → intelligence, `cognitive/memories` and `knowledge/documents` → knowledge, `connectors` → connector, `pipeline` → pipeline, `tenants/v1` → tenants                                  |
+| **Served by the Console's own API route, not the Gateway**   | 15    | `auth/session`, `access-grants`, `connectors/mcp-pool`, `console`, `domain-roles`, and the ten `integration-manager/*` paths (`composio/*` through the `[[...segments]]` route)                                                            |
+| **No route anywhere**                                        | 5     | `example`, `example/item` (placeholders), `home`, `marketplace/listings`, `plugins`                                                                                                                                                        |
+
+What follows:
+
+1. **All five contracts on the 2026-12-03 plan already have Gateway handlers in source:** `capabilities/status`
+   (`handleCapabilityStatusRequest`), `workbench/mcp-pool` (`workbench-mcp-pool.ts`, not in the 36), `projections/*`
+   (`routeProjectionRequest`), `govern/approvals` (`index.ts`, owner and admin only) and `operations/services`
+   (`operations-services.ts`). The work is to **declare them in `platform-contract.json`** and to confirm the deployed
+   Gateway version includes them — not to implement them.
+2. **Phase 1's two readers target two of the five genuinely missing routes.** `marketplace/listings` has no handler;
+   the Gateway serves `marketplace/apps` (→ Spine `marketplace_apps`), `marketplace/installations` and
+   `marketplace/connections`. `plugins` has no handler; the Gateway serves `plugin/install` and the plugin manifest.
+   Pointing the readers at the served paths is a smaller change than adding routes.
+3. **The prefix and rewrite class is only as real as the bound service.** A Gateway prefix proves forwarding, not that
+   the downstream Worker implements the path; each of the seven needs its service checked.
+4. **Source is not deployment.** Everything above is read from source on `feat/verification-attestations`. Whether the
+   deployed Gateway carries these handlers is a release question, and the 401 wall still prevents settling it by probe.
+
+Method: read-only. Per path, an explicit `pathname`/`rewrittenPath` comparison in `services/gateway/src/*.ts` (tests
+excluded), then the `ROUTES` prefix table, then `apps/platform/app/api/v1/**/route.ts` including dynamic segments.
