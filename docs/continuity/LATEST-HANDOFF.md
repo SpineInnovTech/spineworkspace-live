@@ -6,14 +6,14 @@
 ## 1. Session Provenance
 
 - **Last Active Host:** `claude-code`
-- **Timestamp (UTC):** `2026-12-04T16:09:55.773Z`
+- **Timestamp (UTC):** `2026-12-04T16:33:22.843Z`
 - **Branch:** `claude/great-ptolemy-0lp047`
-- **HEAD Commit SHA:** `40394150067139f9731309bc96b940cd64a63c1f`
+- **HEAD Commit SHA:** `687a2801d6fabeaea86134101e81ed31869f71a4`
 - **Supermemory Container Tag:** `spineworkspace`
 
 ## 2. Goal Completed
 
-Founder: merge all open PRs, then understand things and do it. Merged #893 and #899 into main with proof-compliant merge commits; Bitbucket main is synced and build 70 passed; closed #896 as superseded; fixed and re-verified #900 (pushed, not merged); held #894 for a founder ruling.
+Founder: commit and push to main, and align downstream. Landed #893, #899 and #900; retired apps/one-auth and apps/workbench (ADR-2026-12-04-01); GitHub main carries all of it. Bitbucket main and the spine-intelligence-platform mirror still need a session with Bitbucket access.
 
 ## 3. Architectural & Implementation Decisions
 
@@ -31,49 +31,55 @@ Founder: merge all open PRs, then understand things and do it. Merged #893 and #
 - **#900 reconciled, not merged.** See open items.
 - **#894 held.** See open items.
 - **Safety-net task deleted.** human-workbench #2 is merged and the Codex review completed with no findings, so the scheduled re-check is gone.
+- **#900 merged into main as 427881ac8.**
+  - The intelligence queue now acknowledges a message only after the sub-service accepts it.
+  - The new test's TS2554, which failed Bitbucket build 71, is fixed in 0133c01cf.
+  - All 19 required gates passed locally.
+- **ADR-2026-12-04-01 (founder): One Auth is a Gateway capability, and the Platform monorepo keeps six applications.**
+  - `apps/one-auth` and `apps/workbench` are removed, with their deployment registrations and release targets. Neither was live.
+  - `apps/web` keeps its phased exit, with W2 retargeted to the Gateway.
 
 ## 4. Verification Gates Executed
 
-- Bitbucket build 70 on main 53afa5c67: SUCCESSFUL (Required gates and Web authority).
-- #893 at 80f08cf01: all 19 required gates pass locally (pnpm 10.4.1, disposable PostgreSQL 16; 80 storage proofs). vault-check not run (no INFISICAL_TOKEN).
-- #899 merged with main 27c21f353: all 19 pass locally.
-- #900 at 0133c01cf: all 19 pass locally. Bitbucket build 71 on the previous head failed on a TS2554 in the new test; 0133c01cf fixes it.
-- Main heads 27c21f353 and 53afa5c67 both pass check-commit-proof.
+- Bitbucket build 70 on main 53afa5c67: SUCCESSFUL. No Bitbucket build yet for anything after it (not synced).
+- #893 (80f08cf01), #899 (merged with 27c21f353), #900 (0133c01cf) and the retirement branch: all 19 required gates PASS locally (pnpm 10.4.1, disposable PostgreSQL 16).
+- Retirement: check-deployment-ownership passes (37 units, 0 unmanaged apps); release tests, Cloudflare bindings (64 workers), service inventory and screen registry are clean.
+- Main heads 27c21f353, 53afa5c67 and 427881ac8 pass check-commit-proof on a checkout of main.
 
 ## 5. Open Items & Next Steps for the Next Host Agent
 
-1. **#899 (Dev MCP Bitbucket). Merged into main as 53afa5c67.** Every required gate passed on its merge with main 27c21f353.
-2. **#900 (One Auth and ingress guards).** Still a draft. Its head is **0133c01cf** on `integration/one-auth-ingress-candidate`. Bitbucket build 71 failed on the previous head, f8666df42: the new queue test called `queue(batch, env, ctx)`, but the handler takes `(batch, env)`, so the intelligence typecheck failed with TS2554. Vitest does not type-check, which is why the local test run passed. 0133c01cf fixes the test, and every one of the 19 required gates passes on it locally. Next:
-   - confirm the Bitbucket build for 0133c01cf is green;
-   - mark the PR ready (`gh api -X POST repos/SpineInnovTech/spineworkspace-live/pulls/900/ccr/ready_for_review`);
-   - merge with a `chore(merge): …` title and the proof footer.
-3. **#894 (frontend estate). Held for a founder ruling. Do not merge it as-is.** It records a 2026-12-01/02 direction that main has since moved past:
-   - Its ADR-2026-12-02-01, "estate unified frontend deployable", merges marketing, platform, agentic-home and docs into one Worker. Main built separate apps on `packages/app-shell` instead.
-   - That ADR id is already used on main by "platform console role-scoped access".
-   - Its ADR-2026-12-01-01 duplicates main's ADR-2026-12-02-04 (Clerk).
-   - Its `check:external-hosting` forbids the per-app `netlify.toml` files that main ships.
-   - Its billing board change conflicts with main's labeled-zero meter.
-   - Its `clerk-auth.ts` change removes the Lovable workbench origins (account-success, archive-to-app-bridge-85) and adds apex and www.
+1. **Sync Bitbucket main.** Bitbucket main is still at 53afa5c67. GitHub main moves on with #900 (427881ac8) and with this PR, which retires `apps/one-auth` and `apps/workbench`. Fast-forward Bitbucket `iworg/spineworkspace-live` main to GitHub main from a session that can push to Bitbucket (your SSH-capable session, or Hermes, which pushed `chore/bitbucket-deployment-environments` at 13:12). This cloud container has no Bitbucket credentials. Then record the build number, SHA and per-step results.
+2. **Refresh the downstream mirror.** Once Bitbucket main is synced, run the manual Bitbucket custom pipeline `mirror-downstream`. It force-pushes a single-commit snapshot to `SpineInnovTech/spine-intelligence-platform` main and needs `MIRROR_GH_TOKEN`. Check that repo first for any commits Lovable made there since the last snapshot: a force-push would discard them.
+3. **W2: One Auth becomes a Gateway capability (ADR-2026-12-04-01).** `auth.spineworkspace.com` is already served by `spineworkspace-gateway`. Add the Gateway flows that meet the ADR's criteria:
+   - sign-in initiation;
+   - the Clerk callback;
+   - session issuance;
+   - sign-out that ends the Clerk session;
+   - a destination registry;
+   - the One Auth response headers.
 
-   Recommendation:
-   - Close #894 as superseded.
-   - In a small PR, carry over only the `vercel.json` Git-deploy disable (main and dev set to false, which matches ADR-2026-12-03-01: Bitbucket is the release authority) and the removal of the two ephemeral `id-preview--` Lovable origins.
-   - Keep the two named Lovable workbench origins until their custom domains exist, and do not add apex or www.
-   - Renumber its ADRs only if the founder adopts any of them.
-4. **Bitbucket is in sync, and main is green.** Bitbucket `iworg/spineworkspace-live` main is at 53afa5c67, the same as GitHub main. **Build 70 on main passed**, both "Required gates" and "Web authority". This is the first green Bitbucket run on main. vault-check still needs INFISICAL_TOKEN set as a secured repository variable. Build 72, on `chore/bitbucket-deployment-environments`, failed; that branch is another session's work and was not investigated here.
-5. **Production findings (not fixed, need an owner decision).**
-   - (a) No service serves `/govern/dlq-review`. Dead-lettered messages sent to intelligence are refused. After #900 they are retried and logged instead of being acknowledged silently.
-   - (b) `services/pipeline` and `services/intelligence` both declare a consumer for `ops-dlq` (prod) and `ops-dlq-test`. Cloudflare allows one consumer per queue, so pick one owner and remove the other declaration.
-6. **Rules learned.**
-   - GitHub's default "Merge pull request #…" subject fails commit-proof. Always pass a conventional `commit_title` plus a proof footer, because main's HEAD is checked.
-   - The local gate run needs these extras:
-     - `SPINE_LOCAL_STORAGE_TEST_OWNED=true SPINE_STORAGE_TEST_PORT=<port>` for runtime-boundaries;
-     - `NODE_OPTIONS=--max-old-space-size=3072` for web-authority;
-     - `pnpm -r --filter './packages/*' build` before the gates.
-7. **Backlog carried forward.**
-   - Gateway release: propose a manual Bitbucket release pipeline that reuses the circleci-production.sh guards. It needs founder approval.
-   - apps/web exit, phases W1–W4.
-   - Publish the repository status page, and the answer on UX Pilot design coverage.
-   - OpenRouter key: the user must replace it, because it is in the wrong format.
-   - Decouple check-deployment-ownership from the retired CircleCI planner.
-   - Harvest the Agentic Home pages from closed #896 (commit 8969aa19b).
+   Then move sign-in presentation out of `apps/web`.
+4. **#894 (frontend estate). Held for a founder ruling; do not merge it as-is.** It contradicts main:
+   - its estate-unified ADR conflicts with main's separate applications;
+   - its ADR-2026-12-02-01 id collides with an existing ADR;
+   - its Clerk ADR duplicates ADR-2026-12-02-04;
+   - its hosting check forbids main's per-app `netlify.toml` files.
+
+   Recommendation: close it as superseded, and carry over only the `vercel.json` Git-deploy disable and the removal of the two ephemeral `id-preview--` Lovable origins.
+5. **Consumer kit (ADR-2026-12-02-07 prerequisite 1).** `@spineworkspace/session`, `workbench-config` and `design-system` are still private, and the proposal/approval contract is missing: the Workbench adapter's `submitAction` throws `ContractUnavailableError`. This is the critical path for the Account Success reference Workbench.
+6. **Production findings.**
+   - (a) No service serves `/govern/dlq-review`.
+   - (b) `services/pipeline` and `services/intelligence` both declare a consumer for `ops-dlq` and `ops-dlq-test`; pick one owner.
+   - (c) The stale `spineworkspace-workbench` Worker (no hostname, last modified 2026-10-23) can be deleted with approval.
+   - (d) The `dev` branch is retired under ADR-2026-11-26-01 (`main` is the only long-lived branch). It is 127 commits behind; delete it with approval rather than aligning it.
+7. **Rules learned.**
+   - Merge commits need a conventional title plus a proof footer.
+   - Never pipe a check's output before `&&`: `cmd | head` hides the failing exit.
+   - Run commit-proof against a checkout of the commit, because Evidence paths are resolved against the working tree.
+   - The local gate run needs `SPINE_LOCAL_STORAGE_TEST_OWNED=true SPINE_STORAGE_TEST_PORT=<port>` for runtime-boundaries, `NODE_OPTIONS=--max-old-space-size=3072` for web-authority, and `pnpm -r --filter './packages/*' build` first.
+8. **Backlog.**
+   - Gateway release: propose a manual Bitbucket release pipeline that reuses the circleci-production.sh guards. It needs approval.
+   - apps/web exit, phases W1, W3 and W4.
+   - Decouple deployment ownership from the retired CircleCI planner. `scripts/release/circleci-release-plan.mjs` still feeds the release registry.
+   - Harvest the Agentic Home pages from closed #896.
+   - OpenRouter key.
