@@ -24,7 +24,9 @@ export const DOMAIN_HOSTS: Record<string, DomainAppId> = {
   "engineering.spineworkspace.com": "engineering",
   "people.spineworkspace.com": "people",
   "legal.spineworkspace.com": "legal",
-  "platform.spineworkspace.com": "platform-administration",
+  // The host the platform-administration Workbench manifest advertises. platform.spineworkspace.com belongs to the
+  // customer Platform Console (apps/platform), so it is not an entry point for this Workbench.
+  "admin-workbench.spineworkspace.com": "platform-administration",
 };
 
 /** The canonical domain for a request host, stripping a port and any www prefix. */

@@ -12,7 +12,15 @@ describe("host to domain resolution", () => {
     expect(domainForHost("account-success.spineworkspace.com")).toBe("customer-success");
     expect(domainForHost("CS.spineworkspace.com:443")).toBe("customer-success");
     expect(domainForHost("www.support.spineworkspace.com")).toBe("customer-support");
-    expect(domainForHost("platform.spineworkspace.com")).toBe("platform-administration");
+    expect(domainForHost("admin-workbench.spineworkspace.com")).toBe("platform-administration");
+  });
+
+  it("serves the administration Workbench on the host its manifest advertises, not the customer Platform Console's", async () => {
+    const { platformAdministrationWorkbench } = await import("@spineworkspace/workbenches");
+    const advertised = platformAdministrationWorkbench.manifest.subdomain;
+    expect(advertised).toBe("admin-workbench.spineworkspace.com");
+    expect(domainForHost(advertised)).toBe("platform-administration");
+    expect(domainForHost("platform.spineworkspace.com")).toBeNull();
   });
 
   it("refuses to invent a domain for an unknown or missing host", () => {
