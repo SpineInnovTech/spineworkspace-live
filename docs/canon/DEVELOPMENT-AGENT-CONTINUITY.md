@@ -101,4 +101,5 @@ pnpm continuity:handoff \
 3. **Separation from Product Continuity:**
    - `services/continuity`, MCP `get_my_continuity`, and `services/mcp-connector/src/continuity-bridge.ts` govern **customer & runtime Twin work continuity** inside SpineWorkspace.
    - `docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md` and `scripts/agent-continuity.mjs` govern **engineering agent continuity** across developer IDEs and cloud coding agents.
+   - `plugins/iw-continuity` governs the **founder's continuity across Claude apps** (claude.ai, Claude desktop, Cowork, Claude Code) and the external Nous Research Hermes Agent, through the Supermemory namespace `integratewise`. That namespace takes whole-session captures, so it stays separate from the curated `spineworkspace` namespace above. The plugin never writes to `spineworkspace`. Nous Hermes is unrelated to `services/hermes`.
    - Mintlify (`apps/docs`) documents product & triage architecture; it is never used as a live dump for developer chat transcripts.

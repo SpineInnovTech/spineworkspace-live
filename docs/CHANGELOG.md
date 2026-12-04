@@ -342,6 +342,53 @@
 - Trace: SPINE-MCP → SPINE-INTEGRATIONS
 - Evidence: services/mcp-pool/README.md
 
+## 2026-11-27 — Claude sessions continue on OpenRouter at the usage limit; Claude apps share one memory
+
+- New Claude plugin `iw-fallback` (`plugins/iw-fallback`): Claude Code on OpenRouter model routing instead
+  of Claude models, for any session or the same session after Claude's usage limit.
+  - Founder decision: model routing by default, not always Claude models, with the choice left to the user:
+    `IW_MODEL=<any OpenRouter id>`, `IW_MODEL=ask` (menu at launch), or `/model` in the session. Plain
+    `claude` stays native Claude.
+  - Every Claude Code tier is redirected (opus and subagents → `openrouter/auto-code`, sonnet →
+    `openrouter/pareto-code`, haiku and background tasks → `deepseek/deepseek-v4.1-flash-1017`, fable →
+    `openrouter/free`) and named for what it is in `/model`. Verified live: a routed session asking for the
+    `sonnet` tier used only `openrouter/free` on this credit-less account, and no Claude model.
+  - Its `StopFailure` hook shows the exact resume command, with the session ID, when Claude stops on the
+    5-hour or weekly limit. Both were tested against real Claude Code with a simulated limit.
+  - `scripts/claude-on-openrouter --continue` (or `--resume <id>`) reopens the session on OpenRouter's coding
+    router `openrouter/auto-code`. While the account has no credits it uses `openrouter/free`, says so,
+    and reports the free requests left (50 a day until $10 of credits are bought). When those are used up
+    it stops without starting Claude Code. `:batch` models cannot serve a
+    session (OpenRouter answers 404 on the chat and messages endpoints).
+  - Tested live: a session started on Claude kept its context after resuming on OpenRouter, and fixed a
+    bug with Claude Code's tools.
+  - Evidence: `docs/evidence/2026-11-27/claude-continuity-fallback.md`.
+- New Claude plugin `iw-continuity` (`plugins/iw-continuity`). The repository root is now a Claude plugin
+  marketplace, `spine-network` (`.claude-plugin/marketplace.json`), alongside the `spine-network` product plugin.
+- Continuity across claude.ai, Claude desktop, Cowork and Claude Code uses one Supermemory namespace,
+  `integratewise`. Supermemory's official Claude Code plugin and connector and Hermes's Supermemory
+  memory provider do recall and capture; the plugin aligns them on one namespace and writes no memory
+  code of its own.
+- `continuity` skill: load what is known at the start; newer decisions supersede older ones; save a
+  handoff card (objective, decisions, state, next move, references) at milestones.
+- Nous Hermes gateway: an MCP server with two tools, `hermes_ask` and `hermes_status`, that forwards work
+  to the Hermes Agent API server (`POST /v1/responses`, one Hermes conversation per workstream).
+  - Runs over stdio inside the plugin for Claude Code and Claude desktop.
+  - Runs as a Cloudflare Worker template for claude.ai web and mobile; the Worker is not deployed.
+- `nous-hermes` skill: when to delegate to Hermes, how to write a self-contained request, and to confirm
+  outward-facing actions first.
+- Proof: `node --test plugins/iw-fallback/test/fallback.test.mjs plugins/iw-continuity/gateway/gateway.test.mjs`
+  passes 33/33, including the stdio server run end to end against a local Hermes-shaped API. Live fallback
+  runs: `docs/evidence/2026-11-27/claude-continuity-fallback.md`. `claude plugin validate` passes for the plugin
+  and the marketplace. Claude Code starts the plugin's MCP server (`claude mcp list`: connected).
+  `wrangler deploy --dry-run` bundles the Worker (13 KiB).
+- Trace: SPINE-OPS
+- Boundary: nothing deployed, uploaded or connected. Paid OpenRouter models and routers (402 without
+  credits), Hugging Face inference and the Hermes gateway against a live Hermes are not tested; how the
+  interactive terminal shows the hook's message was not observed. The Hermes Cloud agent's address is behind Nous
+  sign-in, so the gateway needs a self-hosted Hermes. Supermemory accepted one handoff card; reading it back
+  is not verified. Connector setup and the account upload are founder steps (`plugins/iw-continuity/README.md`).
+
 ## 2026-11-27 — Dev profile: MCP Pool off production, onboarding schema route complete in dev and test
 
 - **MCP Pool.**
