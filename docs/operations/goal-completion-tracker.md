@@ -4,7 +4,7 @@ Canonical status for the fourteen goals. States: **Not started → Implemented �
 Deployed to Test → Live verified → Production accepted.** No state is claimed ahead of its evidence.
 
 **Baseline:** `6337ff3f3` (canonical CI build 81 SUCCESSFUL). Branch `fix/app-acceptance-gates`.
-**Compilation baseline:** `e0f02aec7` (6/6 independent builds). **Packaging baseline:** `e0b9f2d47` (Marketing + Platform).
+**Compilation baseline:** `e0f02aec7` (6/6 independent builds). **Packaging baseline:** all six applications at `6337ff3f3` (Marketing and Platform at `e0b9f2d47`).
 
 ## Recorded rollback targets (live Cloudflare readback, 2026-12-05)
 
@@ -27,10 +27,10 @@ positioning work is packaged but not deployed, which is exactly the state Goal 1
 | 4 | Gateway / One Auth | Implemented | Gateway serves auth.surface; one-auth app removed | Not verified end to end |
 | 5 | Platform services | Implemented (unverified) | `ops-dlq` correction `088db076c` (canonical CI green) | Deploy sequence; migration 284 unapplied to D1 |
 | 6 | SDK & contracts | Not started | — | Package distribution (`private`, source entries) |
-| 7 | Admin | Build verified | compile 3/3 tasks; 95/95 tests | Not packaged |
-| 8 | Spine Fabric | Build verified | compile; 24/24 tests | Not packaged |
-| 9 | Agentic Home | Build verified | compile; 5/5 tests | Not packaged |
-| 10 | Docs | Build verified | compile; **no test script** | Needs a real documentation test gate |
+| 7 | Admin | **Packaged** | 95/95 tests; `.open-next/worker.js` at `6337ff3f3` | Deploy credential |
+| 8 | Spine Fabric | **Packaged** | 24/24 tests; `.open-next/worker.js` at `6337ff3f3` | Deploy credential |
+| 9 | Agentic Home | **Packaged** | 5/5 tests; `.open-next/worker.js` at `6337ff3f3` | Deploy credential |
+| 10 | Docs | **Packaged** | `.open-next/worker.js` at `6337ff3f3`; **no test script** | Needs a real documentation test gate before any verification claim |
 | 11 | External Workbenches | Not started | — | Blocked on Goal 6 |
 | 12 | Legacy ownership | Implemented (inventory) | 28 hosts; 23 unregistered; `business-intelligence` held by `apps/web` | Successor per host |
 | 13 | Figma consolidation | Not started | — | Goal 1 + 2 Test deployments |
@@ -44,7 +44,20 @@ positioning work is packaged but not deployed, which is exactly the state Goal 1
 - **`ops-dlq`**: the code is corrected and green; the queue still has the wrong consumer attached in production because nothing was
   deployed and migration 284 has not been applied to either D1 `CACHE_DB`.
 
+## Packaging matrix — 6/6, `6337ff3f3`
+
+| App | Closure | OpenNext | `worker.js` |
+| --- | --- | --- | --- |
+| marketing | 0 | 0 | yes |
+| platform | 0 | 0 | yes |
+| admin | 0 | 0 | yes |
+| agentic-home | 0 | 0 | yes |
+| spine-fabric | 0 | 0 | yes |
+| docs | 0 | 0 | yes |
+
+All six package from one frozen install at one commit. Packaging is not deployment: no Worker was uploaded and no host changed.
+
 ## Next executable task without new credentials
 
-Packaging for Admin, Agentic Home, Spine Fabric and Docs (`build:cf:test` each) — the same harness that produced the two verified
-artefacts, no Cloudflare access required. Docs also needs a real test gate before it can claim anything.
+Docs' missing test gate — the only application whose acceptance cannot currently be asserted at all. It needs real checks (route
+validity, internal links, navigation consistency), not an empty script that satisfies CI.
