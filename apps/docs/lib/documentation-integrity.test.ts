@@ -11,19 +11,19 @@
  * silently tolerates missing pages is worse than no gate: it turns a broken
  * sidebar into a green check. There is no skip list and no allowlist here.
  *
- * TODO(founder) — this gate is RED by design until a content decision is made.
- * Two real defects are proven below:
- *   1. 58 of the 148 entries in docs.json point at pages that do not exist:
- *      the whole "SpineWorkspace" tab (Founder Canon + Parts I–X) and
- *      "quickstart".
- *   2. Three routes under _archive/operations carry byte-identical .md and
- *      .mdx copies, so which source wins is undefined.
- * Restoring the canonical pages, or removing/retargeting the entries, and
- * choosing one extension for the archive copies are information-architecture
- * decisions for the founder — not something a test may paper over. The failure
- * messages print every offending entry verbatim with its tab/group trail. If a
- * temporary quarantine is ever approved, add it as an explicit frozen list
- * *with a stale-entry assertion*, never as a silent filter.
+ * The gate covers four independent failure classes:
+ *   1. every navigation entry resolves to a real page file;
+ *   2. every navigation entry is publishable under .mintignore, so a whitelist
+ *      rule that names the wrong file cannot silently drop a page;
+ *   3. no route is duplicated (including .md/.mdx pairs and case collisions);
+ *   4. every published navigation page declares a title.
+ *
+ * .mintignore is parsed with gitignore semantics (last match wins, `!`
+ * re-includes, a trailing slash matches a directory). Inclusion rules under
+ * architecture/ and platform/ must name a file that exists AND is reachable
+ * from docs.json: a stale rule fails instead of hiding a missing page, and an
+ * orphaned rule fails instead of publishing a page the sidebar does not
+ * describe.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -33,6 +33,7 @@ import { describe, expect, it } from "vitest";
 
 const APP_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DOCS_JSON = join(APP_ROOT, "docs.json");
+const MINTIGNORE = join(APP_ROOT, ".mintignore");
 const PAGE_EXTENSIONS = [".mdx", ".md"] as const;
 
 /**
@@ -175,6 +176,103 @@ function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, 
     else groups.set(groupKey, [item]);
   }
   return groups;
+}
+
+/**
+ * A single line of .mintignore. The publisher uses gitignore semantics: the last
+ * matching rule wins, `!` re-includes, and a trailing slash matches a directory.
+ */
+interface IgnoreRule {
+  /** Original line, so failures quote the policy rather than an internal id. */
+  source: string;
+  /** Path portion without `!`, a leading slash, or a trailing slash. */
+  path: string;
+  negated: boolean;
+  directoryOnly: boolean;
+  regex: RegExp;
+}
+
+function globToRegExp(pattern: string, hasSlash: boolean): RegExp {
+  let body = "";
+  for (let index = 0; index < pattern.length; index += 1) {
+    const character = pattern[index];
+    if (character === "*") {
+      if (pattern[index + 1] === "*") {
+        index += 1;
+        // `**/` matches zero or more directories; a trailing `**` matches anything.
+        if (pattern[index + 1] === "/") {
+          index += 1;
+          body += "(?:.*/)?";
+        } else {
+          body += ".*";
+        }
+      } else {
+        body += "[^/]*";
+      }
+      continue;
+    }
+    if (character === "?") {
+      body += "[^/]";
+      continue;
+    }
+    body += character.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  }
+  // A pattern without a slash matches a basename at any depth.
+  return new RegExp(`${hasSlash ? "^" : "(?:^|/)"}${body}$`);
+}
+
+function readIgnoreRules(): IgnoreRule[] {
+  const source = readFileSync(MINTIGNORE, "utf8");
+  const rules: IgnoreRule[] = [];
+
+  for (const rawLine of source.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line === "" || line.startsWith("#")) continue;
+
+    const negated = line.startsWith("!");
+    let pattern = negated ? line.slice(1) : line;
+    if (pattern.startsWith("/")) pattern = pattern.slice(1);
+    const directoryOnly = pattern.endsWith("/");
+    if (directoryOnly) pattern = pattern.slice(0, -1);
+    if (pattern === "") continue;
+
+    rules.push({
+      source: line,
+      path: pattern,
+      negated,
+      directoryOnly,
+      regex: globToRegExp(pattern, pattern.includes("/")),
+    });
+  }
+
+  return rules;
+}
+
+const ignoreRules = readIgnoreRules();
+
+function lastMatchingRule(target: string, isDirectory: boolean): IgnoreRule | null {
+  let match: IgnoreRule | null = null;
+  for (const rule of ignoreRules) {
+    if (rule.directoryOnly && !isDirectory) continue;
+    if (rule.regex.test(target)) match = rule;
+  }
+  return match;
+}
+
+/**
+ * True when the publisher would ship this page. A file inside an excluded
+ * directory stays excluded even if a later rule names the file: gitignore (and
+ * Mintlify) cannot re-include a file whose parent directory is ignored.
+ */
+function isPublishable(file: string): boolean {
+  const segments = file.split("/");
+  for (let index = 1; index < segments.length; index += 1) {
+    const directory = segments.slice(0, index).join("/");
+    const rule = lastMatchingRule(directory, true);
+    if (rule && !rule.negated) return false;
+  }
+  const rule = lastMatchingRule(file, false);
+  return rule ? rule.negated : true;
 }
 
 const navigation = readNavigation();
@@ -349,5 +447,110 @@ describe("content routes", () => {
     ].join("\n");
 
     expect(collisions.length, report).toBe(0);
+  });
+});
+
+describe("publication surface (.mintignore)", () => {
+  it("parses a non-trivial ignore policy", () => {
+    // Guards against a parser that silently sees no rules and therefore calls
+    // every page publishable.
+    expect(ignoreRules.length).toBeGreaterThan(20);
+  });
+
+  it("excludes build output, dependencies, and environment files", () => {
+    const excluded = [
+      "node_modules/pkg/page.mdx",
+      "out/index.mdx",
+      "out-public/index.mdx",
+      "out-internal/index.mdx",
+      ".next/server/page.mdx",
+      ".turbo/cache/page.mdx",
+      "pnpm-lock.yaml",
+      ".env.local",
+      "components/Button.tsx",
+      "lib/helper.ts",
+      // A legacy architecture page that navigation does not reference stays
+      // unpublished until it is deliberately whitelisted.
+      "architecture/CURRENT_STATE_REPORT.mdx",
+      "platform/01-platform-architecture.mdx",
+    ];
+    const published = ["product/overview.mdx", "quickstart.mdx", "architecture/GLOSSARY.mdx"];
+
+    const wronglyPublished = excluded.filter(isPublishable);
+    const wronglyExcluded = published.filter((file) => !isPublishable(file));
+
+    const report = [
+      `${wronglyPublished.length} excluded paths are treated as publishable; ${wronglyExcluded.length} publishable pages are treated as excluded.`,
+      "",
+      ...wronglyPublished.map((file) => `  published but should be ignored: ${file}`),
+      ...wronglyExcluded.map((file) => `  ignored but should be published: ${file}`),
+    ].join("\n");
+
+    expect(wronglyPublished.length + wronglyExcluded.length, report).toBe(0);
+  });
+
+  it("every navigation entry resolves to a publishable file", () => {
+    // Resolution and publication are separate facts. A page can exist on disk
+    // and still never ship because .mintignore drops it — the stale
+    // architecture/INTEGRATEWISE_* whitelist was exactly that failure.
+    const unpublished = resolvedEntries.flatMap((entry) => {
+      if (entry.file === null) {
+        return [{ ...entry, reason: "does not resolve to a page file" }];
+      }
+      if (!isPublishable(entry.file)) {
+        return [{ ...entry, reason: `excluded by .mintignore (${entry.file})` }];
+      }
+      return [];
+    });
+
+    const report = [
+      `${unpublished.length} of ${navigation.entries.length} navigation entries are not publishable.`,
+      "",
+      ...unpublished.map(({ slug, trail, reason }) => `  - ${slug}    [${trail}]    ${reason}`),
+    ].join("\n");
+
+    expect(unpublished.length, report).toBe(0);
+  });
+
+  it("every architecture/platform inclusion rule names an existing page", () => {
+    // An inclusion for a file that does not exist is dead policy: it hides the
+    // fact that the page it was meant to publish is absent.
+    const scopedInclusions = ignoreRules.filter(
+      (rule) =>
+        rule.negated &&
+        /\.(mdx|md)$/i.test(rule.path) &&
+        (rule.path.startsWith("architecture/") || rule.path.startsWith("platform/")),
+    );
+    const stale = scopedInclusions.filter((rule) => !existsSync(join(APP_ROOT, rule.path)));
+
+    const report = [
+      `${stale.length} .mintignore inclusion rules name a file that does not exist.`,
+      "",
+      ...stale.map((rule) => `  ${rule.source}    missing: apps/docs/${rule.path}`),
+    ].join("\n");
+
+    expect(stale.length, report).toBe(0);
+  });
+
+  it("every architecture/platform inclusion rule is referenced by navigation", () => {
+    // The inverse of the check above: a whitelist entry that no navigation
+    // entry reaches publishes an orphan page. Keep the policy and the sidebar
+    // describing the same surface.
+    const scopedInclusions = ignoreRules.filter(
+      (rule) =>
+        rule.negated &&
+        /\.(mdx|md)$/i.test(rule.path) &&
+        (rule.path.startsWith("architecture/") || rule.path.startsWith("platform/")),
+    );
+    const routes = new Set(navigation.entries.map((entry) => navRoute(entry.slug)));
+    const orphaned = scopedInclusions.filter((rule) => !routes.has(toRoute(rule.path)));
+
+    const report = [
+      `${orphaned.length} .mintignore inclusion rules are not reachable from docs.json.`,
+      "",
+      ...orphaned.map((rule) => `  ${rule.source}    route: ${toRoute(rule.path)}`),
+    ].join("\n");
+
+    expect(orphaned.length, report).toBe(0);
   });
 });

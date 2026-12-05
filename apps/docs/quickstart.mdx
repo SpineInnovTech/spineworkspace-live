@@ -1,0 +1,155 @@
+---
+title: "Get started with SpineWorkspace"
+sidebarTitle: "Quickstart"
+description: "Learn how access works, how the six first-party applications fit together, how to connect your tools, and how to work with your Twin under governance."
+---
+
+SpineWorkspace is available through guided onboarding during early access. This quickstart covers your first day: how sign-in works, how the Platform is structured, how to connect your tools, and how to review your first Twin proposal.
+
+<Note>
+  SpineWorkspace is one Platform with six first-party applications and an optional
+  external Human Workbench layer. You do not install a separate authentication app:
+  sign-in runs through the Gateway.
+</Note>
+
+## At a glance
+
+| Topic | What to expect |
+| --- | --- |
+| Access | Sign-in through the Gateway, with Clerk as the identity provider |
+| Authorization | The Gateway owns authentication and authorization; every request resolves to a tenant, workspace, role, and scoped capability |
+| Applications | Six first-party applications, each independently released |
+| Workbenches | Optional external Human Workbenches across 13 domains, consuming the Platform through the Gateway contract |
+| AI | One role-aware Twin per user, proposing and drafting under governance |
+| First value | Business Context and domain views populate as soon as structured data flows |
+
+## How access works
+
+You sign in once at `auth.spineworkspace.com`. The Gateway owns authentication and
+authorization; Clerk is the identity provider behind the hosted sign-in. After sign-in, the
+Gateway resolves the trusted actor and the tenant, workspace, and role that actor may use.
+Tenancy is never taken from the token.
+
+There is no standalone One Auth application to deploy or visit. One Auth is a Gateway
+capability: sign-in initiation, the Clerk callback, session issuance, sign-out, and the One
+Access hand-off all run in the Gateway.
+
+## The six first-party applications
+
+The Platform monorepo keeps six applications. Each is independently consumable and
+independently released.
+
+| Application | Purpose |
+| --- | --- |
+| `marketing` | Product marketing and discovery |
+| `platform` | Platform Console |
+| `admin` | Administration, control, and monitoring |
+| `agentic-home` | Agentic AI workspace: Twin conversations, agents, models, skills, and memory |
+| `spine-fabric` | Spine Fabric: canonical Business Context, knowledge, memory, and evidence |
+| `docs` | This documentation site |
+
+There is no permanent monolithic web application and no standalone workbench application in
+the Platform repository. Human Workbenches are built in their own repositories against the
+published packages and contracts.
+
+## Human Workbenches are optional
+
+A team can work entirely inside the six first-party applications. A team can also attach an
+external Human Workbench when it needs a domain-specific surface. A Workbench holds no
+Platform authority of its own; it calls the Platform through the Gateway contract.
+
+The Platform supports 13 domains: Account Success, Technical Account Success, Sales, RevOps,
+Marketing, Content, Service, Support, Product Engineering, Finance, Human Resources, Legal,
+and Founder Ops. Attaching a Workbench is a choice, not a prerequisite.
+
+## Step 1: Book a demo
+
+SpineWorkspace is in early access. The first step is
+[booking a demo](https://spineworkspace.ai/demo), where we walk through:
+
+- How the Platform applies to your team's workflow
+- Which connectors are relevant to your stack
+- How context is assembled for your industry and domain
+- What the timeline to first value looks like
+
+## Step 2: Guided setup
+
+After onboarding begins, your workspace is configured from:
+
+| Configuration | What it sets |
+| --- | --- |
+| Industry | Which industry overlay applies |
+| Domain | Which domain views and projections you see first |
+| Roles | Who on your team gets which views and capabilities |
+| Connectors | Which tools to connect through Gateway-managed consent |
+| MCP Pool | The tenant-scoped pool your connections and capabilities run in |
+| Workbench | Whether an external Human Workbench attaches to your workspace |
+
+Each tenant gets its own MCP Pool. Connections, credentials, and capabilities are isolated
+per tenant; there is no shared pool across customers.
+
+## Step 3: Connect your tools
+
+Each connector follows a standard OAuth flow. You authorize access, and the connection is
+bound to your tenant's MCP Pool. Credentials for a host or provider stay with their owner;
+the Platform receives scoped access, not a copy of every credential.
+
+What happens during initial data flow:
+
+1. The Platform reads from your connected systems through the scoped connection
+2. Entities are normalized and linked across sources
+3. Business Context and your domain views begin populating
+4. Governed memory starts accumulating with evidence attached
+
+<Note>
+  Business Context becomes more useful with each additional connector. Start with your core
+  systems (CRM, billing, and support) for the fastest path to cross-source intelligence.
+</Note>
+
+## Step 4: Explore your workspace
+
+Once data is flowing, your workspace is live:
+
+- **Business Context** is the unified, live picture assembled from every connected tool
+- **Domain views** show the work relevant to your role and domain
+- **Entity 360** converges records as multiple sources connect
+- **Signals** surface risks, changes, and opportunities that need attention
+
+The Platform runs one governed loop: context, then intelligence, then execution. Context is
+assembled from Spine Fabric, intelligence proposes what to do, and execution happens only
+after governance approves it.
+
+## Step 5: Work with your Twin
+
+You have one Twin. It is role-aware: the same Twin capability adapts to your role, your
+domain, and the context in front of you. It does not act on its own.
+
+1. The Twin reads the same governed context you do
+2. It proposes a plan, a draft, or an action
+3. You review and approve, or reject
+4. An approved action executes through the governed path
+5. Evidence is recorded and reconciled before the loop closes
+
+## What to expect
+
+| Timeframe | What is happening |
+| --- | --- |
+| Day 1 | First connectors live, domain views populating |
+| Week 1 | Multiple connectors active, Entity 360 showing cross-source context |
+| Week 2-4 | Signals appearing, Twin context deepening, patterns emerging |
+| Month 2+ | Memory accumulating, workspace intelligence improving daily |
+
+## For builders
+
+Every application's interface is designed Figma-first, and the production source is owned in
+Git. Figma is the design source of truth; the repository is the implementation source of
+truth. The six applications are independently releasable, and an external Workbench consumes
+the same Platform contracts without forking them.
+
+## Next steps
+
+- [Product overview](/product/overview) — What SpineWorkspace is and who it is for
+- [Spine Fabric](/product/spine-fabric) — The substrate behind Business Context
+- [Connectors](/platform/connectors) — How tool connectivity works
+- [Governed actions](/how-it-works/governed-actions) — Propose, approve, execute, verify, record
+- [Business Context architecture](/architecture/01_BUSINESS_CONTEXT) — The organizing center of the system

@@ -25,17 +25,34 @@ canonical/adr/
 public/**/*.md
 public/**/*.mdx
 
-# Ignore unreferenced legacy files in architecture/ (only whitelist 9 in docs.json)
+# Ignore architecture/ files that docs.json does not reference. Keep this list in
+# sync with navigation: every inclusion below must be a page docs.json links to.
 architecture/*
-!architecture/INTEGRATEWISE_PLATFORM.mdx
-!architecture/INTEGRATEWISE_CANONICAL_REFERENCE.mdx
+!architecture/01_BUSINESS_CONTEXT.mdx
+!architecture/02_SPINE_FABRIC.mdx
+!architecture/03_ORGANIZATIONAL_MEMORY.mdx
+!architecture/04_WORK_GRAPH.mdx
+!architecture/05_PROJECTIONS.mdx
+!architecture/06_HUMAN_WORKBENCH.mdx
+!architecture/07_TWIN_WORKBENCH.mdx
+!architecture/10_GOVERNANCE.mdx
+!architecture/11_COMMUNICATION_BRIDGE.mdx
+!architecture/12_AGENTS.mdx
+!architecture/13_EXECUTION.mdx
+!architecture/14_SOURCE_SYSTEMS.mdx
+!architecture/15_RECONCILIATION.mdx
+!architecture/16_LOOP_STATE.mdx
+!architecture/AGENT_FABRIC.mdx
+!architecture/ARCHITECTURE_END_STATE.mdx
 !architecture/CANONICAL_ONTOLOGY.mdx
 !architecture/GLOSSARY.mdx
-!architecture/ARCHITECTURE_END_STATE.mdx
+!architecture/PROJECTION_CONTRACT.mdx
 !architecture/ROLES_AND_AGENTS.mdx
-!architecture/INTEGRATEWISE_USER_JOURNEY.mdx
-!architecture/WORKBENCH_INTERACTION_LIFECYCLE.mdx
+!architecture/SPINEWORKSPACE_CANONICAL_REFERENCE.mdx
+!architecture/SPINEWORKSPACE_PLATFORM.mdx
+!architecture/SPINEWORKSPACE_USER_JOURNEY.mdx
 !architecture/WORKBENCH_CANONICAL_MODEL.mdx
+!architecture/WORKBENCH_INTERACTION_LIFECYCLE.mdx
 
 # Ignore unreferenced internal files in platform/ (only whitelist the 13 in docs.json)
 platform/*
