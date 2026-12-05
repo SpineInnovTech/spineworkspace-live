@@ -598,3 +598,53 @@ describe("recorded findings", () => {
     expect(downstreamCalls).toEqual([]);
   });
 });
+
+
+// ── Pre-authentication quota identity ──────────────────────────────────────
+
+describe("pre-authentication rate-limit identity", () => {
+  it("ignores a client-supplied x-user-id when keying the AI throttle", async () => {
+    // `x-user-id` is only trustworthy after this Gateway verifies a principal and rewrites the header itself. Before that
+    // it is attacker-controlled, so using it as a quota key lets a caller burn someone else's allowance — or dodge their
+    // own by rotating the header. Two requests that differ ONLY in that header must therefore hit the same throttle key.
+    const keys: string[] = [];
+    const recordingKv = {
+      async get(key: string) {
+        keys.push(key);
+        return null;
+      },
+      async put(key: string) {
+        keys.push(key);
+      },
+      async delete() {
+        return undefined;
+      },
+    } as unknown as KVNamespace;
+
+    const env = buildEnv({ RATE_LIMITS: recordingKv });
+    const worker = await gateway();
+
+    await call(
+      worker,
+      api("/api/v1/brainstorm", { method: "POST", headers: { "x-user-id": "attacker-one" } }),
+      env
+    );
+    const firstPass = [...keys];
+    keys.length = 0;
+
+    await call(
+      worker,
+      api("/api/v1/brainstorm", { method: "POST", headers: { "x-user-id": "attacker-two" } }),
+      env
+    );
+    const secondPass = [...keys];
+
+    // The throttle must actually have run, or this proves nothing.
+    expect(firstPass.length).toBeGreaterThan(0);
+    // Same peer, different spoofed identity -> identical keys.
+    expect(secondPass).toEqual(firstPass);
+    // Keys are peer-scoped, and no caller-supplied identity leaks into them.
+    expect(firstPass.every((key) => key.includes("ip:"))).toBe(true);
+    expect(firstPass.some((key) => key.includes("attacker"))).toBe(false);
+  });
+});
