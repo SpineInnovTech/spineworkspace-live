@@ -1,7 +1,7 @@
 {
   "name": "@spineworkspace/connector-contracts",
   "version": "1.0.0",
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
   "types": "./src/index.ts",
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
