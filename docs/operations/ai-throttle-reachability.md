@@ -1,37 +1,41 @@
-# AI throttle reachability — a branch that may never run
+# AI throttle is dead code for every forwarded route — CONFIRMED
 
-Measured on `fix/app-acceptance-gates` (after `392e2c184`), by driving the real `worker.fetch` with a verified tenant-bound token.
+Measured on `fix/app-acceptance-gates` at `9d9382e70`, by reading the dispatch order and by driving the real `worker.fetch`.
 
-## What was observed
+## The answer
 
-| Route | With `RATE_LIMITS` removed | What answered |
-| --- | --- | --- |
-| `/api/v1/brainstorm` | `503` | `{"error":"All AI models unavailable"}` — a model-availability gate |
-| `/api/v1/intelligence` | `502` | the INTELLIGENCE service binding, not the limiter |
+`src/index.ts:543` maps `["/api/v1/intelligence", "INTELLIGENCE"]` in the route table, and the forward runs at **`src/index.ts:1210–1231`**
+(`modelSwitchFetch(env.INTELLIGENCE, …)`). The IP throttle begins at **`2092`** and the `AI_RATE_LIMITS` loop at **`2106`**.
 
-Neither request produced `rate_limit_unavailable`, which is the response `392e2c184` added. In both cases something earlier in the
-pipeline answered first.
+The forward is ~880 lines *before* the throttle. A forwarded request therefore never reaches the AI loop, which means:
 
-## Why this matters more than the patch
+- `/api/v1/brainstorm`, `/api/v1/intelligence` and `/api/v1/cognitive/context-to-truth` are **not throttled** by `AI_RATE_LIMITS`;
+- the fail-closed behaviour added in `392e2c184` protects a branch that does not execute for those routes;
+- the loop is dead code for every path that the route table forwards.
 
-If no public path reaches the `AI_RATE_LIMITS` loop, then **the AI endpoints are not being throttled at all** — and the fail-closed
-change in `392e2c184` is a protection on a branch that never executes. That is a security finding, not a test problem.
+Dynamic confirmation: `/api/v1/brainstorm` answered `503 {"error":"All AI models unavailable"}` and `/api/v1/intelligence` answered `502` from the
+INTELLIGENCE binding. Neither produced `rate_limit_unavailable`.
 
-Two possibilities, and they need different fixes:
+## Impact
 
-1. **The loop is dead code** — the forward table or an earlier gate returns before it. Fix: move the throttle ahead of the forward, or
-   delete the loop and implement throttling where AI requests are actually dispatched.
-2. **It is reachable under conditions the harness does not reproduce** — a different method, a query string, a non-forwarded path.
-   Fix: identify those conditions from the route matrix and test one.
+**AI inference has no per-route quota in the Gateway.** The only limit ahead of it is the IP throttle at `2092` — also after the forward for
+forwarded routes, so in practice there is no Gateway-level AI throttle at all for those paths. Cost and abuse protection is absent where it
+matters most.
 
-## What is honestly known
+## The fix, and why it was not applied here
 
-- The branch exists, compiles, and returns 503 when `RATE_LIMITS` is missing **if it is reached**.
-- It was not reached for the two routes tried, under a valid token, in the local harness.
-- Three tests were written and **removed rather than weakened**: a test asserting an unreachable branch reads as coverage and is worse
-  than no test.
+Move the AI quota check ahead of the route-table dispatch — around line 1200, before `modelSwitchFetch` — and keep the 503-on-unavailable policy
+there. Delete the dead loop at `2106` so nobody believes it is protecting anything.
 
-## Next step, precisely
+It was not applied because it reorders request handling in a 3,000-line Worker on a branch whose canonical CI has not yet run this far, and a
+mistake there affects every API request rather than one endpoint. That is a change for a full-context pass with the route matrix open, not the
+tail of a session.
 
-Trace `AI_RATE_LIMITS` against the forward table in `index.ts`: find whether any request path can reach that loop after the IP throttle and
-before forwarding. If none can, this is a live gap in AI cost protection and belongs in the release blockers, not in a code comment.
+## What is proven
+
+Dispatch order (source), and two routes' behaviour under a valid token in the local harness.
+
+## What is not
+
+Whether some non-forwarded path reaches the loop; and whether production behaves identically to the harness. The forward-then-throttle ordering
+is source fact; the production consequence follows from it but was not observed live.
