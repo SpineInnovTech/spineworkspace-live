@@ -21,7 +21,14 @@ SOURCE_PKG="$REPO_ROOT/packages/projection-contracts"
 PUBLISH_NAME="@integratewise/projection-contracts"
 WORK="$(mktemp -d)"
 DO_PUBLISH=0
-[[ "${1:-}" == "--publish" ]] && DO_PUBLISH=1
+VERSION_OVERRIDE=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --publish) DO_PUBLISH=1; shift ;;
+    --version) VERSION_OVERRIDE="${2:-}"; shift 2 ;;
+    *) echo "unknown argument: $1"; exit 2 ;;
+  esac
+done
 
 echo "== 1/5 build =="
 cd "$SOURCE_PKG"
@@ -38,16 +45,17 @@ cp -r dist "$WORK/pkg/"
 [[ -f LICENSE ]] && cp LICENSE "$WORK/pkg/" || true
 [[ -f README.md ]] && cp README.md "$WORK/pkg/" || true
 
-node - "$WORK/pkg/package.json" "$PUBLISH_NAME" <<'NODE'
+node - "$WORK/pkg/package.json" "$PUBLISH_NAME" "$VERSION_OVERRIDE" <<'NODE'
 const fs = require("node:fs");
-const [file, name] = process.argv.slice(2);
+const [file, name, versionOverride] = process.argv.slice(2);
 const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
 pkg.name = name;
+if (versionOverride) pkg.version = versionOverride;
 pkg.private = false;
 pkg.main = "./dist/index.js";
-pkg.module = "./dist/index.mjs";
+pkg.module = "./dist/index.js";
 pkg.types = "./dist/index.d.ts";
-pkg.exports = { ".": { types: "./dist/index.d.ts", import: "./dist/index.mjs", require: "./dist/index.js" } };
+pkg.exports = { ".": { types: "./dist/index.d.ts", import: "./dist/index.js", require: "./dist/index.js" } };
 pkg.files = ["dist"];
 delete pkg.devDependencies;
 delete pkg.scripts;
@@ -69,7 +77,14 @@ for (const field of ["main", "types"]) {
   const isSource = /\.tsx?$/.test(pkg[field]) && !/\.d\.(ts|cts)$/.test(pkg[field]);
   if (isSource) { console.error(`refusing to publish: ${field} points at source`); process.exit(1); }
 }
-console.log("guard ok:", pkg.name, pkg.version);
+// Every path the manifest advertises must exist in the artefact. The published 1.0.0 pointed `module` and
+// `exports.import` at ./dist/index.mjs, which the build never emitted and the tarball therefore never contained — an
+// install that succeeds and an import that fails at runtime.
+const advertised = [pkg.main, pkg.module, pkg.types, ...Object.values(pkg.exports["."] || {})].filter(Boolean);
+const missing = advertised.filter((rel) => !fs.existsSync(path.join(dir, rel)));
+if (missing.length) { console.error("refusing to publish: manifest advertises files that are not packed:", missing); process.exit(1); }
+
+console.log("guard ok:", pkg.name, pkg.version, "| advertised files all present");
 NODE
 
 echo "== 4/5 pack =="
