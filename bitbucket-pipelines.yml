@@ -49,6 +49,9 @@ definitions:
           - bash scripts/validate/check-runtime-boundaries.sh
           - pnpm --filter @spineworkspace/signals typecheck
           - pnpm --filter @spineworkspace/signals test
+          # The documentation integrity gate. It was red until 7793da3cd (58 of 148 nav entries pointed at nothing); it is now the
+          # only check that stops a page from being linked but unpublishable, which filesystem-existence alone cannot catch.
+          - pnpm --filter @spineworkspace/docs test
           - pnpm run test:governed-chain
           - node scripts/validate/check-deployment-policy.mjs
           - node scripts/validate/check-deployment-ownership.mjs
