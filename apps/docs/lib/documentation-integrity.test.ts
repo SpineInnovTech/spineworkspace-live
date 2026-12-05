@@ -11,12 +11,17 @@
  * silently tolerates missing pages is worse than no gate: it turns a broken
  * sidebar into a green check. There is no skip list and no allowlist here.
  *
- * The gate covers four independent failure classes:
+ * The gate covers six independent failure classes:
  *   1. every navigation entry resolves to a real page file;
  *   2. every navigation entry is publishable under .mintignore, so a whitelist
  *      rule that names the wrong file cannot silently drop a page;
  *   3. no route is duplicated (including .md/.mdx pairs and case collisions);
- *   4. every published navigation page declares a title.
+ *   4. every published navigation page declares a title;
+ *   5. no document under `_archive/` or `internal-docs/` is publishable — the
+ *      publisher serves every un-ignored page at its own path, so such a file
+ *      is reachable by direct URL even when docs.json never links it;
+ *   6. no two publishable routes serve identical content, and quickstart has
+ *      exactly one public route.
  *
  * .mintignore is parsed with gitignore semantics (last match wins, `!`
  * re-includes, a trailing slash matches a directory). Inclusion rules under
@@ -25,6 +30,7 @@
  * orphaned rule fails instead of publishing a page the sidebar does not
  * describe.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +41,14 @@ const APP_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DOCS_JSON = join(APP_ROOT, "docs.json");
 const MINTIGNORE = join(APP_ROOT, ".mintignore");
 const PAGE_EXTENSIONS = [".mdx", ".md"] as const;
+
+/**
+ * Trees that are retained on disk for reference and must never publish. The
+ * publisher serves any page .mintignore does not exclude at that page's own
+ * path, so a publishable file here is reachable by direct URL even when
+ * docs.json never links it.
+ */
+const NON_PUBLISHABLE_ROOTS = ["_archive", "internal-docs"] as const;
 
 /**
  * Build output, dependencies, and the publisher's generated bundles are not
@@ -473,6 +487,10 @@ describe("publication surface (.mintignore)", () => {
       // unpublished until it is deliberately whitelisted.
       "architecture/CURRENT_STATE_REPORT.mdx",
       "platform/01-platform-architecture.mdx",
+      // Archived and internal-only sources are kept on disk but never publish.
+      "_archive/quickstart.mdx",
+      "_archive/architecture/model.mdx",
+      "internal-docs/product/product-definition.mdx",
     ];
     const published = ["product/overview.mdx", "quickstart.mdx", "architecture/GLOSSARY.mdx"];
 
@@ -552,5 +570,98 @@ describe("publication surface (.mintignore)", () => {
     ].join("\n");
 
     expect(orphaned.length, report).toBe(0);
+  });
+});
+
+describe("archive and internal-only publication boundary", () => {
+  const nonPublishableFiles = pageFiles.filter((file) =>
+    NON_PUBLISHABLE_ROOTS.some((root) => file.startsWith(`${root}/`)),
+  );
+  const leaked = nonPublishableFiles.filter(isPublishable);
+
+  it("scans the archived and internal-only trees", () => {
+    // Guards against a vacuous pass. If these trees stop being walked, the
+    // leak assertions below would succeed while guarding nothing.
+    const emptyRoots = NON_PUBLISHABLE_ROOTS.filter(
+      (root) => !pageFiles.some((file) => file.startsWith(`${root}/`)),
+    );
+    const report = [
+      `${emptyRoots.length} archived/internal-only roots contain no page sources.`,
+      "",
+      ...emptyRoots.map((root) => `  apps/docs/${root}/`),
+    ].join("\n");
+
+    expect(emptyRoots.length, report).toBe(0);
+    expect(nonPublishableFiles.length).toBeGreaterThan(100);
+  });
+
+  it("keeps archived and internal-only documents off the direct-URL surface", () => {
+    // A page does not need a navigation entry to be public: the publisher
+    // serves every un-ignored file at its own path. The archived quickstart is
+    // the concrete case — it would answer /_archive/quickstart even though the
+    // sidebar never links it.
+    const report = [
+      `${leaked.length} of ${nonPublishableFiles.length} archived/internal-only documents are publishable.`,
+      "A publishable file is reachable by direct URL; exclude the tree in .mintignore instead of relying on navigation.",
+      "",
+      ...leaked.slice(0, 50).map((file) => `  apps/docs/${file}`),
+      ...(leaked.length > 50 ? [`  ...and ${leaked.length - 50} more`] : []),
+    ].join("\n");
+
+    expect(leaked.length, report).toBe(0);
+  });
+
+  it("publishes exactly one quickstart route and preserves the archived source", () => {
+    const archivedSource = "_archive/quickstart.mdx";
+    expect(
+      existsSync(join(APP_ROOT, archivedSource)),
+      `${archivedSource} must stay on disk; archiving is a publication decision, not a deletion`,
+    ).toBe(true);
+
+    const quickstartSources = pageFiles.filter((file) => toRoute(file).toLowerCase().endsWith("/quickstart"));
+    const published = quickstartSources.filter(isPublishable);
+    const navigated = navigation.entries.filter((entry) => navRoute(entry.slug) === "/quickstart");
+
+    const report = [
+      `Expected exactly one publishable quickstart route (quickstart.mdx) and one navigation entry.`,
+      `Publishable: ${published.map((file) => `apps/docs/${file}`).join(", ") || "(none)"}`,
+      `Navigation: ${navigated.map((entry) => entry.slug).join(", ") || "(none)"}`,
+      "",
+      ...quickstartSources.map(
+        (file) => `  apps/docs/${file}    publishable: ${isPublishable(file) ? "yes" : "no"}`,
+      ),
+    ].join("\n");
+
+    expect(published, report).toEqual(["quickstart.mdx"]);
+    expect(navigated.length, report).toBe(1);
+  });
+
+  it("no two publishable routes serve identical content", () => {
+    // Two pages with the same body at different paths are two public routes for
+    // the same document. That is how an archive copy silently competes with a
+    // restored page even when both paths technically resolve. Frontmatter and
+    // formatting differences do not make two copies distinct.
+    const published = pageFiles.filter(isPublishable);
+    const fingerprint = (source: string): string => {
+      const body = source.replace(/^\s*---\s*\r?\n[\s\S]*?\r?\n---\s*\r?\n/, "");
+      return createHash("sha256").update(body.replace(/\s+/g, " ").trim()).digest("hex");
+    };
+
+    const byContent = new Map<string, string[]>();
+    for (const file of published) {
+      const digest = fingerprint(readFileSync(join(APP_ROOT, file), "utf8"));
+      const bucket = byContent.get(digest);
+      if (bucket) bucket.push(file);
+      else byContent.set(digest, [file]);
+    }
+    const duplicates = [...byContent.values()].filter((group) => group.length > 1);
+
+    const report = [
+      `${duplicates.length} content groups are served by more than one publishable route.`,
+      "",
+      ...duplicates.map((group) => `  ${group.map((file) => `apps/docs/${file}`).join("\n      ")}`),
+    ].join("\n");
+
+    expect(duplicates.length, report).toBe(0);
   });
 });

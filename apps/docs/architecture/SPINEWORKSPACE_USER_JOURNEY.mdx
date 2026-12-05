@@ -23,8 +23,8 @@ flowchart LR
 
 ### Stage 1 — Enter
 
-- **User Action:** Authenticates once via OneAuth SSO or arrives via a delegated host session.
-- **System Action:** Resolves Principal $\to$ Tenant $\to$ Workspace $\to$ Role $\to$ Entitlements $\to$ Policies.
+- **User Action:** Authenticates once through the Gateway, with Clerk as the human identity provider at `auth.spineworkspace.com`, or arrives via a delegated host session.
+- **System Action:** The Gateway resolves Principal $\to$ Tenant $\to$ Workspace $\to$ Role $\to$ Entitlements $\to$ Policies.
 - **Security Substrate:** Zero client credential copying. Host retains primary session authority.
 - **Readiness Gate 1:** **Identity Ready** (Verified principal securely bound to workspace).
 

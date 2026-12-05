@@ -1,12 +1,12 @@
 ---
 title: "11 · Platform Execution View"
-description: "The SpineWorkspace runtime — how the platform executes business work end-to-end: IW One Auth → Spine Network → Ecosystems → Capability → Governance → Hermes → Outcome → Re-ingest → Spine."
+description: "The SpineWorkspace runtime — how the platform executes business work end-to-end: Gateway (One Auth) → Spine Network → Ecosystems → Capability → Governance → Hermes → Outcome → Re-ingest → Spine."
 ---
 
 ## How the Platform Executes Business Work
 
 ```text
-IW One Auth
+Gateway (One Auth)
       ↓
 IW Spine Network
       ↓
@@ -45,7 +45,7 @@ Projection invalidation → Human + AI Workbench rehydrate
 
 | Stage | Answers | Key contract |
 |---|---|---|
-| **IW One Auth** | Who is acting, in which tenant, with what identity? | [Identity & Authority](/platform/identity-authority-view) |
+| **Gateway (One Auth)** | Who is acting, in which tenant, with what identity? | [Identity & Authority](/platform/identity-authority-view) |
 | **Spine Network** | How does context travel across nodes/tenants? | Marketplace & network spec |
 | **Ecosystems** | Which external systems are connected, with what scopes? | [Ecosystem & Integration](/platform/ecosystem-integration-view) |
 | **Discovery** | What capabilities exist across ecosystems? | [Discovery & Activation](/platform/discovery-activation-view) |
@@ -64,7 +64,7 @@ Discovery without activation exposes unavailable routes. Capability without gove
 
 <CardGroup cols={2}>
   <Card title="Identity & Authority" icon="key" href="/platform/identity-authority-view">
-    IW One Auth — organizational, user, AI, and agent identity + tenancy + delegation.
+    Gateway (One Auth) — organizational, user, AI, and agent identity + tenancy + delegation.
   </Card>
   <Card title="Ecosystem & Integration" icon="plug" href="/platform/ecosystem-integration-view">
     Ecosystems, connectors, APIs, webhooks, MCP, and sync.

@@ -11,6 +11,13 @@ Archive.zip
 components/
 lib/
 
+# Archived and internal-only sources stay in the repository for reference, but
+# they are not part of the published surface. Mintlify serves every page it does
+# not ignore at that page's own path, so publishing `_archive/` would create a
+# second public route for pages such as the old quickstart.
+_archive/
+internal-docs/
+
 # Unreferenced legacy/internal directories
 business/
 documentation/

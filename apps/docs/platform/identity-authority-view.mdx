@@ -1,6 +1,6 @@
 ---
 title: "12 · Identity & Authority View"
-description: "IW One Auth — organizational identity, user identity, AI identity, agent identity, roles, authority, tenancy, permissions, approvals, and delegation."
+description: "Gateway identity and authority — organizational identity, user identity, AI identity, agent identity, roles, authority, tenancy, permissions, approvals, and delegation."
 ---
 
 ## Identity Answers Who Is Acting
@@ -8,13 +8,17 @@ description: "IW One Auth — organizational identity, user identity, AI identit
 Every action in SpineWorkspace is **identity-bound**. No anonymous Work, no ambient capability access.
 
 ```text
-IW One Auth
+Gateway (One Auth)
    ├── Organizational identity (tenant)
-   ├── User identity (human)
+   ├── User identity (human — Clerk at auth.spineworkspace.com)
    ├── Twin identity (twin:{userId})
    ├── Agent identity (agent:{agentId})
    └── Roles → Authority → Permissions → Approvals → Delegation
 ```
+
+<Callout type="info">
+**One Auth is a Gateway capability, not an application.** Clerk is the human identity provider; the Gateway verifies the credential and resolves the actor. There is no standalone One Auth app to visit or deploy.
+</Callout>
 
 <Callout type="info">
 **Tenancy is the isolation boundary.** Business Context Spine, projections, capabilities, and memory are all tenant-scoped. Cross-tenant access is a governance decision, not a default.
@@ -59,7 +63,7 @@ Identity → Authority (who/what may act)
     Policy → plan → approval → authorization — the verdict Hermes obeys.
   </Card>
   <Card title="Ecosystem & Integration" icon="plug" href="/platform/ecosystem-integration-view">
-    How each identity connects to ecosystems via One Auth scopes.
+    How each identity connects to ecosystems through Gateway-authorized One Auth scopes.
   </Card>
   <Card title="Security & Governance" icon="lock" href="/implementation/security-governance">
     Secrets, audit, provenance, isolation, fail-closed behavior.

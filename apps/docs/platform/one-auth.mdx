@@ -1,13 +1,26 @@
 ---
-title: "One Access: Identity and Workspace Authority"
-description: "How sign-in, workspace membership, connection consent, and source permissions remain separate."
+title: "One Auth: Gateway Identity and Workspace Authority"
+description: "How the Gateway owns authentication and authorization, with Clerk as the human identity provider, and how workspace membership, connection consent, and source permissions stay separate."
 ---
 
-# One Access: Identity and Workspace Authority
+# One Auth: Gateway Identity and Workspace Authority
 
 ## Overview
 
-One Access (also called OneAuth) resolves the signed-in person's workspace membership and permitted access. Product signup and login use Neon Auth; the platform checks membership separately before allowing workspace operations.
+One Auth is a **Gateway capability**, not an application. There is no standalone One Auth
+service to deploy or visit, and `apps/one-auth` does not exist. Sign-in initiation, the
+identity-provider callback, session issuance, sign-out, and the One Access hand-off all run
+inside the Gateway.
+
+Clerk is the human identity provider behind the hosted sign-in at `auth.spineworkspace.com`.
+The Gateway owns authentication and authorization: it validates the Clerk credential, resolves
+the trusted actor, and enforces tenant, workspace, role, and capability authority. Tenancy is
+never taken from the token.
+
+<Note>
+Neon Auth is **transitional compatibility only**, retained while existing consumers migrate to
+Clerk. It is not the target state and must not be treated as the product's identity authority.
+</Note>
 
 ## What each authorization means
 
@@ -20,6 +33,6 @@ One Access (also called OneAuth) resolves the signed-in person's workspace membe
 
 ## Connection credentials
 
-Host app credentials remain with the host. For supported managed connections, the connection provider handles the provider-token lifecycle. One Access does not copy all of a host's credentials into SpineWorkspace or turn sign-in into permission to read or change source data.
+Host app credentials remain with the host. For supported managed connections, the connection provider handles the provider-token lifecycle. One Auth does not copy all of a host's credentials into SpineWorkspace or turn sign-in into permission to read or change source data.
 
 Sharing a source record for review and approving an external action are separate permissions. A received record is not an approved business fact, and an accepted action request is not a verified outcome.

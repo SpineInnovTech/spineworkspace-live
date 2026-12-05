@@ -1,6 +1,6 @@
 ---
 title: "13 · Ecosystem & Integration View"
-description: "Ecosystems, connectors, APIs, webhooks, MCP, MCP Pool, external systems, synchronization, ingestion, and actions — how One Auth scopes reach the outside world."
+description: "Ecosystems, connectors, APIs, webhooks, MCP, MCP Pool, external systems, synchronization, ingestion, and actions — how Gateway-authorized One Auth scopes reach the outside world."
 ---
 
 ## Ecosystems Are Where Business Reality Lives
@@ -8,7 +8,7 @@ description: "Ecosystems, connectors, APIs, webhooks, MCP, MCP Pool, external sy
 The Business Context Spine does not replace Salesforce, M365, Jira, or NetSuite. Those **ecosystems** are where business information and actions reside. The platform connects to them in a governed way.
 
 ```text
-IW One Auth (scoped per ecosystem)
+Gateway (One Auth) — scoped per ecosystem
       │
       ├── Connectors (typed, versioned, tenant-scoped)
       ├── APIs / Webhooks / Events (provider contracts)
@@ -23,14 +23,16 @@ IW One Auth (scoped per ecosystem)
 
 | Surface | What it does | Governed by |
 |---|---|---|
-| **Connectors** | Typed, versioned bridge to a provider (Salesforce, M365, Slack, etc.) — handles auth, discovery, normalization hints | Tenant + One Auth scopes + activation |
+| **Connectors** | Typed, versioned bridge to a provider (Salesforce, M365, Slack, etc.) — handles auth, discovery, normalization hints | Tenant + Gateway-authorized One Auth scopes + activation |
 | **APIs / Webhooks** | Provider contracts for read and event-driven ingest | Connector + pipeline contracts |
 | **MCP** | Tool / context surface for AI — routes through MCP Pool with tenant and Work scoping | MCP Pool routing boundary — not an open public MCP |
 | **Sync / Ingestion** | Continuous and event-driven loading of external state into the Spine | Four-flows pipeline |
 
-## One Auth to Ecosystems
+## One Auth scopes to ecosystems
 
-Connecting an ecosystem **is** a One Auth scope grant — not a separate OAuth bolt-on.
+Connecting an ecosystem **is** a Gateway-authorized One Auth scope grant — not a separate
+OAuth bolt-on. One Auth is a Gateway capability, so the grant is issued and enforced there;
+there is no standalone identity application in the flow.
 
 * Scopes are tenant- and user- and Work-context aware.
 * Discovery enumerates capabilities per connected ecosystem; activation decides what becomes available to this runtime.
