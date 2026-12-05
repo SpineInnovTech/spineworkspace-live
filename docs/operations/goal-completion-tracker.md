@@ -17,6 +17,33 @@ Deployed to Test → Live verified → Production accepted.** No state is claime
 Deployment counts: marketing 27, platform 7, web 32. **Marketing's live Worker predates the recent rebuild by three weeks** — the
 positioning work is packaged but not deployed, which is exactly the state Goal 1 exists to close.
 
+
+## FIRST VERIFIED DEPLOYMENT — Marketing, Test lane (2026-12-05)
+
+`spineworkspace-marketing-test` uploaded and deployed via `scripts/release/deploy-platform.sh --environment test --service marketing`.
+
+| Fact | Value |
+| --- | --- |
+| Worker | `spineworkspace-marketing-test` |
+| Version | `683790cb-6757-4de1-a82b-6614b8196146` |
+| Custom domain | `marketing-site.test.spineworkspace.com` |
+| Upload / trigger | 17.11 s / 2.98 s |
+
+**Live evidence:** `http://` returned 200 / 80,197 bytes immediately; `https://` returned 200 after the custom-domain certificate finished
+issuing (first attempts failed the TLS handshake while the cert was pending — a transient, not a configuration error). Page title
+`SpineWorkspace — Humans Govern. AI Helps.`; `solutions` and `get-started` links present.
+
+This moves Marketing from **Packaged** to **Deployed to Test**. It is not Live verified: no functional smoke of the journeys, no Playwright run,
+and no authenticated flow has been exercised against the host.
+
+**Two defects had to be fixed to get here**, both of which had passed every prior gate:
+1. The deployment was blocked by two `duplicate-object-key` esbuild warnings — `deploy-platform.sh` refuses to publish a Worker whose bundle
+   warns, and a spread-then-override in `launch-workbench-captures.ts` collapsed into duplicate keys once esbuild inlined it (`b7128ed79`).
+2. `CLOUDFLARE_API_TOKEN` in Infisical is dead (`Invalid API Token`); every Bearer token there is 403. Only `CLOUDFLARE_APIKEY` — the Global
+   API Key — authenticates, via `X-Auth-Email` + `X-Auth-Key`.
+
+Credentials were read from Infisical at runtime and never written to disk or the repository.
+
 ## Goal status
 
 | # | Goal | State | Evidence | Blocker |
