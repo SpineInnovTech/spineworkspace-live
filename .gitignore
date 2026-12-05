@@ -138,7 +138,7 @@ next-env.d.ts
 # Reviewed pnpm compatibility patches are source inputs required by the lockfile.
 !patches/*.patch
 file-mis/
-releases/
+/releases/
 
 # Vendored agent skills
 scripts/ai-gateway-demo/.agents/skills/
@@ -163,7 +163,7 @@ docs/status/
 apps/marketing-sites/
 
 # Build artifacts
-releases/
+/releases/
 .gstack/
 
 # AI Runtime State — NEVER commit

@@ -53,11 +53,11 @@ export interface ProvisionedAppRoute {
 export const PROVISIONED_CATALOG_SOURCES = {
   "mcpRegistry": {
     "path": "config/capabilities/mcp-global.json",
-    "sha256": "7f42f93d805e93364e5a03b020bd8342759246ff268cabb4cd70561f1f010b16"
+    "sha256": "169a0d8ee9bbd423326a7d4d514c0a60502592468070c2fd160908a76965d5d9"
   },
   "hosts": {
     "path": "config/hosts/host-adapters.json",
-    "sha256": "ed99d24c9ccd07ab014ce382fd1aa7adb6ef02d92951254b7c642a509761c535"
+    "sha256": "70116a51d84e63dfb306e3933a2c07e7b2040f17150fc34179bb4a5c5f98d0ae"
   },
   "capabilities": {
     "path": "config/capabilities/capability-registry.json",
