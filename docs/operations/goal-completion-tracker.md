@@ -36,6 +36,40 @@ positioning work is packaged but not deployed, which is exactly the state Goal 1
 | 13 | Figma consolidation | Not started | — | Goal 1 + 2 Test deployments |
 | 14 | Production go-live | Not started | — | Everything above |
 
+
+## Update — 2026-12-05, later
+
+**Canonical CI is green on three consecutive commits.** Builds 92 (`2607b9f37`), 93 (`883347a80`) and 94 (`72da38d3f`) all SUCCESSFUL. That
+verifies, on a real runner rather than my machine: the documentation gate (now required), the cross-tenant isolation suite, the Clerk
+rejection tests, the handler probe, and that the deploy pipelines are syntactically valid. Build 95/96 were queued behind them.
+
+**Gateway evidence now stands at** 212 routes classified (17 public, 5 authenticated, 169 tenant-scoped, 15 operator-only, 6
+governed-execution) with file:line enforcement evidence, 28 auth invariants driven through the real `worker.fetch`, 6 Clerk rejection tests,
+6 cross-tenant isolation tests (mutation-checked). Session lifecycle is NOT done: the delegated run failed on provider billing (HTTP 402) after
+37 API calls, and has not been re-run.
+
+**SDK external consumption is proven, and it found two defects no internal test could.** Installing all five public interface packages from
+tarballs into a directory outside the monorepo:
+- `projection-contracts` was unusable — `exports` pointed at `./index.ts` with no `require` condition → `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+- `connector-contracts` shipped no declarations — `types: ./src/index.ts`, no `exports` map → consumer `TS7016`.
+
+Both fixed; after the fixes a strict `tsc` (`nodenext`, `skipLibCheck: false`) resolves all five from outside, and `require()` loads all five.
+Neither failure was visible inside the workspace, where path aliases resolve source.
+
+**Publication remains unauthorised**: the registry returns 404 for all five, and publishing needs explicit content/visibility approval plus a
+token.
+
+### Re-classified blockers
+
+| Item | Class | Notes |
+| --- | --- | --- |
+| Test deployments (6 apps) | **deployment blocker** | Infisical machine identity → Viewer on `prod` in `iw-providers` |
+| npm publication | **decision + credential** | approve contents/visibility; `@spineworkspace` scope on public npm unclaimed |
+| `/metrics/signals` accepts any `Bearer ` | **implementation defect** | `src/index.ts:2258`; needs to know who scrapes it |
+| `RATE_LIMITS` fails open | **implementation defect** | sibling `TENANT_RATE_LIMITER` fails closed |
+| Session lifecycle | **evidence gap** | blocked on delegation credits, not on code |
+| Downstream Workers, KV/queue paths, RLS | **integration gap** | unprovable with the local stub |
+
 ## What is deliberately not claimed
 
 - **No application is Deployed to Test.** Two are packaged; zero are running anywhere new.
