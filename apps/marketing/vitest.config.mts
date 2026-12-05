@@ -14,6 +14,10 @@ const reactDomDir = dirname(require.resolve("react-dom/package.json"));
 export default defineConfig({
   test: {
     environment: "node",
+    // `tests/*.spec.ts` are Playwright end-to-end specs. Vitest's default glob picks them up, calls Playwright's `test()`
+    // outside its runner, and fails six files with "Playwright Test did not expect test() to be called here" while every
+    // unit test passes — which makes `pnpm test` exit non-zero for the wrong reason. Playwright owns that directory.
+    exclude: ["**/node_modules/**", "**/dist/**", "**/.next/**", "tests/**"],
   },
   resolve: {
     dedupe: ["react", "react-dom"],
