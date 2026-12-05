@@ -273,11 +273,6 @@ queue = "intelligence-act-test"
 max_batch_size = 10
 max_batch_timeout = 30
 
-[[env.test.queues.consumers]]
-queue = "ops-dlq-test"
-max_batch_size = 10
-max_batch_timeout = 30
-
 # signals-test is consumed by the signals worker (services/signals); only one
 # consumer per queue is allowed and this stale claim fails every deploy.
 
@@ -422,11 +417,6 @@ max_batch_timeout = 30
 
 [[env.prod.queues.consumers]]
 queue = "intelligence-act"
-max_batch_size = 10
-max_batch_timeout = 30
-
-[[env.prod.queues.consumers]]
-queue = "ops-dlq"
 max_batch_size = 10
 max_batch_timeout = 30
 

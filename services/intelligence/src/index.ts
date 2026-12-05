@@ -873,26 +873,6 @@ export default {
       return;
     }
 
-    if (queueName === "ops-dlq" || queueName === "ops.dlq") {
-      // Govern: process dead letter queue for governance review
-      for (const message of batch.messages) {
-        try {
-          const reviewRequest = new Request("http://internal/govern/dlq-review", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(message.body),
-          });
-          const response = await governApp.fetch(reviewRequest, runtimeEnv as any);
-          if (!response.ok) throw new Error(`dlq_review_http_${response.status}`);
-          message.ack();
-        } catch (err) {
-          console.error(`[Intelligence:Govern] DLQ processing failed:`, err);
-          message.retry();
-        }
-      }
-      return;
-    }
-
     console.warn(`[Intelligence] Unknown queue: ${queueName}`);
     for (const message of batch.messages) message.retry();
   },

@@ -16,7 +16,6 @@ vi.mock("./govern/index", () => ({ default: { fetch: vi.fn() } }));
 vi.mock("./agents/index", () => ({ default: { fetch: vi.fn() } }));
 
 import actApp from "./act/index";
-import governApp from "./govern/index";
 import intelligence from "./index";
 
 function batch(queue: string) {
@@ -33,8 +32,6 @@ beforeEach(() => {
 it.each([
   ["intelligence-act", actApp],
   ["intelligence-act-test", actApp],
-  ["ops-dlq", governApp],
-  ["ops-dlq-test", governApp],
 ])("acknowledges a %s message only after the sub-service accepts it", async (queue, app) => {
   vi.mocked(app.fetch).mockResolvedValueOnce(new Response("ok"));
   const accepted = batch(queue);
