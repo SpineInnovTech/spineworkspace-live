@@ -56,6 +56,9 @@ definitions:
           - node scripts/validate/check-deployment-policy.mjs
           - node scripts/validate/check-deployment-ownership.mjs
           - node scripts/validate/check-cloudflare-build-bindings.mjs
+          # Every hostname a Worker declares must have exactly one owner with a stated reason. `business-intelligence`
+          # lived in `apps/web/wrangler.jsonc` with no registry entry until this check existed.
+          - node scripts/validate/check-host-ownership.mjs
           - node scripts/validate/check-external-coverage.mjs --check
           - pnpm run check:applications
           - pnpm run test:developer-surfaces
