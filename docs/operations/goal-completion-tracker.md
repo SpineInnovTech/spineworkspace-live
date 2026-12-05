@@ -1,0 +1,50 @@
+# Goal-completion tracker
+
+Canonical status for the fourteen goals. States: **Not started → Implemented → Build verified → Test verified → Packaged →
+Deployed to Test → Live verified → Production accepted.** No state is claimed ahead of its evidence.
+
+**Baseline:** `6337ff3f3` (canonical CI build 81 SUCCESSFUL). Branch `fix/app-acceptance-gates`.
+**Compilation baseline:** `e0f02aec7` (6/6 independent builds). **Packaging baseline:** `e0b9f2d47` (Marketing + Platform).
+
+## Recorded rollback targets (live Cloudflare readback, 2026-12-05)
+
+| Worker | Active deployment | Version | Deployed | Rollback to |
+| --- | --- | --- | --- | --- |
+| `spineworkspace-marketing` | `93dd3c91-dd8c-4cfc-a646-5ddf6d7497bd` | `beec7932-41e0-4356-9b58-ca4ab0a13205` | 2026-11-10T08:05Z | `74cf79e9-ffcf-4eeb-97b6-2343e881cce6` / `808ad668-58a1-4d6e-b6da-5b38d5e01086` (2026-11-01) |
+| `spineworkspace-platform` | `a670bfc8-31e6-4931-9c5c-57258f52803b` | `db37bf80-8626-40f2-9325-88b75e3e9fd5` | 2026-11-24T15:25Z | `fb883f8c-94e6-430f-8078-4d554a932a76` / `b4308e68-01d9-4ad5-b074-93db36d8fdac` (2026-11-24T13:38Z) |
+| `spineworkspace-web` | `a50baa7f-c83b-48be-b3c5-89f70a5af812` | `0ec3f79c-349c-415e-b103-1838a5f1c229` | 2026-12-03T11:15Z | `3dfcba49-0ec3-4167-a19e-e9668eb040a6` / `5a709a8b-b3b2-4c7c-a97b-4a1d44f03de4` (2026-12-03T11:14Z) |
+
+Deployment counts: marketing 27, platform 7, web 32. **Marketing's live Worker predates the recent rebuild by three weeks** — the
+positioning work is packaged but not deployed, which is exactly the state Goal 1 exists to close.
+
+## Goal status
+
+| # | Goal | State | Evidence | Blocker |
+| --- | --- | --- | --- | --- |
+| 1 | Marketing operational | **Packaged** | 531 tests, types, `.open-next/worker.js` at `e0b9f2d47`; CI build 79 | Cloudflare deploy credential |
+| 2 | Platform Console operational | **Packaged** | 972 tests, types, `.open-next/worker.js`; ADR-2026-12-05-01 unfroze the target; CI build 81 | Deploy credential; Lovable reconciliation not started |
+| 3 | Infrastructure operational | **Build verified** | 6/6 validators PASS; rollback targets recorded above | Infisical scope for the deployment token |
+| 4 | Gateway / One Auth | Implemented | Gateway serves auth.surface; one-auth app removed | Not verified end to end |
+| 5 | Platform services | Implemented (unverified) | `ops-dlq` correction `088db076c` (canonical CI green) | Deploy sequence; migration 284 unapplied to D1 |
+| 6 | SDK & contracts | Not started | — | Package distribution (`private`, source entries) |
+| 7 | Admin | Build verified | compile 3/3 tasks; 95/95 tests | Not packaged |
+| 8 | Spine Fabric | Build verified | compile; 24/24 tests | Not packaged |
+| 9 | Agentic Home | Build verified | compile; 5/5 tests | Not packaged |
+| 10 | Docs | Build verified | compile; **no test script** | Needs a real documentation test gate |
+| 11 | External Workbenches | Not started | — | Blocked on Goal 6 |
+| 12 | Legacy ownership | Implemented (inventory) | 28 hosts; 23 unregistered; `business-intelligence` held by `apps/web` | Successor per host |
+| 13 | Figma consolidation | Not started | — | Goal 1 + 2 Test deployments |
+| 14 | Production go-live | Not started | — | Everything above |
+
+## What is deliberately not claimed
+
+- **No application is Deployed to Test.** Two are packaged; zero are running anywhere new.
+- **Marketing's live Worker is stale**, not current — the newest artefact has never been published.
+- **Platform's production hostname** still belongs to the transitional Lovable console.
+- **`ops-dlq`**: the code is corrected and green; the queue still has the wrong consumer attached in production because nothing was
+  deployed and migration 284 has not been applied to either D1 `CACHE_DB`.
+
+## Next executable task without new credentials
+
+Packaging for Admin, Agentic Home, Spine Fabric and Docs (`build:cf:test` each) — the same harness that produced the two verified
+artefacts, no Cloudflare access required. Docs also needs a real test gate before it can claim anything.
