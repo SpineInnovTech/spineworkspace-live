@@ -11,7 +11,7 @@
  * silently tolerates missing pages is worse than no gate: it turns a broken
  * sidebar into a green check. There is no skip list and no allowlist here.
  *
- * The gate covers six independent failure classes:
+ * The gate covers six independent publication failure classes:
  *   1. every navigation entry resolves to a real page file;
  *   2. every navigation entry is publishable under .mintignore, so a whitelist
  *      rule that names the wrong file cannot silently drop a page;
@@ -23,6 +23,11 @@
  *   6. no two publishable routes serve identical content, and quickstart has
  *      exactly one public route.
  *
+ * A separate group covers outbound link integrity: every in-app link in a
+ * publishable page must resolve to a publishable route, and no publishable
+ * page may link into `_archive/` or `internal-docs/`. Publication without this
+ * check proves a page ships, not that its Related links go anywhere.
+ *
  * .mintignore is parsed with gitignore semantics (last match wins, `!`
  * re-includes, a trailing slash matches a directory). Inclusion rules under
  * architecture/ and platform/ must name a file that exists AND is reachable
@@ -32,7 +37,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { join, posix, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -663,5 +668,244 @@ describe("archive and internal-only publication boundary", () => {
     ].join("\n");
 
     expect(duplicates.length, report).toBe(0);
+  });
+});
+
+/**
+ * Outbound link integrity for publishable pages.
+ *
+ * The publication tests above prove which pages may ship. These tests prove
+ * that the pages which do ship only send readers to routes that also ship.
+ * A page can be perfectly publishable and still be a dead end; without this
+ * layer the navigation gate is green while every related link is a 404.
+ *
+ * Scope: every publishable `.md`/`.mdx` source, using the same `isPublishable`
+ * definition as the publication boundary above. Links inside `_archive/` or
+ * `internal-docs/` are not scanned because those trees are not published.
+ *
+ * Link syntax covered:
+ *   - Markdown inline links: `[label](/target)` (images are excluded)
+ *   - MDX/HTML `href="..."` and `href={'...'}` attributes on Cards and anchors
+ * External URLs, protocol-relative URLs, `mailto:`, `tel:`, JSX expressions,
+ * and empty targets are not app routes and are skipped.
+ *
+ * Relative links are resolved from the source page's own route directory, so
+ * `./child` in `solutions/sales.mdx` means `/solutions/child`. A trailing `/`
+ * is equivalent to the route without it. Links that carry a `.md`/`.mdx`
+ * suffix are intentionally NOT rewritten to a clean route: the suffix is not
+ * served by the docs publisher, so it must fail and be corrected at the source.
+ *
+ * Fragments: the page part must resolve to a publishable route. Fragment
+ * identity is owned by the renderer's heading-slug generation (duplicate
+ * headings, explicit ids, component-generated anchors), which this test does
+ * not reproduce; fragment verification is therefore out of scope. No
+ * publishable page currently uses a fragment link, so this is a forward guard
+ * rather than a claim that anchors have been audited.
+ */
+interface InternalLink {
+  /** Source page, relative to apps/docs. */
+  file: string;
+  /** 1-based line in the source page. */
+  line: number;
+  /** Which syntax produced the link. */
+  kind: "markdown" | "href";
+  /** Target exactly as written. */
+  target: string;
+  /** Normalised app route (the source page for anchor-only links). */
+  route: string | null;
+  /** Fragment without `#`, or null. */
+  fragment: string | null;
+}
+
+/**
+ * Resolve an in-app link target to the route it addresses.
+ *
+ * Returns null for targets that are not in-app links: external schemes,
+ * protocol-relative URLs, JSX expressions, and empty strings. Anchor-only
+ * targets resolve to the source page (fragments are recorded, not checked).
+ */
+function resolveInternalTarget(sourceFile: string, target: string): { route: string | null; fragment: string | null } | null {
+  const trimmed = target.trim();
+  if (trimmed === "") return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//")) return null;
+  if (trimmed.includes("{") || trimmed.includes("}")) return null;
+
+  const queryIndex = trimmed.indexOf("?");
+  const beforeQuery = queryIndex === -1 ? trimmed : trimmed.slice(0, queryIndex);
+  const hashIndex = beforeQuery.indexOf("#");
+  const rawPath = hashIndex === -1 ? beforeQuery : beforeQuery.slice(0, hashIndex);
+  const rawFragment = hashIndex === -1 ? null : beforeQuery.slice(hashIndex + 1);
+
+  let fragment: string | null = null;
+  if (rawFragment !== null) {
+    try {
+      fragment = decodeURIComponent(rawFragment) || null;
+    } catch {
+      fragment = rawFragment || null;
+    }
+  }
+
+  if (rawPath === "") {
+    return { route: toRoute(sourceFile), fragment };
+  }
+
+  let decodedPath = rawPath;
+  try {
+    decodedPath = decodeURIComponent(rawPath);
+  } catch {
+    // Keep the literal path so a malformed escape fails the route lookup
+    // instead of throwing outside the assertion's report.
+  }
+
+  const resolved = decodedPath.startsWith("/")
+    ? posix.normalize(decodedPath)
+    : posix.normalize(posix.join(posix.dirname(toRoute(sourceFile)), decodedPath));
+  const route = resolved.replace(/\/+$/, "") || "/";
+
+  return { route, fragment };
+}
+
+const MARKDOWN_LINK = /(?<!!)\[([^\]\n]*)\]\(\s*([^\s)\n]+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
+const HREF_ATTRIBUTE = /href\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\})/g;
+
+function collectInternalLinks(): InternalLink[] {
+  const links: InternalLink[] = [];
+
+  for (const file of pageFiles.filter(isPublishable)) {
+    const source = readFileSync(join(APP_ROOT, file), "utf8");
+    const lines = source.split(/\r?\n/);
+
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+
+      for (const match of line.matchAll(MARKDOWN_LINK)) {
+        const target = match[2];
+        const resolved = resolveInternalTarget(file, target);
+        if (resolved === null) continue;
+        links.push({ file, line: index + 1, kind: "markdown", target, ...resolved });
+      }
+
+      for (const match of line.matchAll(HREF_ATTRIBUTE)) {
+        const target = match[1] ?? match[2] ?? match[3] ?? match[4];
+        if (target === undefined) continue;
+        const resolved = resolveInternalTarget(file, target);
+        if (resolved === null) continue;
+        links.push({ file, line: index + 1, kind: "href", target, ...resolved });
+      }
+    }
+  }
+
+  return links;
+}
+
+const publishableFiles = pageFiles.filter(isPublishable);
+const publishableRoutes = new Map(publishableFiles.map((file) => [toRoute(file), file]));
+const internalLinks = collectInternalLinks();
+
+function isUnderNonPublishableRoot(route: string): boolean {
+  return NON_PUBLISHABLE_ROOTS.some(
+    (root) => route === `/${root}` || route.startsWith(`/${root}/`),
+  );
+}
+
+function describeBrokenLink(link: InternalLink): string {
+  const route = link.route ?? "(anchor-only)";
+  const reason = isUnderNonPublishableRoot(route)
+    ? `points into the non-publishable ${route.split("/")[1]}/ tree`
+    : "no publishable page serves this route";
+  return `  apps/docs/${link.file}:${link.line}  ${link.kind} -> ${link.target}  (${route}; ${reason})`;
+}
+
+describe("internal target resolution", () => {
+  it("resolves absolute, relative, and fragment targets from the source route", () => {
+    expect(resolveInternalTarget("solutions/sales.mdx", "/product/overview")).toEqual({
+      route: "/product/overview",
+      fragment: null,
+    });
+    expect(resolveInternalTarget("solutions/sales.mdx", "./customer-support")).toEqual({
+      route: "/solutions/customer-support",
+      fragment: null,
+    });
+    expect(resolveInternalTarget("solutions/sales.mdx", "../product/twin")).toEqual({
+      route: "/product/twin",
+      fragment: null,
+    });
+    expect(resolveInternalTarget("solutions/sales.mdx", "#related")).toEqual({
+      route: "/solutions/sales",
+      fragment: "related",
+    });
+    expect(resolveInternalTarget("solutions/sales.mdx", "https://example.com/page")).toBeNull();
+    expect(resolveInternalTarget("solutions/sales.mdx", "mailto:hello@example.com")).toBeNull();
+    expect(resolveInternalTarget("solutions/sales.mdx", "{dynamicHref}")).toBeNull();
+  });
+});
+
+describe("outbound link integrity", () => {
+  it("scans a non-trivial publishable surface and link set", () => {
+    // Anti-vacuous: if the walker, the publication predicate, or the link
+    // extractor stops seeing content, the assertions below would pass while
+    // checking nothing. Fail here instead.
+    expect(publishableFiles.length).toBeGreaterThan(100);
+    expect(publishableRoutes.size).toBeGreaterThan(100);
+    expect(internalLinks.length).toBeGreaterThan(200);
+    expect(internalLinks.filter((link) => link.kind === "markdown").length).toBeGreaterThan(100);
+    expect(internalLinks.filter((link) => link.kind === "href").length).toBeGreaterThan(20);
+  });
+
+  it("every internal link resolves to a publishable route", () => {
+    const broken = internalLinks.filter(
+      (link) => link.route !== null && !publishableRoutes.has(link.route),
+    );
+
+    const report = [
+      `${broken.length} of ${internalLinks.length} internal links in publishable pages do not resolve to a publishable route.`,
+      "A link target must be a route served by a page that is not excluded by .mintignore.",
+      "Fix the target, or remove the hyperlink and keep the explanatory text.",
+      "",
+      ...broken.slice(0, 50).map(describeBrokenLink),
+      ...(broken.length > 50 ? [`  ...and ${broken.length - 50} more`] : []),
+    ].join("\n");
+
+    expect(broken.length, report).toBe(0);
+  });
+
+  it("no publishable page links into _archive/ or internal-docs/", () => {
+    const forbidden = internalLinks.filter(
+      (link) => link.route !== null && isUnderNonPublishableRoot(link.route),
+    );
+
+    const report = [
+      `${forbidden.length} internal links in publishable pages point into a non-publishable tree.`,
+      "Those trees are retained for reference but are excluded by .mintignore, so these URLs 404 publicly.",
+      "",
+      ...forbidden.slice(0, 50).map(describeBrokenLink),
+      ...(forbidden.length > 50 ? [`  ...and ${forbidden.length - 50} more`] : []),
+    ].join("\n");
+
+    expect(forbidden.length, report).toBe(0);
+  });
+
+  it("resolves the page half of every fragment link (fragments out of scope)", () => {
+    // Page resolution is cheap and exact; heading-slug generation is not
+    // reproduced here. A fragment link still has to point at a shipped page.
+    // Prove the page-half path on a real page even though no source currently
+    // uses a fragment link.
+    const synthetic = resolveInternalTarget("architecture/GLOSSARY.mdx", "#spineworkspace--technical-glossary");
+    const syntheticRoute = synthetic?.route ?? null;
+    expect(syntheticRoute).not.toBeNull();
+    expect(syntheticRoute === null ? false : publishableRoutes.has(syntheticRoute)).toBe(true);
+
+    const fragmentLinks = internalLinks.filter((link) => link.fragment !== null);
+    const broken = fragmentLinks.filter(
+      (link) => link.route !== null && !publishableRoutes.has(link.route),
+    );
+
+    const report = [
+      `${broken.length} of ${fragmentLinks.length} fragment links do not resolve to a publishable page.`,
+      "",
+      ...broken.map(describeBrokenLink),
+    ].join("\n");
+
+    expect(broken.length, report).toBe(0);
   });
 });

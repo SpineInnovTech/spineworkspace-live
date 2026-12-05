@@ -32,28 +32,28 @@ The architecture is composed of 10 interconnected layers, organized into three h
 | Layer | Purpose | Docs |
 |-------|---------|------|
 | **Users & Roles** | Who uses the system | [Roles & Agents](/architecture/ROLES_AND_AGENTS) |
-| **Human Workbench** | One workspace for all human work | [Human Workbench](/architecture/HUMAN_WORKBENCH) |
-| **Communications Layer** | All conversations in one place | [Communications](/architecture/COMMUNICATIONS_LAYER) |
-| **Twin Workbench** | AI workspace for reasoning, planning and execution | [Twin Workbench](/architecture/TWIN_WORKBENCH) |
+| **Human Workbench** | One workspace for all human work | [Human Workbench](/architecture/06_HUMAN_WORKBENCH) |
+| **Communications Layer** | All conversations in one place | [Communications](/architecture/11_COMMUNICATION_BRIDGE) |
+| **Twin Workbench** | AI workspace for reasoning, planning and execution | [Twin Workbench](/architecture/07_TWIN_WORKBENCH) |
 
 ### Middle Band — Platform Core
 
 | Layer | Purpose | Docs |
 |-------|---------|------|
-| **Source Systems** | External applications and tools | [Bridge Layer](/architecture/BRIDGE_LAYER) |
-| **Bridge Layer** | Connectivity and integration | [Bridge Layer](/architecture/BRIDGE_LAYER) |
-| **Spine Fabric** | Canonical business memory and operational continuity | [Spine Schema](/architecture/SPINE_SCHEMA) |
-| **ADX Orchestrator** | Agent runtime and orchestration | [ADX Orchestrator](/architecture/ADX_ORCHESTRATOR) |
-| **Governance Layer** | Policy, authorization, approval | [Governance](/architecture/GOVERNANCE) |
-| **Execution Fabric** | How work gets done | [Execution Fabric](/architecture/EXECUTION_FABRIC_v2) |
-| **Target Systems** | External systems being acted upon | [Bridge Layer](/architecture/BRIDGE_LAYER) |
+| **Source Systems** | External applications and tools | [Bridge Layer](/platform/connectors) |
+| **Bridge Layer** | Connectivity and integration | [Bridge Layer](/platform/connectors) |
+| **Spine Fabric** | Canonical business memory and operational continuity | [Spine Schema](/architecture/02_SPINE_FABRIC) |
+| **ADX Orchestrator** | Agent runtime and orchestration | [ADX Orchestrator](/architecture/AGENT_FABRIC) |
+| **Governance Layer** | Policy, authorization, approval | [Governance](/architecture/10_GOVERNANCE) |
+| **Execution Fabric** | How work gets done | [Execution Fabric](/architecture/13_EXECUTION) |
+| **Target Systems** | External systems being acted upon | [Bridge Layer](/platform/connectors) |
 
 ### Bottom Band — Continuity
 
 | Layer | Purpose | Docs |
 |-------|---------|------|
-| **Reconciliation & Continuity Pipeline** | Closes the loop on every action | [Reconciliation Pipeline](/architecture/RECONCILIATION_PIPELINE) |
-| **Data Governance & Security** | Cross-cutting concerns across all stores | [Data Governance](/architecture/DATA_GOVERNANCE_SECURITY) |
+| **Reconciliation & Continuity Pipeline** | Closes the loop on every action | [Reconciliation Pipeline](/architecture/15_RECONCILIATION) |
+| **Data Governance & Security** | Cross-cutting concerns across all stores | [Data Governance](/security-and-governance/security) |
 
 ---
 
@@ -142,7 +142,7 @@ The workbench surface key metrics at a glance:
 | Open Work | 128 | +2 |
 | SLA Risk | 5 | View all KPIs → |
 
-See [Human Workbench](/architecture/HUMAN_WORKBENCH) for complete specification.
+See [Human Workbench](/architecture/06_HUMAN_WORKBENCH) for complete specification.
 
 ---
 
@@ -209,7 +209,7 @@ The Coworker is a lighter-weight AI participant that:
 
 **Focus Areas:** Active Work Context, Relevant Information, Communication Support, Context Alignment.
 
-See [Twin Workbench](/architecture/TWIN_WORKBENCH) for complete specification.
+See [Twin Workbench](/architecture/07_TWIN_WORKBENCH) for complete specification.
 
 ---
 
@@ -231,7 +231,7 @@ The Communications Layer unifies every channel of communication into a single su
 
 The Communications Layer feeds directly into the Spine as events and evidence. Every communication is searchable, traceable, and linked to the work it relates to.
 
-See [Communications Layer](/architecture/COMMUNICATIONS_LAYER) for complete specification.
+See [Communications Layer](/architecture/11_COMMUNICATION_BRIDGE) for complete specification.
 
 ---
 
@@ -264,7 +264,7 @@ The Spine operates across three storage tiers, each with distinct governance:
 | **Operational Spine / Context Store** | D1 / Durable Objects / Cache | Working context, real-time state, short-term working sets |
 | **Edge / Session State** | Workers / Cache | Ephemeral state, per-session / per-device, fast access |
 
-See [Spine Schema](/architecture/SPINE_SCHEMA) for complete data model.
+See [Spine Schema](/architecture/02_SPINE_FABRIC) for complete data model.
 
 ---
 
@@ -295,7 +295,7 @@ Salesforce, HubSpot, Dynamics 365, NetSuite, QuickBooks, ServiceNow, Zendesk, Sl
 
 The same systems listed as sources can also be targets — the Bridge Layer is bidirectional.
 
-See [Bridge Layer](/architecture/BRIDGE_LAYER) for complete specification.
+See [Bridge Layer](/platform/connectors) for complete specification.
 
 ---
 
@@ -318,7 +318,7 @@ The ADX Orchestrator is the brain that coordinates all agent activity:
 | **Retries** | Automatic retry on failure |
 | **Monitoring** | Observability and alerting |
 
-See [ADX Orchestrator](/architecture/ADX_ORCHESTRATOR) for complete specification.
+See [ADX Orchestrator](/architecture/AGENT_FABRIC) for complete specification.
 
 ---
 
@@ -344,7 +344,7 @@ The Governance Layer is a hard gate between intent and execution. Nothing execut
 - Human approval required for high-risk actions
 - Twin never acts without explicit approval
 
-See [Governance](/architecture/GOVERNANCE) for complete specification.
+See [Governance](/architecture/10_GOVERNANCE) for complete specification.
 
 ---
 
@@ -363,7 +363,7 @@ The Execution Fabric is the set of capabilities that actually perform work:
 | **Functions / Workers** | Serverless compute execution |
 | **External Integrations** | Third-party service calls |
 
-See [Execution Fabric](/architecture/EXECUTION_FABRIC_v2) for complete specification.
+See [Execution Fabric](/architecture/13_EXECUTION) for complete specification.
 
 ---
 
@@ -396,7 +396,7 @@ Every work item progresses through these states:
 Identified → Contextualizing → Defined → Allocated → Deciding → Governing → Executing → Observing → Re-ingesting → Reconciling → Resolved → Learning → Continuing → Next Work
 ```
 
-See [Reconciliation Pipeline](/architecture/RECONCILIATION_PIPELINE) for complete specification.
+See [Reconciliation Pipeline](/architecture/15_RECONCILIATION) for complete specification.
 
 ---
 
@@ -419,7 +419,7 @@ Cross-cutting concerns that apply to every layer:
 | **Audit** | Immutable audit trail |
 | **Retention** | Data lifecycle management |
 
-See [Data Governance & Security](/architecture/DATA_GOVERNANCE_SECURITY) for complete specification.
+See [Data Governance & Security](/security-and-governance/security) for complete specification.
 
 ---
 
