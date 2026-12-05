@@ -2,7 +2,7 @@
   "name": "@spineworkspace/connector-contracts",
   "version": "1.0.0",
   "main": "./dist/index.js",
-  "types": "./src/index.ts",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
     "dev": "tsc --watch",
@@ -39,5 +39,12 @@
     "type": "git",
     "url": "git+https://bitbucket.org/iworg/spineworkspace-live.git",
     "directory": "packages/connector-contracts"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
   }
 }
