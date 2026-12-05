@@ -163,7 +163,8 @@ import { handleContextGraphGateway } from "./context-graph";
 import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
-import { handleMcpRegistryManagement } from "./mcp-pool-management";
+import {
+  isActivePlatformOperator, handleMcpRegistryManagement } from "./mcp-pool-management";
 import { handleUnifiedRegistryGateway } from "./unified-registry-gateway";
 import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
@@ -2258,11 +2259,19 @@ const handler = {
     }
 
     if (url.pathname === "/metrics/signals") {
-      // Require authentication — this endpoint exposes operational data
-      const metricsAuth = request.headers.get("Authorization");
-      if (!metricsAuth?.startsWith("Bearer ")) {
+      // Operator-only operational telemetry.
+      //
+      // This used to test whether `Authorization` merely *starts with* "Bearer " — a header prefix, not authentication — and then
+      // served SIGNAL_CACHE contents, BFF approval counts and pipeline latency to any caller who sent the word. Presence is not
+      // identity, and a customer's own tenant administrator is not a Spine platform operator.
+      //
+      // Authority comes from the existing model rather than a new one: the verified principal and tenant from
+      // resolveRequestAuthority, plus an active, unexpired `platform_operators` grant read through the same predicate the MCP pool
+      // already relies on. `PLATFORM_OPERATOR_TENANT_ID` is scoping configuration and confers nothing by itself.
+      const metricsAuthority = await resolveRequestAuthority(request, env);
+      if (!metricsAuthority.ok) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
+          status: metricsAuthority.status === 403 ? 403 : 401,
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": corsOrigin,
@@ -2272,6 +2281,29 @@ const handler = {
         });
       }
 
+      // Fail closed when the grant store is unreachable: an operator check that cannot run is not a pass.
+      if (!env.DB) {
+        return new Response(JSON.stringify({ error: "operator_authority_unavailable" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      const operatorState = await isActivePlatformOperator(
+        env.DB,
+        metricsAuthority.tenantId ?? "",
+        metricsAuthority.userId
+      );
+      if (!operatorState.operator) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+            "Access-Control-Allow-Credentials": "true",
+            Vary: "Origin",
+          },
+        });
+      }
       if (!isSignalsEnabled(env)) {
         return new Response(
           JSON.stringify({

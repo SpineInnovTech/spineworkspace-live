@@ -130,7 +130,7 @@ async function readBoundedJson(request: Request): Promise<Record<string, unknown
   }
 }
 
-async function isActivePlatformOperator(
+export async function isActivePlatformOperator(
   db: D1Database | undefined,
   tenantId: string,
   principalId: string

@@ -574,11 +574,13 @@ describe("product-session role gates (real guards, stubbed credential edge)", ()
 // ── Recorded findings (documented defects, not accepted behaviour) ─────────
 
 describe("recorded findings", () => {
-  it("/metrics/signals: missing bearer -> 401, but ANY bearer string -> 200", async () => {
-    // FINDING: src/index.ts:2255-2308 checks only `Authorization` starts with
-    // "Bearer ". The token is never verified, so an arbitrary string passes.
-    // This is recorded as a defect; the test asserts the real behaviour so the
-    // gap cannot silently regress into a claim of authentication.
+  it("/metrics/signals no longer accepts an unverified bearer string", async () => {
+    // WAS A DEFECT: the endpoint tested only that `Authorization` starts with "Bearer ", so an arbitrary string was
+    // served SIGNAL_CACHE contents, BFF approval counts and pipeline latency. It is now operator-only: verified request
+    // authority plus an active `platform_operators` grant, and it fails closed when the grant store is unreachable.
+    //
+    // This test used to assert the bypass (forged bearer -> 200). It now asserts the guard, so a future change cannot
+    // quietly reopen it and still look green.
     const env = buildEnv({ ENABLE_SIGNALS: "false" });
 
     const missing = await call(await gateway(), api("/metrics/signals"), env);
@@ -589,8 +591,10 @@ describe("recorded findings", () => {
       api("/metrics/signals", { headers: { authorization: "Bearer definitely-not-a-verified-token" } }),
       env
     );
-    expect(forged.status).toBe(200);
-    expect(await forged.json()).toMatchObject({ enabled: false });
+    expect(forged.status).not.toBe(200);
+    expect([401, 403, 503]).toContain(forged.status);
+    // Still no operational data reaches an unverified caller.
+    expect(await forged.text()).not.toContain("recent_signals");
     expect(downstreamCalls).toEqual([]);
   });
 });
