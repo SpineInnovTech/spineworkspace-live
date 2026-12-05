@@ -2109,7 +2109,12 @@ const handler = {
       };
       for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
         if (path.startsWith(routePrefix)) {
-          const userId = request.headers.get("x-user-id") || `ip:${ip}`;
+          // Quota identity must never come from a client-supplied header. `x-user-id` is only trustworthy after this
+          // Gateway has verified a principal and re-written the header itself; at this pre-authorization point any value
+          // in it is attacker-controlled, so one caller could exhaust another's quota — or dodge its own by rotating it.
+          // Pre-auth AI throttling keys on the observed peer instead, and per-principal quotas belong downstream where
+          // the verified subject exists.
+          const userId = `ip:${ip}`;
           const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
           const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || "0", 10);
           if (aiCount >= maxPerMin) {
