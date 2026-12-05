@@ -2110,6 +2110,22 @@ const handler = {
       };
       for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
         if (path.startsWith(routePrefix)) {
+          // AI computation fails CLOSED when its limiter is unavailable. An unbounded model call is a cost and abuse
+          // incident, and "the limiter is down" is not authorisation to proceed — it is the moment the protection
+          // matters most. Low-risk reads may degrade; inference may not.
+          if (!env.RATE_LIMITS) {
+            return new Response(
+              JSON.stringify({ error: "rate_limit_unavailable", retry_after: 30 }),
+              {
+                status: 503,
+                headers: {
+                  "Content-Type": "application/json",
+                  "Access-Control-Allow-Origin": corsOrigin,
+                  "Retry-After": "30",
+                },
+              }
+            );
+          }
           // Quota identity must never come from a client-supplied header. `x-user-id` is only trustworthy after this
           // Gateway has verified a principal and re-written the header itself; at this pre-authorization point any value
           // in it is attacker-controlled, so one caller could exhaust another's quota — or dodge its own by rotating it.
@@ -2117,7 +2133,24 @@ const handler = {
           // the verified subject exists.
           const userId = `ip:${ip}`;
           const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
-          const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || "0", 10);
+          let aiRaw: string | null;
+          try {
+            aiRaw = await env.RATE_LIMITS.get(aiRateKey);
+          } catch {
+            // A limiter that throws must not silently permit inference.
+            return new Response(
+              JSON.stringify({ error: "rate_limit_unavailable", retry_after: 30 }),
+              {
+                status: 503,
+                headers: {
+                  "Content-Type": "application/json",
+                  "Access-Control-Allow-Origin": corsOrigin,
+                  "Retry-After": "30",
+                },
+              }
+            );
+          }
+          const aiCount = parseInt(aiRaw || "0", 10);
           if (aiCount >= maxPerMin) {
             return new Response(
               JSON.stringify({
