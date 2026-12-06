@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-06 — Two frontend applications: Marketing and Platform (ADR-2026-12-06-01)
+
+- **Decision (founder):** two frontend applications. `apps/marketing` is the public entry point: site, documentation,
+  login and signup through the Gateway's One Auth. `apps/platform` is one authenticated application with one shell
+  for all thirteen modules. Admin, Agentic Home, Spine Fabric and Docs move in rather than being rebuilt. Operator
+  administration keeps its own permission boundary.
+- **Facts recorded:**
+  - `apps/spine-fabric` is live on `fabric.spineworkspace.com`.
+  - `apps/admin` has never deployed, and its production Worker name collides with the `services/admin` API that
+    serves `admin.spineworkspace.com`.
+  - `platform.spineworkspace.com` still serves the external Lovable build.
+- **Awaiting founder confirmation:**
+  - the recommended conditions: no privileged credential in the platform Worker, a server-enforced operator boundary,
+    one shell, one host, and a guarded cutover;
+  - where module code lives (recommended: inside `apps/platform`).
+- **Plan:** phases C0–C5 are in the ADR. Nothing has moved yet.
+
 ## 2026-12-04 — One Auth is a Gateway capability; `apps/one-auth` and `apps/workbench` are removed
 
 - **Decision (founder, ADR-2026-12-04-01):** the Gateway is the authentication service. `apps/one-auth` was a four-route

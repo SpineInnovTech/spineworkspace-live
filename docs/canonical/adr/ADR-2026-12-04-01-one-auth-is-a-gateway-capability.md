@@ -1,6 +1,7 @@
 # ADR-2026-12-04-01: One Auth is a Gateway capability; the Platform monorepo keeps six applications
 
-**Status:** Accepted — founder direction, 2026-12-04
+**Status:** Accepted — founder direction, 2026-12-04. Decision 5 (six applications) is superseded by
+[ADR-2026-12-06-01](ADR-2026-12-06-01-two-frontend-applications.md): two frontend applications, Marketing and Platform.
 **Amends:** [ADR-2026-12-02-07](ADR-2026-12-02-07-workbench-repositories.md) ("`apps/workbench` stays until the first
 repositories are live"), and phase W2 of [the Pure Platform completion plan](../../plans/2026-12-02-pure-platform-completion.md)
 ("onboarding and auth move to `apps/one-auth`").
