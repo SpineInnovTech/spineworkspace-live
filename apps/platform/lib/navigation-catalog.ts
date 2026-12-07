@@ -390,6 +390,16 @@ const BASE_NAV_GROUPS: NavGroup[] = [
         description: "Canonical Spine Fabric coverage, freshness, and entity evidence via spine.entities",
       },
       {
+        id: "fabric-store",
+        label: "Fabric Store Overview",
+        route: "/fabric",
+        roles: [],
+        surface: "customer-platform",
+        module: "memory-business-context",
+        binding: "bound",
+        description: "Workspace entity and relationship observations from the Gateway context graph",
+      },
+      {
         id: "knowledge",
         label: "Knowledge",
         route: "/context/knowledge",

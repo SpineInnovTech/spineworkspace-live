@@ -24,6 +24,7 @@
     "@spineworkspace/omni-router": "workspace:*",
     "@spineworkspace/projection-contracts": "workspace:*",
     "@spineworkspace/sdk": "workspace:*",
+    "@spineworkspace/spine-fabric-ui": "workspace:*",
     "@spineworkspace/spine-schema": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "clsx": "^2.1.1",

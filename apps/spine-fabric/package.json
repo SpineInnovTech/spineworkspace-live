@@ -15,6 +15,7 @@
     "@spineworkspace/app-shell": "workspace:*",
     "@spineworkspace/config": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/spine-fabric-ui": "workspace:*",
     "@tailwindcss/postcss": "^4.1.9",
     "next": "16.4.6",
     "react": "catalog:",

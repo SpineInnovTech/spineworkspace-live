@@ -1,6 +1,8 @@
 import { FABRIC_CONTEXT_GRAPH_ENDPOINT, fabricGatewayOrigin } from "./fabric-runtime";
 import { readFabricSession } from "./fabric-session";
-import type { ConsumptionId, ProcessingId, QualityId, StoreId } from "./store-catalogue";
+import { overviewFromContextGraph, type FabricOverviewResult } from "@spineworkspace/spine-fabric-ui";
+export { overviewFromContextGraph } from "@spineworkspace/spine-fabric-ui";
+export type { FabricOverviewResult, FabricStoreOverview, StoreFigure } from "@spineworkspace/spine-fabric-ui";
 
 /**
  * The data seam for Fabric Home.
@@ -13,32 +15,6 @@ import type { ConsumptionId, ProcessingId, QualityId, StoreId } from "./store-ca
  * canonical-entity and relationship counts and their observation time. The remaining panels need capabilities
  * that do not exist yet; `apps/spine-fabric/WIRING.md` names each one.
  */
-
-export interface StoreFigure {
-  /** The value as displayed: a count, or a lower bound such as "100+". */
-  value: string;
-  /** What the value counts, in the design's vocabulary. */
-  caption: string;
-  /** When the Gateway observed it (ISO 8601). */
-  observedAt: string;
-  /** True when the source truncated its list, so the value is a lower bound. */
-  partial: boolean;
-}
-
-export interface FabricStoreOverview {
-  observedAt: string;
-  scope: { tenantId: string; workspaceId: string };
-  stores: Partial<Record<StoreId, StoreFigure>>;
-  consumption: Partial<Record<ConsumptionId, StoreFigure>>;
-  processing: Partial<Record<ProcessingId, StoreFigure>>;
-  quality: { score?: StoreFigure; metrics: Partial<Record<QualityId, StoreFigure>> };
-}
-
-export type FabricOverviewResult =
-  | { status: "signed_out" }
-  | { status: "denied" }
-  | { status: "unavailable"; endpoint: string; detail: string }
-  | { status: "ready"; overview: FabricStoreOverview };
 
 export interface FabricOverviewOptions {
   headers: Headers;
@@ -85,39 +61,6 @@ export function parseContextGraph(payload: unknown): ContextGraphEvidence | null
     edges.push({ relation: edge.relation });
   }
   return { observedAt: value.observedAt, truncated: value.truncated, nodes, edges };
-}
-
-const distinct = (values: string[]): number => new Set(values).size;
-
-/** Map the one capability this app reads today onto the overview's ids. Everything else stays absent. */
-export function overviewFromContextGraph(
-  evidence: ContextGraphEvidence,
-  scope: FabricStoreOverview["scope"],
-): FabricStoreOverview {
-  const bound = (count: number) => (evidence.truncated ? `${count}+` : String(count));
-  const lowerBound = evidence.truncated ? " · lower bound" : "";
-  const { observedAt, truncated } = evidence;
-  return {
-    observedAt,
-    scope,
-    stores: {
-      "canonical-entities": {
-        value: bound(evidence.nodes.length),
-        caption: `${distinct(evidence.nodes.map((node) => node.type))} entity types${lowerBound}`,
-        observedAt,
-        partial: truncated,
-      },
-      relationships: {
-        value: bound(evidence.edges.length),
-        caption: `${distinct(evidence.edges.map((edge) => edge.relation))} relation types${lowerBound}`,
-        observedAt,
-        partial: truncated,
-      },
-    },
-    consumption: {},
-    processing: {},
-    quality: { metrics: {} },
-  };
 }
 
 export async function loadFabricOverview(options: FabricOverviewOptions): Promise<FabricOverviewResult> {

@@ -12,3 +12,7 @@ export const EXPERIENCE_PACKAGE = {
   extractsFrom: "apps/spine-fabric",
   status: "boundary" as const,
 };
+
+export { StoreOverview } from "./store-overview";
+export * from "./modules";
+export * from "./overview-model";

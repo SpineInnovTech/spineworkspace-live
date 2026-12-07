@@ -6,7 +6,7 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@spineworkspace/app-shell", "@spineworkspace/config", "@spineworkspace/design-system"],
+  transpilePackages: ["@spineworkspace/app-shell", "@spineworkspace/config", "@spineworkspace/design-system", "@spineworkspace/spine-fabric-ui"],
   async headers() {
     return [
       {

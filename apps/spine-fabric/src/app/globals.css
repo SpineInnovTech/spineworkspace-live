@@ -4,6 +4,7 @@
 @import "@spineworkspace/design-system/styles.css";
 @source "../../../../packages/design-system/src";
 @source "../../../../packages/app-shell/src";
+@source "../../../../packages/spine-fabric-ui/src";
 
 @theme inline {
   --font-sans: var(--iw-font-sans);

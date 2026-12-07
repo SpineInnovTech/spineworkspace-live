@@ -1,4 +1,5 @@
 import { FABRIC_SCREENS } from "./fabric-screens";
+import { FABRIC_MODULES, moduleHref } from "@spineworkspace/spine-fabric-ui";
 import { allCustomerRoutes, PROPOSED_MANAGEMENT_DESTINATIONS } from "./navigation-catalog";
 import { retiredConsoleRedirects } from "./legacy-platform-redirects";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
@@ -85,6 +86,9 @@ export function platformRouteManifest(): PlatformRouteEntry[] {
 
   for (const screen of FABRIC_SCREENS) {
     entries.push({ path: screen.path, kind: "page", area: "Configuration Fabric" });
+  }
+  for (const module of FABRIC_MODULES) {
+    entries.push({ path: moduleHref(module, "/fabric"), kind: "page", area: "Spine Fabric" });
   }
 
   for (const id of PLATFORM_SECTIONS) {

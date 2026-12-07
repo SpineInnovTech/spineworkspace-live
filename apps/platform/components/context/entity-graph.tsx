@@ -8,7 +8,7 @@ import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 async function readGraph([path, scope]: [string, string]): Promise<ContextGraphEvidence> {
   const response = await fetch(path, { headers: { [BOARD_SCOPE_HEADER]: scope }, cache: "no-store" });
-  if (!response.ok) throw new Error("graph_read_unavailable");
+  if (!response.ok) throw new Error(response.status === 401 ? "signed_out" : response.status === 403 ? "denied" : "graph_read_unavailable");
   const body: unknown = await response.json(), identity: unknown = JSON.parse(decodeURIComponent(scope));
   if (!Array.isArray(identity) || identity.length !== 3 || !identity.every(item => typeof item === "string") || !body || typeof body !== "object" || !("scope" in body) || body.scope !== scope || !("data" in body)) throw new Error("graph_scope_unavailable");
   const [tenantId, workspaceId, principalId] = identity as string[];
@@ -16,9 +16,13 @@ async function readGraph([path, scope]: [string, string]): Promise<ContextGraphE
   if (!data) throw new Error("graph_evidence_unavailable");
   return data;
 }
+export function useWorkspaceGraph(scope: string) {
+  return useSWR(["/api/v1/context-graph", scope], readGraph, { keepPreviousData: false, shouldRetryOnError: false, revalidateOnFocus: true, refreshInterval: 30_000 });
+}
+
 function GraphSession({ scope }: { scope: string }) {
   const [query, setQuery] = useState(""), [selectedId, setSelectedId] = useState<string | null>(null);
-  const read = useSWR(["/api/v1/context-graph", scope], readGraph, { keepPreviousData: false, shouldRetryOnError: false, revalidateOnFocus: true, refreshInterval: 30_000 });
+  const read = useWorkspaceGraph(scope);
   const data = read.error ? undefined : read.data;
   const matches = data?.nodes.filter(node => `${node.label} ${node.type} ${node.id}`.toLowerCase().includes(query.toLowerCase())) ?? [];
   const selected = data?.nodes.find(node => node.id === selectedId);

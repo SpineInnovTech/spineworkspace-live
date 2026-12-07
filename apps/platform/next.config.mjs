@@ -21,6 +21,7 @@ function legacyPlatformRedirects() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ["@spineworkspace/spine-fabric-ui"],
   // Compile workspace ESM exports rather than externalizing them from the
   // isolated pnpm package during server page-data collection.
   webpack(config) {

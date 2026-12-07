@@ -558,6 +558,9 @@ importers:
       '@spineworkspace/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@spineworkspace/spine-fabric-ui':
+        specifier: workspace:*
+        version: link:../../packages/spine-fabric-ui
       '@spineworkspace/spine-schema':
         specifier: workspace:*
         version: link:../../packages/spine-schema
@@ -631,6 +634,9 @@ importers:
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
+      '@spineworkspace/spine-fabric-ui':
+        specifier: workspace:*
+        version: link:../../packages/spine-fabric-ui
       '@tailwindcss/postcss':
         specifier: ^4.1.9
         version: 4.3.3
