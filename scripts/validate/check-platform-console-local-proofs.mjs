@@ -12,8 +12,9 @@ const fixtureEnv = {
   IW_GATEWAY_URL: gatewayUrl,
   GATEWAY_URL: gatewayUrl,
   MOCK_GATEWAY_CONSOLE_JWT: "1",
-  IW_ONBOARDING_SECRET: process.env.IW_ONBOARDING_SECRET || "console-dev-fixture-secret-32chars-min",
+  IW_ONBOARDING_SECRET: process.env.IW_ONBOARDING_SECRET || "console-dev-session-secret-32chars-min",
   PLATFORM_CONSOLE_LOCAL_FIXTURE: "1",
+  PLATFORM_CONSOLE_FIXTURE_SECRET: process.env.PLATFORM_CONSOLE_FIXTURE_SECRET || "console-dev-fixture-secret-32chars-min",
   NEON_AUTH_URL:
     process.env.NEON_AUTH_URL ??
     "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth",

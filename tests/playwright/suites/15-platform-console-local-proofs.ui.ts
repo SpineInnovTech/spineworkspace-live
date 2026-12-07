@@ -134,6 +134,28 @@ test.describe("Platform Console (local fixture session)", () => {
     await expect(page.getByText(/does not infer missing links/i)).toBeVisible();
   });
 
+  test("Fabric Store reads the scoped mock graph and opens its relationship view", async ({ page }) => {
+    await page.goto("/fabric", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Spine Fabric Store Overview" })).toBeVisible();
+    const stores = page.getByRole("region", { name: "Storage modules" });
+    await expect(stores.locator('[title^="Canonical entities total: observed"]')).toHaveText("2");
+    await expect(stores.locator('[title^="Relationships total: observed"]')).toHaveText("1");
+    await page.getByRole("button", { name: "Refresh", exact: true }).click();
+    await expect(stores.locator('[title^="Canonical entities total: observed"]')).toHaveText("2");
+    await stores.getByRole("link", { name: /Relationships/ }).click();
+    await expect(page).toHaveURL(/\/fabric\/relationship-store$/);
+    await page.getByRole("link", { name: "Entity Graph", exact: true }).last().click();
+    await expect(page).toHaveURL(/\/context\/graph$/);
+  });
+
+  test("Release Manager keeps publication separate from release readiness", async ({ page }) => {
+    await page.goto("/capabilities/releases", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Release Manager", exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/not release or deployment evidence/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Published Marketplace listings" }))
+      .toHaveAttribute("href", "/integrate/marketplace?tab=published");
+  });
+
   test("Pipelines shows the labeled observation", async ({ page }) => {
     await page.goto("/pipelines", { waitUntil: "domcontentloaded" });
     await expect(page.getByText("hubspot (mock)")).toBeVisible({ timeout: 25_000 });

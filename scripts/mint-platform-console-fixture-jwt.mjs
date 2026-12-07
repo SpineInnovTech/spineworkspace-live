@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
  * Mint a development-only Platform Console session JWT for local browser proofs.
- * Requires PLATFORM_CONSOLE_LOCAL_FIXTURE=1, IW_ONBOARDING_SECRET, NEON_AUTH_URL.
+ * Requires PLATFORM_CONSOLE_LOCAL_FIXTURE=1, a loopback Gateway,
+ * PLATFORM_CONSOLE_FIXTURE_SECRET and NEON_AUTH_URL.
  */
 import crypto from "node:crypto";
+import { Buffer } from "node:buffer";
 
 const KID = "platform-local-fixture-hs256";
 const SUB = "principal-demo";
@@ -31,9 +33,17 @@ function resolveBaseUrl() {
   return trimmed;
 }
 
-const secret = process.env.IW_ONBOARDING_SECRET;
+const gateway = process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL || process.env.NEXT_PUBLIC_IW_API_URL;
+const gatewayHost = URL.canParse(gateway ?? "") ? new URL(gateway).hostname : "";
+if (process.env.NODE_ENV === "production" || process.env.PLATFORM_CONSOLE_LOCAL_FIXTURE !== "1" ||
+    !["127.0.0.1", "localhost"].includes(gatewayHost)) {
+  console.error("Fixture token minting requires non-production fixture mode and a loopback Gateway");
+  process.exit(1);
+}
+
+const secret = process.env.PLATFORM_CONSOLE_FIXTURE_SECRET;
 if (!secret || secret.length < 16) {
-  console.error("IW_ONBOARDING_SECRET must be at least 16 characters");
+  console.error("PLATFORM_CONSOLE_FIXTURE_SECRET must be at least 16 characters");
   process.exit(1);
 }
 

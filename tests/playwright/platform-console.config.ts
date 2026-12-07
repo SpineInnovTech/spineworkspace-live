@@ -9,7 +9,7 @@ const fixtureEnv = {
   NEXT_PUBLIC_GATEWAY_URL: "http://127.0.0.1:8786",
   MOCK_GATEWAY_CONSOLE_JWT: "1",
   IW_ONBOARDING_SECRET: "console-dev-session-secret-32chars-min",
-  PLATFORM_CONSOLE_FIXTURE_SECRET: "console-dev-fixture-secret-32chars-min",
+  PLATFORM_CONSOLE_FIXTURE_SECRET: process.env.PLATFORM_CONSOLE_FIXTURE_SECRET ?? "console-dev-fixture-secret-32chars-min",
   PLATFORM_CONSOLE_LOCAL_FIXTURE: "1",
   NEON_AUTH_URL:
     process.env.NEON_AUTH_URL ??

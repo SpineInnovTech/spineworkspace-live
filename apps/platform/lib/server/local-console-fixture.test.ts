@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -10,6 +12,11 @@ import {
 } from "./local-console-fixture";
 
 const BASE = "https://auth.example.test/neondb/auth";
+const mintCli = fileURLToPath(new URL("../../../../scripts/mint-platform-console-fixture-jwt.mjs", import.meta.url));
+
+function runMintCli(env: Record<string, string | undefined> = {}) {
+  return spawnSync(process.execPath, [mintCli], { encoding: "utf8", env: { ...process.env, ...env } });
+}
 
 beforeEach(() => {
   vi.stubEnv("NODE_ENV", "development");
@@ -22,6 +29,26 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("local console fixture JWT", () => {
+  it("accepts the Playwright minter's token even when the session-cookie key differs", async () => {
+    const mint = runMintCli({ IW_ONBOARDING_SECRET: "a-different-session-cookie-key" });
+    expect(mint.status).toBe(0);
+    await expect(verifyLocalConsoleFixtureJwt(mint.stdout.trim(), { NEON_AUTH_URL: BASE })).resolves.toMatchObject({
+      sub: "principal-demo",
+      tenantId: "tenant-demo",
+    });
+  });
+
+  it.each([
+    { NODE_ENV: "production" },
+    { IW_GATEWAY_URL: "https://untrusted.example.test" },
+    { PLATFORM_CONSOLE_LOCAL_FIXTURE: "0" },
+    { PLATFORM_CONSOLE_FIXTURE_SECRET: "", IW_ONBOARDING_SECRET: "not-a-fixture-key-never-use" },
+  ])("refuses to mint outside the explicit local boundary: %j", (env) => {
+    const mint = runMintCli(env);
+    expect(mint.status).toBe(1);
+    expect(mint.stdout).toBe("");
+  });
+
   it("mints and verifies a bounded HS256 session credential", async () => {
     const now = Math.floor(Date.now() / 1000);
     const token = await mintLocalConsoleFixtureJwt(BASE, { now, ttlSeconds: 600 });
