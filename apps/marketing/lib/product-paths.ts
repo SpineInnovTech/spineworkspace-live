@@ -13,6 +13,7 @@
 import { SITE_LINKS } from "./site-links";
 import { SOLUTION_TOPIC_SLUGS } from "./public-solution-topics";
 import { PLATFORM_PAGE_SLUGS } from "./public-platform-pages";
+import { PUBLIC_WORKSPACE_PATHS } from "./public-workspace-pages";
 
 /** Company host resolved through the existing compiled public URL bindings. */
 export const COMPANY_SITE = SITE_LINKS.corporate;
@@ -63,6 +64,7 @@ export const PRODUCT_ROUTES = [
   "/solutions/ops",
   "/compare",
   "/demo",
+  ...PUBLIC_WORKSPACE_PATHS,
   "/pricing",
   "/security",
   "/faq",

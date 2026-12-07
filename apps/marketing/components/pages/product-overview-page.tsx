@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, GitBranch, Layers, ShieldCheck, Sparkles, Use
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { HomeHeroPreview } from "@/components/home/home-hero-preview";
+import { WorkspaceExperienceDirectory } from "@/components/pages/public-workspace-pages";
 import { MarketingClose, SectionIntro, SolutionLinks } from "@/components/marketing/visual-sections";
 import { ClaimNote } from "@/components/product-sections";
 import Link from "@/components/marketing-link";
@@ -102,6 +103,8 @@ export function ProductOverviewPage() {
         secondaryCta={{ label: "Explore the Platform", href: "/platform" }}
         art={<HomeHeroPreview />}
       />
+
+      <WorkspaceExperienceDirectory />
 
       <section className="px-5 pt-2 sm:px-8">
         <div className="mx-auto max-w-[1180px]">

@@ -13,13 +13,13 @@ The 31 paths below were checked against the union consumed by `apps/marketing/si
 | `/platform/integration`, `/platform/spine-fabric` | Marketing renders the existing `/connections` and `/platform/fabric` bodies at the approved paths, with canonical metadata pointing to those existing pages | Dedicated approved bodies and artwork still unverified |
 | `/platform/memory-continuity` | Dedicated Marketing page, linking to the existing continuity handoff scenario | Frame artwork and live checkpoint/promotion proof are separate |
 | `/platform/intelligence`, `/platform/governance`, `/platform/operations` | Dedicated Marketing pages with unique content, canonical metadata and customer/operator boundaries | Frame artwork and protected journeys are separate |
-| `/workspace` | Marketing renders the existing `/product` body, retaining its canonical metadata and auth handoffs | Approved body and artwork parity |
-| `/workspace/application-mode`, `/workspace/canvas-mode`, `/workspace/custom`, `/workspace/domains` | `/product`, `/platform/workbench`, `/domains` are reuse candidates | Four public paths and all domain doors |
+| `/workspace` | Marketing renders the existing `/product` body with the six Workspace experience groups and links to the four dedicated pages; canonical metadata and auth handoffs are unchanged | Full approved body and artwork parity |
+| `/workspace/application-mode`, `/workspace/canvas-mode`, `/workspace/custom`, `/workspace/domains` | Four dedicated Marketing bodies; the domain directory links all 13 responsibility areas to existing related solution pages | Artwork parity and live domain-workspace acceptance remain separate |
 | `/solutions`, `/solutions/business-intelligence`, `/solutions/enterprise-integration`, `/solutions/enterprise-ai`, `/solutions/data-context`, `/solutions/business-automation`, `/solutions/continuity` | Marketing renders the technology/outcome directory and all six public topic pages, alongside the existing domain doors | Design-frame artwork parity and real contact submission are separate from route/browser acceptance |
 | `/marketplace` | Marketing public discovery using pinned publisher artifacts | Discovery only; no org-level install controls or Gateway read |
 | `/developers`, `/developers/mcp` | Marketing with existing API and MCP documentation links | External docs publication and independent SDK/MCP use not proven |
 | `/security`, `/pricing`, `/faq`, `/contact` | Existing Marketing routes | Copy, price claims, and honest form submission behavior |
-| `/about`, `/proof` | `/about` redirects to the company host; `/why`, `/demo`, `/insights` are existing product surfaces | No dedicated approved About or Proof body; separate design demonstrations from observed outcomes |
+| `/about`, `/proof` | `/about` still hands off to the company host; `/proof` has a dedicated sample-capture walkthrough and evidence checklist | Proof is not a 13-module live tour or verified outcome; only three reviewed application captures are shown |
 | `/login`, `/signup` | Existing Marketing proxy issues 302 to Web handoffs | Preserve scoped entry; the handoff is not an authenticated journey and does not connect interactive One Auth in Marketing |
 | `/docs` (additional requirement) | Existing redirect to the configured docs site | The target redirected an anonymous read to Mintlify sign-in; anonymous documentation access is not demonstrated |
 
@@ -42,10 +42,26 @@ The 31 paths below were checked against the union consumed by `apps/marketing/si
 | `/platform/governance` · Make copy; related Workspace reference `4732` | Navigate a numbered sequence from observation through verification; open the governed runtime or security overview | Explicitly separates approval, provider response and independent readback |
 | `/platform/operations` · Make copy; related customer references `30546`, `29754`, `19204` | Distinguish declared inventory, configuration, reachability, observed health and execution evidence; open the Workspace overview or deployment inquiry | No operational metric, internal operator link, or authority implied |
 
-All four dedicated pages render from `PlatformCapabilityPage` in `apps/marketing` and share the canonical product frame. Marketing owns the static copy; no BFF, SDK, Gateway, organization access, live data, mutation, or contact submission is needed or implied. Navigation and responsive acceptance apply to these public routes only. Four Workspace page bodies and `/proof` remain from the nine previously missing approved paths; the three existing handoffs are unchanged.
+All four dedicated pages render from `PlatformCapabilityPage` in `apps/marketing` and share the canonical product frame. Marketing owns the static copy; no BFF, SDK, Gateway, organization access, live data, mutation, or contact submission is needed or implied. Navigation and responsive acceptance apply to these public routes only.
 
 - **Design evidence:** D3 with responsive, keyboard and metadata checks; loading, empty and access-denied states are not applicable to the static bodies. A full accessibility review and frame/artwork parity were not performed; no D5 claim.
 - **Functional evidence:** F2 public navigation. All 545 Marketing unit tests and 20 configured Chromium checks passed. The new checks cover each page at 390px, 768px and 1440px, keyboard activation of anchors, canonical/Open Graph URLs, related routes, and the eight-group directory. TypeScript, production build, targeted ESLint, the 27-operation pairing contract, pairing reference fixtures, and backend/frontend contract sync passed. The browser run was local; the only live evidence for this slice is public discovery and the docs handoff observation below.
+
+### Public Workspace and Proof
+
+| Public route / design source | Interaction and intended visitor | Evidence boundary |
+| --- | --- | --- |
+| `/workspace` · related `18925`, Make Workspace hierarchy | Explore six groups and choose a work mode, custom application, domain, or walkthrough | Existing overview visuals and handoffs are retained; no authentication changes |
+| `/workspace/application-mode` · Make `publicCopy.ts` | Compare predictable operational views and explore a sample Account Success application | Reviewed local application captures, not live customer data |
+| `/workspace/canvas-mode` · Make `publicCopy.ts` | Follow an illustrative account planning sequence and learn where governance applies | No editor, proposed action, or provider execution on the public page |
+| `/workspace/custom` · Make `publicCopy.ts` | Scope, build, and validate a custom experience; open developer interfaces or preselect the Architecture contact topic | No automatic provisioning or proof of contact submission |
+| `/workspace/domains` · Make responsibility list | Explore 13 related solution stories, including Platform & Administration; existing Account Success and Technical Account Success doors are preserved | Links point to public editorial pages, not verified domain workspaces |
+| `/proof` · Make `publicMoreCopy.ts` plus canonical capture inventory | Inspect three sample screens, switch tabs with the keyboard, enlarge a capture, and review evidence criteria | Image failure has a visible fallback; captures are not live evidence, production execution, or a full 13-module design tour |
+
+The five pages use `PublicWorkspacePage` with distinct bodies and Marketing-owned copy. The capture/gallery state is browser-local; no protected read, BFF, SDK, authority, or persistence is added. No further approved paths lack a body except intentional handoffs; this is route-level coverage, not full public design acceptance. Workspace module work (including the Memory Queue, Agentic child destinations, notifications, and governance readback), public docs access, protected acceptance, and One Auth remain open independently.
+
+- **Design evidence (D3):** Responsive checks at 390px, 768px and 1440px, keyboard anchor/tab/modal navigation, and a visible missing-capture fallback. Full Figma artwork and accessibility acceptance were not performed. Loading and access-denied screens are not applicable to these static public bodies.
+- **Functional evidence (F2):** All 545 Marketing unit tests and 16 configured Chromium tests passed. Tests cover route/metadata, 13 domain links, modal focus restoration, failure before gallery hydration, and Contact topic preselection, not submission. TypeScript, production build, targeted lint, pairing contract/reference fixtures, and backend/frontend sync passed. No authorized live journey was exercised.
 
 ### Branch/export reconciliation
 

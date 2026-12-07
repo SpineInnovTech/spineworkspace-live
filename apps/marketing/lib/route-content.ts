@@ -16,6 +16,7 @@ import { launchSolutionById, launchSolutionHref } from "./launch-solutions";
 import { REUSED_PUBLIC_PAGES } from "./product-paths";
 import { readSolutionTopic } from "./public-solution-topics";
 import { PLATFORM_PAGES, type PlatformPageSlug } from "./public-platform-pages";
+import { PUBLIC_WORKSPACE_HEROES, type PublicWorkspacePath } from "./public-workspace-pages";
 
 function launchDoorHref(
   id: Parameters<typeof launchSolutionById>[0],
@@ -596,6 +597,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
 };
 
 export function routeHero(path: string): RouteHero | null {
+  if (Object.hasOwn(PUBLIC_WORKSPACE_HEROES, path)) return PUBLIC_WORKSPACE_HEROES[path as PublicWorkspacePath];
   if (path.startsWith("/platform/")) {
     const slug = path.slice("/platform/".length);
     if (Object.hasOwn(PLATFORM_PAGES, slug)) return PLATFORM_PAGES[slug as PlatformPageSlug].hero;

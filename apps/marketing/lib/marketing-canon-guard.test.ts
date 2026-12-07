@@ -89,7 +89,7 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
 
 describe("Canon Guard: the product route map (section 26.H + /product, /features)", () => {
   it("has the apex routes the app serves", () => {
-    expect(PRODUCT_ROUTES).toHaveLength(54 + Object.keys(REUSED_PUBLIC_PAGES).length);
+    expect(PRODUCT_ROUTES).toHaveLength(59 + Object.keys(REUSED_PUBLIC_PAGES).length);
     expect(new Set(PRODUCT_ROUTES).size).toBe(PRODUCT_ROUTES.length);
     for (const route of PRODUCT_ROUTES) {
       expect(isApexProductPath(route), `${route} must be a product route`).toBe(true);

@@ -7,11 +7,17 @@ import type { DemoCapture } from "@/lib/demo-capture-manifest";
 /** Product photography from the reviewed app capture inventory. */
 export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoCapture[] }) {
   const [selected, setSelected] = useState(0);
+  const [failedImages, setFailedImages] = useState<Record<string, true>>({});
   const uid = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const capture = captures[selected] ?? captures[0];
   if (!capture) return null;
   const mobile = capture.mobile?.status === "ready" ? capture.mobile : undefined;
+  const previewKey = `${capture.id}:preview`;
+  const fullViewKey = `${capture.id}:full`;
+  function markUnavailable(key: string) {
+    setFailedImages((previous) => ({ ...previous, [key]: true }));
+  }
 
   return (
     <div className="min-w-0 overflow-hidden rounded-xl bg-white text-left">
@@ -75,7 +81,9 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
         tabIndex={0}
         className="overflow-x-auto bg-[#f5f8fc] focus-visible:outline-2 focus-visible:outline-blue-600"
       >
-        <picture>
+        {failedImages[previewKey] ? (
+          <p className="p-5 text-sm text-foreground" role="status">The {capture.title} capture is unavailable. Its description is shown above.</p>
+        ) : <picture key={previewKey}>
           {mobile ? (
             <source
               media="(max-width: 639px)"
@@ -85,7 +93,6 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
             />
           ) : null}
           {/* Native picture preserves exact screenshot dimensions and genuine mobile sources. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={capture.desktop.src}
             width={capture.desktop.width}
@@ -93,8 +100,13 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
             alt={capture.alt}
             className={`block h-auto w-full ${mobile ? "" : "min-w-[800px]"}`}
             loading="eager"
+            ref={(image) => {
+              // The server-rendered capture can fail before React hydrates.
+              if (image?.complete && image.naturalWidth === 0) markUnavailable(previewKey);
+            }}
+            onError={() => markUnavailable(previewKey)}
           />
-        </picture>
+        </picture>}
       </div>
       <dialog
         ref={dialog}
@@ -117,15 +129,18 @@ export function WorkbenchCaptureGallery({ captures }: { captures: readonly DemoC
           </button>
         </div>
         <div className="overflow-x-auto">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          {failedImages[fullViewKey] ? (
+            <p className="p-5 text-sm text-foreground" role="status">The full-size {capture.title} capture is unavailable.</p>
+          ) : <img
+            key={fullViewKey}
             src={capture.desktop.src}
             width={capture.desktop.width}
             height={capture.desktop.height}
             alt={capture.alt}
             className="h-auto w-full min-w-[1000px]"
             loading="lazy"
-          />
+            onError={() => markUnavailable(fullViewKey)}
+          />}
         </div>
       </dialog>
     </div>
