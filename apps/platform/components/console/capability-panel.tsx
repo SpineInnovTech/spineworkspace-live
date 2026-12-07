@@ -17,12 +17,14 @@ import {
 export function CapabilityPanel({
   scope,
   mode = "capabilities",
+  initialSearch = "",
 }: {
   scope: string;
   mode?: "capabilities" | "assets" | "network";
+  initialSearch?: string;
 }) {
   const read = useConsoleEvidence<EcosystemEvidence>(scope, "ecosystem");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const evidence = read.error ? undefined : read.data;
   const routes =
     evidence?.routes.filter((route) =>

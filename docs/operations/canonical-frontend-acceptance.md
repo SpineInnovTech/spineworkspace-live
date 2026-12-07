@@ -4,7 +4,7 @@ PR [#909](https://github.com/SpineInnovTech/spineworkspace-live/pull/909), base 
 
 ## Public route parity
 
-The paths below are design requirements, not a claim that every destination has been implemented or verified. Keep working route aliases and authorized account handoffs.
+The 31 paths below were checked against the union consumed by `apps/marketing/siteMetadata.ts` (`publicCopy.ts` and `publicMoreCopy.ts`) at Make `1998bb799eabc522bd8d3ca6c8b7abdff0b69f44`. `/docs` is an additional ADR requirement, not one of the 31. The frame IDs in `src/marketing/routes.ts` are preview navigation, not the public route map. Keep working route aliases and authorized account handoffs.
 
 | Approved routes | Canonical owner or candidate | Remaining acceptance |
 | --- | --- | --- |
@@ -17,9 +17,11 @@ The paths below are design requirements, not a claim that every destination has 
 | `/marketplace` | Marketing public discovery using pinned publisher artifacts | Discovery only; no org-level install controls or Gateway read |
 | `/developers`, `/developers/mcp` | Marketing with existing API and MCP documentation links | External docs publication and independent SDK/MCP use not proven |
 | `/security`, `/pricing`, `/faq`, `/contact` | Existing Marketing routes | Copy, price claims, and honest form submission behavior |
-| `/about`, `/proof` | `/why`, `/demo`, `/insights` | Company attribution and clear separation of design and observed outcomes |
-| `/login`, `/signup` | Existing Web handoffs | Preserve scoped entry; do not connect interactive One Auth |
-| `/docs` (additional requirement) | Existing `apps/docs` publication | Confirm canonical destination and links |
+| `/about`, `/proof` | `/about` redirects to the company host; `/why`, `/demo`, `/insights` are existing product surfaces | No dedicated approved About or Proof body; separate design demonstrations from observed outcomes |
+| `/login`, `/signup` | Existing Marketing proxy issues 302 to Web handoffs | Preserve scoped entry; the handoff is not an authenticated journey and does not connect interactive One Auth in Marketing |
+| `/docs` (additional requirement) | Existing redirect to the configured docs site | Docs publication and external links still require verification |
+
+**Current browser evidence:** the Marketing Chromium run passed 17 tests. Nine approved pages returned 200, exposed a visible primary heading, and fit 390px and 1440px viewports: `/`, `/platform`, `/solutions`, `/developers`, `/developers/mcp`, `/security`, `/pricing`, `/faq`, and `/contact`. The existing site integration tests verified the apex CTA links, scoped Web handoff redirects, selected solution host entries, canonical metadata and sitemap. Those tests do not show artwork parity or verify every CTA on every route. Public Marketplace keeps its separate discovery milestone below. `/about`, `/login` and `/signup` currently hand off rather than render a dedicated body. Eighteen other approved paths still lack dedicated pages in this app.
 
 ## Design frames and owner paths
 
@@ -69,6 +71,14 @@ Route mappings are reuse targets, not runtime receipts. Do not publish operator 
 | Automation | Inspect actual run status, a failed run and observed output |
 | Observability | Correlate a run to a trace; expose unavailable or degraded evidence |
 | Administration | Verify membership and deny operator routes to an organization administrator |
+
+### Shell and context checkpoint
+
+- **Source:** Page search, active navigation, and contextual breadcrumbs use the existing server-filtered destination groups. Collapsed navigation picks an actual destination in the same group, rather than a potentially unavailable group root. Search remains page navigation, not a search of business records. The shell links the existing `/memory` board under Context and links from that board to existing Knowledge and Continuity; this does not add a Memory Queue or establish promotion/readback.
+- **Cross-module:** A declared route from a connection's existing owner read can open Capability Manager with that capability prefilled in the filter, where the server-filtered navigation allows access. Capability Manager still reads its own scoped activation evidence; the display filter is not sent to the owner and cannot create eligibility, activation, or execution evidence.
+- **Authority:** The active tenant, workspace, principal and profile still come from the verified Gateway session. The scope link opens the read-only One Access membership view. The existing tenant picker is part of credential exchange; this slice does not implement an in-session switch. Do not substitute a browser-selected tenant for Gateway verification. Activity is existing recorded evidence, not a notification inbox. Entitlement/capability filtering, owner-backed notifications, and an authenticated switch flow remain open.
+- **Runtime:** No authorized isolated organization/provider session was supplied or exercised. Local tests and browser fixtures cannot establish authorized owner readback, tenant switching, or Marketplace lifecycle. The source of truth for durable scope is the existing session and backend; dialog/sidebar state is transient in the browser.
+- **Verification:** Focused Platform tests passed for search keyboard/focus behavior, member-route breadcrumbs, session authority, the Integration → Capability handoff, and existing fixture-level memory and integration reads. The frontend pairing validator passed (27 operations), as did the backend/frontend sync contract check. The full Platform run was not green: it reported the missing `/capabilities/releases` destination, a stale sidebar style assertion, provisioned-catalog hash drift, a stale Operations Center coverage row, and an unresolved `@spineworkspace/context-contracts` import in the configuration owner fixture with the filtered install. The configured browser attempt stopped at the existing fixture session exchange with `401 credential_rejected`; it did not reach shell assertions. No fallback identity or auth bypass was used.
 
 ## Marketplace provenance and lifecycle
 

@@ -41,7 +41,7 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
   const lockedForMember = viewer.profile !== "admin";
   const activeGroup = !isControl ? activeConsoleGroup(pathname, groups) : null;
   const isOpenGroup = (group: NavGroup) => manual[group.id] ?? (activeGroup === group.id || group.defaultOpen);
-  const isDestinationActive = (group: NavGroup, route: string) => matchesConsoleRoute(pathname, route) && !group.destinations.some((other) => other.route.length > route.length && matchesConsoleRoute(pathname, other.route));
+  const isDestinationActive = (group: NavGroup, route: string) => activeGroup === group.id && matchesConsoleRoute(pathname, route) && !group.destinations.some((other) => other.route.length > route.length && matchesConsoleRoute(pathname, other.route));
   const scope = platformScopeLabel(viewer.tenantId, viewer.workspaceId);
   const workbenchUrl = process.env.NEXT_PUBLIC_WORKBENCH_URL || null;
   const operatorConsole = controlGroup?.id === "platform-console" ? controlGroup : null;
@@ -127,7 +127,9 @@ export function ConsoleSidebar({ viewer, groups, controlGroup, surface, isOpen, 
           if (compact) {
             const groupLocked = lockedForMember && group.destinations.every((destination) => destination.adminOnly);
             const label = groupLocked ? `${group.label} (organization owners and admins only)` : group.label;
-            return <Link key={group.id} href={group.route} title={label} aria-label={label} aria-current={active ? "page" : undefined} onClick={onClose}
+            const destination = group.destinations.find((item) => item.route === group.route) ?? group.destinations[0];
+            if (!destination) return null;
+            return <Link key={group.id} href={destination.route} title={label} aria-label={label} aria-current={active ? "location" : undefined} onClick={onClose}
               className={`${item} relative mb-0.5 justify-center px-0 ${active ? `${selected} ${marker}` : idle}`}>
               <Icon className="size-4" aria-hidden="true" />
               {groupLocked ? <Lock className="absolute bottom-1 right-2 size-2.5" aria-hidden="true" /> : null}

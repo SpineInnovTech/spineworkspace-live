@@ -3,17 +3,18 @@
 import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { NavGroup } from "@/lib/navigation-catalog";
+import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole, type NavGroup } from "@/lib/navigation-catalog";
 import { ConsoleHeader } from "./console-header";
-import type { ViewerFacts } from "./console-shell";
+import { ConsoleContextBar, type ViewerFacts } from "./console-shell";
 import { OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const { push, pathname } = vi.hoisted(() => ({ push: vi.fn(), pathname: vi.fn(() => "/") }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
-  usePathname: () => "/",
+  usePathname: pathname,
 }));
+vi.mock("./runtime-sync-pill", () => ({ RuntimeSyncPill: () => null }));
 vi.mock("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: "light", setTheme: () => undefined }),
 }));
@@ -47,6 +48,11 @@ let root: Root;
 let host: HTMLDivElement;
 
 beforeEach(() => {
+  pathname.mockReturnValue("/");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+  });
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -151,9 +157,8 @@ function renderHeader() {
 
 function commandOverlay() {
   const dialog = document.body.querySelector('[aria-label="Console search"]');
-  const overlay = dialog?.parentElement;
-  if (!overlay) throw new Error("page jump overlay missing");
-  return overlay;
+  if (!dialog) throw new Error("page jump overlay missing");
+  return dialog;
 }
 
 function typeQuery(value: string) {
@@ -215,4 +220,30 @@ it("says when no page matches", () => {
   });
   typeQuery("not-a-page");
   expect(document.body.textContent).toContain("No matching page.");
+});
+
+it("restores focus to the search trigger when the dialog is cancelled", () => {
+  renderHeader();
+  const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Go to a page (⌘K)"]')!;
+  act(() => trigger.click());
+  act(() => commandOverlay().dispatchEvent(new Event("cancel", { cancelable: true })));
+  expect(document.activeElement).toBe(trigger);
+  expect(document.body.querySelector('[aria-label="Console search"]')).toBeNull();
+});
+
+it("links Published Memory back to Context using the member navigation", () => {
+  pathname.mockReturnValue("/memory");
+  act(() => root.render(<ConsoleContextBar groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, "member")}
+    controlGroup={null} surface="customer-platform" environment="development" />));
+  expect(host.querySelector("[aria-current='page']")?.textContent).toBe("Published Memory");
+  expect(host.querySelector("a")?.getAttribute("href")).toBe("/context");
+});
+
+it("links to the permitted parent on nested routes without echoing the record ID", () => {
+  pathname.mockReturnValue("/integrate/connections/record-id");
+  act(() => root.render(<ConsoleContextBar groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, "member")}
+    controlGroup={null} surface="customer-platform" environment="development" />));
+  expect(host.querySelector("[aria-current='page']")?.textContent).toBe("Details");
+  expect(host.querySelector("a[href='/integrate']")?.textContent).toBe("Integration Manager");
+  expect(host.textContent).not.toContain("record-id");
 });

@@ -47,11 +47,11 @@ afterEach(async () => {
   container.remove();
   vi.unstubAllGlobals();
 });
-async function render(mode: "assets" | "capabilities" | "network" = "assets") {
+async function render(mode: "assets" | "capabilities" | "network" = "assets", initialSearch = "") {
   await act(async () =>
     root.render(
       <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-        <CapabilityPanel scope="fixture-scope" mode={mode} />
+        <CapabilityPanel scope="fixture-scope" mode={mode} initialSearch={initialSearch} />
       </SWRConfig>
     )
   );
@@ -101,6 +101,19 @@ it("retains a capability search empty state", async () => {
   await render("capabilities");
   await search("no match");
   expect(container.textContent).toContain("No capabilities match this search.");
+});
+it("applies the connection's capability as a local search, not as owner query input", async () => {
+  data.routes = [
+    ...data.routes,
+    { ...data.routes[0], capabilityId: "github.issue.read", provider: "github" },
+  ];
+  await render("capabilities", "hubspot.company.update");
+  expect(container.querySelector("input")?.value).toBe("hubspot.company.update");
+  expect(container.querySelector("article h3")?.textContent).toBe("hubspot.company.update");
+  expect(container.querySelectorAll("article")).toHaveLength(1);
+  expect(vi.mocked(fetch).mock.calls[0]?.[0]).not.toContain("hubspot.company.update");
+  await search("");
+  expect(container.querySelectorAll("article")).toHaveLength(2);
 });
 it.each(["capabilities", "network"] as const)(
   "links both %s continuation actions to the actual Twin home",

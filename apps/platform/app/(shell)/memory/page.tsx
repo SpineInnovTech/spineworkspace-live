@@ -19,6 +19,7 @@ export default function MemoryPage() {
         description="Published memory promotions and continuity state."
         drilldowns={[
           { href: "/context/knowledge", label: "Knowledge" },
+          { href: "/context/continuity", label: "Continuity checkpoints" },
           { href: "/adaptation", label: "Adaptation" },
         ]}
       />

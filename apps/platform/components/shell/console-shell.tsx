@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Banner, PlatformBadge } from "@spineworkspace/design-system/primitives";
@@ -98,15 +99,23 @@ export function ConsoleContextBar({ groups, controlGroup, surface, environment }
     .filter((destination) => matchesConsoleRoute(pathname, destination.route))
     .sort((a, b) => b.route.length - a.route.length)[0] ?? null;
   const area = isControl ? "Legacy Control Board" : "Platform";
+  const parent = !isControl && group?.destinations.find((destination) => destination.route === group.route);
+  const nested = page && pathname !== page.route;
   const production = environment === "production";
   return (
     <div className="relative z-10 flex min-h-12 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 shadow-sm backdrop-blur-md">
       <nav aria-label="Current location" className="min-w-0">
-        <ol className="flex min-w-0 items-center gap-2 text-xs">
-          <li className="truncate text-muted-foreground">{group && !isControl ? group.label : area}</li>
+        <ol className="flex min-w-0 items-center gap-2 text-sm">
+          <li className="truncate text-muted-foreground">
+            {parent && parent !== page ? <Link href={parent.route} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-ring">{group?.label}</Link> : group && !isControl ? group.label : area}
+          </li>
           {page ? <>
             <li aria-hidden="true"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
-            <li aria-current="page" className="truncate font-semibold">{page.label}</li>
+            <li aria-current={nested ? undefined : "page"} className="truncate font-semibold">{nested ? <Link href={page.route} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-ring">{page.label}</Link> : page.label}</li>
+            {nested ? <>
+              <li aria-hidden="true"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
+              <li aria-current="page" className="truncate">Details</li>
+            </> : null}
           </> : null}
         </ol>
       </nav>

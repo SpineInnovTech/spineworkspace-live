@@ -410,6 +410,16 @@ const BASE_NAV_GROUPS: NavGroup[] = [
         description: "Configure scoped memory recall and capture",
       },
       {
+        id: "memory",
+        label: "Published Memory",
+        route: "/memory",
+        roles: [],
+        surface: "customer-platform",
+        module: "memory-business-context",
+        binding: "bound",
+        description: "Published memory promotions, not pending Memory Queue items",
+      },
+      {
         id: "continuity",
         label: "Memory & Continuity",
         route: "/context/continuity",

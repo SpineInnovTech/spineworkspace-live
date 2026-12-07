@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Activity, Bot, ChevronDown, HelpCircle, Menu, Search, UserRound } from "lucide-react";
+import { Activity, Bot, ChevronDown, HelpCircle, Menu, Search, UserRound, X } from "lucide-react";
 import { CommandBar, LogoMark, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import type { NavGroup } from "@/lib/navigation-catalog";
@@ -35,6 +35,26 @@ export function ConsoleHeader({
   const [commandOpen, setCommandOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const userMenuButton = useRef<HTMLButtonElement>(null);
+  const searchDialog = useRef<HTMLDialogElement>(null);
+  const searchReturnFocus = useRef<HTMLElement | null>(null);
+
+  function openSearch(trigger = document.activeElement) {
+    searchReturnFocus.current = trigger instanceof HTMLElement ? trigger : null;
+    setCommandOpen(true);
+  }
+
+  useEffect(() => {
+    const dialog = searchDialog.current;
+    if (!commandOpen || !dialog) return;
+    dialog.showModal();
+    dialog.querySelector("input")?.focus();
+    return () => {
+      dialog.close();
+      const trigger = searchReturnFocus.current;
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [commandOpen]);
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -50,14 +70,14 @@ export function ConsoleHeader({
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCommandOpen((v) => !v);
-      }
-      if (e.key === "Escape") {
-        setCommandOpen(false);
-        setUserMenuOpen(false);
+        if (searchDialog.current?.open) setCommandOpen(false);
+        else openSearch();
       }
     };
-    const open = () => setCommandOpen(true);
+    const open = () => {
+      const toggle = document.getElementById("console-navigation-toggle");
+      openSearch(toggle?.getClientRects().length ? toggle : document.activeElement);
+    };
     document.addEventListener("keydown", handler);
     window.addEventListener(OPEN_PAGE_SEARCH_EVENT, open);
     return () => {
@@ -67,7 +87,7 @@ export function ConsoleHeader({
   }, []);
 
   const commands = useMemo<CommandItem[]>(() => {
-    const all = controlGroup ? [...groups, controlGroup] : groups;
+    const all = surface === "internal-control" ? (controlGroup ? [controlGroup] : []) : groups;
     return all.flatMap((group) =>
       group.destinations.map((dest) => ({
         id: `${group.id}:${dest.id}`,
@@ -80,7 +100,7 @@ export function ConsoleHeader({
         },
       }))
     );
-  }, [groups, controlGroup, router]);
+  }, [groups, controlGroup, router, surface]);
 
   const onShell = "text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]";
   const initials = viewer.userId.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase();
@@ -109,8 +129,8 @@ export function ConsoleHeader({
         <span className="flex size-6 shrink-0 items-center justify-center rounded bg-white ring-1 ring-slate-200" aria-hidden="true">
           <LogoMark size="sm" aria-label="" />
         </span>
-        <span className="text-sm font-semibold tracking-tight">SpineWorkspace</span>
-        <span className="text-slate-300" aria-hidden="true">/</span>
+        <span className="truncate text-sm font-semibold tracking-tight">SpineWorkspace</span>
+        <span className="hidden text-slate-300 sm:inline" aria-hidden="true">/</span>
         <span className="hidden truncate text-[13px] font-medium sm:block">
           {surface === "internal-control" ? "Control Board" : "Platform Console"}
         </span>
@@ -141,7 +161,8 @@ export function ConsoleHeader({
 
       <button
         type="button"
-        onClick={() => setCommandOpen(true)}
+        onClick={(event) => openSearch(event.currentTarget)}
+        aria-haspopup="dialog"
         aria-label="Go to a page (⌘K)"
         className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-md border border-slate-200 bg-slate-100 px-3 text-[13px] text-slate-500 hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] md:flex"
       >
@@ -152,28 +173,34 @@ export function ConsoleHeader({
 
       {commandOpen
         ? createPortal(
-            <div className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh]">
-              <button type="button" aria-label="Close search" className="absolute inset-0 bg-black/20" onClick={() => setCommandOpen(false)} />
-              <div
-                className="relative z-10 w-full max-w-lg overscroll-contain"
-                role="dialog"
-                aria-modal="true"
-                aria-label="Console search"
-              >
+            <dialog
+              ref={searchDialog}
+              aria-label="Console search"
+              className="fixed inset-x-0 top-[12vh] mx-auto max-h-[75dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover text-popover-foreground shadow-lg backdrop:bg-black/30"
+              onCancel={(event) => { event.preventDefault(); setCommandOpen(false); }}
+              onClick={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 px-3 py-1">
+                  <p className="text-sm font-medium">Search workspace pages</p>
+                  <button type="button" aria-label="Close search" className={`grid size-11 place-items-center rounded-md ${onShell}`} onClick={() => setCommandOpen(false)}>
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
                 <CommandBar items={commands} placeholder="Go to a page" emptyMessage="No matching page." />
               </div>
-            </div>,
+            </dialog>,
             document.body,
           )
         : null}
 
       <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-3">
-        <button type="button" onClick={() => setCommandOpen(true)} aria-label="Search" className={`flex size-8 items-center justify-center rounded-sm md:hidden ${onShell}`}>
+        <button type="button" onClick={(event) => openSearch(event.currentTarget)} aria-label="Search" aria-haspopup="dialog" className={`flex size-11 items-center justify-center rounded-sm md:hidden ${onShell}`}>
           <Search className="size-4" aria-hidden="true" />
         </button>
-        <Link href="/activity" aria-label="Activity" title="Activity" className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}>
+        {surface !== "internal-control" ? <Link href="/activity" aria-label="Activity" title="Activity" className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}>
           <Activity className="size-4" aria-hidden="true" />
-        </Link>
+        </Link> : null}
         {surface !== "internal-control" ? (
           <button
             type="button"
@@ -199,8 +226,14 @@ export function ConsoleHeader({
         >
           <HelpCircle className="size-4" aria-hidden="true" />
         </a>
-        <div ref={userMenuRef} className="relative">
+        <div ref={userMenuRef} className="relative" onKeyDown={(event) => {
+          if (event.key === "Escape" && userMenuOpen) {
+            setUserMenuOpen(false);
+            userMenuButton.current?.focus();
+          }
+        }}>
           <button
+            ref={userMenuButton}
             type="button"
             onClick={() => setUserMenuOpen((v) => !v)}
             aria-label="Account menu"

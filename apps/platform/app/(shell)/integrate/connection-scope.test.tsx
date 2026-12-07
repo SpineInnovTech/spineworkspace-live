@@ -5,7 +5,7 @@ import { boardScopeKey } from "@/lib/board-scope";
 import type { Viewer } from "@/lib/server/viewer";
 const { getViewer, captured } = vi.hoisted(() => ({
   getViewer: vi.fn(),
-  captured: { scope: "", reference: "" },
+  captured: { scope: "", reference: "", showCapabilityNavigation: false },
 }));
 vi.mock("@/lib/server/viewer", () => ({ getViewer }));
 vi.mock("@/lib/host-projections", () => ({ getHostRegistry: () => ({ hosts: {} }) }));
@@ -16,9 +16,10 @@ vi.mock("@/components/integration-manager/source-panel", () => ({
   },
 }));
 vi.mock("@/components/board/connection-detail", () => ({
-  ConnectionDetail: ({ scope, connectionId }: { scope: string; connectionId: string }) => {
+  ConnectionDetail: ({ scope, connectionId, showCapabilityNavigation }: { scope: string; connectionId: string; showCapabilityNavigation: boolean }) => {
     captured.scope = scope;
     captured.reference = connectionId;
+    captured.showCapabilityNavigation = showCapabilityNavigation;
     return createElement("div", null, "Connection owner read");
   },
 }));
@@ -37,6 +38,7 @@ beforeEach(() => {
   getViewer.mockResolvedValue(viewer);
   captured.scope = "";
   captured.reference = "";
+  captured.showCapabilityNavigation = false;
 });
 afterEach(() => vi.unstubAllEnvs());
 it.each(["development", "production"] as const)(
@@ -52,12 +54,14 @@ it.each(["development", "production"] as const)(
     ]);
   }
 );
-it("retains the connection reference while using the exact Board owner scope", async () => {
+it.each([["admin", true], ["member", false]] as const)("uses the verified %s scope and catalog visibility", async (profile, visible) => {
+  getViewer.mockResolvedValue({ ...viewer, profile });
   renderToStaticMarkup(
     await ConnectionPage({ params: Promise.resolve({ id: "connection-fixture" }) })
   );
   expect(captured.scope).toBe(boardScopeKey(viewer));
   expect(captured.reference).toBe("connection-fixture");
+  expect(captured.showCapabilityNavigation).toBe(visible);
 });
 it.each([
   HostsPage,
