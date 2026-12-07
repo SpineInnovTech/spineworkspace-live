@@ -184,4 +184,21 @@ describe("@spineworkspace/sdk public capability client", () => {
       credentials: "omit",
     });
   });
+
+  it("decodes the Gateway's published vendor JSON OpenAPI response without credentials", async () => {
+    const document = { openapi: "3.1.0", paths: { "/api/v1/platform": { get: { operationId: "platform_catalogue" } } } };
+    const getAccessToken = vi.fn(() => "unused");
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+      Response.json(document, { headers: { "Content-Type": "application/vnd.oai.openapi+json;version=3.1" } })
+    );
+    const client = createPlatformClient({ baseUrl: "https://gateway.spineworkspace.com", getAccessToken, fetch });
+
+    await expect(client.platform.openApi()).resolves.toEqual(document);
+    expect(getAccessToken).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledWith("https://gateway.spineworkspace.com/api/v1/platform/openapi.json", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+    });
+  });
 });

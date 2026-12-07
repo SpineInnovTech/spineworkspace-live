@@ -166,8 +166,10 @@ function normalizeBaseUrl(value: string): string {
 }
 
 async function readJson(response: Response): Promise<unknown> {
-  const contentType = response.headers.get("content-type") || "";
-  if (!contentType.includes("application/json")) return undefined;
+  const mediaType = response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  if (!mediaType || (mediaType !== "application/json" && !/^application\/[^/+\s]+\+json$/.test(mediaType))) {
+    return undefined;
+  }
   return response.json().catch(() => undefined);
 }
 
