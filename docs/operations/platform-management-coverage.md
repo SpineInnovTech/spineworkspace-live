@@ -22,7 +22,7 @@ does not name, so this is a coverage check, not a redesign.
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
 | Platform Overview | `/` (Overview) | bound |  |
-| Operations Center | `/operations/center` (Operations Center) | unsupported | needs operations.center — no aggregate read exists |
+| Operations Center | `/operations/center` (Operations Center) | contract | needs GET /api/v1/operations/services — runtime state, logs and metrics |
 | Service Health | `/operations/services` (Service Manager) | contract | inventory only; health stays unverified; needs operations.service.inventory — GET /api/v1/operations/services |
 | Activity Center | `/activity` (Activity) | bound |  |
 | Incidents | `/operations/incidents` (Incidents) | unsupported | needs operations.incidents — no incident store exists |

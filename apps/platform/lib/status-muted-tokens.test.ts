@@ -115,9 +115,9 @@ it("uses a link color that stays readable off a white card", () => {
   );
   expect(button).toContain('link: "text-link underline-offset-4 hover:underline"');
   expect(header).toContain("tracking-[0.16em] text-link");
-  // Selected navigation sits on the light card; the Twin toggle sits on the dark shell bar.
-  expect(navigation).toContain('const selected = "bg-primary/10 font-semibold text-link";');
-  expect(twin).toContain('twinOpen ? "bg-white/15 text-white"');
+  // Preserve the approved light selection fill on both the navigation and the active Twin toggle.
+  expect(navigation).toContain('const selected = "bg-[#EFF6FF] font-medium text-link";');
+  expect(twin).toContain('twinOpen ? "bg-[#EFF6FF] text-[#1D4ED8]"');
   expect(twin).not.toContain("text-primary");
   expect(integrations).toContain("bg-primary/10 text-xs font-semibold text-link");
   expect(integrations).toContain("bg-primary/10 text-lg font-semibold text-link");
