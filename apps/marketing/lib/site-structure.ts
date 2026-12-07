@@ -34,8 +34,10 @@ export const SITE_NAV: NavGroup[] = [
       { label: "MCP Marketplace and MCP Pool", href: "/platform/spine-network" },
       { label: "Capability Manager", href: "/platform/runtime#capabilities" },
       { label: "Activation Hub", href: "/platform/runtime#activation" },
-      { label: "Agentic Memory", href: "/platform/fabric#memory" },
-      { label: "Governance and Observability", href: "/security" },
+      { label: "Memory & Continuity", href: "/platform/memory-continuity" },
+      { label: "Intelligence & AI", href: "/platform/intelligence" },
+      { label: "Governance & Execution", href: "/platform/governance" },
+      { label: "Platform Operations", href: "/platform/operations" },
     ],
   },
   {

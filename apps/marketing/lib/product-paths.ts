@@ -12,6 +12,7 @@
  */
 import { SITE_LINKS } from "./site-links";
 import { SOLUTION_TOPIC_SLUGS } from "./public-solution-topics";
+import { PLATFORM_PAGE_SLUGS } from "./public-platform-pages";
 
 /** Company host resolved through the existing compiled public URL bindings. */
 export const COMPANY_SITE = SITE_LINKS.corporate;
@@ -32,6 +33,7 @@ export const PRODUCT_ROUTES = [
   "/features",
   "/how-it-works",
   "/platform",
+  ...PLATFORM_PAGE_SLUGS.map((slug) => `/platform/${slug}` as const),
   "/platform/fabric",
   "/platform/workbench",
   "/platform/twin",

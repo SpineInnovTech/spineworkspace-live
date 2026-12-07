@@ -1,6 +1,6 @@
 # Canonical frontend acceptance matrix
 
-PR [#909](https://github.com/SpineInnovTech/spineworkspace-live/pull/909), base `e36329e23`, branch `claude/great-ptolemy-0lp047`. Source design reference: Make version 29 (`1998bb799`), 31 public routes, 59 baseline screens plus Registry Retry. The accepted local Marketplace checkpoint `bfabfeb2f` and its documentation parent `101611334` were not recoverable from the new checkout or the available exports. This implementation and tracker are reconstructed from the prior implementation evidence; they do not restore those Git objects.
+PR [#909](https://github.com/SpineInnovTech/spineworkspace-live/pull/909), base `e36329e23`, branch `claude/great-ptolemy-0lp047`. The checked-in Make reference (version 29, `1998bb799`) maps 31 public routes and 59 baseline screens plus Registry Retry. The later supplied audit describes a broader 72-export map, 42 Platform destinations, 219 logical operations and 20 Fabric Store destinations. These counts are reported design evidence, not verified branch routes or Gateway bindings. The audit's extracted sandbox files were not available in the coding session; no hidden `canvas.fig` state or frame-pixel comparison is claimed.
 
 ## Public route parity
 
@@ -9,10 +9,10 @@ The 31 paths below were checked against the union consumed by `apps/marketing/si
 | Approved routes | Canonical owner or candidate | Remaining acceptance |
 | --- | --- | --- |
 | `/` | Marketing `UxPilotHome` with approved hero and shared `ProductFrame` | Remaining body and artwork parity |
-| `/platform` | Existing marketing route | Capability hierarchy and artwork |
+| `/platform` | Marketing overview with eight approved capability groups and a separate Operations entry | Approved artwork parity |
 | `/platform/integration`, `/platform/spine-fabric` | Marketing renders the existing `/connections` and `/platform/fabric` bodies at the approved paths, with canonical metadata pointing to those existing pages | Dedicated approved bodies and artwork still unverified |
-| `/platform/memory-continuity` | `/insights/continuity-handoff` is a reuse candidate | Approved path and content |
-| `/platform/intelligence`, `/platform/governance`, `/platform/operations` | `/platform/twin`, `/platform/runtime`, `/security` | Dedicated paths and governance/customer/operator boundaries |
+| `/platform/memory-continuity` | Dedicated Marketing page, linking to the existing continuity handoff scenario | Frame artwork and live checkpoint/promotion proof are separate |
+| `/platform/intelligence`, `/platform/governance`, `/platform/operations` | Dedicated Marketing pages with unique content, canonical metadata and customer/operator boundaries | Frame artwork and protected journeys are separate |
 | `/workspace` | Marketing renders the existing `/product` body, retaining its canonical metadata and auth handoffs | Approved body and artwork parity |
 | `/workspace/application-mode`, `/workspace/canvas-mode`, `/workspace/custom`, `/workspace/domains` | `/product`, `/platform/workbench`, `/domains` are reuse candidates | Four public paths and all domain doors |
 | `/solutions`, `/solutions/business-intelligence`, `/solutions/enterprise-integration`, `/solutions/enterprise-ai`, `/solutions/data-context`, `/solutions/business-automation`, `/solutions/continuity` | Marketing renders the technology/outcome directory and all six public topic pages, alongside the existing domain doors | Design-frame artwork parity and real contact submission are separate from route/browser acceptance |
@@ -21,7 +21,7 @@ The 31 paths below were checked against the union consumed by `apps/marketing/si
 | `/security`, `/pricing`, `/faq`, `/contact` | Existing Marketing routes | Copy, price claims, and honest form submission behavior |
 | `/about`, `/proof` | `/about` redirects to the company host; `/why`, `/demo`, `/insights` are existing product surfaces | No dedicated approved About or Proof body; separate design demonstrations from observed outcomes |
 | `/login`, `/signup` | Existing Marketing proxy issues 302 to Web handoffs | Preserve scoped entry; the handoff is not an authenticated journey and does not connect interactive One Auth in Marketing |
-| `/docs` (additional requirement) | Existing redirect to the configured docs site | Docs publication and external links still require verification |
+| `/docs` (additional requirement) | Existing redirect to the configured docs site | The target redirected an anonymous read to Mintlify sign-in; anonymous documentation access is not demonstrated |
 
 **Prior public browser checkpoint:** Twelve approved pages returned 200, exposed a visible primary heading, and fit 390px and 1440px viewports in a 21-test Chromium run: `/`, `/platform`, `/platform/integration`, `/platform/spine-fabric`, `/workspace`, `/solutions`, `/developers`, `/developers/mcp`, `/security`, `/pricing`, `/faq`, and `/contact`. The mobile drawer opened each of the three reused pages and closed after navigation. Site integration verified apex CTA links, scoped Web handoff redirects, selected solution host entries, canonical metadata and sitemap. These checks do not establish artwork parity or verify every CTA. Public Marketplace keeps its separate discovery milestone below. `/about`, `/login` and `/signup` hand off rather than render a dedicated body.
 
@@ -31,6 +31,36 @@ The 31 paths below were checked against the union consumed by `apps/marketing/si
 - **Operation and ownership:** Marketing owns these public, static editorial pages. No Gateway operation or identity is required. Canonical URLs, the sitemap and topic metadata are derived from the topic registry. The Solutions overview separates technology, outcomes and domain doors. Related links open existing Marketing destinations; Contact links select documented topics in the existing form. This does not prove form submission or provision a workspace.
 - **Verification:** Marketing typecheck, production build, targeted lint, and all 545 unit tests passed. Chromium passed 15 tests: all six topic pages rendered distinct headings and bodies, fit 390px, 768px and 1440px viewports, and opened their related pages. The directory preserved the featured domain doors and correctly preselected “Connections & hosts” on Contact. The existing integration browser checks also passed. Nine of the 31 approved public paths still lack a dedicated page body, excluding the three intentional handoff routes.
 - **Environment:** The checked-in `gateway-test` Worker route still names `gateway.test.spineworkspace.com`; its public Beacon returned HTTP 530 / Cloudflare 1016 again. This is consistent with an unresolved origin, not proof of which DNS or Worker binding is missing. No alternate host was guessed and no configuration was changed.
+
+### Public Platform design and implementation
+
+| Route / reference | Visitor purpose and interaction | Design and functional boundary |
+| --- | --- | --- |
+| `/platform` · `14231` | Explore the eight Platform capability groups; follow anchored Business Intelligence and Automation groups or the distinct Operations link | Existing overview art retained; capability directory redesigned using existing bento cards |
+| `/platform/memory-continuity` · Make copy; `25150`, `28101`, `25724` are related Workspace references | Compare personal, organizational and AI memory with continuity checkpoints; open the handoff scenario or Continuity contact route | Published memory is distinct from candidates, approval from promotion, and checkpoints from guaranteed resume |
+| `/platform/intelligence` · Make copy; related Twin reference `29206` | See how one role-aware Twin can prepare work; follow the Twin product page or MCP documentation entry | Role-based account example is illustrative, not runtime or customer evidence |
+| `/platform/governance` · Make copy; related Workspace reference `4732` | Navigate a numbered sequence from observation through verification; open the governed runtime or security overview | Explicitly separates approval, provider response and independent readback |
+| `/platform/operations` · Make copy; related customer references `30546`, `29754`, `19204` | Distinguish declared inventory, configuration, reachability, observed health and execution evidence; open the Workspace overview or deployment inquiry | No operational metric, internal operator link, or authority implied |
+
+All four dedicated pages render from `PlatformCapabilityPage` in `apps/marketing` and share the canonical product frame. Marketing owns the static copy; no BFF, SDK, Gateway, organization access, live data, mutation, or contact submission is needed or implied. Navigation and responsive acceptance apply to these public routes only. Four Workspace page bodies and `/proof` remain from the nine previously missing approved paths; the three existing handoffs are unchanged.
+
+- **Design evidence:** D3 with responsive, keyboard and metadata checks; loading, empty and access-denied states are not applicable to the static bodies. A full accessibility review and frame/artwork parity were not performed; no D5 claim.
+- **Functional evidence:** F2 public navigation. All 545 Marketing unit tests and 20 configured Chromium checks passed. The new checks cover each page at 390px, 768px and 1440px, keyboard activation of anchors, canonical/Open Graph URLs, related routes, and the eight-group directory. TypeScript, production build, targeted ESLint, the 27-operation pairing contract, pairing reference fixtures, and backend/frontend contract sync passed. The browser run was local; the only live evidence for this slice is public discovery and the docs handoff observation below.
+
+### Branch/export reconciliation
+
+- The clean canonical checkout matched remote `1ae8a212d56fd72a5f5150b59299ae53da77e494` before this slice. The canonical tree still contains Marketing, Platform, Web, Admin, Agentic Home, Docs and the legacy Fabric app. None were removed or repointed.
+- The public endpoint catalogue and OpenAPI both contained the same 137 IDs with matching methods and paths. The branch registry had 142 IDs. Method, path, audience, authentication and tenant scope matched for all 137 common IDs; no production-only operation was observed. The five branch-only entries below are **not advertised** in either production artifact, not evidence of their protected runtime behavior.
+
+| Branch-only operation | Canonical method and path | Checked-in SDK / frontend references |
+| --- | --- | --- |
+| `unified_registry_discover` | `POST /api/v1/registry/discover` | SDK `registry.discover`; Platform capability registry discovery |
+| `unified_registry_invoke` | `POST /api/v1/registry/{capabilityId}/invoke` | Platform calls the SDK `invoke` facade, which dispatches recognized IDs to specific operations rather than this generic HTTP route; no direct canonical frontend consumer found |
+| `workspace_approval_queue` | `GET /api/v1/govern/approvals` | SDK `governance.approvals.list` registry path; Platform approval and runtime consumers; legacy Agentic Home triage/runtime |
+| `onboarding_schema` | `GET /api/v1/onboarding/schema` | SDK `schema.adaptive.get`; Platform workspace-schema adapter and legacy Web onboarding/readiness |
+| `onboarding_schema_apply` | `POST /api/v1/onboarding/schema` | SDK `schema.adaptive.propagate`; legacy Web onboarding schema handler and Platform schema capability intent |
+
+- The checked-in test Gateway returned HTTP 530 again on public endpoint discovery. No infrastructure or protected operation was modified or exercised. The pinned Marketplace publisher catalogue was read again: 1,083 development, 1,082 Customer Zero and external, 13 domain packs, 60 domain skills, 47 domain workflows, and zero live in each profile. Nine reported passing proofs do not change that result. The pin was not changed.
 
 ## Design frames and owner paths
 

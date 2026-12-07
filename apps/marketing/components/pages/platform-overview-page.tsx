@@ -1,8 +1,10 @@
 import Link from "@/components/marketing-link";
 import {
   ArrowRight,
+  Blocks,
+  ChartNoAxesCombined,
+  History,
   Layers,
-  LayoutDashboard,
   Network,
   ShieldCheck,
   Sparkles,
@@ -17,40 +19,54 @@ import { ClaimNote } from "@/components/product-sections";
 
 const LAYERS = [
   {
-    name: "Fabric",
+    name: "Connectivity",
+    description: "Connect supported business systems and AI environments through integrations, APIs and MCP.",
+    href: "/platform/integration",
+    Icon: Network,
+  },
+  {
+    name: "Spine Fabric",
     description: "Connect permitted records into shared business context.",
-    href: "/platform/fabric",
+    href: "/platform/spine-fabric",
     Icon: Layers,
   },
   {
-    name: "Workbench",
-    description: "Bring the right evidence and next steps into view.",
-    href: "/platform/workbench",
-    Icon: LayoutDashboard,
+    id: "business-intelligence",
+    name: "Business Intelligence",
+    description: "Connect objectives and metrics to source evidence so teams can explain their business signals.",
+    href: "/solutions/business-intelligence",
+    Icon: ChartNoAxesCombined,
   },
   {
-    name: "Twin",
-    description: "Prepare summaries and proposals for people to review.",
-    href: "/platform/twin",
+    name: "Memory & Continuity",
+    description: "Carry authorized decisions, working context and commitments across handoffs.",
+    href: "/platform/memory-continuity",
+    Icon: History,
+  },
+  {
+    name: "AI Intelligence",
+    description: "Ground Twin and supported AI hosts in business context and available capabilities.",
+    href: "/platform/intelligence",
     Icon: Sparkles,
   },
   {
-    name: "Human review",
-    description: "Keep consequential decisions with the responsible person.",
-    href: "/security",
-    Icon: ShieldCheck,
-  },
-  {
-    name: "Runtime",
-    description: "Enforce authority and verify what actually happened.",
-    href: "/platform/runtime",
+    id: "automation",
+    name: "Automation & Orchestration",
+    description: "Connect events, schedules and workflows to reusable operational capabilities.",
+    href: "/solutions/business-automation",
     Icon: Workflow,
   },
   {
-    name: "Spine Network",
-    description: "Carry permitted context between compatible environments.",
-    href: "/platform/spine-network",
-    Icon: Network,
+    name: "Governance & Trust",
+    description: "Apply permissions and required approvals, and verify supported outcomes.",
+    href: "/platform/governance",
+    Icon: ShieldCheck,
+  },
+  {
+    name: "Developer & Extensibility",
+    description: "Build with platform APIs, SDKs, MCP and published capability contracts.",
+    href: "/developers",
+    Icon: Blocks,
   },
 ];
 
@@ -90,17 +106,18 @@ export function PlatformOverviewPage() {
       />
       <section id="platform-components" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1180px]">
-          <SectionIntro eyebrow="A place for every part" title="Designed to work together." />
+          <SectionIntro eyebrow="Spine Platform capabilities" title="Designed to work together." />
           <BentoGrid>
-            {LAYERS.map(({ name, description, href, Icon }) => (
+            {LAYERS.map(({ id, name, description, href, Icon }) => (
               <BentoCard
+                id={id}
                 key={name}
                 name={name}
                 description={description}
                 href={href}
                 cta={`Explore ${name}`}
                 Icon={Icon}
-                className="!border-[#e0e8f1] !shadow-none"
+                className="scroll-mt-24 !border-[#e0e8f1] !shadow-none"
               />
             ))}
           </BentoGrid>
@@ -111,6 +128,13 @@ export function PlatformOverviewPage() {
             <ShieldCheck size={16} />
             Explore security and access
             <ArrowRight size={14} />
+          </Link>
+          <Link
+            href="/platform/operations"
+            className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm text-primary sm:ml-6"
+          >
+            Explore Platform Operations
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </section>

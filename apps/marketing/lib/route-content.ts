@@ -15,6 +15,7 @@
 import { launchSolutionById, launchSolutionHref } from "./launch-solutions";
 import { REUSED_PUBLIC_PAGES } from "./product-paths";
 import { readSolutionTopic } from "./public-solution-topics";
+import { PLATFORM_PAGES, type PlatformPageSlug } from "./public-platform-pages";
 
 function launchDoorHref(
   id: Parameters<typeof launchSolutionById>[0],
@@ -595,6 +596,10 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
 };
 
 export function routeHero(path: string): RouteHero | null {
+  if (path.startsWith("/platform/")) {
+    const slug = path.slice("/platform/".length);
+    if (Object.hasOwn(PLATFORM_PAGES, slug)) return PLATFORM_PAGES[slug as PlatformPageSlug].hero;
+  }
   const topic = path.startsWith("/solutions/") ? readSolutionTopic(path.slice("/solutions/".length)) : undefined;
   if (topic) return {
     title: `${topic.name} — Spine Workspace`,
