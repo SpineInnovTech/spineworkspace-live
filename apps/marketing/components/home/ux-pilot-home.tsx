@@ -1,12 +1,6 @@
-import Link from "next/link";
-
-const nav = [
-  ["Product", "/product"],
-  ["Domains", "/solutions"],
-  ["How it works", "/how-it-works"],
-  ["Governance", "/security"],
-  ["Demo", "/demo"],
-];
+import Link from "@/components/marketing-link";
+import { ProductFrame } from "@/components/product-frame";
+import { APEX_HOME_COPY } from "@/lib/route-content";
 
 const features = [
   ["Contextual business memory", "Connected records, relationships, signals, and evidence from the systems you already run."],
@@ -20,30 +14,17 @@ const features = [
 /** Marketing homepage from the 1 Dec UX Pilot export. Example cards are illustrations, not customer records. */
 export function UxPilotHome() {
   return (
-    <div className="bg-[#F6F4EF] text-[#141414]">
-      <header className="sticky top-0 z-20 border-b border-black/5 bg-[#F6F4EF]/95">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
-          <Link href="/" className="text-sm font-semibold">SpineWorkspace</Link>
-          <nav className="hidden items-center gap-5 text-sm text-neutral-600 md:flex" aria-label="Marketing">
-            {nav.map(([label, href]) => (
-              <Link key={label} href={href} className="hover:text-black">{label}</Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-2 text-sm">
-            <Link href="/get-started" className="hidden rounded-full px-3 py-2 text-neutral-700 sm:inline">Activate Workspace</Link>
-            <Link href="/demo" className="rounded-full bg-[#2450F5] px-4 py-2 font-medium text-white">Book a Demo</Link>
-          </div>
-        </div>
-      </header>
+    <ProductFrame>
+      <div className="bg-[#F6F4EF] text-[#141414]">
 
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">SpineWorkspace</p>
-          <h1 className="mt-3 max-w-xl text-5xl font-semibold leading-[1.05] tracking-tight">Work from the context your business already has.</h1>
-          <p className="mt-4 max-w-lg text-base leading-7 text-neutral-600">Connected systems stay the systems of record. Spine keeps the shared context, the Twin prepares the next action, and a person decides.</p>
+          <p className="text-sm font-medium uppercase tracking-wide text-neutral-600">{APEX_HOME_COPY.company}</p>
+          <h1 className="mt-3 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{APEX_HOME_COPY.headline}</h1>
+          <p className="mt-4 max-w-lg text-base leading-7 text-neutral-600">{APEX_HOME_COPY.intro}</p>
           <div className="mt-6 flex flex-wrap gap-3 text-sm">
-            <Link href="/demo" className="rounded-full bg-[#2450F5] px-4 py-2.5 font-medium text-white">Book a Demo</Link>
-            <Link href="/product" className="rounded-full border border-black/10 bg-white px-4 py-2.5">Explore SpineWorkspace</Link>
+            <Link href="/platform" className="inline-flex min-h-11 items-center rounded-full bg-[#2450F5] px-4 font-medium text-white">Explore Spine Platform</Link>
+            <Link href="/product" className="inline-flex min-h-11 items-center rounded-full border border-black/10 bg-white px-4">Explore Spine Workspace</Link>
           </div>
         </div>
         <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
@@ -118,40 +99,7 @@ export function UxPilotHome() {
         </div>
       </section>
 
-      <footer className="bg-[#0E1320] text-sm text-neutral-300">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-4">
-          <div>
-            <p className="font-medium text-white">SpineWorkspace</p>
-            <p className="mt-2">Where humans and AI work together on business work using shared contextual business memory.</p>
-          </div>
-          <div>
-            <p className="text-white">Product</p>
-            <ul className="mt-2 space-y-1">
-              <li><Link href="/platform/fabric">Spine Fabric</Link></li>
-              <li><Link href="/platform/workbench">Workbench</Link></li>
-              <li><Link href="/platform/twin">Twin</Link></li>
-              <li><Link href="/security">Governance</Link></li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-white">Domains</p>
-            <ul className="mt-2 space-y-1">
-              <li><Link href="/solutions/account-success">Account Success</Link></li>
-              <li><Link href="/solutions/sales">Sales and RevOps</Link></li>
-              <li><Link href="/solutions/finance">Finance</Link></li>
-              <li><Link href="/platform">Platform</Link></li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-white">Get started</p>
-            <ul className="mt-2 space-y-1">
-              <li><Link href="/demo">Book a Demo</Link></li>
-              <li><Link href="/get-started">Activate Workspace</Link></li>
-              <li><Link href="/how-it-works">See a workflow</Link></li>
-            </ul>
-          </div>
-        </div>
-      </footer>
-    </div>
+      </div>
+    </ProductFrame>
   );
 }

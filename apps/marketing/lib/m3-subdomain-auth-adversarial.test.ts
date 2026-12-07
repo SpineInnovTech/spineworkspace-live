@@ -81,7 +81,8 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
       expect(content).toContain("<SolutionLinks />");
       const solutionLinks = readFileSync(path.resolve(__dirname, "../components/marketing/visual-sections.tsx"), "utf8");
       expect(solutionLinks).toContain('href="/solutions"');
-      expect(content).toContain('href: "/get-started"');
+      expect(content).toContain("<MarketingClose");
+      expect(solutionLinks).toContain('href="/get-started"');
     });
   });
 
@@ -420,7 +421,7 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
         expect(marketingRoutes).toContain(`${host}.spineworkspace.com`);
         expect(webRoutes).not.toContain(`${host}.spineworkspace.com`);
       }
-      expect(webRoutes.length).toBe(5);
+      expect(webRoutes.length).toBe(6);
       expect(platformRoutes).toEqual(["platform.spineworkspace.com"]);
 
       // Verify marketing contains apex and www
@@ -435,19 +436,20 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
         ).toContain(`${d}.spineworkspace.com`);
       }
 
-      // Verify Web retains exactly its five application hosts
+      // Verify Web retains its five application hosts and its domain Workbench host.
       const expectedWebHosts = [
         "app.spineworkspace.com",
         "onboarding.spineworkspace.com",
         "activation.spineworkspace.com",
         "marketplace.spineworkspace.com",
         "connector.spineworkspace.com",
+        "business-intelligence.spineworkspace.com",
       ];
       expect(webRoutes.sort()).toEqual(expectedWebHosts.sort());
 
       const allRoutes = [...marketingRoutes, ...webRoutes, ...platformRoutes];
-      expect(allRoutes).toHaveLength(28);
-      expect(new Set(allRoutes).size, "Every frontend host must have exactly one owner").toBe(28);
+      expect(allRoutes).toHaveLength(29);
+      expect(new Set(allRoutes).size, "Every frontend host must have exactly one owner").toBe(29);
     });
   });
 });

@@ -30,6 +30,9 @@ export const PRODUCT_ROUTES = [
   "/platform/runtime",
   "/platform/spine-network",
   "/connections",
+  "/marketplace",
+  "/developers",
+  "/developers/mcp",
   "/solutions",
   "/solutions/account-success",
   "/solutions/technical-account-success",
@@ -107,9 +110,7 @@ const RETIRED_EXACT: Record<string, string> = {
   // Connect → Connections; marketplace folded into Spine Network.
   "/connect/hosts": "/connections",
   "/connect/integrations": "/connections",
-  "/marketplace": "/platform/spine-network",
   // Resource routes dropped from the new map.
-  "/developers": "/platform/spine-network",
   "/use-cases": "/solutions",
   "/story": "/why",
   // Retired solution slugs → closest canonical destination or overview.

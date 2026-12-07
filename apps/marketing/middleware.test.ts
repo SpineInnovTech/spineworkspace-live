@@ -56,7 +56,6 @@ describe("marketing middleware — refined content-master route estate", () => {
       ["/product/network-mcp", "https://spineworkspace.com/platform/spine-network"],
       ["/connect/hosts", "https://spineworkspace.com/connections"],
       ["/use-cases", "https://spineworkspace.com/solutions"],
-      ["/developers", "https://spineworkspace.com/platform/spine-network"],
       ["/story", "https://spineworkspace.com/why"],
       ["/solutions/revenue", "https://spineworkspace.com/solutions/sales"],
     ];
@@ -67,10 +66,16 @@ describe("marketing middleware — refined content-master route estate", () => {
     }
   });
 
-  it.each(["spineworkspace.com", "www.spineworkspace.com"])("sends %s marketplace entry to the canonical app", (host) => {
+  it.each(["/developers", "/developers/mcp"])("serves public developer entry %s without redirecting", (path) => {
+    const response = middleware(requestFor("spineworkspace.com", path));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it.each(["spineworkspace.com", "www.spineworkspace.com"])("serves %s public Marketplace without following return hints", (host) => {
     const response = middleware(requestFor(host, "/marketplace?returnTo=https://evil.example"));
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("https://app.spineworkspace.com/marketplace");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
   });
 
   it.each(["spineworkspace.com", "www.spineworkspace.com"])("uses validated forwarded %s for marketplace entry on Vercel", (host) => {
@@ -78,8 +83,8 @@ describe("marketing middleware — refined content-master route estate", () => {
     const response = middleware(new NextRequest("http://localhost:33845/marketplace", {
       headers: { host: "localhost:33845", "x-forwarded-host": host, "x-forwarded-proto": "https" },
     }));
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("https://app.spineworkspace.com/marketplace");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
   });
 
   it("does not use a forged marketplace forwarding host", () => {

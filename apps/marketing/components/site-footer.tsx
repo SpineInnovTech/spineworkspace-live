@@ -17,7 +17,7 @@ export function SiteFooter({ domainDoor = false }: { domainDoor?: boolean }) {
     return (
       <ul className={solutions ? "grid grid-cols-2 items-start gap-x-6" : "space-y-0.5"}>
         {items.map((link) => (
-          <li key={link.href}>
+          <li key={`${link.label}:${link.href}`}>
             {link.href.startsWith("http") ? (
               <a href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                 {link.label}

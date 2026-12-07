@@ -19,18 +19,17 @@ export type NavGroup = { label: string; href?: string; children?: NavChild[] };
 
 /**
  * Primary header nav (section 00 header table).
- * Product · Platform · Solutions · Integrations · Resources · Pricing.
- * Product / Platform / Solutions carry menus.
+ * Platform · Workspace · Solutions · Marketplace · Developers · Resources · Pricing.
  */
 export const SITE_NAV: NavGroup[] = [
   {
     label: "Platform",
     href: "/platform",
     children: [
-      { label: "Spine Intelligence Platform", href: "/platform" },
+      { label: "Spine Platform", href: "/platform" },
       { label: "Spine Fabric", href: "/platform/fabric" },
       { label: "Integration Manager", href: "/connections" },
-      { label: "Connector Marketplace", href: "/connections#catalog" },
+      { label: "Connector Marketplace", href: "/marketplace" },
       { label: "Plugin / App Marketplace", href: "/platform/spine-network#marketplace" },
       { label: "MCP Marketplace and MCP Pool", href: "/platform/spine-network" },
       { label: "Capability Manager", href: "/platform/runtime#capabilities" },
@@ -40,7 +39,7 @@ export const SITE_NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Workbenches",
+    label: "Workspace",
     href: "/product",
     children: [
       { label: "Human Workbench", href: "/platform/workbench" },
@@ -56,7 +55,8 @@ export const SITE_NAV: NavGroup[] = [
     href: "/solutions",
     children: SOLUTION_NAV_CHILDREN,
   },
-  { label: "Integrations", href: "/connections" },
+  { label: "Marketplace", href: "/marketplace" },
+  { label: "Developers", href: "/developers" },
   {
     label: "Resources",
     href: "/insights",
@@ -65,6 +65,7 @@ export const SITE_NAV: NavGroup[] = [
       { label: "Insights", href: "/insights" },
       { label: "Security", href: "/security" },
       { label: "How it works", href: "/how-it-works" },
+      { label: "Book a demo", href: "/demo" },
     ],
   },
   { label: "Pricing", href: "/pricing" },
@@ -77,9 +78,10 @@ export const SOLUTIONS_MENU_SUPPORTING =
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [
   { label: "Platform", href: "/platform" },
-  { label: "Workbenches", href: "/product" },
+  { label: "Workspace", href: "/product" },
   { label: "Solutions", href: "/solutions" },
-  { label: "Integrations", href: "/connections" },
+  { label: "Marketplace", href: "/marketplace" },
+  { label: "Developers", href: "/developers" },
   { label: "Resources", href: "/insights" },
   { label: "Pricing", href: "/pricing" },
 ];

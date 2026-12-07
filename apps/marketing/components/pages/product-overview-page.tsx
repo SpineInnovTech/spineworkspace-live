@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, GitBranch, Layers, ShieldCheck, Sparkles, Use
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { HomeHeroPreview } from "@/components/home/home-hero-preview";
-import { MarketingClose, SectionIntro } from "@/components/marketing/visual-sections";
+import { MarketingClose, SectionIntro, SolutionLinks } from "@/components/marketing/visual-sections";
 import { ClaimNote } from "@/components/product-sections";
 import Link from "@/components/marketing-link";
 
@@ -235,6 +235,7 @@ export function ProductOverviewPage() {
         </div>
       </section>
 
+      <SolutionLinks />
       <MarketingClose title="Replace nothing. Juggle nothing. Decide faster." />
       <ClaimNote />
     </ProductFrame>

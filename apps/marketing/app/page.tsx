@@ -6,7 +6,7 @@ import { LensAuthDoor } from "@/components/lens-auth-door";
 import { marketingFontClassName } from "./fonts";
 import { domainDoorContent } from "@/lib/domain-door-content";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
-import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import { APEX_HOME_COPY } from "@/lib/route-content";
 import { getLensFromHost, lensDoorHost } from "@/lib/workspace-lenses";
 import { marketingRequestHost } from "@/lib/public-request-origin";
 
@@ -48,12 +48,12 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: "SpineWorkspace — Humans Govern. AI Helps.",
-    description: MARKETING_POSITIONING.summary,
+    title: APEX_HOME_COPY.title,
+    description: APEX_HOME_COPY.intro,
     alternates: { canonical: "/" },
     openGraph: {
-      title: MARKETING_POSITIONING.social.title,
-      description: MARKETING_POSITIONING.social.description,
+      title: APEX_HOME_COPY.title,
+      description: APEX_HOME_COPY.intro,
       url: "/",
     },
   };

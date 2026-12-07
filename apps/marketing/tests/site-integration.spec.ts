@@ -9,7 +9,7 @@ test("corporate referral, apex auth redirects, and solution discovery remain cle
 
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const isMobile = width < 1024;
+    const isMobile = width < 1280;
     if (isMobile) {
       await page.getByTestId("mobile-nav-toggle").click();
     }

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("diagnose header and layout alignment", async ({ page }) => {
-  for (const width of [1024, 1200, 1440]) {
+  for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
@@ -33,25 +33,29 @@ test("diagnose header and layout alignment", async ({ page }) => {
         };
       }),
     );
-    expect(items.length).toBe(5);
+    expect(items.map((item) => item.text)).toEqual([
+      "Platform", "Workspace", "Solutions", "Marketplace", "Developers", "Resources", "Pricing",
+    ]);
 
     // Open each dropdown and check dropdown panel bounds inside viewport
     const triggers = primaryNav.locator("button[aria-haspopup='true']");
     const count = await triggers.count();
-    expect(count).toBe(3);
+    expect(count).toBe(4);
     for (let i = 0; i < count; i++) {
       const trigger = triggers.nth(i);
-      await trigger.click();
+      await trigger.press("Enter");
       const panel = page.getByTestId("mega-panel");
       await expect(panel).toBeVisible();
       const panelBox = await panel.boundingBox();
       expect(panelBox).not.toBeNull();
       expect(panelBox!.x).toBeGreaterThanOrEqual(0);
       expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(width + 1);
-      await trigger.click(); // close
+      await trigger.press("Escape");
     }
 
     // Verify header items do not overflow bar-inner
+    expect(logo!.x + logo!.width).toBeLessThanOrEqual(navLinks!.x);
+    expect(navLinks!.x + navLinks!.width).toBeLessThanOrEqual(actions!.x);
     expect((actions?.x ?? 0) + (actions?.width ?? 0)).toBeLessThanOrEqual(
       (barInner?.x ?? 0) + (barInner?.width ?? 0) + 1,
     );
@@ -94,5 +98,24 @@ test("diagnose header and layout alignment", async ({ page }) => {
   }
 
   // Verify single H1 on page
-  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connect your business. Unlock its intelligence.");
+});
+
+test("mobile public navigation reaches Marketplace without exposing operator routes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const menu = page.getByTestId("mobile-nav-toggle");
+  for (const width of [1024, 1200, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(menu).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await menu.click();
+  const nav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(nav.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /\/login$/);
+  await expect(nav.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute("href", "/get-started");
+  await expect(nav.getByRole("link", { name: /operator|control board|deployments|secrets/i })).toHaveCount(0);
+  await nav.getByRole("link", { name: "Marketplace", exact: true }).click();
+  await expect(page).toHaveURL(/\/marketplace$/);
+  await expect(nav).toHaveCount(0);
 });

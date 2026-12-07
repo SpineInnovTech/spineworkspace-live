@@ -7,3 +7,9 @@ export function isVercelPreview(): boolean {
 export function marketingPathname(pathname: string): string {
   return isVercelPreview() ? pathname.replace(/^\/_marketing(?=\/|$)/, "") || "/" : pathname;
 }
+
+/** These public paths overlap with a different app in the existing preview router. */
+export function marketingPreviewHref(href: string): string {
+  return isVercelPreview() && /^\/(?:platform|marketplace)(?:[/?#]|$)/.test(href)
+    ? `/_marketing${href}` : href;
+}

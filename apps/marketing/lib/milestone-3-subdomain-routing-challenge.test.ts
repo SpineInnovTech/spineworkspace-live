@@ -43,7 +43,7 @@ import {
   lensSignInUrl,
   lensSignUpUrl,
 } from "./workspace-lenses";
-import { MARKETING_POSITIONING } from "./marketing-positioning";
+import { APEX_HOME_COPY } from "./route-content";
 import { SiteHeader, type SiteHeaderProps } from "../components/site-header";
 import { ProductOverviewPage } from "../components/pages/product-overview-page";
 
@@ -82,12 +82,13 @@ const EXPECTED_13_CANONICAL_DOMAINS = [
 
 const EXPECTED_3_COMPATIBILITY_ALIASES = ["businessops", "ops", "personal"] as const;
 
-const EXPECTED_5_WEB_ROUTES = [
+const EXPECTED_WEB_ROUTES = [
   "app.spineworkspace.com",
   "onboarding.spineworkspace.com",
   "activation.spineworkspace.com",
   "marketplace.spineworkspace.com",
   "connector.spineworkspace.com",
+  "business-intelligence.spineworkspace.com",
 ] as const;
 
 describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-Only Auth", () => {
@@ -157,31 +158,31 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       }
     });
 
-    it("apps/web/wrangler.jsonc configures exactly 5 common web routes in env.prod", () => {
-      expect(webRoutes).toHaveLength(5);
+    it("apps/web/wrangler.jsonc preserves the application and Workbench hosts in env.prod", () => {
+      expect(webRoutes).toHaveLength(EXPECTED_WEB_ROUTES.length);
       const patterns = webRoutes.map((r) => r.pattern);
-      expect(new Set(patterns).size).toBe(5);
+      expect(new Set(patterns).size).toBe(EXPECTED_WEB_ROUTES.length);
       for (const route of webRoutes) {
         expect(
           route.custom_domain,
           `Web route ${route.pattern} must have custom_domain: true`
         ).toBe(true);
       }
-      for (const expected of EXPECTED_5_WEB_ROUTES) {
+      for (const expected of EXPECTED_WEB_ROUTES) {
         expect(patterns).toContain(expected);
       }
     });
 
-    it("preserves all 28 hosts across three workers with exclusive Platform ownership", () => {
+    it("preserves all 29 hosts across three workers with exclusive Platform ownership", () => {
       expect(platformRoutes).toEqual([
         { pattern: "platform.spineworkspace.com", custom_domain: true },
       ]);
       const patterns = [...marketingRoutes, ...webRoutes, ...platformRoutes].map(
         (route) => route.pattern
       );
-      // 22 marketing hosts (18 doors + 4 solution composition hosts), 5 web hosts, 1 platform host.
-      expect(patterns).toHaveLength(28);
-      expect(new Set(patterns).size, "Every frontend host must have exactly one owner").toBe(28);
+      // 22 marketing hosts, 6 web hosts, 1 platform host.
+      expect(patterns).toHaveLength(29);
+      expect(new Set(patterns).size, "Every frontend host must have exactly one owner").toBe(29);
       expect(webRoutes.map((route) => route.pattern)).not.toContain("platform.spineworkspace.com");
       expect(marketingRoutes.map((route) => route.pattern)).not.toContain(
         "platform.spineworkspace.com"
@@ -265,11 +266,11 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
         mockedHost = host;
         const meta = await generateMetadata();
 
-        expect(meta.title).toBe("SpineWorkspace — Humans Govern. AI Helps.");
-        expect(meta.description).toBe(MARKETING_POSITIONING.summary);
+        expect(meta.title).toBe("Spine InnovTech — Spine Platform and Spine Workspace");
+        expect(meta.description).toBe(APEX_HOME_COPY.intro);
         expect(meta.alternates?.canonical).toBe("/");
-        expect(meta.openGraph?.title).toBe(MARKETING_POSITIONING.social.title);
-        expect(meta.openGraph?.description).toBe(MARKETING_POSITIONING.social.description);
+        expect(meta.openGraph?.title).toBe(APEX_HOME_COPY.title);
+        expect(meta.openGraph?.description).toBe(APEX_HOME_COPY.intro);
         expect(meta.openGraph?.url).toBe("/");
       }
     });
@@ -290,8 +291,8 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
         mockedHost = host;
         const meta = await generateMetadata();
 
-        expect(meta.title).toBe("SpineWorkspace — Humans Govern. AI Helps.");
-        expect(meta.description).toBe(MARKETING_POSITIONING.summary);
+        expect(meta.title).toBe(APEX_HOME_COPY.title);
+        expect(meta.description).toBe(APEX_HOME_COPY.intro);
         expect(meta.alternates?.canonical).toBe("/");
       }
     });
@@ -462,12 +463,12 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(html).toContain("Get started");
       expect(html).toContain('href="/get-started"');
       expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
-      expect(html).toContain("Sign in");
+      expect(html).toContain("Log in");
 
-      // The apex navigation uses the requested Sign in label and still omits generic signup.
-      const hasGenericSignIn = />\s*Sign in\s*</i.test(html);
+      // The apex navigation uses the requested Log in label and still omits generic signup.
+      const hasGenericSignIn = />\s*Log in\s*</i.test(html);
       const hasGenericSignUp = />\s*Sign up\s*</i.test(html);
-      expect(hasGenericSignIn, "Apex SiteHeader must render the requested 'Sign in' link").toBe(
+      expect(hasGenericSignIn, "Apex SiteHeader must render the requested 'Log in' link").toBe(
         true
       );
       expect(hasGenericSignUp, "Apex SiteHeader must not render generic 'Sign up' link").toBe(

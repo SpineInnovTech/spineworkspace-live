@@ -38,7 +38,41 @@ export type RouteHero = {
   noindex?: boolean;
 };
 
+export const APEX_HOME_COPY = {
+  company: "Spine InnovTech",
+  title: "Spine InnovTech — Spine Platform and Spine Workspace",
+  headline: "Connect your business. Unlock its intelligence.",
+  intro: "Bring your applications, data, knowledge, and AI together. Turn disconnected information into trusted business context, meaningful intelligence, and accountable action.",
+} as const;
+
 export const ROUTE_HERO: Record<string, RouteHero> = {
+  "/marketplace": {
+    title: "Marketplace — Spine Platform",
+    description: "Find reusable integrations, intelligence capabilities, business application components, and templates designed for Spine Platform.",
+    eyebrow: "SPINE MARKETPLACE",
+    heading: "Discover capabilities. Compose solutions. Extend Spine.",
+    intro: ["Find reusable integrations, intelligence capabilities, business application components, and templates designed for Spine Platform."],
+    primary: { label: "Explore Marketplace", href: "#catalogue" },
+    secondary: { label: "Become a Publisher", href: "/contact?topic=Partnership" },
+  },
+  "/developers": {
+    title: "Developer Platform — Spine Platform",
+    description: "Use Spine Platform as your integration, contextual data, memory, intelligence, and governed capability infrastructure.",
+    eyebrow: "DEVELOPER PLATFORM",
+    heading: "Build intelligent applications without rebuilding the foundation.",
+    intro: ["Use Spine Platform as your integration, contextual data, memory, intelligence, and governed capability infrastructure. Your frontend. Your business logic. One shared intelligence foundation."],
+    primary: { label: "Explore APIs & SDKs", href: "#interfaces" },
+    secondary: { label: "Explore Developer Documentation", href: "#documentation" },
+  },
+  "/developers/mcp": {
+    title: "Spine Network MCP — Spine Platform",
+    description: "Extend authorized context, business capabilities, and continuity into supported external AI environments.",
+    eyebrow: "SPINE NETWORK MCP",
+    heading: "Bring business context to the AI environments you already use.",
+    intro: ["Spine Network MCP extends authorized context, business capabilities, and continuity into supported external AI environments. Work in your preferred host while Spine Platform provides relevant context and governance."],
+    primary: { label: "Explore MCP Documentation", href: "#documentation" },
+    secondary: { label: "Explore Supported Connections", href: "/connections" },
+  },
   "/product": {
     title: "Product — SpineWorkspace",
     description:

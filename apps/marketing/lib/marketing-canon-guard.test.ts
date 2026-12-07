@@ -19,7 +19,8 @@ const headerSource = readFileSync(
  * brand, frame, homepage and 28-route map so they cannot silently drift.
  */
 describe("Canon Guard: brand and frame", () => {
-  it("renders the brand as one word in the header", () => {
+  it("uses the public Spine Workspace label and preserves the canonical product identity", () => {
+    expect(headerSource).toContain('Spine <span');
     expect(headerSource).toContain("{MARKETING_POSITIONING.brand}");
     expect(MARKETING_POSITIONING.brand).toBe("SpineWorkspace");
   });
@@ -35,10 +36,11 @@ describe("Canon Guard: brand and frame", () => {
 
   it("locks the section-00 header nav labels and destinations", () => {
     const byLabel = Object.fromEntries(SITE_NAV.map((g) => [g.label, g.href]));
-    expect(byLabel["Workbenches"]).toBe("/product");
+    expect(byLabel["Workspace"]).toBe("/product");
     expect(byLabel["Platform"]).toBe("/platform");
     expect(byLabel["Solutions"]).toBe("/solutions");
-    expect(byLabel["Integrations"]).toBe("/connections");
+    expect(byLabel["Marketplace"]).toBe("/marketplace");
+    expect(byLabel["Developers"]).toBe("/developers");
     expect(byLabel["Resources"]).toBe("/insights");
     expect(byLabel["Pricing"]).toBe("/pricing");
   });
@@ -87,7 +89,7 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
 
 describe("Canon Guard: the product route map (section 26.H + /product, /features)", () => {
   it("has the apex routes the app serves", () => {
-    expect(PRODUCT_ROUTES).toHaveLength(41);
+    expect(PRODUCT_ROUTES).toHaveLength(44);
     for (const route of PRODUCT_ROUTES) {
       expect(isApexProductPath(route), `${route} must be a product route`).toBe(true);
     }
@@ -127,7 +129,8 @@ describe("Canon Guard: the product route map (section 26.H + /product, /features
     expect(isApexProductPath("/features")).toBe(true);
     expect(retiredRouteRedirect("/product/network-mcp")).toBe("/platform/spine-network");
     expect(retiredRouteRedirect("/connect/hosts")).toBe("/connections");
-    expect(retiredRouteRedirect("/marketplace")).toBe("/platform/spine-network");
+    expect(retiredRouteRedirect("/marketplace")).toBeNull();
+    expect(isApexProductPath("/marketplace")).toBe(true);
     expect(retiredRouteRedirect("/story")).toBe("/why");
   });
 

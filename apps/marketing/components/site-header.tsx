@@ -24,7 +24,7 @@ import { marketingPathname } from "@/lib/vercel-preview";
 
 function isGroupCurrent(pathname: string, group: NavGroup): boolean {
   if (group.href && group.href.startsWith("http")) return false;
-  if (group.label === "Product") {
+  if (group.label === "Workspace") {
     return (
       pathname === "/product" ||
       pathname === "/features" ||
@@ -149,7 +149,10 @@ export function SiteHeader({
         className="sticky top-0 z-50 w-full border-b border-[#D6E8F8] bg-white/90 backdrop-blur-md transition-colors"
         onMouseLeave={handleLeave}
       >
-        <div className="mx-auto grid h-16 md:h-20 max-w-[1280px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:gap-3 lg:px-8">
+        <div className={cn(
+          "mx-auto grid h-16 md:h-20 max-w-[1280px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6",
+          isLens ? "lg:grid-cols-[1fr_auto_1fr] lg:gap-3 lg:px-8" : "xl:grid-cols-[1fr_auto_1fr] xl:gap-2 xl:px-8"
+        )}>
           <Link
             href={isLens ? apexMarketingUrl("/") : "/"}
             className="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]"
@@ -160,7 +163,7 @@ export function SiteHeader({
               className="text-[18px] sm:text-[20px] font-bold tracking-tight text-[#082B5E]"
               translate="no"
             >
-              Spine<span className="text-[#0055B8]">Workspace</span>
+              Spine <span className="text-[#0055B8]">Workspace</span>
             </span>
           </Link>
 
@@ -196,7 +199,7 @@ export function SiteHeader({
             </nav>
           ) : (
             <nav
-              className="relative hidden lg:flex items-center justify-center gap-0 xl:gap-1 whitespace-nowrap"
+              className="relative hidden xl:flex items-center justify-center gap-1 whitespace-nowrap"
               aria-label="Primary"
             >
               {SITE_NAV.map((group) => {
@@ -213,7 +216,7 @@ export function SiteHeader({
                     <a
                       key={group.label}
                       className={cn(
-                        "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                        "inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
                         active ? "bg-[#EBF7FF] font-semibold text-[#0055B8]" : "text-[#4E607A]"
                       )}
                       href={group.href}
@@ -224,7 +227,7 @@ export function SiteHeader({
                     <Link
                       key={group.label}
                       className={cn(
-                        "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                        "inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
                         active ? "bg-[#EBF7FF] font-semibold text-[#0055B8]" : "text-[#4E607A]"
                       )}
                       href={group.href}
@@ -249,7 +252,7 @@ export function SiteHeader({
                       }}
                       type="button"
                       className={cn(
-                        "inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006FE8]",
+                        "inline-flex h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006FE8]",
                         isOpen || active
                           ? "bg-[#EBF7FF] font-semibold text-[#082B5E]"
                           : "text-[#4E607A]"
@@ -276,7 +279,9 @@ export function SiteHeader({
                           "ws-mega-panel absolute top-full z-50 pt-2 whitespace-normal",
                           isWideMenu
                             ? "left-1/2 w-[min(680px,calc(100vw-32px))] -translate-x-1/2"
-                            : "left-0 w-[min(360px,calc(100vw-32px))]"
+                            : group.label === "Resources"
+                              ? "right-0 w-[min(360px,calc(100vw-32px))]"
+                              : "left-0 w-[min(360px,calc(100vw-32px))]"
                         )}
                         role="region"
                         aria-label={`${group.label} navigation`}
@@ -340,7 +345,7 @@ export function SiteHeader({
           )}
 
           <div
-            className="ws-bar-actions hidden lg:flex items-center justify-self-end gap-2 whitespace-nowrap"
+            className={cn("ws-bar-actions hidden items-center justify-self-end gap-2 whitespace-nowrap", isLens ? "lg:flex" : "xl:flex")}
             data-testid="header-actions"
           >
             {isLens ? (
@@ -365,14 +370,8 @@ export function SiteHeader({
                   className="text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
                   href={`${SITE_LINKS.app}/login`}
                 >
-                  Sign in
+                  Log in
                 </a>
-                <Link
-                  className="inline-flex items-center px-3 py-2 text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8]"
-                  href="/demo"
-                >
-                  Book a Demo
-                </Link>
                 <Link
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-4 py-2 text-[14px] font-semibold text-white shadow-[0_4px_14px_rgba(0,111,232,0.25)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
                   href="/get-started"
@@ -384,10 +383,10 @@ export function SiteHeader({
             )}
           </div>
 
-          <div className="lg:hidden flex items-center">
+          <div className={cn("flex items-center", isLens ? "lg:hidden" : "xl:hidden")}>
             <button
               type="button"
-              className="ws-menu-trigger inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]"
+              className="ws-menu-trigger inline-flex size-11 items-center justify-center rounded-lg border border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]"
               aria-label={mobileOpen ? A11Y_LABELS.closeNav : A11Y_LABELS.openNav}
               aria-expanded={mobileOpen}
               ref={mobileTrigger}
@@ -404,7 +403,7 @@ export function SiteHeader({
           <nav
             aria-label="Mobile navigation"
             data-testid="mobile-nav"
-            className="lg:hidden max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[#D6E8F8] bg-white px-4 py-6 shadow-xl"
+            className={cn("max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[#D6E8F8] bg-white px-4 py-6 shadow-xl", isLens ? "lg:hidden" : "xl:hidden")}
           >
             {isLens ? (
               <div className="space-y-3">
@@ -498,26 +497,19 @@ export function SiteHeader({
                   );
                 })}
                 <div className="pt-4 border-t border-[#D6E8F8] space-y-2.5">
+                  <a
+                    className="flex min-h-11 items-center justify-center rounded-xl border border-[#D6E8F8] text-sm font-semibold text-[#082B5E]"
+                    href={`${SITE_LINKS.app}/login`}
+                    onClick={closeMobile}
+                  >
+                    Log in
+                  </a>
                   <Link
-                    className="block w-full text-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] py-2.5 text-[14px] font-semibold text-white"
+                    className="flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-sm font-semibold text-white"
                     href="/get-started"
                     onClick={closeMobile}
                   >
                     Get started
-                  </Link>
-                  <a
-                    className="block w-full text-center rounded-xl border border-[#D6E8F8] py-2.5 text-[14px] font-semibold text-[#082B5E]"
-                    href={`${SITE_LINKS.app}/login`}
-                    onClick={closeMobile}
-                  >
-                    Sign in
-                  </a>
-                  <Link
-                    className="block w-full text-center rounded-xl border border-[#D6E8F8] py-2.5 text-[14px] font-semibold text-[#082B5E]"
-                    href="/demo"
-                    onClick={closeMobile}
-                  >
-                    Book a Demo
                   </Link>
                 </div>
               </div>
