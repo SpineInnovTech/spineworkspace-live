@@ -17,7 +17,14 @@ export const COMPANY_SITE = SITE_LINKS.corporate;
 
 export const DOCS_SITE = SITE_LINKS.documentation;
 
-/** The 28 public routes that make up the product site (section 26.H). */
+/** Approved entry paths that currently reuse older bodies and their canonical metadata. */
+export const REUSED_PUBLIC_PAGES = {
+  "/workspace": "/product",
+  "/platform/spine-fabric": "/platform/fabric",
+  "/platform/integration": "/connections",
+} as const;
+
+/** Public routes served by this app, including the Make entry paths. */
 export const PRODUCT_ROUTES = [
   "/",
   "/product",
@@ -63,6 +70,7 @@ export const PRODUCT_ROUTES = [
   "/get-started",
   "/contact",
   "/thank-you",
+  ...(Object.keys(REUSED_PUBLIC_PAGES) as (keyof typeof REUSED_PUBLIC_PAGES)[]),
 ] as const;
 
 const PRODUCT_EXACT = new Set<string>(PRODUCT_ROUTES);
@@ -73,7 +81,7 @@ const PRODUCT_EXACT = new Set<string>(PRODUCT_ROUTES);
  * robots.ts allows it.
  */
 export function productSitemapPaths(): string[] {
-  return PRODUCT_ROUTES.filter((path) => path !== "/thank-you");
+  return PRODUCT_ROUTES.filter((path) => path !== "/thank-you" && !Object.hasOwn(REUSED_PUBLIC_PAGES, path));
 }
 
 function barePath(pathname: string): string {

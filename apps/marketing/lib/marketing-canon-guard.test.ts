@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { MARKETING_POSITIONING } from "./marketing-positioning";
-import { PRODUCT_ROUTES, isApexProductPath, retiredRouteRedirect } from "./product-paths";
-import { ROUTE_HERO } from "./route-content";
+import { PRODUCT_ROUTES, REUSED_PUBLIC_PAGES, isApexProductPath, productSitemapPaths, retiredRouteRedirect } from "./product-paths";
+import { ROUTE_HERO, routeHero } from "./route-content";
 import { FOOTER_COPYRIGHT, FOOTER_GROUPS, SITE_NAV } from "./site-structure";
 
 const homeSource = readFileSync(new URL("../components/product-home.tsx", import.meta.url), "utf8");
@@ -36,7 +36,7 @@ describe("Canon Guard: brand and frame", () => {
 
   it("locks the section-00 header nav labels and destinations", () => {
     const byLabel = Object.fromEntries(SITE_NAV.map((g) => [g.label, g.href]));
-    expect(byLabel["Workspace"]).toBe("/product");
+    expect(byLabel["Workspace"]).toBe("/workspace");
     expect(byLabel["Platform"]).toBe("/platform");
     expect(byLabel["Solutions"]).toBe("/solutions");
     expect(byLabel["Marketplace"]).toBe("/marketplace");
@@ -89,9 +89,18 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
 
 describe("Canon Guard: the product route map (section 26.H + /product, /features)", () => {
   it("has the apex routes the app serves", () => {
-    expect(PRODUCT_ROUTES).toHaveLength(44);
+    expect(PRODUCT_ROUTES).toHaveLength(44 + Object.keys(REUSED_PUBLIC_PAGES).length);
     for (const route of PRODUCT_ROUTES) {
       expect(isApexProductPath(route), `${route} must be a product route`).toBe(true);
+    }
+  });
+
+  it("serves the approved entry URLs without duplicating canonical sitemap entries", () => {
+    for (const [entry, canonical] of Object.entries(REUSED_PUBLIC_PAGES)) {
+      expect(isApexProductPath(entry)).toBe(true);
+      expect(retiredRouteRedirect(entry)).toBeNull();
+      expect(routeHero(entry)).toBe(routeHero(canonical));
+      expect(productSitemapPaths()).not.toContain(entry);
     }
   });
 
@@ -155,8 +164,9 @@ describe("Canon Guard: the product route map (section 26.H + /product, /features
   it("every non-home route carries a title, description and a single hero heading", () => {
     for (const route of PRODUCT_ROUTES) {
       if (route === "/") continue;
-      const hero = ROUTE_HERO[route];
+      const hero = routeHero(route);
       expect(hero, `${route} must have hero content`).toBeTruthy();
+      if (!hero) throw new Error(`Missing hero: ${route}`);
       expect(hero.title.length).toBeGreaterThanOrEqual(5);
       expect(hero.description.length).toBeGreaterThanOrEqual(20);
       expect(hero.heading.length).toBeGreaterThanOrEqual(10);

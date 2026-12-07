@@ -10,9 +10,11 @@ The 31 paths below were checked against the union consumed by `apps/marketing/si
 | --- | --- | --- |
 | `/` | Marketing `UxPilotHome` with approved hero and shared `ProductFrame` | Remaining body and artwork parity |
 | `/platform` | Existing marketing route | Capability hierarchy and artwork |
-| `/platform/integration`, `/platform/spine-fabric`, `/platform/memory-continuity` | `/connections`, `/platform/fabric`, `/insights/continuity-handoff` | Dedicated approved paths, aliases and content |
+| `/platform/integration`, `/platform/spine-fabric` | Marketing renders the existing `/connections` and `/platform/fabric` bodies at the approved paths, with canonical metadata pointing to those existing pages | Dedicated approved bodies and artwork still unverified |
+| `/platform/memory-continuity` | `/insights/continuity-handoff` is a reuse candidate | Approved path and content |
 | `/platform/intelligence`, `/platform/governance`, `/platform/operations` | `/platform/twin`, `/platform/runtime`, `/security` | Dedicated paths and governance/customer/operator boundaries |
-| `/workspace`, `/workspace/application-mode`, `/workspace/canvas-mode`, `/workspace/custom`, `/workspace/domains` | `/product`, `/platform/workbench`, `/domains` | Five public paths and all domain doors; `/product` remains a compatibility destination |
+| `/workspace` | Marketing renders the existing `/product` body, retaining its canonical metadata and auth handoffs | Approved body and artwork parity |
+| `/workspace/application-mode`, `/workspace/canvas-mode`, `/workspace/custom`, `/workspace/domains` | `/product`, `/platform/workbench`, `/domains` are reuse candidates | Four public paths and all domain doors |
 | `/solutions`, `/solutions/business-intelligence`, `/solutions/enterprise-integration`, `/solutions/enterprise-ai`, `/solutions/data-context`, `/solutions/business-automation`, `/solutions/continuity` | `/solutions` and dynamic solution routes | Confirm every approved slug and preserve existing domain doors |
 | `/marketplace` | Marketing public discovery using pinned publisher artifacts | Discovery only; no org-level install controls or Gateway read |
 | `/developers`, `/developers/mcp` | Marketing with existing API and MCP documentation links | External docs publication and independent SDK/MCP use not proven |
@@ -21,7 +23,7 @@ The 31 paths below were checked against the union consumed by `apps/marketing/si
 | `/login`, `/signup` | Existing Marketing proxy issues 302 to Web handoffs | Preserve scoped entry; the handoff is not an authenticated journey and does not connect interactive One Auth in Marketing |
 | `/docs` (additional requirement) | Existing redirect to the configured docs site | Docs publication and external links still require verification |
 
-**Current browser evidence:** the Marketing Chromium run passed 17 tests. Nine approved pages returned 200, exposed a visible primary heading, and fit 390px and 1440px viewports: `/`, `/platform`, `/solutions`, `/developers`, `/developers/mcp`, `/security`, `/pricing`, `/faq`, and `/contact`. The existing site integration tests verified the apex CTA links, scoped Web handoff redirects, selected solution host entries, canonical metadata and sitemap. Those tests do not show artwork parity or verify every CTA on every route. Public Marketplace keeps its separate discovery milestone below. `/about`, `/login` and `/signup` currently hand off rather than render a dedicated body. Eighteen other approved paths still lack dedicated pages in this app.
+**Current verification:** Marketing TypeScript, production build, and all 538 unit tests passed. The Marketing Chromium run passed 21 tests. Twelve approved pages returned 200, exposed a visible primary heading, and fit 390px and 1440px viewports: `/`, `/platform`, `/platform/integration`, `/platform/spine-fabric`, `/workspace`, `/solutions`, `/developers`, `/developers/mcp`, `/security`, `/pricing`, `/faq`, and `/contact`. The mobile drawer opened each of the three reused pages and closed after navigation. The site integration tests verified apex CTA links, scoped Web handoff redirects, selected solution host entries, canonical metadata and sitemap. These checks do not establish artwork parity or verify every CTA. Public Marketplace keeps its separate discovery milestone below. `/about`, `/login` and `/signup` hand off rather than render a dedicated body. Fifteen other approved paths still lack dedicated pages in this app.
 
 ## Design frames and owner paths
 

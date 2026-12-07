@@ -27,8 +27,8 @@ export const SITE_NAV: NavGroup[] = [
     href: "/platform",
     children: [
       { label: "Spine Platform", href: "/platform" },
-      { label: "Spine Fabric", href: "/platform/fabric" },
-      { label: "Integration Manager", href: "/connections" },
+      { label: "Spine Fabric", href: "/platform/spine-fabric" },
+      { label: "Integration Manager", href: "/platform/integration" },
       { label: "Connector Marketplace", href: "/marketplace" },
       { label: "Plugin / App Marketplace", href: "/platform/spine-network#marketplace" },
       { label: "MCP Marketplace and MCP Pool", href: "/platform/spine-network" },
@@ -40,7 +40,7 @@ export const SITE_NAV: NavGroup[] = [
   },
   {
     label: "Workspace",
-    href: "/product",
+    href: "/workspace",
     children: [
       { label: "Human Workbench", href: "/platform/workbench" },
       { label: "Twin Workbench", href: "/platform/twin" },
@@ -78,7 +78,7 @@ export const SOLUTIONS_MENU_SUPPORTING =
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [
   { label: "Platform", href: "/platform" },
-  { label: "Workspace", href: "/product" },
+  { label: "Workspace", href: "/workspace" },
   { label: "Solutions", href: "/solutions" },
   { label: "Marketplace", href: "/marketplace" },
   { label: "Developers", href: "/developers" },

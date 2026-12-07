@@ -13,6 +13,7 @@
  */
 
 import { launchSolutionById, launchSolutionHref } from "./launch-solutions";
+import { REUSED_PUBLIC_PAGES } from "./product-paths";
 
 function launchDoorHref(
   id: Parameters<typeof launchSolutionById>[0],
@@ -593,5 +594,8 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
 };
 
 export function routeHero(path: string): RouteHero | null {
-  return ROUTE_HERO[path] ?? null;
+  const reused = Object.hasOwn(REUSED_PUBLIC_PAGES, path)
+    ? REUSED_PUBLIC_PAGES[path as keyof typeof REUSED_PUBLIC_PAGES]
+    : path;
+  return ROUTE_HERO[reused] ?? null;
 }

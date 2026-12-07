@@ -26,6 +26,7 @@ function isGroupCurrent(pathname: string, group: NavGroup): boolean {
   if (group.href && group.href.startsWith("http")) return false;
   if (group.label === "Workspace") {
     return (
+      pathname === "/workspace" ||
       pathname === "/product" ||
       pathname === "/features" ||
       pathname === "/how-it-works" ||
