@@ -11,6 +11,7 @@
  * Unknown paths return a real 404 (the app's not-found), never a redirect home.
  */
 import { SITE_LINKS } from "./site-links";
+import { SOLUTION_TOPIC_SLUGS } from "./public-solution-topics";
 
 /** Company host resolved through the existing compiled public URL bindings. */
 export const COMPANY_SITE = SITE_LINKS.corporate;
@@ -41,6 +42,7 @@ export const PRODUCT_ROUTES = [
   "/developers",
   "/developers/mcp",
   "/solutions",
+  ...SOLUTION_TOPIC_SLUGS.map((slug) => `/solutions/${slug}` as const),
   "/solutions/account-success",
   "/solutions/technical-account-success",
   "/solutions/sales",

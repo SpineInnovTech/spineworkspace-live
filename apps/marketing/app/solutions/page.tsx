@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 
 import { SolutionsOverviewPage } from "@/components/pages/solutions-overview-page";
-import { ROUTE_HERO } from "@/lib/route-content";
-
-const hero = ROUTE_HERO["/solutions"];
+const title = "Solutions by technology, outcome and domain — Spine Workspace";
+const description = "Explore solutions for integration, analytics, data, enterprise AI, automation, continuity and all 13 business domains.";
 
 export const metadata: Metadata = {
-  title: hero.title,
-  description: hero.description,
+  title,
+  description,
   alternates: { canonical: "/solutions" },
   openGraph: {
-    title: hero.title,
-    description: hero.description,
+    title,
+    description,
     url: "/solutions",
   },
 };

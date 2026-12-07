@@ -6,6 +6,7 @@ import { MagicCard } from "@/components/ui/magic-card";
 import { ClaimNote } from "@/components/product-sections";
 import { isSolutionActive } from "@/lib/solution-availability";
 import { LAUNCH_SOLUTIONS, launchSolutionHref } from "@/lib/launch-solutions";
+import { SolutionTopicDirectory } from "./solution-topic-page";
 
 const GROUPS = [
   {
@@ -29,10 +30,13 @@ export function SolutionsOverviewPage() {
     <ProductFrame>
       <PageHero
         badge="Solutions"
-        headline="Your team. Your Workbench."
-        subhead="Account Success is open for design partners. Explore what’s planned for other teams."
+        headline="Start with your business requirement."
+        subhead="Explore technology solutions, business outcomes or your team’s domain. Use Spine Workspace to operate Spine Platform, or deliver the experience in the tools your team already uses."
+        primaryCta={{ label: "Discuss your requirements", href: "/contact?topic=workflow" }}
+        secondaryCta={{ label: "Browse domain solutions", href: "/solutions#domain-solutions" }}
       />
-      <section className="px-5 pb-20 sm:px-8" aria-label="Choose a domain">
+      <SolutionTopicDirectory />
+      <section id="domain-solutions" className="px-5 py-14 sm:px-8" aria-label="Domain solutions">
         <div className="mx-auto grid max-w-[1180px] items-start gap-5 lg:grid-cols-3">
           {GROUPS.map(({ title, Icon, ids }) => (
             <MagicCard

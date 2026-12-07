@@ -14,6 +14,7 @@
 
 import { launchSolutionById, launchSolutionHref } from "./launch-solutions";
 import { REUSED_PUBLIC_PAGES } from "./product-paths";
+import { readSolutionTopic } from "./public-solution-topics";
 
 function launchDoorHref(
   id: Parameters<typeof launchSolutionById>[0],
@@ -594,6 +595,16 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
 };
 
 export function routeHero(path: string): RouteHero | null {
+  const topic = path.startsWith("/solutions/") ? readSolutionTopic(path.slice("/solutions/".length)) : undefined;
+  if (topic) return {
+    title: `${topic.name} — Spine Workspace`,
+    description: topic.intro,
+    eyebrow: topic.name,
+    heading: topic.headline,
+    intro: [topic.intro],
+    primary: topic.contact,
+    secondary: { label: "All solutions", href: "/solutions" },
+  };
   const reused = Object.hasOwn(REUSED_PUBLIC_PAGES, path)
     ? REUSED_PUBLIC_PAGES[path as keyof typeof REUSED_PUBLIC_PAGES]
     : path;
