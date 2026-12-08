@@ -20,7 +20,7 @@ field is proven; this report shows evidence, not claims.
 | MKT Marketing | `apps/marketing` | — | 83 | 13 | 0 | 70 | 61 | 0 | 22 | 0 |
 | AUTH One Auth | `services/gateway` | `apps/web` | 53 | 35 | 18 | 0 | 0 | 42 | 11 | 0 |
 | PLT Platform Console | `apps/platform` | — | 167 | 74 | 44 | 49 | 146 | 0 | 21 | 163 |
-| FAB Spine Fabric | `apps/spine-fabric` | `apps/platform` | 138 | 93 | 41 | 4 | 0 | 34 | 104 | 104 |
+| FAB Spine Fabric | `apps/spine-fabric` | `apps/platform` | 138 | 93 | 41 | 4 | 0 | 44 | 94 | 104 |
 | AI Agentic Home | `apps/agentic-home` | — | 94 | 20 | 19 | 55 | 5 | 5 | 84 | 58 |
 | ADM Platform Admin | `apps/admin` | — | 119 | 4 | 0 | 115 | 81 | 0 | 38 | 0 |
 | DOC Documentation | `apps/docs` | — | 102 | 4 | 0 | 98 | 17 | 0 | 85 | 0 |
@@ -126,9 +126,9 @@ Plus 20 shared shell components, 24 screen states and 12 cross-application journ
 | Personal Memory | 4 | frozen | absent | specified | `uxpilot:KhfWWAUxoMteAZSZ4iRA`; PL27 |
 | Agentic Memory | 5 | frozen | absent | specified | `uxpilot:KhfWWAUxoMteAZSZ4iRA`; PL27 |
 | Continuity | 6 | candidate | elsewhere | specified | candidates: Continuity & Checkpoints; apps/platform: `/context/continuity`; PL28 |
-| Triage Queue | 6 | candidate | absent | specified | candidates: Memory Planes & Triage Queue; PL27 |
+| Triage Queue | 6 | candidate | elsewhere | specified | candidates: Memory Planes & Triage Queue; apps/platform: `/memory`; PL27 |
 | Data Quality | 6 | frozen | absent | specified | `uxpilot:diiCuJz7H4KNAturPup6`; PL25 |
-| Data Lineage | 4 | frozen | absent | specified | `uxpilot:qi8h1V41Jf3ZlEibMmqU`; PL25 |
+| Data Lineage | 4 | frozen | elsewhere | specified | `uxpilot:qi8h1V41Jf3ZlEibMmqU`; apps/platform: `/context/graph`; PL25 |
 | Reconciliation | 4 | frozen | absent | specified | `uxpilot:diiCuJz7H4KNAturPup6`; PL25 |
 | Storage | 4 | frozen | absent | unspecified | `PLT-SFS-023` `uxpilot:7cKTnejXy0WQwGQybdk2` |
 | Data Governance | 5 | frozen | absent | specified | `PLT-SFS-022` `uxpilot:KG8omcL5rt0xAd3PPNZK`; PL38 |

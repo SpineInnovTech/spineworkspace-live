@@ -57,6 +57,7 @@ definitions:
           - pnpm run check:applications
           - pnpm run check:platform-acceptance
           - pnpm run check:design-coverage
+          - pnpm run check:internal-links
           - pnpm run check:marketing-platform-map
           - pnpm run test:developer-surfaces
           # Fails only when this branch introduces a secret-shaped name that is not

@@ -37,7 +37,7 @@ export default async function CaseStudiesPage() {
                 No case studies available yet. Check back soon or connect your CMS to add content.
               </p>
               <Button className="mt-6" asChild>
-                <Link href="/contact">Contact Sales</Link>
+                <Link href="https://spineworkspace.com/contact">Contact Sales</Link>
               </Button>
             </div>
           ) : (
@@ -66,11 +66,13 @@ export default async function CaseStudiesPage() {
                         <div className="mt-6">
                           <p className="leading-relaxed text-muted-foreground">{study.excerpt}</p>
                         </div>
-                        <Button className="mt-8" asChild>
-                          <Link href={`/resources/case-studies/${study.slug}`}>
-                            Read Full Story <ArrowRight className="ml-2 h-4 w-4" />
-                          </Link>
-                        </Button>
+                        {study.slug ? (
+                          <Button className="mt-8" asChild>
+                            <Link href={`/resources/case-studies/${study.slug}`}>
+                              Read Full Story <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                          </Button>
+                        ) : null}
                       </div>
                       <div className="flex flex-col justify-center rounded-lg border-2 border-primary/20 bg-primary/5 p-8">
                         <h3 className="font-semibold">Results</h3>

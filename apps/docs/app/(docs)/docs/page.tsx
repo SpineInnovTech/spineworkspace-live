@@ -177,7 +177,7 @@ export default function DocsPage() {
               className="bg-primary hover:bg-primary/90 text-primary-foreground"
               asChild
             >
-              <Link href="/contact">Contact Support</Link>
+              <Link href="https://spineworkspace.com/contact">Contact Support</Link>
             </Button>
             <Button
               size="lg"
@@ -185,7 +185,7 @@ export default function DocsPage() {
               className="border-background text-background hover:bg-background/10 bg-transparent"
               asChild
             >
-              <Link href="/community">Join Community</Link>
+              <Link href="/resources/community">Join Community</Link>
             </Button>
           </div>
         </div>

@@ -393,7 +393,7 @@ export function McpHub() {
             aria-label="API key"
           />
           <a
-            href="/settings/api-keys"
+            href="/developers/keys"
             className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             Get key

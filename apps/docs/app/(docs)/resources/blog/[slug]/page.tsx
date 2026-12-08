@@ -116,10 +116,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <Button size="lg" asChild>
-                <Link href="/">Start Free</Link>
+                <Link href="https://spineworkspace.com/get-started">Start Free</Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <Link href="/demo">Book Demo</Link>
+                <Link href="https://spineworkspace.com/demo">Book Demo</Link>
               </Button>
             </div>
           </div>

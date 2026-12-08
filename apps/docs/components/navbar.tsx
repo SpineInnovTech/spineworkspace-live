@@ -40,7 +40,7 @@ export default function Navbar() {
             GitHub
           </Link>
           <Link
-            href="https://spineworkspace.com"
+            href="https://platform.spineworkspace.com"
             className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
           >
             <Sparkles className="size-3.5" />

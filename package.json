@@ -143,7 +143,8 @@
     "audit:platform-acceptance": "node --experimental-strip-types scripts/platform/acceptance-audit.mjs --write",
     "check:platform-acceptance": "node --experimental-strip-types scripts/platform/acceptance-audit.mjs --check",
     "audit:design-coverage": "node scripts/validate/check-design-coverage.mjs --write",
-    "check:design-coverage": "node scripts/validate/check-design-coverage.mjs --check"
+    "check:design-coverage": "node scripts/validate/check-design-coverage.mjs --check",
+    "check:internal-links": "node scripts/validate/check-internal-links.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

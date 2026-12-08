@@ -111,6 +111,7 @@ export const cms = {
     return [
       {
         id: "1",
+        slug: "automating-cross-system-revenue-ops",
         title: "Automating Cross-System Revenue Ops with Twin Subagents",
         company: "HyperScale AI",
         summary:
@@ -119,5 +120,10 @@ export const cms = {
         publishedAt: "2026-07-15",
       },
     ];
+  },
+
+  async getCaseStudyBySlug(slug: string): Promise<CaseStudy | null> {
+    const studies = await this.getCaseStudies();
+    return studies.find((study) => study.slug === slug) ?? null;
   },
 };

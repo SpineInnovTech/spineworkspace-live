@@ -118,6 +118,9 @@ jobs:
       - name: Architecture boundaries (hard gate)
         run: pnpm run check:architecture
 
+      - name: Internal link integrity (hard gate)
+        run: pnpm run check:internal-links
+
       - name: Governed execution chain (hard gate)
         run: pnpm run test:governed-chain
 

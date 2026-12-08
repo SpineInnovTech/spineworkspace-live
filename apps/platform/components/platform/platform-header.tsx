@@ -5,6 +5,7 @@ import { Bell, HelpCircle, LogOut, Menu, Search, Settings, User } from "lucide-r
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "@spineworkspace/design-system/primitives";
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
+import { signOut } from "@/lib/api-client";
 import { OrgWorkspaceSwitcher } from "./org-workspace-switcher";
 
 interface PlatformHeaderProps {
@@ -36,7 +37,18 @@ export function PlatformHeader({
 }: PlatformHeaderProps) {
   const [commandOpen, setCommandOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  async function handleSignOut() {
+    setSignOutError(false);
+    try {
+      await signOut();
+      window.location.assign("/login");
+    } catch {
+      setSignOutError(true);
+    }
+  }
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -142,7 +154,13 @@ export function PlatformHeader({
       ) : null}
 
       <div className="flex shrink-0 items-center gap-1">
-        <Button type="button" variant="ghost" size="icon" aria-label="Notifications" className="size-8">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Notifications"
+          className="size-8"
+        >
           <Bell className="size-4" />
         </Button>
         <div ref={userMenuRef} className="relative">
@@ -179,7 +197,7 @@ export function PlatformHeader({
                 Overview
               </Link>
               <Link
-                href="/platform/settings"
+                href="/settings/preferences"
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent"
                 onClick={() => setUserMenuOpen(false)}
               >
@@ -187,13 +205,19 @@ export function PlatformHeader({
                 Settings
               </Link>
               <hr className="my-1 border-border" />
-              <a
-                href="/api/auth/logout"
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-accent"
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-destructive hover:bg-accent"
               >
                 <LogOut className="size-4" aria-hidden />
                 Sign out
-              </a>
+              </button>
+              {signOutError ? (
+                <p role="alert" className="px-3 pb-2 text-xs leading-5 text-destructive">
+                  Sign-out could not be confirmed. Try again.
+                </p>
+              ) : null}
               <a
                 href="https://docs.spineworkspace.com"
                 target="_blank"
