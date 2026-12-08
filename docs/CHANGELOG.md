@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-08: Runtime, connector bindings and connection health become real Console reads
+
+- Agent Runtime (`/agents/runtime`) now reads the `iw-agent-runtime` worker's own `/health` map through
+  a new scoped Gateway route (`GET /api/v1/runtime/status`) with a validated contract
+  (`agent-runtime-status.v1`). Binding and store checks are shown exactly as the runtime reports them;
+  an unreachable or malformed runtime is a refusal, never a synthesized healthy state.
+- MCP Clients (`/capabilities/mcp-clients`) now shows the tenant's registered MCP client connections and
+  the connector bindings recorded for them (provisioning bindings with workflow state, authority scope
+  and lifecycle facts), read from the existing MCP inventory snapshot. Host consent stays with the host.
+- Connection Health (`/integrate/connection-health`) now renders the connector marketplace's
+  authorization and per-fact states (connected, executable, ingestible, persistent) through the bound
+  connections surface. A fact left unknown is shown as unknown.
+- The navigation catalogue and the generated management-coverage report now record these three views
+  as bound; the spine-marketplace companion repo re-captures its MCP tool snapshot from the manifest's
+  current path (`services/mcp-connector/tool-manifest.json`) with its catalog checks passing.
+- Proof: platform 1037, gateway 1843, contracts 191 tests passed; management-coverage `--check` clean.
+- Boundary: not deployed. The runtime, host-consent and connection reads are proven in source and tests;
+  live acceptance on a deployed estate remains separate.
+
 ## 2026-12-08: Release review fixes across identity, readiness, Twin, hosts and Fabric
 
 - Console sign-in now preserves a bounded `console_next` return through signup (server cookie, one-shot, no

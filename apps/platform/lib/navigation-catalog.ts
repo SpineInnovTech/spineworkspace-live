@@ -719,17 +719,17 @@ const PROPOSED: ProposedDestination[] = [
   { group: "admin", id: "machine-identities", label: "Machine Identities", route: "/admin/machine-identities", binding: "unsupported", contractName: "admin.machine-identities — One Auth issues none yet", description: "Non-human identities and their scopes" },
 
   // Integration
-  { group: "integrate", id: "connection-health", label: "Connection Health", route: "/integrate/connection-health", binding: "unsupported", contractName: "integration.connection.health — no health projection exists", description: "Authorization, scope and sync health per connection" },
+  { group: "integrate", id: "connection-health", label: "Connection Health", route: "/integrate/connection-health", binding: "bound", description: "Authorization and per-fact health per connection" },
 
   // MCP & Capabilities
   { group: "capabilities", id: "mcp-registry", label: "MCP Registry", route: "/capabilities/mcp-registry", binding: "contract", contractName: "mcp.registry.list — registry states are static config", description: "Registered MCP servers and their lifecycle states" },
-  { group: "capabilities", id: "mcp-clients", label: "MCP Clients", route: "/capabilities/mcp-clients", binding: "unsupported", contractName: "mcp.clients.list — no client registry exists", description: "Connected MCP clients and their host bindings" },
+  { group: "capabilities", id: "mcp-clients", label: "MCP Clients", route: "/capabilities/mcp-clients", binding: "bound", description: "Registered MCP client connections and their connector bindings" },
   { group: "capabilities", id: "capability-testing", label: "Capability Testing", route: "/capabilities/testing", binding: "unsupported", contractName: "capability.test — no invocation sandbox contract exists", description: "Exercise a capability against a test payload" },
 
   // Agents & Intelligence
   { group: "intelligence", id: "agent-manager", label: "Agent Manager", route: "/agents", binding: "contract", contractName: "agents.registry.list — the registry service has no Console contract", description: "Registered agents, activation and runtime assignment" },
   { group: "intelligence", id: "agent-registry", label: "Agent Registry", route: "/agents/registry", binding: "contract", contractName: "agents.registry.list", description: "Agent definitions and their versions" },
-  { group: "intelligence", id: "agent-runtime", label: "Agent Runtime", route: "/agents/runtime", binding: "unsupported", contractName: "agents.runtime.status — no runtime read exists", description: "Agent runtime health and capacity" },
+  { group: "intelligence", id: "agent-runtime", label: "Agent Runtime", route: "/agents/runtime", binding: "bound", description: "Live health and binding checks from the agent runtime" },
   { group: "intelligence", id: "agent-executions", label: "Agent Executions", route: "/agents/executions", binding: "unsupported", contractName: "agents.executions.list — executions are not recorded for reading", description: "Agent runs, triggers and outcomes" },
   { group: "intelligence", id: "twin-management", label: "Twin Management", route: "/agents/twin", binding: "unsupported", contractName: "twin.management — Twin lives in Agentic Home", description: "Twin configuration and boundaries" },
   { group: "intelligence", id: "agent-autotuner", label: "Adaptive Autotuner", route: "/agents/autotuner", binding: "unsupported", contractName: "agents.autotune — no tuning contract exists", description: "Adaptive tuning proposals for agents" },

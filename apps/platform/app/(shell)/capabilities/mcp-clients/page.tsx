@@ -1,17 +1,29 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { SessionRecovery } from "@/components/shell/session-recovery";
+import { ConsolePage } from "@/components/console/module-page";
+import { McpClientsPanel } from "@/components/console/mcp-clients-panel";
+import { boardScopeKey } from "@/lib/board-scope";
+import { getViewer } from "@/lib/server/viewer";
 
 export const metadata = {
   title: "MCP Clients — SpineWorkspace Platform",
 };
 
 /**
- * MCP Clients: proposed management view with no bound contract yet.
- * It states the contract it needs and shows nothing else; see docs/operations/platform-management-coverage.md.
+ * MCP Clients: the tenant's registered client connections and their connector bindings, read from
+ * the MCP inventory snapshot. Host consent stays with the host; this view grants nothing.
  */
-export default function Page() {
+export default async function Page() {
+  const viewer = await getViewer();
+  if (!viewer) return <SessionRecovery />;
+  const scope = boardScopeKey(viewer);
   return (
-    <ConsolePage route="/capabilities/mcp-clients" linkCurrent>
-      <ModuleUnbound route="/capabilities/mcp-clients" />
+    <ConsolePage
+      route="/capabilities/mcp-clients"
+      title="MCP Clients & Bindings"
+      description="Registered MCP client connections and the connector bindings recorded for this workspace."
+      binding="contract"
+    >
+      <McpClientsPanel key={scope} scope={scope} />
     </ConsolePage>
   );
 }

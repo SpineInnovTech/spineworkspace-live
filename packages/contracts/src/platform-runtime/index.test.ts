@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  AGENT_RUNTIME_STATUS_VERSION,
   computeRuntimeSyncRevision,
+  parseAgentRuntimeStatus,
   PLATFORM_RUNTIME_CONTRACT_VERSION,
   resolveMarketplaceLifecycleState,
   SPINE_MARKETPLACE_REPO_URL,
@@ -55,5 +57,41 @@ describe("platform-runtime shared contract", () => {
     expect(r1).toMatch(/^sync:v1:[0-9a-f]{8}$/);
     expect(r1).toBe(r2);
     expect(r1).not.toBe(r3);
+  });
+});
+
+describe("agent runtime status contract", () => {
+  it("accepts the relayed runtime health map and keeps raw check states", () => {
+    const evidence = parseAgentRuntimeStatus({
+      version: AGENT_RUNTIME_STATUS_VERSION,
+      service: "iw-agent-runtime",
+      environment: "production",
+      state: "degraded",
+      observedAt: "2026-12-08T10:00:00.000Z",
+      note: "Legacy Cloudflare Twin fallback.",
+      checks: [
+        { name: "INTELLIGENCE", state: "connected" },
+        { name: "PIPELINE", state: "degraded" },
+        { name: "D1", state: "available" },
+      ],
+    });
+    expect(evidence?.state).toBe("degraded");
+    expect(evidence?.checks.map((check) => check.state)).toEqual(["connected", "degraded", "available"]);
+  });
+
+  it("refuses malformed evidence instead of synthesizing health", () => {
+    const base = {
+      version: AGENT_RUNTIME_STATUS_VERSION,
+      service: "iw-agent-runtime",
+      environment: "production",
+      state: "ok",
+      observedAt: "2026-12-08T10:00:00.000Z",
+      checks: [{ name: "D1", state: "available" }],
+    };
+    expect(parseAgentRuntimeStatus({ ...base, state: "healthy" })).toBeNull();
+    expect(parseAgentRuntimeStatus({ ...base, observedAt: "not-a-time" })).toBeNull();
+    expect(parseAgentRuntimeStatus({ ...base, checks: [{ name: "", state: "available" }] })).toBeNull();
+    expect(parseAgentRuntimeStatus({ ...base, version: "agent-runtime-status.v0" })).toBeNull();
+    expect(parseAgentRuntimeStatus(null)).toBeNull();
   });
 });

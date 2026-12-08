@@ -12,7 +12,7 @@ does not name, so this is a coverage check, not a redesign.
 ## Summary
 
 - Proposed views: **121**
-- Served by an existing Console route: **121** (61 bound, 60 awaiting a contract)
+- Served by an existing Console route: **121** (64 bound, 57 awaiting a contract)
 - No Console route: **0**
 
 ## By area
@@ -51,7 +51,7 @@ does not name, so this is a coverage check, not a redesign.
 | Configuration Manager | `/configure` (Configuration Manager) | bound |  |
 | Activation Manager | `/integrate/activate` (Activation Hub) | bound |  |
 | Webhooks | `/developers/webhooks` (Webhooks) | bound |  |
-| Connection Health | `/integrate/connection-health` (Connection Health) | unsupported | needs integration.connection.health — no health projection exists |
+| Connection Health | `/integrate/connection-health` (Connection Health) | bound |  |
 
 ### MCP & Capabilities (7/7 served)
 
@@ -60,7 +60,7 @@ does not name, so this is a coverage check, not a redesign.
 | MCP Registry | `/capabilities/mcp-registry` (MCP Registry) | contract | needs mcp.registry.list — registry states are static config |
 | MCP Pool | `/capabilities/mcp-pool` (MCP Pool) | bound |  |
 | MCP Servers | `/capabilities/mcp-marketplace` (MCP Marketplace) | bound |  |
-| MCP Clients | `/capabilities/mcp-clients` (MCP Clients) | unsupported | needs mcp.clients.list — no client registry exists |
+| MCP Clients | `/capabilities/mcp-clients` (MCP Clients) | bound |  |
 | Tool Registry | `/capabilities/assets` (Plugins · Tools · Skills) | bound | plugins, tools and skills share one screen |
 | Capability Manager | `/capabilities` (Capability Manager) | bound |  |
 | Capability Testing | `/capabilities/testing` (Capability Testing) | unsupported | needs capability.test — no invocation sandbox contract exists |
@@ -71,7 +71,7 @@ does not name, so this is a coverage check, not a redesign.
 | --- | --- | --- | --- |
 | Agent Manager | `/agents` (Agent Manager) | contract | needs agents.registry.list — the registry service has no Console contract |
 | Agent Registry | `/agents/registry` (Agent Registry) | contract | needs agents.registry.list |
-| Agent Runtime | `/agents/runtime` (Agent Runtime) | unsupported | needs agents.runtime.status — no runtime read exists |
+| Agent Runtime | `/agents/runtime` (Agent Runtime) | bound |  |
 | Agent Executions | `/agents/executions` (Agent Executions) | unsupported | needs agents.executions.list — executions are not recorded for reading |
 | Twin Management | `/agents/twin` (Twin Management) | unsupported | Twin lives in apps/agentic-home; needs twin.management — Twin lives in Agentic Home |
 | Discovery Agent | `/configure/discovery` (Discovery) | bound | discovery configuration, not an agent |

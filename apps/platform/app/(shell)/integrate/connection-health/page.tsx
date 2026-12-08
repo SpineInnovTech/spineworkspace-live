@@ -1,17 +1,29 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { BoardSurfaceView } from "@/components/board/board-surface-view";
+import { ConsolePage } from "@/components/console/module-page";
 
 export const metadata = {
   title: "Connection Health — SpineWorkspace Platform",
 };
 
 /**
- * Connection Health: proposed management view with no bound contract yet.
- * It states the contract it needs and shows nothing else; see docs/operations/platform-management-coverage.md.
+ * Connection Health: authorization and per-fact health for every connection, as the connector
+ * marketplace reports them. A fact left unknown stays unknown; this view never upgrades it.
  */
 export default function Page() {
   return (
-    <ConsolePage route="/integrate/connection-health" linkCurrent>
-      <ModuleUnbound route="/integrate/connection-health" />
+    <ConsolePage
+      route="/integrate/connection-health"
+      title="Connection Health"
+      description="Authorization and per-fact health for each connection, as the connector marketplace reports it."
+      binding="contract"
+    >
+      <BoardSurfaceView
+        framed
+        surfaceId="connections"
+        title="Connection Health"
+        description="One row per connection: authorization plus the owner-reported connected, executable, ingestible and persistent facts. A connection that is active is not thereby executable."
+        drilldowns={[{ href: "/integrate", label: "Integration Manager" }]}
+      />
     </ConsolePage>
   );
 }

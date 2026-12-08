@@ -198,3 +198,58 @@ export function resolveMarketplaceLifecycleState(input: {
   const executable = authorized && healthy && Boolean(input.capabilityExecutable);
   return { available, installed, bound, enabled, healthy, authorized, executable };
 }
+
+/**
+ * The Agent Runtime own health read (GET /api/v1/runtime/status).
+ *
+ * The Gateway relays the `iw-agent-runtime` worker's /health map and states whether the runtime
+ * answered healthy. Checks are raw runtime states (connected, degraded, missing_binding, ...); the
+ * contract never upgrades one, and an unreachable runtime is a refusal, not an `ok`.
+ */
+export const AGENT_RUNTIME_STATUS_VERSION = "agent-runtime-status.v1" as const;
+
+export interface AgentRuntimeCheck {
+  name: string;
+  state: string;
+}
+
+export interface AgentRuntimeStatusEvidence {
+  version: typeof AGENT_RUNTIME_STATUS_VERSION;
+  service: string;
+  environment: string;
+  state: "ok" | "degraded";
+  observedAt: string;
+  note?: string;
+  checks: AgentRuntimeCheck[];
+}
+
+const runtimeText = (value: unknown, max: number): value is string =>
+  typeof value === "string" && value.length > 0 && value.length <= max;
+
+export function parseAgentRuntimeStatus(value: unknown): AgentRuntimeStatusEvidence | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  if (record.version !== AGENT_RUNTIME_STATUS_VERSION) return null;
+  if (!runtimeText(record.service, 120) || !runtimeText(record.environment, 120)) return null;
+  if (record.state !== "ok" && record.state !== "degraded") return null;
+  if (!runtimeText(record.observedAt, 40) || !Number.isFinite(Date.parse(record.observedAt))) return null;
+  const note = runtimeText(record.note, 1000) ? record.note : undefined;
+  if (record.note !== undefined && note === undefined) return null;
+  if (!Array.isArray(record.checks) || record.checks.length > 32) return null;
+  const checks: AgentRuntimeCheck[] = [];
+  for (const raw of record.checks) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const check = raw as Record<string, unknown>;
+    if (!runtimeText(check.name, 80) || !runtimeText(check.state, 80)) return null;
+    checks.push({ name: check.name, state: check.state });
+  }
+  return {
+    version: AGENT_RUNTIME_STATUS_VERSION,
+    service: record.service,
+    environment: record.environment,
+    state: record.state,
+    observedAt: record.observedAt,
+    ...(note !== undefined ? { note } : {}),
+    checks,
+  };
+}
