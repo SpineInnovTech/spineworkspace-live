@@ -72,7 +72,7 @@
         { "view": "Model Registry", "match": "/intelligence/models" },
         { "view": "Model Gateway", "match": "/intelligence/routing" },
         { "view": "Inference Routes", "match": "/intelligence/routing" },
-        { "view": "Model Playground", "match": "/developers/playground" },
+        { "view": "Model Playground", "match": "/agentic/playground" },
         { "view": "Usage & Costs", "match": "/developers/usage" },
         { "view": "Fallback Policies", "match": null }
       ]
@@ -92,7 +92,7 @@
     {
       "area": "Data & Context",
       "views": [
-        { "view": "Spine Fabric", "match": "/context" },
+        { "view": "Spine Fabric", "match": "/context/fabric" },
         { "view": "Entity Registry", "match": "/context/graph" },
         { "view": "Business Context", "match": "/context" },
         { "view": "Schema Manager", "match": "/configure/schemas" },

@@ -98,6 +98,12 @@ for (const entry of applied) {
   const matches = walk(root, (file) => /\.(tsx|ts)$/.test(file) && !file.includes(".test."))
     .filter((file) => readFileSync(file, "utf8").includes(`data-uxpilot-frame="${markerValue}"`));
   if (matches.length === 0) problems.push(`${entry.frame}: marker ${entry.marker} not found in ${relative(ROOT, root)}`);
+  for (const route of entry.routePages ?? []) {
+    const routeFile = join(root, "app", "(shell)", route.slice(1), "page.tsx");
+    if (!frame?.destinations?.includes(route) || !matches.includes(routeFile)) {
+      problems.push(`${entry.frame}: ${route} does not own the declared page marker`);
+    }
+  }
 }
 
 // The 59-screen program from the FINAL master prompt: unique numbering, shells, destinations,
@@ -111,6 +117,13 @@ for (const screen of programScreens) {
   seenScreens.add(screen.screen);
   if (!["outside", "global", "agentic", "operator"].includes(screen.shell)) problems.push(`screen ${screen.screen}: unknown shell ${JSON.stringify(screen.shell)}`);
   if (screen.frame !== null && screen.frame !== undefined && !knownFrames.has(screen.frame)) problems.push(`screen ${screen.screen}: frame ${screen.frame} is not in the approved freeze map`);
+  if (!screen.frame && (typeof screen.designGap !== "string" || !screen.designGap.trim())) problems.push(`screen ${screen.screen}: missing frame needs a design gap`);
+  for (const reference of screen.subviewFrames ?? []) {
+    const frame = frames.find(({ id }) => id === reference);
+    if (!frame?.destinations.some((route) => screen.destinations?.some((destination) => destination.route === route && destination.app === frame.app))) {
+      problems.push(`screen ${screen.screen}: subview frame ${reference} has no matching destination`);
+    }
+  }
   for (const destination of screen.destinations ?? []) {
     if (destination.app === "platform") {
       if (!consoleRoutes.has(destination.route) && !extraPlatformRoutes.has(destination.route)) problems.push(`screen ${screen.screen}: ${destination.route} is not a Console route`);

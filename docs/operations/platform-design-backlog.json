@@ -5,11 +5,11 @@
     "matrix": "docs/operations/platform-acceptance-matrix.json"
   },
   "counts": {
-    "destinations": 112,
-    "designed": 49,
-    "backlog": 63,
+    "destinations": 118,
+    "designed": 54,
+    "backlog": 64,
     "frames": 79,
-    "appliedInCode": 36,
+    "appliedInCode": 37,
     "externalFrames": 23
   },
   "designedDestinations": {
@@ -49,12 +49,17 @@
     "/admin/security": [
       "V7WMlv2SFraXPNoS5LNE"
     ],
+    "/agentic/playground": [
+      "y8ELpiF9CIJAPe2Uummp"
+    ],
+    "/agentic/prompts": [
+      "9ShP41k3Bq6cweVtQTim"
+    ],
     "/agents": [
       "AI-AGT-002"
     ],
     "/agents/registry": [
-      "AI-AGT-001",
-      "9ShP41k3Bq6cweVtQTim"
+      "AI-AGT-001"
     ],
     "/capabilities/assets": [
       "PLT-PKG-001"
@@ -76,7 +81,6 @@
       "PLT-SFS-008"
     ],
     "/context": [
-      "PLT-SFS-001",
       "PLT-SFS-002",
       "PLT-SFS-003",
       "PLT-SFS-009",
@@ -87,20 +91,24 @@
       "PLT-SFS-016",
       "PLT-SFS-022",
       "Event Store",
-      "Storage Policies",
-      "ZdNcJd8KTbcT7r7naBw0",
-      "FUJEPgMcZhbgTMzRPqew"
+      "Storage Policies"
+    ],
+    "/context/bundles": [
+      "ZdNcJd8KTbcT7r7naBw0"
     ],
     "/context/data-quality": [
       "Data Quality and Reconciliation"
+    ],
+    "/context/fabric": [
+      "PLT-SFS-001"
+    ],
+    "/context/files": [
+      "FUJEPgMcZhbgTMzRPqew"
     ],
     "/context/graph": [
       "PLT-SFS-004",
       "PLT-SFS-005",
       "Data Lineage"
-    ],
-    "/developers": [
-      "CaZKU7sUeYFzeWongTDt"
     ],
     "/developers/keys": [
       "9wEBd8oppa51Teh0TYrS"
@@ -109,7 +117,7 @@
       "nox2uj9onDZkrB06PTzN"
     ],
     "/developers/playground": [
-      "y8ELpiF9CIJAPe2Uummp"
+      "CaZKU7sUeYFzeWongTDt"
     ],
     "/developers/usage": [
       "nox2uj9onDZkrB06PTzN"
@@ -123,11 +131,11 @@
     "/govern/audit": [
       "W6Dh46bGJOqSQGVMg6HI"
     ],
+    "/govern/evidence": [
+      "ZlADuCjiwPqk4mI35Mqy"
+    ],
     "/govern/executions": [
       "CL0ulDABfwtG0pudXXEt"
-    ],
-    "/govern/observability": [
-      "ZlADuCjiwPqk4mI35Mqy"
     ],
     "/govern/policies": [
       "Dk0IBRDGJODXAPY8qt44"
@@ -175,6 +183,9 @@
       "AssscIuBNUncuwkWdoBP",
       "icycX4Cx3OKPljjKndMd"
     ],
+    "/organization/application-registry": [
+      "dFSOPpF7GGjQ55XxuIym"
+    ],
     "/pipelines": [
       "DAqaoNVKJeb2jtS6IJNy"
     ],
@@ -182,7 +193,6 @@
       "PLT-HOME-002"
     ],
     "/settings/feature-flags": [
-      "dFSOPpF7GGjQ55XxuIym",
       "c6V1X8URB1EPQbLaShJA"
     ],
     "/settings/preferences": [
@@ -388,7 +398,7 @@
     },
     {
       "route": "/context/continuity",
-      "label": "Memory & Continuity",
+      "label": "Continuity & Checkpoints",
       "group": "Context",
       "module": "memory-business-context",
       "binding": "bound",
@@ -427,10 +437,10 @@
       "blocking": "knowledge.retrieve.test — retrieval has no test contract"
     },
     {
-      "route": "/fabric",
-      "label": "Fabric Store Overview",
-      "group": "Context",
-      "module": "memory-business-context",
+      "route": "/developers",
+      "label": "API Reference",
+      "group": "Developers",
+      "module": "governance-operations",
       "binding": "bound",
       "blocking": null
     },
@@ -513,6 +523,14 @@
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "observability.metrics — no telemetry query exists"
+    },
+    {
+      "route": "/govern/observability",
+      "label": "Observability",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
     },
     {
       "route": "/govern/performance",

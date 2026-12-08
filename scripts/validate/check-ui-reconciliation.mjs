@@ -31,32 +31,29 @@ const PROGRAM_BLOCKERS = new Map([
   ],
   [
     14,
-    "Frame is the Fabric Store overview; the screen maps it to Knowledge/Memory. Screen-index mapping unresolved.",
+    "Living Context & Memory has its own route and still needs an approved design reference.",
   ],
   [15, "Legacy frame lives only in UX Pilot (source gap); /memory has no applied marker."],
   [
     17,
-    "Context Bundles & Projections and Files & Documents both map to one /context route with no subview split.",
+    "Bundles and projection inventories require scoped owner contracts; the page does not report synthetic rows.",
   ],
   [
     18,
-    "Files & Documents shares the single /context route; needs a subview or destination decision.",
+    "Authorized excerpt search is wired; object listing, previews, upload and download are unbound.",
   ],
   [
     19,
-    "Frame is Relationship & Lineage (map: /context/graph); the screen maps it to /context/continuity.",
+    "Continuity & Checkpoints still needs an approved reference; Relationship & Lineage is part of Fabric.",
   ],
+  [24, "Evaluation runner, versioned bundle selection, suite results and traces are unbound."],
   [
     25,
-    "Prompts & Tools frame is mapped to /agents/registry (agent registry). IA decision required.",
+    "Local draft editing is available; prompt persistence and registration are unbound. Tools are managed in Capability Fabric.",
   ],
   [
     31,
     "Legacy frame lives only in UX Pilot (source gap); its usage/health subject is not the runtime/service destination.",
-  ],
-  [
-    32,
-    "API Playground frame is mapped to /developers (API reference); the real playground is /developers/playground.",
   ],
   [
     44,
@@ -64,13 +61,13 @@ const PROGRAM_BLOCKERS = new Map([
   ],
   [
     46,
-    "Application Registry frame is mapped to /settings/feature-flags, which already carries PLT-FLG-001.",
+    "Details and switcher preview are composed; scoped registry reads and registration remain unbound.",
   ],
   [52, "Unified Inbox has no routed Console destination yet."],
   [53, "Global Search Results has no routed Console destination yet."],
   [
     56,
-    "Compliance & Evidence Centre frame is mapped to /govern/observability. IA decision required.",
+    "Bounded verification receipts are wired; the full evidence index, retention and exports remain unbound.",
   ],
 ]);
 
@@ -192,13 +189,16 @@ for (const screen of screenIndex.screens ?? []) {
   if (!SHELLS.has(screen.shell))
     problems.push(`screen ${screen.screen}: unknown shell ${screen.shell}`);
   if (!screen.frame) {
-    problems.push(`screen ${screen.screen}: no approved frame`);
+    if (typeof screen.designGap !== "string" || !screen.designGap.trim()) {
+      problems.push(`screen ${screen.screen}: missing frame needs an explicit design gap`);
+    }
     screens.push({
       screen: screen.screen,
       name: screen.name,
       shell: screen.shell,
       status: "missing-frame",
-      routes: screen.destinations ?? [],
+      routes: (screen.destinations ?? []).map(({ route }) => route),
+      blocker: screen.designGap,
     });
     continue;
   }
@@ -215,13 +215,16 @@ for (const screen of screenIndex.screens ?? []) {
     );
   else if (source && !existsSync(join(ROOT, source)))
     problems.push(`screen ${screen.screen}: source ${source} is missing`);
-  const marker = [screen.frame, designId, code].find((candidate) => markers.has(candidate)) ?? null;
+  const registered = appliedEntries.find(({ frame }) => frame === screen.frame);
+  const expectedMarker = registered?.markerValue ?? screen.frame;
+  const marker = registered && markers.has(expectedMarker) ? expectedMarker : null;
   const routes = (screen.destinations ?? []).map((destination) => destination.route);
   screens.push({
     screen: screen.screen,
     name: screen.name,
     shell: screen.shell,
     frame: screen.frame,
+    ...(screen.subviewFrames ? { subviewFrames: screen.subviewFrames } : {}),
     frameCode: code,
     uxpilotDesignId: designId,
     source,
@@ -287,7 +290,7 @@ if (problems.length > 0) {
 const summary = {
   screens: screens.length,
   screensApplied: screens.filter((screen) => screen.status === "applied").length,
-  screensFramedOnly: screens.filter((screen) => screen.status === "framed").length,
+  screensFramedOnly: screens.filter((screen) => screen.status === "framed" || screen.status === "framed-only").length,
   screensMissing: screens.filter(
     (screen) =>
       screen.status !== "applied" && screen.status !== "framed" && screen.status !== "framed-only"
@@ -298,7 +301,7 @@ const summary = {
   destinations: destinations.length,
   destinationsDesigned: destinations.filter((destination) => designedRoutes.has(destination.route))
     .length,
-  destinationsApplied: appliedRoutes.size,
+  destinationsApplied: destinations.filter((destination) => appliedRoutes.has(destination.route)).length,
   destinationsBacklog: backlog.length,
 };
 const report = {
@@ -311,7 +314,7 @@ const report = {
     acceptanceMatrix: MATRIX_PATH,
     platformMarkers: `${PLATFORM_DIR}/**/*.{ts,tsx}`,
   },
-  note: "A screen is applied only when data-uxpilot-frame exists in production code. UX Pilot frame status, typechecks and backend bindings are not completion proof.",
+  note: "Applied means a registered frame marker was found, not full visual or functional parity. Screen implementation, backend bindings and deployment evidence are tracked separately.",
   summary,
   screens,
   appliedFrames,
@@ -324,9 +327,13 @@ const report = {
   })),
 };
 
+const serialized = `${JSON.stringify(report, null, 2)}\n`;
 if (process.argv.includes("--write")) {
-  writeFileSync(join(ROOT, REPORT_PATH), `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(join(ROOT, REPORT_PATH), serialized);
   console.log(`${REPORT_PATH} — written`);
+} else if (!existsSync(join(ROOT, REPORT_PATH)) || read(REPORT_PATH) !== serialized) {
+  console.error(`${REPORT_PATH} is stale; run pnpm audit:ui-reconciliation`);
+  process.exit(1);
 }
 
 console.log(

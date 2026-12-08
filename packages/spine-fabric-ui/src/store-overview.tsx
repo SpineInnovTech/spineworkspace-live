@@ -290,7 +290,7 @@ function StoreInspector({ basePath }: { basePath: "" | "/fabric" }) {
               const module = moduleBySlug(slug);
               return (
                 <li key={slug}>
-                  <a href={moduleHref(module, basePath)} className="text-link hover:underline">{module.name}</a>
+                  <a href={moduleHref(module, basePath)} className="inline-flex min-h-7 items-center rounded-sm text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{module.name}</a>
                 </li>
               );
             })}

@@ -137,11 +137,12 @@
       "note": "Title and description follow the frame on both routes; admitted models and routes remain the published contract and intelligence reads."
     },
     {
-      "frame": "y8ELpiF9CIJAPe2Uummp",
-      "surface": "apps/platform Playground & Evaluations",
+      "frame": "CaZKU7sUeYFzeWongTDt",
+      "surface": "apps/platform API Playground",
       "marker": "data-uxpilot-frame",
-      "markerValue": "PLT-AIH-002",
-      "note": "Title and description follow the frame; the playground stays read-only and never dispatches tools."
+      "markerValue": "PLT-DEV-001",
+      "routePages": ["/developers/playground"],
+      "note": "Allowlisted read checks rendered with saved Gateway receipts."
     },
     {
       "frame": "RcLXBwX5FGNxQCMwGHBR",
@@ -232,6 +233,13 @@
       "surface": "apps/platform Canonical Entity Explorer",
       "marker": "data-uxpilot-frame",
       "note": "Frame title applied to /context/graph; the entity graph keeps its admitted-record evidence."
+    },
+    {
+      "frame": "PLT-SFS-001",
+      "surface": "apps/platform Spine Fabric Store Overview",
+      "marker": "data-uxpilot-frame",
+      "routePages": ["/context/fabric"],
+      "note": "Scoped context graph evidence; storage telemetry remains separately unbound."
     },
     {
       "frame": "rcZjRqWRQEcWOvWESq6p",
@@ -351,7 +359,7 @@
       "id": "PLT-SFS-001",
       "title": "Spine Fabric Store \u2014 Store Overview",
       "app": "platform",
-      "destinations": ["/context"],
+      "destinations": ["/context/fabric"],
       "appliedInCode": false
     },
     {
@@ -635,7 +643,7 @@
       "id": "CaZKU7sUeYFzeWongTDt",
       "title": "PLT-DEV-001 \u2014 API Playground",
       "app": "platform",
-      "destinations": ["/developers"],
+      "destinations": ["/developers/playground"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-dev-001-api-playground.html (keepAsIs, zero credits)."
     },
@@ -667,7 +675,7 @@
       "id": "ZdNcJd8KTbcT7r7naBw0",
       "title": "PLT-CTX-001 \u2014 Context Bundles & Projections",
       "app": "platform",
-      "destinations": ["/context"],
+      "destinations": ["/context/bundles"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-001-context-bundles-projections.html (keepAsIs, zero credits)."
     },
@@ -675,7 +683,7 @@
       "id": "FUJEPgMcZhbgTMzRPqew",
       "title": "PLT-CTX-002 \u2014 Files, Documents & Media",
       "app": "platform",
-      "destinations": ["/context"],
+      "destinations": ["/context/files"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-002-files-documents-media.html (keepAsIs, zero credits)."
     },
@@ -699,7 +707,7 @@
       "id": "y8ELpiF9CIJAPe2Uummp",
       "title": "PLT-AIH-002 \u2014 Playground & Evaluations",
       "app": "platform",
-      "destinations": ["/developers/playground"],
+      "destinations": ["/agentic/playground"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-aih-002-playground-evaluations.html (keepAsIs, zero credits)."
     },
@@ -707,7 +715,7 @@
       "id": "9ShP41k3Bq6cweVtQTim",
       "title": "PLT-AIH-003 \u2014 Prompts & Tools",
       "app": "platform",
-      "destinations": ["/agents/registry"],
+      "destinations": ["/agentic/prompts"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-aih-003-prompts-tools.html (keepAsIs, zero credits)."
     },
@@ -763,7 +771,7 @@
       "id": "dFSOPpF7GGjQ55XxuIym",
       "title": "PLT-APP-001 \u2014 Application Registry",
       "app": "platform",
-      "destinations": ["/settings/feature-flags"],
+      "destinations": ["/organization/application-registry"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-app-001-application-registry.html (keepAsIs, zero credits)."
     },
@@ -819,7 +827,7 @@
       "id": "ZlADuCjiwPqk4mI35Mqy",
       "title": "PLT-EVD-001 \u2014 Compliance & Evidence Centre",
       "app": "platform",
-      "destinations": ["/govern/observability"],
+      "destinations": ["/govern/evidence"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-evd-001-compliance-evidence-centre.html (keepAsIs, zero credits)."
     }

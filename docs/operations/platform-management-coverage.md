@@ -12,7 +12,7 @@ does not name, so this is a coverage check, not a redesign.
 ## Summary
 
 - Proposed views: **121**
-- Served by an existing Console route: **121** (76 bound, 45 awaiting a contract)
+- Served by an existing Console route: **121** (75 bound, 46 awaiting a contract)
 - No Console route: **0**
 
 ## By area
@@ -87,7 +87,7 @@ does not name, so this is a coverage check, not a redesign.
 | Model Registry | `/intelligence/models` (Models & Providers) | bound |  |
 | Model Gateway | `/intelligence/routing` (Model Router) | bound |  |
 | Inference Routes | `/intelligence/routing` (Model Router) | bound |  |
-| Model Playground | `/developers/playground` (Playground) | bound |  |
+| Model Playground | `/agentic/playground` (Playground & Evaluations) | contract | needs Scoped evaluation runner and evidence read |
 | Usage & Costs | `/developers/usage` (Usage) | bound |  |
 | Fallback Policies | `/intelligence/fallback` (Fallback Policies) | unsupported | needs models.fallback.policy — routing contract does not expose policies |
 
@@ -107,15 +107,15 @@ does not name, so this is a coverage check, not a redesign.
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Spine Fabric | `/context` (Spine Fabric) | bound |  |
-| Entity Registry | `/context/graph` (Entity Graph) | bound |  |
-| Business Context | `/context` (Spine Fabric) | bound |  |
+| Spine Fabric | `/context/fabric` (Fabric Store Overview) | bound |  |
+| Entity Registry | `/context/graph` (Records & Lineage) | bound |  |
+| Business Context | `/context` (Living Context & Memory) | bound |  |
 | Schema Manager | `/configure/schemas` (Schemas) | bound |  |
 | Loader Manager | `/pipelines/loaders` (Loader Manager) | unsupported | needs pipeline.loaders — loaders are bundled into the Pipeline Worker |
 | Normalizer Manager | `/pipelines/normalizers` (Normalizer Manager) | unsupported | needs pipeline.normalizers — normalizers are bundled into the Pipeline Worker |
 | Data Pipelines | `/pipelines` (Pipelines) | bound |  |
 | Data Quality | `/context/data-quality` (Data Quality) | bound |  |
-| Relationships & Lineage | `/context/graph` (Entity Graph) | bound |  |
+| Relationships & Lineage | `/context/graph` (Records & Lineage) | bound |  |
 
 ### Knowledge & Continuity (7/7 served)
 
@@ -124,8 +124,8 @@ does not name, so this is a coverage check, not a redesign.
 | Knowledge Base | `/context/knowledge` (Knowledge) | bound |  |
 | Knowledge Sources | `/configure/discovery` (Discovery) | bound | source discovery, not ingestion |
 | Memory Manager | `/context/memory-providers` (Memory Providers) | bound |  |
-| Session Manager | `/context/continuity` (Memory & Continuity) | bound |  |
-| Continuity Manager | `/context/continuity` (Memory & Continuity) | bound |  |
+| Session Manager | `/context/continuity` (Continuity & Checkpoints) | bound |  |
+| Continuity Manager | `/context/continuity` (Continuity & Checkpoints) | bound |  |
 | Context Inspector | `/context/inspector` (Context Inspector) | unsupported | needs context.inspect — no authorized composition read exists |
 | Retrieval Testing | `/context/retrieval-testing` (Retrieval Testing) | unsupported | needs knowledge.retrieve.test — retrieval has no test contract |
 

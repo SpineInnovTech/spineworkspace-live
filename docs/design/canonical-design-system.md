@@ -79,15 +79,16 @@ Required states per component family are defined in
 ## 7. Enforcement
 
 - `pnpm run check:ui-reconciliation` — 59 screens ↔ frames ↔ routes ↔ markers, with source gaps.
-- `pnpm run check:design-coverage` — 112 Console destinations ↔ approved frames ↔ markers.
+- `pnpm run check:design-coverage` — Console destinations ↔ approved frames ↔ markers.
 - `pnpm run check:internal-links` — every literal in-app link and redirect resolves.
 - Every applied frame carries `data-uxpilot-frame="<CODE>"` in production code.
 
 ## 8. Open decisions
 
-1. Platform brand blue: enterprise `#0070F2` (Figma Make v2) vs founder `#0176D3`. Current
-   implementation follows the enterprise appearance; a product decision should confirm it.
-2. Display face: IBM Plex Sans (enterprise) vs Fraunces (frame footer intent). Current Platform uses
+The programme uses canonical `#0070F2` through the shared semantic primary token. This is already
+the light Platform enterprise value; Marketing's remaining overrides and literal accent uses are
+migration work, not a competing approved palette. Keep contrast-safe foreground and link tokens.
+
+1. Display face: IBM Plex Sans (enterprise) vs Fraunces (frame footer intent). Current Platform uses
    IBM Plex Sans.
-3. The UX Pilot frames' indigo language is kept only as reference until the two decisions above are
-   signed off; no frame palette is promoted to tokens in the meantime.
+2. The UX Pilot frames' indigo language is reference-only and is not promoted to runtime tokens.

@@ -34,5 +34,9 @@ Screen 14 has no approved frame after the reassignment. It must not inherit the 
 a Living Context & Memory frame is required from UX Pilot before it can be marked applied. Until
 then it is recorded as a design gap, not misapplied.
 
-Implementation order: routes and navigation, then frame markers and titles per screen, then
-reconciliation/gate updates.
+## Preserved subviews
+
+- Screen 16 retains `PLT-SFS-004` and `PLT-SFS-005` for canonical record and Relationship & Lineage detail at `/context/graph`. The old `/fabric` overview redirects to the new canonical overview; existing Fabric module links stay valid.
+- Screen 25 links to Tools Management: `/capabilities/assets` for inventory and `/capabilities/mcp-pool` for bindings. The prompt editor does not administer tools or widen access.
+- Screen 46 owns Application Details (host, version, session purpose, entitlement and lifecycle) and the entitlement-scoped switcher preview. Access still depends on verified organization authority, not navigation, and registry persistence remains unbound.
+- Screen 19 also needs a new approved frame. Both missing references are explicit gaps in the programme index.

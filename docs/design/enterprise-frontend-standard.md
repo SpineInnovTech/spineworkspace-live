@@ -7,13 +7,13 @@ It is enforceable where possible; the design-coverage gate already runs in CI.
 
 - The design program is the 59-screen index in `docs/design/UX-PILOT-FINAL-PROMPT.md`, mirrored
   machine-readably in `docs/operations/ux-pilot-screen-index.json` and enforced by
-  `check:design-coverage`. Current state: all 59 program screens have an approved frame; 35 of 59 screens and 36 frames are
-  applied in code.
+  `check:design-coverage`. Current state: 57 screens have approved references and 2 need new
+  references. See `docs/operations/ui-reconciliation-report.json` for current marker counts.
   Unified Inbox and Global Search are framed but still lack a routed Console destination.
 - Every Console destination in `docs/operations/platform-acceptance-matrix.json` must have an
   approved UX Pilot frame, or be explicitly descoped with a recorded decision.
 - `docs/operations/platform-design-backlog.json` is the authoritative design backlog (currently
-  63 of 112 Console destinations remain). `pnpm run check:design-coverage` fails on drift, on a frame
+  64 of 118 Console destinations remain). `pnpm run check:design-coverage` fails on drift, on a frame
   pointing at a non-existent page, or on a missing `data-uxpilot-frame` marker for an applied frame.
 - A screen is "designed" only when an active frame names it. Frame status inside UX Pilot is not a
   substitute for this map.
@@ -25,11 +25,8 @@ It is enforceable where possible; the design-coverage gate already runs in CI.
   the page's own contract, never from the frame's sample data.
 - Where a design and a page contract differ, the contract decides behaviour and the frame decides
   presentation (existing repo rule).
-- Thirty-six frames are applied today across sign-in, Overview, Activity & Readiness, Organization,
-  Configuration, Routes, Capabilities, Activation, Governance, Audit, the marketplaces and the
-  marketing homepage; the rest of the backlog is implementation work, not a design detail. The canonical token and
-  typography decision is `docs/design/canonical-design-system.md`; the reconciliation evidence is
-  `docs/operations/ui-reconciliation-report.json`.
+- A registered marker is evidence of frame application in source, not visual parity, a signed-off
+  composition, or an operational binding. The canonical tokens are in `docs/design/canonical-design-system.md`.
 
 ## 3. Component and state matrix (required per component)
 

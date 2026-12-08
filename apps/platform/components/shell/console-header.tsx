@@ -165,7 +165,7 @@ export function ConsoleHeader({
         onClick={(event) => openSearch(event.currentTarget)}
         aria-haspopup="dialog"
         aria-label="Go to a page (⌘K)"
-        className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-md border border-slate-200 bg-slate-100 px-3 text-[13px] text-slate-500 hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] md:flex"
+        className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-md border border-border bg-muted px-3 text-[13px] text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
       >
         <Search className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">Search workspace</span>

@@ -8,19 +8,19 @@
     "acceptanceMatrix": "docs/operations/platform-acceptance-matrix.json",
     "platformMarkers": "apps/platform/**/*.{ts,tsx}"
   },
-  "note": "A screen is applied only when data-uxpilot-frame exists in production code. UX Pilot frame status, typechecks and backend bindings are not completion proof.",
+  "note": "Applied means a registered frame marker was found, not full visual or functional parity. Screen implementation, backend bindings and deployment evidence are tracked separately.",
   "summary": {
     "screens": 59,
     "screensApplied": 35,
     "screensFramedOnly": 22,
-    "screensMissing": 0,
+    "screensMissing": 2,
     "screensFramedOnlyWithoutSource": 2,
     "framesRecorded": 102,
-    "framesApplied": 36,
-    "destinations": 112,
-    "destinationsDesigned": 49,
-    "destinationsApplied": 43,
-    "destinationsBacklog": 63
+    "framesApplied": 37,
+    "destinations": 118,
+    "destinationsDesigned": 54,
+    "destinationsApplied": 42,
+    "destinationsBacklog": 64
   },
   "screens": [
     {
@@ -236,18 +236,12 @@
       "screen": 14,
       "name": "Living Context & Memory",
       "shell": "global",
-      "frame": "PLT-SFS-001",
-      "frameCode": "PLT-SFS-001",
-      "uxpilotDesignId": "Kv4zxpCn72D1GUn0lNLh",
-      "source": "docs/design/master-design-freeze/screens/plt-sfs-001-spine-fabric-store-store-overview.html",
+      "status": "missing-frame",
       "routes": [
-        "/context/knowledge",
+        "/context",
         "/memory"
       ],
-      "status": "framed",
-      "sourceGap": false,
-      "appliedMarker": null,
-      "blocker": "Frame is the Fabric Store overview; the screen maps it to Knowledge/Memory. Screen-index mapping unresolved."
+      "blocker": "Living Context & Memory needs its own approved reference; the Fabric Store frame belongs to screen 16."
     },
     {
       "screen": 15,
@@ -269,17 +263,21 @@
       "screen": 16,
       "name": "Book of Records & Spine Fabric",
       "shell": "global",
-      "frame": "PLT-SFS-004",
-      "frameCode": "PLT-SFS-004",
-      "uxpilotDesignId": "YEK2WhRt3ZPW3jujUroW",
-      "source": "docs/design/master-design-freeze/screens/plt-sfs-004-entity-store-canonical-entity-explorer.html",
+      "frame": "PLT-SFS-001",
+      "subviewFrames": [
+        "PLT-SFS-004",
+        "PLT-SFS-005"
+      ],
+      "frameCode": "PLT-SFS-001",
+      "uxpilotDesignId": "Kv4zxpCn72D1GUn0lNLh",
+      "source": "docs/design/master-design-freeze/screens/plt-sfs-001-spine-fabric-store-store-overview.html",
       "routes": [
-        "/context",
+        "/context/fabric",
         "/context/graph"
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-SFS-004",
+      "appliedMarker": "PLT-SFS-001",
       "blocker": null
     },
     {
@@ -291,12 +289,12 @@
       "uxpilotDesignId": "ZdNcJd8KTbcT7r7naBw0",
       "source": "docs/design/ux-pilot-imports/plt-ctx-001-context-bundles-projections.html",
       "routes": [
-        "/context"
+        "/context/bundles"
       ],
       "status": "framed",
       "sourceGap": false,
       "appliedMarker": null,
-      "blocker": "Context Bundles & Projections and Files & Documents both map to one /context route with no subview split."
+      "blocker": "Bundles and projection inventories require scoped owner contracts; the page does not report synthetic rows."
     },
     {
       "screen": 18,
@@ -307,28 +305,22 @@
       "uxpilotDesignId": "FUJEPgMcZhbgTMzRPqew",
       "source": "docs/design/ux-pilot-imports/plt-ctx-002-files-documents-media.html",
       "routes": [
-        "/context"
+        "/context/files"
       ],
       "status": "framed",
       "sourceGap": false,
       "appliedMarker": null,
-      "blocker": "Files & Documents shares the single /context route; needs a subview or destination decision."
+      "blocker": "Authorized excerpt search is wired; object listing, previews, upload and download are unbound."
     },
     {
       "screen": 19,
       "name": "Continuity & Checkpoints",
       "shell": "global",
-      "frame": "PLT-SFS-005",
-      "frameCode": "PLT-SFS-005",
-      "uxpilotDesignId": "e5SIYng9EuiNXC9Ewhpy",
-      "source": "docs/design/master-design-freeze/screens/plt-sfs-005-relationship-store-relationship-and-lineage-explorer.html",
+      "status": "missing-frame",
       "routes": [
         "/context/continuity"
       ],
-      "status": "framed",
-      "sourceGap": false,
-      "appliedMarker": null,
-      "blocker": "Frame is Relationship & Lineage (map: /context/graph); the screen maps it to /context/continuity."
+      "blocker": "Continuity & Checkpoints needs its own approved reference; Relationship & Lineage is a subview of screen 16."
     },
     {
       "screen": 20,
@@ -405,12 +397,12 @@
       "uxpilotDesignId": "y8ELpiF9CIJAPe2Uummp",
       "source": "docs/design/ux-pilot-imports/plt-aih-002-playground-evaluations.html",
       "routes": [
-        "/developers/playground"
+        "/agentic/playground"
       ],
-      "status": "applied",
+      "status": "framed",
       "sourceGap": false,
-      "appliedMarker": "PLT-AIH-002",
-      "blocker": null
+      "appliedMarker": null,
+      "blocker": "Evaluation runner, versioned bundle selection, suite results and traces are unbound."
     },
     {
       "screen": 25,
@@ -421,12 +413,12 @@
       "uxpilotDesignId": "9ShP41k3Bq6cweVtQTim",
       "source": "docs/design/ux-pilot-imports/plt-aih-003-prompts-tools.html",
       "routes": [
-        "/agents/registry"
+        "/agentic/prompts"
       ],
       "status": "framed",
       "sourceGap": false,
       "appliedMarker": null,
-      "blocker": "Prompts & Tools frame is mapped to /agents/registry (agent registry). IA decision required."
+      "blocker": "Local draft editing is available; prompt persistence and registration are unbound. Tools are managed in Capability Fabric."
     },
     {
       "screen": 26,
@@ -536,12 +528,12 @@
       "uxpilotDesignId": "CaZKU7sUeYFzeWongTDt",
       "source": "docs/design/ux-pilot-imports/plt-dev-001-api-playground.html",
       "routes": [
-        "/developers"
+        "/developers/playground"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null,
-      "blocker": "API Playground frame is mapped to /developers (API reference); the real playground is /developers/playground."
+      "appliedMarker": "PLT-DEV-001",
+      "blocker": null
     },
     {
       "screen": 33,
@@ -767,12 +759,12 @@
       "uxpilotDesignId": "dFSOPpF7GGjQ55XxuIym",
       "source": "docs/design/ux-pilot-imports/plt-app-001-application-registry.html",
       "routes": [
-        "/settings/feature-flags"
+        "/organization/application-registry"
       ],
       "status": "framed",
       "sourceGap": false,
       "appliedMarker": null,
-      "blocker": "Application Registry frame is mapped to /settings/feature-flags, which already carries PLT-FLG-001."
+      "blocker": "Details and switcher preview are composed; scoped registry reads and registration remain unbound."
     },
     {
       "screen": 47,
@@ -927,12 +919,12 @@
       "uxpilotDesignId": "ZlADuCjiwPqk4mI35Mqy",
       "source": "docs/design/ux-pilot-imports/plt-evd-001-compliance-evidence-centre.html",
       "routes": [
-        "/govern/observability"
+        "/govern/evidence"
       ],
       "status": "framed",
       "sourceGap": false,
       "appliedMarker": null,
-      "blocker": "Compliance & Evidence Centre frame is mapped to /govern/observability. IA decision required."
+      "blocker": "Bounded verification receipts are wired; the full evidence index, retention and exports remain unbound."
     },
     {
       "screen": 57,
@@ -1157,9 +1149,9 @@
       ]
     },
     {
-      "frame": "y8ELpiF9CIJAPe2Uummp",
-      "markerValue": "PLT-AIH-002",
-      "surface": "apps/platform Playground & Evaluations",
+      "frame": "CaZKU7sUeYFzeWongTDt",
+      "markerValue": "PLT-DEV-001",
+      "surface": "apps/platform API Playground",
       "routes": [
         "/developers/playground"
       ]
@@ -1272,6 +1264,14 @@
       "surface": "apps/platform Canonical Entity Explorer",
       "routes": [
         "/context/graph"
+      ]
+    },
+    {
+      "frame": "PLT-SFS-001",
+      "markerValue": "PLT-SFS-001",
+      "surface": "apps/platform Spine Fabric Store Overview",
+      "routes": [
+        "/context/fabric"
       ]
     },
     {
@@ -1447,7 +1447,7 @@
     },
     {
       "route": "/context/continuity",
-      "label": "Memory & Continuity",
+      "label": "Continuity & Checkpoints",
       "group": "Context",
       "module": "memory-business-context",
       "binding": "bound"
@@ -1484,6 +1484,13 @@
       "route": "/control-plane",
       "label": "Control plane",
       "group": "Govern",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/developers",
+      "label": "API Reference",
+      "group": "Developers",
       "module": "governance-operations",
       "binding": "bound"
     },
@@ -1530,13 +1537,6 @@
       "binding": "unsupported"
     },
     {
-      "route": "/fabric",
-      "label": "Fabric Store Overview",
-      "group": "Context",
-      "module": "memory-business-context",
-      "binding": "bound"
-    },
-    {
       "route": "/govern/alerts",
       "label": "Alerts",
       "group": "Govern",
@@ -1556,6 +1556,13 @@
       "group": "Govern",
       "module": "governance-operations",
       "binding": "unsupported"
+    },
+    {
+      "route": "/govern/observability",
+      "label": "Observability",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "bound"
     },
     {
       "route": "/govern/performance",

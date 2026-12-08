@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08: Platform programme routes and accessibility proof
+
+- Put the two playgrounds, prompt editor, Fabric overview, bundle and file views, application registry, and evidence centre at their approved URLs. Preserve the record and lineage drill-down, tool management, and application details.
+- Keep unbound operations unavailable. The UI reuses authorized context, knowledge, developer check and verification reads without adding backend capabilities.
+- Proof: 1,068 Platform tests; both authenticated Playwright cases passed, with 16 desktop/mobile captures and no violations from the desktop axe scan.
+- Boundary: feature-branch source and loopback fixture evidence only; no UX Pilot parity sign-off, deployed acceptance, or newly bound operations.
+- Trace: SPINE-CTX / SPINE-CAP / SPINE-GOV to SPINE-UI. See [tranche evidence](evidence/2026-12-08/platform-enterprise-ia.md).
+
 ## 2026-12-08: Remaining program frames imported — Screens 17–20 · 23–25 · 37–59 complete 59/59
 
 - Imported the final 28 authored frames into the live UX Pilot master page

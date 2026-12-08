@@ -9,10 +9,10 @@
     ]
   },
   "counts": {
-    "destinations": 112,
+    "destinations": 118,
     "bound": 69,
-    "unbound": 43,
-    "contract": 2,
+    "unbound": 49,
+    "contract": 8,
     "unsupported": 41,
     "moduleUnboundPages": 41,
     "moduleUnboundMentions": 42
@@ -37,6 +37,7 @@
       "/environment",
       "/extensions",
       "/fabric/[module]",
+      "/fabric",
       "/govern/approvals/[planId]",
       "/govern",
       "/governance",
@@ -68,11 +69,35 @@
     ],
     "unboundWithoutModuleUnboundPage": [
       {
+        "route": "/agentic/playground",
+        "page": "implemented"
+      },
+      {
+        "route": "/agentic/prompts",
+        "page": "implemented"
+      },
+      {
+        "route": "/context/bundles",
+        "page": "implemented"
+      },
+      {
+        "route": "/context/files",
+        "page": "implemented"
+      },
+      {
+        "route": "/govern/evidence",
+        "page": "implemented"
+      },
+      {
         "route": "/operations/center",
         "page": "implemented"
       },
       {
         "route": "/operations/services",
+        "page": "implemented"
+      },
+      {
+        "route": "/organization/application-registry",
         "page": "implemented"
       }
     ],
@@ -584,6 +609,68 @@
         "verified": false
       },
       "blocking": null
+    },
+    {
+      "route": "/agentic/playground",
+      "label": "Playground & Evaluations",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Scoped evaluation runner and evidence read",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agentic/playground/page.tsx"
+      },
+      "owner": "Intelligence · Twin",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Scoped evaluation runner and evidence read"
+    },
+    {
+      "route": "/agentic/prompts",
+      "label": "Prompts & Tools",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Versioned workspace prompt registry and governed persistence",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agentic/prompts/page.tsx"
+      },
+      "owner": "Local browser draft; saved registry unbound",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "edit and validate local draft"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Versioned workspace prompt registry and governed persistence"
     },
     {
       "route": "/agents",
@@ -1494,7 +1581,7 @@
     },
     {
       "route": "/context",
-      "label": "Spine Fabric",
+      "label": "Living Context & Memory",
       "group": "Context",
       "module": "memory-business-context",
       "surface": "customer-platform",
@@ -1525,8 +1612,38 @@
       "blocking": null
     },
     {
+      "route": "/context/bundles",
+      "label": "Bundles & Projections",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Scoped context bundle and projection inventories",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/bundles/page.tsx"
+      },
+      "owner": "Pipeline · canonical context",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Scoped context bundle and projection inventories"
+    },
+    {
       "route": "/context/continuity",
-      "label": "Memory & Continuity",
+      "label": "Continuity & Checkpoints",
       "group": "Context",
       "module": "memory-business-context",
       "surface": "customer-platform",
@@ -1589,8 +1706,72 @@
       "blocking": null
     },
     {
+      "route": "/context/fabric",
+      "label": "Fabric Store Overview",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/fabric/page.tsx"
+      },
+      "owner": "Gateway · scoped context graph",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/files",
+      "label": "Files, Documents & Media",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Authorized object inventory, metadata and access",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/files/page.tsx"
+      },
+      "owner": "Gateway · knowledge search",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "search authorized excerpts"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Authorized object inventory, metadata and access"
+    },
+    {
       "route": "/context/graph",
-      "label": "Entity Graph",
+      "label": "Records & Lineage",
       "group": "Context",
       "module": "memory-business-context",
       "surface": "customer-platform",
@@ -1943,7 +2124,7 @@
     },
     {
       "route": "/developers/playground",
-      "label": "Playground",
+      "label": "API Playground",
       "group": "Developers",
       "module": "governance-operations",
       "surface": "platform-administration",
@@ -1957,11 +2138,14 @@
         "kind": "implemented",
         "file": "apps/platform/app/(shell)/developers/playground/page.tsx"
       },
-      "owner": "Gateway · governance",
+      "owner": "Gateway · developer checks",
       "operations": {
-        "status": "unclassified",
-        "items": [],
-        "source": null
+        "status": "declared",
+        "items": [
+          "run allowlisted read check",
+          "read saved receipt"
+        ],
+        "source": "route implementation"
       },
       "readiness": {
         "implemented": true,
@@ -2168,36 +2352,6 @@
       "blocking": "dev.workbench — Dev MCP has no runner or ingress"
     },
     {
-      "route": "/fabric",
-      "label": "Fabric Store Overview",
-      "group": "Context",
-      "module": "memory-business-context",
-      "surface": "customer-platform",
-      "roles": [],
-      "adminOnly": false,
-      "binding": "bound",
-      "contract": null,
-      "page": {
-        "kind": "implemented",
-        "file": "apps/platform/app/(shell)/fabric/page.tsx"
-      },
-      "owner": "Pipeline · canonical context",
-      "operations": {
-        "status": "unclassified",
-        "items": [],
-        "source": null
-      },
-      "readiness": {
-        "implemented": true,
-        "contractBound": true,
-        "liveData": false,
-        "operational": false,
-        "deployed": false,
-        "verified": false
-      },
-      "blocking": null
-    },
-    {
       "route": "/govern/alerts",
       "label": "Alerts",
       "group": "Govern",
@@ -2328,6 +2482,40 @@
         "verified": false
       },
       "blocking": "observability.dependencies — dependency graph is not served"
+    },
+    {
+      "route": "/govern/evidence",
+      "label": "Compliance & Evidence Centre",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Scoped compliance index, retention and evidence export",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/evidence/page.tsx"
+      },
+      "owner": "Gateway · Governance executions",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read bounded execution receipts"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Scoped compliance index, retention and evidence export"
     },
     {
       "route": "/govern/executions",
@@ -3224,6 +3412,38 @@
         "verified": false
       },
       "blocking": "operations.service.inventory — GET /api/v1/operations/services"
+    },
+    {
+      "route": "/organization/application-registry",
+      "label": "Application Registry",
+      "group": "Admin",
+      "module": "organization-admin",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "contract",
+      "contract": "Organization client registry and entitlement-scoped switcher preview",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/organization/application-registry/page.tsx"
+      },
+      "owner": "Tenancy · identity",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Organization client registry and entitlement-scoped switcher preview"
     },
     {
       "route": "/pipelines",

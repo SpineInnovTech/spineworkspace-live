@@ -210,8 +210,8 @@
       "batch": 4,
       "destinations": [
         {
-          "route": "/context/knowledge",
-          "label": "Knowledge",
+          "route": "/context",
+          "label": "Living Context & Memory",
           "app": "platform"
         },
         {
@@ -220,7 +220,8 @@
           "app": "platform"
         }
       ],
-      "frame": "PLT-SFS-001",
+      "frame": null,
+      "designGap": "Living Context & Memory needs its own approved reference; the Fabric Store frame belongs to screen 16.",
       "scope": null
     },
     {
@@ -245,17 +246,18 @@
       "batch": 4,
       "destinations": [
         {
-          "route": "/context",
+          "route": "/context/fabric",
           "label": "Spine Fabric",
           "app": "platform"
         },
         {
           "route": "/context/graph",
-          "label": "Entity graph",
+          "label": "Records, relationships & lineage",
           "app": "platform"
         }
       ],
-      "frame": "PLT-SFS-004",
+      "frame": "PLT-SFS-001",
+      "subviewFrames": ["PLT-SFS-004", "PLT-SFS-005"],
       "scope": null
     },
     {
@@ -265,8 +267,8 @@
       "batch": 4,
       "destinations": [
         {
-          "route": "/context",
-          "label": "Spine Fabric projections",
+          "route": "/context/bundles",
+          "label": "Context Bundles & Projections",
           "app": "platform"
         }
       ],
@@ -280,8 +282,8 @@
       "batch": 4,
       "destinations": [
         {
-          "route": "/context",
-          "label": "Spine Fabric stores",
+          "route": "/context/files",
+          "label": "Files, Documents & Media",
           "app": "platform"
         }
       ],
@@ -300,7 +302,8 @@
           "app": "platform"
         }
       ],
-      "frame": "PLT-SFS-005",
+      "frame": null,
+      "designGap": "Continuity & Checkpoints needs its own approved reference; Relationship & Lineage is a subview of screen 16.",
       "scope": null
     },
     {
@@ -380,8 +383,8 @@
       "batch": 4,
       "destinations": [
         {
-          "route": "/developers/playground",
-          "label": "Playground",
+          "route": "/agentic/playground",
+          "label": "Playground & Evaluations",
           "app": "platform"
         }
       ],
@@ -395,8 +398,8 @@
       "batch": 4,
       "destinations": [
         {
-          "route": "/agents/registry",
-          "label": "Agent registry",
+          "route": "/agentic/prompts",
+          "label": "Prompts & Tools",
           "app": "platform"
         }
       ],
@@ -515,8 +518,8 @@
       "batch": 5,
       "destinations": [
         {
-          "route": "/developers",
-          "label": "API reference",
+          "route": "/developers/playground",
+          "label": "API Playground",
           "app": "platform"
         }
       ],
@@ -760,7 +763,7 @@
       "batch": 6,
       "destinations": [
         {
-          "route": "/settings/feature-flags",
+          "route": "/organization/application-registry",
           "label": "Application Registry is not routed in the Console yet",
           "app": "platform"
         }
@@ -918,7 +921,7 @@
       "batch": 7,
       "destinations": [
         {
-          "route": "/govern/observability",
+          "route": "/govern/evidence",
           "label": "Operational evidence",
           "app": "platform"
         }

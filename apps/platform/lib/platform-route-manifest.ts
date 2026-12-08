@@ -60,6 +60,7 @@ const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/extensions", "/integrate/marketplace"],
   ["/context/mappings", "/configure/mappings"],
   ["/context/sources", "/context"],
+  ["/fabric", "/context/fabric"],
   ["/marketplace", "/integrate/marketplace"],
   ["/governance", "/govern/approvals"],
   ["/platform", "/"],
