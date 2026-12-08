@@ -24,6 +24,20 @@ class TenantSelectionRequired extends Error {
   constructor(readonly tenants: TenantChoice[]) { super("tenant_selection_required"); }
 }
 
+/**
+ * A reader who started at the Console arrives with a preserved return
+ * (`consoleHref`, validated server-side against the configured Console
+ * origin). Completing sign-up hands them back to Console sign-in with that
+ * return intact; everyone else keeps the normal Workbench destination.
+ */
+function navigateAfterSession(target: string, consoleHref?: string | null): void {
+  if (consoleHref) {
+    window.location.assign(consoleHref);
+    return;
+  }
+  completeSessionNavigation(target);
+}
+
 async function establishWorkspaceSession(next?: string, requestedTenantId?: string): Promise<string> {
   // Prefer a signed 3-part JWT from the active client session (`set-auth-jwt`),
   // then fall back to the Neon Auth `/token` endpoint (with bearer token when
@@ -96,9 +110,11 @@ function Unavailable({ title, message = "The identity provider is not configured
 function BoundSessionBridge({
   client,
   next,
+  consoleHref,
 }: {
   client: NeonAuthClient;
   next?: string;
+  consoleHref?: string | null;
 }) {
   const session = client.auth.useSession() as {
     data?: { user?: { id?: string } | null } | null;
@@ -117,18 +133,18 @@ function BoundSessionBridge({
     setTenants([]);
     void (async () => {
       try {
-        completeSessionNavigation(await establishWorkspaceSession(next));
+        navigateAfterSession(await establishWorkspaceSession(next), consoleHref);
       } catch (error) {
         if (error instanceof TenantSelectionRequired) setTenants(error.tenants);
         else { started.current = null; setFailed(true); }
       }
     })();
-  }, [client, next, retry, userId]);
+  }, [client, consoleHref, next, retry, userId]);
 
   async function selectTenant(id: string) {
     if (selecting) return;
     setSelecting(true); setFailed(false);
-    try { completeSessionNavigation(await establishWorkspaceSession(next, id)); }
+    try { navigateAfterSession(await establishWorkspaceSession(next, id), consoleHref); }
     catch (error) {
       if (error instanceof TenantSelectionRequired) setTenants(error.tenants);
       else setFailed(true);
@@ -152,9 +168,10 @@ function BoundSessionBridge({
   </>;
 }
 
-function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
+function NeonEmailSignUp({ client, next, consoleHref, initialEmail = "", onStageChange }: {
   client: NeonAuthClient;
   next?: string;
+  consoleHref?: string | null;
   initialEmail?: string;
   onStageChange?: (stage: SignupStage) => void;
 }) {
@@ -180,7 +197,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
   }, [resendSeconds]);
 
   async function openWorkspace(requestedTenantId?: string) {
-    try { completeSessionNavigation(await establishWorkspaceSession(next, requestedTenantId)); }
+    try { navigateAfterSession(await establishWorkspaceSession(next, requestedTenantId), consoleHref); }
     catch (failure) {
       if (failure instanceof TenantSelectionRequired) setTenants(failure.tenants);
       else throw failure;
@@ -281,7 +298,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
       {stage === "details" ? (
         <div className="space-y-4">
-          <NeonSocialLoginButtons client={client} next={next} returnPath="/signup" disabled={pending} />
+          <NeonSocialLoginButtons client={client} next={next} consoleHref={consoleHref} returnPath="/signup" disabled={pending} />
           <div className="relative flex items-center py-1 text-xs uppercase text-muted-foreground">
             <span className="grow border-t border-border" />
             <span className="px-3">or continue with email</span>
@@ -335,21 +352,33 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
   );
 }
 
-function buildSocialCallbackUrl(path: "/login" | "/signup", next?: string): string {
+function buildSocialCallbackUrl(path: "/login" | "/signup", next?: string, consoleHref?: string | null): string {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const target = new URL(path, origin || "https://app.spineworkspace.com");
   if (next) target.searchParams.set("next", next);
+  // Preserve the Console return across the OAuth round trip so a social
+  // sign-up still hands the reader back to Console sign-in.
+  if (consoleHref) {
+    try {
+      const consoleNext = new URL(consoleHref).searchParams.get("next");
+      if (consoleNext) target.searchParams.set("console_next", consoleNext);
+    } catch {
+      // An unparseable handoff target must not break social sign-in.
+    }
+  }
   return origin ? target.toString() : target.pathname + target.search;
 }
 
 function NeonSocialLoginButtons({
   client,
   next,
+  consoleHref,
   returnPath = "/login",
   disabled = false,
 }: {
   client: NeonAuthClient;
   next?: string;
+  consoleHref?: string | null;
   returnPath?: "/login" | "/signup";
   disabled?: boolean;
 }) {
@@ -376,7 +405,7 @@ function NeonSocialLoginButtons({
         setSocialPending(null);
         return;
       }
-      const callbackURL = buildSocialCallbackUrl(returnPath, next);
+      const callbackURL = buildSocialCallbackUrl(returnPath, next, consoleHref);
       const res = await signInSocial({ provider, callbackURL });
       if (res?.error) {
         setSocialError("Google sign-in could not be started. Try again or use email.");
@@ -412,10 +441,10 @@ function NeonSocialLoginButtons({
   );
 }
 
-function SessionBridge({ next }: { next?: string }) {
+function SessionBridge({ next, consoleHref }: { next?: string; consoleHref?: string | null }) {
   const client = getNeonAuthClient();
   if (!client) return null;
-  return <BoundSessionBridge client={client} next={next} />;
+  return <BoundSessionBridge client={client} next={next} consoleHref={consoleHref} />;
 }
 
 function NeonEmailCodeSignIn({ client, next, onUsePassword }: {
@@ -521,7 +550,7 @@ function NeonEmailCodeSignIn({ client, next, onUsePassword }: {
   </div>;
 }
 
-export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; mode: "sign-in" | "sign-up"; onStageChange?: (stage: SignupStage) => void }) {
+export function NeonAuthSignIn({ next, mode, onStageChange, consoleHref }: { next?: string; mode: "sign-in" | "sign-up"; onStageChange?: (stage: SignupStage) => void; consoleHref?: string | null }) {
   const router = useRouter();
   const [emailCode, setEmailCode] = useState(false);
   const autoSocialStarted = useRef(false);
@@ -543,9 +572,9 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
     )?.signIn?.social;
     if (typeof signInSocial !== "function") return;
     autoSocialStarted.current = true;
-    const callbackURL = buildSocialCallbackUrl(mode === "sign-up" ? "/signup" : "/login", next);
+    const callbackURL = buildSocialCallbackUrl(mode === "sign-up" ? "/signup" : "/login", next, consoleHref);
     void signInSocial({ provider: "google", callbackURL });
-  }, [client, mode, next]);
+  }, [client, consoleHref, mode, next]);
 
   if (!neonAuthConfigured() || !client) {
     return <Unavailable title={mode === "sign-up" ? "Sign-up is temporarily unavailable" : "Sign-in is temporarily unavailable"} />;
@@ -554,8 +583,8 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
   if (mode === "sign-up") {
     return (
       <div data-auth-provider="neon">
-        <NeonEmailSignUp client={client} next={next} onStageChange={onStageChange} />
-        <SessionBridge next={next} />
+        <NeonEmailSignUp client={client} next={next} consoleHref={consoleHref} onStageChange={onStageChange} />
+        <SessionBridge next={next} consoleHref={consoleHref} />
       </div>
     );
   }

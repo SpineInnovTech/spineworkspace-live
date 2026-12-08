@@ -184,7 +184,7 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
         <div className="rounded-lg border p-3">
           <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Total ARR</dt>
           <dd className="mt-1 font-mono text-xl font-semibold">
-            {withArr.length > 0 ? `$${totalArr.toLocaleString()}` : NOT_AVAILABLE}
+            {withArr.length > 0 ? `$${totalArr.toLocaleString("en-US")}` : NOT_AVAILABLE}
           </dd>
           <dd className="text-[10px] text-muted-foreground">
             across {withArr.length} of {accounts.length}
@@ -210,7 +210,7 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
           <dd className="mt-1 font-mono text-xl font-semibold">{renewing90.length}</dd>
           <dd className="text-[10px] text-muted-foreground">
             {renewingWithArr.length > 0
-              ? `$${renewingArr.toLocaleString()} across ${renewingWithArr.length}`
+              ? `$${renewingArr.toLocaleString("en-US")} across ${renewingWithArr.length}`
               : "authorized dates only"}
           </dd>
         </div>
@@ -231,7 +231,7 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
                     <span>{industry}</span>
                     <span className="font-mono text-xs text-muted-foreground">
                       {group.count} ·{" "}
-                      {group.arrCoverage > 0 ? `$${group.arr.toLocaleString()}` : NOT_AVAILABLE}
+                      {group.arrCoverage > 0 ? `$${group.arr.toLocaleString("en-US")}` : NOT_AVAILABLE}
                     </span>
                   </div>
                   {maxIndustryArr > 0 && group.arr > 0 && (
@@ -319,7 +319,7 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
                     )}
                     <span>{formatShortDate(renewalDate(entity)!)}</span>
                     {arrValue(entity) !== null && (
-                      <span className="font-mono">${arrValue(entity)!.toLocaleString()}</span>
+                      <span className="font-mono">${arrValue(entity)!.toLocaleString("en-US")}</span>
                     )}
                     <SignalPill signals={signalsForEntity(entity, props.signals)} />
                   </span>

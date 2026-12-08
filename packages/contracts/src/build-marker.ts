@@ -46,10 +46,15 @@ export interface BuildMarkerEnv {
 const COMMIT = /^[0-9a-f]{40}$/;
 const MAX_TEXT = 128;
 
+function hasControlCharacter(value: string): boolean {
+  for (const char of value) if ((char.codePointAt(0) ?? 0) < 0x20) return true;
+  return false;
+}
+
 function text(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
-  return trimmed && trimmed.length <= MAX_TEXT && !/[\u0000-\u001f]/.test(trimmed) ? trimmed : null;
+  return trimmed && trimmed.length <= MAX_TEXT && !hasControlCharacter(trimmed) ? trimmed : null;
 }
 
 export function readBuildMarker(env: BuildMarkerEnv | null | undefined): BuildMarker {

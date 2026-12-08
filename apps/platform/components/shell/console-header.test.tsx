@@ -4,6 +4,7 @@ import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole, type NavGroup } from "@/lib/navigation-catalog";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import { ConsoleHeader } from "./console-header";
 import { ConsoleContextBar, type ViewerFacts } from "./console-shell";
 import { OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
@@ -91,6 +92,15 @@ it("renders the enterprise shell bar with the Platform identity and no scope con
   expect(host.querySelector("a[href='/account']")).toBeNull();
   expect(host.querySelector("a[href='/activity']")?.getAttribute("aria-label")).toBe("Activity");
   expect(host.innerHTML).not.toMatch(/text-\[(9|10)px\]/);
+});
+
+it("keeps the verified workspace in the signed-in app: the application switcher opens the Workbench Twin Home", () => {
+  renderHeader();
+  const nav = host.querySelector("nav[aria-label='Applications']");
+  expect(nav?.textContent).toContain("Twin Home");
+  expect(nav?.querySelector(`a[href="${TWIN_HOME_ROUTE}"]`)?.textContent).toBe("Twin Home");
+  expect(nav?.querySelector("a[href^='https://ai.']")).toBeNull();
+  expect(TWIN_HOME_ROUTE.endsWith("/workspace/twin")).toBe(true);
 });
 
 it("opens page search when the navigation asks for it", () => {

@@ -1,11 +1,8 @@
 import { readOperationalInbox, type InboxReadStatus } from "./inbox-authority";
-import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
-import { defaultGatewayOrigin } from "@/lib/gateway/default-origin";
 import {
   writeDecisionRecordViaPipeline,
   writeWorkRecordViaPipeline,
   verifyWorkChainViaPipeline,
-  advanceContinuityRunStageViaPipeline,
   type PipelineWorkRecord,
 } from "./pipeline-client";
 
@@ -816,28 +813,28 @@ export async function recordExecutionReconciliation(options: {
         console.warn(`[authority-store] Work record ${workId} not found for reconciliation update; skipping Pipeline write`);
       }
 
-      // F2: Advance the KPI -> Signal -> Work chain to 'verified' and notify Pipeline
+      // F2: Discover the chain signal (read-only; Promotion Law keeps canonical
+      // writes on the Pipeline path) and ask Pipeline to advance it to 'verified'.
       let verifiedSignalId: string | undefined =
         (resultPayload.source_signal_id as string) ||
         (resultPayload.signalId as string) ||
         (metadataPayload as any)?.signal_id;
 
-      try {
-        const chainRows = (await executeRuntimeNeonSql(
-          `UPDATE spine.kpi_signal_links
-              SET chain_state = 'verified',
-                  updated_at = NOW()
-            WHERE (work_id = $1 OR ($3::text IS NOT NULL AND signal_id = $3::text))
-              AND tenant_id = $2
-            RETURNING signal_id;`,
-          [workId, tenantId, verifiedSignalId || null]
-        )) as Array<{ signal_id?: string }>;
+      if (!verifiedSignalId && workId) {
+        try {
+          const chainRows = (await executeRuntimeNeonSql(
+            `SELECT signal_id FROM spine.kpi_signal_links
+              WHERE (work_id = $1 OR ($2::text IS NOT NULL AND signal_id = $2::text))
+                AND tenant_id = $3;`,
+            [workId, verifiedSignalId || null, tenantId]
+          )) as Array<{ signal_id?: string }>;
 
-        if (!verifiedSignalId && chainRows?.[0]?.signal_id) {
-          verifiedSignalId = chainRows[0].signal_id;
+          if (chainRows?.[0]?.signal_id) {
+            verifiedSignalId = chainRows[0].signal_id;
+          }
+        } catch (chainErr) {
+          console.warn("[authority-store] kpi_signal_links signal lookup failed:", chainErr);
         }
-      } catch (chainErr) {
-        console.warn("[authority-store] kpi_signal_links verified update fallback:", chainErr);
       }
 
       // Trigger Pipeline /v1/spine/work/verify to emit reconciliation_completed event
@@ -848,26 +845,6 @@ export async function recordExecutionReconciliation(options: {
           console.warn("[authority-store] /v1/spine/work/verify call error:", verifyCallErr);
         }
       }
-    }
-
-    // 1.4 If an entityId (account) is bound and target industryVertical was observed/reconciled, update spine.account
-    const providerEv = (resultPayload.external_provider_evidence ||
-      resultPayload.providerEvidence ||
-      {}) as Record<string, unknown>;
-    const observedFields = (providerEv.observedFields || {}) as Record<string, unknown>;
-    const targetVertical =
-      (observedFields.industryVertical as string) ||
-      ((resultPayload.businessMutation as any)?.current as string) ||
-      ((resultPayload.businessMutation as any)?.to as string);
-
-    if (entityId && targetVertical) {
-      await executeRuntimeNeonSql(
-        `UPDATE spine.account
-            SET industry_vertical = $1,
-                updated_at = NOW()
-          WHERE account_id = $2 AND tenant_id = $3;`,
-        [targetVertical, entityId, tenantId]
-      );
     }
   } catch (neonErr) {
     const errorMsg = neonErr instanceof Error ? neonErr.message : String(neonErr);

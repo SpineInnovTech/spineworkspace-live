@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unstable_readConfig } from "wrangler";
-import { validateBindings, circleCiConfigPresent, validateAgentRegistryIngress } from "./check-cloudflare-build-bindings.mjs";
+import { validateBindings, validateDistinctWorkerIdentities, circleCiConfigPresent, validateAgentRegistryIngress } from "./check-cloudflare-build-bindings.mjs";
 
 const manifest = () => JSON.parse(readFileSync("config/deployments/cloudflare-workers-builds.json", "utf8"));
 
@@ -73,5 +73,47 @@ test("Agent Registry release check refuses public ingress and implicit defaults"
     { routes: ["registry.example.invalid/*"] },
   ]) {
     assert.match(validateAgentRegistryIngress({ ...internal, ...override }, "prod").join("\n"), /agent-registry\/prod:.*service-binding-only/);
+  }
+});
+
+test("repository production identities are distinct across apps and services", () => {
+  assert.deepEqual(validateDistinctWorkerIdentities(process.cwd()), []);
+});
+
+test("an app declaring a service's production identity is a release collision", () => {
+  const root = mkdtempSync(join(tmpdir(), "identity-collision-"));
+  try {
+    mkdirSync(join(root, "apps", "guest"), { recursive: true });
+    mkdirSync(join(root, "services", "guest"), { recursive: true });
+    writeFileSync(
+      join(root, "apps", "guest", "wrangler.jsonc"),
+      JSON.stringify({ name: "guest-local", env: { prod: { name: "spineworkspace-shared" } } }),
+    );
+    writeFileSync(
+      join(root, "services", "guest", "wrangler.toml"),
+      'name = "spineworkspace-shared"\n',
+    );
+    const errors = validateDistinctWorkerIdentities(root);
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /spineworkspace-shared/);
+    assert.match(errors[0], /apps\/guest\/wrangler\.jsonc/);
+    assert.match(errors[0], /services\/guest\/wrangler\.toml/);
+    assert.match(errors[0], /must be distinct/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("one config declaring its own identity twice is not a collision", () => {
+  const root = mkdtempSync(join(tmpdir(), "identity-same-owner-"));
+  try {
+    mkdirSync(join(root, "services", "solo"), { recursive: true });
+    writeFileSync(
+      join(root, "services", "solo", "wrangler.toml"),
+      'name = "spineworkspace-solo"\n[env.production]\nname = "spineworkspace-solo"\n',
+    );
+    assert.deepEqual(validateDistinctWorkerIdentities(root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

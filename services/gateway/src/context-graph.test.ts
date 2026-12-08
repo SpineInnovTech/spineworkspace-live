@@ -21,4 +21,28 @@ describe("Context graph Gateway", () => {
       const result = await handleContextGraphGateway(request(), scope, { serviceSecret: "fixture", pipeline: { fetch: async () => response } }); expect(result.status).toBe(503); expect(await result.json()).not.toHaveProperty("nodes");
     }
   });
+  it("opens one admitted record by entity_ref and keeps the scope server-derived", async () => {
+    const entity = {
+      version: "workspace-entity.v1",
+      scope: { tenantId: scope.tenantId, workspaceId: scope.workspaceId, principalId: scope.actorId },
+      observedAt: "2026-11-10T12:00:00Z",
+      requestedRef: "canonical-a",
+      entity: { id: "canonical-a", label: "Fixture", type: "Account", version: 1, source: "fixture", admittedAt: "2026-11-10T12:00:00Z", evidenceRef: `intake:${"a".repeat(64)}`, data: { name: "Fixture" } },
+    };
+    const fetch = vi.fn(async (_request: Request) => Response.json(entity));
+    const result = await handleContextGraphGateway(new Request("https://gateway/api/v1/context-graph?entity_ref=canonical-a", { headers: { "x-expected-workspace-id": scope.workspaceId } }), scope, { pipeline: { fetch }, serviceSecret: "fixture" });
+    expect(result.status).toBe(200);
+    expect(new URL(fetch.mock.calls[0][0].url).searchParams.get("entity_ref")).toBe("canonical-a");
+    const body = (await result.json()) as { entity?: { id?: string } };
+    expect(body.entity?.id).toBe("canonical-a");
+  });
+  it("refuses a not-admitted reference and any query other than entity_ref", async () => {
+    const deps = { serviceSecret: "fixture", pipeline: { fetch: async () => Response.json({ error: "workspace_entity_not_admitted" }, { status: 404 }) } };
+    const missing = await handleContextGraphGateway(new Request("https://gateway/api/v1/context-graph?entity_ref=missing", { headers: { "x-expected-workspace-id": scope.workspaceId } }), scope, deps);
+    expect(missing.status).toBe(404); expect(await missing.json()).toEqual({ error: "workspace_entity_not_admitted" });
+    for (const search of ["?tenant_id=foreign", "?entity_ref=", "?entity_ref=a&entity_ref=b", "?entity_ref=canonical-a&x=1"]) {
+      const refused = await handleContextGraphGateway(new Request(`https://gateway/api/v1/context-graph${search}`, { headers: { "x-expected-workspace-id": scope.workspaceId } }), scope, deps);
+      expect(refused.status).toBe(404);
+    }
+  });
 });

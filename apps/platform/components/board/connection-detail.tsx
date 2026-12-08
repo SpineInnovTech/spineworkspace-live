@@ -41,6 +41,19 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync, showCapa
           ? "danger"
           : "neutral";
 
+  // Workspace activation is offered only for a tenant-owned, healthy connection with live consent
+  // (Gateway activation sources). A personal connection can be active and still be ineligible.
+  let activationEligible = false;
+  if (connection && canInspectSync) {
+    const now = Date.now();
+    activationEligible =
+      connection.ownerKind === "tenant" && connection.health === "healthy" &&
+      connection.authorizationStatus === "active" && connection.facts?.connected?.state === "yes" &&
+      connection.grants.some((grant) =>
+        grant.status === "active" && !grant.revokedAt && grant.scopes.length > 0 &&
+        (!grant.expiresAt || Date.parse(grant.expiresAt) > now));
+  }
+
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
@@ -50,6 +63,9 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync, showCapa
         actions={
           <>
             {connection ? <StatusPill tone={tone}>{connection.authorizationStatus}</StatusPill> : null}
+            {activationEligible && connection ? (
+              <Button asChild size="sm" variant="outline"><Link href={`/integrate/activate?connection=${encodeURIComponent(connection.id)}`}>Review activation</Link></Button>
+            ) : null}
             <Button variant="outline" size="sm" disabled={isValidating} onClick={() => void mutate().catch(() => undefined)}>
               Refresh reference
             </Button>

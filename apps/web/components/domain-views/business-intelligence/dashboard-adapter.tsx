@@ -98,10 +98,10 @@ export function BiDashboardAdapter(props: BiDashboardAdapterProps) {
                     </button>
                   </td>
                   <td className="p-3 font-mono text-xs">
-                    {value !== null ? `${value.toLocaleString()}${unit ?? ""}` : NOT_AVAILABLE}
+                    {value !== null ? `${value.toLocaleString("en-US")}${unit ?? ""}` : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono text-xs">
-                    {target !== null ? target.toLocaleString() : NOT_AVAILABLE}
+                    {target !== null ? target.toLocaleString("en-US") : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono text-xs">
                     {trend !== null ? `${trend > 0 ? "+" : ""}${trend}%` : NOT_AVAILABLE}

@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       binding="bound"
     >
       <div className="flex flex-col gap-6">
-        <CapabilityPanel key={JSON.stringify([scope, initialSearch])} scope={scope} initialSearch={initialSearch} />
+        <div id="workspace-capability-routes"><CapabilityPanel key={JSON.stringify([scope, initialSearch])} scope={scope} initialSearch={initialSearch} /></div>
         <section aria-labelledby="capability-catalog" className="flex flex-col gap-3">
           <div>
             <h2 id="capability-catalog" className="text-sm font-semibold">Capability catalog</h2>

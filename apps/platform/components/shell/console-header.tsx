@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Activity, Bot, ChevronDown, HelpCircle, Menu, Search, UserRound, X } from "lucide-react";
 import { CommandBar, LogoMark, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
 import { SignOutButton } from "@/components/access/sign-out-button";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { WORKSPACE_DOMAIN } from "@/lib/runtime-url-bindings";
 import type { ViewerFacts } from "./console-shell";
@@ -138,7 +139,7 @@ export function ConsoleHeader({
       </Link>
       <nav aria-label="Applications" className="hidden items-center gap-1 md:flex">
         <span aria-current="page" className="rounded bg-[#EFF6FF] px-2 py-1 text-[13px] font-medium text-[#1D4ED8]">Platform</span>
-        <a href={`https://ai.${WORKSPACE_DOMAIN}`} className="rounded px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Agentic Home</a>
+        <a href={TWIN_HOME_ROUTE} className="rounded px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Twin Home</a>
         {viewer.platformOwner ? (
           <a href={`https://admin.${WORKSPACE_DOMAIN}`} className="rounded px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Admin</a>
         ) : null}

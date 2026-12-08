@@ -102,10 +102,10 @@ it("retains a capability search empty state", async () => {
   await search("no match");
   expect(container.textContent).toContain("No capabilities match this search.");
 });
-it("applies the connection's capability as a local search, not as owner query input", async () => {
+it("matches a linked capability exactly without passing it into the owner read", async () => {
   data.routes = [
     ...data.routes,
-    { ...data.routes[0], capabilityId: "github.issue.read", provider: "github" },
+    { ...data.routes[0], capabilityId: "hubspot.company.update.batch", provider: "hubspot" },
   ];
   await render("capabilities", "hubspot.company.update");
   expect(container.querySelector("input")?.value).toBe("hubspot.company.update");
@@ -115,15 +115,20 @@ it("applies the connection's capability as a local search, not as owner query in
   await search("");
   expect(container.querySelectorAll("article")).toHaveLength(2);
 });
+it("distinguishes no route for a linked capability from a failed owner read", async () => {
+  await render("capabilities", "hubspot.company");
+  expect(container.querySelectorAll("article")).toHaveLength(0);
+  expect(container.textContent).toContain("No activated route is reported for hubspot.company in this workspace.");
+});
 it.each(["capabilities", "network"] as const)(
-  "links both %s continuation actions to the actual Twin home",
+  "keeps a single general Twin link, separate from %s route records",
   async (mode) => {
     await render(mode);
     const links = [...container.querySelectorAll("a")].filter((link) =>
       link.textContent?.includes("Twin")
     );
-    expect(links).toHaveLength(2);
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([TWIN_HOME_ROUTE, TWIN_HOME_ROUTE]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([TWIN_HOME_ROUTE]);
+    expect(container.querySelector(`article a[href="${TWIN_HOME_ROUTE}"]`)).toBeNull();
     if (mode === "capabilities") {
       const provider = [...container.querySelectorAll("p")].find((item) => item.textContent === "hubspot");
       expect(provider?.className).toContain("tracking-[0.16em]");

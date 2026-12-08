@@ -222,16 +222,38 @@ export function TwinWorkSurface({
       try {
         // Real Governed Capability Execution (P0-3)
         // Dispatches to /api/twin with action: 'approve' -> /api/capability/prepare -> Govern -> Hermes /execute
+        // The proposal is the reviewed step, submitted in the canonical governance_prepare shape the BFF accepts
+        // (intentFromTwinProposal): the capability id and policy come from Spine-authored step fields.
         const response = await fetch("/api/twin", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "approve",
             proposal: {
-              action: actionRef,
-              policy: policyRef,
-              step_id: stepId,
-              context_ref: focalContext?.id,
+              proposal_id: `twin_step_${targetStep?.id ?? stepId}_${Date.now().toString(36)}`,
+              governance_prepare: {
+                capability_id: actionRef,
+                input: {
+                  step_id: stepId,
+                  step_title: targetStep?.title ?? "",
+                  policy_ref: policyRef,
+                  ...(focalContext?.id ? { context_ref: focalContext.id } : {}),
+                },
+                expected_effects: [
+                  {
+                    description: targetStep?.title || `Execute ${actionRef}`,
+                    targetId: targetStep?.id ?? stepId,
+                  },
+                ],
+                evidence: [
+                  {
+                    id: `twin_step_${targetStep?.id ?? stepId}_policy`,
+                    kind: "twin_step_policy",
+                    capturedAt: new Date().toISOString(),
+                    summary: `Reviewed step ${stepId} approved under ${policyRef}`,
+                  },
+                ],
+              },
             },
           }),
         });

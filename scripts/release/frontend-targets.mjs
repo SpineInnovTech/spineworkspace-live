@@ -63,9 +63,11 @@ export const FRONTEND_TARGETS = {
   },
   admin: {
     app: "apps/admin",
-    worker: "spineworkspace-admin",
-    host: "admin.spineworkspace.com",
-    hosts: ["admin.spineworkspace.com"],
+    // Distinct from the Admin API Worker `spineworkspace-admin` (services/admin): the
+    // operator UI may never share the API's production identity or hostname.
+    worker: "spineworkspace-admin-ui",
+    host: "console.spineworkspace.com",
+    hosts: ["console.spineworkspace.com"],
     bindings: [
       ["GATEWAY", "service"],
       ["IW_ONBOARDING_SECRET", "secret_text"],

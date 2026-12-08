@@ -1,5 +1,37 @@
 # Canonical frontend acceptance matrix
 
+## Catalog setup checkpoint
+
+- Connected Hosts and Marketplace use the same in-place setup for Cursor, Codex, Claude Code, OpenCode, Claude Desktop,
+  ChatGPT and Grok. The setup shows the bound Spine MCP Gateway URL, and does not authenticate or provision by itself.
+  Only Cursor has a linked vendor installer. Other catalog rows do not imply direct setup is supported.
+- App setup and activated routes are filtered by exact ID on entry. Activation preselection requires the connection to
+  appear in the workspace's existing eligibility response. These handoffs neither start operations nor change role checks.
+- MCP publication, catalog references, tenant registration, reviewed tool inventory, consent, and usable tool access are
+  separate facts. Production acceptance still requires a successful scoped host sign-in and tool readback.
+
+## UX Pilot entry checkpoint
+
+- Read via UX Pilot MCP on Master Design Freeze page `Pm8OPC1phTS2h0BRASEg`: `MKT-HOME-001` (`R7rVdCItnt2qs6rUMFmi`),
+  `IDN-AUTH-001` (`0sjSK0rFw1N3IVMzlXSJ`), and `PLT-HOME-002` (`ll30NWpaPI9P1vVmaneu`).
+- The optional Marketing entry uses the explicitly configured `NEXT_PUBLIC_PLATFORM_ORIGIN` at build time and
+  passes only `/readiness` as a return hint. No hostname is assumed and the existing human sign-up path is untouched.
+  Sign-in and workspace selection retain their existing authority and error handling.
+- With `PLAYWRIGHT_MARKETING_ENTRY=1`, the Platform Console Playwright suite starts local Marketing as well as
+  Platform and its loopback Gateway fixture. The **Marketing hands off** proof exercised the actual link, signed-out
+  `401`, a fixture session followed by `/readiness`, pending entitlement, source trace, and mobile/desktop bounds.
+- **Not a live acceptance:** Console browser sign-in still uses the compatibility path in this checkout. Before
+  cutover, complete the live Gateway/Clerk handoff and prove discovery with an authorized workspace whose ID is
+  not the Gateway's derived `wsp_<tenant>` value. Preserve the existing session/discovery scope equality check.
+- **Component fidelity:** Marketing follows the six body sections in `MKT-HOME-001`, including the split hero,
+  illustrative approval card, architecture diagram, capability grid, positioning, trust and closing CTAs. It retains
+  approved apex copy and shared site navigation. `IDN-AUTH-001` supplies the 45:55 desktop split, 420px form card,
+  full-width provider buttons and password visibility control. It retains the configured signup and Cloudflare One
+  paths rather than simulating a domain-based sign-in or MFA checks. `PLT-HOME-002` supplies the shared tab strip,
+  linked protected views, and numbered timeline. Its counts and labels describe the discovery response, not the frame's
+  sample provider or execution statuses. The sample workspace-wide event feed, last-scan timer and right rail are not
+  wired as part of this slice. The viewport and interaction assertions cover the implemented structure, not pixel parity.
+
 PR [#909](https://github.com/SpineInnovTech/spineworkspace-live/pull/909), base `e36329e23`, branch `claude/great-ptolemy-0lp047`. The checked-in Make reference (version 29, `1998bb799`) maps 31 public routes and 59 baseline screens plus Registry Retry. The later supplied audit describes a broader 72-export map, 42 Platform destinations, 219 logical operations and 20 Fabric Store destinations. These counts are reported design evidence, not verified branch routes or Gateway bindings. The audit's extracted sandbox files were not available in the coding session; no hidden `canvas.fig` state or frame-pixel comparison is claimed.
 
 ## Public route parity

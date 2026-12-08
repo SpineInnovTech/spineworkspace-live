@@ -61,6 +61,7 @@ async function request(scope: string, suffix = "", body?: unknown) {
 export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: string; canConnect: boolean; initialQuery?: string }) {
   const [catalog, setCatalog] = useState<readonly ComposioToolkit[] | null>(null);
   const [query, setQuery] = useState(initialQuery);
+  const [exact, setExact] = useState(Boolean(initialQuery));
   const [tier, setTier] = useState<"all" | ComposioToolkit["tier"]>("all");
   const [limit, setLimit] = useState(PAGE);
   const [pending, setPending] = useState<string | null>(null);
@@ -88,15 +89,15 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
     return (catalog ?? []).filter(
       (item) =>
         (tier === "all" || item.tier === tier) &&
-        (!needle ||
+        (exact ? item.slug === initialQuery : !needle ||
           item.name.toLowerCase().includes(needle) ||
           item.slug.includes(needle) ||
           item.categories.some((category) => category.includes(needle)))
     );
-  }, [catalog, query, tier]);
+  }, [catalog, query, tier, exact, initialQuery]);
 
   async function connect(slug: string) {
-    if (pending) return;
+    if (!canConnect || pending) return;
     setPending(slug);
     setNotice(null);
     try {
@@ -205,10 +206,12 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
+            setExact(false);
             setLimit(PAGE);
           }}
           className="max-w-sm"
         />
+        {exact ? <Button size="sm" variant="ghost" onClick={() => { setExact(false); setQuery(""); setTier("all"); }}>Show all apps</Button> : null}
         {(
           [
             ["all", "All"],
@@ -234,7 +237,7 @@ export function ComposioApps({ scope, canConnect, initialQuery = "" }: { scope: 
       {!catalog ? (
         <p className="text-sm leading-6 text-muted-foreground">Loading apps…</p>
       ) : matches.length === 0 ? (
-        <p className="text-sm leading-6 text-muted-foreground">No app matches “{query}”.</p>
+        <p className="text-sm leading-6 text-muted-foreground">{exact ? `No app matches the requested catalog entry: ${initialQuery}.` : `No app matches “${query}”.`}</p>
       ) : (
         <>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Apps">

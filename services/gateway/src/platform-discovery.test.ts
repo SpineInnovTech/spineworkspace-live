@@ -71,7 +71,13 @@ describe("Workspace Discovery connected tools", () => {
     };
     const response = await handleWorkspaceDiscovery(
       new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
-        headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
+        headers: {
+          "x-tenant-id": "tenant-a",
+          "x-user-id": "user-a",
+          // Verified scope, resolved by the Gateway from the session — the
+          // envelope must echo this value, never derive `wsp_<tenant>`.
+          "x-workspace-id": "ws_verified_01",
+        },
       }),
       env as any
     );
@@ -102,7 +108,13 @@ describe("Workspace Discovery connected tools", () => {
   it("reports the catalog count as unresolved when the registry is unavailable", async () => {
     const response = await handleWorkspaceDiscovery(
       new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
-        headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
+        headers: {
+          "x-tenant-id": "tenant-a",
+          "x-user-id": "user-a",
+          // Verified scope, resolved by the Gateway from the session — the
+          // envelope must echo this value, never derive `wsp_<tenant>`.
+          "x-workspace-id": "ws_verified_01",
+        },
       }),
       {
         DB: createDb(),
@@ -124,7 +136,13 @@ describe("Workspace Discovery connected tools", () => {
   it("emits a valid per-domain projection snapshot and never calls a domain current without an owner timestamp", async () => {
     const response = await handleWorkspaceDiscovery(
       new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
-        headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
+        headers: {
+          "x-tenant-id": "tenant-a",
+          "x-user-id": "user-a",
+          // Verified scope, resolved by the Gateway from the session — the
+          // envelope must echo this value, never derive `wsp_<tenant>`.
+          "x-workspace-id": "ws_verified_01",
+        },
       }),
       {
         DB: createDb(),
@@ -152,5 +170,53 @@ describe("Workspace Discovery connected tools", () => {
         expect(domain.score).toBeNull();
       }
     }
+  });
+
+  it("echoes the verified workspace id instead of deriving wsp_<tenant>", async () => {
+    const response = await handleWorkspaceDiscovery(
+      new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
+        headers: {
+          "x-tenant-id": "tenant-a",
+          "x-user-id": "user-a",
+          "x-workspace-id": "ws_verified_01",
+        },
+      }),
+      {
+        DB: createDb(),
+        BFF: { fetch: vi.fn(async () => Response.json({ pending: 0, urgent: 0 })) },
+        KNOWLEDGE: {
+          fetch: vi.fn(async () => Response.json({ lastHydratedAt: "2026-08-06T00:00:00.000Z" })),
+        },
+        SPINE: { fetch: vi.fn(async () => Response.json({ success: true, count: 12 })) },
+        CONNECTOR: { fetch: vi.fn() },
+      } as any
+    );
+    const body = (await response.json()) as any;
+
+    expect(response.status).toBe(200);
+    expect(body.workspaceId).toBe("ws_verified_01");
+    expect(body.workspaceId).not.toBe("wsp_tenant-a");
+    expect(JSON.stringify(body)).not.toContain("wsp_tenant-a");
+    expect(body.data.projectionSnapshot).toBeDefined();
+  });
+
+  it("fails closed when the Gateway workspace scope is missing", async () => {
+    const response = await handleWorkspaceDiscovery(
+      new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
+        headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
+      }),
+      {
+        DB: createDb(),
+        BFF: { fetch: vi.fn() },
+        KNOWLEDGE: { fetch: vi.fn() },
+        SPINE: { fetch: vi.fn() },
+        CONNECTOR: { fetch: vi.fn() },
+      } as any
+    );
+    const body = (await response.json()) as any;
+
+    expect(response.status).toBe(401);
+    expect(body.error).toBe("unresolved_principal");
+    expect(body.detail).toContain("workspace scope");
   });
 });

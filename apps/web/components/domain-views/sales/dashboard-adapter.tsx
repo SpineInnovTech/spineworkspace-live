@@ -114,7 +114,7 @@ export function SalesDashboardAdapter(props: SalesDashboardAdapterProps) {
                 </td>
                 <td className="py-2 pr-2 font-mono">
                   {value !== null
-                    ? `${value.toLocaleString()}${unit === "%" ? "%" : ""}`
+                    ? `${value.toLocaleString("en-US")}${unit === "%" ? "%" : ""}`
                     : NOT_AVAILABLE}
                 </td>
                 <td className="py-2 pr-2">{unit ?? NOT_AVAILABLE}</td>

@@ -412,4 +412,51 @@ describe("Neon Auth sign-in", () => {
     );
   });
 
+  it("hands a Console reader back to Console sign-in after the workspace session opens", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.signUpEmail.mockResolvedValue({ data: { user: { id: "person-1" }, token: null }, error: null });
+    authMock.verifyEmail.mockResolvedValue({ data: { status: true }, error: null });
+    const request = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ token: "header.payload.signature" }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ returnTo: "/workspace" }) });
+    vi.stubGlobal("fetch", request);
+    const originalLocation = window.location;
+    const assignMock = vi.fn();
+    Object.defineProperty(window, "location", {
+      value: { href: "https://app.fixture/signup", search: "", origin: "https://app.fixture", assign: assignMock },
+      writable: true,
+      configurable: true,
+    });
+    const consoleHref = "https://console.fixture.test/login?next=%2Freadiness";
+
+    try {
+      render(<NeonAuthSignIn mode="sign-up" next="/workspace" consoleHref={consoleHref} />);
+      fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Test User" } });
+      fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+      fireEvent.change(screen.getByLabelText("Password"), { target: { value: "strong-password-123" } });
+      fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+      await waitFor(() => expect(screen.getByText(/We sent a verification code/)).toBeTruthy());
+      fireEvent.change(screen.getByLabelText("Verification code"), { target: { value: "123456" } });
+      fireEvent.click(screen.getByRole("button", { name: "Verify email and continue" }));
+
+      await waitFor(() => expect(assignMock).toHaveBeenCalledWith(consoleHref));
+      expect(authMock.replace).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, "location", { value: originalLocation, writable: true, configurable: true });
+    }
+  });
+
+  it("keeps the Console return in the social OAuth callback", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.signInSocial.mockResolvedValue({ data: { url: "https://accounts.google.com/o/oauth2/v2/auth" }, error: null });
+    render(<NeonAuthSignIn mode="sign-up" consoleHref="https://console.fixture.test/login?next=%2Freadiness" />);
+    fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+    await waitFor(() =>
+      expect(authMock.signInSocial).toHaveBeenCalledWith({
+        provider: "google",
+        callbackURL: expect.stringContaining("console_next=%2Freadiness"),
+      }),
+    );
+  });
+
 });

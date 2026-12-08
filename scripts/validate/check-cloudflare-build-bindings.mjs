@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -48,7 +48,6 @@ const REGISTERED_SERVICES = [
   "gateway",
   "marketing",
   "web",
-  "admin",
   "agentic-home",
   "spine-fabric",
   "docs",
@@ -56,7 +55,9 @@ const REGISTERED_SERVICES = [
 
 // Applications registered after the separate TEST Worker fleet was retired (AGENTS.md, founder deployment correction
 // 2026-10-28: "do not recreate it"). They bind production only; a TEST binding for them would create a new TEST Worker.
-const PRODUCTION_ONLY_SERVICES = new Set(["admin", "agentic-home", "spine-fabric", "docs"]);
+// `admin` is absent: the Admin UI is not a Workers Builds release unit (release review 2026-12-08 removed its
+// upload target, which collided with the Admin API Worker `spineworkspace-admin`).
+const PRODUCTION_ONLY_SERVICES = new Set(["agentic-home", "spine-fabric", "docs"]);
 
 export function validateBindings(manifest) {
   const errors = [];
@@ -102,9 +103,80 @@ export function validateBindings(manifest) {
   return errors;
 }
 
+// One production Worker identity, one owning config. An OpenNext app may never declare the same
+// identity as a service or another app: the Admin UI once targeted the live Admin API Worker
+// `spineworkspace-admin` (services/admin), so an upload of the UI would have overwritten the API.
+// Release review 2026-12-08 (P0): app and service identities must be distinct, and this gate
+// fails the build rather than letting a deploy do the damage.
+export function validateDistinctWorkerIdentities(root) {
+  const errors = [];
+  const owners = new Map(); // identity -> Set of declaring config files
+  const claim = (identity, file) => {
+    if (!identity) return;
+    if (!owners.has(identity)) owners.set(identity, new Set());
+    owners.get(identity).add(file);
+  };
+  // The production lane a deploy would target: env.prod / env.production, falling back to the
+  // top-level name for configs that deploy without an explicit production environment.
+  const productionIdentity = (config) =>
+    config?.env?.prod?.name ?? config?.env?.production?.name ?? config?.name ?? null;
+
+  for (const base of ["apps", "services"]) {
+    const directory = path.join(root, base);
+    if (!existsSync(directory)) continue;
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      for (const fileName of ["wrangler.jsonc", "wrangler.json", "wrangler.toml"]) {
+        const relative = path.posix.join(base, entry.name, fileName);
+        const absolute = path.join(root, relative);
+        if (!existsSync(absolute)) continue;
+        const source = readFileSync(absolute, "utf8");
+        if (fileName.endsWith(".toml")) {
+          const top = source.match(/^name\s*=\s*"([^"]+)"/m)?.[1] ?? null;
+          let lane = null;
+          for (const line of source.split("\n")) {
+            const header = line.match(/^\[env\.([A-Za-z0-9_-]+)\]/);
+            if (header) {
+              lane = header[1];
+              continue;
+            }
+            if (/^\[/.test(line)) {
+              lane = null; // any other table (including [env.x.vars]) ends the lane
+              continue;
+            }
+            const name = line.match(/^name\s*=\s*"([^"]+)"/);
+            if (name && (lane === "prod" || lane === "production")) {
+              claim(name[1], relative);
+              lane = null;
+            }
+          }
+          claim(top, relative);
+        } else {
+          const parsed = ts.parseConfigFileTextToJson(relative, source);
+          if (parsed.error) {
+            errors.push(`Invalid ${relative} Wrangler JSONC`);
+            continue;
+          }
+          claim(productionIdentity(parsed.config), relative);
+        }
+      }
+    }
+  }
+
+  for (const [identity, files] of [...owners].sort(([a], [b]) => a.localeCompare(b))) {
+    if (files.size > 1) {
+      errors.push(
+        `Worker identity "${identity}" is declared by ${[...files].sort().join(" and ")}; ` +
+          `app and service production identities must be distinct`,
+      );
+    }
+  }
+  return errors;
+}
+
 function checkRepository(root) {
   const manifest = JSON.parse(readFileSync(path.join(root, "config/deployments/cloudflare-workers-builds.json"), "utf8"));
-  const errors = validateBindings(manifest);
+  const errors = [...validateBindings(manifest), ...validateDistinctWorkerIdentities(root)];
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
   for (const frontend of FRONTEND_WORKERS) {
     const wranglerSource = readFileSync(path.join(root, `apps/${frontend}/wrangler.jsonc`), "utf8");

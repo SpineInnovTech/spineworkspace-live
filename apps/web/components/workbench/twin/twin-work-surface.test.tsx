@@ -2,6 +2,7 @@
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TwinWorkSurface } from "../surfaces/twin-work-surface";
+import { intentFromTwinProposal } from "@/lib/capability/intent";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
 import type { TwinPlanStep } from "@spineworkspace/contracts";
 
@@ -234,6 +235,35 @@ describe("Twin Work Surface & Hermes Governed Execution (EXEC-01 to EXEC-04, MES
 
     // Zero cryptographic receipt displayed for Step 4
     expect(screen.queryByText(/Receipt: rcp_hermes_twin_/i)).toBeNull();
+  });
+
+  it("EXEC-05: submits the reviewed step as a canonical governance_prepare proposal the Twin BFF accepts", async () => {
+    render(<TwinWorkSurface steps={TEST_TWIN_STEPS} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Approve & Execute/i }));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalled();
+    });
+
+    const fetchMock = global.fetch as unknown as { mock: { calls: [string, { body?: string }?][] } };
+    const approveCall = fetchMock.mock.calls.find(([url, init]) => {
+      if (!String(url).includes("/api/twin")) return false;
+      if (!init?.body) return false;
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      return body.action === "approve";
+    });
+    expect(approveCall).toBeDefined();
+
+    const requestBody = JSON.parse(String(approveCall?.[1]?.body)) as Record<string, unknown>;
+    const proposal = requestBody.proposal as Record<string, unknown>;
+    const intent = intentFromTwinProposal(proposal);
+    expect(intent).not.toBeNull();
+    expect(intent?.capability_id).toBe("crm.account.update");
+    expect(intent?.input).toMatchObject({ step_id: "step-4", policy_ref: "dec_approve_24m_renewal" });
+    expect(intent?.expected_effects).toHaveLength(1);
+    expect(intent?.expected_effects[0]?.targetId).toBe("step-4");
+    expect(intent?.evidence?.[0]?.kind).toBe("twin_step_policy");
   });
 
   it("EXEC-03: guarantees idempotent execution when approval is triggered repeatedly", async () => {

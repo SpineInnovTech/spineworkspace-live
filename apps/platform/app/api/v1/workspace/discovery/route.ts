@@ -52,6 +52,7 @@ interface GatewayDiscoveryEnvelope {
   data: {
     navigation: { id: string; label: string; items: GatewayNavigationItem[] }[];
     connectors: { available: number; connected: number; degraded: number; syncRunning: number };
+    connectedTools?: { id: string; name?: string; status: string; capabilityIds?: string[] }[];
     capabilities: { id: string; title: string; access: string }[];
     continuity: { freshness: string; lastHydratedAt?: string; contextAvailable: boolean };
   };
@@ -134,7 +135,8 @@ export async function GET(request: Request) {
   }
 
   if (!Array.isArray(envelope.data?.navigation) || !Array.isArray(envelope.data.capabilities) ||
-      envelope.data.navigation.some((section) => !Array.isArray(section?.items))) {
+      envelope.data.navigation.some((section) => !Array.isArray(section?.items)) ||
+      (envelope.data.connectedTools != null && !Array.isArray(envelope.data.connectedTools))) {
     return platformReply(request, { error: "Discovery returned an incomplete projection." }, 502);
   }
 
@@ -176,13 +178,31 @@ export async function GET(request: Request) {
               ? "analyst"
               : "guest",
     profile: actor.profile,
-    // Previously hardcoded to 'growth'. Entitlement is owned by the Tenancy
-    // service and is not something this handler may assert, so it is reported
-    // as unknown until that resolution exists upstream.
+    // Entitlement is owned by the Tenancy service and is not something this
+    // handler may assert, so it is reported as unknown until that resolution
+    // exists upstream.
     entitlement: "unknown",
+    // Carry the Gateway's own health verdict. Dropping it made a degraded
+    // projection look like a healthy, empty workspace.
+    state: envelope.state,
+    ...(envelope.errors && Object.keys(envelope.errors).length > 0
+      ? { errors: envelope.errors }
+      : {}),
     navigation,
     capabilities,
-    connectors: [],
+    // Per-provider connections as the Gateway resolved them. The Gateway
+    // envelope does not report reuse eligibility or last sync for these
+    // rows, so those fields stay absent rather than being invented here.
+    connectors: (envelope.data.connectedTools ?? []).map((tool) => ({
+      provider: tool.id,
+      status:
+        tool.status === "active"
+          ? ("connected" as const)
+          : tool.status === "revoked"
+            ? ("revoked" as const)
+            : ("error" as const),
+    })),
+    connectorCounts: envelope.data.connectors ?? undefined,
     freshUntil: new Date(Date.now() + 60 * 1000).toISOString(),
     sequence: 0,
     traceId: envelope.traceId ?? createTraceId(),

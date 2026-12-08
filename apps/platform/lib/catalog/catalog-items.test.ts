@@ -12,6 +12,7 @@ const composio: ComposioEntry[] = [
   { slug: "hubspot", name: "HubSpot", tier: "managed", categories: ["crm"], tools: 200 } as ComposioEntry,
   { slug: "tally", name: "Tally", tier: "user-credential", categories: ["forms-&-surveys"], tools: 3 } as ComposioEntry,
   { slug: "zzz_unlisted", name: "Zzz Unlisted", tier: "user-credential", categories: ["other"], tools: 1 } as ComposioEntry,
+  { slug: "zzz_basic", name: "Zzz Basic", tier: "user-credential", scheme: "BASIC", categories: ["other"], tools: 2 } as ComposioEntry,
 ];
 const items = appItems(connectors, composio);
 const byId = (id: string) => items.filter((item) => item.id === id);
@@ -41,7 +42,7 @@ describe("marketplace apps with the curated inventory (ADR-2026-11-25-02)", () =
   it("gives a curated app its Composio route from the inventory, without waiting for the toolkit list", () => {
     const salesforce = byId("salesforce")[0];
     expect(salesforce.routes.some((route) => route.key === "personal-managed")).toBe(true);
-    expect(salesforce.action?.label).toBe("Connect");
+    expect(salesforce.action).toEqual({ label: "Review personal setup", href: "/integrate?view=apps&app=salesforce" });
   });
 
   it("marks only Google Drive and Google Calendar as able to run a live read", () => {
@@ -54,6 +55,15 @@ describe("marketplace apps with the curated inventory (ADR-2026-11-25-02)", () =
     expect(leadsquared.routes).toEqual([]);
     expect(leadsquared.badges.map((badge) => badge.label)).toContain("Not available yet");
     expect(leadsquared.action).toBeUndefined();
+  });
+
+  it("names the credential a toolkit actually asks for: BASIC is a login, not an API key", () => {
+    const basic = byId("zzz_basic")[0];
+    expect(basic.routes.find((route) => route.key === "personal-key")?.label).toBe("Personal · your login credentials");
+    expect(basic.action?.label).toBe("Review username & password setup");
+    const apiKey = byId("zzz_unlisted")[0];
+    expect(apiKey.routes.find((route) => route.key === "personal-key")?.label).toBe("Personal · your API key");
+    expect(apiKey.action?.label).toBe("Review API-key setup");
   });
 
   it("never presents a listing as a connection", () => {

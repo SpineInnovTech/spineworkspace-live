@@ -4,12 +4,30 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+const { detail } = vi.hoisted(() => ({ detail: { current: null as null | Record<string, unknown> } }));
+
 vi.mock("@/lib/board-client", () => ({
   useConnectionDetail: () => ({
-    data: {
-      asOf: "2026-11-13T00:00:00Z",
-      source: "connector",
-      connection: {
+    data: detail.current,
+    error: undefined,
+    isLoading: false,
+    isValidating: false,
+    mutate: vi.fn(),
+  }),
+  BoardApiError: class BoardApiError extends Error {},
+  useBoardSurface: () => ({
+    data: undefined,
+    error: undefined,
+    isLoading: false,
+    isValidating: false,
+    mutate: vi.fn(),
+  }),
+}));
+
+const connectionDetail = () => ({
+  asOf: "2026-11-13T00:00:00Z",
+  source: "connector",
+  connection: {
         id: "conn-1",
         displayName: "HubSpot",
         provider: "hubspot",
@@ -39,15 +57,8 @@ vi.mock("@/lib/board-client", () => ({
         grants: [{ id: "grant-1", status: "active", scopes: ["crm.read"], grantedAt: "2026-11-13T00:00:00Z", expiresAt: "", revokedAt: "" }],
         consumers: [{ id: "consumer-1", label: "Twin", kind: "agent", status: "current", addedAt: "2026-11-13T00:00:00Z", revokedAt: "" }],
         capabilityRoutes: [{ id: "route-1", capabilityId: "crm.account.read", operation: "read", riskClass: "low", enabled: true, requiresApproval: false }],
-      },
-    },
-    error: undefined,
-    isLoading: false,
-    isValidating: false,
-    mutate: vi.fn(),
-  }),
-  BoardApiError: class BoardApiError extends Error {},
-}));
+  },
+});
 
 import { ConnectionDetail } from "./connection-detail";
 
@@ -56,6 +67,7 @@ let root: Root;
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  detail.current = connectionDetail();
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -86,4 +98,27 @@ it("renders connection facts, grants, consumers, and routes as console cards", a
   expect(idLabel?.className).toContain("tracking-[0.16em]");
   expect(container.innerHTML).toContain("px-4 py-4 lg:px-6");
   expect(container.innerHTML).not.toContain("lg:p-6");
+});
+
+it("offers activation only for a tenant-owned healthy connection with live consent", async () => {
+  const renderWith = async (mutate: (connection: Record<string, unknown>) => void) => {
+    const view = connectionDetail();
+    mutate(view.connection as unknown as Record<string, unknown>);
+    detail.current = view as unknown as Record<string, unknown>;
+    await act(async () => {
+      root.render(<ConnectionDetail connectionId="conn-1" scope="scope" canInspectSync />);
+    });
+  };
+
+  // Active personal connection: the workspace activation path is not offered.
+  await renderWith((connection) => { connection.ownerKind = "personal"; });
+  expect(container.textContent).not.toContain("Review activation");
+
+  // Tenant-owned but unhealthy: evidence does not support activation yet.
+  await renderWith((connection) => { connection.ownerKind = "tenant"; });
+  expect(container.textContent).not.toContain("Review activation");
+
+  // Tenant-owned, healthy and consented: the affordance appears.
+  await renderWith((connection) => { connection.ownerKind = "tenant"; connection.health = "healthy"; });
+  expect(container.textContent).toContain("Review activation");
 });

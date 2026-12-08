@@ -14,7 +14,7 @@ export default function McpMarketplacePage() {
     <ConsolePage route="/capabilities/mcp-marketplace" description={`${CATALOG_COUNTS.mcpServers} servers in the MCP registry`}>
       <div className="flex flex-col gap-4">
         <Banner variant="info" title="The host holds the connection">
-          A server shown as connected in a host is signed in through that host, and Spine does not hold its credential.{" "}
+          Host counts come from the catalog and do not verify access in this workspace. The host owns its own sign-in.{" "}
           <Button asChild variant="link" className="h-auto px-0">
             <Link href="/capabilities/mcp-pool">Open the tenant registry</Link>
           </Button>{" "}

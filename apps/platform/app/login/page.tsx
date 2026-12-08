@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { ConsoleSignIn } from "@/components/auth/console-sign-in";
-import { consoleDestination } from "@/lib/console-login";
+import {
+  CONSOLE_SIGNUP_RETURN_COOKIE,
+  consoleDestination,
+  readSignupReturn,
+} from "@/lib/console-login";
 import { consoleAuthUrl, workbenchOrigin } from "@/lib/server/auth-config";
 import { getViewer } from "@/lib/server/viewer";
 
@@ -16,10 +21,16 @@ export const metadata: Metadata = {
 /**
  * Platform Console administrator sign-in (ADR-2026-11-20-01). One Auth is the
  * identity authority; the Gateway decides membership and role after sign-in.
+ * When Create Account sent the reader to the Workbench, the preserved return
+ * is restored here so the readiness destination survives the round trip.
  */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const { next } = await searchParams;
-  const nextPath = typeof next === "string" ? next : undefined;
+  let nextPath = typeof next === "string" ? next : undefined;
+  if (!nextPath) {
+    const jar = await cookies();
+    nextPath = readSignupReturn(jar.get(CONSOLE_SIGNUP_RETURN_COOKIE)?.value) ?? undefined;
+  }
   const viewer = await getViewer();
   if (viewer) redirect(consoleDestination(nextPath));
   return <ConsoleSignIn authUrl={consoleAuthUrl()} next={nextPath} workbenchOrigin={workbenchOrigin()} />;

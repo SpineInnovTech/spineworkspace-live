@@ -47,3 +47,35 @@ export function consoleDestination(next: string | null | undefined): string {
   if (path && path !== "/" && !isRetiredControlBoard(path)) return path;
   return "/";
 }
+
+/**
+ * Create Account hands the readiness return to the Workbench as `console_next`
+ * and keeps a first-party copy so the return survives a fresh visit to /login.
+ * The value is always a bounded Console path — never a credential, never
+ * cross-origin — and both write and read re-validate it.
+ */
+export const CONSOLE_SIGNUP_RETURN_COOKIE = "spine_console_signup_next";
+const SIGNUP_RETURN_MAX_AGE_SECONDS = 600;
+
+export function signupReturnCookie(next: string | null | undefined): { name: string; value: string; maxAge: number } | null {
+  const path = boundedConsolePath(next);
+  if (!path || path === "/") return null;
+  // Cookie-octets exclude `;`, `,` and friends, so the bounded path travels
+  // percent-encoded and is re-validated after decoding.
+  return { name: CONSOLE_SIGNUP_RETURN_COOKIE, value: encodeURIComponent(path), maxAge: SIGNUP_RETURN_MAX_AGE_SECONDS };
+}
+
+/** The bounded return a previous Create Account click preserved, if any. */
+export function readSignupReturn(value: string | null | undefined): string | null {
+  if (typeof value !== "string" || !value) return null;
+  let candidate = value;
+  if (!candidate.startsWith("/")) {
+    try {
+      candidate = decodeURIComponent(value);
+    } catch {
+      return null;
+    }
+  }
+  const path = boundedConsolePath(candidate);
+  return path && path !== "/" ? path : null;
+}

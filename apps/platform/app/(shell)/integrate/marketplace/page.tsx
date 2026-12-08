@@ -10,6 +10,8 @@ import { CATALOG_COUNTS, hostItems, mcpItems } from "@/lib/catalog/catalog-items
 import { readCollection } from "@/lib/console-collection";
 import { readMarketplace } from "@/lib/server/console/marketplace";
 import { getViewer } from "@/lib/server/viewer";
+import { MCP_GATEWAY_URL } from "@/lib/runtime-url-bindings";
+import { hostMcpEndpoint } from "@/lib/catalog/host-setup";
 
 export const metadata = { title: "Connector Marketplace — SpineWorkspace Platform" };
 
@@ -22,7 +24,7 @@ const TABS = [
 
 const GATEWAY_STATE_COPY: Record<string, string> = {
   denied:
-    "The Gateway refused this read. It returns 401 for an unauthenticated call and for a route it does not serve, so this means either a missing session or a missing contract.",
+    "The Gateway did not authorize this read. No published listings are shown.",
   unbound:
     "The Gateway origin is not bound in this environment, so published listings cannot be read.",
   unavailable: "The Gateway did not answer. The provisioned catalogue above is unaffected.",
@@ -57,7 +59,7 @@ export default async function MarketplacePage({
   const published = tab === "published" ? await readMarketplace(viewer) : null;
   const parsedPublished =
     published && published.state === "ready"
-      ? readCollection(published.payload, ["listings", "items", "results"])
+      ? readCollection(published.payload, ["listings", "apps", "items", "results"])
       : null;
 
   return (
@@ -88,14 +90,12 @@ export default async function MarketplacePage({
             Your connections
           </Link>
         </nav>
-        {tab === "apps" ? <AppCatalog connectors={connectors} /> : null}
+        {tab === "apps" ? <AppCatalog connectors={connectors} canConnect={viewer.profile !== "guest"} /> : null}
         {tab === "mcp" ? (
-          <CatalogBrowser
-            items={mcpItems()}
-            noun="MCP servers"
-            facetLabel="Plane"
-            placeholder="Search MCP servers, e.g. GitHub, Notion, Stripe"
-          />
+          <>
+            <p className="text-sm text-muted-foreground">Catalog entries are not workspace registrations. <Link href="/capabilities/mcp-pool" className="font-medium text-link hover:underline">Open workspace MCP Pool</Link></p>
+            <CatalogBrowser items={mcpItems()} noun="MCP servers" facetLabel="Plane" placeholder="Search MCP servers, e.g. GitHub, Notion, Stripe" />
+          </>
         ) : null}
         {tab === "hosts" ? (
           <CatalogBrowser
@@ -104,6 +104,7 @@ export default async function MarketplacePage({
             facetLabel="Kind"
             placeholder="Search hosts, e.g. Claude, ChatGPT, Cursor"
             routeFilter={false}
+            hostEndpoint={hostMcpEndpoint(MCP_GATEWAY_URL)}
           />
         ) : null}
         {tab === "published" && published ? (
@@ -132,15 +133,16 @@ export default async function MarketplacePage({
                 </tbody>
               </table>
               <p className="mt-3 text-xs text-muted-foreground">
-                Read live from <span className="font-mono">/api/v1/marketplace/listings</span>.
+                Read from <span className="font-mono">/api/v1/marketplace/apps</span>.
                 Publication belongs to spine-marketplace; installation, activation and execution
                 belong to the Platform.
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              The Gateway answered without listings
-              {parsedPublished ? ` (payload shape: ${parsedPublished.shape})` : ""}.
+              {parsedPublished && ["array", "listings", "apps", "items", "results"].includes(parsedPublished.shape)
+                ? "The Gateway returned no displayable listings."
+                : "The Gateway response did not contain the expected listings collection."}
             </p>
           )
         ) : null}

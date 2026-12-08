@@ -67,33 +67,40 @@ export function estimateTokens(request: FreeChatRequest): number {
   return Math.ceil((JSON.stringify(request.messages) + JSON.stringify(request.tools ?? [])).length / 4) +
     (request.maxOutputTokens ?? 1024);
 }
-async function getJson(fetchImpl: Fetch, url: string, init?: RequestInit): Promise<any> {
+type JsonRecord = Record<string, unknown>;
+const jsonObject = (value: unknown): JsonRecord | null =>
+  value !== null && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : null;
+async function getJson(fetchImpl: Fetch, url: string, init?: RequestInit): Promise<unknown> {
   const response = await fetchImpl(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(20_000) });
   if (!response.ok) throw new Error(`catalog_http_${response.status}`);
   return response.json();
 }
 async function openRouterModels(endpoint: FreeEndpoint, fetchImpl: Fetch): Promise<FreeModel[]> {
-  const body = await getJson(fetchImpl, `${trimSlash(endpoint.baseUrl)}/models`);
-  const items: any[] = Array.isArray(body?.data) ? body.data : [];
-  return items.filter(item => typeof item?.id === "string" && item.id.endsWith(":free") &&
-    item.pricing && zero(item.pricing.prompt) && zero(item.pricing.completion) &&
-    (item.pricing.request === undefined || zero(item.pricing.request)))
-    .map(item => ({ endpointId: endpoint.id, kind: "openrouter" as const, model: item.id,
+  const body = jsonObject(await getJson(fetchImpl, `${trimSlash(endpoint.baseUrl)}/models`));
+  const items: unknown[] = Array.isArray(body?.data) ? body.data : [];
+  return items.map(jsonObject).filter((item): item is JsonRecord => {
+    if (!item || typeof item.id !== "string" || !item.id.endsWith(":free")) return false;
+    const pricing = jsonObject(item.pricing);
+    return Boolean(pricing && zero(pricing.prompt) && zero(pricing.completion) &&
+      (pricing.request === undefined || zero(pricing.request)));
+  })
+    .map(item => ({ endpointId: endpoint.id, kind: "openrouter" as const, model: String(item.id),
       contextLength: Number(item.context_length) || 0,
       supportsTools: Array.isArray(item.supported_parameters) && item.supported_parameters.includes("tools") }));
 }
 async function ollamaModels(endpoint: FreeEndpoint, fetchImpl: Fetch): Promise<FreeModel[]> {
   const base = trimSlash(endpoint.baseUrl);
-  const tags = await getJson(fetchImpl, `${base}/api/tags`);
+  const tags = jsonObject(await getJson(fetchImpl, `${base}/api/tags`));
   const names: string[] = (Array.isArray(tags?.models) ? tags.models : [])
-    .map((item: any) => item?.name).filter((name: unknown): name is string => typeof name === "string");
+    .map((item) => jsonObject(item)?.name).filter((name): name is string => typeof name === "string");
   return Promise.all(names.map(async name => {
-    const info = await getJson(fetchImpl, `${base}/api/show`, { method: "POST",
-      headers: { "content-type": "application/json" }, body: JSON.stringify({ model: name }) }).catch(() => ({}));
-    const key = Object.keys(info?.model_info ?? {}).find(key => key.endsWith(".context_length"));
+    const info = jsonObject(await getJson(fetchImpl, `${base}/api/show`, { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ model: name }) }).catch(() => null)) ?? {};
+    const modelInfo = jsonObject(info.model_info) ?? {};
+    const key = Object.keys(modelInfo).find(key => key.endsWith(".context_length"));
     return { endpointId: endpoint.id, kind: "ollama" as const, model: name,
-      contextLength: key ? Number(info.model_info[key]) || 0 : 0,
-      supportsTools: Array.isArray(info?.capabilities) && info.capabilities.includes("tools") };
+      contextLength: key ? Number(modelInfo[key]) || 0 : 0,
+      supportsTools: Array.isArray(info.capabilities) && info.capabilities.includes("tools") };
   }));
 }
 function declaredModels(endpoint: FreeEndpoint): FreeModel[] {
@@ -175,29 +182,31 @@ export class FreeModelRouter {
         });
       } catch { record("provider_error"); continue; }
       if (!response.ok) { record(response.status === 429 ? "rate_limited" : "provider_error", response.status); continue; }
-      const body: any = await response.json().catch(() => null);
-      const choice = body?.choices?.[0]?.message;
-      if (!choice || (typeof choice.content !== "string" && !Array.isArray(choice.tool_calls))) {
+      const body = jsonObject(await response.json().catch(() => null));
+      const choices = Array.isArray(body?.choices) ? body.choices : [];
+      const message = jsonObject(jsonObject(choices[0])?.message);
+      if (!message || (typeof message.content !== "string" && !Array.isArray(message.tool_calls))) {
         record("invalid_response", response.status); continue;
       }
+      const usage = body ? jsonObject(body.usage) : null;
       // OpenRouter sometimes reports the requested free model without its suffix.
       // That alias requires explicit zero-cost evidence; an unrelated :free ID is not accepted.
       const reportedModel = body?.model;
       const exact = reportedModel === candidate.model;
-      const aliasWithZeroCost = reportedModel === candidate.model.replace(/:free$/, "") && zero(body?.usage?.cost);
-      const hasCost = body?.usage && Object.prototype.hasOwnProperty.call(body.usage, "cost");
+      const aliasWithZeroCost = reportedModel === candidate.model.replace(/:free$/, "") && zero(usage?.cost);
+      const hasCost = usage && Object.prototype.hasOwnProperty.call(usage, "cost");
       if ((endpoint.kind === "openrouter" && (!exact && !aliasWithZeroCost)) ||
-        (hasCost && !zero(body.usage.cost))) {
+        (hasCost && !zero(usage.cost))) {
         record("not_free", response.status);
         throw new FreeModelError("not_free", "Response did not prove the requested free route; answer discarded", attempts);
       }
       record("answered", response.status);
-      const promptTokens = Number(body.usage?.prompt_tokens) || 0;
-      const completionTokens = Number(body.usage?.completion_tokens) || 0;
+      const promptTokens = Number(usage?.prompt_tokens) || 0;
+      const completionTokens = Number(usage?.completion_tokens) || 0;
       return { endpointId: endpoint.id, model: candidate.model,
-        message: { role: "assistant", content: typeof choice.content === "string" ? choice.content : null,
-          ...(Array.isArray(choice.tool_calls) && choice.tool_calls.length ? { tool_calls: choice.tool_calls } : {}) },
-        usage: { promptTokens, completionTokens, totalTokens: Number(body.usage?.total_tokens) || promptTokens + completionTokens },
+        message: { role: "assistant", content: typeof message.content === "string" ? message.content : null,
+          ...(Array.isArray(message.tool_calls) && message.tool_calls.length ? { tool_calls: message.tool_calls } : {}) },
+        usage: { promptTokens, completionTokens, totalTokens: Number(usage?.total_tokens) || promptTokens + completionTokens },
         costUsd: 0, attempts };
     }
     throw new FreeModelError("retry_budget_exhausted", `No free model answered within ${budget} attempt(s)`, attempts);

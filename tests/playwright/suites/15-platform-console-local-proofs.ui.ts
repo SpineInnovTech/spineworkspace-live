@@ -3,7 +3,73 @@
  */
 import { test, expect } from "@playwright/test";
 
-import { openConsoleFixtureSession } from "./helpers/platform-console-session";
+import { openConsoleFixtureSession, openConsoleFixtureSessionOnContext } from "./helpers/platform-console-session";
+
+test("Marketing hands off to signed-in workspace readiness (loopback fixture)", async ({ page }, testInfo) => {
+  test.skip(process.env.PLAYWRIGHT_MARKETING_ENTRY !== "1", "Start the local Marketing server for this proof");
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("http://127.0.0.1:5127/?next=%2Factivity");
+  const home = page.locator('[data-uxpilot-frame="MKT-HOME-001"]');
+  expect(await home.locator(":scope > section").evaluateAll(sections => sections.map(section => section.id))).toEqual([
+    "hero", "platform", "capabilities", "positioning", "trust", "cta",
+  ]);
+  const preview = home.getByRole("figure", { name: /platform console.*approvals/i });
+  await expect(preview.getByText("Illustration · not a live account")).toBeVisible();
+  await expect(preview.locator("a, button, input, [tabindex]")).toHaveCount(0);
+  const desktopHeadline = await home.getByRole("heading", { level: 1 }).boundingBox();
+  const desktopPreview = await preview.boundingBox();
+  expect(desktopPreview!.x).toBeGreaterThan(desktopHeadline!.x + desktopHeadline!.width);
+  await page.screenshot({ path: testInfo.outputPath("01-marketing-home.png"), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileHeadline = await home.getByRole("heading", { level: 1 }).boundingBox();
+  expect((await preview.boundingBox())!.y).toBeGreaterThan(mobileHeadline!.y + mobileHeadline!.height);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  const entry = page.getByRole("link", { name: "Sign in to check workspace readiness" });
+  await expect(entry).toHaveAttribute("href", "http://127.0.0.1:3002/login?next=%2Freadiness");
+  await entry.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in to the Platform Console" })).toBeVisible();
+  await page.waitForLoadState("load");
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const brand = page.getByRole("region", { name: "Spine Intelligence Platform" });
+  await expect(brand).toBeVisible();
+  expect((await brand.boundingBox())!.width).toBe(648);
+  const providers = page.getByRole("group", { name: "Sign-in providers" });
+  expect((await providers.getByRole("button", { name: "Continue with GitHub" }).boundingBox())!.y)
+    .toBeGreaterThan((await providers.getByRole("button", { name: "Continue with Google" }).boundingBox())!.y);
+  await page.screenshot({ path: testInfo.outputPath("02-console-sign-in.png") });
+  const unavailable = await page.request.get("http://127.0.0.1:3002/api/v1/workspace/discovery");
+  expect(unavailable.status()).toBe(401);
+
+  await openConsoleFixtureSessionOnContext(page.context());
+  await page.reload();
+  await expect(page).toHaveURL("http://127.0.0.1:3002/readiness");
+  await expect(page.getByRole("heading", { level: 1, name: "Activity & Readiness" })).toBeVisible();
+  const views = page.getByRole("navigation", { name: "Activity and readiness views" });
+  await expect(views.getByRole("link", { name: "Readiness Checklist" })).toHaveAttribute("aria-current", "page");
+  const steps = page.getByRole("list", { name: "Workspace readiness checks" });
+  await expect(steps.getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByText("4 of 5 checks confirmed", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tenancy service has not asserted entitlement", { exact: true })).toBeVisible();
+  await expect(page.getByTitle("trace trace_mock_workspace_discovery", { exact: true })).toBeVisible();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.screenshot({ path: testInfo.outputPath("03-activity-readiness.png") });
+  await views.getByRole("link", { name: "My Decisions" }).click();
+  await expect(page).toHaveURL(/\/activity$/);
+  await expect(views.getByRole("link", { name: "My Decisions" })).toHaveAttribute("aria-current", "page");
+  await views.getByRole("link", { name: "Execution Outcomes" }).click();
+  await expect(page.getByRole("heading", { name: "Execution receipts" })).toBeVisible();
+});
 
 test.describe("Platform Console (local fixture session)", () => {
   test.beforeEach(async ({ page }) => {

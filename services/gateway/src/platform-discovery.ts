@@ -181,10 +181,6 @@ function traceId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function workspaceIdFromTenant(tenantId: string): string {
-  return `wsp_${tenantId}`;
-}
-
 function healthyStatus(available: boolean): "healthy" | "degraded" | "unavailable" {
   return available ? "healthy" : "unavailable";
 }
@@ -235,19 +231,26 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
   // a missing tenant previously fell through to `iw-customer-zero`, which
   // silently resolved unauthenticated reads to the Customer Zero tenant.
   // OneAuth spec stop-ship #3 and §4.3 (One trust-boundary law).
+  //
+  // The workspace scope is the verified id the Gateway resolved from the
+  // session (profile team/org, else the tenant's primary workspace — the same
+  // rule as /workbench/actor). The envelope must echo it, not derive
+  // `wsp_<tenant>`: the Console compares this value against its session and
+  // answers 502 on a mismatch, which blocked every real workspace.
   const tenantId = request.headers.get("x-tenant-id");
   const userId = request.headers.get("x-user-id");
+  const workspaceId = request.headers.get("x-workspace-id");
   const id = traceId();
 
-  if (!tenantId || !userId) {
+  if (!tenantId || !userId || !workspaceId) {
     return new Response(
       JSON.stringify({
         contractVersion: "workspace-discovery.v1",
         traceId: id,
         error: "unresolved_principal",
         detail:
-          "Workspace discovery requires a Gateway-verified tenant and actor. " +
-          "No tenant is inferred or defaulted.",
+          "Workspace discovery requires a Gateway-verified tenant, actor and workspace scope. " +
+          "No tenant or workspace is inferred or defaulted.",
       }),
       {
         status: 401,
@@ -385,7 +388,7 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
       projectionVersion: "workspace-discovery.v1",
       stateVersion: lastHydratedAt ?? "unhydrated",
       tenantId,
-      workspaceId: workspaceIdFromTenant(tenantId),
+      workspaceId,
       traceId: id,
       capabilityIds: capabilities.map((capability) => capability.id),
       evidenceResolved: connectedToolsAvailable,
@@ -428,7 +431,7 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     contractVersion: "workspace-discovery.v1",
     traceId: id,
     tenantId,
-    workspaceId: workspaceIdFromTenant(tenantId),
+    workspaceId,
     generatedAt: new Date().toISOString(),
     freshness: payload.continuity.freshness,
     state: degraded

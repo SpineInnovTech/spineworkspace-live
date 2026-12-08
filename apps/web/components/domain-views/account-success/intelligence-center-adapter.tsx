@@ -202,7 +202,7 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
         <div className="rounded-lg border p-3">
           <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Total ARR</dt>
           <dd className="mt-1 font-mono text-xl font-semibold">
-            {withArr.length > 0 ? `$${totalArr.toLocaleString()}` : NOT_AVAILABLE}
+            {withArr.length > 0 ? `$${totalArr.toLocaleString("en-US")}` : NOT_AVAILABLE}
           </dd>
           <dd className="text-[10px] text-muted-foreground">
             across {withArr.length} of {accounts.length}

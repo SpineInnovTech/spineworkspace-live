@@ -10,11 +10,12 @@ import { getViewer } from "@/lib/server/viewer";
 export default async function ActivationHubPage({
   searchParams,
 }: {
-  searchParams: Promise<{ run?: string; workId?: string; grantId?: string }>;
+  searchParams: Promise<{ run?: string; workId?: string; grantId?: string; connection?: string }>;
 }) {
-  const [viewer, { run, workId, grantId }] = await Promise.all([getViewer(), searchParams]);
+  const [viewer, { run, workId, grantId, connection }] = await Promise.all([getViewer(), searchParams]);
   if (!viewer) return <SessionRecovery />;
   const scope = boardScopeKey(viewer);
+  const initialSource = typeof connection === "string" && /^[a-z0-9_-]{1,256}$/i.test(connection) ? connection : "";
   return (
     <ConsolePage
       route="/integrate/activate"
@@ -26,11 +27,12 @@ export default async function ActivationHubPage({
       }
     >
       <RuntimeActivation
-        key={scope}
+        key={JSON.stringify([scope, initialSource])}
         scope={scope}
         workspaceId={viewer.workspaceId}
         runId={typeof run === "string" ? run : undefined}
         canManage={viewer.profile === "admin"}
+        initialSource={initialSource}
       />
       <PersonalActivation
         key={`personal:${scope}`}

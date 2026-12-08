@@ -31,6 +31,18 @@ vi.mock("@/lib/hooks/use-authenticated-user", () => ({
   useAuthenticatedUser: () => mockAuthUserState,
 }));
 
+// The server page resolves request headers and a Gateway projection; tests
+// exercise the client shell directly, so both resolve to empty local values.
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+}));
+vi.mock("@/lib/projection-route-loader", () => ({
+  loadProjectionRoute: vi.fn(async () => ({
+    status: "error" as const,
+    message: "Gateway projection unavailable in tests",
+  })),
+}));
+
 const TEST_RECORDS = [
   {
     id: "acc_acme_01",

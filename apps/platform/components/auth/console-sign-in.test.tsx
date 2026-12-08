@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe("ConsoleSignIn social login UI", () => {
-  it("renders the social login enabled UI buttons above the email/password form", () => {
+  it("renders the frame's provider group above the email form and keeps the real signup link", () => {
     act(() => {
       root.render(
         <ConsoleSignIn
@@ -33,7 +33,10 @@ describe("ConsoleSignIn social login UI", () => {
       );
     });
 
-    expect(container.textContent).toContain("Social login enabled");
+    const providers = container.querySelector('[aria-label="Sign-in providers"]');
+    const form = container.querySelector("form");
+    expect(providers && form && Boolean(providers.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(container.querySelector('a[href="https://app.fixture/signup"]')?.textContent).toBe("Create Account");
     expect(container.querySelector('[data-social-provider="google"]')?.textContent).toContain(
       "Continue with Google"
     );
@@ -46,6 +49,21 @@ describe("ConsoleSignIn social login UI", () => {
     expect(
       container.querySelector('[data-social-provider="cloudflare-one"]')?.textContent
     ).toContain("Continue with Cloudflare One SSO");
+  });
+
+  it("reveals and masks the password only on request without submitting the form", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    act(() => root.render(<ConsoleSignIn authUrl="https://auth.fixture/neondb/auth" workbenchOrigin={null} />));
+    const input = container.querySelector<HTMLInputElement>("#console-password");
+    const toggle = container.querySelector<HTMLButtonElement>('[aria-controls="console-password"]');
+    expect(input?.type).toBe("password");
+    act(() => toggle?.click());
+    expect(input?.type).toBe("text");
+    expect(toggle?.getAttribute("aria-label")).toBe("Hide password");
+    act(() => toggle?.click());
+    expect(input?.type).toBe("password");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("starts live One Auth Google social sign-in on click", async () => {
@@ -96,5 +114,60 @@ describe("ConsoleSignIn social login UI", () => {
     expect(assignMock).toHaveBeenCalledWith(
       "https://auth.fixture/neondb/auth/sign-in/social/init?token=test"
     );
+  });
+
+  it("carries the readiness return into Create Account and keeps a first-party copy", () => {
+    document.cookie = "spine_console_signup_next=; path=/; max-age=0";
+    act(() => {
+      root.render(
+        <ConsoleSignIn
+          authUrl="https://auth.fixture/neondb/auth"
+          next="/readiness?step=connectors"
+          workbenchOrigin="https://app.fixture"
+        />
+      );
+    });
+
+    const link = container.querySelector<HTMLAnchorElement>('a[href^="https://app.fixture/signup"]');
+    expect(link?.getAttribute("href")).toBe(
+      `https://app.fixture/signup?console_next=${encodeURIComponent("/readiness?step=connectors")}`
+    );
+    act(() => link?.click());
+    expect(document.cookie).toContain(
+      `spine_console_signup_next=${encodeURIComponent("/readiness?step=connectors")}`
+    );
+    document.cookie = "spine_console_signup_next=; path=/; max-age=0";
+  });
+
+  it("keeps the plain signup link and writes no cookie without a return", () => {
+    document.cookie = "spine_console_signup_next=; path=/; max-age=0";
+    act(() => {
+      root.render(
+        <ConsoleSignIn
+          authUrl="https://auth.fixture/neondb/auth"
+          workbenchOrigin="https://app.fixture"
+        />
+      );
+    });
+
+    const link = container.querySelector<HTMLAnchorElement>('a[href="https://app.fixture/signup"]');
+    expect(link).not.toBeNull();
+    act(() => link?.click());
+    expect(document.cookie).not.toContain("spine_console_signup_next");
+  });
+
+  it("clears a stale preserved return as soon as the sign-in page mounts", () => {
+    document.cookie = "spine_console_signup_next=%2Freadiness; path=/; max-age=600";
+    act(() => {
+      root.render(
+        <ConsoleSignIn
+          authUrl="https://auth.fixture/neondb/auth"
+          next="/readiness"
+          workbenchOrigin="https://app.fixture"
+        />
+      );
+    });
+
+    expect(document.cookie).not.toContain("spine_console_signup_next");
   });
 });

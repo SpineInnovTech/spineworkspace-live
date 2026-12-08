@@ -1,6 +1,6 @@
 {
   "name": "@spineworkspace/sdk",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Governed client for SpineWorkspace workbenches: session, Work, Twin, governed execution, connectors, MCP and continuity",
   "type": "module",
   "main": "./dist/index.cjs",

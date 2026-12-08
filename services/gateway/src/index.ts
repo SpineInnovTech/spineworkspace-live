@@ -3526,7 +3526,12 @@ const handler = {
     // Workspace scope is server-resolved (same rule as /workbench/actor). A
     // caller-supplied x-workspace-id is only a signal that scope is needed.
     const knowledgeRoute = ROUTES.find(([prefix]) => url.pathname.startsWith(prefix))?.[1] === "KNOWLEDGE";
-    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId || knowledgeRoute) {
+    // Discovery is per-workspace: its envelope must echo the same verified id
+    // the Console session and /workbench/actor resolve, so the Console's
+    // mismatch check passes for real workspaces instead of only for a
+    // tenant-derived `wsp_<tenant>` value.
+    const discoveryRoute = url.pathname === "/api/v1/workspace/discovery";
+    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId || knowledgeRoute || discoveryRoute) {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
       const expectedWorkspace = request.headers.get("x-expected-workspace-id");

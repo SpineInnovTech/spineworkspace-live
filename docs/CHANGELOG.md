@@ -1,5 +1,55 @@
 # Changelog
 
+## 2026-12-08: Release review fixes across identity, readiness, Twin, hosts and Fabric
+
+- Console sign-in now preserves a bounded `console_next` return through signup (server cookie, one-shot, no
+  double-encoding), and the Workbench signup page threads the Console destination through email and social sign-in.
+  The Applications switcher opens the signed-in Workbench Twin Home instead of the contextless Agentic Home host.
+- Workspace discovery requires the session's workspace id (`x-workspace-id`) instead of deriving one, and the Console
+  forwards the Gateway's degraded verdict and connector counts instead of dropping them.
+- Twin "Approve & Execute" submits the reviewed step as a canonical `governance_prepare` proposal (capability, policy,
+  expected effects, evidence) that the Twin BFF actually accepts; the browser still never invents a capability.
+- The Hosts inventory reads the Gateway host setup receipts (written at MCP OAuth consent) separately from the One Auth
+  consent ledger, and shows authorization versus host-reported tool evidence as distinct rows and facts.
+- The entity graph opens an admitted record's canonical source payload (Gateway `context-graph?entity_ref=`, scoped and
+  validated), Data Lineage and Triage Queue link their Console views, and the Memory Board names the Workbench
+  approvals queue where authorized promotion happens.
+- Connection Activation is offered only for tenant-owned, healthy connections with live consent, and personal setup
+  labels follow each toolkit's actual credential scheme (BASIC is a login, not an API key). The SDK is 1.2.1 so the
+  publication script publishes the source fixes instead of skipping the already-published version.
+- Pre-existing PR-head failures fixed: stale work-completion test removed, workbench mocks for `next/headers` and the
+  projection loader, locale-pinned currency formatting, the authority-store ownership fence (SELECT, not UPDATE),
+  model-gateway response parsing typed without `any`, and the build-marker control-character check.
+- Proof: full suites green (web 4730, platform 1031, gateway 1839, spine-fabric 24, model-gateway 181), full workspace
+  typecheck 123/123, root lint 17/17, package-ownership check and `git diff --check` clean.
+- Boundary: not deployed. Live Clerk/One Auth sign-in, host tool discovery, anonymous docs, npm publication and the
+  provider readback remain environment-limited proofs listed in the release review.
+
+## 2026-12-08: Specific setup and evidence links in the Platform catalog
+
+- Both AI host lists now open local setup dialogs for documented hosts, with one canonical MCP endpoint, host-specific
+  instructions, and an optional Cursor installer. Hosts without documented direct setup show that limitation. Catalog
+  host counts remain inventory, not verified tenant connections.
+- Marketplace personal setup selects the exact app; MCP listings are separate from tenant registrations. Capability
+  cards open the exact capability's workspace evidence. A connection's Activation link only preselects the connection
+  after the existing eligibility read, and connection-backed run detail links back to its source.
+- Proof: Platform type-check, 33 focused tests, and `git diff --check` passed. Tests verify in-place setup and no
+  implicit authorization or activation writes. The separate Chromium smoke was blocked by the running Next preview.
+- Boundary: no production change. Host sign-in and tool access require host-side consent and a separate, scoped readback.
+
+## 2026-12-08: UX Pilot entry and workspace readiness
+
+- Applied Master Design Freeze frames `MKT-HOME-001`, `IDN-AUTH-001` and `PLT-HOME-002` to the existing Marketing home,
+  Console sign-in and Readiness page. The Marketing link appears only when `NEXT_PUBLIC_PLATFORM_ORIGIN` is explicitly
+  set for the build; it supplies the fixed Console return path `/readiness` and leaves existing signup links unchanged.
+- Readiness counts the checks supported by the workspace's Gateway response. Unknown entitlement stays pending; no
+  identity, approval, execution or data is synthesized from the designs.
+- Rebuilt the six homepage sections, split sign-in card, and shared Activity & Readiness tabs and timeline against
+  the exported frames. The homepage approval illustration is non-interactive, and tabs use existing protected routes.
+- Proof: both apps type-checked, 36 focused unit tests passed, and eight Chromium tests passed, including the opt-in
+  loopback handoff at phone and desktop widths. See [the acceptance matrix](operations/canonical-frontend-acceptance.md).
+- Boundary: not deployed; no live Clerk, onboarding, governed execution or provider readback was exercised.
+
 ## 2026-12-06 — Two frontend applications: Marketing and Platform (ADR-2026-12-06-01)
 
 - **Decision (founder):** two frontend applications. `apps/marketing` is the public entry point: site, documentation,

@@ -78,6 +78,9 @@ describe("Configure discovery ↔ mock workspace/discovery chain", () => {
     });
     expect(projection.navigation.some((item: { label: string }) => item.label === "Integration Manager")).toBe(true);
     expect(projection.capabilities.some((cap: { id: string }) => cap.id === "crm.account.update")).toBe(true);
+    expect(projection.state).toBe("ready");
+    expect(projection.errors).toBeUndefined();
+    expect(projection.connectorCounts).toEqual({ available: 12, connected: 2, degraded: 0, syncRunning: 0 });
     expect(fetcher.mock.calls[0]?.[0]).toBe("http://127.0.0.1:8786/api/v1/workspace/discovery");
   });
 });

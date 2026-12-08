@@ -38,6 +38,26 @@ it("lets the viewer select a node, inspect real directed links and follow its ne
   expect(container.textContent).toContain("a → depends_on → Private fixture b"); expect(container.textContent).toContain("Evidence reference");
   await act(async () => button("Inspect Private fixture b").click()); expect(container.textContent).toContain("Private fixture b: relationships");
 });
+it("opens the selected admitted record's canonical source payload", async () => {
+  const record = {
+    version: "workspace-entity.v1",
+    scope: { tenantId: scope.tenantId, workspaceId: scope.workspaceId, principalId: scope.userId },
+    observedAt: "2026-11-10T12:00:00Z",
+    requestedRef: "a",
+    entity: { ...node("a"), data: { name: "Fixture payload" } },
+  };
+  vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(
+    String(url).includes("/api/v1/context-graph/entity")
+      ? Response.json({ scope: boardScopeKey(scope), data: record })
+      : Response.json({ scope: boardScopeKey(scope), data })
+  )));
+  await render();
+  await act(async () => button("Private fixture a").click());
+  await act(async () => button("Open canonical record").click());
+  expect(container.textContent).toContain("Fixture payload");
+  expect(container.textContent).toContain("Admitted record a");
+  expect(container.querySelector('pre[aria-label="Canonical record payload"]')).toBeTruthy();
+});
 it.each([401, 403, 409, 503])("hides the previous graph after HTTP %s refresh failure", async status => {
   await render(); await act(async () => button("Private fixture a").click()); respond = async () => Response.json({ error: "unavailable" }, { status });
   await act(async () => button("Refresh graph").click()); expect(container.textContent).toContain("Entity graph unavailable"); expect(container.textContent).not.toContain("Private fixture"); expect(container.querySelector('svg[role="img"]')).toBeNull();

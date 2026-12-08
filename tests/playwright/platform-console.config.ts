@@ -37,6 +37,17 @@ const webServer = [
   },
 ];
 
+if (process.env.PLAYWRIGHT_MARKETING_ENTRY === "1") {
+  webServer.push({
+    command: "corepack pnpm --dir apps/marketing exec next dev --webpack --hostname 127.0.0.1 --port 5127",
+    cwd: process.cwd(),
+    url: "http://127.0.0.1:5127/",
+    reuseExistingServer: false,
+    timeout: 120_000,
+    env: { ...fixtureEnv, NEXT_PUBLIC_PLATFORM_ORIGIN: "http://127.0.0.1:3002" },
+  });
+}
+
 for (const [key, value] of Object.entries(fixtureEnv)) {
   if (value !== undefined && process.env[key] === undefined) process.env[key] = value;
 }

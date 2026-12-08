@@ -3,6 +3,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe("cross-site entry links", () => {
+  it("shows a Platform sign-in link only for an explicitly configured origin", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PLATFORM_ORIGIN", "");
+    const { platformReadinessSignInUrl, SITE_LINKS } = await import("./site-links");
+    expect(platformReadinessSignInUrl()).toBeNull();
+    expect(platformReadinessSignInUrl("https://platform.example.test/")).toBe(
+      "https://platform.example.test/login?next=%2Freadiness"
+    );
+    expect(platformReadinessSignInUrl("http://127.0.0.1:3101")).toBe(
+      "http://127.0.0.1:3101/login?next=%2Freadiness"
+    );
+    for (const origin of ["/login", "http://example.test", "https://platform.example.test/path", "https://platform.example.test?next=/other", "https://user@example.test/"]) {
+      expect(platformReadinessSignInUrl(origin)).toBeNull();
+    }
+    expect(new URL(SITE_LINKS.signup).searchParams.get("next")).toBe("/workspace/my-work");
+  });
+
   it("keeps preview auth and solution navigation on the same deployment", async () => {
     vi.stubEnv("NEXT_PUBLIC_SPINE_VERCEL_PREVIEW", "1");
     const { SITE_LINKS, appAuthUrl } = await import("./site-links");

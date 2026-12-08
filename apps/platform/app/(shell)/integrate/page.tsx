@@ -43,7 +43,7 @@ export default async function IntegrationManagerPage({
     >
       <div className="flex flex-col gap-4">
         <IntegrationManager
-          key={scope}
+          key={JSON.stringify([scope, initialView, provider, app, initialConnectionId])}
           scope={scope}
           initialProvider={provider}
           initialView={initialView}

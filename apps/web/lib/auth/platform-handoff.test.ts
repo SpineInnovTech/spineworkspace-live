@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { platformConsoleDestination, platformHandoffPath } from "./platform-handoff";
+import { consoleLoginDestination, platformConsoleDestination, platformHandoffPath } from "./platform-handoff";
 
 it.each(["integrations", "marketplace"])(
   "maps only the fixed %s target to a configured Console origin",
@@ -54,4 +54,43 @@ it("keeps customer administration on the configured Console and rejects credenti
 it.each(["//evil.test", "/\\evil.test", "/api/auth/logout", "/auth/platform", "/govern/../auth/logout", "/govern/%2e%2e/auth", "/govern?token=secret", "/govern?credential=secret", "/govern#token=secret", "/govern\n"])("rejects unsafe resumed destination %s", path => {
   const handoff = `/auth/platform?${new URLSearchParams({ target: "resume", path })}`;
   expect(platformHandoffPath(handoff)).toBeNull();
+});
+
+it("builds the Console sign-in URL that restores a bounded readiness return", () => {
+  expect(consoleLoginDestination("/readiness", "https://console.fixture.test", true)).toBe(
+    "https://console.fixture.test/login?next=%2Freadiness"
+  );
+  expect(consoleLoginDestination("/readiness?step=connectors", "http://localhost:3013", false)).toBe(
+    "http://localhost:3013/login?next=%2Freadiness%3Fstep%3Dconnectors"
+  );
+});
+it.each([
+  undefined,
+  null,
+  "",
+  "/",
+  "//evil.test/readiness",
+  "/login",
+  "/unknown/readiness",
+  "/govern?token=secret",
+  "/readiness#token=secret",
+  "https://evil.test/readiness",
+])("rejects an unbounded sign-up return %s", (path) => {
+  expect(consoleLoginDestination(path, "https://console.fixture.test", true)).toBeNull();
+});
+it("requires a clean configured Console origin and keeps HTTP to nonproduction loopback", () => {
+  for (const origin of [
+    undefined,
+    "http://external.example",
+    "https://user:secret@console.test",
+    "https://console.test/other",
+    "https://console.test?next=evil",
+    "javascript:alert(1)",
+  ]) {
+    expect(consoleLoginDestination("/readiness", origin, false)).toBeNull();
+  }
+  expect(consoleLoginDestination("/readiness", "http://localhost:3013", true)).toBeNull();
+  expect(consoleLoginDestination("/readiness", "http://localhost:3013", false)).toBe(
+    "http://localhost:3013/login?next=%2Freadiness"
+  );
 });

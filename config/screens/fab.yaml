@@ -92,6 +92,7 @@ groups:
     candidates: [Continuity & Checkpoints]
   - name: Triage Queue
     screens: [Incoming Records, Classification, Validation, Duplicate Detection, Conflict Resolution, Memory Promotion]
+    routes: [/memory]
     contracts: [PL27]
     candidates: [Memory Planes & Triage Queue]
   - name: Data Quality
@@ -100,6 +101,7 @@ groups:
     designs: [uxpilot:diiCuJz7H4KNAturPup6]
   - name: Data Lineage
     screens: [Lineage Overview, Source-to-Record Graph, Transformation History, Provenance Inspector]
+    routes: [/context/graph]
     contracts: [PL25]
     designs: [uxpilot:qi8h1V41Jf3ZlEibMmqU]
   - name: Reconciliation

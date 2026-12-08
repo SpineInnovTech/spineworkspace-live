@@ -1,9 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleFactMonoClass, consoleFactValueClass, consoleRecordTitleClass } from "@/components/console/console-fields";
-import { parseContextGraphEvidence, type ContextGraphEvidence } from "@spineworkspace/contracts";
+import { parseContextGraphEvidence, parseWorkspaceCanonicalEntity, type ContextGraphEvidence, type WorkspaceCanonicalEntityEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
 async function readGraph([path, scope]: [string, string]): Promise<ContextGraphEvidence> {
@@ -16,12 +16,38 @@ async function readGraph([path, scope]: [string, string]): Promise<ContextGraphE
   if (!data) throw new Error("graph_evidence_unavailable");
   return data;
 }
+type CanonicalRecord =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; data: WorkspaceCanonicalEntityEvidence }
+  | { status: "error"; message: string };
+
+async function openCanonicalRecord([ref, scope]: [string, string]): Promise<WorkspaceCanonicalEntityEvidence | string> {
+  const response = await fetch(`/api/v1/context-graph/entity?ref=${encodeURIComponent(ref)}`, { headers: { [BOARD_SCOPE_HEADER]: scope }, cache: "no-store" });
+  if (!response.ok) return response.status === 404 ? "The owner holds no current admitted record for this reference." : response.status === 401 ? "Sign in again to open canonical records." : "The canonical record could not be read.";
+  const body: unknown = await response.json(), identity: unknown = JSON.parse(decodeURIComponent(scope));
+  if (!Array.isArray(identity) || identity.length !== 3 || !identity.every(item => typeof item === "string") || !body || typeof body !== "object" || !("data" in body)) return "The record evidence did not match this workspace.";
+  const [tenantId, workspaceId, principalId] = identity as string[];
+  return parseWorkspaceCanonicalEntity((body as { data: unknown }).data, { tenantId, workspaceId, principalId }, ref) ?? "The record evidence did not match this workspace.";
+}
+
 export function useWorkspaceGraph(scope: string) {
   return useSWR(["/api/v1/context-graph", scope], readGraph, { keepPreviousData: false, shouldRetryOnError: false, revalidateOnFocus: true, refreshInterval: 30_000 });
 }
 
 function GraphSession({ scope }: { scope: string }) {
   const [query, setQuery] = useState(""), [selectedId, setSelectedId] = useState<string | null>(null);
+  const [record, setRecord] = useState<CanonicalRecord>({ status: "idle" });
+  useEffect(() => { setRecord({ status: "idle" }); }, [selectedId]);
+  async function openRecord(ref: string) {
+    setRecord({ status: "loading" });
+    try {
+      const result = await openCanonicalRecord([ref, scope]);
+      setRecord(typeof result === "string" ? { status: "error", message: result } : { status: "ready", data: result });
+    } catch {
+      setRecord({ status: "error", message: "The canonical record could not be read." });
+    }
+  }
   const read = useWorkspaceGraph(scope);
   const data = read.error ? undefined : read.data;
   const matches = data?.nodes.filter(node => `${node.label} ${node.type} ${node.id}`.toLowerCase().includes(query.toLowerCase())) ?? [];
@@ -44,6 +70,15 @@ function GraphSession({ scope }: { scope: string }) {
         <Panel title={selected ? `${selected.label}: relationships` : "Inspect an entity"} description="The graph follows recorded directed relationships; it does not infer missing links.">
           {selected ? <div className="space-y-4">
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2"><div><dt className={consoleFieldLabelClass}>Canonical identity</dt><dd className={consoleFactMonoClass}>{selected.id}</dd></div><div><dt className={consoleFieldLabelClass}>Source and admission</dt><dd className={consoleFactValueClass}>{selected.source ?? "Source not recorded"} · {new Date(selected.admittedAt).toLocaleString()}</dd></div><div><dt className={consoleFieldLabelClass}>Evidence reference</dt><dd className={consoleFactMonoClass}>{selected.evidenceRef}</dd></div></dl>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="button" variant="outline" disabled={record.status === "loading"} onClick={() => void openRecord(selected.id)}>Open canonical record</Button>
+              <p className="text-sm leading-6 text-muted-foreground">Opens the admitted record and its source payload. Listing an entity grants nothing.</p>
+            </div>
+            {record.status === "error" ? <p role="status" className="text-sm leading-6 text-muted-foreground">{record.message}</p> : null}
+            {record.status === "ready" ? <div className="min-w-0 space-y-2 rounded-lg border border-border bg-muted/20 p-4">
+              <p className="text-sm leading-6 text-muted-foreground">Admitted record {record.data.entity.id} · version {record.data.entity.version} · {record.data.entity.source ?? "source not recorded"} · admitted {new Date(record.data.entity.admittedAt).toLocaleString("en-US")} · receipt {record.data.entity.evidenceRef}</p>
+              <pre aria-label="Canonical record payload" className="max-h-72 overflow-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(record.data.entity.data, null, 2)}</pre>
+            </div> : null}
             {!edges.length ? <p className="text-sm leading-6 text-muted-foreground">No recorded relationships between this entity and other admitted nodes in the loaded graph.</p> : <>
               <svg viewBox="0 0 520 380" role="img" aria-label={`Recorded neighbors of ${selected.label}`} className="w-full rounded-lg border border-border bg-muted/20">
                 {positions.map(({ node, x, y }) => <line key={`line:${node.id}`} x1="260" y1="190" x2={x} y2={y} stroke="currentColor" opacity="0.35" />)}

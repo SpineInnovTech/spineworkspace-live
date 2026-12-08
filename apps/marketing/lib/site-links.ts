@@ -22,6 +22,18 @@ function publicOrigin(value: string, name: string): string {
 const appOrigin = publicOrigin(SPINE_WORKSPACE_APP, "workspace");
 const authOrigin = publicOrigin(AUTH_ORIGIN, "auth");
 
+/** Opt in only once an environment serves the first-party Console at this origin. */
+export function platformReadinessSignInUrl(origin = process.env.NEXT_PUBLIC_PLATFORM_ORIGIN): string | null {
+  if (!origin) return null;
+  try {
+    const login = new URL("/login", publicOrigin(origin, "platform"));
+    login.searchParams.set("next", "/readiness");
+    return login.href;
+  } catch {
+    return null;
+  }
+}
+
 /** Auth remains on the app; this helper supplies only a bounded return hint. */
 export function appAuthUrl(
   target: "login" | "signup",

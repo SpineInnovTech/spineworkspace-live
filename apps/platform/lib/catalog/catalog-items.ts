@@ -77,6 +77,8 @@ export interface ComposioEntry {
   slug: string;
   name: string;
   tier: "managed" | "user-credential";
+  /** The toolkit's published auth scheme (OAUTH2, API_KEY, BASIC, ...); labels follow it. */
+  scheme?: string;
   categories: string[];
   tools: number;
 }
@@ -117,13 +119,15 @@ function hostRoute(id: string, hostManaged = false): CatalogRoute | null {
   return serversByBinding.get(id)?.length ? { key: "mcp", label: "MCP server", detail: "Add it to your host", tone: "info" } : null;
 }
 
-function personalRoute(tier: ComposioEntry["tier"]): CatalogRoute {
-  return tier === "managed"
-    ? { key: "personal-managed", label: "Personal · one-click", tone: "info" }
-    : { key: "personal-key", label: "Personal · your API key", tone: "neutral" };
+function personalRoute(tier: ComposioEntry["tier"], scheme?: string): CatalogRoute {
+  if (tier === "managed") return { key: "personal-managed", label: "Personal · one-click", tone: "info" };
+  // The prompt must name the credential the toolkit actually wants: BASIC means a username and password.
+  return { key: "personal-key", label: scheme === "BASIC" ? "Personal · your login credentials" : "Personal · your API key", tone: "neutral" };
 }
 
 const connectHref = (slug: string) => `/integrate?view=apps&app=${encodeURIComponent(slug)}`;
+const setupLabel = (tier: ComposioEntry["tier"], scheme?: string) =>
+  tier === "managed" ? "Review personal setup" : scheme === "BASIC" ? "Review username & password setup" : "Review API-key setup";
 
 const curatedRank = new Map(CURATED_CATEGORIES.map((category, index) => [category, index]));
 
@@ -153,6 +157,7 @@ export function appItems(
 ): CatalogItem[] {
   const claimed = new Set<string>();
   const toolkits = new Set(composio.map((toolkit) => toolkit.slug));
+  const schemeBySlug = new Map(composio.map((toolkit) => [toolkit.slug, toolkit.scheme]));
   const spineBySlug = new Map<string, string>();
   const items: CatalogItem[] = connectors.map((connector) => {
     const personal = PROVISIONED_APP_ROUTES[connector.id];
@@ -162,7 +167,7 @@ export function appItems(
     }
     const routes = [
       hostRoute(connector.id, connector.plane === "host_managed"),
-      personal ? personalRoute(personal.tier) : null,
+      personal ? personalRoute(personal.tier, schemeBySlug.get(personal.composio)) : null,
       { key: "spine", label: "Spine connector", tone: "primary" } as CatalogRoute,
     ].filter((route): route is CatalogRoute => route !== null);
     return {
@@ -175,9 +180,9 @@ export function appItems(
       badges: [],
       routes,
       action: personal
-        ? { label: "Connect", href: connectHref(personal.composio) }
+        ? { label: setupLabel(personal.tier, schemeBySlug.get(personal.composio)), href: connectHref(personal.composio) }
         : routes[0].key === "host"
-          ? { label: "Use through your host", href: "/integrate/hosts" }
+          ? { label: "Open host setup", href: "/integrate/hosts" }
           : { label: "Open in Integration Manager", href: `/integrate?provider=${encodeURIComponent(connector.id)}` },
       search: `${connector.name} ${connector.id} ${connector.category}`.toLowerCase(),
     };
@@ -194,7 +199,7 @@ export function appItems(
       return;
     }
     if (entry.composio) claimed.add(entry.composio.slug);
-    const routes = [hostRoute(entry.id), entry.composio ? personalRoute(entry.composio.tier) : null].filter(
+    const routes = [hostRoute(entry.id), entry.composio ? personalRoute(entry.composio.tier, schemeBySlug.get(entry.composio.slug)) : null].filter(
       (route): route is CatalogRoute => route !== null,
     );
     const item: CatalogItem = {
@@ -207,9 +212,9 @@ export function appItems(
       badges: routes.length ? [] : [{ label: "Not available yet", tone: "neutral" }],
       routes,
       action: entry.composio
-        ? { label: "Connect", href: connectHref(entry.composio.slug) }
+        ? { label: setupLabel(entry.composio.tier, schemeBySlug.get(entry.composio.slug)), href: connectHref(entry.composio.slug) }
         : routes[0]?.key === "host"
-          ? { label: "Use through your host", href: "/integrate/hosts" }
+          ? { label: "Open host setup", href: "/integrate/hosts" }
           : undefined,
       search: `${entry.name} ${entry.id}`.toLowerCase(),
     };
@@ -223,7 +228,7 @@ export function appItems(
   for (const toolkit of composio) {
     if (claimed.has(toolkit.slug) || (index.has(toolkit.slug) && !distinct.has(toolkit.slug))) continue;
     const category = toolkit.categories[0] ?? "other";
-    const routes = [hostRoute(toolkit.slug), personalRoute(toolkit.tier)].filter((route): route is CatalogRoute => route !== null);
+    const routes = [hostRoute(toolkit.slug), personalRoute(toolkit.tier, toolkit.scheme)].filter((route): route is CatalogRoute => route !== null);
     items.push({
       id: index.has(toolkit.slug) ? `composio-${toolkit.slug}` : toolkit.slug,
       title: toolkit.name,
@@ -233,7 +238,7 @@ export function appItems(
       facet: label(category),
       badges: [],
       routes,
-      action: { label: "Connect", href: connectHref(toolkit.slug) },
+      action: { label: setupLabel(toolkit.tier, toolkit.scheme), href: connectHref(toolkit.slug) },
       search: `${toolkit.name} ${toolkit.slug} ${toolkit.categories.join(" ")}`.toLowerCase(),
     });
   }
@@ -254,8 +259,8 @@ export function mcpItems(servers: readonly ProvisionedMcpServer[] = PROVISIONED_
     .filter((server) => server.discoverable)
     .map((server): CatalogItem => {
       const routes: CatalogRoute[] = server.connectedHosts.length
-        ? [{ key: "host", label: `Connected in ${server.connectedHosts.length} host${server.connectedHosts.length === 1 ? "" : "s"}`, detail: hostList(server.connectedHosts), tone: "success" }]
-        : [{ key: "mcp", label: "Not yet in a host", tone: "neutral" }];
+        ? [{ key: "host", label: `Recorded in ${server.connectedHosts.length} host${server.connectedHosts.length === 1 ? "" : "s"}`, detail: hostList(server.connectedHosts), tone: "info" }]
+        : [{ key: "mcp", label: "No host on record", tone: "neutral" }];
       return {
         id: server.id,
         title: server.name,
@@ -267,7 +272,6 @@ export function mcpItems(servers: readonly ProvisionedMcpServer[] = PROVISIONED_
           { label: server.activation === "always" ? "always on" : server.activation.replace(/_/g, " "), tone: "neutral" },
         ],
         routes,
-        action: { label: "Open in MCP Pool", href: "/capabilities/mcp-pool" },
         search: `${server.name} ${server.id} ${server.ownerPlane} ${server.capabilities.join(" ")} ${server.connectedHosts.join(" ")}`.toLowerCase(),
       };
     })
@@ -288,11 +292,10 @@ export function hostItems(hosts: readonly ProvisionedHost[] = PROVISIONED_HOSTS)
       badges: host.speaksMcp ? [{ label: "MCP", tone: "info" }] : [],
       routes: [
         host.mcpServers
-          ? { key: "host", label: `${host.mcpServers} MCP connection${host.mcpServers === 1 ? "" : "s"} on record`, tone: "success" }
+          ? { key: "host", label: `${host.mcpServers} MCP connection${host.mcpServers === 1 ? "" : "s"} on record`, tone: "info" }
           : { key: "mcp", label: "No connections on record yet", tone: "neutral" },
         ...(brings ? [{ key: "spine", label: `Brings ${brings}`, tone: "neutral" } as CatalogRoute] : []),
       ],
-      action: { label: "Connect to Spine", href: "#connect-a-host" },
       search: `${host.name} ${host.id} ${host.family} ${host.kind}`.toLowerCase(),
     };
   });
@@ -319,6 +322,7 @@ export function capabilityItems(capabilities: readonly ProvisionedCapability[] =
         ...(capability.approval ? [{ label: "approval required", tone: "warning" as CatalogTone }] : []),
       ],
       routes,
+      action: { label: "Check workspace routes", href: `/capabilities?capability=${encodeURIComponent(capability.id)}#workspace-capability-routes` },
       search: `${capability.name} ${capability.id} ${capability.domain} ${capability.keywords.join(" ")} ${capability.routes.map((route) => route.integration).join(" ")}`.toLowerCase(),
     };
   });

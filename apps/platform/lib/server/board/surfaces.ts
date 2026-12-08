@@ -192,7 +192,7 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     id: "memory",
     title: "Memory",
     description:
-      "Memory candidates and published promotions, by their reported state. A candidate enters ingestion, triage and the Promotion Queue; it is not canonical until the governed promotion completes. The Board does not promote.",
+      "Memory candidates and published promotions, by their reported state. A candidate enters ingestion, triage and the Promotion Queue; it is not canonical until the governed promotion completes. Authorized reviewers promote from the Workbench approvals queue; this Board reports state and never promotes.",
     permission: "board.read",
     source: "Gateway memory service",
     columns: [
@@ -386,12 +386,13 @@ export const SURFACE_DEFINITIONS: Record<string, SurfaceDefinition> = {
     id: "hosts",
     title: "Hosts",
     description:
-      "Host clients you have granted access to this organization's context, as One Auth recorded the consent. Listing a host grants nothing; revoke access from Access grants.",
+      "Host clients you have granted access to this organization's context, as One Auth recorded the consent, and the host setup receipts the Gateway records when a host completes OAuth consent. Authorization (the consent grant) and host-reported tool evidence are shown separately. Listing a host grants nothing; revoke access from Access grants.",
     permission: "board.read",
-    source: "One Auth consent ledger (access grants)",
+    source: "One Auth consent ledger (access grants) and Gateway host setup receipts",
     columns: [
       { key: "host", label: "Host" },
       { key: "client", label: "Client" },
+      { key: "evidence", label: "Evidence" },
       STATUS_COLUMN,
     ],
   },
@@ -1081,6 +1082,48 @@ async function loadActivation(ctx: SurfaceContext): Promise<BoardSurface> {
 // Dispatch
 // ---------------------------------------------------------------------------
 
+interface HostSetupReceipt {
+  host: string;
+  kind: string;
+  attestation?: string;
+  reportedAt?: string;
+  summary: Record<string, number>;
+  models: number;
+}
+
+/**
+ * Read the Gateway host setup receipts (GET /api/v1/integrations/host-estate).
+ *
+ * Only hosts that actually self-reported are returned; "not_reported" adapters
+ * carry no receipt and must never render as evidence. A response without a
+ * hosts list is unreadable, not empty.
+ */
+function parseHostSetupReceipts(value: unknown): HostSetupReceipt[] | null {
+  const record = asRecord(value);
+  const hosts = record ? asArray(record.hosts) : null;
+  if (!hosts) return null;
+  const receipts: HostSetupReceipt[] = [];
+  for (const item of hosts) {
+    const entry = asRecord(item);
+    const host = text(entry?.id, "");
+    if (!entry || !host || entry.state !== "reported") continue;
+    const summaryRaw = asRecord(entry.summary) ?? {};
+    const summary: Record<string, number> = {};
+    for (const [name, count] of Object.entries(summaryRaw)) {
+      if (typeof count === "number" && Number.isFinite(count)) summary[name] = count;
+    }
+    receipts.push({
+      host,
+      kind: text(entry.kind, "unknown"),
+      attestation: typeof entry.attestation === "string" ? entry.attestation : undefined,
+      reportedAt: typeof entry.reported_at === "string" ? entry.reported_at : undefined,
+      summary,
+      models: Array.isArray(entry.models) ? entry.models.length : 0,
+    });
+  }
+  return receipts;
+}
+
 export async function loadSurface(ctx: SurfaceContext, id: string): Promise<BoardSurface | null> {
   const definition = SURFACE_DEFINITIONS[id];
   if (!definition) return null;
@@ -1396,7 +1439,9 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
       });
     case "hosts": {
       // Host clients are the OAuth consents Tenants records (ADR-2026-11-12-04). The evidence must be
-      // for this tenant, workspace and person, or the surface reports it as unavailable.
+      // for this tenant, workspace and person, or the surface reports it as unavailable. Host setup
+      // receipts (written when a host completes OAuth consent) are read from the Gateway and shown as
+      // separate evidence, so the panel can confirm consent without confusing it with a consent grant.
       const outcome = await callGateway<unknown>(ctx.request, ctx.actor, CONTRACT_PATHS.hosts);
       if (!outcome.ok) {
         return baseSurface(definition, outcome.state, outcome.asOf, ctx.actor.traceId, { reason: outcome.reason });
@@ -1411,7 +1456,7 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
           reason: "The host access evidence did not match this tenant, workspace and person.",
         });
       }
-      const rows: BoardRow[] = evidence.records.map((grant) => {
+      const grants: BoardRow[] = evidence.records.map((grant) => {
         const status = grant.effective
           ? "active"
           : grant.decision !== "granted"
@@ -1420,15 +1465,62 @@ export async function loadSurface(ctx: SurfaceContext, id: string): Promise<Boar
               ? "expired"
               : "superseded";
         return {
-          id: grant.id,
-          cells: { host: grant.host ?? grant.clientId, client: grant.clientId, status },
+          id: `grant:${grant.id}`,
+          cells: { host: grant.host ?? grant.clientId, client: grant.clientId, evidence: "Consent grant", status },
           tone: status === "active" ? "success" : status === "revoked" || status === "denied" ? "danger" : "warning",
         };
       });
+      const activeGrants = grants.filter((row) => row.cells.status === "active").length;
+
+      const setup = await callGateway<unknown>(ctx.request, ctx.actor, CONTRACT_PATHS.hostEstate);
+      const receipts = setup.ok ? parseHostSetupReceipts(setup.data) : null;
+      const setups: BoardRow[] = (receipts ?? []).map((receipt) => ({
+        id: `setup:${receipt.host}`,
+        cells: {
+          host: receipt.host,
+          client: receipt.kind === "unknown" ? "Host client" : receipt.kind,
+          evidence: receipt.attestation === "oauth_exchange" ? "OAuth setup receipt" : "Host estate receipt",
+          status: receipt.attestation === "oauth_exchange" ? "authorized" : "reported",
+        },
+        tone: receipt.attestation === "oauth_exchange" ? "success" : "info",
+      }));
+
+      const facts: { label: string; value: string; tone?: BoardRow["tone"] }[] = [
+        { label: "Authorization", value: `${activeGrants} active consent grant${activeGrants === 1 ? "" : "s"}` },
+        {
+          label: "Host setup",
+          value:
+            !setup.ok || receipts === null
+              ? "Host setup receipts could not be read."
+              : receipts.length > 0
+                ? `${receipts.length} host${receipts.length === 1 ? "" : "s"} recorded setup`
+                : "No OAuth setup receipt is recorded yet.",
+          tone: !setup.ok || receipts === null ? "warning" : receipts.length > 0 ? "success" : "neutral",
+        },
+      ];
+      for (const receipt of receipts ?? []) {
+        const counts = Object.entries(receipt.summary)
+          .filter(([name]) => name !== "connected_via")
+          .map(([name, count]) => `${count} ${name.replace(/_/g, " ")}`);
+        const when = receipt.reportedAt ? `, reported ${receipt.reportedAt}` : "";
+        if (counts.length > 0) {
+          facts.push({ label: `Tools · ${receipt.host}`, value: `${counts.join(" · ")} (host-reported${when})` });
+        } else if (when) {
+          facts.push({ label: `Tools · ${receipt.host}`, value: `No tool counts in the receipt (${when.slice(2)})` });
+        }
+        if (receipt.models > 0) {
+          facts.push({ label: `Observed models · ${receipt.host}`, value: String(receipt.models) });
+        }
+      }
+
+      const rows = [...grants, ...setups];
       return baseSurface(definition, rows.length > 0 ? "ready" : "empty", outcome.asOf, ctx.actor.traceId, {
         rows,
+        facts,
         reason: rows.length === 0
-          ? "No host has been granted access by you in this organization."
+          ? receipts !== null
+            ? "No host has been granted access by you in this organization, and no host setup receipt is recorded for this workspace."
+            : "No host has been granted access by you in this organization."
           : evidence.truncated
             ? "Only the most recent grants are shown."
             : undefined,

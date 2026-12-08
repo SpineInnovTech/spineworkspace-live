@@ -488,12 +488,20 @@ describe("Gateway", () => {
           new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
             headers: { authorization: `Bearer ${token}`, ...headers },
           }),
-          createMockEnv(),
+          // Discovery resolves the workspace scope from the session (profile
+          // team/org, else the tenant's primary workspace) and echoes it in
+          // the envelope; the fixture needs that primary workspace row.
+          createMockEnv({ DB: createMockDb({ id: "ws-t1", tenantId: "t1" }) }),
           createMockCtx()
         );
         expect(response.status).toBe(200);
         type Nav = Array<{ items: Array<{ visibility?: string; reasonDisabled?: string }> }>;
-        const body = (await response.json()) as { navigation?: Nav; data?: { navigation: Nav } };
+        const body = (await response.json()) as {
+          navigation?: Nav;
+          workspaceId?: string;
+          data?: { navigation: Nav };
+        };
+        expect(body.workspaceId).toBe("ws-t1");
         const navigation = body.navigation ?? body.data?.navigation ?? [];
         return navigation.flatMap((section) => section.items);
       };

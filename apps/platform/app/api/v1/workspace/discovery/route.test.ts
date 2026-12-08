@@ -72,4 +72,57 @@ describe("Platform workspace discovery", () => {
     expect(result.status).toBe(502);
     expect(await result.json()).not.toHaveProperty("navigation");
   });
+
+  it("carries the Gateway's degraded verdict and named source errors", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json({
+          ...envelope,
+          state: "degraded",
+          errors: { connectors: "connector registry unreachable" },
+          data: {
+            navigation: [],
+            capabilities: [],
+            connectors: { available: 12, connected: 1, degraded: 0, syncRunning: 0 },
+            connectedTools: [{ id: "slack", name: "Slack", status: "active" }],
+          },
+        })
+      )
+    );
+    const result = await GET(request);
+    const projection = await result.json();
+
+    expect(result.status).toBe(200);
+    expect(projection.state).toBe("degraded");
+    expect(projection.errors).toEqual({ connectors: "connector registry unreachable" });
+    expect(projection.connectorCounts).toEqual({ available: 12, connected: 1, degraded: 0, syncRunning: 0 });
+    expect(projection.connectors).toEqual([{ provider: "slack", status: "connected" }]);
+  });
+
+  it("reports a healthy projection with zero connectors as confirmed-empty, not an error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json({
+          ...envelope,
+          state: "ready",
+          data: {
+            navigation: [],
+            capabilities: [],
+            connectors: { available: 12, connected: 0, degraded: 0, syncRunning: 0 },
+            connectedTools: [],
+          },
+        })
+      )
+    );
+    const result = await GET(request);
+    const projection = await result.json();
+
+    expect(result.status).toBe(200);
+    expect(projection.state).toBe("ready");
+    expect(projection.errors).toBeUndefined();
+    expect(projection.connectors).toEqual([]);
+    expect(projection.connectorCounts).toEqual({ available: 12, connected: 0, degraded: 0, syncRunning: 0 });
+  });
 });

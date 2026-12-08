@@ -1224,26 +1224,6 @@
       ]
     },
     {
-      "worker": "spineworkspace-admin",
-      "service": "admin",
-      "environment": "prod",
-      "branch": "main",
-      "rootDirectory": ".",
-      "buildCommand": "pnpm --filter @spineworkspace/admin build:cf:prod",
-      "deployCommand": "pnpm --filter @spineworkspace/admin exec opennextjs-cloudflare upload --env prod",
-      "pathIncludes": [
-        "apps/admin/**",
-        "packages/**",
-        "config/**",
-        "pnpm-lock.yaml",
-        "pnpm-workspace.yaml",
-        "package.json",
-        ".npmrc",
-        ".node-version",
-        "scripts/**"
-      ]
-    },
-    {
       "worker": "spineworkspace-agentic-home",
       "service": "agentic-home",
       "environment": "prod",

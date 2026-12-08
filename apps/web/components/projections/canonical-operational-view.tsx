@@ -1452,7 +1452,7 @@ function TableView({
 function formatMetadataValue(value: unknown): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "number") return value.toLocaleString();
+  if (typeof value === "number") return value.toLocaleString("en-US");
   return String(value);
 }
 
@@ -1596,7 +1596,7 @@ function BoardView({
 
                       {entity.metadata?.amount && (
                         <div className="mt-2 text-xs font-bold text-[#1BA784]">
-                          ${Number(entity.metadata.amount).toLocaleString()}
+                          ${Number(entity.metadata.amount).toLocaleString("en-US")}
                         </div>
                       )}
 

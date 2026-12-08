@@ -117,7 +117,7 @@ export function ValueStreamsAdapter(props: ValueStreamsAdapterProps) {
             Business value
           </dt>
           <dd className="mt-1 font-mono text-xl font-semibold">
-            {withValue.length > 0 ? `$${totalValue.toLocaleString()}` : NOT_AVAILABLE}
+            {withValue.length > 0 ? `$${totalValue.toLocaleString("en-US")}` : NOT_AVAILABLE}
           </dd>
           <dd className="text-[10px] text-muted-foreground">
             across {withValue.length} of {streams.length}
