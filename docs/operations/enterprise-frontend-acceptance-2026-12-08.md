@@ -117,7 +117,8 @@ pnpm exec playwright test --config tests/playwright/platform-enterprise.config.t
 
 ## 7. Next cycle (ordered)
 
-1. Draft Living Context & Memory and Continuity & Checkpoints references in UX Pilot; keep them out of approved coverage until reviewed.
+1. Review the Living Context & Memory and Continuity & Checkpoints candidates listed in
+   `docs/design/ux-pilot-program-decisions.md`. Keep them out of approved coverage until signed off.
 2. Finish Platform subviews and the state and binding inventories without adding owner APIs.
 3. Apply the canonical semantic primary across Marketing and verify contrast.
 4. Compare rendered screens to approved frames and expand keyboard, responsive and visual regression coverage.

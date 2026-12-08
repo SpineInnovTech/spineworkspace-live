@@ -40,3 +40,15 @@ then it is recorded as a design gap, not misapplied.
 - Screen 25 links to Tools Management: `/capabilities/assets` for inventory and `/capabilities/mcp-pool` for bindings. The prompt editor does not administer tools or widen access.
 - Screen 46 owns Application Details (host, version, session purpose, entitlement and lifecycle) and the entitlement-scoped switcher preview. Access still depends on verified organization authority, not navigation, and registry persistence remains unbound.
 - Screen 19 also needs a new approved frame. Both missing references are explicit gaps in the programme index.
+
+## Review candidates
+
+The [Master Design Freeze canvas](https://uxpilot.ai/a/ui-design?page=Pm8OPC1phTS2h0BRASEg) now
+contains two review candidates on the row below the freeze frames. Neither candidate counts as
+approved design coverage. The static checks and persona reviews used no credits; they do not
+replace browser or product acceptance.
+
+- Screen 14, Living Context & Memory (`3WdyFiHaJahv2FjW5qTh`): workspace evidence, retry, connected
+  sources, and published-memory drill-down. No invented coverage counts or timestamps.
+- Screen 19, Continuity & Checkpoints (`gkyc9ddkNZy6pbQ3sdUT`): run evidence, checkpoint inspector,
+  and read/recovery states. No inferred resume authority or relationship-graph content.
