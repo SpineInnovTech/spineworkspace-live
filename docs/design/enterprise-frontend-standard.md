@@ -7,7 +7,8 @@ It is enforceable where possible; the design-coverage gate already runs in CI.
 
 - The design program is the 59-screen index in `docs/design/UX-PILOT-FINAL-PROMPT.md`, mirrored
   machine-readably in `docs/operations/ux-pilot-screen-index.json` and enforced by
-  `check:design-coverage`. Current state: all 59 program screens have an approved frame; 16 frames are applied in code.
+  `check:design-coverage`. Current state: all 59 program screens have an approved frame; 18 of 59 screens and 19 frames are
+  applied in code.
   Unified Inbox and Global Search are framed but still lack a routed Console destination.
 - Every Console destination in `docs/operations/platform-acceptance-matrix.json` must have an
   approved UX Pilot frame, or be explicitly descoped with a recorded decision.
@@ -24,9 +25,11 @@ It is enforceable where possible; the design-coverage gate already runs in CI.
   the page's own contract, never from the frame's sample data.
 - Where a design and a page contract differ, the contract decides behaviour and the frame decides
   presentation (existing repo rule).
-- Sixteen frames are applied today across sign-in, Overview, Activity & Readiness, Organization,
+- Nineteen frames are applied today across sign-in, Overview, Activity & Readiness, Organization,
   Configuration, Routes, Capabilities, Activation, Governance, Audit, the marketplaces and the
-  marketing homepage; the rest of the backlog is implementation work, not a design detail.
+  marketing homepage; the rest of the backlog is implementation work, not a design detail. The canonical token and
+  typography decision is `docs/design/canonical-design-system.md`; the reconciliation evidence is
+  `docs/operations/ui-reconciliation-report.json`.
 
 ## 3. Component and state matrix (required per component)
 
@@ -68,6 +71,6 @@ their variant and state coverage documented in the design system before screen s
 3. Accessibility and responsive checks pass for the implemented tranches.
 4. Marketing pages point only at implemented destinations with correct availability states.
 5. `check:design-coverage`, `check:marketing-platform-map`, `check:platform-acceptance`,
-   `check:internal-links` and the app test suites are green.
+   `check:internal-links`, `check:ui-reconciliation` and the app test suites are green.
 
 Until then the frontend is `preview`, not enterprise-complete.

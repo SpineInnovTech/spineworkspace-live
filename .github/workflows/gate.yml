@@ -121,6 +121,9 @@ jobs:
       - name: Internal link integrity (hard gate)
         run: pnpm run check:internal-links
 
+      - name: UI reconciliation (hard gate)
+        run: pnpm run check:ui-reconciliation
+
       - name: Governed execution chain (hard gate)
         run: pnpm run test:governed-chain
 

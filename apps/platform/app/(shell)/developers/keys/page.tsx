@@ -8,9 +8,10 @@ export default async function ApiKeysPage() {
   return (
     <ConsolePage
       route="/developers/keys"
-      description="Issue scoped server credentials, review retained status, and revoke access."
+      title="API Keys & Service Principals"
+      description="Scoped credentials and service principals with expiry and lifecycle. A new secret is shown once, never on a return link or in logs."
     >
-      <div className="flex flex-col gap-3">
+      <div data-uxpilot-frame="PLT-DEV-002" className="flex flex-col gap-3">
         <ApiKeysPanel />
       </div>
     </ConsolePage>

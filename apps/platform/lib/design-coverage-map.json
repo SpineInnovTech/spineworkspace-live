@@ -100,6 +100,27 @@
       "marker": "data-uxpilot-frame",
       "markerValue": "PLT-GOV-004",
       "note": "Title and description follow the frame; the audit chain keeps its retention-locked rows and shows a missing observation as a gap."
+    },
+    {
+      "frame": "9wEBd8oppa51Teh0TYrS",
+      "surface": "apps/platform Developer API keys",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-DEV-002",
+      "note": "Title and description follow the frame; the key panel keeps its real issue/revoke lifecycle and show-once rule."
+    },
+    {
+      "frame": "ZmygBZrNq95l4lMwqJpq",
+      "surface": "apps/platform Developer webhooks",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-DEV-003",
+      "note": "Title and description follow the frame; delivery evidence keeps real attempts and hidden signing secrets."
+    },
+    {
+      "frame": "nox2uj9onDZkrB06PTzN",
+      "surface": "apps/platform Developer request logs and usage",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-DEV-004",
+      "note": "Title and description follow the frame on both routes; request evidence keeps real correlation ids and usage windows."
     }
   ],
   "frames": [

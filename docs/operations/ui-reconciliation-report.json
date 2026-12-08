@@ -1,0 +1,1527 @@
+{
+  "version": "ui-reconciliation.v1",
+  "generatedFrom": {
+    "screenIndex": "docs/operations/ux-pilot-screen-index.json",
+    "freeze": "docs/design/master-design-freeze/README.md",
+    "imports": "docs/design/ux-pilot-imports/README.md",
+    "coverage": "apps/platform/lib/design-coverage-map.json",
+    "acceptanceMatrix": "docs/operations/platform-acceptance-matrix.json",
+    "platformMarkers": "apps/platform/**/*.{ts,tsx}"
+  },
+  "note": "A screen is applied only when data-uxpilot-frame exists in production code. UX Pilot frame status, typechecks and backend bindings are not completion proof.",
+  "summary": {
+    "screens": 59,
+    "screensApplied": 18,
+    "screensFramedOnly": 39,
+    "screensMissing": 0,
+    "screensFramedOnlyWithoutSource": 2,
+    "framesRecorded": 102,
+    "framesApplied": 19,
+    "destinations": 112,
+    "destinationsDesigned": 49,
+    "destinationsApplied": 21,
+    "destinationsBacklog": 63
+  },
+  "screens": [
+    {
+      "screen": 1,
+      "name": "Sign In / Sign Up",
+      "shell": "outside",
+      "frame": "IDN-AUTH-001",
+      "frameCode": "IDN-AUTH-001",
+      "uxpilotDesignId": "0sjSK0rFw1N3IVMzlXSJ",
+      "source": "docs/design/master-design-freeze/screens/idn-auth-001-one-auth-sign-in-and-sign-up.html",
+      "routes": [
+        "/login"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "IDN-AUTH-001"
+    },
+    {
+      "screen": 2,
+      "name": "Workspace Onboarding",
+      "shell": "outside",
+      "frame": "IDN-ONB-001",
+      "frameCode": "IDN-ONB-001",
+      "uxpilotDesignId": "6IGp3OpSQzL6ko0qpmX8",
+      "source": "docs/design/master-design-freeze/screens/idn-onb-001-workspace-onboarding-wizard.html",
+      "routes": [
+        "/onboarding"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 3,
+      "name": "Overview",
+      "shell": "global",
+      "frame": "PLT-HOME-001",
+      "frameCode": "PLT-HOME-001",
+      "uxpilotDesignId": "y8BtcakoF4sJaw1l0mcH",
+      "source": "docs/design/master-design-freeze/screens/plt-home-001-platform-overview-overview.html",
+      "routes": [
+        "/"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-HOME-001"
+    },
+    {
+      "screen": 4,
+      "name": "Activity & Readiness",
+      "shell": "global",
+      "frame": "PLT-HOME-002",
+      "frameCode": "PLT-HOME-002",
+      "uxpilotDesignId": "ll30NWpaPI9P1vVmaneu",
+      "source": "docs/design/master-design-freeze/screens/plt-home-002-activity-readiness-overview.html",
+      "routes": [
+        "/activity",
+        "/readiness"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-HOME-002"
+    },
+    {
+      "screen": 5,
+      "name": "Connector Marketplace",
+      "shell": "global",
+      "frame": "PLT-CON-001",
+      "frameCode": "PLT-CON-001",
+      "uxpilotDesignId": "EzvVM145i75FivIm4OUL",
+      "source": "docs/design/master-design-freeze/screens/plt-con-001-connector-marketplace-overview.html",
+      "routes": [
+        "/integrate/marketplace"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-CON-001"
+    },
+    {
+      "screen": 6,
+      "name": "MCP Marketplace",
+      "shell": "global",
+      "frame": "PLT-MCP-001",
+      "frameCode": "PLT-MCP-001",
+      "uxpilotDesignId": "zMa7JZ4yKRGQ97QZE8Xn",
+      "source": "docs/design/master-design-freeze/screens/plt-mcp-001-mcp-marketplace-overview.html",
+      "routes": [
+        "/capabilities/mcp-marketplace"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-MCP-001"
+    },
+    {
+      "screen": 7,
+      "name": "Plugins, Skills & Accelerators",
+      "shell": "global",
+      "frame": "PLT-PKG-001",
+      "frameCode": "PLT-PKG-001",
+      "uxpilotDesignId": "3qsSERxtyG3Ci18n0yCa",
+      "source": "docs/design/master-design-freeze/screens/plt-pkg-001-plugins-skills-accelerators-overview.html",
+      "routes": [
+        "/capabilities/assets"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-PKG-001"
+    },
+    {
+      "screen": 8,
+      "name": "Connected AI Hosts",
+      "shell": "global",
+      "frame": "PLT-HST-001",
+      "frameCode": "PLT-HST-001",
+      "uxpilotDesignId": "gPSE6hk3j1Gw8Y6rdB3h",
+      "source": "docs/design/master-design-freeze/screens/plt-hst-001-connected-ai-hosts-overview.html",
+      "routes": [
+        "/integrate/hosts"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-HST-001"
+    },
+    {
+      "screen": 9,
+      "name": "Integration Manager",
+      "shell": "global",
+      "frame": "PLT-INT-001",
+      "frameCode": "PLT-INT-001",
+      "uxpilotDesignId": "TRzIMGrJYMMfU61SqIkx",
+      "source": "docs/design/master-design-freeze/screens/plt-int-001-integration-manager-overview.html",
+      "routes": [
+        "/integrate"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-INT-001"
+    },
+    {
+      "screen": 10,
+      "name": "Activation Manager",
+      "shell": "global",
+      "frame": "PLT-ACT-001",
+      "frameCode": "PLT-ACT-001",
+      "uxpilotDesignId": "zQSzCJQrneoMwZ0bPDno",
+      "source": "docs/design/master-design-freeze/screens/plt-act-001-activation-manager-overview.html",
+      "routes": [
+        "/integrate/activate"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-ACT-001"
+    },
+    {
+      "screen": 11,
+      "name": "Configuration Manager",
+      "shell": "global",
+      "frame": "PLT-CFG-001",
+      "frameCode": "PLT-CFG-001",
+      "uxpilotDesignId": "VoS7fLbTdrMtiC4U4soj",
+      "source": "docs/design/master-design-freeze/screens/plt-cfg-001-configuration-manager-overview.html",
+      "routes": [
+        "/configuration"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-CFG-001"
+    },
+    {
+      "screen": 12,
+      "name": "Integration Routes & Mapping",
+      "shell": "global",
+      "frame": "PLT-RTE-001",
+      "frameCode": "PLT-RTE-001",
+      "uxpilotDesignId": "2L6HPJdQ2poJ3OE9nHtY",
+      "source": "docs/design/master-design-freeze/screens/plt-rte-001-integration-routes-mapping-overview.html",
+      "routes": [
+        "/configure/routes"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-RTE-001"
+    },
+    {
+      "screen": 13,
+      "name": "Capability Fabric & MCP Pool",
+      "shell": "global",
+      "frame": "PLT-CAP-001",
+      "frameCode": "PLT-CAP-001",
+      "uxpilotDesignId": "dDjDdWc4w3lnRem2onPK",
+      "source": "docs/design/master-design-freeze/screens/plt-cap-001-capability-fabric-mcp-pool-overview.html",
+      "routes": [
+        "/capabilities/mcp-pool"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-CAP-001"
+    },
+    {
+      "screen": 14,
+      "name": "Living Context & Memory",
+      "shell": "global",
+      "frame": "PLT-SFS-001",
+      "frameCode": "PLT-SFS-001",
+      "uxpilotDesignId": "Kv4zxpCn72D1GUn0lNLh",
+      "source": "docs/design/master-design-freeze/screens/plt-sfs-001-spine-fabric-store-store-overview.html",
+      "routes": [
+        "/context/knowledge",
+        "/memory"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 15,
+      "name": "Memory Planes & Triage",
+      "shell": "global",
+      "frame": "Memory Stores",
+      "frameCode": "Memory Stores",
+      "uxpilotDesignId": "KhfWWAUxoMteAZSZ4iRA",
+      "source": null,
+      "routes": [
+        "/memory"
+      ],
+      "status": "framed-only",
+      "sourceGap": true,
+      "appliedMarker": null
+    },
+    {
+      "screen": 16,
+      "name": "Book of Records & Spine Fabric",
+      "shell": "global",
+      "frame": "PLT-SFS-004",
+      "frameCode": "PLT-SFS-004",
+      "uxpilotDesignId": "YEK2WhRt3ZPW3jujUroW",
+      "source": "docs/design/master-design-freeze/screens/plt-sfs-004-entity-store-canonical-entity-explorer.html",
+      "routes": [
+        "/context",
+        "/context/graph"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 17,
+      "name": "Context Bundles & Projections",
+      "shell": "global",
+      "frame": "ZdNcJd8KTbcT7r7naBw0",
+      "frameCode": "PLT-CTX-001",
+      "uxpilotDesignId": "ZdNcJd8KTbcT7r7naBw0",
+      "source": "docs/design/ux-pilot-imports/plt-ctx-001-context-bundles-projections.html",
+      "routes": [
+        "/context"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 18,
+      "name": "Files, Documents & Media",
+      "shell": "global",
+      "frame": "FUJEPgMcZhbgTMzRPqew",
+      "frameCode": "PLT-CTX-002",
+      "uxpilotDesignId": "FUJEPgMcZhbgTMzRPqew",
+      "source": "docs/design/ux-pilot-imports/plt-ctx-002-files-documents-media.html",
+      "routes": [
+        "/context"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 19,
+      "name": "Continuity & Checkpoints",
+      "shell": "global",
+      "frame": "PLT-SFS-005",
+      "frameCode": "PLT-SFS-005",
+      "uxpilotDesignId": "e5SIYng9EuiNXC9Ewhpy",
+      "source": "docs/design/master-design-freeze/screens/plt-sfs-005-relationship-store-relationship-and-lineage-explorer.html",
+      "routes": [
+        "/context/continuity"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 20,
+      "name": "Pipelines & Event Backbone",
+      "shell": "global",
+      "frame": "DAqaoNVKJeb2jtS6IJNy",
+      "frameCode": "PLT-CTX-003",
+      "uxpilotDesignId": "DAqaoNVKJeb2jtS6IJNy",
+      "source": "docs/design/ux-pilot-imports/plt-ctx-003-pipelines-event-backbone.html",
+      "routes": [
+        "/pipelines"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 21,
+      "name": "Agentic Home",
+      "shell": "agentic",
+      "frame": "AI-TWN-002",
+      "frameCode": "AI-TWN-002",
+      "uxpilotDesignId": "0T3tXvUkgfUT7vGNWFaN",
+      "source": "docs/design/master-design-freeze/screens/ai-twn-002-twin-home-application-overview.html",
+      "routes": [
+        "/workspace/twin"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 22,
+      "name": "Agents & Live Runs",
+      "shell": "agentic",
+      "frame": "AI-AGT-001",
+      "frameCode": "AI-AGT-001",
+      "uxpilotDesignId": "OQXNxKVY2ixB7rhYdOyp",
+      "source": "docs/design/master-design-freeze/screens/ai-agt-001-agents-registry.html",
+      "routes": [
+        "/agents",
+        "/agents/executions"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 23,
+      "name": "Models & Routing",
+      "shell": "agentic",
+      "frame": "zIUAzbcUZoaye3rmzxJe",
+      "frameCode": "PLT-AIH-001",
+      "uxpilotDesignId": "zIUAzbcUZoaye3rmzxJe",
+      "source": "docs/design/ux-pilot-imports/plt-aih-001-models-routing.html",
+      "routes": [
+        "/intelligence/models",
+        "/intelligence/routing"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 24,
+      "name": "Playground & Evaluations",
+      "shell": "agentic",
+      "frame": "y8ELpiF9CIJAPe2Uummp",
+      "frameCode": "PLT-AIH-002",
+      "uxpilotDesignId": "y8ELpiF9CIJAPe2Uummp",
+      "source": "docs/design/ux-pilot-imports/plt-aih-002-playground-evaluations.html",
+      "routes": [
+        "/developers/playground"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 25,
+      "name": "Prompts & Tools",
+      "shell": "agentic",
+      "frame": "9ShP41k3Bq6cweVtQTim",
+      "frameCode": "PLT-AIH-003",
+      "uxpilotDesignId": "9ShP41k3Bq6cweVtQTim",
+      "source": "docs/design/ux-pilot-imports/plt-aih-003-prompts-tools.html",
+      "routes": [
+        "/agents/registry"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 26,
+      "name": "Conversations",
+      "shell": "agentic",
+      "frame": "AI-CNV-001",
+      "frameCode": "AI-CNV-001",
+      "uxpilotDesignId": "ZjL7m8ZdM6rAPCrFvThN",
+      "source": "docs/design/master-design-freeze/screens/ai-cnv-001-conversations-ai-conversation-workspace.html",
+      "routes": [
+        "/workspace/twin"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 27,
+      "name": "Approvals & Execution Plans",
+      "shell": "global",
+      "frame": "1Y0IB8YQcwcv2RyCMIfb",
+      "frameCode": "PLT-GOV-001",
+      "uxpilotDesignId": "1Y0IB8YQcwcv2RyCMIfb",
+      "source": "docs/design/ux-pilot-imports/plt-gov-001-approvals-and-execution-plans.html",
+      "routes": [
+        "/govern/approvals"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 28,
+      "name": "Governance Policies",
+      "shell": "global",
+      "frame": "Dk0IBRDGJODXAPY8qt44",
+      "frameCode": "PLT-GOV-002",
+      "uxpilotDesignId": "Dk0IBRDGJODXAPY8qt44",
+      "source": "docs/design/ux-pilot-imports/plt-gov-002-governance-policies.html",
+      "routes": [
+        "/govern/policies",
+        "/configure/policies"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-GOV-002"
+    },
+    {
+      "screen": 29,
+      "name": "Hermes Executions & Readback",
+      "shell": "global",
+      "frame": "CL0ulDABfwtG0pudXXEt",
+      "frameCode": "PLT-GOV-003",
+      "uxpilotDesignId": "CL0ulDABfwtG0pudXXEt",
+      "source": "docs/design/ux-pilot-imports/plt-gov-003-hermes-executions-readback.html",
+      "routes": [
+        "/govern/executions"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 30,
+      "name": "Fortress Audit & Traces",
+      "shell": "global",
+      "frame": "W6Dh46bGJOqSQGVMg6HI",
+      "frameCode": "PLT-GOV-004",
+      "uxpilotDesignId": "W6Dh46bGJOqSQGVMg6HI",
+      "source": "docs/design/ux-pilot-imports/plt-gov-004-fortress-audit-traces.html",
+      "routes": [
+        "/govern/traces",
+        "/govern/audit"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-GOV-004"
+    },
+    {
+      "screen": 31,
+      "name": "Observability & Health",
+      "shell": "global",
+      "frame": "Usage and Health",
+      "frameCode": "Usage and Health",
+      "uxpilotDesignId": "7cKTnejXy0WQwGQybdk2",
+      "source": null,
+      "routes": [
+        "/agents/runtime",
+        "/operations/services"
+      ],
+      "status": "framed-only",
+      "sourceGap": true,
+      "appliedMarker": null
+    },
+    {
+      "screen": 32,
+      "name": "API Playground",
+      "shell": "global",
+      "frame": "CaZKU7sUeYFzeWongTDt",
+      "frameCode": "PLT-DEV-001",
+      "uxpilotDesignId": "CaZKU7sUeYFzeWongTDt",
+      "source": "docs/design/ux-pilot-imports/plt-dev-001-api-playground.html",
+      "routes": [
+        "/developers"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 33,
+      "name": "API Keys & Service Principals",
+      "shell": "global",
+      "frame": "9wEBd8oppa51Teh0TYrS",
+      "frameCode": "PLT-DEV-002",
+      "uxpilotDesignId": "9wEBd8oppa51Teh0TYrS",
+      "source": "docs/design/ux-pilot-imports/plt-dev-002-api-keys-service-principals.html",
+      "routes": [
+        "/developers/keys"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-DEV-002"
+    },
+    {
+      "screen": 34,
+      "name": "Webhooks & Deliveries",
+      "shell": "global",
+      "frame": "ZmygBZrNq95l4lMwqJpq",
+      "frameCode": "PLT-DEV-003",
+      "uxpilotDesignId": "ZmygBZrNq95l4lMwqJpq",
+      "source": "docs/design/ux-pilot-imports/plt-dev-003-webhooks-deliveries.html",
+      "routes": [
+        "/developers/webhooks"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-DEV-003"
+    },
+    {
+      "screen": 35,
+      "name": "Request Logs & Usage",
+      "shell": "global",
+      "frame": "nox2uj9onDZkrB06PTzN",
+      "frameCode": "PLT-DEV-004",
+      "uxpilotDesignId": "nox2uj9onDZkrB06PTzN",
+      "source": "docs/design/ux-pilot-imports/plt-dev-004-request-logs-usage.html",
+      "routes": [
+        "/developers/logs",
+        "/developers/usage"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-DEV-004"
+    },
+    {
+      "screen": 36,
+      "name": "Organization & Workspaces",
+      "shell": "global",
+      "frame": "PLT-ORG-001",
+      "frameCode": "PLT-ORG-001",
+      "uxpilotDesignId": "h7DNGwmTnHmhXqpqwuHC",
+      "source": "docs/design/master-design-freeze/screens/plt-org-001-organization-and-workspaces-overview.html",
+      "routes": [
+        "/admin/organizations",
+        "/admin/workspaces"
+      ],
+      "status": "applied",
+      "sourceGap": false,
+      "appliedMarker": "PLT-ORG-001"
+    },
+    {
+      "screen": 37,
+      "name": "Access Control, One Auth & Billing",
+      "shell": "global",
+      "frame": "RcLXBwX5FGNxQCMwGHBR",
+      "frameCode": "PLT-ORG-002",
+      "uxpilotDesignId": "RcLXBwX5FGNxQCMwGHBR",
+      "source": "docs/design/ux-pilot-imports/plt-org-002-members-one-access.html",
+      "routes": [
+        "/admin/members",
+        "/account"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 38,
+      "name": "One Auth & Security",
+      "shell": "global",
+      "frame": "V7WMlv2SFraXPNoS5LNE",
+      "frameCode": "PLT-ORG-003",
+      "uxpilotDesignId": "V7WMlv2SFraXPNoS5LNE",
+      "source": "docs/design/ux-pilot-imports/plt-org-003-one-auth-security.html",
+      "routes": [
+        "/admin/security",
+        "/account"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 39,
+      "name": "Billing, Metering & Quotas",
+      "shell": "global",
+      "frame": "vfMwif34D00yrODnXNKp",
+      "frameCode": "PLT-ORG-004",
+      "uxpilotDesignId": "vfMwif34D00yrODnXNKp",
+      "source": "docs/design/ux-pilot-imports/plt-org-004-billing-metering-quotas.html",
+      "routes": [
+        "/admin/billing",
+        "/admin/entitlements",
+        "/admin/quotas"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 40,
+      "name": "Settings & Help",
+      "shell": "global",
+      "frame": "bWtvzvelEQjeSN1B8iqU",
+      "frameCode": "PLT-ORG-005",
+      "uxpilotDesignId": "bWtvzvelEQjeSN1B8iqU",
+      "source": "docs/design/ux-pilot-imports/plt-org-005-settings-help.html",
+      "routes": [
+        "/settings/preferences",
+        "/settings/support"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 41,
+      "name": "Operator Console",
+      "shell": "operator",
+      "frame": "lREwvRXkys3Ajfhiwsp9",
+      "frameCode": "OPS-CON-001",
+      "uxpilotDesignId": "lREwvRXkys3Ajfhiwsp9",
+      "source": "docs/design/ux-pilot-imports/ops-con-001-operator-console.html",
+      "routes": [
+        "/admin"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 42,
+      "name": "Operator Surface Pages (a–f)",
+      "shell": "operator",
+      "frame": "yHkHkqyaeEAOvYq2HEGk",
+      "frameCode": "OPS-CON-002",
+      "uxpilotDesignId": "yHkHkqyaeEAOvYq2HEGk",
+      "source": "docs/design/ux-pilot-imports/ops-con-002-operator-surface-pages.html",
+      "routes": [
+        "/admin"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 43,
+      "name": "Service Management — Registry",
+      "shell": "global",
+      "frame": "AssscIuBNUncuwkWdoBP",
+      "frameCode": "PLT-SVC-001",
+      "uxpilotDesignId": "AssscIuBNUncuwkWdoBP",
+      "source": "docs/design/ux-pilot-imports/plt-svc-001-service-management-registry.html",
+      "routes": [
+        "/operations/services"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 44,
+      "name": "Service Management — Detail",
+      "shell": "global",
+      "frame": "icycX4Cx3OKPljjKndMd",
+      "frameCode": "PLT-SVC-002",
+      "uxpilotDesignId": "icycX4Cx3OKPljjKndMd",
+      "source": "docs/design/ux-pilot-imports/plt-svc-002-service-management-detail.html",
+      "routes": [
+        "/operations/services"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 45,
+      "name": "Deployment & Release Console",
+      "shell": "operator",
+      "frame": "cdT5mNAidwAVMFy80s8O",
+      "frameCode": "OPS-DEP-001",
+      "uxpilotDesignId": "cdT5mNAidwAVMFy80s8O",
+      "source": "docs/design/ux-pilot-imports/ops-dep-001-deployment-release-console.html",
+      "routes": [
+        "/admin"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 46,
+      "name": "Application Registry",
+      "shell": "global",
+      "frame": "dFSOPpF7GGjQ55XxuIym",
+      "frameCode": "PLT-APP-001",
+      "uxpilotDesignId": "dFSOPpF7GGjQ55XxuIym",
+      "source": "docs/design/ux-pilot-imports/plt-app-001-application-registry.html",
+      "routes": [
+        "/settings/feature-flags"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 47,
+      "name": "Platform Analytics",
+      "shell": "global",
+      "frame": "O0rcf6MAaFwKkhzQiQcE",
+      "frameCode": "PLT-ANL-001",
+      "uxpilotDesignId": "O0rcf6MAaFwKkhzQiQcE",
+      "source": "docs/design/ux-pilot-imports/plt-anl-001-platform-analytics.html",
+      "routes": [
+        "/usage"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 48,
+      "name": "Tenant Usage & Metering Detail",
+      "shell": "global",
+      "frame": "BosMBqWAWh8vcdQpBuVs",
+      "frameCode": "PLT-USE-001",
+      "uxpilotDesignId": "BosMBqWAWh8vcdQpBuVs",
+      "source": "docs/design/ux-pilot-imports/plt-use-001-tenant-usage-metering-detail.html",
+      "routes": [
+        "/admin/costs",
+        "/admin/quotas"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 49,
+      "name": "Secrets & Bindings Health",
+      "shell": "operator",
+      "frame": "s1K05PwTAvxC80uDagIX",
+      "frameCode": "OPS-SEC-001",
+      "uxpilotDesignId": "s1K05PwTAvxC80uDagIX",
+      "source": "docs/design/ux-pilot-imports/ops-sec-001-secrets-bindings-health.html",
+      "routes": [
+        "/admin",
+        "/operations/bindings"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 50,
+      "name": "Incidents & Change Management",
+      "shell": "operator",
+      "frame": "68NtLTbiiQUaUsGl0BBr",
+      "frameCode": "OPS-INC-001",
+      "uxpilotDesignId": "68NtLTbiiQUaUsGl0BBr",
+      "source": "docs/design/ux-pilot-imports/ops-inc-001-incidents-change-management.html",
+      "routes": [
+        "/admin",
+        "/operations/incidents"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 51,
+      "name": "Data Operations",
+      "shell": "operator",
+      "frame": "rcZjRqWRQEcWOvWESq6p",
+      "frameCode": "OPS-DAT-001",
+      "uxpilotDesignId": "rcZjRqWRQEcWOvWESq6p",
+      "source": "docs/design/ux-pilot-imports/ops-dat-001-data-operations.html",
+      "routes": [
+        "/admin",
+        "/operations/recovery"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 52,
+      "name": "Unified Inbox",
+      "shell": "global",
+      "frame": "AOH4JuK6DgRWfNhS61i5",
+      "frameCode": "PLT-INB-001",
+      "uxpilotDesignId": "AOH4JuK6DgRWfNhS61i5",
+      "source": "docs/design/ux-pilot-imports/plt-inb-001-unified-inbox.html",
+      "routes": [],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 53,
+      "name": "Global Search Results",
+      "shell": "global",
+      "frame": "UsEI0t0yPd3WarVVVgzk",
+      "frameCode": "PLT-SCH-001",
+      "uxpilotDesignId": "UsEI0t0yPd3WarVVVgzk",
+      "source": "docs/design/ux-pilot-imports/plt-sch-001-global-search-results.html",
+      "routes": [],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 54,
+      "name": "Feature Flags & Experiments",
+      "shell": "global",
+      "frame": "c6V1X8URB1EPQbLaShJA",
+      "frameCode": "PLT-FLG-001",
+      "uxpilotDesignId": "c6V1X8URB1EPQbLaShJA",
+      "source": "docs/design/ux-pilot-imports/plt-flg-001-feature-flags-experiments.html",
+      "routes": [
+        "/settings/feature-flags"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 55,
+      "name": "Support Access & Impersonation",
+      "shell": "operator",
+      "frame": "oQVk0YedS8gXRQSWWUVg",
+      "frameCode": "OPS-SUP-001",
+      "uxpilotDesignId": "oQVk0YedS8gXRQSWWUVg",
+      "source": "docs/design/ux-pilot-imports/ops-sup-001-support-access-impersonation.html",
+      "routes": [
+        "/admin"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 56,
+      "name": "Compliance & Evidence Centre",
+      "shell": "global",
+      "frame": "ZlADuCjiwPqk4mI35Mqy",
+      "frameCode": "PLT-EVD-001",
+      "uxpilotDesignId": "ZlADuCjiwPqk4mI35Mqy",
+      "source": "docs/design/ux-pilot-imports/plt-evd-001-compliance-evidence-centre.html",
+      "routes": [
+        "/govern/observability"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 57,
+      "name": "Artifacts & Canvas",
+      "shell": "agentic",
+      "frame": "AI-CNV-002",
+      "frameCode": "AI-CNV-002",
+      "uxpilotDesignId": "7OF5p5hCVQmN6NqPgZPO",
+      "source": "docs/design/master-design-freeze/screens/ai-cnv-002-conversations-interaction-states.html",
+      "routes": [
+        "/workspace"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 58,
+      "name": "Functions & Pipelines",
+      "shell": "agentic",
+      "frame": "wiXc20N2mo3KY0SpEXi9",
+      "frameCode": "AIH-FN-001",
+      "uxpilotDesignId": "wiXc20N2mo3KY0SpEXi9",
+      "source": "docs/design/ux-pilot-imports/aih-fn-001-functions-pipelines.html",
+      "routes": [
+        "/workspace"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    },
+    {
+      "screen": 59,
+      "name": "Agentic Home Settings",
+      "shell": "agentic",
+      "frame": "KXSCw6EfMKpuFRTnWe1T",
+      "frameCode": "AIH-SET-001",
+      "uxpilotDesignId": "KXSCw6EfMKpuFRTnWe1T",
+      "source": "docs/design/ux-pilot-imports/aih-set-001-agentic-home-settings.html",
+      "routes": [
+        "/workspace"
+      ],
+      "status": "framed",
+      "sourceGap": false,
+      "appliedMarker": null
+    }
+  ],
+  "appliedFrames": [
+    {
+      "frame": "IDN-AUTH-001",
+      "markerValue": "IDN-AUTH-001",
+      "surface": "apps/platform console sign-in",
+      "routes": [
+        "/login"
+      ]
+    },
+    {
+      "frame": "PLT-HOME-002",
+      "markerValue": "PLT-HOME-002",
+      "surface": "apps/platform Activity & Readiness",
+      "routes": [
+        "/activity",
+        "/readiness"
+      ]
+    },
+    {
+      "frame": "MKT-HOME-001",
+      "markerValue": "MKT-HOME-001",
+      "surface": "apps/marketing homepage",
+      "routes": [
+        "/"
+      ]
+    },
+    {
+      "frame": "PLT-INT-001",
+      "markerValue": "PLT-INT-001",
+      "surface": "apps/platform Integration Manager",
+      "routes": [
+        "/integrate"
+      ]
+    },
+    {
+      "frame": "PLT-MCP-001",
+      "markerValue": "PLT-MCP-001",
+      "surface": "apps/platform MCP Marketplace",
+      "routes": [
+        "/capabilities/mcp-marketplace"
+      ]
+    },
+    {
+      "frame": "PLT-CON-001",
+      "markerValue": "PLT-CON-001",
+      "surface": "apps/platform frame application",
+      "routes": [
+        "/integrate/marketplace"
+      ]
+    },
+    {
+      "frame": "PLT-HST-001",
+      "markerValue": "PLT-HST-001",
+      "surface": "apps/platform frame application",
+      "routes": [
+        "/integrate/hosts"
+      ]
+    },
+    {
+      "frame": "PLT-PKG-001",
+      "markerValue": "PLT-PKG-001",
+      "surface": "apps/platform frame application",
+      "routes": [
+        "/capabilities/assets"
+      ]
+    },
+    {
+      "frame": "PLT-HOME-001",
+      "markerValue": "PLT-HOME-001",
+      "surface": "apps/platform Overview",
+      "routes": [
+        "/"
+      ]
+    },
+    {
+      "frame": "PLT-ORG-001",
+      "markerValue": "PLT-ORG-001",
+      "surface": "apps/platform Organization & Workspaces",
+      "routes": [
+        "/admin/organizations"
+      ]
+    },
+    {
+      "frame": "PLT-CFG-001",
+      "markerValue": "PLT-CFG-001",
+      "surface": "apps/platform Configuration Manager",
+      "routes": [
+        "/configuration"
+      ]
+    },
+    {
+      "frame": "PLT-RTE-001",
+      "markerValue": "PLT-RTE-001",
+      "surface": "apps/platform Integration Routes & Mapping",
+      "routes": [
+        "/configure/routes"
+      ]
+    },
+    {
+      "frame": "PLT-CAP-001",
+      "markerValue": "PLT-CAP-001",
+      "surface": "apps/platform Capability Fabric & MCP Pool",
+      "routes": [
+        "/capabilities/mcp-pool"
+      ]
+    },
+    {
+      "frame": "PLT-ACT-001",
+      "markerValue": "PLT-ACT-001",
+      "surface": "apps/platform Activation Manager",
+      "routes": [
+        "/integrate/activate"
+      ]
+    },
+    {
+      "frame": "Dk0IBRDGJODXAPY8qt44",
+      "markerValue": "PLT-GOV-002",
+      "surface": "apps/platform Governance Policies",
+      "routes": [
+        "/govern/policies"
+      ]
+    },
+    {
+      "frame": "W6Dh46bGJOqSQGVMg6HI",
+      "markerValue": "PLT-GOV-004",
+      "surface": "apps/platform Fortress Audit & Traces",
+      "routes": [
+        "/govern/audit",
+        "/govern/traces"
+      ]
+    },
+    {
+      "frame": "9wEBd8oppa51Teh0TYrS",
+      "markerValue": "PLT-DEV-002",
+      "surface": "apps/platform Developer API keys",
+      "routes": [
+        "/developers/keys"
+      ]
+    },
+    {
+      "frame": "ZmygBZrNq95l4lMwqJpq",
+      "markerValue": "PLT-DEV-003",
+      "surface": "apps/platform Developer webhooks",
+      "routes": [
+        "/developers/webhooks"
+      ]
+    },
+    {
+      "frame": "nox2uj9onDZkrB06PTzN",
+      "markerValue": "PLT-DEV-004",
+      "surface": "apps/platform Developer request logs and usage",
+      "routes": [
+        "/developers/logs",
+        "/developers/usage"
+      ]
+    }
+  ],
+  "backlog": [
+    {
+      "route": "/admin/invoices",
+      "label": "Invoices",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/admin/machine-identities",
+      "label": "Machine Identities",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/admin/teams",
+      "label": "Teams",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/admin/workspaces",
+      "label": "Workspaces",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/agents/autotuner",
+      "label": "Adaptive Autotuner",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/agents/executions",
+      "label": "Agent Executions",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/agents/runtime",
+      "label": "Agent Runtime",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/agents/schedules",
+      "label": "Agent Schedules",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/agents/twin",
+      "label": "Twin Management",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/capabilities",
+      "label": "Capability Manager",
+      "group": "Capabilities",
+      "module": "shared",
+      "binding": "bound"
+    },
+    {
+      "route": "/capabilities/distribution",
+      "label": "Distribution Channels",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/capabilities/extensions",
+      "label": "Extension Manager",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/capabilities/mcp-clients",
+      "label": "MCP Clients",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/capabilities/mcp-registry",
+      "label": "MCP Registry",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/capabilities/network",
+      "label": "Spine Network",
+      "group": "Capabilities",
+      "module": "mcp-marketplace",
+      "binding": "bound"
+    },
+    {
+      "route": "/capabilities/releases",
+      "label": "Release Manager",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/capabilities/testing",
+      "label": "Capability Testing",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/capabilities/verification",
+      "label": "Verification Center",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/configure",
+      "label": "Configuration Manager",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound"
+    },
+    {
+      "route": "/configure/discovery",
+      "label": "Discovery",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound"
+    },
+    {
+      "route": "/configure/mappings",
+      "label": "Mappings",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound"
+    },
+    {
+      "route": "/configure/policies",
+      "label": "Policies",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound"
+    },
+    {
+      "route": "/configure/versions",
+      "label": "Compiled Versions",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound"
+    },
+    {
+      "route": "/context/continuity",
+      "label": "Memory & Continuity",
+      "group": "Context",
+      "module": "memory-business-context",
+      "binding": "bound"
+    },
+    {
+      "route": "/context/inspector",
+      "label": "Context Inspector",
+      "group": "Context",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/context/knowledge",
+      "label": "Knowledge",
+      "group": "Context",
+      "module": "memory-business-context",
+      "binding": "bound"
+    },
+    {
+      "route": "/context/memory-providers",
+      "label": "Memory Providers",
+      "group": "Context",
+      "module": "memory-business-context",
+      "binding": "bound"
+    },
+    {
+      "route": "/context/retrieval-testing",
+      "label": "Retrieval Testing",
+      "group": "Context",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/control-plane",
+      "label": "Control plane",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/developers/docs",
+      "label": "Documentation",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/developers/mcp-pool",
+      "label": "Developer MCP Pool",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/developers/repositories",
+      "label": "Repository Manager",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/developers/sdk",
+      "label": "SDK Manager",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/developers/testing",
+      "label": "Testing Center",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/developers/workbench",
+      "label": "Developer Workbench",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/fabric",
+      "label": "Fabric Store Overview",
+      "group": "Context",
+      "module": "memory-business-context",
+      "binding": "bound"
+    },
+    {
+      "route": "/govern/alerts",
+      "label": "Alerts",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/govern/dependencies",
+      "label": "Dependency Health",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/govern/metrics",
+      "label": "Metrics",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/govern/performance",
+      "label": "Performance",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/integrate/connection-health",
+      "label": "Connection Health",
+      "group": "Integrate",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/integrate/inventory",
+      "label": "Integration inventory",
+      "group": "Integrate",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/intelligence/domains",
+      "label": "Domain Intelligence",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "binding": "bound"
+    },
+    {
+      "route": "/intelligence/fallback",
+      "label": "Fallback Policies",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/operations/center",
+      "label": "Operations Center",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "contract"
+    },
+    {
+      "route": "/operations/deployments",
+      "label": "Deployment Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/operations/environments",
+      "label": "Environment Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/operations/infrastructure",
+      "label": "Infrastructure Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/operations/networking",
+      "label": "Networking",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/operations/pipelines",
+      "label": "Bitbucket Pipelines",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/operations/secrets",
+      "label": "Secrets Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/pipelines/automation",
+      "label": "Automation Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/pipelines/loaders",
+      "label": "Loader Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/pipelines/normalizers",
+      "label": "Normalizer Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/pipelines/reconciliation",
+      "label": "Reconciliation",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/pipelines/runs",
+      "label": "Runs",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/pipelines/scheduler",
+      "label": "Job Scheduler",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/pipelines/tasks",
+      "label": "Task Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/pipelines/triggers",
+      "label": "Trigger Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/pipelines/workflows",
+      "label": "Workflows",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "bound"
+    },
+    {
+      "route": "/platform/configuration-fabric",
+      "label": "Configuration Fabric",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound"
+    },
+    {
+      "route": "/settings/notifications",
+      "label": "Notifications",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    },
+    {
+      "route": "/settings/workspaces",
+      "label": "Workspace Settings",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported"
+    }
+  ]
+}

@@ -144,7 +144,9 @@
     "check:platform-acceptance": "node --experimental-strip-types scripts/platform/acceptance-audit.mjs --check",
     "audit:design-coverage": "node scripts/validate/check-design-coverage.mjs --write",
     "check:design-coverage": "node scripts/validate/check-design-coverage.mjs --check",
-    "check:internal-links": "node scripts/validate/check-internal-links.mjs"
+    "check:internal-links": "node scripts/validate/check-internal-links.mjs",
+    "audit:ui-reconciliation": "node scripts/validate/check-ui-reconciliation.mjs --write",
+    "check:ui-reconciliation": "node scripts/validate/check-ui-reconciliation.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
