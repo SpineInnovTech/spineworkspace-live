@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08: Agent executions, SDK versions and distribution channels become real Console reads
+
+- Agent Executions (`/agents/executions`) now shows the governance record Hermes keeps (saved
+  execution receipts and verification outcomes) at the agent entry point; it starts no execution.
+- SDK Manager (`/developers/sdk`) reads published versions of the public SDK from the npm registry
+  (`@integratewise/sdk`) through a session-gated Console route. Publishing remains a release
+  operation; an unreadable registry is a refusal, never an assumed version.
+- Distribution Channels (`/capabilities/distribution`) reads the public spine-marketplace
+  distribution catalog (host packages, shared endpoint, setup artifacts) and states that a listing
+  is discovery, not host verification, installation or authorization.
+- Navigation catalogue and the regenerated management-coverage report record the three views as
+  bound. Scope stays on apps/marketing and apps/platform; the workbench is untouched.
+- Proof: platform type-check; 145 focused Console tests; full platform suite 173 files / 1045 tests;
+  management-coverage `--check` clean.
+- Boundary: not deployed. Registry and catalog reads are proven in source and tests; live host
+  installation and publication remain separate release operations.
+
 ## 2026-12-08: Runtime, connector bindings and connection health become real Console reads
 
 - Agent Runtime (`/agents/runtime`) now reads the `iw-agent-runtime` worker's own `/health` map through

@@ -12,7 +12,7 @@ does not name, so this is a coverage check, not a redesign.
 ## Summary
 
 - Proposed views: **121**
-- Served by an existing Console route: **121** (64 bound, 57 awaiting a contract)
+- Served by an existing Console route: **121** (67 bound, 54 awaiting a contract)
 - No Console route: **0**
 
 ## By area
@@ -72,7 +72,7 @@ does not name, so this is a coverage check, not a redesign.
 | Agent Manager | `/agents` (Agent Manager) | contract | needs agents.registry.list — the registry service has no Console contract |
 | Agent Registry | `/agents/registry` (Agent Registry) | contract | needs agents.registry.list |
 | Agent Runtime | `/agents/runtime` (Agent Runtime) | bound |  |
-| Agent Executions | `/agents/executions` (Agent Executions) | unsupported | needs agents.executions.list — executions are not recorded for reading |
+| Agent Executions | `/agents/executions` (Agent Executions) | bound |  |
 | Twin Management | `/agents/twin` (Twin Management) | unsupported | Twin lives in apps/agentic-home; needs twin.management — Twin lives in Agentic Home |
 | Discovery Agent | `/configure/discovery` (Discovery) | bound | discovery configuration, not an agent |
 | Schema Agent | `/configure/schemas` (Schemas) | bound | schema console, not an agent |
@@ -178,7 +178,7 @@ does not name, so this is a coverage check, not a redesign.
 | Package Manager | `/capabilities/assets` (Plugins · Tools · Skills) | bound |  |
 | Plugin Manager | `/capabilities/assets` (Plugins · Tools · Skills) | bound |  |
 | Extension Manager | `/capabilities/extensions` (Extension Manager) | unsupported | needs marketplace.extensions — no extension catalogue exists |
-| Distribution Channels | `/capabilities/distribution` (Distribution Channels) | unsupported | needs marketplace.channels — publication has no API |
+| Distribution Channels | `/capabilities/distribution` (Distribution Channels) | bound |  |
 | Release Manager | `/capabilities/releases` (Release Manager) | unsupported | needs marketplace.releases — no release record exists |
 | Verification Center | `/capabilities/verification` (Verification Center) | unsupported | needs marketplace.verification — evidence is not served |
 
@@ -188,7 +188,7 @@ does not name, so this is a coverage check, not a redesign.
 | --- | --- | --- | --- |
 | Developer Workbench | `/developers/workbench` (Developer Workbench) | unsupported | needs dev.workbench — Dev MCP has no runner or ingress |
 | API Explorer | `/developers` (API Reference) | bound |  |
-| SDK Manager | `/developers/sdk` (SDK Manager) | unsupported | needs sdk.versions — no SDK publication read exists |
+| SDK Manager | `/developers/sdk` (SDK Manager) | bound |  |
 | API Keys | `/developers/keys` (API Keys) | bound |  |
 | Developer MCP Pool | `/developers/mcp-pool` (Developer MCP Pool) | unsupported | needs dev.mcp.pool — pool binding exists, no runner behind it |
 | Testing Center | `/developers/testing` (Testing Center) | unsupported | needs dev.tests — no test-result read exists |

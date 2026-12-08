@@ -730,7 +730,7 @@ const PROPOSED: ProposedDestination[] = [
   { group: "intelligence", id: "agent-manager", label: "Agent Manager", route: "/agents", binding: "contract", contractName: "agents.registry.list — the registry service has no Console contract", description: "Registered agents, activation and runtime assignment" },
   { group: "intelligence", id: "agent-registry", label: "Agent Registry", route: "/agents/registry", binding: "contract", contractName: "agents.registry.list", description: "Agent definitions and their versions" },
   { group: "intelligence", id: "agent-runtime", label: "Agent Runtime", route: "/agents/runtime", binding: "bound", description: "Live health and binding checks from the agent runtime" },
-  { group: "intelligence", id: "agent-executions", label: "Agent Executions", route: "/agents/executions", binding: "unsupported", contractName: "agents.executions.list — executions are not recorded for reading", description: "Agent runs, triggers and outcomes" },
+  { group: "intelligence", id: "agent-executions", label: "Agent Executions", route: "/agents/executions", binding: "bound", description: "Agent and Twin executions as Hermes records them" },
   { group: "intelligence", id: "twin-management", label: "Twin Management", route: "/agents/twin", binding: "unsupported", contractName: "twin.management — Twin lives in Agentic Home", description: "Twin configuration and boundaries" },
   { group: "intelligence", id: "agent-autotuner", label: "Adaptive Autotuner", route: "/agents/autotuner", binding: "unsupported", contractName: "agents.autotune — no tuning contract exists", description: "Adaptive tuning proposals for agents" },
   { group: "intelligence", id: "agent-schedules", label: "Agent Schedules", route: "/agents/schedules", binding: "unsupported", contractName: "agents.schedules — no scheduler contract exists", description: "Scheduled and triggered agent runs" },
@@ -771,13 +771,13 @@ const PROPOSED: ProposedDestination[] = [
 
   // Marketplace & Distribution
   { group: "capabilities", id: "extension-manager", label: "Extension Manager", route: "/capabilities/extensions", binding: "unsupported", contractName: "marketplace.extensions — no extension catalogue exists", description: "Installed and available extensions" },
-  { group: "capabilities", id: "distribution-channels", label: "Distribution Channels", route: "/capabilities/distribution", binding: "unsupported", contractName: "marketplace.channels — publication has no API", description: "Where packages and packs are distributed" },
+  { group: "capabilities", id: "distribution-channels", label: "Distribution Channels", route: "/capabilities/distribution", binding: "bound", description: "AI host distribution packages from the public marketplace catalog" },
   { group: "capabilities", id: "release-manager", label: "Release Manager", route: "/capabilities/releases", binding: "unsupported", contractName: "marketplace.releases — no release record exists", description: "Package releases and their readiness" },
   { group: "capabilities", id: "verification-center", label: "Verification Center", route: "/capabilities/verification", binding: "unsupported", contractName: "marketplace.verification — evidence is not served", description: "Package verification evidence and freshness" },
 
   // Developer Center
   { group: "developers", id: "developer-workbench", label: "Developer Workbench", route: "/developers/workbench", binding: "unsupported", contractName: "dev.workbench — Dev MCP has no runner or ingress", description: "Repositories, patches, checks and pull requests" },
-  { group: "developers", id: "sdk-manager", label: "SDK Manager", route: "/developers/sdk", binding: "unsupported", contractName: "sdk.versions — no SDK publication read exists", description: "SDK and contract package versions" },
+  { group: "developers", id: "sdk-manager", label: "SDK Manager", route: "/developers/sdk", binding: "bound", description: "Published SDK versions from the public npm registry" },
   { group: "developers", id: "developer-mcp-pool", label: "Developer MCP Pool", route: "/developers/mcp-pool", binding: "unsupported", contractName: "dev.mcp.pool — pool binding exists, no runner behind it", description: "Engineering tools available to authorized developers" },
   { group: "developers", id: "testing-center", label: "Testing Center", route: "/developers/testing", binding: "unsupported", contractName: "dev.tests — no test-result read exists", description: "Contract and browser test results" },
   { group: "developers", id: "repository-manager", label: "Repository Manager", route: "/developers/repositories", binding: "unsupported", contractName: "dev.repos — Bitbucket is not reached from the Console", description: "Canonical repositories and their state" },
