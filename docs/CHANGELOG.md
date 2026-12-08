@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-08: Marketing availability alignment covers every public page
+
+- Extended the marketing map beyond `/platform`: 19 capability pages (12 platform + homepage,
+  marketplace, connections, developers, developers/mcp, security, workspace) each name their real
+  destinations and an availability state; 27 editorial pages carry an explicit no-capability reason;
+  3 dynamic templates are declared. Availability uses `available | preview | planned | restricted |
+  unsupported`, with `preview` defined as implemented in source and bound but not deployment-proven;
+  no page claims general availability before deployed acceptance.
+- The validator now enforces site-wide coverage: every marketing page must be classified, every
+  platform destination must be a bound Console route, workspace destinations must stay on the
+  workspace application, and every capability entry needs an availability basis. CI runs the check
+  beside the acceptance matrix.
+- Proof: marketing supported suite 31 files / 549 tests; type-check clean; validator 49 pages,
+  52 destinations, 67 bound routes checked; acceptance matrix and coverage checks unchanged.
+- Boundary: `preview` is the strongest state any capability may take until a deployed estate and an
+  external customer tenant prove the journey; pricing remains editorial and points at the
+  authoritative Billing reads.
+
 ## 2026-12-08: Platform acceptance matrix reconciles every Console destination
 
 - Added `scripts/platform/acceptance-audit.mjs` and the machine-readable

@@ -1,252 +1,471 @@
 {
-  "/platform": {
-    "summary": "Platform overview: the shared intelligence, integration, governance, memory and runtime capabilities.",
-    "destinations": [
-      {
-        "route": "/context",
-        "label": "Business context and book of records",
-        "app": "platform"
+  "platformPages": {
+    "/platform": {
+      "summary": "Platform overview: the shared intelligence, integration, governance, memory and runtime capabilities.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
       },
-      {
-        "route": "/integrate",
-        "label": "Integration Manager",
-        "app": "platform"
+      "destinations": [
+        {
+          "route": "/context",
+          "label": "Business context and book of records",
+          "app": "platform"
+        },
+        {
+          "route": "/integrate",
+          "label": "Integration Manager",
+          "app": "platform"
+        },
+        {
+          "route": "/govern/approvals",
+          "label": "Approvals and governed execution",
+          "app": "platform"
+        },
+        {
+          "route": "/memory",
+          "label": "Memory and promotion state",
+          "app": "platform"
+        },
+        {
+          "route": "/agents/runtime",
+          "label": "Agent runtime health",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/intelligence": {
+      "summary": "Role-aware Twin and AI grounded in authorized business context.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
       },
-      {
-        "route": "/govern/approvals",
-        "label": "Approvals and governed execution",
-        "app": "platform"
+      "destinations": [
+        {
+          "route": "/workspace/twin",
+          "label": "Twin Home",
+          "app": "workspace"
+        },
+        {
+          "route": "/context",
+          "label": "Business context the AI reads",
+          "app": "platform"
+        },
+        {
+          "route": "/govern/approvals",
+          "label": "Approval boundary for proposals",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/memory-continuity": {
+      "summary": "Decisions, commitments and work history kept with their source evidence across handoffs.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
       },
-      {
-        "route": "/memory",
-        "label": "Memory and promotion state",
-        "app": "platform"
+      "destinations": [
+        {
+          "route": "/memory",
+          "label": "Memory and promotions",
+          "app": "platform"
+        },
+        {
+          "route": "/context/continuity",
+          "label": "Continuity checkpoints",
+          "app": "platform"
+        },
+        {
+          "route": "/context/knowledge",
+          "label": "Knowledge records",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/governance": {
+      "summary": "The path from evidence and policy through authorization, execution and outcome verification.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
       },
-      {
-        "route": "/agents/runtime",
-        "label": "Agent runtime health",
-        "app": "platform"
-      }
-    ]
+      "destinations": [
+        {
+          "route": "/govern/approvals",
+          "label": "Approval queue",
+          "app": "platform"
+        },
+        {
+          "route": "/govern/executions",
+          "label": "Hermes execution records",
+          "app": "platform"
+        },
+        {
+          "route": "/govern/audit",
+          "label": "Audit log",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/operations": {
+      "summary": "Operational state: activity, readiness and runtime health.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/activity",
+          "label": "Activity center",
+          "app": "platform"
+        },
+        {
+          "route": "/readiness",
+          "label": "Workspace readiness",
+          "app": "platform"
+        },
+        {
+          "route": "/agents/runtime",
+          "label": "Agent runtime health",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/runtime": {
+      "summary": "Runtime wiring, readiness and execution state.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/agents/runtime",
+          "label": "Agent runtime health and bindings",
+          "app": "platform"
+        },
+        {
+          "route": "/readiness",
+          "label": "Workspace readiness",
+          "app": "platform"
+        },
+        {
+          "route": "/activity",
+          "label": "Recent activity",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/integration": {
+      "summary": "Connect applications and hosts under one governed connection lifecycle.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/integrate",
+          "label": "Integration Manager",
+          "app": "platform"
+        },
+        {
+          "route": "/integrate/marketplace",
+          "label": "Connector Marketplace",
+          "app": "platform"
+        },
+        {
+          "route": "/integrate/hosts",
+          "label": "Connected AI hosts",
+          "app": "platform"
+        },
+        {
+          "route": "/capabilities/mcp-pool",
+          "label": "MCP pool and bindings",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/fabric": {
+      "summary": "The contextual data estate: stores, records, lineage and continuity.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/context",
+          "label": "Spine Fabric",
+          "app": "platform"
+        },
+        {
+          "route": "/context/graph",
+          "label": "Entity graph and lineage evidence",
+          "app": "platform"
+        },
+        {
+          "route": "/context/knowledge",
+          "label": "Knowledge",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/spine-fabric": {
+      "summary": "Structured context stores and projection surfaces.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/context",
+          "label": "Spine Fabric",
+          "app": "platform"
+        },
+        {
+          "route": "/context/graph",
+          "label": "Entity graph",
+          "app": "platform"
+        },
+        {
+          "route": "/context/continuity",
+          "label": "Continuity",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/spine-network": {
+      "summary": "One governed connection from supported AI hosts to Spine context and capabilities.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/capabilities/mcp-marketplace",
+          "label": "MCP Marketplace",
+          "app": "platform"
+        },
+        {
+          "route": "/capabilities/mcp-clients",
+          "label": "MCP clients and bindings",
+          "app": "platform"
+        },
+        {
+          "route": "/integrate/hosts",
+          "label": "Host setup evidence",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/twin": {
+      "summary": "Twin preparation, memory and governed proposals inside the workbench.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/workspace/twin",
+          "label": "Twin Home",
+          "app": "workspace"
+        },
+        {
+          "route": "/memory",
+          "label": "Memory state",
+          "app": "platform"
+        },
+        {
+          "route": "/agents/runtime",
+          "label": "Agent runtime health",
+          "app": "platform"
+        }
+      ]
+    },
+    "/platform/workbench": {
+      "summary": "The Human Workbench experience in the workspace application.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/workspace",
+          "label": "Human Workbench",
+          "app": "workspace"
+        },
+        {
+          "route": "/workspace/my-work",
+          "label": "My Work",
+          "app": "workspace"
+        }
+      ]
+    }
   },
-  "/platform/intelligence": {
-    "summary": "Role-aware Twin and AI grounded in authorized business context.",
-    "destinations": [
-      {
-        "route": "/workspace/twin",
-        "label": "Twin Home",
-        "app": "workspace"
+  "marketingPages": {
+    "/": {
+      "summary": "Homepage: the platform's core value proposition with links to the Platform capabilities it advertises.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
       },
-      {
-        "route": "/context",
-        "label": "Business context the AI reads",
-        "app": "platform"
+      "destinations": [
+        {
+          "route": "/context",
+          "label": "Business context",
+          "app": "platform"
+        },
+        {
+          "route": "/integrate",
+          "label": "Integration Manager",
+          "app": "platform"
+        },
+        {
+          "route": "/govern/approvals",
+          "label": "Governed execution",
+          "app": "platform"
+        }
+      ]
+    },
+    "/marketplace": {
+      "summary": "Public connector and marketplace discovery.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
       },
-      {
-        "route": "/govern/approvals",
-        "label": "Approval boundary for proposals",
-        "app": "platform"
-      }
-    ]
+      "destinations": [
+        {
+          "route": "/integrate/marketplace",
+          "label": "Connector Marketplace",
+          "app": "platform"
+        },
+        {
+          "route": "/capabilities/mcp-marketplace",
+          "label": "MCP Marketplace",
+          "app": "platform"
+        }
+      ]
+    },
+    "/connections": {
+      "summary": "Connecting existing applications and business systems.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/integrate",
+          "label": "Integration Manager",
+          "app": "platform"
+        },
+        {
+          "route": "/integrate/hosts",
+          "label": "Connected AI hosts",
+          "app": "platform"
+        }
+      ]
+    },
+    "/developers": {
+      "summary": "API and SDK developer entry points.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/developers",
+          "label": "API Reference",
+          "app": "platform"
+        },
+        {
+          "route": "/developers/sdk",
+          "label": "SDK Manager",
+          "app": "platform"
+        },
+        {
+          "route": "/developers/keys",
+          "label": "API Keys",
+          "app": "platform"
+        }
+      ]
+    },
+    "/developers/mcp": {
+      "summary": "Spine Network MCP for supported AI hosts.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/capabilities/mcp-marketplace",
+          "label": "MCP Marketplace",
+          "app": "platform"
+        },
+        {
+          "route": "/integrate/hosts",
+          "label": "Host setup evidence",
+          "app": "platform"
+        }
+      ]
+    },
+    "/security": {
+      "summary": "Security posture and the administrative security view.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/admin/security",
+          "label": "Security (administrator view)",
+          "app": "platform"
+        }
+      ]
+    },
+    "/workspace": {
+      "summary": "The optional Human Workbench workspace application.",
+      "availability": {
+        "state": "preview",
+        "basis": "Implemented in source and bound to a real Console destination; deployment and external-customer acceptance are not yet proven."
+      },
+      "destinations": [
+        {
+          "route": "/workspace",
+          "label": "Human Workbench",
+          "app": "workspace"
+        }
+      ]
+    }
   },
-  "/platform/memory-continuity": {
-    "summary": "Decisions, commitments and work history kept with their source evidence across handoffs.",
-    "destinations": [
-      {
-        "route": "/memory",
-        "label": "Memory and promotions",
-        "app": "platform"
-      },
-      {
-        "route": "/context/continuity",
-        "label": "Continuity checkpoints",
-        "app": "platform"
-      },
-      {
-        "route": "/context/knowledge",
-        "label": "Knowledge records",
-        "app": "platform"
-      }
-    ]
+  "informationalPages": {
+    "/compare": "Editorial comparison narrative; no platform capability is claimed.",
+    "/contact": "Contact form and commercial enquiry; no platform capability is claimed.",
+    "/demo": "Demo request page; no platform capability is claimed.",
+    "/domains": "Domain outcome directory; adoption runs through a Workspace experience or Platform integration.",
+    "/faq": "Editorial FAQ; availability statements must mirror the maps above.",
+    "/features": "Product feature narrative; capability claims resolve at /platform and /marketplace.",
+    "/get-started": "Adoption entry point; the operational journey continues in One Auth and the Platform.",
+    "/how-it-works": "Editorial explanation of the platform loop; no separate capability is claimed.",
+    "/insights": "Editorial index; no platform capability is claimed.",
+    "/insights/account-review": "Editorial worked example; sample data is explicitly illustrative.",
+    "/insights/continuity-handoff": "Editorial worked example; sample data is explicitly illustrative.",
+    "/insights/technical-escalation": "Editorial worked example; sample data is explicitly illustrative.",
+    "/pricing": "Plan names and prices are editorial; authoritative plan, usage and limits live in Billing (/admin/entitlements, /admin/quotas).",
+    "/product": "Product narrative that links to the Platform capability pages above.",
+    "/proof": "Editorial proof walkthrough; it is not a live capability surface.",
+    "/solutions": "Outcome directory; adoption runs through a Workspace experience or Platform integration.",
+    "/solutions/account-success": "Outcome narrative; the domain experience is adopted through Workspace.",
+    "/solutions/finance": "Outcome narrative; the domain experience is adopted through Workspace.",
+    "/solutions/operations": "Outcome narrative; the domain experience is adopted through Workspace.",
+    "/solutions/sales": "Outcome narrative; the domain experience is adopted through Workspace.",
+    "/solutions/technical-account-success": "Outcome narrative; the domain experience is adopted through Workspace.",
+    "/thank-you": "Post-submission acknowledgement; no platform capability is claimed.",
+    "/why": "Editorial rationale; capability claims resolve at /platform.",
+    "/workspace/application-mode": "Workspace experience narrative; the mode is adopted inside the optional Workspace application.",
+    "/workspace/canvas-mode": "Workspace experience narrative; the mode is adopted inside the optional Workspace application.",
+    "/workspace/custom": "Workspace experience narrative; the experience is adopted inside the optional Workspace application.",
+    "/workspace/domains": "Workspace experience narrative; the experience is adopted inside the optional Workspace application."
   },
-  "/platform/governance": {
-    "summary": "The path from evidence and policy through authorization, execution and outcome verification.",
-    "destinations": [
-      {
-        "route": "/govern/approvals",
-        "label": "Approval queue",
-        "app": "platform"
-      },
-      {
-        "route": "/govern/executions",
-        "label": "Hermes execution records",
-        "app": "platform"
-      },
-      {
-        "route": "/govern/audit",
-        "label": "Audit log",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/operations": {
-    "summary": "Operational state: activity, readiness and runtime health.",
-    "destinations": [
-      {
-        "route": "/activity",
-        "label": "Activity center",
-        "app": "platform"
-      },
-      {
-        "route": "/readiness",
-        "label": "Workspace readiness",
-        "app": "platform"
-      },
-      {
-        "route": "/agents/runtime",
-        "label": "Agent runtime health",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/runtime": {
-    "summary": "Runtime wiring, readiness and execution state.",
-    "destinations": [
-      {
-        "route": "/agents/runtime",
-        "label": "Agent runtime health and bindings",
-        "app": "platform"
-      },
-      {
-        "route": "/readiness",
-        "label": "Workspace readiness",
-        "app": "platform"
-      },
-      {
-        "route": "/activity",
-        "label": "Recent activity",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/integration": {
-    "summary": "Connect applications and hosts under one governed connection lifecycle.",
-    "destinations": [
-      {
-        "route": "/integrate",
-        "label": "Integration Manager",
-        "app": "platform"
-      },
-      {
-        "route": "/integrate/marketplace",
-        "label": "Connector Marketplace",
-        "app": "platform"
-      },
-      {
-        "route": "/integrate/hosts",
-        "label": "Connected AI hosts",
-        "app": "platform"
-      },
-      {
-        "route": "/capabilities/mcp-pool",
-        "label": "MCP pool and bindings",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/fabric": {
-    "summary": "The contextual data estate: stores, records, lineage and continuity.",
-    "destinations": [
-      {
-        "route": "/context",
-        "label": "Spine Fabric",
-        "app": "platform"
-      },
-      {
-        "route": "/context/graph",
-        "label": "Entity graph and lineage evidence",
-        "app": "platform"
-      },
-      {
-        "route": "/context/knowledge",
-        "label": "Knowledge",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/spine-fabric": {
-    "summary": "Structured context stores and projection surfaces.",
-    "destinations": [
-      {
-        "route": "/context",
-        "label": "Spine Fabric",
-        "app": "platform"
-      },
-      {
-        "route": "/context/graph",
-        "label": "Entity graph",
-        "app": "platform"
-      },
-      {
-        "route": "/context/continuity",
-        "label": "Continuity",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/spine-network": {
-    "summary": "One governed connection from supported AI hosts to Spine context and capabilities.",
-    "destinations": [
-      {
-        "route": "/capabilities/mcp-marketplace",
-        "label": "MCP Marketplace",
-        "app": "platform"
-      },
-      {
-        "route": "/capabilities/mcp-clients",
-        "label": "MCP clients and bindings",
-        "app": "platform"
-      },
-      {
-        "route": "/integrate/hosts",
-        "label": "Host setup evidence",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/twin": {
-    "summary": "Twin preparation, memory and governed proposals inside the workbench.",
-    "destinations": [
-      {
-        "route": "/workspace/twin",
-        "label": "Twin Home",
-        "app": "workspace"
-      },
-      {
-        "route": "/memory",
-        "label": "Memory state",
-        "app": "platform"
-      },
-      {
-        "route": "/agents/runtime",
-        "label": "Agent runtime health",
-        "app": "platform"
-      }
-    ]
-  },
-  "/platform/workbench": {
-    "summary": "The Human Workbench experience in the workspace application.",
-    "destinations": [
-      {
-        "route": "/workspace",
-        "label": "Human Workbench",
-        "app": "workspace"
-      },
-      {
-        "route": "/workspace/my-work",
-        "label": "My Work",
-        "app": "workspace"
-      }
-    ]
-  }
+  "dynamicTemplates": [
+    "/[...slug]",
+    "/domains/[slug]",
+    "/solutions/[slug]"
+  ]
 }
