@@ -6,6 +6,7 @@ import { handleOperatorReconciliation } from "./operator-reconciliation";
 import { handleContinuityConsole } from "./continuity-console";
 import { handlePersonalIntakeRead } from "./personal-intake-read";
 import { handleContextGraph } from "./context-graph";
+import { handleDataQuality } from "./data-quality";
 import { handleMemoryReview, isMemoryReviewPath } from "./memory-review";
 import { createCanonicalSql, hasCanonicalDatabase } from "./canonical/sql-client";
 /**
@@ -1675,6 +1676,7 @@ export default {
     if (url.pathname === "/internal/console/continuity") return handleContinuityConsole(request, env);
     if (url.pathname.startsWith("/internal/personal-intake/")) return handlePersonalIntakeRead(request, { ...env, DB: env.CACHE_DB });
     if (url.pathname === "/internal/console/context-graph") return handleContextGraph(request, env);
+    if (url.pathname === "/internal/console/data-quality") return handleDataQuality(request, env);
     if (url.pathname.startsWith("/internal/console/pipelines")) {
       return handlePipelineConsole(request, env);
     }

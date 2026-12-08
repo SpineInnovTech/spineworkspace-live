@@ -1,17 +1,29 @@
-import { ConsolePage, ModuleUnbound } from "@/components/console/module-page";
+import { SessionRecovery } from "@/components/shell/session-recovery";
+import { ConsolePage } from "@/components/console/module-page";
+import { DataQualityPanel } from "@/components/console/data-quality-panel";
+import { boardScopeKey } from "@/lib/board-scope";
+import { getViewer } from "@/lib/server/viewer";
 
 export const metadata = {
   title: "Data Quality — SpineWorkspace Platform",
 };
 
 /**
- * Data Quality: proposed management view with no bound contract yet.
- * It states the contract it needs and shows nothing else; see docs/operations/platform-management-coverage.md.
+ * Data Quality: canonical counts computed by the Pipeline from intake receipts and admitted
+ * entities for this workspace. No count is estimated; absence is a refusal.
  */
-export default function Page() {
+export default async function Page() {
+  const viewer = await getViewer();
+  if (!viewer) return <SessionRecovery />;
+  const scope = boardScopeKey(viewer);
   return (
-    <ConsolePage route="/context/data-quality" linkCurrent>
-      <ModuleUnbound route="/context/data-quality" />
+    <ConsolePage
+      route="/context/data-quality"
+      title="Data Quality"
+      description="Canonical intake and admission counts for this workspace, computed by the Pipeline."
+      binding="bound"
+    >
+      <DataQualityPanel key={scope} scope={scope} />
     </ConsolePage>
   );
 }

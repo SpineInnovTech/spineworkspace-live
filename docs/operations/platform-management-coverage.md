@@ -12,7 +12,7 @@ does not name, so this is a coverage check, not a redesign.
 ## Summary
 
 - Proposed views: **121**
-- Served by an existing Console route: **121** (75 bound, 46 awaiting a contract)
+- Served by an existing Console route: **121** (76 bound, 45 awaiting a contract)
 - No Console route: **0**
 
 ## By area
@@ -114,7 +114,7 @@ does not name, so this is a coverage check, not a redesign.
 | Loader Manager | `/pipelines/loaders` (Loader Manager) | unsupported | needs pipeline.loaders — loaders are bundled into the Pipeline Worker |
 | Normalizer Manager | `/pipelines/normalizers` (Normalizer Manager) | unsupported | needs pipeline.normalizers — normalizers are bundled into the Pipeline Worker |
 | Data Pipelines | `/pipelines` (Pipelines) | bound |  |
-| Data Quality | `/context/data-quality` (Data Quality) | unsupported | needs spine.quality.report — no quality projection exists |
+| Data Quality | `/context/data-quality` (Data Quality) | bound |  |
 | Relationships & Lineage | `/context/graph` (Entity Graph) | bound |  |
 
 ### Knowledge & Continuity (7/7 served)

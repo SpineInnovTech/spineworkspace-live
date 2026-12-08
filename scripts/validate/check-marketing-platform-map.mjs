@@ -79,7 +79,7 @@ for (const template of TEMPLATES) {
 // Console routes whose owner contract is bound in the navigation catalogue.
 const catalogue = readFileSync(join(ROOT, CATALOGUE_PATH), "utf8");
 const boundRoutes = new Set();
-const routePattern = /route: "(\/[^"]+)"/g;
+const routePattern = /route: "(\/[^"]*)"/g;
 let match;
 while ((match = routePattern.exec(catalogue))) {
   const window = catalogue.slice(match.index, match.index + 900);

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-08: Canonical data quality capability; deployment acceptance plan
+
+- New backend capability: the Pipeline computes a workspace-scoped data-quality projection
+  (`data-quality.v1`) from canonical intake receipts and admitted entities in one SQL statement —
+  current entities, retired entities, intake receipts, evolved entities and entities without
+  relationships — served on `internal/console/data-quality` to the verified Gateway and exposed at
+  `GET /api/v1/data-quality`. Data Quality (`/context/data-quality`) now renders it; counts are
+  owner rows, absence is a refusal, never zero.
+- Fixed the marketing validator's root-route regex (`/` was excluded by `[^"]+`): the validator
+  now counts the same 69 bound Console routes as the acceptance matrix — the reported 68/67 gap is
+  explained and closed.
+- Added `docs/operations/platform-deployment-acceptance-plan.md`: service deployment order,
+  migrations, secret names, external blockers (Cloudflare access, Infisical, Clerk/One Auth, an
+  external customer tenant, provider consent, npm and docs hosts), the nine-step acceptance
+  journey with negative isolation tests, and rollback rules. No production change was made.
+- Acceptance matrix regenerated: 112 destinations, 69 bound, 43 unbound; 41 `ModuleUnbound` pages
+  (42 mentions including one test file).
+- Proof: platform 178 files / 1058 tests; pipeline 436; gateway 1849; contracts 195; full workspace
+  typecheck 123/123; lint 17/17; acceptance, coverage and marketing checks clean.
+- Boundary: the data-quality read is proven in source and unit tests; deployed verification still
+  requires the acceptance plan. Capability availability remains `preview`.
+
 ## 2026-12-08: Marketing availability alignment covers every public page
 
 - Extended the marketing map beyond `/platform`: 19 capability pages (12 platform + homepage,

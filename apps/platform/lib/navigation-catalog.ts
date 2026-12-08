@@ -747,7 +747,7 @@ const PROPOSED: ProposedDestination[] = [
   // Data & Context
   { group: "pipelines", id: "loader-manager", label: "Loader Manager", route: "/pipelines/loaders", binding: "unsupported", contractName: "pipeline.loaders — loaders are bundled into the Pipeline Worker", description: "Source loaders and their coverage" },
   { group: "pipelines", id: "normalizer-manager", label: "Normalizer Manager", route: "/pipelines/normalizers", binding: "unsupported", contractName: "pipeline.normalizers — normalizers are bundled into the Pipeline Worker", description: "Normalization rules and their results" },
-  { group: "context", id: "data-quality", label: "Data Quality", route: "/context/data-quality", binding: "unsupported", contractName: "spine.quality.report — no quality projection exists", description: "Duplicates, validation failures and stale records" },
+  { group: "context", id: "data-quality", label: "Data Quality", route: "/context/data-quality", binding: "bound", description: "Canonical intake, admission and retirement counts for this workspace" },
 
   // Knowledge & Continuity
   { group: "context", id: "context-inspector", label: "Context Inspector", route: "/context/inspector", binding: "unsupported", contractName: "context.inspect — no authorized composition read exists", description: "What an authorized actor or agent can see" },

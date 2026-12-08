@@ -10,12 +10,12 @@
   },
   "counts": {
     "destinations": 112,
-    "bound": 68,
-    "unbound": 44,
+    "bound": 69,
+    "unbound": 43,
     "contract": 2,
-    "unsupported": 42,
-    "moduleUnboundPages": 42,
-    "moduleUnboundMentions": 43
+    "unsupported": 41,
+    "moduleUnboundPages": 41,
+    "moduleUnboundMentions": 42
   },
   "reconciliation": {
     "pagesNotInNavigation": [
@@ -87,7 +87,6 @@
       "apps/platform/app/(shell)/capabilities/releases/page.tsx",
       "apps/platform/app/(shell)/capabilities/testing/page.tsx",
       "apps/platform/app/(shell)/capabilities/verification/page.tsx",
-      "apps/platform/app/(shell)/context/data-quality/page.tsx",
       "apps/platform/app/(shell)/context/inspector/page.tsx",
       "apps/platform/app/(shell)/context/retrieval-testing/page.tsx",
       "apps/platform/app/(shell)/developers/docs/page.tsx",
@@ -1567,10 +1566,10 @@
         "admin"
       ],
       "adminOnly": false,
-      "binding": "unsupported",
-      "contract": "spine.quality.report — no quality projection exists",
+      "binding": "bound",
+      "contract": null,
       "page": {
-        "kind": "module_unbound",
+        "kind": "implemented",
         "file": "apps/platform/app/(shell)/context/data-quality/page.tsx"
       },
       "owner": "Gateway · governance",
@@ -1581,13 +1580,13 @@
       },
       "readiness": {
         "implemented": true,
-        "contractBound": false,
+        "contractBound": true,
         "liveData": false,
         "operational": false,
         "deployed": false,
         "verified": false
       },
-      "blocking": "spine.quality.report — no quality projection exists"
+      "blocking": null
     },
     {
       "route": "/context/graph",
