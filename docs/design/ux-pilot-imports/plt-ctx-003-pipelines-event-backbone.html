@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] } } } };
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Inter, sans-serif; background: #F8FAFC; color: #0F172A; }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="flex h-screen flex-col">
+  <header class="flex h-12 shrink-0 items-center gap-4 border-b border-[#E2E8F0] bg-white px-4">
+    <div class="flex items-center gap-2">
+      <span class="flex h-6 w-6 items-center justify-center rounded bg-[#4F46E5] text-[11px] font-bold text-white">S</span>
+      <span class="text-sm font-semibold tracking-tight">Spine InnovTech</span>
+    </div>
+    <nav class="flex items-center gap-1 text-sm">
+      <span class="rounded bg-[#EEF2FF] px-2 py-1 font-medium text-[#4F46E5]">Platform</span>
+      <span class="px-2 py-1 text-slate-500">Agentic Home</span>
+      <span class="px-2 py-1 text-slate-500">Admin Console</span>
+    </nav>
+    <div class="ml-4 flex items-center gap-2 text-xs text-slate-500">
+      <span class="rounded border border-[#E2E8F0] px-2 py-1">Acme Corp › Core Workspace › Production</span>
+    </div>
+    <div class="ml-auto flex items-center gap-3 text-xs">
+      <span class="flex w-64 items-center justify-between rounded border border-[#E2E8F0] px-2 py-1 text-slate-400">
+        <span>Search screens, connectors, entities, correlation IDs...</span>
+        <span class="rounded bg-slate-100 px-1 font-mono text-[10px] text-slate-500">⌘K</span>
+      </span>
+      <span class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Gateway 7/7 · 2ms
+      </span>
+      <span class="text-slate-500">Inbox</span>
+      <span class="text-slate-500">Help</span>
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">PN</span>
+    </div>
+  </header>
+  <aside class="w-64 shrink-0 overflow-y-auto border-r border-[#E2E8F0] bg-white px-3 py-4 text-sm"><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">PLATFORM</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Overview</li><li class="rounded px-2 py-1.5 text-slate-600">Activity & Readiness</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">ECOSYSTEM & MARKETPLACES</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Connector Marketplace</li><li class="rounded px-2 py-1.5 text-slate-600">MCP Marketplace</li><li class="rounded px-2 py-1.5 text-slate-600">Plugins, Skills & Accelerators</li><li class="rounded px-2 py-1.5 text-slate-600">Connected AI Hosts</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">INTEGRATE & CONFIGURE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Integration Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Activation Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Configuration Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Integration Routes & Mapping</li><li class="rounded px-2 py-1.5 text-slate-600">Capability Fabric & MCP Pool</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">CONTEXT & MEMORY</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Memory & Knowledge</li><li class="rounded px-2 py-1.5 text-slate-600">Memory Planes & Triage</li><li class="rounded px-2 py-1.5 text-slate-600">Book of Records & Spine Fabric</li><li class="rounded px-2 py-1.5 text-slate-600">Context Bundles & Projections</li><li class="rounded px-2 py-1.5 text-slate-600">Files & Media</li><li class="rounded px-2 py-1.5 text-slate-600">Continuity & Checkpoints</li><li class="rounded px-2 py-1.5 bg-[#EEF2FF] font-medium text-[#4F46E5]">Pipelines & Event Backbone</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">GOVERN & OBSERVE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Approvals & Execution</li><li class="rounded px-2 py-1.5 text-slate-600">Governance Policies</li><li class="rounded px-2 py-1.5 text-slate-600">Hermes Executions & Readback</li><li class="rounded px-2 py-1.5 text-slate-600">Fortress Audit & Traces</li><li class="rounded px-2 py-1.5 text-slate-600">Observability & Health</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">INFRASTRUCTURE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Service Management</li><li class="rounded px-2 py-1.5 text-slate-600">Estate</li><li class="rounded px-2 py-1.5 text-slate-600">Deployment & Release</li><li class="rounded px-2 py-1.5 text-slate-600">Incidents & Change</li><li class="rounded px-2 py-1.5 text-slate-600">Secrets & Bindings</li><li class="rounded px-2 py-1.5 text-slate-600">Data Operations</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">DEVELOPERS</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">API Playground</li><li class="rounded px-2 py-1.5 text-slate-600">API Keys & Service Principals</li><li class="rounded px-2 py-1.5 text-slate-600">Webhooks & Deliveries</li><li class="rounded px-2 py-1.5 text-slate-600">Request Logs & Usage</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">ORGANIZATION ADMIN</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Organization & Workspaces</li><li class="rounded px-2 py-1.5 text-slate-600">Members & One Access</li><li class="rounded px-2 py-1.5 text-slate-600">One Auth & Security</li><li class="rounded px-2 py-1.5 text-slate-600">Usage & Metering</li><li class="rounded px-2 py-1.5 text-slate-600">Billing</li><li class="rounded px-2 py-1.5 text-slate-600">Application Registry</li></ul><div class="mt-6 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-slate-500">Settings and Help stay pinned. Navigation reflects the current workspace only.</div></aside>    <main class="min-w-0 flex-1 overflow-y-auto p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4"><div><h1 class="text-2xl font-bold tracking-tight">Pipelines & Event Backbone</h1><p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Continuous ingestion, normalization, living-knowledge refresh, and durable queue/DLQ replay with evidence per stage.</p></div><div class="flex flex-wrap items-center gap-2"><button class="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium">Pause Intake</button><button class="rounded-md bg-[#4F46E5] px-3 py-1.5 text-sm font-semibold text-white">Replay DLQ</button></div></div>
+      <nav class="mt-4 flex flex-wrap items-center gap-4 border-b border-[#E2E8F0] text-sm"><span class="border-b-2 border-[#4F46E5] px-1 pb-2 font-semibold text-[#4F46E5]">Pipeline Topology</span><span class="px-1 pb-2 text-slate-500">Run History</span><span class="px-1 pb-2 text-slate-500">Workflows (Pause/Resume)</span><span class="px-1 pb-2 text-slate-500">Event Backbone & DLQ</span><span class="px-1 pb-2 text-slate-500">Reconciliation</span></nav>
+            <div class="mt-4 rounded-lg border border-[#E2E8F0] bg-white p-4">
+        <ol class="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+          <li class="rounded-full bg-[#EEF2FF] text-[#4F46E5] px-2.5 py-1">1 Provider Intake</li><li class="text-slate-300">→</li>
+          <li class="rounded-full bg-[#EEF2FF] text-[#4F46E5] px-2.5 py-1">2 Normalize &amp; Chunk</li><li class="text-slate-300">→</li>
+          <li class="rounded-full bg-[#EEF2FF] text-[#4F46E5] px-2.5 py-1">3 Triage &amp; Living KB Refresh</li><li class="text-slate-300">→</li>
+          <li class="rounded-full bg-[#EEF2FF] text-[#4F46E5] px-2.5 py-1">4 Canonical Spine Write</li><li class="text-slate-300">→</li>
+          <li class="rounded-full bg-[#EEF2FF] text-[#4F46E5] px-2.5 py-1">5 Projection &amp; Bundle Invalidation</li>
+        </ol>
+        <p class="mt-2 text-[11px] text-slate-500">Pipeline worker healthy · 2ms · folder watcher healthy · 3ms. A failed event is not a verified retry.</p>
+      </div>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Pipeline worker</p><p class="mt-1 font-mono text-xl font-semibold">Healthy</p><p class="mt-1 text-xs text-slate-500">probe · 2ms · 12:04Z</p></div><div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Queued events</p><p class="mt-1 font-mono text-xl font-semibold">0</p><p class="mt-1 text-xs text-slate-500">durable queue depth</p></div><div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Dead-letter queue</p><p class="mt-1 font-mono text-xl font-semibold">2</p><p class="mt-1 text-xs text-slate-500">awaiting governed replay</p></div><div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Living notes refreshed</p><p class="mt-1 font-mono text-xl font-semibold">33</p><p class="mt-1 text-xs text-slate-500">last 24h · source: pipeline runs</p></div>
+      </div>
+      <div class="mt-3 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section class="rounded-lg border border-[#E2E8F0] bg-white"><header class="border-b border-[#E2E8F0] px-4 py-3"><h2 class="text-sm font-semibold">Recent runs</h2></header>
+        <div class="overflow-x-auto"><table class="w-full min-w-[52rem] text-left text-sm"><thead class="text-[11px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2 font-medium">Run</th><th class="px-3 py-2 font-medium">Source</th><th class="px-3 py-2 font-medium">Stage</th><th class="px-3 py-2 font-medium">Records</th><th class="px-3 py-2 font-medium">Notes</th><th class="px-3 py-2 font-medium">Status</th><th class="px-3 py-2 font-medium"></th></tr></thead><tbody><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">run_01_992ae2</td><td class="px-3 py-2 ">Salesforce</td><td class="px-3 py-2 text-xs">NORMALIZE</td><td class="px-3 py-2 font-mono">1,204</td><td class="px-3 py-2 font-mono">18</td><td class="px-3 py-2 "><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">succeeded</span></td><td class="px-3 py-2 "><span class="text-xs text-[#4F46E5]">Trace</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">run_01_fc2281</td><td class="px-3 py-2 ">HubSpot</td><td class="px-3 py-2 text-xs">TRIAGE</td><td class="px-3 py-2 font-mono">640</td><td class="px-3 py-2 font-mono">9</td><td class="px-3 py-2 "><span class="rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[10px] font-semibold">retry pending</span></td><td class="px-3 py-2 "><span class="text-xs text-[#4F46E5]">Trace</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">run_01_a11c77</td><td class="px-3 py-2 ">Stripe</td><td class="px-3 py-2 text-xs">CANONICAL WRITE</td><td class="px-3 py-2 font-mono">212</td><td class="px-3 py-2 font-mono">4</td><td class="px-3 py-2 "><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">verified</span></td><td class="px-3 py-2 "><span class="text-xs text-[#4F46E5]">Trace</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">run_01_c0ffee</td><td class="px-3 py-2 ">Zendesk</td><td class="px-3 py-2 text-xs">PROJECTION</td><td class="px-3 py-2 font-mono">96</td><td class="px-3 py-2 font-mono">2</td><td class="px-3 py-2 "><span class="rounded-full bg-rose-50 text-rose-700 px-2 py-0.5 text-[10px] font-semibold">failed</span></td><td class="px-3 py-2 "><span class="text-xs text-[#4F46E5]">Trace</span></td></tr></tbody></table></div></section>
+        <section class="rounded-lg border border-[#E2E8F0] bg-white"><header class="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3"><h2 class="text-sm font-semibold">DLQ &amp; replay</h2><button class="rounded-md border border-[#1E293B] bg-[#0F1838] px-3 py-1.5 text-sm font-medium text-slate-200">Replay DLQ</button></header>
+        <div class="overflow-x-auto"><table class="w-full min-w-[52rem] text-left text-sm"><thead class="text-[11px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2 font-medium">Queue</th><th class="px-3 py-2 font-medium">Event</th><th class="px-3 py-2 font-medium">Failure</th><th class="px-3 py-2 font-medium">Idempotency</th><th class="px-3 py-2 font-medium">Retries</th></tr></thead><tbody><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">pipeline.dlq</td><td class="px-3 py-2 font-mono text-xs">invoice.paid</td><td class="px-3 py-2 text-xs">provider 503 after 3 attempts</td><td class="px-3 py-2 font-mono text-xs">idem_8f2a...</td><td class="px-3 py-2 font-mono">3</td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">pipeline.dlq</td><td class="px-3 py-2 font-mono text-xs">contact.updated</td><td class="px-3 py-2 text-xs">schema validation failed</td><td class="px-3 py-2 font-mono text-xs">idem_1d90...</td><td class="px-3 py-2 font-mono">1</td></tr></tbody></table></div>
+        <p class="border-t border-[#E2E8F0] px-4 py-2 text-xs text-slate-500">Replay is a governed action; the attempt keeps its original idempotency key.</p></section>
+      </div>
+    </main>
+    <aside class="hidden w-[300px] shrink-0 overflow-y-auto border-l border-[#E2E8F0] bg-white px-4 py-4 xl:block">
+      <h2 class="text-xs font-semibold tracking-[0.16em] text-slate-400">GOVERNANCE QUEUE</h2>
+      <ul class="mt-2 space-y-2 text-xs">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Plan Freeze</p><p class="text-slate-500">Production promotions require review</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Approval Awaiting</p><p class="text-slate-500">2 proposals · 1 expires &lt; 1h</p></li>
+      </ul>
+      <h2 class="mt-5 text-xs font-semibold tracking-[0.16em] text-slate-400">RECENT ACTIVITY</h2>
+      <ul class="mt-2 space-y-2 text-xs text-slate-500">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Twin staged a proposal</p><p class="font-mono">CID: corr_8f2a...c41d</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Sync evidence refreshed</p><p class="font-mono">CID: corr_1d90...77be</p></li>
+      </ul>
+      <div class="mt-5 rounded-md border border-[#4F46E5]/30 bg-[#EEF2FF] p-3 text-xs text-[#3730A3]"><p class="font-semibold">Role &amp; Authority</p><p class="mt-1">Reads never grant execution authority. Consequential actions follow the governed flow.</p></div>
+    </aside>
+  </div>
+  <footer class="flex h-7 shrink-0 items-center gap-4 border-t border-[#E2E8F0] bg-white px-4 font-mono text-[10px] text-slate-500">
+    <span>GATEWAY 7/7 · 2MS</span><span>MARKETPLACE SYNCED</span><span>OBSERVED 4M AGO</span>
+    <span>VERIFICATION: DECLARED</span><span>CONTRACT 2026-11-28.PLATFORM-RUNTIME.V1</span>
+    <span class="ml-auto">SAMPLE DATA · 2026-12-08</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] } } } };
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Inter, sans-serif; background: #F8FAFC; color: #0F172A; }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="flex h-screen flex-col">
+  <header class="flex h-12 shrink-0 items-center gap-4 border-b border-[#E2E8F0] bg-white px-4">
+    <div class="flex items-center gap-2">
+      <span class="flex h-6 w-6 items-center justify-center rounded bg-[#4F46E5] text-[11px] font-bold text-white">S</span>
+      <span class="text-sm font-semibold tracking-tight">Spine InnovTech</span>
+    </div>
+    <nav class="flex items-center gap-1 text-sm">
+      <span class="rounded bg-[#EEF2FF] px-2 py-1 font-medium text-[#4F46E5]">Platform</span>
+      <span class="px-2 py-1 text-slate-500">Agentic Home</span>
+      <span class="px-2 py-1 text-slate-500">Admin Console</span>
+    </nav>
+    <div class="ml-4 flex items-center gap-2 text-xs text-slate-500">
+      <span class="rounded border border-[#E2E8F0] px-2 py-1">Acme Corp › Core Workspace › Production</span>
+    </div>
+    <div class="ml-auto flex items-center gap-3 text-xs">
+      <span class="flex w-64 items-center justify-between rounded border border-[#E2E8F0] px-2 py-1 text-slate-400">
+        <span>Search screens, connectors, entities, correlation IDs...</span>
+        <span class="rounded bg-slate-100 px-1 font-mono text-[10px] text-slate-500">⌘K</span>
+      </span>
+      <span class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Gateway 7/7 · 2ms
+      </span>
+      <span class="text-slate-500">Inbox</span>
+      <span class="text-slate-500">Help</span>
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">PN</span>
+    </div>
+  </header>
+  <aside class="w-64 shrink-0 overflow-y-auto border-r border-[#E2E8F0] bg-white px-3 py-4 text-sm"><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">PLATFORM</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Overview</li><li class="rounded px-2 py-1.5 text-slate-600">Activity & Readiness</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">ECOSYSTEM & MARKETPLACES</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Connector Marketplace</li><li class="rounded px-2 py-1.5 text-slate-600">MCP Marketplace</li><li class="rounded px-2 py-1.5 text-slate-600">Plugins, Skills & Accelerators</li><li class="rounded px-2 py-1.5 text-slate-600">Connected AI Hosts</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">INTEGRATE & CONFIGURE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Integration Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Activation Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Configuration Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Integration Routes & Mapping</li><li class="rounded px-2 py-1.5 text-slate-600">Capability Fabric & MCP Pool</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">CONTEXT & MEMORY</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Memory & Knowledge</li><li class="rounded px-2 py-1.5 text-slate-600">Memory Planes & Triage</li><li class="rounded px-2 py-1.5 text-slate-600">Book of Records & Spine Fabric</li><li class="rounded px-2 py-1.5 text-slate-600">Context Bundles & Projections</li><li class="rounded px-2 py-1.5 bg-[#EEF2FF] font-medium text-[#4F46E5]">Files & Media</li><li class="rounded px-2 py-1.5 text-slate-600">Continuity & Checkpoints</li><li class="rounded px-2 py-1.5 text-slate-600">Pipelines & Event Backbone</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">GOVERN & OBSERVE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Approvals & Execution</li><li class="rounded px-2 py-1.5 text-slate-600">Governance Policies</li><li class="rounded px-2 py-1.5 text-slate-600">Hermes Executions & Readback</li><li class="rounded px-2 py-1.5 text-slate-600">Fortress Audit & Traces</li><li class="rounded px-2 py-1.5 text-slate-600">Observability & Health</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">INFRASTRUCTURE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Service Management</li><li class="rounded px-2 py-1.5 text-slate-600">Estate</li><li class="rounded px-2 py-1.5 text-slate-600">Deployment & Release</li><li class="rounded px-2 py-1.5 text-slate-600">Incidents & Change</li><li class="rounded px-2 py-1.5 text-slate-600">Secrets & Bindings</li><li class="rounded px-2 py-1.5 text-slate-600">Data Operations</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">DEVELOPERS</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">API Playground</li><li class="rounded px-2 py-1.5 text-slate-600">API Keys & Service Principals</li><li class="rounded px-2 py-1.5 text-slate-600">Webhooks & Deliveries</li><li class="rounded px-2 py-1.5 text-slate-600">Request Logs & Usage</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">ORGANIZATION ADMIN</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Organization & Workspaces</li><li class="rounded px-2 py-1.5 text-slate-600">Members & One Access</li><li class="rounded px-2 py-1.5 text-slate-600">One Auth & Security</li><li class="rounded px-2 py-1.5 text-slate-600">Usage & Metering</li><li class="rounded px-2 py-1.5 text-slate-600">Billing</li><li class="rounded px-2 py-1.5 text-slate-600">Application Registry</li></ul><div class="mt-6 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-slate-500">Settings and Help stay pinned. Navigation reflects the current workspace only.</div></aside>    <main class="min-w-0 flex-1 overflow-y-auto p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4"><div><h1 class="text-2xl font-bold tracking-tight">Files, Documents & Media</h1><p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Authorized documents, meeting recordings, transcripts and images indexed into the living knowledge base for humans and AI agents.</p></div><div class="flex flex-wrap items-center gap-2"><button class="rounded-md bg-[#4F46E5] px-3 py-1.5 text-sm font-semibold text-white">+ Upload Asset</button><button class="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium">Retrieval Playground</button></div></div>
+      <nav class="mt-4 flex flex-wrap items-center gap-4 border-b border-[#E2E8F0] text-sm"><span class="border-b-2 border-[#4F46E5] px-1 pb-2 font-semibold text-[#4F46E5]">All Files (418)</span><span class="px-1 pb-2 text-slate-500">Media & Recordings (64)</span><span class="px-1 pb-2 text-slate-500">Collections & Spaces (12)</span><span class="px-1 pb-2 text-slate-500">Synced Sources</span><span class="px-1 pb-2 text-slate-500">Retrieval Test Playground</span></nav>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">All files</p><p class="mt-1 font-mono text-xl font-semibold">418</p><p class="mt-1 text-xs text-slate-500">source: object store index</p></div>
+        <div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Media & recordings</p><p class="mt-1 font-mono text-xl font-semibold">64</p><p class="mt-1 text-xs text-slate-500">transcripts auto-indexed</p></div>
+        <div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Collections & spaces</p><p class="mt-1 font-mono text-xl font-semibold">12</p><p class="mt-1 text-xs text-slate-500">authorized sources only</p></div>
+        <div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Quarantined</p><p class="mt-1 font-mono text-xl font-semibold">2</p><p class="mt-1 text-xs text-slate-500">not searchable by humans or agents</p></div>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-2 text-[11px] font-medium text-slate-500"><span class="rounded-full bg-[#EEF2FF] text-[#4F46E5] px-2 py-0.5 text-[10px] font-semibold">All</span><span class="rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 text-[10px] font-semibold">PDF & Docs</span><span class="rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 text-[10px] font-semibold">Spreadsheets</span><span class="rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 text-[10px] font-semibold">Audio & Calls</span><span class="rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 text-[10px] font-semibold">Video</span><span class="rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 text-[10px] font-semibold">Images</span><span class="ml-auto"><button class="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium">Retrieval Playground</button> <span class="ml-2 inline-block"><button class="rounded-md bg-[#4F46E5] px-3 py-1.5 text-sm font-semibold text-white">+ Upload Asset</button></span></span></div>
+      <section class="mt-3 rounded-lg border border-[#E2E8F0] bg-white">
+        <header class="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3"><h2 class="text-sm font-semibold">Indexed files</h2><span class="text-xs text-slate-500">Source sync: Drive · Notion · Gong · Zoom</span></header>
+        <div class="overflow-x-auto"><table class="w-full min-w-[52rem] text-left text-sm"><thead class="text-[11px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2 font-medium">File</th><th class="px-3 py-2 font-medium">Collection</th><th class="px-3 py-2 font-medium">Source</th><th class="px-3 py-2 font-medium">Chunks / tokens</th><th class="px-3 py-2 font-medium">Auto-update</th><th class="px-3 py-2 font-medium">Access scope</th><th class="px-3 py-2 font-medium"></th></tr></thead><tbody><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-medium">Q3 Enterprise Renewal Call.mp4</td><td class="px-3 py-2 text-slate-600">Renewals</td><td class="px-3 py-2 ">Gong</td><td class="px-3 py-2 font-mono text-xs">42:18 · 312 chunks</td><td class="px-3 py-2 "><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">Synced 6m ago</span></td><td class="px-3 py-2 text-slate-600">Org + assigned</td><td class="px-3 py-2 "><span class="text-xs font-medium text-[#4F46E5]">Inspect</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-medium">Architecture Review Sync.m4a</td><td class="px-3 py-2 text-slate-600">Engineering</td><td class="px-3 py-2 ">Zoom</td><td class="px-3 py-2 font-mono text-xs">58:04 · 420 chunks</td><td class="px-3 py-2 "><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">Transcript auto-indexed</span></td><td class="px-3 py-2 text-slate-600">Org + assigned</td><td class="px-3 py-2 "><span class="text-xs font-medium text-[#4F46E5]">Inspect</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-medium">Security Diagram v3.png</td><td class="px-3 py-2 text-slate-600">Security</td><td class="px-3 py-2 ">Drive</td><td class="px-3 py-2 font-mono text-xs">image · 4.2MB</td><td class="px-3 py-2 "><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">Agent-readable</span></td><td class="px-3 py-2 text-slate-600">Org + assigned</td><td class="px-3 py-2 "><span class="text-xs font-medium text-[#4F46E5]">Inspect</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-medium">Renewal Playbook 2026.docx</td><td class="px-3 py-2 text-slate-600">Playbooks</td><td class="px-3 py-2 ">Notion</td><td class="px-3 py-2 font-mono text-xs">18 pages · 96 chunks</td><td class="px-3 py-2 "><span class="rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[10px] font-semibold">Parsing</span></td><td class="px-3 py-2 text-slate-600">Org + assigned</td><td class="px-3 py-2 "><span class="text-xs font-medium text-[#4F46E5]">Inspect</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-medium">Legacy export 2025.zip</td><td class="px-3 py-2 text-slate-600">Archive</td><td class="px-3 py-2 ">Upload</td><td class="px-3 py-2 font-mono text-xs">not indexed</td><td class="px-3 py-2 "><span class="rounded-full bg-rose-50 text-rose-700 px-2 py-0.5 text-[10px] font-semibold">Quarantined</span></td><td class="px-3 py-2 text-slate-600">Org + assigned</td><td class="px-3 py-2 "><span class="text-xs font-medium text-[#4F46E5]">Inspect</span></td></tr></tbody></table></div>
+        <p class="border-t border-[#E2E8F0] px-4 py-2 text-xs text-slate-500">Indexed is not shared. Upload, parse and One Access scope are separate states; a quarantined asset is never searchable.</p>
+      </section>
+    </main>
+    <aside class="hidden w-[300px] shrink-0 overflow-y-auto border-l border-[#E2E8F0] bg-white px-4 py-4 xl:block">
+      <h2 class="text-xs font-semibold tracking-[0.16em] text-slate-400">GOVERNANCE QUEUE</h2>
+      <ul class="mt-2 space-y-2 text-xs">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Plan Freeze</p><p class="text-slate-500">Production promotions require review</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Approval Awaiting</p><p class="text-slate-500">2 proposals · 1 expires &lt; 1h</p></li>
+      </ul>
+      <h2 class="mt-5 text-xs font-semibold tracking-[0.16em] text-slate-400">RECENT ACTIVITY</h2>
+      <ul class="mt-2 space-y-2 text-xs text-slate-500">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Twin staged a proposal</p><p class="font-mono">CID: corr_8f2a...c41d</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Sync evidence refreshed</p><p class="font-mono">CID: corr_1d90...77be</p></li>
+      </ul>
+      <div class="mt-5 rounded-md border border-[#4F46E5]/30 bg-[#EEF2FF] p-3 text-xs text-[#3730A3]"><p class="font-semibold">Role &amp; Authority</p><p class="mt-1">Reads never grant execution authority. Consequential actions follow the governed flow.</p></div>
+    </aside>
+  </div>
+  <footer class="flex h-7 shrink-0 items-center gap-4 border-t border-[#E2E8F0] bg-white px-4 font-mono text-[10px] text-slate-500">
+    <span>GATEWAY 7/7 · 2MS</span><span>MARKETPLACE SYNCED</span><span>OBSERVED 4M AGO</span>
+    <span>VERIFICATION: DECLARED</span><span>CONTRACT 2026-11-28.PLATFORM-RUNTIME.V1</span>
+    <span class="ml-auto">SAMPLE DATA · 2026-12-08</span>
+  </footer>
+</div>
+</body>
+</html>

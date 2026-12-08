@@ -6,11 +6,11 @@
   },
   "counts": {
     "destinations": 112,
-    "designed": 30,
-    "backlog": 82,
-    "frames": 59,
+    "designed": 49,
+    "backlog": 63,
+    "frames": 79,
     "appliedInCode": 8,
-    "externalFrames": 15
+    "externalFrames": 23
   },
   "designedDestinations": {
     "/": [
@@ -18,19 +18,43 @@
       "PLT-HOME-003",
       "MKT-HOME-001"
     ],
+    "/account": [
+      "RcLXBwX5FGNxQCMwGHBR",
+      "V7WMlv2SFraXPNoS5LNE"
+    ],
     "/activity": [
       "PLT-HOME-002",
       "PLT-SFS-023",
       "Usage and Health"
     ],
+    "/admin/billing": [
+      "vfMwif34D00yrODnXNKp"
+    ],
+    "/admin/costs": [
+      "BosMBqWAWh8vcdQpBuVs"
+    ],
+    "/admin/entitlements": [
+      "vfMwif34D00yrODnXNKp"
+    ],
+    "/admin/members": [
+      "RcLXBwX5FGNxQCMwGHBR"
+    ],
     "/admin/organizations": [
       "PLT-ORG-001"
+    ],
+    "/admin/quotas": [
+      "vfMwif34D00yrODnXNKp",
+      "BosMBqWAWh8vcdQpBuVs"
+    ],
+    "/admin/security": [
+      "V7WMlv2SFraXPNoS5LNE"
     ],
     "/agents": [
       "AI-AGT-002"
     ],
     "/agents/registry": [
-      "AI-AGT-001"
+      "AI-AGT-001",
+      "9ShP41k3Bq6cweVtQTim"
     ],
     "/capabilities/assets": [
       "PLT-PKG-001"
@@ -63,7 +87,9 @@
       "PLT-SFS-016",
       "PLT-SFS-022",
       "Event Store",
-      "Storage Policies"
+      "Storage Policies",
+      "ZdNcJd8KTbcT7r7naBw0",
+      "FUJEPgMcZhbgTMzRPqew"
     ],
     "/context/data-quality": [
       "Data Quality and Reconciliation"
@@ -82,6 +108,9 @@
     "/developers/logs": [
       "nox2uj9onDZkrB06PTzN"
     ],
+    "/developers/playground": [
+      "y8ELpiF9CIJAPe2Uummp"
+    ],
     "/developers/usage": [
       "nox2uj9onDZkrB06PTzN"
     ],
@@ -96,6 +125,9 @@
     ],
     "/govern/executions": [
       "CL0ulDABfwtG0pudXXEt"
+    ],
+    "/govern/observability": [
+      "ZlADuCjiwPqk4mI35Mqy"
     ],
     "/govern/policies": [
       "Dk0IBRDGJODXAPY8qt44"
@@ -115,6 +147,12 @@
     "/integrate/marketplace": [
       "PLT-CON-001"
     ],
+    "/intelligence/models": [
+      "zIUAzbcUZoaye3rmzxJe"
+    ],
+    "/intelligence/routing": [
+      "zIUAzbcUZoaye3rmzxJe"
+    ],
     "/login": [
       "IDN-AUTH-001"
     ],
@@ -124,8 +162,34 @@
     "/onboarding": [
       "IDN-ONB-001"
     ],
+    "/operations/bindings": [
+      "s1K05PwTAvxC80uDagIX"
+    ],
+    "/operations/incidents": [
+      "68NtLTbiiQUaUsGl0BBr"
+    ],
+    "/operations/recovery": [
+      "rcZjRqWRQEcWOvWESq6p"
+    ],
+    "/operations/services": [
+      "AssscIuBNUncuwkWdoBP",
+      "icycX4Cx3OKPljjKndMd"
+    ],
+    "/pipelines": [
+      "DAqaoNVKJeb2jtS6IJNy"
+    ],
     "/readiness": [
       "PLT-HOME-002"
+    ],
+    "/settings/feature-flags": [
+      "dFSOPpF7GGjQ55XxuIym",
+      "c6V1X8URB1EPQbLaShJA"
+    ],
+    "/settings/preferences": [
+      "bWtvzvelEQjeSN1B8iqU"
+    ],
+    "/settings/support": [
+      "bWtvzvelEQjeSN1B8iqU"
     ],
     "/solutions": [
       "MKT-DOM-001",
@@ -148,33 +212,12 @@
     ],
     "/solutions/sales": [
       "MKT-DOM-009"
+    ],
+    "/usage": [
+      "O0rcf6MAaFwKkhzQiQcE"
     ]
   },
   "backlog": [
-    {
-      "route": "/admin/billing",
-      "label": "Billing",
-      "group": "Admin",
-      "module": "organization-admin",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/admin/costs",
-      "label": "Cost Management",
-      "group": "Admin",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/admin/entitlements",
-      "label": "Entitlements",
-      "group": "Admin",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
     {
       "route": "/admin/invoices",
       "label": "Invoices",
@@ -190,30 +233,6 @@
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "admin.machine-identities — One Auth issues none yet"
-    },
-    {
-      "route": "/admin/members",
-      "label": "Members & Roles",
-      "group": "Admin",
-      "module": "organization-admin",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/admin/quotas",
-      "label": "Quotas",
-      "group": "Admin",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/admin/security",
-      "label": "Security",
-      "group": "Admin",
-      "module": "organization-admin",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/admin/teams",
@@ -232,36 +251,12 @@
       "blocking": null
     },
     {
-      "route": "/settings/feature-flags",
-      "label": "Feature Flags",
-      "group": "Admin",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "settings.flags — no flag service exists"
-    },
-    {
       "route": "/settings/notifications",
       "label": "Notifications",
       "group": "Admin",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "settings.notifications — no notification channel exists"
-    },
-    {
-      "route": "/settings/preferences",
-      "label": "Preferences",
-      "group": "Admin",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "settings.preferences — no preference store exists"
-    },
-    {
-      "route": "/settings/support",
-      "label": "Support",
-      "group": "Admin",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "support.request — no support contract exists"
     },
     {
       "route": "/settings/workspaces",
@@ -456,14 +451,6 @@
       "blocking": "dev.mcp.pool — pool binding exists, no runner behind it"
     },
     {
-      "route": "/developers/playground",
-      "label": "Playground",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
       "route": "/developers/repositories",
       "label": "Repository Manager",
       "group": "Developers",
@@ -528,28 +515,12 @@
       "blocking": "observability.metrics — no telemetry query exists"
     },
     {
-      "route": "/govern/observability",
-      "label": "Observability",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
       "route": "/govern/performance",
       "label": "Performance",
       "group": "Govern",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "observability.performance — no latency read exists"
-    },
-    {
-      "route": "/operations/bindings",
-      "label": "Resource Bindings",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.bindings — Worker settings are not read"
     },
     {
       "route": "/operations/center",
@@ -576,14 +547,6 @@
       "blocking": "operations.environments — environments are deploy config only"
     },
     {
-      "route": "/operations/incidents",
-      "label": "Incidents",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.incidents — no incident store exists"
-    },
-    {
       "route": "/operations/infrastructure",
       "label": "Infrastructure Manager",
       "group": "Govern",
@@ -608,36 +571,12 @@
       "blocking": "operations.pipelines — no pipeline API client exists"
     },
     {
-      "route": "/operations/recovery",
-      "label": "Backup & Recovery",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.recovery — no backup contract exists"
-    },
-    {
       "route": "/operations/secrets",
       "label": "Secrets Manager",
       "group": "Govern",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "operations.secrets — Infisical is read out-of-band, names only"
-    },
-    {
-      "route": "/operations/services",
-      "label": "Service Manager",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "contract",
-      "blocking": "operations.service.inventory — GET /api/v1/operations/services"
-    },
-    {
-      "route": "/account",
-      "label": "One Access",
-      "group": "Home",
-      "module": "shared",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/integrate/connection-health",
@@ -710,30 +649,6 @@
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "models.fallback.policy — routing contract does not expose policies"
-    },
-    {
-      "route": "/intelligence/models",
-      "label": "Models & Providers",
-      "group": "Intelligence",
-      "module": "twin-ai-home",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/intelligence/routing",
-      "label": "Model Router",
-      "group": "Intelligence",
-      "module": "twin-ai-home",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/pipelines",
-      "label": "Pipelines",
-      "group": "Pipelines",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/pipelines/automation",

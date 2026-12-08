@@ -594,6 +594,213 @@
       ],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-dev-004-request-logs-usage.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "ZdNcJd8KTbcT7r7naBw0",
+      "title": "PLT-CTX-001 \u2014 Context Bundles & Projections",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-001-context-bundles-projections.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "FUJEPgMcZhbgTMzRPqew",
+      "title": "PLT-CTX-002 \u2014 Files, Documents & Media",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-002-files-documents-media.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "DAqaoNVKJeb2jtS6IJNy",
+      "title": "PLT-CTX-003 \u2014 Pipelines & Event Backbone",
+      "app": "platform",
+      "destinations": [
+        "/pipelines"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-003-pipelines-event-backbone.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "zIUAzbcUZoaye3rmzxJe",
+      "title": "PLT-AIH-001 \u2014 Models & Routing",
+      "app": "platform",
+      "destinations": [
+        "/intelligence/models",
+        "/intelligence/routing"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-aih-001-models-routing.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "y8ELpiF9CIJAPe2Uummp",
+      "title": "PLT-AIH-002 \u2014 Playground & Evaluations",
+      "app": "platform",
+      "destinations": [
+        "/developers/playground"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-aih-002-playground-evaluations.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "9ShP41k3Bq6cweVtQTim",
+      "title": "PLT-AIH-003 \u2014 Prompts & Tools",
+      "app": "platform",
+      "destinations": [
+        "/agents/registry"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-aih-003-prompts-tools.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "RcLXBwX5FGNxQCMwGHBR",
+      "title": "PLT-ORG-002 \u2014 Members & One Access",
+      "app": "platform",
+      "destinations": [
+        "/admin/members",
+        "/account"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-002-members-one-access.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "V7WMlv2SFraXPNoS5LNE",
+      "title": "PLT-ORG-003 \u2014 One Auth & Security",
+      "app": "platform",
+      "destinations": [
+        "/admin/security",
+        "/account"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-003-one-auth-security.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "vfMwif34D00yrODnXNKp",
+      "title": "PLT-ORG-004 \u2014 Billing, Metering & Quotas",
+      "app": "platform",
+      "destinations": [
+        "/admin/billing",
+        "/admin/entitlements",
+        "/admin/quotas"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-004-billing-metering-quotas.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "bWtvzvelEQjeSN1B8iqU",
+      "title": "PLT-ORG-005 \u2014 Settings & Help",
+      "app": "platform",
+      "destinations": [
+        "/settings/preferences",
+        "/settings/support"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-005-settings-help.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "AssscIuBNUncuwkWdoBP",
+      "title": "PLT-SVC-001 \u2014 Service Management Registry",
+      "app": "platform",
+      "destinations": [
+        "/operations/services"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-svc-001-service-management-registry.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "icycX4Cx3OKPljjKndMd",
+      "title": "PLT-SVC-002 \u2014 Service Management Detail",
+      "app": "platform",
+      "destinations": [
+        "/operations/services"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-svc-002-service-management-detail.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "dFSOPpF7GGjQ55XxuIym",
+      "title": "PLT-APP-001 \u2014 Application Registry",
+      "app": "platform",
+      "destinations": [
+        "/settings/feature-flags"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-app-001-application-registry.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "O0rcf6MAaFwKkhzQiQcE",
+      "title": "PLT-ANL-001 \u2014 Platform Analytics",
+      "app": "platform",
+      "destinations": [
+        "/usage"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-anl-001-platform-analytics.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "BosMBqWAWh8vcdQpBuVs",
+      "title": "PLT-USE-001 \u2014 Tenant Usage & Metering Detail",
+      "app": "platform",
+      "destinations": [
+        "/admin/costs",
+        "/admin/quotas"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-use-001-tenant-usage-metering-detail.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "s1K05PwTAvxC80uDagIX",
+      "title": "OPS-SEC-001 \u2014 Secrets & Bindings Health",
+      "app": "platform",
+      "destinations": [
+        "/operations/bindings"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/ops-sec-001-secrets-bindings-health.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "68NtLTbiiQUaUsGl0BBr",
+      "title": "OPS-INC-001 \u2014 Incidents & Change Management",
+      "app": "platform",
+      "destinations": [
+        "/operations/incidents"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/ops-inc-001-incidents-change-management.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "rcZjRqWRQEcWOvWESq6p",
+      "title": "OPS-DAT-001 \u2014 Data Operations",
+      "app": "platform",
+      "destinations": [
+        "/operations/recovery"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/ops-dat-001-data-operations.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "c6V1X8URB1EPQbLaShJA",
+      "title": "PLT-FLG-001 \u2014 Feature Flags & Experiments",
+      "app": "platform",
+      "destinations": [
+        "/settings/feature-flags"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-flg-001-feature-flags-experiments.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "ZlADuCjiwPqk4mI35Mqy",
+      "title": "PLT-EVD-001 \u2014 Compliance & Evidence Centre",
+      "app": "platform",
+      "destinations": [
+        "/govern/observability"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-evd-001-compliance-evidence-centre.html (keepAsIs, zero credits)."
     }
   ],
   "externalFrames": [
@@ -671,6 +878,38 @@
       "id": "Copy of OPS-002",
       "title": "Copy of OPS-002 \u2014 Operations Command Center",
       "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "lREwvRXkys3Ajfhiwsp9",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "yHkHkqyaeEAOvYq2HEGk",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "cdT5mNAidwAVMFy80s8O",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "AOH4JuK6DgRWfNhS61i5",
+      "reason": "No routed Console destination yet; planned program surface."
+    },
+    {
+      "id": "UsEI0t0yPd3WarVVVgzk",
+      "reason": "No routed Console destination yet; planned program surface."
+    },
+    {
+      "id": "oQVk0YedS8gXRQSWWUVg",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "wiXc20N2mo3KY0SpEXi9",
+      "reason": "Agentic Home / workspace application frame; not modified in this scope."
+    },
+    {
+      "id": "KXSCw6EfMKpuFRTnWe1T",
+      "reason": "Agentic Home / workspace application frame; not modified in this scope."
     }
   ],
   "notCopied": [

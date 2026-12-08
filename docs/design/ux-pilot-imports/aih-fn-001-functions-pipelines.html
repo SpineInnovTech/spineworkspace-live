@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] } } } };
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Inter, sans-serif; background: #F8FAFC; color: #0F172A; }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="flex h-screen flex-col">
+  <header class="flex h-12 shrink-0 items-center gap-4 border-b border-[#E2E8F0] bg-white px-4">
+    <div class="flex items-center gap-2">
+      <span class="flex h-6 w-6 items-center justify-center rounded bg-[#4F46E5] text-[11px] font-bold text-white">S</span>
+      <span class="text-sm font-semibold tracking-tight">Spine InnovTech</span>
+    </div>
+    <nav class="flex items-center gap-1 text-sm">
+      <span class="px-2 py-1 text-slate-500">Platform</span>
+      <span class="rounded bg-[#EEF2FF] px-2 py-1 font-medium text-[#4F46E5]">Agentic Home</span>
+      <span class="px-2 py-1 text-slate-500">Admin Console</span>
+    </nav>
+    <div class="ml-4 flex items-center gap-2 text-xs text-slate-500">
+      <span class="rounded border border-[#E2E8F0] px-2 py-1">Acme Corp › Core Workspace › Production</span>
+    </div>
+    <div class="ml-auto flex items-center gap-3 text-xs">
+      <span class="flex w-64 items-center justify-between rounded border border-[#E2E8F0] px-2 py-1 text-slate-400">
+        <span>Search screens, connectors, entities, correlation IDs...</span>
+        <span class="rounded bg-slate-100 px-1 font-mono text-[10px] text-slate-500">⌘K</span>
+      </span>
+      <span class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Gateway 7/7 · 2ms
+      </span>
+      <span class="text-slate-500">Inbox</span>
+      <span class="text-slate-500">Help</span>
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">PN</span>
+    </div>
+  </header>
+      <aside class="w-[260px] shrink-0 overflow-y-auto border-r border-[#E2E8F0] bg-white px-3 py-4 text-sm">
+      <button class="w-full rounded-md bg-[#4F46E5] px-3 py-2 text-left text-sm font-semibold text-white">+ New Work Session</button>
+      <div class="mt-2 rounded-md border border-[#E2E8F0] px-2 py-1.5 font-mono text-xs text-slate-400">Search chats &amp; work_id...</div>
+      <p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">WORK</p>
+      <ul class="mt-1 space-y-0.5 text-slate-600"><li class="rounded px-2 py-1.5">Chats</li><li class="rounded px-2 py-1.5">Folders</li><li class="rounded px-2 py-1.5">Pinned Work</li></ul>
+      <p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">BUILD</p>
+      <ul class="mt-1 space-y-0.5 text-slate-600"><li class="rounded px-2 py-1.5">Agents</li><li class="rounded px-2 py-1.5">Prompts &amp; Slash Commands</li><li class="rounded px-2 py-1.5">Tools &amp; MCP</li><li class="rounded px-2 py-1.5">Skills</li><li class="rounded px-2 py-1.5">Functions &amp; Pipelines</li></ul>
+      <p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">KNOWLEDGE</p>
+      <ul class="mt-1 space-y-0.5 text-slate-600"><li class="rounded px-2 py-1.5">Living Knowledge</li><li class="rounded px-2 py-1.5">Files (read)</li><li class="rounded px-2 py-1.5">Memory (Personal · Agentic)</li><li class="rounded px-2 py-1.5">Context Bundles</li></ul>
+      <p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">SETTINGS</p>
+      <ul class="mt-1 space-y-0.5 text-slate-600"><li class="rounded px-2 py-1.5">Preferences</li><li class="rounded px-2 py-1.5">Memory consent</li><li class="rounded px-2 py-1.5">Tool permissions</li><li class="rounded px-2 py-1.5">Host sessions</li></ul>
+    </aside>
+    <main class="min-w-0 flex-1 overflow-y-auto p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4"><div><h1 class="text-2xl font-bold tracking-tight">Functions & Pipelines</h1><p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Versioned steps and tool bindings; read-only tests stay separate from production runs, and consequential execution needs approval and readback.</p></div><div class="flex items-center gap-2"><button class="rounded-md bg-[#4F46E5] px-3 py-1.5 text-sm font-semibold text-white">+ New</button></div></div>
+            <section class="mt-4 rounded-lg border border-[#E2E8F0] bg-white"><header class="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3"><h2 class="text-sm font-semibold">Function registry</h2><span class="text-xs text-slate-500">versioned steps · tool bindings</span></header>
+      <div class="overflow-x-auto"><table class="w-full min-w-[52rem] text-left text-sm"><thead class="text-[11px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2 font-medium">Function</th><th class="px-3 py-2 font-medium">Version</th><th class="px-3 py-2 font-medium">Steps</th><th class="px-3 py-2 font-medium">Bound tools</th><th class="px-3 py-2 font-medium">State</th></tr></thead><tbody><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">renewal-sync</td><td class="px-3 py-2 font-mono">v3</td><td class="px-3 py-2 font-mono">4</td><td class="px-3 py-2 font-mono text-[11px]">living_kb.read, crm.read</td><td class="px-3 py-2 "><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">active</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">triage-dedupe</td><td class="px-3 py-2 font-mono">v2</td><td class="px-3 py-2 font-mono">3</td><td class="px-3 py-2 font-mono text-[11px]">triage.read</td><td class="px-3 py-2 "><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">active</span></td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">invoice-reconcile</td><td class="px-3 py-2 font-mono">v1</td><td class="px-3 py-2 font-mono">5</td><td class="px-3 py-2 font-mono text-[11px]">billing.invoice.list (contract required)</td><td class="px-3 py-2 "><span class="rounded-full bg-[#EEF2FF] text-[#4F46E5] px-2 py-0.5 text-[10px] font-semibold">contract required</span></td></tr></tbody></table></div></section>
+      <div class="mt-4 grid gap-4 lg:grid-cols-2">
+        <section class="rounded-lg border border-[#E2E8F0] bg-white p-4"><h2 class="text-sm font-semibold">renewal-sync · v3 steps</h2>
+          <ol class="mt-2 space-y-2 text-xs text-slate-600"><li>1. read living KB bundle (read-only)</li><li>2. read CRM renewal fields (read-only)</li><li>3. compose brief (no external write)</li><li>4. stage proposal if action requested (governed)</li></ol>
+          <p class="mt-2 rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-800">Read-only tests use the Playground sandbox; production execution needs approval and readback.</p></section>
+        <section class="rounded-lg border border-[#E2E8F0] bg-white p-4"><h2 class="text-sm font-semibold">Run history</h2>
+          <ul class="mt-2 space-y-2 text-xs"><li class="flex justify-between"><span class="font-mono">run_01_992ae2 · read-only test</span><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">passed</span></li><li class="flex justify-between"><span class="font-mono">run_01_fc2281 · production</span><span class="rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[10px] font-semibold">awaiting approval</span></li><li class="flex justify-between"><span class="font-mono">run_01_a11c77 · production</span><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">reconciled</span></li></ul></section>
+      </div>
+    </main>
+    <aside class="hidden w-[300px] shrink-0 overflow-y-auto border-l border-[#E2E8F0] bg-white px-4 py-4 xl:block"><h2 class="text-xs font-semibold tracking-[0.16em] text-slate-400">INSPECTOR</h2>
+<ul class="mt-2 space-y-2 text-xs text-slate-600"><li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Version</p><p class="font-mono">renewal-sync v3</p></li><li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Read-only test</p><p>sandbox · no dispatch</p></li><li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Production runs</p><p>require approval + readback</p></li></ul></aside>
+    </div>
+  <footer class="flex h-7 shrink-0 items-center gap-4 border-t border-[#E2E8F0] bg-white px-4 font-mono text-[10px] text-slate-500">
+    <span>GATEWAY 7/7 · 2MS</span><span>LIVING KB SYNCED</span><span>OBSERVED 4M AGO</span>
+    <span>CONTRACT 2026-11-28.PLATFORM-RUNTIME.V1</span><span class="ml-auto">SAMPLE DATA · 2026-12-08</span>
+  </footer>
+</div></body></html>

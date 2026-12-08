@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-08: Remaining program frames imported — Screens 17–20 · 23–25 · 37–59 complete 59/59
+
+- Imported the final 28 authored frames into the live UX Pilot master page
+  (`Pm8OPC1phTS2h0BRASEg`, now 123 designs): context (`PLT-CTX-001..003`), Agentic Home
+  (`PLT-AIH-001..003`), organization admin (`PLT-ORG-002..005`), operator consoles
+  (`OPS-CON-001..002`, `OPS-DEP-001`, `OPS-SUP-001`), service management (`PLT-SVC-001..002`),
+  registry/analytics/usage (`PLT-APP-001`, `PLT-ANL-001`, `PLT-USE-001`), operations
+  (`OPS-SEC-001`, `OPS-INC-001`, `OPS-DAT-001`), inbox/search/flags/evidence
+  (`PLT-INB-001`, `PLT-SCH-001`, `PLT-FLG-001`, `PLT-EVD-001`) and Agentic Home functions/settings
+  (`AIH-FN-001`, `AIH-SET-001`). All 59 program screens now have an approved frame — none awaiting.
+- Sources stored under `docs/design/ux-pilot-imports/` (28 files); coverage map records 20 scoped
+  frames and 8 external frames; screen index updated to 59/59 framed.
+- Proof: `node scripts/validate/check-design-coverage.mjs --check` green; backlog regenerated.
+- Boundary: frames are authored references pending optional AI refine (credits still 0); frame
+  application to code continues in tranches.
+
 ## 2026-12-08: Developers design batch imported — Screens 32–35 now frames
 
 - Added the Developer Platform frames to the live UX Pilot master page via the free keepAsIs

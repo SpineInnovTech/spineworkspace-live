@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] } } } };
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Inter, sans-serif; background: #F8FAFC; color: #0F172A; }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="flex h-screen flex-col">
+  <header class="flex h-12 shrink-0 items-center gap-4 border-b border-[#E2E8F0] bg-white px-4">
+    <div class="flex items-center gap-2">
+      <span class="flex h-6 w-6 items-center justify-center rounded bg-[#4F46E5] text-[11px] font-bold text-white">S</span>
+      <span class="text-sm font-semibold tracking-tight">Spine InnovTech</span>
+    </div>
+    <nav class="flex items-center gap-1 text-sm">
+      <span class="rounded bg-[#EEF2FF] px-2 py-1 font-medium text-[#4F46E5]">Platform</span>
+      <span class="px-2 py-1 text-slate-500">Agentic Home</span>
+      <span class="px-2 py-1 text-slate-500">Admin Console</span>
+    </nav>
+    <div class="ml-4 flex items-center gap-2 text-xs text-slate-500">
+      <span class="rounded border border-[#E2E8F0] px-2 py-1">Acme Corp › Core Workspace › Production</span>
+    </div>
+    <div class="ml-auto flex items-center gap-3 text-xs">
+      <span class="flex w-64 items-center justify-between rounded border border-[#E2E8F0] px-2 py-1 text-slate-400">
+        <span>Search screens, connectors, entities, correlation IDs...</span>
+        <span class="rounded bg-slate-100 px-1 font-mono text-[10px] text-slate-500">⌘K</span>
+      </span>
+      <span class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Gateway 7/7 · 2ms
+      </span>
+      <span class="text-slate-500">Inbox</span>
+      <span class="text-slate-500">Help</span>
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">PN</span>
+    </div>
+  </header>
+  <aside class="w-64 shrink-0 overflow-y-auto border-r border-[#E2E8F0] bg-white px-3 py-4 text-sm"><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">PLATFORM</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Overview</li><li class="rounded px-2 py-1.5 text-slate-600">Activity & Readiness</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">ECOSYSTEM & MARKETPLACES</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Connector Marketplace</li><li class="rounded px-2 py-1.5 text-slate-600">MCP Marketplace</li><li class="rounded px-2 py-1.5 text-slate-600">Plugins, Skills & Accelerators</li><li class="rounded px-2 py-1.5 text-slate-600">Connected AI Hosts</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">INTEGRATE & CONFIGURE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Integration Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Activation Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Configuration Manager</li><li class="rounded px-2 py-1.5 text-slate-600">Integration Routes & Mapping</li><li class="rounded px-2 py-1.5 text-slate-600">Capability Fabric & MCP Pool</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">CONTEXT & MEMORY</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Memory & Knowledge</li><li class="rounded px-2 py-1.5 text-slate-600">Memory Planes & Triage</li><li class="rounded px-2 py-1.5 text-slate-600">Book of Records & Spine Fabric</li><li class="rounded px-2 py-1.5 text-slate-600">Context Bundles & Projections</li><li class="rounded px-2 py-1.5 text-slate-600">Files & Media</li><li class="rounded px-2 py-1.5 text-slate-600">Continuity & Checkpoints</li><li class="rounded px-2 py-1.5 text-slate-600">Pipelines & Event Backbone</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">GOVERN & OBSERVE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Approvals & Execution</li><li class="rounded px-2 py-1.5 text-slate-600">Governance Policies</li><li class="rounded px-2 py-1.5 text-slate-600">Hermes Executions & Readback</li><li class="rounded px-2 py-1.5 text-slate-600">Fortress Audit & Traces</li><li class="rounded px-2 py-1.5 text-slate-600">Observability & Health</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">INFRASTRUCTURE</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Service Management</li><li class="rounded px-2 py-1.5 text-slate-600">Estate</li><li class="rounded px-2 py-1.5 text-slate-600">Deployment & Release</li><li class="rounded px-2 py-1.5 text-slate-600">Incidents & Change</li><li class="rounded px-2 py-1.5 text-slate-600">Secrets & Bindings</li><li class="rounded px-2 py-1.5 text-slate-600">Data Operations</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">DEVELOPERS</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">API Playground</li><li class="rounded px-2 py-1.5 text-slate-600">API Keys & Service Principals</li><li class="rounded px-2 py-1.5 text-slate-600">Webhooks & Deliveries</li><li class="rounded px-2 py-1.5 text-slate-600">Request Logs & Usage</li></ul><p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">ORGANIZATION ADMIN</p><ul class="mt-1 space-y-0.5"><li class="rounded px-2 py-1.5 text-slate-600">Organization & Workspaces</li><li class="rounded px-2 py-1.5 text-slate-600">Members & One Access</li><li class="rounded px-2 py-1.5 text-slate-600">One Auth & Security</li><li class="rounded px-2 py-1.5 bg-[#EEF2FF] font-medium text-[#4F46E5]">Usage & Metering</li><li class="rounded px-2 py-1.5 text-slate-600">Billing</li><li class="rounded px-2 py-1.5 text-slate-600">Application Registry</li></ul><div class="mt-6 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-slate-500">Settings and Help stay pinned. Navigation reflects the current workspace only.</div></aside>    <main class="min-w-0 flex-1 overflow-y-auto p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4"><div><h1 class="text-2xl font-bold tracking-tight">Tenant Usage & Metering Detail</h1><p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Tenant metering, quota, cost and event provenance for the selected window; unavailable readings are labelled, not zeroed.</p></div><div class="flex flex-wrap items-center gap-2"><button class="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium">Export</button></div></div>
+      <nav class="mt-4 flex flex-wrap items-center gap-4 border-b border-[#E2E8F0] text-sm"><span class="border-b-2 border-[#4F46E5] px-1 pb-2 font-semibold text-[#4F46E5]">Usage Breakdown</span><span class="px-1 pb-2 text-slate-500">Metering Events</span><span class="px-1 pb-2 text-slate-500">Quota Status</span></nav>
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500"><span class="rounded border border-[#E2E8F0] bg-white px-2 py-1">Tenant: acme</span><span class="rounded border border-[#E2E8F0] bg-white px-2 py-1">Window: Nov 2026</span><span class="rounded border border-[#E2E8F0] bg-white px-2 py-1">Source: billing usage · model gateway</span></div>
+<div class="mt-3 grid gap-3 sm:grid-cols-3"><div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Operational work</p><p class="mt-1 font-mono text-xl font-semibold">1,204</p><p class="mt-1 text-xs text-slate-500">governed executions · Nov</p></div><div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Model tokens</p><p class="mt-1 font-mono text-xl font-semibold">8.4M</p><p class="mt-1 text-xs text-slate-500">model gateway · Nov</p></div><div class="rounded-lg border border-[#E2E8F0] bg-white p-4"><p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Measured cost</p><p class="mt-1 font-mono text-xl font-semibold">₹1.24L</p><p class="mt-1 text-xs text-slate-500">billing usage records · Nov</p></div></div>
+<section class="mt-4 rounded-lg border border-[#E2E8F0] bg-white"><header class="border-b border-[#E2E8F0] px-4 py-3"><h2 class="text-sm font-semibold">Metering events</h2><p class="text-xs text-slate-500">measured values stay separate from contractual limits</p></header>
+<div class="overflow-x-auto"><table class="w-full min-w-[52rem] text-left text-sm"><thead class="text-[11px] uppercase tracking-wide text-slate-400"><tr><th class="px-3 py-2 font-medium">Event</th><th class="px-3 py-2 font-medium">Metric</th><th class="px-3 py-2 font-medium">Quantity</th><th class="px-3 py-2 font-medium">Observed</th></tr></thead><tbody><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">evt_9f2a</td><td class="px-3 py-2 font-mono text-xs">context.bundle.served</td><td class="px-3 py-2 font-mono">412</td><td class="px-3 py-2 font-mono text-xs">2026-11-30T23:58Z</td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">evt_1d90</td><td class="px-3 py-2 font-mono text-xs">execution.governed</td><td class="px-3 py-2 font-mono">4</td><td class="px-3 py-2 font-mono text-xs">2026-11-30T23:12Z</td></tr><tr class="border-t border-[#E2E8F0] align-top"><td class="px-3 py-2 font-mono text-xs">evt_c0ff</td><td class="px-3 py-2 font-mono text-xs">model.tokens</td><td class="px-3 py-2 font-mono">1,204,882</td><td class="px-3 py-2 font-mono text-xs">2026-11-30T22:44Z</td></tr></tbody></table></div></section>
+<section class="mt-4 rounded-lg border border-[#E2E8F0] bg-white p-4"><h2 class="text-sm font-semibold">Quota status</h2>
+<ul class="mt-2 space-y-2 text-xs"><li>Context bundles · 1,204 / 2,500 (limit: contract)</li><li>Governed executions · 24 / 100 (limit: contract)</li><li>Model tokens · 8.4M / 20M (limit: contract)</li></ul><p class="mt-2 text-[11px] text-slate-500">An observed meter is never presented as a contractual limit.</p></section>
+    </main>
+    <aside class="hidden w-[300px] shrink-0 overflow-y-auto border-l border-[#E2E8F0] bg-white px-4 py-4 xl:block">
+      <h2 class="text-xs font-semibold tracking-[0.16em] text-slate-400">GOVERNANCE QUEUE</h2>
+      <ul class="mt-2 space-y-2 text-xs">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Plan Freeze</p><p class="text-slate-500">Production promotions require review</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium text-slate-700">Approval Awaiting</p><p class="text-slate-500">2 proposals · 1 expires &lt; 1h</p></li>
+      </ul>
+      <h2 class="mt-5 text-xs font-semibold tracking-[0.16em] text-slate-400">RECENT ACTIVITY</h2>
+      <ul class="mt-2 space-y-2 text-xs text-slate-500">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Twin staged a proposal</p><p class="font-mono">CID: corr_8f2a...c41d</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Sync evidence refreshed</p><p class="font-mono">CID: corr_1d90...77be</p></li>
+      </ul>
+      <div class="mt-5 rounded-md border border-[#4F46E5]/30 bg-[#EEF2FF] p-3 text-xs text-[#3730A3]"><p class="font-semibold">Role &amp; Authority</p><p class="mt-1">Reads never grant execution authority. Consequential actions follow the governed flow.</p></div>
+    </aside>
+  </div>
+  <footer class="flex h-7 shrink-0 items-center gap-4 border-t border-[#E2E8F0] bg-white px-4 font-mono text-[10px] text-slate-500">
+    <span>GATEWAY 7/7 · 2MS</span><span>MARKETPLACE SYNCED</span><span>OBSERVED 4M AGO</span>
+    <span>VERIFICATION: DECLARED</span><span>CONTRACT 2026-11-28.PLATFORM-RUNTIME.V1</span>
+    <span class="ml-auto">SAMPLE DATA · 2026-12-08</span>
+  </footer>
+</div>
+</body>
+</html>
