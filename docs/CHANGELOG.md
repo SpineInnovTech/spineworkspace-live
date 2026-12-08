@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-08: Living Context and Continuity review implementations
+
+- Build both review candidates on the established Platform evidence reads. Coverage now has a clear
+  retry and published-memory drill-down. Continuity separates its run results and checkpoint inspector,
+  with keyboard selection, local filtering, and distinct verification and reconciliation evidence.
+- Track implemented design candidates separately from approved mappings. The acceptance report splits
+  the 64 unmapped destinations into 28 catalogue-bound and 36 unbound routes.
+- Proof: Platform TypeScript, 1,075 unit tests, three Playwright tests including desktop axe and
+  keyboard interactions, and design, binding, and link gates passed.
+- Boundary: Design approval, full visual parity, and deployed acceptance remain open. No backend
+  or Workbench implementation changed.
+- Trace: SPINE-CTX / SPINE-MEM to SPINE-UI. See the [acceptance report](operations/enterprise-frontend-acceptance-2026-12-08.md).
+
 ## 2026-12-08: Platform programme routes and accessibility proof
 
 - Put the two playgrounds, prompt editor, Fabric overview, bundle and file views, application registry, and evidence centre at their approved URLs. Preserve the record and lineage drill-down, tool management, and application details.

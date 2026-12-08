@@ -6,25 +6,26 @@ Human Workbench and AI Workbench were not modified; their frames remain document
 ## 1. Verdict
 
 **Not enterprise-complete.** The approved routes are in place, but the programme remains
-`preview`. Of 118 Console destinations, 64 still lack a mapped design. Of 59 programme screens,
-22 have a reference but no registered application marker and 2 lack an approved reference.
-The 35 screens with markers have not all been signed off for visual parity, interaction, or binding.
+`preview`. Of 118 Console destinations, 54 have mapped designs and 64 still lack an approved
+mapping. The 59-screen programme is a separate inventory: 57 have approved references, and the
+other two have been implemented against review candidates, but neither is signed off. The 35
+screens with approved-frame application markers are not necessarily accepted for release.
 
 ## 2. What was verified this cycle
 
 | Check                          | Result                                                                                                                                       |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| UX Pilot references            | 57 approved programme references; Living Context & Memory and Continuity need distinct references. Two legacy references lack local sources. |
-| Screen-to-frame reconciliation | 59 screens: 35 with registered markers, 22 framed-only, 2 missing approved references.                                                       |
+| UX Pilot references            | 57 approved programme references and 2 implemented review candidates. Two legacy references lack local sources. |
+| Screen-to-frame reconciliation | 59 screens: 35 with approved-frame application markers, 22 approved references without markers, 2 implemented candidates awaiting design approval. |
 | Design coverage                | 79 scoped + 23 external frames; 37 registered as applied; 54/118 Console destinations designed, 64 backlog.                                  |
 | Binding acceptance             | 69 routes catalogued as bound and 49 unbound; no deployed verification inferred.                                                             |
-| Internal links                 | 231 checked literal links in Platform, Marketing and Docs.                                                                                   |
+| Internal links                 | 234 checked literal links in Platform, Marketing and Docs. |
 | Screen registry                | `check:screen-registry` — OK, 1159 screens                                                                                                   |
-| Platform tests                 | 180 files, 1,068 tests passed.                                                                                                               |
+| Platform tests                 | 180 files, 1,075 tests passed. |
 | Typecheck                      | Platform TypeScript passed.                                                                                                                  |
 | Lint                           | 17/17 turbo tasks successful                                                                                                                 |
 | Route states                   | Console `loading`, `error`, `not-found`, `global-error`; marketing `loading`, `error`                                                        |
-| Browser proof                  | 2 Playwright tests passed with a local fixture; 16 captures and a clean desktop axe scan across the tranche.                                 |
+| Browser proof                  | 3 Playwright tests passed: 20 captures at 390 and 1440 px, a clean desktop axe scan on 10 URLs, and keyboard retry and selection checks. |
 
 ## 3. Implemented in this cycle
 
@@ -41,6 +42,10 @@ The 35 screens with markers have not all been signed off for visual parity, inte
   `PLT-SFS-004` Canonical Entity Explorer and `OPS-DAT-001` Data Operations
   (recovery surface, honest unbound state kept).
 - Canonical design-system decision recorded in `docs/design/canonical-design-system.md`.
+- Living Context & Memory and Continuity & Checkpoints now render their review candidates over
+  existing scoped reads. Coverage has a retry and a published-memory drill-down. Continuity has a
+  local filter, keyboard-selectable runs, and a checkpoint inspector that separates verification
+  from reconciliation. Failed reads hide prior evidence. No resume action was added.
 - The seven approved routes and the API Playground remap are implemented. See
   [route evidence and binding gaps](../evidence/2026-12-08/platform-enterprise-ia.md). The
   Relationship & Lineage, Tools Management, and Application Details boundaries are preserved.
@@ -56,8 +61,8 @@ The 35 screens with markers have not all been signed off for visual parity, inte
 
 1. **Coverage is partial.** 64/118 Console destinations remain in the design backlog. The
    applied markers do not prove that every subview, variant or action is complete.
-2. **Missing programme references.** The route decisions are implemented. Screen 14 and Screen
-   19 need new references. Screen 44 still needs the Service Management detail subview. Other
+2. **Design approval pending.** Screen 14 and Screen 19 have implemented review candidates, not
+   approved references. Screen 44 still needs the Service Management detail subview. Other
    screen-specific blockers are in `docs/operations/ui-reconciliation-report.json`.
 3. **Unbound functionality.** Object access, bundle and projection inventories, evaluations,
    prompt persistence, client registration and complete evidence exports remain unavailable.
@@ -68,10 +73,10 @@ The 35 screens with markers have not all been signed off for visual parity, inte
 
 ### P2 — enterprise quality gaps
 
-4. **Visual parity not signed off.** Sixteen local screenshots exist for this tranche. They are
+4. **Visual parity not signed off.** Twenty local screenshots exist for the tested route set. They are
    not compared against approved references and are not a visual regression baseline.
-5. **Accessibility is scoped.** Desktop axe passed on eight authenticated fixture URLs. Mobile
-   overflow and one keyboard focus path passed. Full mobile accessibility and keyboard flow
+5. **Accessibility is scoped.** Desktop axe passed on ten authenticated fixture URLs. Mobile
+   overflow, coverage retry and checkpoint selection passed. Full mobile accessibility and keyboard flow
    acceptance are still open.
 6. **Per-component state matrices are not complete.** Route-level states exist; table, form, dialog,
    wizard and chart variant/state coverage is not documented per family.
@@ -93,7 +98,7 @@ The 35 screens with markers have not all been signed off for visual parity, inte
 | Criterion (standard §6)                                                               | Status                                                                           |
 | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Design backlog reaches zero                                                           | No: 64 destinations remain.                                                      |
-| Every designed destination implemented with frame marker and state matrix             | Partial: 35/59 screens marked; full composition and component states incomplete. |
+| Every designed destination implemented with frame marker and state matrix             | Partial: 35 approved-frame markers and 2 implemented review candidates; full composition and component states incomplete. |
 | Accessibility and responsive checks pass for implemented tranches                     | Local route tranche passed; full programme not validated.                        |
 | Marketing points only at implemented destinations with correct availability           | Pass — `check:marketing-platform-map`                                            |
 | Design coverage, marketing map, platform acceptance, internal links, app suites green | Pass — all named gates executed                                                  |
@@ -123,3 +128,30 @@ pnpm exec playwright test --config tests/playwright/platform-enterprise.config.t
 3. Apply the canonical semantic primary across Marketing and verify contrast.
 4. Compare rendered screens to approved frames and expand keyboard, responsive and visual regression coverage.
 5. Verify deployed workflows separately, only through the approved release path.
+
+## 8. Destination backlog
+
+The 64 is a **design mapping backlog**, not a count of missing pages or the inverse of release
+readiness. The 54 mapped destinations include routes still awaiting frontend, binding, or release
+acceptance. The counts below are generated in `backlogByGroup` in `ui-reconciliation-report.json`.
+
+| Console area | Lacking approved mapping | Catalogue-bound | Unbound |
+| --- | ---: | ---: | ---: |
+| Admin | 6 | 2 | 4 |
+| Capabilities | 9 | 5 | 4 |
+| Configure | 6 | 6 | 0 |
+| Context | 5 | 3 | 2 |
+| Developers | 7 | 2 | 5 |
+| Govern | 13 | 2 | 11 |
+| Integrate | 2 | 2 | 0 |
+| Intelligence | 7 | 3 | 4 |
+| Pipelines | 9 | 3 | 6 |
+| **Total** | **64** | **28** | **36** |
+
+- **28 catalogue-bound:** prioritize Configure (6), Capabilities (5), and Integrate (2). Design and
+  implement against the existing contracts, then verify the interactions. This group includes the
+  implemented Continuity candidate, which still needs approval to leave the design backlog.
+- **36 unbound:** 1 has a named contract gap; 35 are catalogued as unsupported. Specify the UI and
+  unavailable states without adding backend capabilities or inferring write authority.
+- Living Context already had other Context/Fabric mapping entries at `/context`. Approving its
+  dedicated reference corrects ownership without adding another destination to the total.

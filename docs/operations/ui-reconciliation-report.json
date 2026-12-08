@@ -15,12 +15,14 @@
     "screensFramedOnly": 22,
     "screensMissing": 2,
     "screensFramedOnlyWithoutSource": 2,
+    "screensWithCandidateImplementation": 2,
     "framesRecorded": 102,
     "framesApplied": 37,
     "destinations": 118,
     "destinationsDesigned": 54,
     "destinationsApplied": 42,
-    "destinationsBacklog": 64
+    "destinationsBacklog": 64,
+    "backlogWithCandidateImplementation": 1
   },
   "screens": [
     {
@@ -241,7 +243,11 @@
         "/context",
         "/memory"
       ],
-      "blocker": "Living Context & Memory needs its own approved reference; the Fabric Store frame belongs to screen 16."
+      "blocker": "Living Context & Memory needs its own approved reference; the Fabric Store frame belongs to screen 16.",
+      "candidateImplementation": {
+        "designId": "3WdyFiHaJahv2FjW5qTh",
+        "route": "/context"
+      }
     },
     {
       "screen": 15,
@@ -320,7 +326,11 @@
       "routes": [
         "/context/continuity"
       ],
-      "blocker": "Continuity & Checkpoints needs its own approved reference; Relationship & Lineage is a subview of screen 16."
+      "blocker": "Continuity & Checkpoints needs its own approved reference; Relationship & Lineage is a subview of screen 16.",
+      "candidateImplementation": {
+        "designId": "gkyc9ddkNZy6pbQ3sdUT",
+        "route": "/context/continuity"
+      }
     },
     {
       "screen": 20,
@@ -1283,6 +1293,62 @@
       ]
     }
   ],
+  "backlogByGroup": {
+    "Admin": {
+      "total": 6,
+      "bound": 2,
+      "unbound": 4,
+      "withCandidateImplementation": 0
+    },
+    "Capabilities": {
+      "total": 9,
+      "bound": 5,
+      "unbound": 4,
+      "withCandidateImplementation": 0
+    },
+    "Configure": {
+      "total": 6,
+      "bound": 6,
+      "unbound": 0,
+      "withCandidateImplementation": 0
+    },
+    "Context": {
+      "total": 5,
+      "bound": 3,
+      "unbound": 2,
+      "withCandidateImplementation": 1
+    },
+    "Developers": {
+      "total": 7,
+      "bound": 2,
+      "unbound": 5,
+      "withCandidateImplementation": 0
+    },
+    "Govern": {
+      "total": 13,
+      "bound": 2,
+      "unbound": 11,
+      "withCandidateImplementation": 0
+    },
+    "Integrate": {
+      "total": 2,
+      "bound": 2,
+      "unbound": 0,
+      "withCandidateImplementation": 0
+    },
+    "Intelligence": {
+      "total": 7,
+      "bound": 3,
+      "unbound": 4,
+      "withCandidateImplementation": 0
+    },
+    "Pipelines": {
+      "total": 9,
+      "bound": 3,
+      "unbound": 6,
+      "withCandidateImplementation": 0
+    }
+  },
   "backlog": [
     {
       "route": "/admin/invoices",
@@ -1450,7 +1516,8 @@
       "label": "Continuity & Checkpoints",
       "group": "Context",
       "module": "memory-business-context",
-      "binding": "bound"
+      "binding": "bound",
+      "candidateImplementation": true
     },
     {
       "route": "/context/inspector",

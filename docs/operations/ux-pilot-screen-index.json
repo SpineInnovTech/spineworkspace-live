@@ -222,6 +222,10 @@
       ],
       "frame": null,
       "designGap": "Living Context & Memory needs its own approved reference; the Fabric Store frame belongs to screen 16.",
+      "reviewCandidate": {
+        "designId": "3WdyFiHaJahv2FjW5qTh",
+        "route": "/context"
+      },
       "scope": null
     },
     {
@@ -304,6 +308,10 @@
       ],
       "frame": null,
       "designGap": "Continuity & Checkpoints needs its own approved reference; Relationship & Lineage is a subview of screen 16.",
+      "reviewCandidate": {
+        "designId": "gkyc9ddkNZy6pbQ3sdUT",
+        "route": "/context/continuity"
+      },
       "scope": null
     },
     {

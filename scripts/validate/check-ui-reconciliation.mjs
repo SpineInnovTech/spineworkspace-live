@@ -188,6 +188,20 @@ for (const screen of screenIndex.screens ?? []) {
     problems.push(`screen ${screen.screen}: outside 1..59`);
   if (!SHELLS.has(screen.shell))
     problems.push(`screen ${screen.screen}: unknown shell ${screen.shell}`);
+  const candidate = screen.reviewCandidate;
+  if (candidate) {
+    const { designId, route } = candidate;
+    if (screen.frame || !/^[A-Za-z0-9-]+$/.test(designId ?? "") || !screen.destinations?.some(
+      (destination) => destination.app === "platform" && destination.route === route
+    )) {
+      problems.push(`screen ${screen.screen}: review candidate must name one Platform destination without an approved frame`);
+    } else {
+      const page = `${PLATFORM_DIR}/app/(shell)${route}/page.tsx`;
+      if (!existsSync(join(ROOT, page)) || !read(page).includes(`data-uxpilot-candidate="${designId}"`)) {
+        problems.push(`screen ${screen.screen}: review candidate ${designId} is not rendered at ${route}`);
+      }
+    }
+  }
   if (!screen.frame) {
     if (typeof screen.designGap !== "string" || !screen.designGap.trim()) {
       problems.push(`screen ${screen.screen}: missing frame needs an explicit design gap`);
@@ -199,6 +213,7 @@ for (const screen of screenIndex.screens ?? []) {
       status: "missing-frame",
       routes: (screen.destinations ?? []).map(({ route }) => route),
       blocker: screen.designGap,
+      ...(candidate ? { candidateImplementation: candidate } : {}),
     });
     continue;
   }
@@ -266,6 +281,17 @@ for (const frame of coverage.frames ?? [])
 const appliedRoutes = new Set(appliedFrames.flatMap((frame) => frame.routes));
 const destinations = matrix.destinations ?? [];
 const backlog = destinations.filter((destination) => !designedRoutes.has(destination.route));
+const candidateRoutes = new Set(screens.flatMap((screen) => screen.candidateImplementation?.route ?? []));
+const backlogByGroup = Object.fromEntries(
+  Object.entries(Object.groupBy(backlog, ({ group }) => group))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([group, rows]) => [group, {
+      total: rows.length,
+      bound: rows.filter(({ binding }) => binding === "bound").length,
+      unbound: rows.filter(({ binding }) => binding !== "bound").length,
+      withCandidateImplementation: rows.filter(({ route }) => candidateRoutes.has(route)).length,
+    }])
+);
 
 for (const screen of byNumber.values()) {
   for (const destination of screen.destinations ?? []) {
@@ -296,6 +322,7 @@ const summary = {
       screen.status !== "applied" && screen.status !== "framed" && screen.status !== "framed-only"
   ).length,
   screensFramedOnlyWithoutSource: screens.filter((screen) => screen.sourceGap).length,
+  screensWithCandidateImplementation: screens.filter((screen) => screen.candidateImplementation).length,
   framesRecorded: (coverage.frames?.length ?? 0) + (coverage.externalFrames?.length ?? 0),
   framesApplied: appliedFrames.length,
   destinations: destinations.length,
@@ -303,6 +330,7 @@ const summary = {
     .length,
   destinationsApplied: destinations.filter((destination) => appliedRoutes.has(destination.route)).length,
   destinationsBacklog: backlog.length,
+  backlogWithCandidateImplementation: backlog.filter(({ route }) => candidateRoutes.has(route)).length,
 };
 const report = {
   version: "ui-reconciliation.v1",
@@ -318,12 +346,14 @@ const report = {
   summary,
   screens,
   appliedFrames,
+  backlogByGroup,
   backlog: backlog.map(({ route, label, group, module, binding }) => ({
     route,
     label,
     group,
     module,
     binding,
+    ...(candidateRoutes.has(route) ? { candidateImplementation: true } : {}),
   })),
 };
 
@@ -338,7 +368,8 @@ if (process.argv.includes("--write")) {
 
 console.log(
   `✓ UI reconciliation valid — ${summary.screens} screens (${summary.screensApplied} applied, ` +
-    `${summary.screensFramedOnly} framed-only, ${summary.screensMissing} missing), ` +
+    `${summary.screensFramedOnly} framed-only, ${summary.screensMissing} awaiting approval; ` +
+    `${summary.screensWithCandidateImplementation} candidate implementations), ` +
     `${summary.framesApplied}/${summary.framesRecorded} frames applied, ` +
     `${summary.destinationsDesigned}/${summary.destinations} destinations designed, ` +
     `${summary.destinationsBacklog} in backlog`

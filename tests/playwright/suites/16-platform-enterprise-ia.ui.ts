@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
+import { BOARD_SCOPE_HEADER } from "../../../apps/platform/lib/board-scope";
 import { openConsoleFixtureSession } from "./helpers/platform-console-session";
 
 const routes = [
+  ["/context", "Living Context & Memory"],
+  ["/context/continuity", "Continuity & Checkpoints"],
   ["/context/bundles", "Context Bundles & Projections"],
   ["/context/files", "Files, Documents & Media"],
   ["/fabric", "Spine Fabric Store Overview"],
@@ -75,4 +78,49 @@ test("capture axe evidence for the authenticated route tranche", async ({
   await testInfo.attach("axe-results.json", { body: json, contentType: "application/json" });
   const failures = evidence.filter(({ violations }) => violations.length > 0);
   expect(failures, "Axe violations on authenticated desktop surfaces").toEqual([]);
+});
+
+test("coverage retry and checkpoint selection are keyboard reachable", async ({ page, baseURL }) => {
+  await openConsoleFixtureSession(page, { baseURL });
+  let coverageReads = 0;
+  await page.route("**/api/v1/console/context", async (route) => {
+    coverageReads++;
+    await route.fulfill({ status: 503, json: { error: "owner_unavailable" } });
+  });
+  await page.goto("/context");
+  const retry = page.getByRole("button", { name: "Retry coverage read" });
+  await expect(retry).toBeEnabled();
+  await retry.focus();
+  const initialReads = coverageReads;
+  await retry.press("Enter");
+  await expect.poll(() => coverageReads).toBeGreaterThan(initialReads);
+  await expect(page.getByRole("link", { name: "Open published memory" })).toHaveAttribute("href", "/memory");
+  await expect(page.getByText("Current domains", { exact: true })).toHaveCount(0);
+
+  const observedAt = "2026-12-08T12:00:00Z";
+  await page.route("**/api/v1/continuity-console", async (route) => {
+    const scope = route.request().headers()[BOARD_SCOPE_HEADER];
+    const [tenantId, workspaceId, principalId] = JSON.parse(decodeURIComponent(scope));
+    await route.fulfill({ json: { scope, data: {
+      version: "continuity-console.v1", scope: { tenantId, workspaceId, principalId },
+      observedAt, truncated: false, runs: [{
+        runId: "run-fixture", workId: "work-fixture", workTitle: "Fixture run for browser proof",
+        currentStage: "reconciliation", status: "in_progress", capabilityId: null, planId: null,
+        executionId: null, receiptId: null, verificationState: "pending_verification",
+        reconciliationState: null, startedAt: observedAt, updatedAt: observedAt, completedAt: null,
+        verifiedAt: null, reconciledAt: null, canonicalRefreshAt: null,
+        stages: [{ stage: "outcome", enteredAt: observedAt, outcome: "recorded" }], stagesTruncated: false,
+      }],
+    } } });
+  });
+  await page.goto("/context/continuity");
+  const run = page.getByRole("button", { name: /Fixture run for browser proof/ });
+  await run.focus();
+  await run.press("Enter");
+  await expect(run).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Persisted stage timeline" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /resume/i })).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Filter your records" }).fill("not a matching run");
+  await expect(page.getByText("No shown records match this filter.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Persisted stage timeline" })).toHaveCount(0);
 });
