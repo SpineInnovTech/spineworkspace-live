@@ -76,8 +76,8 @@ production frame application yet. This report is evidence of state, not a comple
 7. **Three visual appearances remain unreconciled at product level:** enterprise `#0070F2` /
    IBM Plex, founder workspace `#0176D3` / Inter, and UX Pilot indigo `#4F46E5`. Canonical mapping
    is recorded; the product decision is still open (`canonical-design-system.md` §8).
-8. **Page metadata is incomplete.** 79 `apps/platform` pages rely on the root title instead of a
-   page-level title.
+8. **Page metadata is incomplete.** 68 `apps/platform` pages still rely on the root title; the 11
+   primary module pages now carry page-level titles.
 9. **Density and palette drift.** 144 tiny-text utility usages (`9–11px`) and 35 arbitrary hex
    values exist in platform components; frames use 9–10px labels that are not admissible in product.
 

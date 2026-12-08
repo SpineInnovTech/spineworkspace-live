@@ -5,6 +5,10 @@ import { OrganizationInstallations } from "@/components/integration-manager/orga
 import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
+export const metadata = {
+  title: "Integrate — SpineWorkspace Platform",
+};
+
 /**
  * Integration Manager — the customer view over verified provider
  * authorizations and governed connection references.
@@ -51,7 +55,11 @@ export default async function IntegrationManagerPage({
           canConnect={viewer.profile !== "guest"}
         />
         {viewer.profile !== "guest" ? (
-          <OrganizationInstallations key={`organization:${scope}`} scope={scope} canAdminister={viewer.profile === "admin"} />
+          <OrganizationInstallations
+            key={`organization:${scope}`}
+            scope={scope}
+            canAdminister={viewer.profile === "admin"}
+          />
         ) : null}
       </div>
     </ConsolePage>

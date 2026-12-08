@@ -4,6 +4,10 @@ import { ContextPanel } from "@/components/console/context-panel";
 import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
+export const metadata = {
+  title: "Business Context — SpineWorkspace Platform",
+};
+
 export default async function Page() {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;

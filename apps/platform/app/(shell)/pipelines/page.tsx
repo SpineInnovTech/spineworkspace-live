@@ -3,6 +3,10 @@ import { PipelineConsole } from "@/components/pipelines/pipeline-console";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { getViewer } from "@/lib/server/viewer";
 
+export const metadata = {
+  title: "Pipelines — SpineWorkspace Platform",
+};
+
 export const dynamic = "force-dynamic";
 export default async function Page() {
   const viewer = await getViewer();
