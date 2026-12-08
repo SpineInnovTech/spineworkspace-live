@@ -6,5 +6,15 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
-  return <ConsolePage route="/intelligence/routing" description="Configure model routes admitted for this workspace."><IntelligenceConsole mode="routing" canManage={viewer.profile === "admin"} /></ConsolePage>;
+  return (
+    <ConsolePage
+      route="/intelligence/routing"
+      title="Models & Routing"
+      description="Admitted models, primary/fallback rules, budgets and source windows. Admitted is distinct from runnable."
+    >
+      <div data-uxpilot-frame="PLT-AIH-001">
+        <IntelligenceConsole mode="routing" canManage={viewer.profile === "admin"} />
+      </div>
+    </ConsolePage>
+  );
 }

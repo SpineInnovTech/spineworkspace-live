@@ -10,9 +10,16 @@ export default async function MembersPage() {
 
   const members = await readMembers(viewer);
   return (
-    <ConsolePage route="/admin/members" description="Review organization membership roles and pending invitations.">
-      <div className="space-y-4">
-        <Panel title="Member directory" description="Membership states and roles are returned by Tenancy.">
+    <ConsolePage
+      route="/admin/members"
+      title="Members & One Access"
+      description="Deny-wins permission simulation, social/SSO identity providers, active sessions and unit-of-operational-work metering."
+    >
+      <div data-uxpilot-frame="PLT-ORG-002" className="space-y-4">
+        <Panel
+          title="Member directory"
+          description="Membership states and roles are returned by Tenancy."
+        >
           <AccessData state={members}>
             {(records) => (
               <AccessTable
@@ -24,7 +31,18 @@ export default async function MembersPage() {
                     member.name ?? "Unreported",
                     member.email,
                     member.role,
-                    <PlatformBadge key="status" variant={member.status === "active" ? "success" : member.status === "invited" ? "warning" : "neutral"}>{member.status}</PlatformBadge>,
+                    <PlatformBadge
+                      key="status"
+                      variant={
+                        member.status === "active"
+                          ? "success"
+                          : member.status === "invited"
+                            ? "warning"
+                            : "neutral"
+                      }
+                    >
+                      {member.status}
+                    </PlatformBadge>,
                     member.status === "invited" ? formatAccessTime(member.expiresAt) : "—",
                   ],
                 }))}
@@ -33,7 +51,8 @@ export default async function MembersPage() {
           </AccessData>
         </Panel>
         <Banner title="Invitations and role changes">
-          The directory shows existing invitations. Creating an invitation from the console requires a sign-in and acceptance path for new members.
+          The directory shows existing invitations. Creating an invitation from the console requires
+          a sign-in and acceptance path for new members.
         </Banner>
       </div>
     </ConsolePage>

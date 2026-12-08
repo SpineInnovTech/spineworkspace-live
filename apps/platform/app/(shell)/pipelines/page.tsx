@@ -7,7 +7,15 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
-  return <ConsolePage route="/pipelines" description="Observe admitted data as it passes through normalization.">
-    <PipelineConsole mode="overview" canManage={viewer.profile === "admin"} />
-  </ConsolePage>;
+  return (
+    <ConsolePage
+      route="/pipelines"
+      title="Pipelines & Event Backbone"
+      description="Continuous ingestion, normalization, living-knowledge refresh, and durable queue/DLQ replay with evidence per stage."
+    >
+      <div data-uxpilot-frame="PLT-CTX-003">
+        <PipelineConsole mode="overview" canManage={viewer.profile === "admin"} />
+      </div>
+    </ConsolePage>
+  );
 }

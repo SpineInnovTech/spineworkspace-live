@@ -10,8 +10,15 @@ export const metadata = {
  */
 export default function Page() {
   return (
-    <ConsolePage route="/settings/support" linkCurrent>
-      <ModuleUnbound route="/settings/support" />
+    <ConsolePage
+      route="/settings/support"
+      title="Settings & Help"
+      description="Platform profile, preferences, notifications and support, separate from Agentic Home preferences and never widening access."
+      linkCurrent
+    >
+      <div data-uxpilot-frame="PLT-ORG-005">
+        <ModuleUnbound route="/settings/support" />
+      </div>
     </ConsolePage>
   );
 }

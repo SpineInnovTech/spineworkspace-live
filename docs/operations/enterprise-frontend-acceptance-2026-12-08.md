@@ -7,7 +7,7 @@ Human Workbench and AI Workbench were not modified; their frames remain document
 
 **Not enterprise-complete.** The frontend is structurally coherent and honestly wired, but it is
 still `preview` by the definition in `docs/design/enterprise-frontend-standard.md` §6: 63 of 112
-Console destinations remain in the design backlog and 41 of the 59 programme screens have no
+Console destinations remain in the design backlog and 32 of the 59 programme screens have no
 production frame application yet. This report is evidence of state, not a completion claim.
 
 ## 2. What was verified this cycle
@@ -15,8 +15,8 @@ production frame application yet. This report is evidence of state, not a comple
 | Check                                          | Result                                                                                                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | UX Pilot master page (MCP)                     | 123 designs; 59/59 programme screens have an approved frame; 2 legacy frames re-read live (`Memory Stores`, `Usage and Health`) |
-| Screen ↔ frame ↔ route ↔ marker reconciliation | `check:ui-reconciliation` — 59 screens, 18 applied, 39 framed-only, 0 missing; source gaps 2                                    |
-| Design coverage                                | `check:design-coverage` — 79 scoped + 23 external frames; 19 applied in code; 49/112 destinations designed; 63 backlog          |
+| Screen ↔ frame ↔ route ↔ marker reconciliation | `check:ui-reconciliation` — 59 screens, 25 applied, 32 framed-only, 0 missing; source gaps 2                                    |
+| Design coverage                                | `check:design-coverage` — 79 scoped + 23 external frames; 26 applied in code; 49/112 destinations designed; 63 backlog          |
 | Internal links                                 | `check:internal-links` — 205 links resolve across platform, marketing, admin, agentic-home, spine-fabric, docs                  |
 | Screen registry                                | `check:screen-registry` — OK, 1159 screens                                                                                      |
 | Platform tests                                 | 178 files, 1058 tests passed                                                                                                    |
@@ -28,6 +28,11 @@ production frame application yet. This report is evidence of state, not a comple
 
 - Developer tranche adopted in production React: `PLT-DEV-002` API Keys & Service Principals,
   `PLT-DEV-003` Webhooks & Deliveries, `PLT-DEV-004` Request Logs & Usage (logs + usage routes).
+- Agentic/Pipelines/Organization tranche adopted: `PLT-CTX-003` Pipelines & Event Backbone,
+  `PLT-AIH-001` Models & Routing (models + routing), `PLT-AIH-002` Playground & Evaluations,
+  `PLT-ORG-002` Members & One Access, `PLT-ORG-003` One Auth & Security, `PLT-ORG-004` Billing,
+  Metering & Quotas (billing + entitlements + quotas), `PLT-ORG-005` Settings & Help
+  (preferences + support, honest unbound states kept).
 - Canonical design-system decision recorded in `docs/design/canonical-design-system.md`.
 - Machine-readable reconciliation report: `docs/operations/ui-reconciliation-report.json` and its
   gate `scripts/validate/check-ui-reconciliation.mjs`.
@@ -39,11 +44,12 @@ production frame application yet. This report is evidence of state, not a comple
 
 ### P1 — blocks enterprise sign-off
 
-1. **Coverage is partial.** 18/59 programme screens applied; 39 framed-only. 63/112 Console
+1. **Coverage is partial.** 25/59 programme screens applied; 32 framed-only. 63/112 Console
    destinations remain design backlog (`docs/operations/platform-design-backlog.json`).
-2. **`PLT-DEV-001` mapping conflict.** The programme maps Screen 32 "API Playground" to
-   `/developers` (currently the API reference hub) while `/developers/playground` is the real
-   playground (Screen 24, `PLT-AIH-002`). Not applied to avoid mislabeling; needs an IA decision.
+2. **Two programme mapping conflicts.** `PLT-DEV-001` maps Screen 32 "API Playground" to
+   `/developers` (the API reference hub) while `/developers/playground` is the real playground
+   (Screen 24, now `PLT-AIH-002`); `PLT-AIH-003` maps "Prompts & Tools" to `/agents/registry`,
+   which is the agent registry, not prompts. Both remain unapplied rather than mislabeled.
 3. **Two frames have no local source.** `Memory Stores` (`KhfWWAUxoMteAZSZ4iRA`) and
    `Usage and Health` (`7cKTnejXy0WQwGQybdk2`) exist and are completed in UX Pilot, but no exported
    HTML is stored in the repository. Marked `sourceGap` in the reconciliation report.
@@ -101,7 +107,7 @@ pnpm exec playwright test --config tests/playwright/platform-console.config.ts t
 ## 7. Next cycle (ordered)
 
 1. Resolve `PLT-DEV-001` destination and the three visual decisions.
-2. Apply the remaining 39 framed-only screens in tranches, starting with Context/Fabric and
+2. Apply the remaining 32 framed-only screens in tranches, starting with Context/Fabric and
    Pipelines; keep the marker + state discipline.
 3. Export the two UX Pilot-only sources and remove the source gaps.
 4. Run suite 15 to capture rendered screenshots; diff each against its approved frame.

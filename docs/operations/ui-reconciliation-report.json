@@ -11,15 +11,15 @@
   "note": "A screen is applied only when data-uxpilot-frame exists in production code. UX Pilot frame status, typechecks and backend bindings are not completion proof.",
   "summary": {
     "screens": 59,
-    "screensApplied": 18,
-    "screensFramedOnly": 39,
+    "screensApplied": 25,
+    "screensFramedOnly": 32,
     "screensMissing": 0,
     "screensFramedOnlyWithoutSource": 2,
     "framesRecorded": 102,
-    "framesApplied": 19,
+    "framesApplied": 26,
     "destinations": 112,
     "destinationsDesigned": 49,
-    "destinationsApplied": 21,
+    "destinationsApplied": 33,
     "destinationsBacklog": 63
   },
   "screens": [
@@ -322,9 +322,9 @@
       "routes": [
         "/pipelines"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-CTX-003"
     },
     {
       "screen": 21,
@@ -369,9 +369,9 @@
         "/intelligence/models",
         "/intelligence/routing"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-AIH-001"
     },
     {
       "screen": 24,
@@ -384,9 +384,9 @@
       "routes": [
         "/developers/playground"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-AIH-002"
     },
     {
       "screen": 25,
@@ -585,9 +585,9 @@
         "/admin/members",
         "/account"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-ORG-002"
     },
     {
       "screen": 38,
@@ -601,9 +601,9 @@
         "/admin/security",
         "/account"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-ORG-003"
     },
     {
       "screen": 39,
@@ -618,9 +618,9 @@
         "/admin/entitlements",
         "/admin/quotas"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-ORG-004"
     },
     {
       "screen": 40,
@@ -634,9 +634,9 @@
         "/settings/preferences",
         "/settings/support"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-ORG-005"
     },
     {
       "screen": 41,
@@ -1078,6 +1078,68 @@
       "routes": [
         "/developers/logs",
         "/developers/usage"
+      ]
+    },
+    {
+      "frame": "DAqaoNVKJeb2jtS6IJNy",
+      "markerValue": "PLT-CTX-003",
+      "surface": "apps/platform Pipelines & Event Backbone",
+      "routes": [
+        "/pipelines"
+      ]
+    },
+    {
+      "frame": "zIUAzbcUZoaye3rmzxJe",
+      "markerValue": "PLT-AIH-001",
+      "surface": "apps/platform Models & Routing",
+      "routes": [
+        "/intelligence/models",
+        "/intelligence/routing"
+      ]
+    },
+    {
+      "frame": "y8ELpiF9CIJAPe2Uummp",
+      "markerValue": "PLT-AIH-002",
+      "surface": "apps/platform Playground & Evaluations",
+      "routes": [
+        "/developers/playground"
+      ]
+    },
+    {
+      "frame": "RcLXBwX5FGNxQCMwGHBR",
+      "markerValue": "PLT-ORG-002",
+      "surface": "apps/platform Members & One Access",
+      "routes": [
+        "/admin/members",
+        "/account"
+      ]
+    },
+    {
+      "frame": "V7WMlv2SFraXPNoS5LNE",
+      "markerValue": "PLT-ORG-003",
+      "surface": "apps/platform One Auth & Security",
+      "routes": [
+        "/admin/security",
+        "/account"
+      ]
+    },
+    {
+      "frame": "vfMwif34D00yrODnXNKp",
+      "markerValue": "PLT-ORG-004",
+      "surface": "apps/platform Billing, Metering & Quotas",
+      "routes": [
+        "/admin/billing",
+        "/admin/entitlements",
+        "/admin/quotas"
+      ]
+    },
+    {
+      "frame": "bWtvzvelEQjeSN1B8iqU",
+      "markerValue": "PLT-ORG-005",
+      "surface": "apps/platform Settings & Help",
+      "routes": [
+        "/settings/preferences",
+        "/settings/support"
       ]
     }
   ],
