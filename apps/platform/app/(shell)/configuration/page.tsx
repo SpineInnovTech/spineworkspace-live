@@ -17,12 +17,15 @@ export default async function ConfigurationPage() {
   return (
     <ConsolePage
       route="/configuration"
-      description="Draft and compare saved workspace documents, review validation, and inspect runtime readback."
+      title="Configuration Manager"
+      description="Manage environment drafts and promotions under Plan Freeze and approval controls."
     >
-      <ConfigurationBoard
-        key={JSON.stringify([userId, tenantId, workspaceId])}
-        scope={{ userId, tenantId, workspaceId, permissions }}
-      />
+      <div data-uxpilot-frame="PLT-CFG-001">
+        <ConfigurationBoard
+          key={JSON.stringify([userId, tenantId, workspaceId])}
+          scope={{ userId, tenantId, workspaceId, permissions }}
+        />
+      </div>
     </ConsolePage>
   );
 }

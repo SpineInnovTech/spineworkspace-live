@@ -36,7 +36,7 @@ export function PlatformHomeScreen({
   }, []);
 
   return (
-    <div className="flex min-h-full flex-col xl:flex-row">
+    <div data-uxpilot-frame="PLT-HOME-001" className="flex min-h-full flex-col xl:flex-row">
       <div className="min-w-0 flex-1 space-y-5 p-4 md:p-6 lg:p-8">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-2">
@@ -45,12 +45,16 @@ export function PlatformHomeScreen({
               {PLATFORM_HOME_IDS.page}
             </p>
             <h1 className="text-pretty text-2xl font-semibold tracking-tight text-foreground md:text-[26px]">
-              {greeting}, {userLabel}
+              Overview
             </h1>
             <p className="max-w-xl text-sm leading-6 text-muted-foreground">
-              Context you own. AI you rent. Approval in between.
+              Workspace health, governed activity, and what needs your attention.
             </p>
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <span>
+                {greeting}, {userLabel}
+              </span>
+              <span aria-hidden>·</span>
               <span className="font-medium text-foreground">{tenantLabel}</span>
               <PlatformBadge tone={environment === "production" ? "primary" : "info"}>
                 {environment === "production" ? "PROD" : "DEV"}

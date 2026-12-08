@@ -12,8 +12,14 @@ export default async function Page() {
   if (!viewer) return <SessionRecovery />;
   const workspaces = await readWorkspaces(viewer);
   return (
-    <ConsolePage route="/admin/workspaces" description="Workspaces returned by Tenancy for this organization." binding="bound">
-      <Panel title="Workspaces" description="Tenancy owns workspace records; this view does not create, rename or delete one.">
+    <ConsolePage
+      route="/admin/workspaces"
+      title="Organization & Workspaces"
+      description="Organization & Workspaces — workspaces returned by Tenancy for this organization."
+      binding="bound"
+    >
+      <div data-uxpilot-frame="PLT-ORG-001">
+        <Panel title="Workspaces" description="Tenancy owns workspace records; this view does not create, rename or delete one.">
         <AccessData state={workspaces}>
           {(records) => (
             <AccessTable
@@ -31,6 +37,7 @@ export default async function Page() {
           )}
         </AccessData>
       </Panel>
+      </div>
     </ConsolePage>
   );
 }

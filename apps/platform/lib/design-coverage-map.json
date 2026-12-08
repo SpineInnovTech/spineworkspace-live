@@ -50,6 +50,42 @@
       "surface": "apps/platform frame application",
       "marker": "data-uxpilot-frame",
       "note": "Header hierarchy applied; asset types and lifecycle states remain those the Gateway and provisioned catalog report."
+    },
+    {
+      "frame": "PLT-HOME-001",
+      "surface": "apps/platform Overview",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame (Overview; workspace health, governed activity, attention); KPI strip, live board and inspector keep their Gateway-backed values and honest states."
+    },
+    {
+      "frame": "PLT-ORG-001",
+      "surface": "apps/platform Organization & Workspaces",
+      "marker": "data-uxpilot-frame",
+      "note": "Title, description and the 'Discovery is not authorization' notice follow the frame; organization and workspace records remain the Tenancy reads."
+    },
+    {
+      "frame": "PLT-CFG-001",
+      "surface": "apps/platform Configuration Manager",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; the configuration board keeps its real drafts, drift and promotion states."
+    },
+    {
+      "frame": "PLT-RTE-001",
+      "surface": "apps/platform Integration Routes & Mapping",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; the routes panel keeps its published bindings and readback states."
+    },
+    {
+      "frame": "PLT-CAP-001",
+      "surface": "apps/platform Capability Fabric & MCP Pool",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; the tenant registry keeps its real servers, bindings and manage actions."
+    },
+    {
+      "frame": "PLT-ACT-001",
+      "surface": "apps/platform Activation Manager",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; runtime and personal activation keep their evidence timeline and resumable steps."
     }
   ],
   "frames": [

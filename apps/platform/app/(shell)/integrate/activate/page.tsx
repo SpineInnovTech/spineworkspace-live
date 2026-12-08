@@ -19,27 +19,30 @@ export default async function ActivationHubPage({
   return (
     <ConsolePage
       route="/integrate/activate"
-      description="Start or resume a workspace activation run and inspect the evidence from each step."
+      title="Activation Manager"
+      description="Track and resume provider activation from authorization to live Spine sync."
       actions={
         <Button asChild variant="link" className="h-auto px-0">
           <Link href="/readiness">Workspace readiness</Link>
         </Button>
       }
     >
-      <RuntimeActivation
-        key={JSON.stringify([scope, initialSource])}
-        scope={scope}
-        workspaceId={viewer.workspaceId}
-        runId={typeof run === "string" ? run : undefined}
-        canManage={viewer.profile === "admin"}
-        initialSource={initialSource}
-      />
-      <PersonalActivation
-        key={`personal:${scope}`}
-        scope={scope}
-        initialWorkId={typeof workId === "string" ? workId : undefined}
-        initialGrantId={typeof grantId === "string" ? grantId : undefined}
-      />
+      <div data-uxpilot-frame="PLT-ACT-001" className="space-y-6">
+        <RuntimeActivation
+          key={JSON.stringify([scope, initialSource])}
+          scope={scope}
+          workspaceId={viewer.workspaceId}
+          runId={typeof run === "string" ? run : undefined}
+          canManage={viewer.profile === "admin"}
+          initialSource={initialSource}
+        />
+        <PersonalActivation
+          key={`personal:${scope}`}
+          scope={scope}
+          initialWorkId={typeof workId === "string" ? workId : undefined}
+          initialGrantId={typeof grantId === "string" ? grantId : undefined}
+        />
+      </div>
     </ConsolePage>
   );
 }

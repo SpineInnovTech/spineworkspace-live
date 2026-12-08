@@ -1,5 +1,5 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
-import { InspectorField, InspectorFields, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
+import { Banner, InspectorField, InspectorFields, Panel, PlatformBadge } from "@spineworkspace/design-system/primitives";
 import { AccessData, AccessTable } from "@/components/access/access-data";
 import { getAdministrationViewer, readIdentity, readWorkspaces } from "@/components/access/owner-api";
 import { ConsolePage } from "@/components/console/module-page";
@@ -10,8 +10,16 @@ export default async function OrganizationsPage() {
 
   const [identity, workspaces] = await Promise.all([readIdentity(viewer), readWorkspaces(viewer)]);
   return (
-    <ConsolePage route="/admin/organizations" description="Inspect the current organization and its workspace directory.">
-      <div className="space-y-4">
+    <ConsolePage
+      route="/admin/organizations"
+      title="Organization & Workspaces"
+      description="Organization & Workspaces — inspect the current organization and its workspace directory."
+    >
+      <div data-uxpilot-frame="PLT-ORG-001" className="space-y-4">
+        <Banner variant="info" title="Discovery is not authorization">
+          Listed connectors and workspaces do not grant access. One Access roles determine who can use
+          each resource.
+        </Banner>
         <Panel title="Current organization">
           <AccessData state={identity}>
             {(data) => (
