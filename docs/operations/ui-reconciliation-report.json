@@ -11,15 +11,15 @@
   "note": "A screen is applied only when data-uxpilot-frame exists in production code. UX Pilot frame status, typechecks and backend bindings are not completion proof.",
   "summary": {
     "screens": 59,
-    "screensApplied": 29,
-    "screensFramedOnly": 28,
+    "screensApplied": 34,
+    "screensFramedOnly": 23,
     "screensMissing": 0,
     "screensFramedOnlyWithoutSource": 2,
     "framesRecorded": 102,
-    "framesApplied": 30,
+    "framesApplied": 35,
     "destinations": 112,
     "destinationsDesigned": 49,
-    "destinationsApplied": 37,
+    "destinationsApplied": 42,
     "destinationsBacklog": 63
   },
   "screens": [
@@ -262,9 +262,9 @@
         "/context",
         "/context/graph"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-SFS-004"
     },
     {
       "screen": 17,
@@ -460,9 +460,9 @@
       "routes": [
         "/govern/executions"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-GOV-003"
     },
     {
       "screen": 30,
@@ -679,9 +679,9 @@
       "routes": [
         "/operations/services"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-SVC-001"
     },
     {
       "screen": 44,
@@ -739,9 +739,9 @@
       "routes": [
         "/usage"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-ANL-001"
     },
     {
       "screen": 48,
@@ -755,9 +755,9 @@
         "/admin/costs",
         "/admin/quotas"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-USE-001"
     },
     {
       "screen": 49,
@@ -1172,6 +1172,47 @@
       "surface": "apps/platform Feature Flags & Experiments",
       "routes": [
         "/settings/feature-flags"
+      ]
+    },
+    {
+      "frame": "CL0ulDABfwtG0pudXXEt",
+      "markerValue": "PLT-GOV-003",
+      "surface": "apps/platform Hermes Executions & Readback",
+      "routes": [
+        "/govern/executions"
+      ]
+    },
+    {
+      "frame": "AssscIuBNUncuwkWdoBP",
+      "markerValue": "PLT-SVC-001",
+      "surface": "apps/platform Service Management — Registry",
+      "routes": [
+        "/operations/services"
+      ]
+    },
+    {
+      "frame": "O0rcf6MAaFwKkhzQiQcE",
+      "markerValue": "PLT-ANL-001",
+      "surface": "apps/platform Platform Analytics",
+      "routes": [
+        "/usage"
+      ]
+    },
+    {
+      "frame": "BosMBqWAWh8vcdQpBuVs",
+      "markerValue": "PLT-USE-001",
+      "surface": "apps/platform Tenant Usage & Metering Detail",
+      "routes": [
+        "/admin/costs",
+        "/admin/quotas"
+      ]
+    },
+    {
+      "frame": "PLT-SFS-004",
+      "markerValue": "PLT-SFS-004",
+      "surface": "apps/platform Canonical Entity Explorer",
+      "routes": [
+        "/context/graph"
       ]
     }
   ],

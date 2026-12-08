@@ -12,19 +12,21 @@ export default async function UsagePage() {
   return (
     <ConsolePage
       route="/usage"
-      title="Usage"
-      description="Metered usage reported by the billing service."
+      title="Platform Analytics"
+      description="Visitors, activated tenants and active workspaces with usage and cost trends; every card names its window, source and cohort."
     >
-      <BoardSurfaceView
-        framed
-        surfaceId="usage"
-        title="Usage"
-        description="Metered usage reported by the billing service."
-        drilldowns={[
-          { href: "/admin/billing", label: "Billing" },
-          { href: "/health", label: "Health" },
-        ]}
-      />
+      <div data-uxpilot-frame="PLT-ANL-001">
+        <BoardSurfaceView
+          framed
+          surfaceId="usage"
+          title="Usage"
+          description="Metered usage reported by the billing service."
+          drilldowns={[
+            { href: "/admin/billing", label: "Billing" },
+            { href: "/health", label: "Health" },
+          ]}
+        />
+      </div>
     </ConsolePage>
   );
 }

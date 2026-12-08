@@ -198,6 +198,40 @@
       "marker": "data-uxpilot-frame",
       "markerValue": "PLT-FLG-001",
       "note": "Frame title and description; feature flags remain an honest unbound state until the contract is bound."
+    },
+    {
+      "frame": "CL0ulDABfwtG0pudXXEt",
+      "surface": "apps/platform Hermes Executions & Readback",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-003",
+      "note": "The executions view carries its own frame title and description inside the Activity & Readiness shell; mismatch or pending readback stays unresolved."
+    },
+    {
+      "frame": "AssscIuBNUncuwkWdoBP",
+      "surface": "apps/platform Service Management \u2014 Registry",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-SVC-001",
+      "note": "Frame title and description over the generated service inventory; declared vs observed stays separate and missing reads name their reason."
+    },
+    {
+      "frame": "O0rcf6MAaFwKkhzQiQcE",
+      "surface": "apps/platform Platform Analytics",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-ANL-001",
+      "note": "Frame title and description over the real usage board; every metric keeps its window and source."
+    },
+    {
+      "frame": "BosMBqWAWh8vcdQpBuVs",
+      "surface": "apps/platform Tenant Usage & Metering Detail",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-USE-001",
+      "note": "Frame title and description over Billing's recorded usage; totals remain recorded events, not invoices."
+    },
+    {
+      "frame": "PLT-SFS-004",
+      "surface": "apps/platform Canonical Entity Explorer",
+      "marker": "data-uxpilot-frame",
+      "note": "Frame title applied to /context/graph; the entity graph keeps its admitted-record evidence."
     }
   ],
   "frames": [

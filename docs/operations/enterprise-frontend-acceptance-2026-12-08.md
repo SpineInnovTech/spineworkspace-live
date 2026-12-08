@@ -7,7 +7,7 @@ Human Workbench and AI Workbench were not modified; their frames remain document
 
 **Not enterprise-complete.** The frontend is structurally coherent and honestly wired, but it is
 still `preview` by the definition in `docs/design/enterprise-frontend-standard.md` §6: 63 of 112
-Console destinations remain in the design backlog and 32 of the 59 programme screens have no
+Console destinations remain in the design backlog and 23 of the 59 programme screens have no
 production frame application yet. This report is evidence of state, not a completion claim.
 
 ## 2. What was verified this cycle
@@ -15,8 +15,8 @@ production frame application yet. This report is evidence of state, not a comple
 | Check                                          | Result                                                                                                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | UX Pilot master page (MCP)                     | 123 designs; 59/59 programme screens have an approved frame; 2 legacy frames re-read live (`Memory Stores`, `Usage and Health`) |
-| Screen ↔ frame ↔ route ↔ marker reconciliation | `check:ui-reconciliation` — 59 screens, 25 applied, 32 framed-only, 0 missing; source gaps 2                                    |
-| Design coverage                                | `check:design-coverage` — 79 scoped + 23 external frames; 26 applied in code; 49/112 destinations designed; 63 backlog          |
+| Screen ↔ frame ↔ route ↔ marker reconciliation | `check:ui-reconciliation` — 59 screens, 34 applied, 23 framed-only, 0 missing; source gaps 2                                    |
+| Design coverage                                | `check:design-coverage` — 79 scoped + 23 external frames; 35 applied in code; 49/112 destinations designed; 63 backlog          |
 | Internal links                                 | `check:internal-links` — 205 links resolve across platform, marketing, admin, agentic-home, spine-fabric, docs                  |
 | Screen registry                                | `check:screen-registry` — OK, 1159 screens                                                                                      |
 | Platform tests                                 | 178 files, 1058 tests passed                                                                                                    |
@@ -33,6 +33,10 @@ production frame application yet. This report is evidence of state, not a comple
   `PLT-ORG-002` Members & One Access, `PLT-ORG-003` One Auth & Security, `PLT-ORG-004` Billing,
   Metering & Quotas (billing + entitlements + quotas), `PLT-ORG-005` Settings & Help
   (preferences + support, honest unbound states kept).
+- Operations/Governance/Analytics tranche adopted: `PLT-GOV-003` Hermes Executions & Readback
+  (own frame inside the Activity shell), `PLT-SVC-001` Service Management — Registry,
+  `PLT-ANL-001` Platform Analytics, `PLT-USE-001` Tenant Usage & Metering Detail and
+  `PLT-SFS-004` Canonical Entity Explorer.
 - Canonical design-system decision recorded in `docs/design/canonical-design-system.md`.
 - Machine-readable reconciliation report: `docs/operations/ui-reconciliation-report.json` and its
   gate `scripts/validate/check-ui-reconciliation.mjs`.
@@ -44,7 +48,7 @@ production frame application yet. This report is evidence of state, not a comple
 
 ### P1 — blocks enterprise sign-off
 
-1. **Coverage is partial.** 25/59 programme screens applied; 32 framed-only. 63/112 Console
+1. **Coverage is partial.** 34/59 programme screens applied; 23 framed-only. 63/112 Console
    destinations remain design backlog (`docs/operations/platform-design-backlog.json`).
 2. **Two programme mapping conflicts.** `PLT-DEV-001` maps Screen 32 "API Playground" to
    `/developers` (the API reference hub) while `/developers/playground` is the real playground
@@ -107,7 +111,7 @@ pnpm exec playwright test --config tests/playwright/platform-console.config.ts t
 ## 7. Next cycle (ordered)
 
 1. Resolve `PLT-DEV-001` destination and the three visual decisions.
-2. Apply the remaining 32 framed-only screens in tranches, starting with Context/Fabric and
+2. Apply the remaining 23 framed-only screens in tranches, starting with Context/Fabric and
    Pipelines; keep the marker + state discipline.
 3. Export the two UX Pilot-only sources and remove the source gaps.
 4. Run suite 15 to capture rendered screenshots; diff each against its approved frame.

@@ -1384,12 +1384,13 @@ const SUPPORTING_NAV_GROUP: NavGroup = {
   destinations: [
     {
       id: "usage",
-      label: "Usage",
+      label: "Platform Analytics",
       route: "/usage",
       roles: ADMIN,
       surface: "platform-administration",
       module: "governance-operations",
-      description: "Metered usage reported by the billing service.",
+      description:
+        "Visitors, activated tenants and active workspaces with usage and cost trends; every card names its window, source and cohort.",
       binding: "bound",
     },
     {
