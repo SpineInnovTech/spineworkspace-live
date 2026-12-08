@@ -170,6 +170,34 @@
       "marker": "data-uxpilot-frame",
       "markerValue": "PLT-ORG-005",
       "note": "Title and description follow the frame on preferences and support; both remain honest unbound states until the contract is bound."
+    },
+    {
+      "frame": "1Y0IB8YQcwcv2RyCMIfb",
+      "surface": "apps/platform Approvals & Execution Control",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-001",
+      "note": "Frame title and description over the real approval queue; plans stay immutable and readback independent."
+    },
+    {
+      "frame": "s1K05PwTAvxC80uDagIX",
+      "surface": "apps/platform Secrets & Bindings Health",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "OPS-SEC-001",
+      "note": "Frame title and description; metadata-only binding health remains an honest unbound state until the contract is bound."
+    },
+    {
+      "frame": "68NtLTbiiQUaUsGl0BBr",
+      "surface": "apps/platform Incidents & Change Management",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "OPS-INC-001",
+      "note": "Frame title and description; incidents remain an honest unbound state until the contract is bound."
+    },
+    {
+      "frame": "c6V1X8URB1EPQbLaShJA",
+      "surface": "apps/platform Feature Flags & Experiments",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-FLG-001",
+      "note": "Frame title and description; feature flags remain an honest unbound state until the contract is bound."
     }
   ],
   "frames": [

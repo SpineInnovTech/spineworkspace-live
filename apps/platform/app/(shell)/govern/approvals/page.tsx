@@ -19,7 +19,8 @@ export default async function ApprovalsPage() {
   return (
     <ConsolePage
       route="/govern/approvals"
-      description={`See the Govern plans in this workspace that require approval and have no recorded dispatch. Screen ${GOVERN_APPROVAL_INBOX_IDS.screen} · page ${GOVERN_APPROVAL_INBOX_IDS.page}.`}
+      title="Approvals & Execution Control"
+      description="Human approvals over immutable execution plans, independent Hermes provider readback, and tamper-evident Fortress audit trails."
       actions={
         <>
           <Button asChild variant="link" className="h-auto px-0">
@@ -28,7 +29,7 @@ export default async function ApprovalsPage() {
         </>
       }
     >
-      <div className="space-y-4">
+      <div data-uxpilot-frame="PLT-GOV-001" className="space-y-4">
         <ApprovalQueuePanel
           queue={queue}
           reviewHref={(planId) => `/govern/approvals/${encodeURIComponent(planId)}`}

@@ -11,15 +11,15 @@
   "note": "A screen is applied only when data-uxpilot-frame exists in production code. UX Pilot frame status, typechecks and backend bindings are not completion proof.",
   "summary": {
     "screens": 59,
-    "screensApplied": 25,
-    "screensFramedOnly": 32,
+    "screensApplied": 29,
+    "screensFramedOnly": 28,
     "screensMissing": 0,
     "screensFramedOnlyWithoutSource": 2,
     "framesRecorded": 102,
-    "framesApplied": 26,
+    "framesApplied": 30,
     "destinations": 112,
     "destinationsDesigned": 49,
-    "destinationsApplied": 33,
+    "destinationsApplied": 37,
     "destinationsBacklog": 63
   },
   "screens": [
@@ -429,9 +429,9 @@
       "routes": [
         "/govern/approvals"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-GOV-001"
     },
     {
       "screen": 28,
@@ -771,9 +771,9 @@
         "/admin",
         "/operations/bindings"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "OPS-SEC-001"
     },
     {
       "screen": 50,
@@ -787,9 +787,9 @@
         "/admin",
         "/operations/incidents"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "OPS-INC-001"
     },
     {
       "screen": 51,
@@ -844,9 +844,9 @@
       "routes": [
         "/settings/feature-flags"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "PLT-FLG-001"
     },
     {
       "screen": 55,
@@ -1140,6 +1140,38 @@
       "routes": [
         "/settings/preferences",
         "/settings/support"
+      ]
+    },
+    {
+      "frame": "1Y0IB8YQcwcv2RyCMIfb",
+      "markerValue": "PLT-GOV-001",
+      "surface": "apps/platform Approvals & Execution Control",
+      "routes": [
+        "/govern/approvals"
+      ]
+    },
+    {
+      "frame": "s1K05PwTAvxC80uDagIX",
+      "markerValue": "OPS-SEC-001",
+      "surface": "apps/platform Secrets & Bindings Health",
+      "routes": [
+        "/operations/bindings"
+      ]
+    },
+    {
+      "frame": "68NtLTbiiQUaUsGl0BBr",
+      "markerValue": "OPS-INC-001",
+      "surface": "apps/platform Incidents & Change Management",
+      "routes": [
+        "/operations/incidents"
+      ]
+    },
+    {
+      "frame": "c6V1X8URB1EPQbLaShJA",
+      "markerValue": "PLT-FLG-001",
+      "surface": "apps/platform Feature Flags & Experiments",
+      "routes": [
+        "/settings/feature-flags"
       ]
     }
   ],

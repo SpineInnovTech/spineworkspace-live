@@ -10,8 +10,15 @@ export const metadata = {
  */
 export default function Page() {
   return (
-    <ConsolePage route="/operations/bindings" linkCurrent>
-      <ModuleUnbound route="/operations/bindings" />
+    <ConsolePage
+      route="/operations/bindings"
+      title="Secrets & Bindings Health"
+      description="Metadata-only binding health: declared references, verified bindings and missing checks. Never secret values."
+      linkCurrent
+    >
+      <div data-uxpilot-frame="OPS-SEC-001">
+        <ModuleUnbound route="/operations/bindings" />
+      </div>
     </ConsolePage>
   );
 }

@@ -10,8 +10,15 @@ export const metadata = {
  */
 export default function Page() {
   return (
-    <ConsolePage route="/settings/feature-flags" linkCurrent>
-      <ModuleUnbound route="/settings/feature-flags" />
+    <ConsolePage
+      route="/settings/feature-flags"
+      title="Feature Flags & Experiments"
+      description="Configured targeting and observed rollout by environment; every metric names its window and source, and changes stay governed."
+      linkCurrent
+    >
+      <div data-uxpilot-frame="PLT-FLG-001">
+        <ModuleUnbound route="/settings/feature-flags" />
+      </div>
     </ConsolePage>
   );
 }

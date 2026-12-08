@@ -10,8 +10,15 @@ export const metadata = {
  */
 export default function Page() {
   return (
-    <ConsolePage route="/operations/incidents" linkCurrent>
-      <ModuleUnbound route="/operations/incidents" />
+    <ConsolePage
+      route="/operations/incidents"
+      title="Incidents & Change Management"
+      description="Severity, affected estate and last observation; correlation aligns incidents with changes without claiming cause."
+      linkCurrent
+    >
+      <div data-uxpilot-frame="OPS-INC-001">
+        <ModuleUnbound route="/operations/incidents" />
+      </div>
     </ConsolePage>
   );
 }
