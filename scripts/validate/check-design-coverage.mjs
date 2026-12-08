@@ -17,6 +17,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MAP_PATH = "apps/platform/lib/design-coverage-map.json";
 const MATRIX_PATH = "docs/operations/platform-acceptance-matrix.json";
 const BACKLOG_PATH = "docs/operations/platform-design-backlog.json";
+const SCREEN_INDEX_PATH = "docs/operations/ux-pilot-screen-index.json";
 const MARKETING_APP_DIR = "apps/marketing/app";
 
 const map = JSON.parse(readFileSync(join(ROOT, MAP_PATH), "utf8"));
@@ -52,7 +53,8 @@ function marketingRoutes(dir) {
 
 const consoleRoutes = new Set(matrix.destinations.map((entry) => entry.route));
 const marketing = marketingRoutes(join(ROOT, MARKETING_APP_DIR));
-const extraPlatformRoutes = new Set(["/login", "/onboarding"]);
+const extraPlatformRoutes = new Set(["/login", "/onboarding", "/usage"]);
+const screenIndex = JSON.parse(readFileSync(join(ROOT, SCREEN_INDEX_PATH), "utf8"));
 
 const frames = map.frames ?? [];
 const external = map.externalFrames ?? [];
@@ -96,6 +98,31 @@ for (const entry of applied) {
     .filter((file) => readFileSync(file, "utf8").includes(`data-uxpilot-frame="${entry.frame}"`));
   if (matches.length === 0) problems.push(`${entry.frame}: marker ${entry.marker} not found in ${relative(ROOT, root)}`);
 }
+
+// The 59-screen program from the FINAL master prompt: unique numbering, shells, destinations,
+// and frame references that resolve to the approved freeze.
+const knownFrames = new Set([...frames.map((frame) => frame.id), ...external.map((frame) => frame.id)]);
+const programScreens = screenIndex.screens ?? [];
+const seenScreens = new Set();
+for (const screen of programScreens) {
+  if (!Number.isInteger(screen.screen) || screen.screen < 1 || screen.screen > 59) problems.push(`screen ${screen.screen}: number outside 1..59`);
+  if (seenScreens.has(screen.screen)) problems.push(`screen ${screen.screen}: duplicate number`);
+  seenScreens.add(screen.screen);
+  if (!["outside", "global", "agentic", "operator"].includes(screen.shell)) problems.push(`screen ${screen.screen}: unknown shell ${JSON.stringify(screen.shell)}`);
+  if (screen.frame !== null && screen.frame !== undefined && !knownFrames.has(screen.frame)) problems.push(`screen ${screen.screen}: frame ${screen.frame} is not in the approved freeze map`);
+  for (const destination of screen.destinations ?? []) {
+    if (destination.app === "platform") {
+      if (!consoleRoutes.has(destination.route) && !extraPlatformRoutes.has(destination.route)) problems.push(`screen ${screen.screen}: ${destination.route} is not a Console route`);
+    } else if (destination.app === "workspace") {
+      if (!/^\/workspace(?:\/|$)/.test(destination.route)) problems.push(`screen ${screen.screen}: ${destination.route} is not a workspace path`);
+    } else if (destination.app !== "operator") {
+      problems.push(`screen ${screen.screen}: unknown destination app ${JSON.stringify(destination.app)}`);
+    }
+  }
+}
+if (programScreens.length !== 59) problems.push(`screen index must contain 59 screens, found ${programScreens.length}`);
+const framedScreens = programScreens.filter((screen) => screen.frame).length;
+const plannedScreens = programScreens.filter((screen) => (screen.destinations ?? []).length === 0).length;
 
 // Coverage of Console destinations and the design backlog, grouped by navigation group.
 const backlog = {};
@@ -145,6 +172,10 @@ console.log(
   `✓ design coverage valid — ${frames.length} scoped frames (${applied.length} applied in code), ` +
     `${external.length} external frames; ${designed}/${matrix.destinations.length} Console destinations designed, ` +
     `${backlogCount} in the design backlog`
+);
+console.log(
+  `  program · ${programScreens.length} screens in the FINAL index: ${framedScreens} with an approved frame, ` +
+    `${programScreens.length - framedScreens} awaiting a frame (${plannedScreens} without a routed Console destination)`
 );
 for (const [group, routes] of Object.entries(backlog).sort()) {
   console.log(`  backlog · ${group}: ${routes.length}`);

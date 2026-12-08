@@ -5,6 +5,10 @@ It is enforceable where possible; the design-coverage gate already runs in CI.
 
 ## 1. Screen inventory gate
 
+- The design program is the 59-screen index in `docs/design/UX-PILOT-FINAL-PROMPT.md`, mirrored
+  machine-readably in `docs/operations/ux-pilot-screen-index.json` and enforced by
+  `check:design-coverage`. Current state: 23 program screens have an approved frame; 36 await one
+  (2 without a routed Console destination yet — Unified Inbox, Global Search).
 - Every Console destination in `docs/operations/platform-acceptance-matrix.json` must have an
   approved UX Pilot frame, or be explicitly descoped with a recorded decision.
 - `docs/operations/platform-design-backlog.json` is the authoritative design backlog (currently

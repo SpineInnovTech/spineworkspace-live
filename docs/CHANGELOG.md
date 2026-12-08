@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-08: The 59-screen UX Pilot program becomes the machine-readable frontend reference
+
+- Ingested the FINAL master prompt (`docs/design/UX-PILOT-FINAL-PROMPT.md`) as the canonical
+  design program and mirrored its 59-screen index in
+  `docs/operations/ux-pilot-screen-index.json`: screen number, name, shell, batch, mapped Console
+  destinations, and the approved freeze frame where one exists.
+- `check:design-coverage` now validates the program: 59 unique numbered screens, allowed shells,
+  destinations that resolve to Console/workspace routes, and frame references that exist in the
+  approved freeze. It reports program coverage beside destination coverage.
+- Current program state: **23 screens have an approved frame; 36 await one**, of which 2 have no
+  routed Console destination yet (Unified Inbox, Global Search); Application Registry and Platform
+  Analytics point at planned surfaces. The enterprise frontend standard now names this program as
+  the screen-inventory gate.
+- Proof: design-coverage check green (51 scoped frames, 8 applied, 20/112 destinations designed,
+  program 23/59 framed); lint 17/17; `git diff --check` clean.
+- Boundary: prompt-level screens are not frames until an approved UX Pilot frame is generated and
+  applied; availability remains `preview`.
+
 ## 2026-12-08: Frame applications continue — Connector Marketplace, Hosts and Packages
 
 - Connector Marketplace (`/integrate/marketplace`, PLT-CON-001): frame hierarchy with the catalog
