@@ -55,6 +55,8 @@ definitions:
           - node scripts/validate/check-cloudflare-build-bindings.mjs
           - node scripts/validate/check-external-coverage.mjs --check
           - pnpm run check:applications
+          - pnpm run check:platform-acceptance
+          - pnpm run check:marketing-platform-map
           - pnpm run test:developer-surfaces
           # Fails only when this branch introduces a secret-shaped name that is not
           # registered in Infisical, so it cannot block unrelated changes. Requires the

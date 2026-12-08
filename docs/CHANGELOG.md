@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-08: Platform acceptance matrix reconciles every Console destination
+
+- Added `scripts/platform/acceptance-audit.mjs` and the machine-readable
+  `docs/operations/platform-acceptance-matrix.json`: every Console navigation destination is
+  classified by group, module, surface, roles, declared binding, contract, on-disk page state,
+  owning service, declared operations and a fail-closed readiness record (implemented,
+  contract-bound, live-data, operational, deployed, verified). No destination is marked
+  operational, deployed or verified by route binding.
+- Reconciled the reported numbers: the catalogue has 112 destinations (68 bound, 44 unbound —
+  2 contract and 42 unsupported); 42 `ModuleUnbound` pages map 1:1 to the 42 unsupported
+  destinations; the 43rd mention is `capabilities/releases/page.test.tsx`. Two contract-bound
+  destinations (`/operations/center`, `/operations/services`) render real pages that state their
+  missing contract instead of `ModuleUnbound`. The matrix lists the 46 pages reachable outside the
+  navigation.
+- Enforcement: `pnpm run check:platform-acceptance` fails a stale matrix, and the required CI step
+  now runs it alongside `check:marketing-platform-map`. A Platform unit test asserts the matrix
+  invariants (no operational claim, no bound destination on a placeholder page).
+- Proof: platform suite 176 files / 1054 tests; matrix `--check`, coverage `--check` and the
+  marketing map validator clean; root lint 17/17.
+- Boundary: Phase 1 is a source audit, not deployment verification. The 44 unbound destinations
+  name their missing contracts or absent backend capabilities; live data and external-customer
+  acceptance remain blocked on a deployed estate and a non-founder tenant.
+
 ## 2026-12-08: Organization workspaces and Billing views bind to their real reads
 
 - Workspaces (`/admin/workspaces`), Entitlements (`/admin/entitlements`), Quotas
