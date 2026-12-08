@@ -27,6 +27,7 @@ import { handleGetHandoffState } from "./handoff/routes";
 import { modelAuthorityFromRequest } from "./lib/model-principal";
 import { PUBLISHED_ROUTES, buildOpenApiDocument, isPublicPath } from "./lib/route-registry";
 import { isServiceAuthorized } from "./lib/service-auth";
+import { handleAgentRegistry } from "./lib/agent-registry";
 import {
   authorizeTenantRequest,
   bearerToken,
@@ -164,6 +165,9 @@ export default {
       url.pathname = "/v1/twin/chat";
       request = new Request(url, request);
     }
+
+    // Internal agent registry read for the verified Gateway (service-secret only).
+    if (url.pathname === "/internal/agents/registry") return handleAgentRegistry(request, env);
 
     // External API authentication. This must run before every protected dispatch:
     // the action-loop routes were previously handled above this point, so they

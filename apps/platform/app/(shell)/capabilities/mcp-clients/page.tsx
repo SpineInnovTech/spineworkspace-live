@@ -21,7 +21,7 @@ export default async function Page() {
       route="/capabilities/mcp-clients"
       title="MCP Clients & Bindings"
       description="Registered MCP client connections and the connector bindings recorded for this workspace."
-      binding="contract"
+      binding="bound"
     >
       <McpClientsPanel key={scope} scope={scope} />
     </ConsolePage>

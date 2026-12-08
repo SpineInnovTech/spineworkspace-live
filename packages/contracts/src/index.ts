@@ -189,3 +189,4 @@ export * from "./build-marker";
 
 // Shared Platform Runtime Projection & Marketplace Provenance Contract
 export * from "./platform-runtime";
+export * from "./agent-registry";

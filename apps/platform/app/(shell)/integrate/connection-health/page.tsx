@@ -15,7 +15,7 @@ export default function Page() {
       route="/integrate/connection-health"
       title="Connection Health"
       description="Authorization and per-fact health for each connection, as the connector marketplace reports it."
-      binding="contract"
+      binding="bound"
     >
       <BoardSurfaceView
         framed

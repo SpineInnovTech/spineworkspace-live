@@ -161,6 +161,7 @@ import { handleGovernanceConsoleGateway } from "./governance-console";
 import { handleControlConsoleGateway } from "./control-console";
 import { handleContextGraphGateway } from "./context-graph";
 import { handleAgentRuntimeStatus } from "./agent-runtime-status";
+import { handleAgentRegistryGateway } from "./agent-registry";
 import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
@@ -3976,6 +3977,16 @@ const handler = {
         tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
         productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
       }, { pipeline: env.PIPELINE, serviceSecret: serviceSecretForGraph }));
+      return withAllowlistedCors(result, request, allowedOrigins);
+    }
+
+    if (path === "/api/v1/agent-registry") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const result = await handleAgentRegistryGateway(request, {
+        tenantId, workspaceId, actorId: user.id, membershipRole: profile?.role || "member",
+        productSessionVerified: Boolean(verifiedProductUserId && verifiedProductUserId === user.id),
+      }, { intelligence: env.INTELLIGENCE, serviceSecret: await resolveSecretString(env.SERVICE_SECRET).catch(() => "") });
       return withAllowlistedCors(result, request, allowedOrigins);
     }
 

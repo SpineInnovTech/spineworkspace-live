@@ -1,0 +1,252 @@
+{
+  "/platform": {
+    "summary": "Platform overview: the shared intelligence, integration, governance, memory and runtime capabilities.",
+    "destinations": [
+      {
+        "route": "/context",
+        "label": "Business context and book of records",
+        "app": "platform"
+      },
+      {
+        "route": "/integrate",
+        "label": "Integration Manager",
+        "app": "platform"
+      },
+      {
+        "route": "/govern/approvals",
+        "label": "Approvals and governed execution",
+        "app": "platform"
+      },
+      {
+        "route": "/memory",
+        "label": "Memory and promotion state",
+        "app": "platform"
+      },
+      {
+        "route": "/agents/runtime",
+        "label": "Agent runtime health",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/intelligence": {
+    "summary": "Role-aware Twin and AI grounded in authorized business context.",
+    "destinations": [
+      {
+        "route": "/workspace/twin",
+        "label": "Twin Home",
+        "app": "workspace"
+      },
+      {
+        "route": "/context",
+        "label": "Business context the AI reads",
+        "app": "platform"
+      },
+      {
+        "route": "/govern/approvals",
+        "label": "Approval boundary for proposals",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/memory-continuity": {
+    "summary": "Decisions, commitments and work history kept with their source evidence across handoffs.",
+    "destinations": [
+      {
+        "route": "/memory",
+        "label": "Memory and promotions",
+        "app": "platform"
+      },
+      {
+        "route": "/context/continuity",
+        "label": "Continuity checkpoints",
+        "app": "platform"
+      },
+      {
+        "route": "/context/knowledge",
+        "label": "Knowledge records",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/governance": {
+    "summary": "The path from evidence and policy through authorization, execution and outcome verification.",
+    "destinations": [
+      {
+        "route": "/govern/approvals",
+        "label": "Approval queue",
+        "app": "platform"
+      },
+      {
+        "route": "/govern/executions",
+        "label": "Hermes execution records",
+        "app": "platform"
+      },
+      {
+        "route": "/govern/audit",
+        "label": "Audit log",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/operations": {
+    "summary": "Operational state: activity, readiness and runtime health.",
+    "destinations": [
+      {
+        "route": "/activity",
+        "label": "Activity center",
+        "app": "platform"
+      },
+      {
+        "route": "/readiness",
+        "label": "Workspace readiness",
+        "app": "platform"
+      },
+      {
+        "route": "/agents/runtime",
+        "label": "Agent runtime health",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/runtime": {
+    "summary": "Runtime wiring, readiness and execution state.",
+    "destinations": [
+      {
+        "route": "/agents/runtime",
+        "label": "Agent runtime health and bindings",
+        "app": "platform"
+      },
+      {
+        "route": "/readiness",
+        "label": "Workspace readiness",
+        "app": "platform"
+      },
+      {
+        "route": "/activity",
+        "label": "Recent activity",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/integration": {
+    "summary": "Connect applications and hosts under one governed connection lifecycle.",
+    "destinations": [
+      {
+        "route": "/integrate",
+        "label": "Integration Manager",
+        "app": "platform"
+      },
+      {
+        "route": "/integrate/marketplace",
+        "label": "Connector Marketplace",
+        "app": "platform"
+      },
+      {
+        "route": "/integrate/hosts",
+        "label": "Connected AI hosts",
+        "app": "platform"
+      },
+      {
+        "route": "/capabilities/mcp-pool",
+        "label": "MCP pool and bindings",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/fabric": {
+    "summary": "The contextual data estate: stores, records, lineage and continuity.",
+    "destinations": [
+      {
+        "route": "/context",
+        "label": "Spine Fabric",
+        "app": "platform"
+      },
+      {
+        "route": "/context/graph",
+        "label": "Entity graph and lineage evidence",
+        "app": "platform"
+      },
+      {
+        "route": "/context/knowledge",
+        "label": "Knowledge",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/spine-fabric": {
+    "summary": "Structured context stores and projection surfaces.",
+    "destinations": [
+      {
+        "route": "/context",
+        "label": "Spine Fabric",
+        "app": "platform"
+      },
+      {
+        "route": "/context/graph",
+        "label": "Entity graph",
+        "app": "platform"
+      },
+      {
+        "route": "/context/continuity",
+        "label": "Continuity",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/spine-network": {
+    "summary": "One governed connection from supported AI hosts to Spine context and capabilities.",
+    "destinations": [
+      {
+        "route": "/capabilities/mcp-marketplace",
+        "label": "MCP Marketplace",
+        "app": "platform"
+      },
+      {
+        "route": "/capabilities/mcp-clients",
+        "label": "MCP clients and bindings",
+        "app": "platform"
+      },
+      {
+        "route": "/integrate/hosts",
+        "label": "Host setup evidence",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/twin": {
+    "summary": "Twin preparation, memory and governed proposals inside the workbench.",
+    "destinations": [
+      {
+        "route": "/workspace/twin",
+        "label": "Twin Home",
+        "app": "workspace"
+      },
+      {
+        "route": "/memory",
+        "label": "Memory state",
+        "app": "platform"
+      },
+      {
+        "route": "/agents/runtime",
+        "label": "Agent runtime health",
+        "app": "platform"
+      }
+    ]
+  },
+  "/platform/workbench": {
+    "summary": "The Human Workbench experience in the workspace application.",
+    "destinations": [
+      {
+        "route": "/workspace",
+        "label": "Human Workbench",
+        "app": "workspace"
+      },
+      {
+        "route": "/workspace/my-work",
+        "label": "My Work",
+        "app": "workspace"
+      }
+    ]
+  }
+}

@@ -21,7 +21,7 @@ export default async function Page() {
       route="/developers/sdk"
       title="SDK Manager"
       description="Published versions of the public SpineWorkspace SDK, as the npm registry reports them."
-      binding="contract"
+      binding="bound"
     >
       <SdkVersionsPanel key={scope} scope={scope} />
     </ConsolePage>

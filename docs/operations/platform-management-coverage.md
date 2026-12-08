@@ -12,7 +12,7 @@ does not name, so this is a coverage check, not a redesign.
 ## Summary
 
 - Proposed views: **121**
-- Served by an existing Console route: **121** (67 bound, 54 awaiting a contract)
+- Served by an existing Console route: **121** (70 bound, 51 awaiting a contract)
 - No Console route: **0**
 
 ## By area
@@ -57,7 +57,7 @@ does not name, so this is a coverage check, not a redesign.
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| MCP Registry | `/capabilities/mcp-registry` (MCP Registry) | contract | needs mcp.registry.list — registry states are static config |
+| MCP Registry | `/capabilities/mcp-registry` (MCP Registry) | bound |  |
 | MCP Pool | `/capabilities/mcp-pool` (MCP Pool) | bound |  |
 | MCP Servers | `/capabilities/mcp-marketplace` (MCP Marketplace) | bound |  |
 | MCP Clients | `/capabilities/mcp-clients` (MCP Clients) | bound |  |
@@ -69,8 +69,8 @@ does not name, so this is a coverage check, not a redesign.
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Agent Manager | `/agents` (Agent Manager) | contract | needs agents.registry.list — the registry service has no Console contract |
-| Agent Registry | `/agents/registry` (Agent Registry) | contract | needs agents.registry.list |
+| Agent Manager | `/agents` (Agent Manager) | bound |  |
+| Agent Registry | `/agents/registry` (Agent Registry) | bound |  |
 | Agent Runtime | `/agents/runtime` (Agent Runtime) | bound |  |
 | Agent Executions | `/agents/executions` (Agent Executions) | bound |  |
 | Twin Management | `/agents/twin` (Twin Management) | unsupported | Twin lives in apps/agentic-home; needs twin.management — Twin lives in Agentic Home |

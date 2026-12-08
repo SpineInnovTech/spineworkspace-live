@@ -722,13 +722,13 @@ const PROPOSED: ProposedDestination[] = [
   { group: "integrate", id: "connection-health", label: "Connection Health", route: "/integrate/connection-health", binding: "bound", description: "Authorization and per-fact health per connection" },
 
   // MCP & Capabilities
-  { group: "capabilities", id: "mcp-registry", label: "MCP Registry", route: "/capabilities/mcp-registry", binding: "contract", contractName: "mcp.registry.list — registry states are static config", description: "Registered MCP servers and their lifecycle states" },
+  { group: "capabilities", id: "mcp-registry", label: "MCP Registry", route: "/capabilities/mcp-registry", binding: "bound", description: "Provisioned MCP registry entries from the build catalog" },
   { group: "capabilities", id: "mcp-clients", label: "MCP Clients", route: "/capabilities/mcp-clients", binding: "bound", description: "Registered MCP client connections and their connector bindings" },
   { group: "capabilities", id: "capability-testing", label: "Capability Testing", route: "/capabilities/testing", binding: "unsupported", contractName: "capability.test — no invocation sandbox contract exists", description: "Exercise a capability against a test payload" },
 
   // Agents & Intelligence
-  { group: "intelligence", id: "agent-manager", label: "Agent Manager", route: "/agents", binding: "contract", contractName: "agents.registry.list — the registry service has no Console contract", description: "Registered agents, activation and runtime assignment" },
-  { group: "intelligence", id: "agent-registry", label: "Agent Registry", route: "/agents/registry", binding: "contract", contractName: "agents.registry.list", description: "Agent definitions and their versions" },
+  { group: "intelligence", id: "agent-manager", label: "Agent Manager", route: "/agents", binding: "bound", description: "Registered agent definitions, runtime health and execution records" },
+  { group: "intelligence", id: "agent-registry", label: "Agent Registry", route: "/agents/registry", binding: "bound", description: "Agent definitions the runtime registers for discovery" },
   { group: "intelligence", id: "agent-runtime", label: "Agent Runtime", route: "/agents/runtime", binding: "bound", description: "Live health and binding checks from the agent runtime" },
   { group: "intelligence", id: "agent-executions", label: "Agent Executions", route: "/agents/executions", binding: "bound", description: "Agent and Twin executions as Hermes records them" },
   { group: "intelligence", id: "twin-management", label: "Twin Management", route: "/agents/twin", binding: "unsupported", contractName: "twin.management — Twin lives in Agentic Home", description: "Twin configuration and boundaries" },

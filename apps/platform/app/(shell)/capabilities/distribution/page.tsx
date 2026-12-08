@@ -21,7 +21,7 @@ export default async function Page() {
       route="/capabilities/distribution"
       title="Distribution Channels"
       description="AI host distribution packages from the public spine-marketplace catalog."
-      binding="contract"
+      binding="bound"
     >
       <DistributionPanel key={scope} scope={scope} />
     </ConsolePage>

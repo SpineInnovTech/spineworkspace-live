@@ -8,74 +8,12 @@ import { CsmOrchestratorAgent } from "./specialized/csm-orchestrator";
 import { TwinOrchestratorAgent } from "./specialized/twin-orchestrator";
 import { TriageAgent } from "./specialized/triage";
 import { createImmediateWorkflowEngine } from "../runtime/immediate-workflow-engine";
+import { AGENT_GARDEN_REGISTRY } from "./registry";
 
 // Re-export workflow for wrangler binding
 export { BulkCleanupSwarmWorkflow };
 
 const app = new Hono<{ Bindings: IntelligenceEnv }>();
-
-// AGENT GARDEN REGISTRY
-// Exposes the available agents similarly to a "Model Garden", allowing dynamic discovery of capabilities
-const AGENT_GARDEN_REGISTRY = [
-  {
-    id: "orchestrator",
-    name: "Agent Orchestrator",
-    type: "system",
-    description: "Analyzes tasks and routes them to specialized agents.",
-    inputs: ["objective", "context"],
-  },
-  {
-    id: "research",
-    name: "Research Agent",
-    type: "general",
-    description: "Gathers information from knowledge base, CRM, and external sources.",
-    inputs: ["objective"],
-  },
-  {
-    id: "analyst",
-    name: "Data Analyst Agent",
-    type: "general",
-    description:
-      "Analyzes quantitative and qualitative data to identify patterns and calculate metrics.",
-    inputs: ["objective", "context"],
-  },
-  {
-    id: "writer",
-    name: "Content Writer Agent",
-    type: "general",
-    description: "Creates professional emails, playbooks, and communications.",
-    inputs: ["objective", "audience", "format"],
-  },
-  {
-    id: "planner",
-    name: "Strategic Planner Agent",
-    type: "general",
-    description: "Creates actionable step-by-step plans and workflows.",
-    inputs: ["objective", "context"],
-  },
-  {
-    id: "executor",
-    name: "Execution Agent",
-    type: "system",
-    description: "Translates plans into API calls and CRM updates. Generates HITL proposals.",
-    inputs: ["action"],
-  },
-  {
-    id: "lead_qualification",
-    name: "Lead Qualification Agent",
-    type: "specialized",
-    description: "Scores incoming leads, determines tier (HOT/WARM/COLD), and routes to CRM.",
-    inputs: ["payload"],
-  },
-  {
-    id: "csm_orchestrator",
-    name: "CSM Orchestrator",
-    type: "meta",
-    description:
-      "Aggregates health data to prioritize daily Customer Success workloads and identify revenue risks.",
-    inputs: ["health_data"],
-  },
-];
 
 app.get("/health", (c) => {
   return c.json({

@@ -22,7 +22,7 @@ export default async function Page() {
       route="/agents/runtime"
       title="Agent Runtime"
       description="Live health and binding checks reported by the iw-agent-runtime worker."
-      binding="contract"
+      binding="bound"
     >
       <AgentRuntimePanel key={scope} scope={scope} />
     </ConsolePage>

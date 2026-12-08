@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-08: Agent registry, MCP registry and marketing-to-platform capability audit
+
+- Agent Management: the intelligence runtime now publishes its registered agent definitions on a
+  service-secret internal route; the Gateway exposes them at `GET /api/v1/agent-registry` to a
+  verified session and workspace, and Agent Manager (`/agents`) and Agent Registry
+  (`/agents/registry`) render them. Definitions only; runtime health and executions stay on their
+  own bound views.
+- MCP Registry (`/capabilities/mcp-registry`) now lists the provisioned MCP registry entries from
+  the committed build catalog with honest "build declaration, not live probe" wording.
+- Marketing audit: a checked-in marketing-to-platform capability map (12 `/platform` pages, 38
+  destinations) is validated by `scripts/validate/check-marketing-platform-map.mjs`; every platform
+  destination must be a bound Console route and workspace destinations must stay on the workspace
+  application. Wired as `check:marketing-platform-map`.
+- Navigation catalogue, page bindings and the regenerated management-coverage report reflect the
+  new bound views. Scope remains apps/marketing and apps/platform (plus the runtime/registry reads
+  they consume); the workbench is untouched.
+- Proof: contracts 193, intelligence 246, gateway 1846, platform 1049, marketing supported suite
+  548 tests passed; full workspace typecheck 123/123; root lint 17/17; coverage and marketing-map
+  checks clean.
+- Boundary: not deployed. Registry reads are proven in source and tests; external-tenant
+  onboarding and live acceptance remain separate release criteria.
+
 ## 2026-12-08: Agent executions, SDK versions and distribution channels become real Console reads
 
 - Agent Executions (`/agents/executions`) now shows the governance record Hermes keeps (saved
