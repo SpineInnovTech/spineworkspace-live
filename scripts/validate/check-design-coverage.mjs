@@ -24,11 +24,15 @@ const map = JSON.parse(readFileSync(join(ROOT, MAP_PATH), "utf8"));
 const matrix = JSON.parse(readFileSync(join(ROOT, MATRIX_PATH), "utf8"));
 const problems = [];
 
+const generatedDirectories = new Set([
+  "node_modules", ".next", ".open-next", ".wrangler", ".turbo", "dist", "coverage", "test-results",
+]);
+
 function walk(dir, filter, found = []) {
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, filter, found);
-    else if (filter(full)) found.push(full);
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory() && !generatedDirectories.has(entry.name)) walk(full, filter, found);
+    else if (entry.isFile() && filter(full)) found.push(full);
   }
   return found;
 }
@@ -90,17 +94,27 @@ for (const frame of external) {
 // Applied frames must carry their marker in the owning application.
 const codeRoots = { platform: "apps/platform", marketing: "apps/marketing", "agentic-home": "apps/agentic-home" };
 const applied = map.appliedInCode ?? [];
+const markerFilesByRoot = new Map();
 for (const entry of applied) {
   const frame = frames.find((candidate) => candidate.id === entry.frame);
   if (!frame) problems.push(`${entry.frame}: applied marker for an unknown frame`);
   const root = join(ROOT, codeRoots[entry.app ?? frame?.app ?? "platform"] ?? "apps/platform");
   const markerValue = entry.markerValue ?? entry.frame;
-  const matches = walk(root, (file) => /\.(tsx|ts)$/.test(file) && !file.includes(".test."))
-    .filter((file) => readFileSync(file, "utf8").includes(`data-uxpilot-frame="${markerValue}"`));
-  if (matches.length === 0) problems.push(`${entry.frame}: marker ${entry.marker} not found in ${relative(ROOT, root)}`);
+  if (!markerFilesByRoot.has(root)) {
+    const index = new Map();
+    for (const file of walk(root, (file) => /\.(tsx|ts)$/.test(file) && !file.includes(".test."))) {
+      for (const [, marker] of readFileSync(file, "utf8").matchAll(/data-uxpilot-frame="([^"]+)"/g)) {
+        if (!index.has(marker)) index.set(marker, new Set());
+        index.get(marker).add(file);
+      }
+    }
+    markerFilesByRoot.set(root, index);
+  }
+  const matches = markerFilesByRoot.get(root).get(markerValue) ?? new Set();
+  if (matches.size === 0) problems.push(`${entry.frame}: marker ${entry.marker} not found in ${relative(ROOT, root)}`);
   for (const route of entry.routePages ?? []) {
     const routeFile = join(root, "app", "(shell)", route.slice(1), "page.tsx");
-    if (!frame?.destinations?.includes(route) || !matches.includes(routeFile)) {
+    if (!frame?.destinations?.includes(route) || !matches.has(routeFile)) {
       problems.push(`${entry.frame}: ${route} does not own the declared page marker`);
     }
   }

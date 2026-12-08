@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-08: Console evidence recovery and frontend readiness checks
+
+- Living Context and Continuity now give users distinct recovery actions for expired sessions,
+  denied access, and workspace changes. Blocked reads hide old evidence and omit generic retries.
+- The design-coverage gate reads source once and excludes generated directories when indexing markers.
+- Proof: both local production builds passed; 1,075 Platform and 549 Marketing unit tests passed;
+  six local Playwright tests passed, including mobile and desktop axe scans on ten Console URLs.
+- Boundary: no change to authorization policy, backend capabilities, availability, or deployment.
+  Full design and live external-tenant acceptance remain open.
+- Trace: SPINE-CTX / SPINE-MEM to SPINE-UI. See the [acceptance report](operations/enterprise-frontend-acceptance-2026-12-08.md).
+
 ## 2026-12-08: Living Context and Continuity review implementations
 
 - Build both review candidates on the established Platform evidence reads. Coverage now has a clear

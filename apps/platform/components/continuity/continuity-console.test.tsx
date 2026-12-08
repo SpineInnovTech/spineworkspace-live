@@ -109,8 +109,8 @@ it("filters only the loaded records and distinguishes a filtered empty result fr
 });
 
 it.each([
-  [401, "Continuity access denied"],
-  [403, "Continuity access denied"],
+  [401, "Sign in to continue"],
+  [403, "Access denied"],
   [409, "Workspace changed"],
   [503, "Continuity evidence unavailable"],
 ] as const)("hides cached evidence after HTTP%s and displays %s", async (status, message) => {

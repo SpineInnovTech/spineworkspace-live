@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, Panel } from "@spineworkspace/design-system/primitives";
 import { consoleRecordClass } from "./console-fields";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
+import { consoleLoginPath } from "@/lib/console-login";
 import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 
 const messages: Record<string, string> = {
@@ -19,6 +20,35 @@ const messages: Record<string, string> = {
   gateway_unavailable: "The workspace connection is unavailable. Refresh to check again.",
 };
 
+export class EvidenceReadError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+export function isBlockedEvidenceRead(status: number | undefined): status is 401 | 403 | 409 {
+  return status === 401 || status === 403 || status === 409;
+}
+
+export function EvidenceReadRecovery({ status, route }: { status: 401 | 403 | 409; route: string }) {
+  const detail = status === 401
+    ? { title: "Sign in to continue", text: "Your session could not be verified. Sign in again to return to this page.", action: "Sign in again", href: consoleLoginPath(route) }
+    : status === 403
+      ? { title: "Access denied", text: "You cannot read this evidence with your current workspace access. Review your access or ask a workspace administrator for help.", action: "Review your access", href: "/account" }
+      : { title: "Workspace changed", text: "Reload this page to read evidence for the current workspace.", action: "Reload workspace view", href: route };
+
+  return (
+    <Banner variant={status === 403 ? "policy" : "warning"} title={detail.title}>
+      <p>{detail.text}</p>
+      <div className="mt-3">
+        <Button asChild variant="outline" className="min-h-11">
+          <a href={detail.href}>{detail.action}</a>
+        </Button>
+      </div>
+    </Banner>
+  );
+}
+
 export async function evidenceRequest<T>(
   scope: string,
   resource: string,
@@ -32,8 +62,12 @@ export async function evidenceRequest<T>(
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload || payload.scope !== scope) {
-    throw new Error(
-      messages[payload?.error] ?? "The operation could not be confirmed. Refresh before retrying."
+    const message = typeof payload?.error === "string" && Object.hasOwn(messages, payload.error)
+      ? messages[payload.error]
+      : "The operation could not be confirmed. Refresh before retrying.";
+    throw new EvidenceReadError(
+      response.ok ? (typeof payload?.scope === "string" ? 409 : 502) : response.status,
+      message
     );
   }
   return (body ? payload : payload.data) as T;

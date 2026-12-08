@@ -11,13 +11,18 @@ import {
   type ContextEvidence,
 } from "@/lib/context-snapshot";
 import {
+  EvidenceReadError,
+  EvidenceReadRecovery,
   EvidenceStatus,
+  isBlockedEvidenceRead,
   label,
   useConsoleEvidence,
 } from "./evidence-client";
 
 export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceId: string }) {
   const read = useConsoleEvidence<ContextEvidence>(scope, "context");
+  const status = read.error instanceof EvidenceReadError ? read.error.status : undefined;
+  const blocked = isBlockedEvidenceRead(status);
   const [gapsOnly, setGapsOnly] = useState(false);
   const [, setClockTick] = useState(0);
   const snapshot = read.error ? undefined : read.data?.snapshot;
@@ -38,7 +43,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
         title="Coverage and freshness"
         description="Workspace evidence distinguishes missing coverage from evidence that is out of date."
         className="border-t-4 border-t-primary"
-        actions={
+        actions={!blocked ? (
           <Button
             type="button"
             variant="outline"
@@ -48,9 +53,9 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
           >
             {read.isValidating ? "Reading coverage…" : read.error ? "Retry coverage read" : "Refresh coverage"}
           </Button>
-        }
+        ) : undefined}
       >
-        <EvidenceStatus error={read.error} loading={read.isLoading} />
+        {blocked ? <EvidenceReadRecovery status={status} route="/context" /> : <EvidenceStatus error={read.error} loading={read.isLoading} />}
         {evidence ? (
           <dl className="grid gap-4 sm:grid-cols-3">
             <div className="border-s border-border ps-3">
@@ -71,7 +76,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
               </dd>
             </div>
           </dl>
-        ) : !read.isLoading ? (
+        ) : !read.isLoading && !blocked ? (
           <div className="space-y-3">
             {!read.error ? <p className="text-sm leading-6 text-muted-foreground">No coverage snapshot has been reported for this workspace.</p> : null}
             <Button asChild variant="outline" className="min-h-11">
@@ -202,7 +207,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
           </Panel>
         </>
       ) : null}
-      {!evidence && !read.isLoading ? (
+      {!evidence && !read.isLoading && !blocked ? (
         <Panel
           title="Connect context to this workspace"
           description="Context arrives through authorized connections and verified activation runs."

@@ -21,11 +21,11 @@ screens with approved-frame application markers are not necessarily accepted for
 | Binding acceptance             | 69 routes catalogued as bound and 49 unbound; no deployed verification inferred.                                                             |
 | Internal links                 | 234 checked literal links in Platform, Marketing and Docs. |
 | Screen registry                | `check:screen-registry` — OK, 1159 screens                                                                                                   |
-| Platform tests                 | 180 files, 1,075 tests passed. |
-| Typecheck                      | Platform TypeScript passed.                                                                                                                  |
+| Unit tests                     | Platform: 1,075 passed. Marketing: 549 passed. |
+| Local production builds        | Both Next.js builds passed, including TypeScript. This did not exercise deployed Workers. |
 | Lint                           | 17/17 turbo tasks successful                                                                                                                 |
 | Route states                   | Console `loading`, `error`, `not-found`, `global-error`; marketing `loading`, `error`                                                        |
-| Browser proof                  | 3 Playwright tests passed: 20 captures at 390 and 1440 px, a clean desktop axe scan on 10 URLs, and keyboard retry and selection checks. |
+| Browser proof                  | 6 Playwright tests passed: 10 authenticated fixture URLs at 390 and 1440 px, zero axe violations at both widths, keyboard retry and selection, signed-out return path, and 401/403/409 recovery states. |
 
 ## 3. Implemented in this cycle
 
@@ -46,6 +46,11 @@ screens with approved-frame application markers are not necessarily accepted for
   existing scoped reads. Coverage has a retry and a published-memory drill-down. Continuity has a
   local filter, keyboard-selectable runs, and a checkpoint inspector that separates verification
   from reconciliation. Failed reads hide prior evidence. No resume action was added.
+- Both screens distinguish session expiry, denied access, workspace changes, and retryable read
+  failures. They link respectively to sign-in with a bounded return path, access review, or a
+  reload; a blocked read does not offer a generic retry or display earlier evidence.
+- The design coverage gate indexes application source once and skips generated build output, so
+  it can run after production builds without crawling the artifacts.
 - The seven approved routes and the API Playground remap are implemented. See
   [route evidence and binding gaps](../evidence/2026-12-08/platform-enterprise-ia.md). The
   Relationship & Lineage, Tools Management, and Application Details boundaries are preserved.
@@ -75,9 +80,9 @@ screens with approved-frame application markers are not necessarily accepted for
 
 4. **Visual parity not signed off.** Twenty local screenshots exist for the tested route set. They are
    not compared against approved references and are not a visual regression baseline.
-5. **Accessibility is scoped.** Desktop axe passed on ten authenticated fixture URLs. Mobile
-   overflow, coverage retry and checkpoint selection passed. Full mobile accessibility and keyboard flow
-   acceptance are still open.
+5. **Accessibility is scoped.** Axe passed on ten authenticated fixture URLs at mobile and desktop
+   widths. Overflow, coverage retry, checkpoint selection, and blocked-read actions passed. Full
+   route, assistive technology, and real account acceptance are still open.
 6. **Per-component state matrices are not complete.** Route-level states exist; table, form, dialog,
    wizard and chart variant/state coverage is not documented per family.
 7. **Token migration remains incomplete.** Canonical primary is `#0070F2`. Platform enterprise

@@ -4,6 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { Banner, Button, consoleFieldLabelClass, CoreTable, CoreTableBody, CoreTableCell, CoreTableHead, CoreTableHeader, CoreTableRow, Panel } from "@spineworkspace/design-system/primitives";
 import { ConsoleInput, consoleEmptyClass, consoleFactMonoClass, consoleFactValueClass, consoleRecordClass } from "@/components/console/console-fields";
+import { EvidenceReadRecovery, isBlockedEvidenceRead } from "@/components/console/evidence-client";
 import { parseContinuityConsoleEvidence, type ContinuityConsoleEvidence } from "@spineworkspace/contracts";
 import { BOARD_SCOPE_HEADER } from "@/lib/board-scope";
 import { useBoardScope } from "@/lib/board-scope-context";
@@ -112,8 +113,7 @@ function CheckpointScreen({ scope }: { scope: string }) {
   const id = useId();
   const inspectorId = `${id}-inspector`;
   const status = error instanceof ContinuityReadError ? error.status : undefined;
-  const denied = status === 401 || status === 403;
-  const workspaceChanged = status === 409;
+  const blocked = isBlockedEvidenceRead(status);
   const authorized = error ? undefined : data;
   const search = query.trim().toLowerCase();
   const runs = authorized?.runs.filter(run => [run.workTitle, run.workId, run.runId, run.currentStage, run.status, run.verificationState, run.reconciliationState]
@@ -130,7 +130,7 @@ function CheckpointScreen({ scope }: { scope: string }) {
               <h2 id={`${id}-runs`} className="mt-1 text-lg font-semibold">Continuity runs</h2>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">Your Work in this workspace. Up to 50 runs from the pipeline owner.</p>
             </div>
-            {!denied && !workspaceChanged ? (
+            {!blocked ? (
               <Button type="button" variant="outline" className="min-h-11" disabled={isValidating} onClick={() => void mutate().catch(() => undefined)}>
                 {error ? "Retry run evidence" : "Refresh run evidence"}
               </Button>
@@ -139,12 +139,8 @@ function CheckpointScreen({ scope }: { scope: string }) {
           <p role="status" className="text-sm leading-6 text-muted-foreground empty:sr-only">
             {isValidating ? (authorized ? "Refreshing run evidence…" : "Reading workspace continuity…") : null}
           </p>
-          {denied ? (
-            <Banner variant="policy" title="Continuity access denied">
-              {status === 401 ? "Sign in to the Console again to verify your session." : "You don't have access to continuity evidence in this workspace. Select a workspace you can access."}
-            </Banner>
-          ) : workspaceChanged ? (
-            <Banner variant="warning" title="Workspace changed">Select your current workspace before reading continuity evidence.</Banner>
+          {blocked ? (
+            <EvidenceReadRecovery status={status} route="/context/continuity" />
           ) : error ? (
             <Banner variant="warning" title="Continuity evidence unavailable">The owner could not confirm your workspace records. Retry the read to check again.</Banner>
           ) : null}
