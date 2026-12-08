@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08: Frontend Tranche 1 begins — PLT-MCP-001 and PLT-INT-001 frames applied
+
+- MCP Marketplace (`/capabilities/mcp-marketplace`) now follows PLT-MCP-001's hierarchy: title with
+  registry counts, the canonical workspace endpoint card (Streamable HTTP · One Auth OAuth · 29
+  ratified tools), and one table row per discoverable server with plane, transport, registry state,
+  activation, recorded hosts and an action that opens the tenant pool or host setup evidence. Real
+  catalog data only; the host-consent boundary is stated.
+- Integration Manager (`/integrate`) adopts PLT-INT-001's page hierarchy and terminology ("Manage
+  governed provider connections across workspaces"); the manager body keeps its existing verified
+  views and states. Both pages carry their `data-uxpilot-frame` markers.
+- Design coverage: 5 frames applied in code now (`IDN-AUTH-001`, `PLT-HOME-002`, `MKT-HOME-001`,
+  `PLT-INT-001`, `PLT-MCP-001`); the 92-destination design backlog is unchanged.
+- Proof: platform suite 178 files / 1058 tests; type-check clean; design-coverage and acceptance
+  checks green; root lint 17/17.
+- Boundary: `PLT-INT-001` conformance covers header hierarchy and terminology, not yet its full
+  body and states; `PLT-MCP-001` applies hierarchy with real data. Availability stays `preview`.
+
 ## 2026-12-08: Design coverage measured against the live UX Pilot page; frontend standard set
 
 - Read the live UX Pilot master page over MCP: 87 designs (58 active, 29 archived), unchanged since

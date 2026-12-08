@@ -20,6 +20,18 @@
       "frame": "MKT-HOME-001",
       "surface": "apps/marketing homepage",
       "marker": "data-uxpilot-frame"
+    },
+    {
+      "frame": "PLT-INT-001",
+      "surface": "apps/platform Integration Manager",
+      "marker": "data-uxpilot-frame",
+      "note": "Header hierarchy and terminology follow the frame; the manager body keeps its existing verified view set and states."
+    },
+    {
+      "frame": "PLT-MCP-001",
+      "surface": "apps/platform MCP Marketplace",
+      "marker": "data-uxpilot-frame",
+      "note": "Frame hierarchy applied: title and registry counts, canonical endpoint card, server table with recorded bindings; no sample data."
     }
   ],
   "frames": [
