@@ -7,12 +7,12 @@ It is enforceable where possible; the design-coverage gate already runs in CI.
 
 - The design program is the 59-screen index in `docs/design/UX-PILOT-FINAL-PROMPT.md`, mirrored
   machine-readably in `docs/operations/ux-pilot-screen-index.json` and enforced by
-  `check:design-coverage`. Current state: 23 program screens have an approved frame; 36 await one
-  (2 without a routed Console destination yet — Unified Inbox, Global Search).
+  `check:design-coverage`. Current state: all 59 program screens have an approved frame; 16 frames are applied in code.
+  Unified Inbox and Global Search are framed but still lack a routed Console destination.
 - Every Console destination in `docs/operations/platform-acceptance-matrix.json` must have an
   approved UX Pilot frame, or be explicitly descoped with a recorded decision.
 - `docs/operations/platform-design-backlog.json` is the authoritative design backlog (currently
-  92 of 112 Console destinations). `pnpm run check:design-coverage` fails on drift, on a frame
+  63 of 112 Console destinations remain). `pnpm run check:design-coverage` fails on drift, on a frame
   pointing at a non-existent page, or on a missing `data-uxpilot-frame` marker for an applied frame.
 - A screen is "designed" only when an active frame names it. Frame status inside UX Pilot is not a
   substitute for this map.
@@ -24,23 +24,24 @@ It is enforceable where possible; the design-coverage gate already runs in CI.
   the page's own contract, never from the frame's sample data.
 - Where a design and a page contract differ, the contract decides behaviour and the frame decides
   presentation (existing repo rule).
-- Three frames are applied today (`IDN-AUTH-001`, `PLT-HOME-002`, `MKT-HOME-001`); the rest of the
-  backlog is implementation work, not a design detail.
+- Sixteen frames are applied today across sign-in, Overview, Activity & Readiness, Organization,
+  Configuration, Routes, Capabilities, Activation, Governance, Audit, the marketplaces and the
+  marketing homepage; the rest of the backlog is implementation work, not a design detail.
 
 ## 3. Component and state matrix (required per component)
 
 Every component family must define and render each applicable state before it is called complete:
 
-| State | Requirement |
-| --- | --- |
-| Loading | skeleton or progress, never a blank frame |
-| Empty | explains why there is nothing and the next action |
-| Denied | states what authority is missing; never hides the reason |
-| Degraded / stale | names the owner-supplied state and when it was observed |
-| Error / unavailable | fail-closed message; no fabricated values |
-| Recovery / retry | an explicit retry or recovery path |
-| Success | evidence-backed success, not assumed |
-| Disabled / locked | explains the boundary and how to request access |
+| State               | Requirement                                              |
+| ------------------- | -------------------------------------------------------- |
+| Loading             | skeleton or progress, never a blank frame                |
+| Empty               | explains why there is nothing and the next action        |
+| Denied              | states what authority is missing; never hides the reason |
+| Degraded / stale    | names the owner-supplied state and when it was observed  |
+| Error / unavailable | fail-closed message; no fabricated values                |
+| Recovery / retry    | an explicit retry or recovery path                       |
+| Success             | evidence-backed success, not assumed                     |
+| Disabled / locked   | explains the boundary and how to request access          |
 
 Tables, forms, dialogs, drawers, wizards, selectors, navigation, notifications and charts each need
 their variant and state coverage documented in the design system before screen sign-off.
@@ -66,7 +67,7 @@ their variant and state coverage documented in the design system before screen s
 2. Every designed destination is implemented with its frame marker and state matrix.
 3. Accessibility and responsive checks pass for the implemented tranches.
 4. Marketing pages point only at implemented destinations with correct availability states.
-5. `check:design-coverage`, `check:marketing-platform-map`, `check:platform-acceptance` and the
-   app test suites are green.
+5. `check:design-coverage`, `check:marketing-platform-map`, `check:platform-acceptance`,
+   `check:internal-links` and the app test suites are green.
 
 Until then the frontend is `preview`, not enterprise-complete.
