@@ -29,8 +29,13 @@ export default async function ConnectedHostsPage() {
   const hosts = Object.values(registry.hosts ?? {});
 
   return (
-    <ConsolePage route="/integrate/hosts">
-      <div className="flex flex-col gap-5">
+    <ConsolePage
+      route="/integrate/hosts"
+      title="Connected AI Hosts"
+      description="Host clients and their setup evidence: One Auth consent grants and OAuth setup receipts recorded by the Gateway."
+      binding="bound"
+    >
+      <div data-uxpilot-frame="PLT-HST-001" className="flex flex-col gap-5">
         <ConnectAHost />
         <section aria-labelledby="supported-hosts" className="flex flex-col gap-3">
           <h2 id="supported-hosts" className="text-sm font-semibold">Supported AI hosts</h2>

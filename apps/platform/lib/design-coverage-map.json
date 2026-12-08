@@ -32,6 +32,24 @@
       "surface": "apps/platform MCP Marketplace",
       "marker": "data-uxpilot-frame",
       "note": "Frame hierarchy applied: title and registry counts, canonical endpoint card, server table with recorded bindings; no sample data."
+    },
+    {
+      "frame": "PLT-CON-001",
+      "surface": "apps/platform frame application",
+      "marker": "data-uxpilot-frame",
+      "note": "Header, trust rule and catalog hierarchy applied; connector cards keep real provisioned catalog fields with no lifecycle states the catalog does not declare."
+    },
+    {
+      "frame": "PLT-HST-001",
+      "surface": "apps/platform frame application",
+      "marker": "data-uxpilot-frame",
+      "note": "Header hierarchy and section order applied; package IDs, per-host verification and session counts are not read by this view."
+    },
+    {
+      "frame": "PLT-PKG-001",
+      "surface": "apps/platform frame application",
+      "marker": "data-uxpilot-frame",
+      "note": "Header hierarchy applied; asset types and lifecycle states remain those the Gateway and provisioned catalog report."
     }
   ],
   "frames": [

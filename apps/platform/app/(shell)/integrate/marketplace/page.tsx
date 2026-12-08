@@ -68,7 +68,11 @@ export default async function MarketplacePage({
       title="Connector Marketplace"
       description={`${CURATED_CONNECTORS.length} curated apps for every domain first, then ${connectors.length} Spine connectors and the provisioned app catalog; ${CATALOG_COUNTS.mcpServers} MCP servers and ${CATALOG_COUNTS.hosts} AI hosts. A listing is not a connection.`}
     >
-      <div className="flex flex-col gap-5">
+      <div data-uxpilot-frame="PLT-CON-001" className="flex flex-col gap-5">
+        <p className="text-sm leading-6 text-muted-foreground">
+          Catalog visibility never implies execution permission. A listing becomes usable only
+          through the provider's own authorization and the workspace's governed connection.
+        </p>
         <nav
           aria-label="Catalog"
           className="flex flex-wrap items-center gap-1 border-b border-border pb-3"

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-08: Frame applications continue — Connector Marketplace, Hosts and Packages
+
+- Connector Marketplace (`/integrate/marketplace`, PLT-CON-001): frame hierarchy with the catalog
+  trust rule stated in the body ("catalog visibility never implies execution permission"); the
+  provisioned catalog tabs and browser keep real fields only — no lifecycle states the catalog does
+  not declare.
+- Connected AI Hosts (`/integrate/hosts`, PLT-HST-001): frame title and section order applied. The
+  view states what it actually reads — One Auth consent grants and OAuth setup receipts — and does
+  not claim package IDs, session counts or per-host verification it cannot read.
+- Plugins, Skills & Accelerators (`/capabilities/assets`, PLT-PKG-001): frame title and hierarchy
+  applied over the provisioned capability inventory and the Gateway plugin read.
+- Design coverage: 8 frames applied in code; designed destinations remain 20/112 and the 92-item
+  design backlog is unchanged.
+- Proof: platform suite 178 files / 1058 tests; type-check clean; design-coverage and acceptance
+  checks green; root lint 17/17.
+- Boundary: conformance is header/section-level for these three pages; the frames' sample lifecycle
+  ladders and session counts are not reproduced because no contract supplies them. Availability
+  remains `preview`.
+
 ## 2026-12-08: Frontend Tranche 1 begins — PLT-MCP-001 and PLT-INT-001 frames applied
 
 - MCP Marketplace (`/capabilities/mcp-marketplace`) now follows PLT-MCP-001's hierarchy: title with
