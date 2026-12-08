@@ -6,9 +6,9 @@
   },
   "counts": {
     "destinations": 112,
-    "designed": 20,
-    "backlog": 92,
-    "frames": 51,
+    "designed": 21,
+    "backlog": 91,
+    "frames": 52,
     "appliedInCode": 8,
     "externalFrames": 15
   },
@@ -72,6 +72,9 @@
       "PLT-SFS-004",
       "PLT-SFS-005",
       "Data Lineage"
+    ],
+    "/govern/approvals": [
+      "1Y0IB8YQcwcv2RyCMIfb"
     ],
     "/integrate": [
       "PLT-INT-001"
@@ -520,14 +523,6 @@
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "observability.alerts — no alert store exists"
-    },
-    {
-      "route": "/govern/approvals",
-      "label": "Approvals",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/govern/audit",

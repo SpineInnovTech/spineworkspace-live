@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08: Frame pipeline unblocked — Screen 27 imported into the live UX Pilot page
+
+- UX Pilot AI generation is blocked on account credits (a Standard run needs ≥6; the account has
+  0), so the free MCP HTML import path was used instead
+  (`import { kind: "html", keepAsIs: true }`, zero credits).
+- Authored and imported **Screen 27 · Approvals & Execution Plans** (frame code PLT-GOV-001) into
+  the master page: design id `1Y0IB8YQcwcv2RyCMIfb`, 1440×1024, following the FINAL brief's shell,
+  approval trace, planHash flow and state pills with sample data labelled. The HTML source is stored
+  at `docs/design/ux-pilot-imports/plt-gov-001-approvals-and-execution-plans.html`.
+- Coverage: 52 scoped frames (8 applied in code), **24/59 program screens framed**, 21/112 Console
+  destinations designed, backlog 91.
+- Proof: design-coverage `--check` green (52 frames, program 24/59); lint 17/17; diff clean.
+- Boundary: imported frames are authored from the brief, not AI-refined; the remaining 35 program
+  screens need either a credit top-up for the design agent or continued import authoring.
+
 ## 2026-12-08: The 59-screen UX Pilot program becomes the machine-readable frontend reference
 
 - Ingested the FINAL master prompt (`docs/design/UX-PILOT-FINAL-PROMPT.md`) as the canonical

@@ -512,6 +512,16 @@
         "/solutions"
       ],
       "appliedInCode": false
+    },
+    {
+      "id": "1Y0IB8YQcwcv2RyCMIfb",
+      "title": "PLT-GOV-001 \u2014 Approvals & Execution Plans",
+      "app": "platform",
+      "destinations": [
+        "/govern/approvals"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-001-approvals-and-execution-plans.html (keepAsIs, zero credits)."
     }
   ],
   "externalFrames": [
