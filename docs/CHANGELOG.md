@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08: Developers design batch imported — Screens 32–35 now frames
+
+- Added the Developer Platform frames to the live UX Pilot master page via the free keepAsIs
+  import (zero credits): API Playground (`CaZKU7sUeYFzeWongTDt`), API Keys & Service Principals
+  (`9wEBd8oppa51Teh0TYrS`), Webhooks & Deliveries (`ZmygBZrNq95l4lMwqJpq`) and Request Logs &
+  Usage (`nox2uj9onDZkrB06PTzN`). The page now holds 95 designs.
+- Each follows the FINAL brief: developers shell with the four destinations, request evidence with
+  correlation ids, expiring/scoped keys with the "secret shown once" rule, webhook delivery
+  attempts with governed redelivery, usage cards naming window and source, no secret values.
+- Sources under `docs/design/ux-pilot-imports/`; coverage map and screen index record the frames.
+  Coverage now: 59 scoped frames, **31/59 program screens framed**, 30/112 Console destinations
+  designed, backlog 82.
+- Proof: design-coverage `--check` green; lint 17/17; diff clean.
+- Boundary: authored reference frames pending optional AI refine; 28 program screens remain.
+
 ## 2026-12-08: Governance design cluster imported — Screens 27–30 now frames
 
 - Added four approved-reference frames to the live UX Pilot master page via the free HTML import

@@ -553,6 +553,47 @@
       ],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-gov-004-fortress-audit-traces.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "CaZKU7sUeYFzeWongTDt",
+      "title": "PLT-DEV-001 \u2014 API Playground",
+      "app": "platform",
+      "destinations": [
+        "/developers"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-001-api-playground.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "9wEBd8oppa51Teh0TYrS",
+      "title": "PLT-DEV-002 \u2014 API Keys & Service Principals",
+      "app": "platform",
+      "destinations": [
+        "/developers/keys"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-002-api-keys-service-principals.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "ZmygBZrNq95l4lMwqJpq",
+      "title": "PLT-DEV-003 \u2014 Webhooks & Deliveries",
+      "app": "platform",
+      "destinations": [
+        "/developers/webhooks"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-003-webhooks-deliveries.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "nox2uj9onDZkrB06PTzN",
+      "title": "PLT-DEV-004 \u2014 Request Logs & Usage",
+      "app": "platform",
+      "destinations": [
+        "/developers/logs",
+        "/developers/usage"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-004-request-logs-usage.html (keepAsIs, zero credits)."
     }
   ],
   "externalFrames": [

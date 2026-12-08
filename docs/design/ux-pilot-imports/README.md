@@ -16,3 +16,7 @@ and with the coverage map (`apps/platform/lib/design-coverage-map.json`).
 
 Rules: Tailwind CDN, Inter + JetBrains Mono, status pills per the FINAL brief, sample data labelled
 in the status bar, no emoji, no "Level" labels, destination named Spine Fabric.
+| `plt-dev-001-api-playground.html` | 32 · API Playground (PLT-DEV-001) | `CaZKU7sUeYFzeWongTDt` | `/developers` |
+| `plt-dev-002-api-keys-service-principals.html` | 33 · API Keys & Service Principals (PLT-DEV-002) | `9wEBd8oppa51Teh0TYrS` | `/developers/keys` |
+| `plt-dev-003-webhooks-deliveries.html` | 34 · Webhooks & Deliveries (PLT-DEV-003) | `ZmygBZrNq95l4lMwqJpq` | `/developers/webhooks` |
+| `plt-dev-004-request-logs-usage.html` | 35 · Request Logs & Usage (PLT-DEV-004) | `nox2uj9onDZkrB06PTzN` | `/developers/logs`, `/developers/usage` |

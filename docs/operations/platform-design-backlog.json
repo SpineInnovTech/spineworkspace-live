@@ -6,9 +6,9 @@
   },
   "counts": {
     "destinations": 112,
-    "designed": 25,
-    "backlog": 87,
-    "frames": 55,
+    "designed": 30,
+    "backlog": 82,
+    "frames": 59,
     "appliedInCode": 8,
     "externalFrames": 15
   },
@@ -72,6 +72,21 @@
       "PLT-SFS-004",
       "PLT-SFS-005",
       "Data Lineage"
+    ],
+    "/developers": [
+      "CaZKU7sUeYFzeWongTDt"
+    ],
+    "/developers/keys": [
+      "9wEBd8oppa51Teh0TYrS"
+    ],
+    "/developers/logs": [
+      "nox2uj9onDZkrB06PTzN"
+    ],
+    "/developers/usage": [
+      "nox2uj9onDZkrB06PTzN"
+    ],
+    "/developers/webhooks": [
+      "ZmygBZrNq95l4lMwqJpq"
     ],
     "/govern/approvals": [
       "1Y0IB8YQcwcv2RyCMIfb"
@@ -425,36 +440,12 @@
       "blocking": null
     },
     {
-      "route": "/developers",
-      "label": "API Reference",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
       "route": "/developers/docs",
       "label": "Documentation",
       "group": "Developers",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "docs.index — no documentation read exists"
-    },
-    {
-      "route": "/developers/keys",
-      "label": "API Keys",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/developers/logs",
-      "label": "Request Logs",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/developers/mcp-pool",
@@ -495,22 +486,6 @@
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "dev.tests — no test-result read exists"
-    },
-    {
-      "route": "/developers/usage",
-      "label": "Usage",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/developers/webhooks",
-      "label": "Webhooks",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/developers/workbench",
