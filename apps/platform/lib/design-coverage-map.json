@@ -86,6 +86,20 @@
       "surface": "apps/platform Activation Manager",
       "marker": "data-uxpilot-frame",
       "note": "Title and description follow the frame; runtime and personal activation keep their evidence timeline and resumable steps."
+    },
+    {
+      "frame": "Dk0IBRDGJODXAPY8qt44",
+      "surface": "apps/platform Governance Policies",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-002",
+      "note": "Title and description follow the frame; the governed reads keep their real rules/versions/decisions."
+    },
+    {
+      "frame": "W6Dh46bGJOqSQGVMg6HI",
+      "surface": "apps/platform Fortress Audit & Traces",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-004",
+      "note": "Title and description follow the frame; the audit chain keeps its retention-locked rows and shows a missing observation as a gap."
     }
   ],
   "frames": [

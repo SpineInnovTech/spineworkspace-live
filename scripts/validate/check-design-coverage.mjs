@@ -94,8 +94,9 @@ for (const entry of applied) {
   const frame = frames.find((candidate) => candidate.id === entry.frame);
   if (!frame) problems.push(`${entry.frame}: applied marker for an unknown frame`);
   const root = join(ROOT, codeRoots[entry.app ?? frame?.app ?? "platform"] ?? "apps/platform");
+  const markerValue = entry.markerValue ?? entry.frame;
   const matches = walk(root, (file) => /\.(tsx|ts)$/.test(file) && !file.includes(".test."))
-    .filter((file) => readFileSync(file, "utf8").includes(`data-uxpilot-frame="${entry.frame}"`));
+    .filter((file) => readFileSync(file, "utf8").includes(`data-uxpilot-frame="${markerValue}"`));
   if (matches.length === 0) problems.push(`${entry.frame}: marker ${entry.marker} not found in ${relative(ROOT, root)}`);
 }
 
