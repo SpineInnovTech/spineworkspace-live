@@ -714,7 +714,7 @@ const PROPOSED: ProposedDestination[] = [
   { group: "govern", id: "operations-incidents", label: "Incidents", route: "/operations/incidents", binding: "unsupported", contractName: "operations.incidents — no incident store exists", description: "Open and resolved platform incidents" },
 
   // Organization & Identity
-  { group: "admin", id: "workspaces", label: "Workspaces", route: "/admin/workspaces", binding: "unsupported", contractName: "admin.workspaces — no workspace administration read", description: "Workspaces inside the current organization" },
+  { group: "admin", id: "workspaces", label: "Workspaces", route: "/admin/workspaces", binding: "bound", description: "Workspaces returned by Tenancy for this organization" },
   { group: "admin", id: "teams", label: "Teams", route: "/admin/teams", binding: "unsupported", contractName: "admin.teams — no team store exists", description: "Teams and their membership" },
   { group: "admin", id: "machine-identities", label: "Machine Identities", route: "/admin/machine-identities", binding: "unsupported", contractName: "admin.machine-identities — One Auth issues none yet", description: "Non-human identities and their scopes" },
 
@@ -784,10 +784,10 @@ const PROPOSED: ProposedDestination[] = [
   { group: "developers", id: "developer-docs", label: "Documentation", route: "/developers/docs", binding: "unsupported", contractName: "docs.index — no documentation read exists", description: "Engineering documentation and contracts" },
 
   // Commercial Operations
-  { group: "admin", id: "entitlements", label: "Entitlements", route: "/admin/entitlements", binding: "unsupported", contractName: "billing.entitlements — no entitlement read exists", description: "What the plan entitles this organization to" },
-  { group: "admin", id: "quotas", label: "Quotas", route: "/admin/quotas", binding: "unsupported", contractName: "billing.quotas — metering is not exposed", description: "Quota consumption and limits" },
-  { group: "admin", id: "invoices", label: "Invoices", route: "/admin/invoices", binding: "unsupported", contractName: "billing.invoices — no invoice read exists", description: "Issued invoices and their status" },
-  { group: "admin", id: "cost-management", label: "Cost Management", route: "/admin/costs", binding: "unsupported", contractName: "billing.costs — no cost breakdown exists", description: "Cost by service and model" },
+  { group: "admin", id: "entitlements", label: "Entitlements", route: "/admin/entitlements", binding: "bound", description: "Plan, features and limits reported by Billing" },
+  { group: "admin", id: "quotas", label: "Quotas", route: "/admin/quotas", binding: "bound", description: "Reported limits against reported usage" },
+  { group: "admin", id: "invoices", label: "Invoices", route: "/admin/invoices", binding: "bound", description: "Invoices returned by Billing" },
+  { group: "admin", id: "cost-management", label: "Cost Management", route: "/admin/costs", binding: "bound", description: "Recorded usage totals reported by Billing" },
 
   // Settings
   { group: "admin", id: "workspace-settings", label: "Workspace Settings", route: "/settings/workspaces", binding: "unsupported", contractName: "settings.workspaces — no workspace settings API exists", description: "Per-workspace configuration" },

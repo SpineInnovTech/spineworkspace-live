@@ -12,7 +12,7 @@ does not name, so this is a coverage check, not a redesign.
 ## Summary
 
 - Proposed views: **121**
-- Served by an existing Console route: **121** (70 bound, 51 awaiting a contract)
+- Served by an existing Console route: **121** (75 bound, 46 awaiting a contract)
 - No Console route: **0**
 
 ## By area
@@ -32,7 +32,7 @@ does not name, so this is a coverage check, not a redesign.
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
 | Organizations | `/admin/organizations` (Organizations) | bound |  |
-| Workspaces | `/admin/workspaces` (Workspaces) | unsupported | needs admin.workspaces — no workspace administration read |
+| Workspaces | `/admin/workspaces` (Workspaces) | bound |  |
 | Users | `/admin/members` (Members & Roles) | bound |  |
 | Teams | `/admin/teams` (Teams) | unsupported | needs admin.teams — no team store exists |
 | Roles & Permissions | `/admin/members` (Members & Roles) | bound | members and roles share one screen |
@@ -200,12 +200,12 @@ does not name, so this is a coverage check, not a redesign.
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
 | Subscription | `/admin/billing` (Billing) | bound |  |
-| Entitlements | `/admin/entitlements` (Entitlements) | unsupported | needs billing.entitlements — no entitlement read exists |
+| Entitlements | `/admin/entitlements` (Entitlements) | bound |  |
 | Usage | `/developers/usage` (Usage) | bound |  |
-| Quotas | `/admin/quotas` (Quotas) | unsupported | needs billing.quotas — metering is not exposed |
+| Quotas | `/admin/quotas` (Quotas) | bound |  |
 | Billing | `/admin/billing` (Billing) | bound |  |
-| Invoices | `/admin/invoices` (Invoices) | unsupported | needs billing.invoices — no invoice read exists |
-| Cost Management | `/admin/costs` (Cost Management) | unsupported | needs billing.costs — no cost breakdown exists |
+| Invoices | `/admin/invoices` (Invoices) | bound |  |
+| Cost Management | `/admin/costs` (Cost Management) | bound |  |
 
 ### Settings (6/6 served)
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08: Organization workspaces and Billing views bind to their real reads
+
+- Workspaces (`/admin/workspaces`), Entitlements (`/admin/entitlements`), Quotas
+  (`/admin/quotas`), Cost Management (`/admin/costs`) and Invoices (`/admin/invoices`) now render the
+  real Tenancy and Billing reads the Console already used: workspace records, plan with features and
+  limits, limits against reported usage, recorded usage totals, and invoices. All five are
+  administrator-only, read-only, and fail closed when their owner cannot answer.
+- Missing usage or invoice fields stay missing ("—") and malformed payloads are refused rather than
+  shown partially. Nothing is estimated or synthesized.
+- Navigation catalogue and the regenerated management-coverage report record the five views as bound.
+- Proof: platform type-check; targeted owner-api tests (7); full platform suite 175 files / 1051
+  tests; management-coverage `--check` clean.
+- Boundary: not deployed. Live Billing/Tenancy acceptance with an external customer tenant remains a
+  separate release criterion.
+
 ## 2026-12-08: Agent registry, MCP registry and marketing-to-platform capability audit
 
 - Agent Management: the intelligence runtime now publishes its registered agent definitions on a
