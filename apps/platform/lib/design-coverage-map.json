@@ -1,0 +1,570 @@
+{
+  "version": "platform-design-coverage.v1",
+  "source": {
+    "page": "Pm8OPC1phTS2h0BRASEg",
+    "pageReadAt": "2026-12-08",
+    "note": "Live UX Pilot page read: 87 designs (58 active, 29 archived), unchanged since the 2026-12-02 freeze."
+  },
+  "appliedInCode": [
+    {
+      "frame": "IDN-AUTH-001",
+      "surface": "apps/platform console sign-in",
+      "marker": "data-uxpilot-frame"
+    },
+    {
+      "frame": "PLT-HOME-002",
+      "surface": "apps/platform Activity & Readiness",
+      "marker": "data-uxpilot-frame"
+    },
+    {
+      "frame": "MKT-HOME-001",
+      "surface": "apps/marketing homepage",
+      "marker": "data-uxpilot-frame"
+    }
+  ],
+  "frames": [
+    {
+      "id": "IDN-AUTH-001",
+      "title": "One Auth \u2014 Sign In and Sign Up",
+      "app": "platform",
+      "destinations": [
+        "/login"
+      ],
+      "appliedInCode": true
+    },
+    {
+      "id": "IDN-ONB-001",
+      "title": "Workspace Onboarding \u2014 Wizard",
+      "app": "platform",
+      "destinations": [
+        "/onboarding"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-HOME-001",
+      "title": "Platform Overview \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-HOME-002",
+      "title": "Activity & Readiness \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/activity",
+        "/readiness"
+      ],
+      "appliedInCode": true
+    },
+    {
+      "id": "PLT-HOME-003",
+      "title": "Platform Console \u2014 Application Overview",
+      "app": "platform",
+      "destinations": [
+        "/"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-ORG-001",
+      "title": "Organization and Workspaces \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/admin/organizations"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-INT-001",
+      "title": "Integration Manager \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/integrate"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-CFG-001",
+      "title": "Configuration Manager \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/configuration"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-RTE-001",
+      "title": "Integration Routes & Mapping \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/configure/routes"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-CAP-001",
+      "title": "Capability Fabric & MCP Pool \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/capabilities/mcp-pool"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-CON-001",
+      "title": "Connector Marketplace \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/integrate/marketplace"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-MCP-001",
+      "title": "MCP Marketplace \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/capabilities/mcp-marketplace"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-PKG-001",
+      "title": "Plugins, Skills & Accelerators \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/capabilities/assets"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-HST-001",
+      "title": "Connected AI Hosts \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/integrate/hosts"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-ACT-001",
+      "title": "Activation Manager \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/integrate/activate"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-001",
+      "title": "Spine Fabric Store \u2014 Store Overview",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-002",
+      "title": "JSONB Store \u2014 Collection Explorer",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-003",
+      "title": "JSONB Store \u2014 Record Inspector",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-004",
+      "title": "Entity Store \u2014 Canonical Entity Explorer",
+      "app": "platform",
+      "destinations": [
+        "/context/graph"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-005",
+      "title": "Relationship Store \u2014 Relationship and Lineage Explorer",
+      "app": "platform",
+      "destinations": [
+        "/context/graph"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-007",
+      "title": "Adaptive Schema Registry \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/configure/schemas"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-008",
+      "title": "Adaptive Schema Registry \u2014 Schema Evolution Review",
+      "app": "platform",
+      "destinations": [
+        "/configure/schemas"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-009",
+      "title": "Projection Store \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-010",
+      "title": "Object Storage \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-011",
+      "title": "Bucket Manager \u2014 Bucket Explorer",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-012",
+      "title": "Bucket Manager \u2014 Object Inspector",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-015",
+      "title": "Vector Indexes \u2014 Registry",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-016",
+      "title": "Semantic Search \u2014 Retrieval Playground",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-022",
+      "title": "Storage Policies \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-023",
+      "title": "Usage & Health \u2014 Overview",
+      "app": "platform",
+      "destinations": [
+        "/activity"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "Memory Stores",
+      "title": "Memory Stores",
+      "app": "platform",
+      "destinations": [
+        "/memory"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "Event Store",
+      "title": "Event Store",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "Data Lineage",
+      "title": "Data Lineage",
+      "app": "platform",
+      "destinations": [
+        "/context/graph"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "Data Quality and Reconciliation",
+      "title": "Data Quality and Reconciliation",
+      "app": "platform",
+      "destinations": [
+        "/context/data-quality"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "Storage Policies",
+      "title": "Storage Policies",
+      "app": "platform",
+      "destinations": [
+        "/context"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "Usage and Health",
+      "title": "Usage and Health",
+      "app": "platform",
+      "destinations": [
+        "/activity"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "AI-AGT-001",
+      "title": "Agents \u2014 Registry",
+      "app": "agentic-home",
+      "destinations": [
+        "/agents/registry"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "AI-AGT-002",
+      "title": "Agents \u2014 Detail",
+      "app": "agentic-home",
+      "destinations": [
+        "/agents"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-HOME-001",
+      "title": "Product Homepage",
+      "app": "marketing",
+      "destinations": [
+        "/"
+      ],
+      "appliedInCode": true
+    },
+    {
+      "id": "MKT-DOM-001",
+      "title": "Domain Solutions \u2014 Executive",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-002",
+      "title": "Domain Solutions \u2014 Account Success",
+      "app": "marketing",
+      "destinations": [
+        "/solutions/account-success"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-003",
+      "title": "Domain Solutions \u2014 Engineering",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-004",
+      "title": "Domain Solutions \u2014 Legal",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-005",
+      "title": "Domain Solutions \u2014 Product",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-006",
+      "title": "Domain Solutions \u2014 Marketing",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-007",
+      "title": "Domain Solutions \u2014 People",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-008",
+      "title": "Domain Solutions \u2014 Finance",
+      "app": "marketing",
+      "destinations": [
+        "/solutions/finance"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-009",
+      "title": "Domain Solutions \u2014 Sales",
+      "app": "marketing",
+      "destinations": [
+        "/solutions/sales"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-010",
+      "title": "Domain Solutions \u2014 RevOps",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-011",
+      "title": "Domain Solutions \u2014 Operations",
+      "app": "marketing",
+      "destinations": [
+        "/solutions/operations"
+      ],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-012",
+      "title": "Domain Solutions \u2014 Support",
+      "app": "marketing",
+      "destinations": [
+        "/solutions"
+      ],
+      "appliedInCode": false
+    }
+  ],
+  "externalFrames": [
+    {
+      "id": "ADM-CT-001",
+      "title": "Control Tower \u2014 Overview",
+      "reason": "apps/admin application frame; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "AI-TWN-001",
+      "title": "Twin Home \u2014 Overview",
+      "reason": "Workspace application (apps/agentic-home / Human Workbench); not modified in this scope."
+    },
+    {
+      "id": "AI-TWN-002",
+      "title": "Twin Home \u2014 Application Overview",
+      "reason": "Workspace application; not modified in this scope."
+    },
+    {
+      "id": "AI-CNV-001",
+      "title": "Conversations \u2014 AI Conversation Workspace",
+      "reason": "Workspace application; not modified in this scope."
+    },
+    {
+      "id": "AI-CNV-002",
+      "title": "Conversations \u2014 Interaction States",
+      "reason": "Workspace application; not modified in this scope."
+    },
+    {
+      "id": "DOC-PAIR-001",
+      "title": "Frontend Beacon Pairing \u2014 Article",
+      "reason": "Docs application frame; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "Copy of WB-WRK-007",
+      "title": "Copy of WB-WRK-007 \u2014 Approval Inbox",
+      "reason": "Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of WB-SHELL-001",
+      "title": "Copy of WB-SHELL-001 \u2014 Shared Workbench Shell",
+      "reason": "Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of WB-TWN-005",
+      "title": "Copy of WB-TWN-005 \u2014 Twin Proposal",
+      "reason": "Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-001",
+      "title": "Copy of CS-001 \u2014 Customer Success Today",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-003",
+      "title": "Copy of CS-003 \u2014 Account Portfolio",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-004",
+      "title": "Copy of CS-004 \u2014 Account360",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-027",
+      "title": "Copy of CS-027 \u2014 Technical Account Overview",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of OPS-001",
+      "title": "Copy of OPS-001 \u2014 Operations Today",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of OPS-002",
+      "title": "Copy of OPS-002 \u2014 Operations Command Center",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    }
+  ],
+  "notCopied": [
+    {
+      "id": "Iq98K3G0RRRc16tfrp0B",
+      "reason": "Duplicate of PLT-SFS-007."
+    }
+  ]
+}

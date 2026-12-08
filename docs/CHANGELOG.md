@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-08: Design coverage measured against the live UX Pilot page; frontend standard set
+
+- Read the live UX Pilot master page over MCP: 87 designs (58 active, 29 archived), unchanged since
+  the 2026-12-02 freeze — no new screens have been added, so frontend completion starts with the
+  design inventory.
+- Added the design coverage map (`apps/platform/lib/design-coverage-map.json`) and the generated
+  design backlog (`docs/operations/platform-design-backlog.json`): of 112 Console destinations,
+  **20 are designed** by 51 scoped frames (3 applied in code: IDN-AUTH-001, PLT-HOME-002,
+  MKT-HOME-001) and **92 are design backlog**, grouped by navigation group (Govern 22, Admin 15,
+  Developers 12, Pipelines 10, Capabilities 9, Intelligence 9, Context 6, Configure 6, Integrate 2,
+  Home 1).
+- `check:design-coverage` fails on drift, unknown destinations/pages, duplicate frames and missing
+  `data-uxpilot-frame` markers for applied frames; it runs in the required CI step.
+- Added `docs/design/enterprise-frontend-standard.md`: screen inventory gate, frame conformance,
+  per-component state matrix, WCAG 2.2 AA and responsive acceptance, data honesty rules, and the
+  frontend completion definition. Availability stays `preview` until those gates pass.
+- Proof: design coverage `--check` clean; root lint 17/17; `git diff --check` clean.
+- Boundary: the 92 backlog destinations need approved UX Pilot frames before implementation; the
+  applied three remain the only frame-conformant surfaces.
+
 ## 2026-12-08: Canonical data quality capability; deployment acceptance plan
 
 - New backend capability: the Pipeline computes a workspace-scoped data-quality projection

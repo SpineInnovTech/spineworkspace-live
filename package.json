@@ -141,7 +141,9 @@
     "test:developer-surfaces": "node --test services/dev-mcp/runner/source/source-provider.test.mjs services/dev-mcp/runner/source/fail-closed.test.mjs config/hosts/registry.test.mjs",
     "check:marketing-platform-map": "node scripts/validate/check-marketing-platform-map.mjs",
     "audit:platform-acceptance": "node --experimental-strip-types scripts/platform/acceptance-audit.mjs --write",
-    "check:platform-acceptance": "node --experimental-strip-types scripts/platform/acceptance-audit.mjs --check"
+    "check:platform-acceptance": "node --experimental-strip-types scripts/platform/acceptance-audit.mjs --check",
+    "audit:design-coverage": "node scripts/validate/check-design-coverage.mjs --write",
+    "check:design-coverage": "node scripts/validate/check-design-coverage.mjs --check"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
