@@ -11,15 +11,15 @@
   "note": "A screen is applied only when data-uxpilot-frame exists in production code. UX Pilot frame status, typechecks and backend bindings are not completion proof.",
   "summary": {
     "screens": 59,
-    "screensApplied": 34,
-    "screensFramedOnly": 23,
+    "screensApplied": 35,
+    "screensFramedOnly": 22,
     "screensMissing": 0,
     "screensFramedOnlyWithoutSource": 2,
     "framesRecorded": 102,
-    "framesApplied": 35,
+    "framesApplied": 36,
     "destinations": 112,
     "destinationsDesigned": 49,
-    "destinationsApplied": 42,
+    "destinationsApplied": 43,
     "destinationsBacklog": 63
   },
   "screens": [
@@ -36,7 +36,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "IDN-AUTH-001"
+      "appliedMarker": "IDN-AUTH-001",
+      "blocker": null
     },
     {
       "screen": 2,
@@ -51,7 +52,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Console onboarding intentionally redirects to Overview (founder decision); the onboarding frame belongs to One Auth."
     },
     {
       "screen": 3,
@@ -66,7 +68,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-HOME-001"
+      "appliedMarker": "PLT-HOME-001",
+      "blocker": null
     },
     {
       "screen": 4,
@@ -82,7 +85,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-HOME-002"
+      "appliedMarker": "PLT-HOME-002",
+      "blocker": null
     },
     {
       "screen": 5,
@@ -97,7 +101,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-CON-001"
+      "appliedMarker": "PLT-CON-001",
+      "blocker": null
     },
     {
       "screen": 6,
@@ -112,7 +117,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-MCP-001"
+      "appliedMarker": "PLT-MCP-001",
+      "blocker": null
     },
     {
       "screen": 7,
@@ -127,7 +133,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-PKG-001"
+      "appliedMarker": "PLT-PKG-001",
+      "blocker": null
     },
     {
       "screen": 8,
@@ -142,7 +149,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-HST-001"
+      "appliedMarker": "PLT-HST-001",
+      "blocker": null
     },
     {
       "screen": 9,
@@ -157,7 +165,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-INT-001"
+      "appliedMarker": "PLT-INT-001",
+      "blocker": null
     },
     {
       "screen": 10,
@@ -172,7 +181,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-ACT-001"
+      "appliedMarker": "PLT-ACT-001",
+      "blocker": null
     },
     {
       "screen": 11,
@@ -187,7 +197,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-CFG-001"
+      "appliedMarker": "PLT-CFG-001",
+      "blocker": null
     },
     {
       "screen": 12,
@@ -202,7 +213,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-RTE-001"
+      "appliedMarker": "PLT-RTE-001",
+      "blocker": null
     },
     {
       "screen": 13,
@@ -217,7 +229,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-CAP-001"
+      "appliedMarker": "PLT-CAP-001",
+      "blocker": null
     },
     {
       "screen": 14,
@@ -233,7 +246,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Frame is the Fabric Store overview; the screen maps it to Knowledge/Memory. Screen-index mapping unresolved."
     },
     {
       "screen": 15,
@@ -248,7 +262,8 @@
       ],
       "status": "framed-only",
       "sourceGap": true,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Legacy frame lives only in UX Pilot (source gap); /memory has no applied marker."
     },
     {
       "screen": 16,
@@ -264,7 +279,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-SFS-004"
+      "appliedMarker": "PLT-SFS-004",
+      "blocker": null
     },
     {
       "screen": 17,
@@ -279,7 +295,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Context Bundles & Projections and Files & Documents both map to one /context route with no subview split."
     },
     {
       "screen": 18,
@@ -294,7 +311,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Files & Documents shares the single /context route; needs a subview or destination decision."
     },
     {
       "screen": 19,
@@ -309,7 +327,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Frame is Relationship & Lineage (map: /context/graph); the screen maps it to /context/continuity."
     },
     {
       "screen": 20,
@@ -324,7 +343,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-CTX-003"
+      "appliedMarker": "PLT-CTX-003",
+      "blocker": null
     },
     {
       "screen": 21,
@@ -339,7 +359,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 22,
@@ -355,7 +376,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 23,
@@ -371,7 +393,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-AIH-001"
+      "appliedMarker": "PLT-AIH-001",
+      "blocker": null
     },
     {
       "screen": 24,
@@ -386,7 +409,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-AIH-002"
+      "appliedMarker": "PLT-AIH-002",
+      "blocker": null
     },
     {
       "screen": 25,
@@ -401,7 +425,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Prompts & Tools frame is mapped to /agents/registry (agent registry). IA decision required."
     },
     {
       "screen": 26,
@@ -416,7 +441,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 27,
@@ -431,7 +457,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-GOV-001"
+      "appliedMarker": "PLT-GOV-001",
+      "blocker": null
     },
     {
       "screen": 28,
@@ -447,7 +474,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-GOV-002"
+      "appliedMarker": "PLT-GOV-002",
+      "blocker": null
     },
     {
       "screen": 29,
@@ -462,7 +490,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-GOV-003"
+      "appliedMarker": "PLT-GOV-003",
+      "blocker": null
     },
     {
       "screen": 30,
@@ -478,7 +507,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-GOV-004"
+      "appliedMarker": "PLT-GOV-004",
+      "blocker": null
     },
     {
       "screen": 31,
@@ -494,7 +524,8 @@
       ],
       "status": "framed-only",
       "sourceGap": true,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Legacy frame lives only in UX Pilot (source gap); its usage/health subject is not the runtime/service destination."
     },
     {
       "screen": 32,
@@ -509,7 +540,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "API Playground frame is mapped to /developers (API reference); the real playground is /developers/playground."
     },
     {
       "screen": 33,
@@ -524,7 +556,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-DEV-002"
+      "appliedMarker": "PLT-DEV-002",
+      "blocker": null
     },
     {
       "screen": 34,
@@ -539,7 +572,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-DEV-003"
+      "appliedMarker": "PLT-DEV-003",
+      "blocker": null
     },
     {
       "screen": 35,
@@ -555,7 +589,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-DEV-004"
+      "appliedMarker": "PLT-DEV-004",
+      "blocker": null
     },
     {
       "screen": 36,
@@ -571,7 +606,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-ORG-001"
+      "appliedMarker": "PLT-ORG-001",
+      "blocker": null
     },
     {
       "screen": 37,
@@ -587,7 +623,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-ORG-002"
+      "appliedMarker": "PLT-ORG-002",
+      "blocker": null
     },
     {
       "screen": 38,
@@ -603,7 +640,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-ORG-003"
+      "appliedMarker": "PLT-ORG-003",
+      "blocker": null
     },
     {
       "screen": 39,
@@ -620,7 +658,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-ORG-004"
+      "appliedMarker": "PLT-ORG-004",
+      "blocker": null
     },
     {
       "screen": 40,
@@ -636,7 +675,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-ORG-005"
+      "appliedMarker": "PLT-ORG-005",
+      "blocker": null
     },
     {
       "screen": 41,
@@ -651,7 +691,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 42,
@@ -666,7 +707,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 43,
@@ -681,7 +723,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-SVC-001"
+      "appliedMarker": "PLT-SVC-001",
+      "blocker": null
     },
     {
       "screen": 44,
@@ -696,7 +739,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Service Management Detail is a subview of /operations/services, which already carries PLT-SVC-001."
     },
     {
       "screen": 45,
@@ -711,7 +755,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 46,
@@ -726,7 +771,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Application Registry frame is mapped to /settings/feature-flags, which already carries PLT-FLG-001."
     },
     {
       "screen": 47,
@@ -741,7 +787,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-ANL-001"
+      "appliedMarker": "PLT-ANL-001",
+      "blocker": null
     },
     {
       "screen": 48,
@@ -757,7 +804,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-USE-001"
+      "appliedMarker": "PLT-USE-001",
+      "blocker": null
     },
     {
       "screen": 49,
@@ -773,7 +821,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "OPS-SEC-001"
+      "appliedMarker": "OPS-SEC-001",
+      "blocker": null
     },
     {
       "screen": 50,
@@ -789,7 +838,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "OPS-INC-001"
+      "appliedMarker": "OPS-INC-001",
+      "blocker": null
     },
     {
       "screen": 51,
@@ -803,9 +853,10 @@
         "/admin",
         "/operations/recovery"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": "OPS-DAT-001",
+      "blocker": null
     },
     {
       "screen": 52,
@@ -818,7 +869,8 @@
       "routes": [],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Unified Inbox has no routed Console destination yet."
     },
     {
       "screen": 53,
@@ -831,7 +883,8 @@
       "routes": [],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Global Search Results has no routed Console destination yet."
     },
     {
       "screen": 54,
@@ -846,7 +899,8 @@
       ],
       "status": "applied",
       "sourceGap": false,
-      "appliedMarker": "PLT-FLG-001"
+      "appliedMarker": "PLT-FLG-001",
+      "blocker": null
     },
     {
       "screen": 55,
@@ -861,7 +915,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 56,
@@ -876,7 +931,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Compliance & Evidence Centre frame is mapped to /govern/observability. IA decision required."
     },
     {
       "screen": 57,
@@ -891,7 +947,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 58,
@@ -906,7 +963,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     },
     {
       "screen": 59,
@@ -921,7 +979,8 @@
       ],
       "status": "framed",
       "sourceGap": false,
-      "appliedMarker": null
+      "appliedMarker": null,
+      "blocker": "Outside the platform implementation scope (workspace, operator or no routed destination)."
     }
   ],
   "appliedFrames": [
@@ -1213,6 +1272,14 @@
       "surface": "apps/platform Canonical Entity Explorer",
       "routes": [
         "/context/graph"
+      ]
+    },
+    {
+      "frame": "rcZjRqWRQEcWOvWESq6p",
+      "markerValue": "OPS-DAT-001",
+      "surface": "apps/platform Data Operations",
+      "routes": [
+        "/operations/recovery"
       ]
     }
   ],

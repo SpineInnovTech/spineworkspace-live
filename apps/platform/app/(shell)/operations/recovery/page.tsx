@@ -10,8 +10,15 @@ export const metadata = {
  */
 export default function Page() {
   return (
-    <ConsolePage route="/operations/recovery" linkCurrent>
-      <ModuleUnbound route="/operations/recovery" />
+    <ConsolePage
+      route="/operations/recovery"
+      title="Data Operations"
+      description="Backups, restore drills, retention, residency and deletion receipts with declared/observed/executed separation."
+      linkCurrent
+    >
+      <div data-uxpilot-frame="OPS-DAT-001">
+        <ModuleUnbound route="/operations/recovery" />
+      </div>
     </ConsolePage>
   );
 }

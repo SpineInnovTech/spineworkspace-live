@@ -22,6 +22,57 @@ const MATRIX_PATH = "docs/operations/platform-acceptance-matrix.json";
 const REPORT_PATH = "docs/operations/ui-reconciliation-report.json";
 const PLATFORM_DIR = "apps/platform";
 const SHELLS = new Set(["outside", "global", "agentic", "operator"]);
+const OUT_OF_PLATFORM =
+  "Outside the platform implementation scope (workspace, operator or no routed destination).";
+const PROGRAM_BLOCKERS = new Map([
+  [
+    2,
+    "Console onboarding intentionally redirects to Overview (founder decision); the onboarding frame belongs to One Auth.",
+  ],
+  [
+    14,
+    "Frame is the Fabric Store overview; the screen maps it to Knowledge/Memory. Screen-index mapping unresolved.",
+  ],
+  [15, "Legacy frame lives only in UX Pilot (source gap); /memory has no applied marker."],
+  [
+    17,
+    "Context Bundles & Projections and Files & Documents both map to one /context route with no subview split.",
+  ],
+  [
+    18,
+    "Files & Documents shares the single /context route; needs a subview or destination decision.",
+  ],
+  [
+    19,
+    "Frame is Relationship & Lineage (map: /context/graph); the screen maps it to /context/continuity.",
+  ],
+  [
+    25,
+    "Prompts & Tools frame is mapped to /agents/registry (agent registry). IA decision required.",
+  ],
+  [
+    31,
+    "Legacy frame lives only in UX Pilot (source gap); its usage/health subject is not the runtime/service destination.",
+  ],
+  [
+    32,
+    "API Playground frame is mapped to /developers (API reference); the real playground is /developers/playground.",
+  ],
+  [
+    44,
+    "Service Management Detail is a subview of /operations/services, which already carries PLT-SVC-001.",
+  ],
+  [
+    46,
+    "Application Registry frame is mapped to /settings/feature-flags, which already carries PLT-FLG-001.",
+  ],
+  [52, "Unified Inbox has no routed Console destination yet."],
+  [53, "Global Search Results has no routed Console destination yet."],
+  [
+    56,
+    "Compliance & Evidence Centre frame is mapped to /govern/observability. IA decision required.",
+  ],
+]);
 
 const read = (path) => readFileSync(join(ROOT, path), "utf8");
 const readJson = (path) => JSON.parse(read(path));
@@ -178,6 +229,7 @@ for (const screen of screenIndex.screens ?? []) {
     status: marker ? "applied" : source ? "framed" : "framed-only",
     sourceGap: Boolean(!source),
     appliedMarker: marker,
+    blocker: marker ? null : (PROGRAM_BLOCKERS.get(screen.screen) ?? OUT_OF_PLATFORM),
   });
 }
 if ((screenIndex.screens ?? []).length !== 59)

@@ -7,22 +7,22 @@ Human Workbench and AI Workbench were not modified; their frames remain document
 
 **Not enterprise-complete.** The frontend is structurally coherent and honestly wired, but it is
 still `preview` by the definition in `docs/design/enterprise-frontend-standard.md` §6: 63 of 112
-Console destinations remain in the design backlog and 23 of the 59 programme screens have no
+Console destinations remain in the design backlog and 22 of the 59 programme screens have no
 production frame application yet. This report is evidence of state, not a completion claim.
 
 ## 2. What was verified this cycle
 
-| Check                                          | Result                                                                                                                          |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| UX Pilot master page (MCP)                     | 123 designs; 59/59 programme screens have an approved frame; 2 legacy frames re-read live (`Memory Stores`, `Usage and Health`) |
-| Screen ↔ frame ↔ route ↔ marker reconciliation | `check:ui-reconciliation` — 59 screens, 34 applied, 23 framed-only, 0 missing; source gaps 2                                    |
-| Design coverage                                | `check:design-coverage` — 79 scoped + 23 external frames; 35 applied in code; 49/112 destinations designed; 63 backlog          |
-| Internal links                                 | `check:internal-links` — 205 links resolve across platform, marketing, admin, agentic-home, spine-fabric, docs                  |
-| Screen registry                                | `check:screen-registry` — OK, 1159 screens                                                                                      |
-| Platform tests                                 | 178 files, 1058 tests passed                                                                                                    |
-| Typechecks                                     | `apps/platform`, `apps/marketing`, `apps/docs` — clean                                                                          |
-| Lint                                           | 17/17 turbo tasks successful                                                                                                    |
-| Route states                                   | Console `loading`, `error`, `not-found`, `global-error`; marketing `loading`, `error`                                           |
+| Check                                          | Result                                                                                                                             |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| UX Pilot master page (MCP)                     | 123 designs; 59/59 programme screens have an approved frame; 2 legacy frames re-read live (`Memory Stores`, `Usage and Health`)    |
+| Screen ↔ frame ↔ route ↔ marker reconciliation | `check:ui-reconciliation` — 59 screens, 35 applied, 22 framed-only, 0 missing; source gaps 2                                       |
+| Design coverage                                | `check:design-coverage` — 79 scoped + 23 external frames; 36 applied in code; 49/112 destinations designed, 43 applied; 63 backlog |
+| Internal links                                 | `check:internal-links` — 205 links resolve across platform, marketing, admin, agentic-home, spine-fabric, docs                     |
+| Screen registry                                | `check:screen-registry` — OK, 1159 screens                                                                                         |
+| Platform tests                                 | 178 files, 1058 tests passed                                                                                                       |
+| Typechecks                                     | `apps/platform`, `apps/marketing`, `apps/docs` — clean                                                                             |
+| Lint                                           | 17/17 turbo tasks successful                                                                                                       |
+| Route states                                   | Console `loading`, `error`, `not-found`, `global-error`; marketing `loading`, `error`                                              |
 
 ## 3. Implemented in this cycle
 
@@ -36,7 +36,8 @@ production frame application yet. This report is evidence of state, not a comple
 - Operations/Governance/Analytics tranche adopted: `PLT-GOV-003` Hermes Executions & Readback
   (own frame inside the Activity shell), `PLT-SVC-001` Service Management — Registry,
   `PLT-ANL-001` Platform Analytics, `PLT-USE-001` Tenant Usage & Metering Detail and
-  `PLT-SFS-004` Canonical Entity Explorer.
+  `PLT-SFS-004` Canonical Entity Explorer and `OPS-DAT-001` Data Operations
+  (recovery surface, honest unbound state kept).
 - Canonical design-system decision recorded in `docs/design/canonical-design-system.md`.
 - Machine-readable reconciliation report: `docs/operations/ui-reconciliation-report.json` and its
   gate `scripts/validate/check-ui-reconciliation.mjs`.
@@ -48,13 +49,18 @@ production frame application yet. This report is evidence of state, not a comple
 
 ### P1 — blocks enterprise sign-off
 
-1. **Coverage is partial.** 34/59 programme screens applied; 23 framed-only. 63/112 Console
+1. **Coverage is partial.** 35/59 programme screens applied; 22 framed-only. 63/112 Console
    destinations remain design backlog (`docs/operations/platform-design-backlog.json`).
-2. **Two programme mapping conflicts.** `PLT-DEV-001` maps Screen 32 "API Playground" to
+2. **Programme conflicts needing a decision (7).** Context screens 14/17/18/19 (frame/subview mapping),
+   `PLT-AIH-003` (25), `PLT-DEV-001` (32), `PLT-APP-001` (46) and `PLT-EVD-001` (56). Screen 44 is a
+   subview of an already-applied route; screens 2/15/31 are governed by founder or source-gap
+   decisions; 13 screens are outside platform scope (workspace/operator/no route). The full
+   per-screen blocker is in `docs/operations/ui-reconciliation-report.json`.
+3. **Original mapping note.** `PLT-DEV-001` maps Screen 32 "API Playground" to
    `/developers` (the API reference hub) while `/developers/playground` is the real playground
    (Screen 24, now `PLT-AIH-002`); `PLT-AIH-003` maps "Prompts & Tools" to `/agents/registry`,
    which is the agent registry, not prompts. Both remain unapplied rather than mislabeled.
-3. **Two frames have no local source.** `Memory Stores` (`KhfWWAUxoMteAZSZ4iRA`) and
+4. **Two frames have no local source.** `Memory Stores` (`KhfWWAUxoMteAZSZ4iRA`) and
    `Usage and Health` (`7cKTnejXy0WQwGQybdk2`) exist and are completed in UX Pilot, but no exported
    HTML is stored in the repository. Marked `sourceGap` in the reconciliation report.
 
@@ -111,7 +117,7 @@ pnpm exec playwright test --config tests/playwright/platform-console.config.ts t
 ## 7. Next cycle (ordered)
 
 1. Resolve `PLT-DEV-001` destination and the three visual decisions.
-2. Apply the remaining 23 framed-only screens in tranches, starting with Context/Fabric and
+2. Apply the remaining framable screens; the reconciliation report now names the blocker for each of the 22 (programme decision vs outside platform scope)., starting with Context/Fabric and
    Pipelines; keep the marker + state discipline.
 3. Export the two UX Pilot-only sources and remove the source gaps.
 4. Run suite 15 to capture rendered screenshots; diff each against its approved frame.

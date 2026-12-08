@@ -232,6 +232,13 @@
       "surface": "apps/platform Canonical Entity Explorer",
       "marker": "data-uxpilot-frame",
       "note": "Frame title applied to /context/graph; the entity graph keeps its admitted-record evidence."
+    },
+    {
+      "frame": "rcZjRqWRQEcWOvWESq6p",
+      "surface": "apps/platform Data Operations",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "OPS-DAT-001",
+      "note": "Frame title and description over the recovery surface; backups, drills and receipts stay an honest unbound state until the contract is bound."
     }
   ],
   "frames": [
