@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08: Governance design cluster imported — Screens 27–30 now frames
+
+- Added four approved-reference frames to the live UX Pilot master page via the free HTML import
+  path (zero credits): Screen 27 Approvals & Execution Plans (`1Y0IB8YQcwcv2RyCMIfb`), Screen 28
+  Governance Policies (`Dk0IBRDGJODXAPY8qt44`), Screen 29 Hermes Executions & Readback
+  (`CL0ulDABfwtG0pudXXEt`) and Screen 30 Fortress Audit & Traces (`W6Dh46bGJOqSQGVMg6HI`). The page
+  now holds 91 designs.
+- Each frame follows the FINAL brief: global shell with GOVERN & OBSERVE active, explicit state
+  pills, sample data labelled, no level labels; the policy editor requires an audit reason, the
+  readback table keeps mismatch/pending unresolved, and the audit chain shows a missing observation
+  instead of assuming success.
+- Sources are stored under `docs/design/ux-pilot-imports/`; the coverage map and screen index record
+  the frames. Coverage now: 55 scoped frames, **27/59 program screens framed**, 25/112 Console
+  destinations designed, backlog 87.
+- Proof: design-coverage `--check` green (55 frames, program 27/59); lint 17/17; diff clean.
+- Boundary: frames are authored references pending optional AI refine; 32 program screens remain.
+
 ## 2026-12-08: Frame pipeline unblocked — Screen 27 imported into the live UX Pilot page
 
 - UX Pilot AI generation is blocked on account credits (a Standard run needs ≥6; the account has

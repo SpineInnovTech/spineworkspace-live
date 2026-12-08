@@ -6,9 +6,9 @@
   },
   "counts": {
     "destinations": 112,
-    "designed": 21,
-    "backlog": 91,
-    "frames": 52,
+    "designed": 25,
+    "backlog": 87,
+    "frames": 55,
     "appliedInCode": 8,
     "externalFrames": 15
   },
@@ -75,6 +75,18 @@
     ],
     "/govern/approvals": [
       "1Y0IB8YQcwcv2RyCMIfb"
+    ],
+    "/govern/audit": [
+      "W6Dh46bGJOqSQGVMg6HI"
+    ],
+    "/govern/executions": [
+      "CL0ulDABfwtG0pudXXEt"
+    ],
+    "/govern/policies": [
+      "Dk0IBRDGJODXAPY8qt44"
+    ],
+    "/govern/traces": [
+      "W6Dh46bGJOqSQGVMg6HI"
     ],
     "/integrate": [
       "PLT-INT-001"
@@ -525,28 +537,12 @@
       "blocking": "observability.alerts — no alert store exists"
     },
     {
-      "route": "/govern/audit",
-      "label": "Audit",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
       "route": "/govern/dependencies",
       "label": "Dependency Health",
       "group": "Govern",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "observability.dependencies — dependency graph is not served"
-    },
-    {
-      "route": "/govern/executions",
-      "label": "Hermes Execution",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/govern/metrics",
@@ -571,22 +567,6 @@
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "observability.performance — no latency read exists"
-    },
-    {
-      "route": "/govern/policies",
-      "label": "Policies",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/govern/traces",
-      "label": "Traces",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/operations/bindings",

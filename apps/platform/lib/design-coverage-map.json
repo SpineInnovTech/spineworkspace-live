@@ -522,6 +522,37 @@
       ],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-gov-001-approvals-and-execution-plans.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "Dk0IBRDGJODXAPY8qt44",
+      "title": "PLT-GOV-002 \u2014 Governance Policies",
+      "app": "platform",
+      "destinations": [
+        "/govern/policies"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-002-governance-policies.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "CL0ulDABfwtG0pudXXEt",
+      "title": "PLT-GOV-003 \u2014 Hermes Executions & Readback",
+      "app": "platform",
+      "destinations": [
+        "/govern/executions"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-003-hermes-executions-readback.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "W6Dh46bGJOqSQGVMg6HI",
+      "title": "PLT-GOV-004 \u2014 Fortress Audit & Traces",
+      "app": "platform",
+      "destinations": [
+        "/govern/audit",
+        "/govern/traces"
+      ],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-004-fortress-audit-traces.html (keepAsIs, zero credits)."
     }
   ],
   "externalFrames": [

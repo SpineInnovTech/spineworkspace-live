@@ -10,6 +10,9 @@ and with the coverage map (`apps/platform/lib/design-coverage-map.json`).
 | File | Screen | UX Pilot design id | Destinations |
 | --- | --- | --- | --- |
 | `plt-gov-001-approvals-and-execution-plans.html` | 27 · Approvals & Execution Plans (PLT-GOV-001) | `1Y0IB8YQcwcv2RyCMIfb` | `/govern/approvals` |
+| `plt-gov-002-governance-policies.html` | 28 · Governance Policies (PLT-GOV-002) | `Dk0IBRDGJODXAPY8qt44` | `/govern/policies` |
+| `plt-gov-003-hermes-executions-readback.html` | 29 · Hermes Executions & Readback (PLT-GOV-003) | `CL0ulDABfwtG0pudXXEt` | `/govern/executions` |
+| `plt-gov-004-fortress-audit-traces.html` | 30 · Fortress Audit & Traces (PLT-GOV-004) | `W6Dh46bGJOqSQGVMg6HI` | `/govern/audit`, `/govern/traces` |
 
 Rules: Tailwind CDN, Inter + JetBrains Mono, status pills per the FINAL brief, sample data labelled
 in the status bar, no emoji, no "Level" labels, destination named Spine Fabric.

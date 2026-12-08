@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] } } } };
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Inter, sans-serif; background: #F8FAFC; color: #0F172A; }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="flex h-screen flex-col">
+  <header class="flex h-12 shrink-0 items-center gap-4 border-b border-[#E2E8F0] bg-white px-4">
+    <div class="flex items-center gap-2">
+      <span class="flex h-6 w-6 items-center justify-center rounded bg-[#4F46E5] text-[11px] font-bold text-white">S</span>
+      <span class="text-sm font-semibold tracking-tight">Spine InnovTech</span>
+    </div>
+    <nav class="flex items-center gap-1 text-sm">
+      <span class="rounded bg-[#EEF2FF] px-2 py-1 font-medium text-[#4F46E5]">Platform</span>
+      <span class="px-2 py-1 text-slate-500">Agentic Home</span>
+      <span class="px-2 py-1 text-slate-500">Admin Console</span>
+    </nav>
+    <div class="ml-4 flex items-center gap-2 text-xs text-slate-500">
+      <span class="rounded border border-[#E2E8F0] px-2 py-1">Acme Corp › Core Workspace › Production</span>
+    </div>
+    <div class="ml-auto flex items-center gap-3 text-xs">
+      <span class="flex w-64 items-center justify-between rounded border border-[#E2E8F0] px-2 py-1 text-slate-400">
+        <span>Search screens, connectors, entities, correlation IDs...</span>
+        <span class="rounded bg-slate-100 px-1 font-mono text-[10px] text-slate-500">⌘K</span>
+      </span>
+      <span class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Gateway 7/7 · 2ms
+      </span>
+      <span class="text-slate-500">Inbox</span>
+      <span class="text-slate-500">Help</span>
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">PN</span>
+    </div>
+  </header>
+  <div class="flex min-h-0 flex-1">
+    <aside class="w-64 shrink-0 overflow-y-auto border-r border-[#E2E8F0] bg-white px-3 py-4 text-sm">
+      <p class="px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">PLATFORM</p>
+      <ul class="mt-1 space-y-0.5 text-slate-600">
+        <li class="rounded px-2 py-1.5">Overview</li>
+        <li class="rounded px-2 py-1.5">Activity &amp; Readiness</li>
+      </ul>
+      <p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">GOVERN &amp; OBSERVE</p>
+      <ul class="mt-1 space-y-0.5 text-slate-600">
+        <li class=" rounded px-2 py-1.5">Approvals &amp; Execution</li>
+        <li class=" rounded px-2 py-1.5">Governance Policies</li>
+        <li class=" rounded px-2 py-1.5">Hermes Executions &amp; Readback</li>
+        <li class="bg-[#EEF2FF] font-medium text-[#4F46E5] rounded px-2 py-1.5">Fortress Audit &amp; Traces</li>
+        <li class="rounded px-2 py-1.5">Observability &amp; Health</li>
+      </ul>
+      <p class="mt-4 px-2 text-[10px] font-semibold tracking-[0.16em] text-slate-400">ECOSYSTEM &amp; MARKETPLACES</p>
+      <ul class="mt-1 space-y-0.5 text-slate-600">
+        <li class="rounded px-2 py-1.5">Connector Marketplace</li>
+        <li class="rounded px-2 py-1.5">MCP Marketplace</li>
+        <li class="rounded px-2 py-1.5">Connected AI Hosts</li>
+      </ul>
+      <div class="mt-6 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-slate-500">
+        Settings and Help stay pinned. Navigation reflects the current workspace only.
+      </div>
+    </aside>
+    <main class="min-w-0 flex-1 overflow-y-auto p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div><h1 class="text-2xl font-bold tracking-tight">Fortress Audit & Traces</h1>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">End-to-end correlation from identity and policy through approval, Hermes dispatch, provider readback, canonical version and projection refresh.</p></div>
+        <div class="flex items-center gap-2"><button class="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium">Export Evidence Bundle</button></div>
+      </div>
+      <nav class="mt-4 flex flex-wrap items-center gap-4 border-b border-[#E2E8F0] text-sm"><span class="border-b-2 border-[#4F46E5] px-1 pb-2 font-semibold text-[#4F46E5]">Fortress Audit & Correlation Search</span><span class="px-1 pb-2 text-slate-500">Evidence Bundles</span><span class="px-1 pb-2 text-slate-500">Retention</span></nav>
+            <div class="mt-4 rounded-lg border border-[#E2E8F0] bg-white p-4">
+        <div class="flex items-center gap-3">
+          <div class="flex-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-slate-400">Search by X-Correlation-Id, planHash, or work_id...</div>
+          <span class="rounded-md bg-[#0F172A] px-3 py-2 text-xs font-medium text-white">Trace</span>
+        </div>
+        <ol class="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-medium"><li class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Identity</li><li class="text-slate-300">→</li><li class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">One Access Decision</li><li class="text-slate-300">→</li><li class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Proposal</li><li class="text-slate-300">→</li><li class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Approval</li><li class="text-slate-300">→</li><li class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Hermes Dispatch</li><li class="text-slate-300">→</li><li class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Provider Readback</li><li class="text-slate-300">→</li><li class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Spine Version</li><li class="text-slate-300">→</li><li class="rounded-full bg-rose-50 text-rose-700 px-2.5 py-1">Projection Refresh · not observed</li></ol>
+        <p class="mt-2 text-[11px] text-slate-500">Projection refresh is not observed for this correlation id; the chain shows the gap instead of assuming success.</p>
+      </div>
+      <section class="mt-4 rounded-lg border border-[#E2E8F0] bg-white">
+        <header class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-4 py-3">
+          <div><h2 class="text-sm font-semibold">Audit log</h2><p class="text-xs text-slate-500">corr_8f2a...c41d · Fortress retention 400 days · tamper-evident</p></div>
+          <div class="flex gap-2"><button class="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium">Export JSON</button><button class="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium">Export CSV</button></div>
+        </header>
+        <div class="overflow-x-auto"><table class="w-full min-w-[52rem] text-left text-sm">
+          <thead class="text-[11px] uppercase tracking-wide text-slate-400"><tr>
+            <th class="px-3 py-2 font-medium">Timestamp</th><th class="px-3 py-2 font-medium">Actor</th><th class="px-3 py-2 font-medium">Action</th>
+            <th class="px-3 py-2 font-medium">Resource</th><th class="px-3 py-2 font-medium">Decision / outcome</th>
+            <th class="px-3 py-2 font-medium">Policy version</th><th class="px-3 py-2 font-medium">Retention</th></tr></thead>
+          <tbody><tr class="border-t border-[#E2E8F0]"><td class="px-3 py-2 font-mono text-xs">12:04:11Z</td><td class="px-3 py-2">Twin (agent)</td>
+  <td class="px-3 py-2 font-mono text-xs">proposal.staged</td><td class="px-3 py-2 font-mono text-xs">crm.webhook.suspend</td>
+  <td class="px-3 py-2 text-slate-600">allowed</td>
+  <td class="px-3 py-2 font-mono text-xs">pol-2026.12.1</td>
+  <td class="px-3 py-2"><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">locked</span></td></tr><tr class="border-t border-[#E2E8F0]"><td class="px-3 py-2 font-mono text-xs">12:04:26Z</td><td class="px-3 py-2">Priya Nair</td>
+  <td class="px-3 py-2 font-mono text-xs">approval.granted</td><td class="px-3 py-2 font-mono text-xs">planHash 8f3a...91c2</td>
+  <td class="px-3 py-2 text-slate-600">approved · quorum 1/1</td>
+  <td class="px-3 py-2 font-mono text-xs">pol-2026.12.1</td>
+  <td class="px-3 py-2"><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">locked</span></td></tr><tr class="border-t border-[#E2E8F0]"><td class="px-3 py-2 font-mono text-xs">12:04:31Z</td><td class="px-3 py-2">hermes-runtime</td>
+  <td class="px-3 py-2 font-mono text-xs">execution.dispatched</td><td class="px-3 py-2 font-mono text-xs">hubspot-webhook-04</td>
+  <td class="px-3 py-2 text-slate-600">receipt issued</td>
+  <td class="px-3 py-2 font-mono text-xs">pol-2026.12.1</td>
+  <td class="px-3 py-2"><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">locked</span></td></tr><tr class="border-t border-[#E2E8F0]"><td class="px-3 py-2 font-mono text-xs">12:04:38Z</td><td class="px-3 py-2">readback-probe</td>
+  <td class="px-3 py-2 font-mono text-xs">readback.observed</td><td class="px-3 py-2 font-mono text-xs">hubspot-webhook-04</td>
+  <td class="px-3 py-2 text-slate-600">match</td>
+  <td class="px-3 py-2 font-mono text-xs">pol-2026.12.1</td>
+  <td class="px-3 py-2"><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">locked</span></td></tr><tr class="border-t border-[#E2E8F0]"><td class="px-3 py-2 font-mono text-xs">12:04:39Z</td><td class="px-3 py-2">spine-pipeline</td>
+  <td class="px-3 py-2 font-mono text-xs">canonical.incremented</td><td class="px-3 py-2 font-mono text-xs">webhook.v14</td>
+  <td class="px-3 py-2 text-slate-600">reconciled</td>
+  <td class="px-3 py-2 font-mono text-xs">pol-2026.12.1</td>
+  <td class="px-3 py-2"><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-semibold">locked</span></td></tr><tr class="border-t border-[#E2E8F0]"><td class="px-3 py-2 font-mono text-xs">12:04:41Z</td><td class="px-3 py-2">projection-worker</td>
+  <td class="px-3 py-2 font-mono text-xs">projection.refresh</td><td class="px-3 py-2 font-mono text-xs">context-bundle.v14</td>
+  <td class="px-3 py-2 text-rose-700">not observed</td>
+  <td class="px-3 py-2 font-mono text-xs">pol-2026.12.1</td>
+  <td class="px-3 py-2"><span class="rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 text-[10px] font-semibold">retained</span></td></tr></tbody></table></div>
+        <p class="border-t border-[#E2E8F0] px-4 py-2 text-xs text-slate-500">Declared controls stay separate from observed verification and executed receipts. Export bundles the evidence that exists, never fixtures.</p>
+      </section>
+    </main>
+    <aside class="hidden w-[300px] shrink-0 overflow-y-auto border-l border-[#E2E8F0] bg-white px-4 py-4 xl:block">
+      <h2 class="text-xs font-semibold tracking-[0.16em] text-slate-400">GOVERNANCE QUEUE</h2>
+      <ul class="mt-2 space-y-2 text-sm">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium">Plan Freeze</p><p class="text-xs text-slate-500">Production promotions require review</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium">Approval Awaiting</p><p class="text-xs text-slate-500">2 proposals · 1 expires &lt; 1h</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="font-medium">Readback Pending</p><p class="text-xs text-slate-500">Stripe connector link · v4.12.0</p></li>
+      </ul>
+      <h2 class="mt-5 text-xs font-semibold tracking-[0.16em] text-slate-400">RECENT ACTIVITY</h2>
+      <ul class="mt-2 space-y-2 text-xs text-slate-500">
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Proposal staged by Twin</p><p class="font-mono">CID: corr_8f2a...c41d</p><p>2 minutes ago</p></li>
+        <li class="rounded-md border border-[#E2E8F0] p-2"><p class="text-slate-700">Plan freeze window opened</p><p class="font-mono">CID: corr_1d90...77be</p><p>18 minutes ago</p></li>
+      </ul>
+      <div class="mt-5 rounded-md border border-[#4F46E5]/30 bg-[#EEF2FF] p-3 text-xs text-[#3730A3]">
+        <p class="font-semibold">Role &amp; Authority</p>
+        <p class="mt-1">You are viewing as Org Admin. Governance reads never grant execution authority.</p>
+      </div>
+    </aside>
+  </div>
+  <footer class="flex h-7 shrink-0 items-center gap-4 border-t border-[#E2E8F0] bg-white px-4 font-mono text-[10px] text-slate-500">
+    <span>GATEWAY 7/7 · 2MS</span><span>MARKETPLACE SYNCED</span><span>OBSERVED 4M AGO</span>
+    <span>VERIFICATION: DECLARED</span><span>CONTRACT 2026-11-28.PLATFORM-RUNTIME.V1</span>
+    <span class="ml-auto">SAMPLE DATA · 2026-12-08</span>
+  </footer>
+</div>
+</body>
+</html>
