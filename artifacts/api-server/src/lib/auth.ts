@@ -5,7 +5,11 @@ import { eq } from 'drizzle-orm';
 import { type Request, type Response } from 'express';
 import * as client from 'openid-client';
 
-export const ISSUER_URL = process.env.ISSUER_URL ?? 'https://replit.com/oidc';
+export function getIssuerUrl(): string {
+  return process.env.ISSUER_URL ?? 'https://replit.com/oidc';
+}
+
+export const ISSUER_URL = getIssuerUrl();
 export const SESSION_COOKIE = 'sid';
 export const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 
@@ -17,13 +21,30 @@ export interface SessionData {
 }
 
 let oidcConfig: client.Configuration | null = null;
+let oidcConfigKey: string | null = null;
+
+export function resetOidcConfig(): void {
+  oidcConfig = null;
+  oidcConfigKey = null;
+}
 
 export async function getOidcConfig(): Promise<client.Configuration> {
-  if (!oidcConfig) {
+  const issuerUrl = getIssuerUrl();
+  const clientId = process.env.REPL_ID!;
+  const key = `${issuerUrl}::${clientId}`;
+  if (!oidcConfig || oidcConfigKey !== key) {
+    const isTestLoopback =
+      process.env.NODE_ENV === 'test' &&
+      (issuerUrl.startsWith('http://127.0.0.1') ||
+        issuerUrl.startsWith('http://localhost'));
     oidcConfig = await client.discovery(
-      new URL(ISSUER_URL),
-      process.env.REPL_ID!,
+      new URL(issuerUrl),
+      clientId,
+      undefined,
+      undefined,
+      isTestLoopback ? { execute: [client.allowInsecureRequests] } : undefined,
     );
+    oidcConfigKey = key;
   }
   return oidcConfig;
 }

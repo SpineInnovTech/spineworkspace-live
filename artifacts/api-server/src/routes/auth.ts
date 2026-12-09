@@ -12,9 +12,9 @@ import {
   clearSession,
   createSession,
   deleteSession,
+  getIssuerUrl,
   getOidcConfig,
   getSessionId,
-  ISSUER_URL,
   SESSION_COOKIE,
   SESSION_TTL,
   type SessionData,
@@ -259,7 +259,7 @@ router.post(
       const callbackUrl = new URL(redirect_uri);
       callbackUrl.searchParams.set('code', code);
       callbackUrl.searchParams.set('state', state);
-      callbackUrl.searchParams.set('iss', ISSUER_URL);
+      callbackUrl.searchParams.set('iss', getIssuerUrl());
 
       const tokens = await oidc.authorizationCodeGrant(config, callbackUrl, {
         pkceCodeVerifier: code_verifier,
