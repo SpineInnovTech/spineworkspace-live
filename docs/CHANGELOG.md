@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Expo agent skills
+
+- Installed the 25 skills from `expo/skills` into `.agents/skills` for Cursor, including EAS workflows, hosting, updates, and the Expo app guides.
+- Proof: `npx skills add expo/skills -y --agent cursor` reported "Installed 25 skills".
+- Boundary: these are agent instructions. They do not add an Expo app or run an EAS workflow. Snyk marked `eas-simulator` high and `expo-upgrade` critical; Gen and Socket reported safe. No deploy.
+- Trace: SPINE-DOC.
+
 ## 2026-12-10: Marketing dev workflow
 
 - The Cloud Agent environment starts Spine Marketing on port 5001, beside the workbench (3000), platform (3002), and mock gateway (8786).
