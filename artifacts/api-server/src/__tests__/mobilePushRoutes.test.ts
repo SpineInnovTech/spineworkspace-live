@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import {
   db,
   mobilePushTokensTable,
@@ -385,6 +385,111 @@ describe("Mobile push token & approval webhook routes", () => {
       });
       const listBBody = (await listB.json()) as { registeredDevices: number };
       assert.equal(listBBody.registeredDevices, 1);
+    });
+
+    it("removes individual disabled or last-enabled devices and updates subscription enabled state", async () => {
+      const enabledToken = `ExponentPushToken[${runId}_last_enabled]`;
+      const disabledToken = `ExponentPushToken[${runId}_disabled_old]`;
+
+      const regEnabled = await fetch(`${apiBaseUrl}/api/mobile/push-tokens`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionTokenA}`,
+        },
+        body: JSON.stringify({
+          expoPushToken: enabledToken,
+          platform: "ios",
+          deviceName: "Active iPhone",
+          minRisk: "high",
+        }),
+      });
+      assert.equal(regEnabled.status, 200);
+
+      const regDisabled = await fetch(`${apiBaseUrl}/api/mobile/push-tokens`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionTokenA}`,
+        },
+        body: JSON.stringify({
+          expoPushToken: disabledToken,
+          platform: "android",
+          deviceName: "Old Pixel",
+          minRisk: "high",
+        }),
+      });
+      assert.equal(regDisabled.status, 200);
+
+      // Simulate a disabled token after prior delivery failure
+      await db
+        .update(mobilePushTokensTable)
+        .set({ enabled: false })
+        .where(eq(mobilePushTokensTable.expoPushToken, disabledToken));
+
+      // Remove only the last enabled device; disabled device stays in tokens, but enabled becomes false
+      const delEnabled = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens?expoPushToken=${encodeURIComponent(enabledToken)}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${sessionTokenA}` },
+        },
+      );
+      assert.equal(delEnabled.status, 200);
+      const delEnabledBody = (await delEnabled.json()) as {
+        ok: boolean;
+        removedCount: number;
+      };
+      assert.equal(delEnabledBody.ok, true);
+      assert.equal(delEnabledBody.removedCount, 1);
+
+      const afterEnabledRemoved = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens`,
+        {
+          headers: { Authorization: `Bearer ${sessionTokenA}` },
+        },
+      );
+      assert.equal(afterEnabledRemoved.status, 200);
+      const afterEnabledBody = (await afterEnabledRemoved.json()) as {
+        enabled: boolean;
+        registeredDevices: number;
+        tokens: Array<{ expoPushToken: string; enabled: boolean }>;
+      };
+      assert.equal(afterEnabledBody.enabled, false);
+      assert.equal(afterEnabledBody.registeredDevices, 0);
+      assert.equal(afterEnabledBody.tokens.length, 1);
+      assert.equal(afterEnabledBody.tokens[0]?.expoPushToken, disabledToken);
+      assert.equal(afterEnabledBody.tokens[0]?.enabled, false);
+
+      // Now remove the individual disabled device
+      const delDisabled = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens?expoPushToken=${encodeURIComponent(disabledToken)}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${sessionTokenA}` },
+        },
+      );
+      assert.equal(delDisabled.status, 200);
+      assert.equal(
+        ((await delDisabled.json()) as { removedCount: number }).removedCount,
+        1,
+      );
+
+      const afterAllRemoved = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens`,
+        {
+          headers: { Authorization: `Bearer ${sessionTokenA}` },
+        },
+      );
+      assert.equal(afterAllRemoved.status, 200);
+      const afterAllBody = (await afterAllRemoved.json()) as {
+        enabled: boolean;
+        registeredDevices: number;
+        tokens: unknown[];
+      };
+      assert.equal(afterAllBody.enabled, false);
+      assert.equal(afterAllBody.registeredDevices, 0);
+      assert.equal(afterAllBody.tokens.length, 0);
     });
   });
 

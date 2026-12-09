@@ -23,6 +23,7 @@ import {
   useSendMobileTestPushAlert,
   useUnregisterMobilePushToken,
   type MobilePushDeviceToken,
+  type MobilePushSubscriptionResponse,
   type PushMinRiskLevel,
 } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
@@ -105,6 +106,7 @@ export default function AccessScreen() {
   const [currentDeviceToken, setCurrentDeviceToken] = useState<string | null>(
     null,
   );
+  const [removingDeviceId, setRemovingDeviceId] = useState<string | null>(null);
 
   const summaryQuery = useGetMobileWorkspaceSummary({
     query: {
@@ -147,8 +149,31 @@ export default function AccessScreen() {
 
   const unregisterPushMutation = useUnregisterMobilePushToken({
     mutation: {
-      onSuccess: (res) => {
-        setCurrentDeviceToken(null);
+      onSuccess: (res, variables) => {
+        const removedToken = variables?.params?.expoPushToken ?? null;
+        if (!removedToken || removedToken === currentDeviceToken) {
+          setCurrentDeviceToken(null);
+        }
+        queryClient.setQueryData<MobilePushSubscriptionResponse>(
+          getGetMobilePushSubscriptionQueryKey(),
+          (prev) => {
+            if (!prev) return prev;
+            const remainingTokens = removedToken
+              ? prev.tokens.filter((t) => t.expoPushToken !== removedToken)
+              : [];
+            const activeTokens = remainingTokens.filter((t) => t.enabled);
+            return {
+              ...prev,
+              enabled: activeTokens.length > 0,
+              registeredDevices: activeTokens.length,
+              minRisk:
+                activeTokens[0]?.minRisk ??
+                remainingTokens[0]?.minRisk ??
+                prev.minRisk,
+              tokens: remainingTokens,
+            };
+          },
+        );
         setPushNoticeTone('info');
         setPushNotice(res.message);
         queryClient.invalidateQueries({
@@ -160,7 +185,7 @@ export default function AccessScreen() {
         setPushNotice(
           err instanceof Error
             ? err.message
-            : 'Unable to disable approval notifications right now.',
+            : 'Unable to update registered devices right now.',
         );
       },
     },
@@ -253,7 +278,12 @@ export default function AccessScreen() {
   };
 
   const handleToggleNotifications = async (nextValue: boolean) => {
-    if (pushBusy || registerPushMutation.isPending || unregisterPushMutation.isPending) {
+    if (
+      pushBusy ||
+      removingDeviceId !== null ||
+      registerPushMutation.isPending ||
+      unregisterPushMutation.isPending
+    ) {
       return;
     }
     Haptics.selectionAsync().catch(() => {});
@@ -274,6 +304,75 @@ export default function AccessScreen() {
     } finally {
       setPushBusy(false);
     }
+  };
+
+  const performRemoveDevice = async (device: MobilePushDeviceToken) => {
+    if (
+      pushBusy ||
+      removingDeviceId !== null ||
+      registerPushMutation.isPending ||
+      unregisterPushMutation.isPending
+    ) {
+      return;
+    }
+    setRemovingDeviceId(device.id);
+    setPushNotice(null);
+    try {
+      await unregisterPushMutation.mutateAsync({
+        params: { expoPushToken: device.expoPushToken },
+      });
+      Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => {});
+    } catch {
+      Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => {});
+    } finally {
+      setRemovingDeviceId(null);
+    }
+  };
+
+  const handleRemoveDevice = (device: MobilePushDeviceToken) => {
+    if (
+      pushBusy ||
+      removingDeviceId !== null ||
+      registerPushMutation.isPending ||
+      unregisterPushMutation.isPending
+    ) {
+      return;
+    }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    const deviceLabel =
+      device.deviceName || formatDeviceFallbackName(device.platform);
+    const isLastEnabledDevice = device.enabled && registeredDevices <= 1;
+    const confirmMessage = !device.enabled
+      ? `Remove disabled device "${deviceLabel}" from your registered devices?`
+      : isLastEnabledDevice
+        ? `Remove "${deviceLabel}"? This is your last active device, so approval push notifications will be turned off.`
+        : `Remove "${deviceLabel}"? It will no longer receive approval push alerts.`;
+
+    if (Platform.OS === 'web') {
+      if (
+        typeof window === 'undefined' ||
+        typeof window.confirm !== 'function' ||
+        window.confirm(confirmMessage)
+      ) {
+        void performRemoveDevice(device);
+      }
+      return;
+    }
+
+    Alert.alert('Remove device', confirmMessage, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => {
+          void performRemoveDevice(device);
+        },
+      },
+    ]);
   };
 
   const handleSelectMinRisk = async (nextRisk: PushMinRiskLevel) => {
@@ -489,14 +588,14 @@ export default function AccessScreen() {
                 </View>
                 {pushBusy ||
                 registerPushMutation.isPending ||
-                unregisterPushMutation.isPending ? (
+                (unregisterPushMutation.isPending && removingDeviceId === null) ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
                   <Switch
                     testID="approval-notifications-toggle"
                     value={notificationsEnabled}
                     onValueChange={handleToggleNotifications}
-                    disabled={Platform.OS === 'web'}
+                    disabled={Platform.OS === 'web' || removingDeviceId !== null}
                     trackColor={{
                       false: colors.border,
                       true: colors.primary,
@@ -601,7 +700,9 @@ export default function AccessScreen() {
                         { color: colors.mutedForeground },
                       ]}
                     >
-                      REGISTERED DEVICES ({registeredDevices})
+                      {deviceTokens.length === registeredDevices
+                        ? `REGISTERED DEVICES (${registeredDevices})`
+                        : `REGISTERED DEVICES (${registeredDevices} ACTIVE · ${deviceTokens.length} TOTAL)`}
                     </Text>
                   </View>
                   {deviceTokens.map((device, index) => {
@@ -687,6 +788,44 @@ export default function AccessScreen() {
                           tone={statusTone}
                           dot
                         />
+                        <Pressable
+                          testID={`remove-device-${device.id}`}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${deviceLabel}`}
+                          hitSlop={8}
+                          disabled={
+                            pushBusy ||
+                            registerPushMutation.isPending ||
+                            unregisterPushMutation.isPending ||
+                            removingDeviceId !== null
+                          }
+                          onPress={() => handleRemoveDevice(device)}
+                          style={({ pressed }) => [
+                            styles.deviceRemoveBtn,
+                            {
+                              backgroundColor: colors.dangerFill,
+                              opacity:
+                                pressed ||
+                                (removingDeviceId !== null &&
+                                  removingDeviceId !== device.id)
+                                  ? 0.55
+                                  : 1,
+                            },
+                          ]}
+                        >
+                          {removingDeviceId === device.id ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={colors.dangerText}
+                            />
+                          ) : (
+                            <Feather
+                              name="trash-2"
+                              size={14}
+                              color={colors.dangerText}
+                            />
+                          )}
+                        </Pressable>
                       </View>
                     );
                   })}
@@ -1076,6 +1215,13 @@ const styles = StyleSheet.create({
   deviceSub: {
     fontFamily: fonts.mono,
     fontSize: 11,
+  },
+  deviceRemoveBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   noticeBox: {
     flexDirection: 'row',

@@ -862,14 +862,20 @@ router.delete("/mobile/push-tokens", async (req: Request, res: Response) => {
         .where(eq(mobilePushTokensTable.userId, req.user!.id))
         .returning({ id: mobilePushTokensTable.id });
 
+  const message =
+    deleted.length > 0
+      ? rawToken
+        ? "Device removed from approval push notifications."
+        : "Approval push notifications disabled for all registered devices."
+      : rawToken
+        ? "No matching device registration was found for this account."
+        : "No active push registrations were found for this account.";
+
   res.json(
     UnregisterMobilePushTokenResponse.parse({
       ok: true,
       removedCount: deleted.length,
-      message:
-        deleted.length > 0
-          ? "Approval push notifications disabled for this device."
-          : "No active push registrations were found for this account.",
+      message,
     }),
   );
 });
