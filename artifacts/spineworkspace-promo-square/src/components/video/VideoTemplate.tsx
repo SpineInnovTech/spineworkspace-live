@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { VideoCanvas, VideoPausedContext, type VideoAspectRatio, useVideoPlayer } from '@/lib/video';
+import { Captions } from './Captions';
 import { OpenScene } from './scenes/OpenScene';
 import { SourcesScene } from './scenes/SourcesScene';
 import { ContextScene } from './scenes/ContextScene';
@@ -31,7 +32,7 @@ const SCENE_START_SEC: Record<string, number> = (() => {
 })();
 
 // persistent spine thread: y position (%) and opacity per scene index
-const SPINE_Y = [50, 50, 92, 94, 50, 90];
+const SPINE_Y = [50, 45, 82, 85, 51, 66];
 const SPINE_O = [0.0, 0.5, 0.6, 0.6, 0, 0.9];
 
 export default function VideoTemplate({
@@ -73,6 +74,7 @@ export default function VideoTemplate({
         <AnimatePresence mode="sync">
           {SceneComponent && <SceneComponent key={currentSceneKey} />}
         </AnimatePresence>
+        <Captions sceneKey={currentSceneKey} sceneDurationMs={durations[currentSceneKey] ?? SCENE_DURATIONS[baseSceneKey as keyof typeof SCENE_DURATIONS]} />
         <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/bg_music.mp3`} preload="auto" autoPlay muted={muted} />
       </VideoCanvas>
     </VideoPausedContext.Provider>

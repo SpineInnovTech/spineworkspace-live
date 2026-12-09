@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { C, Rise, Shell, ease } from './common';
 
 const TOOLS = [
-  { n: 'CRM', x: 20, y: 7, r: -5 }, { n: 'Email threads', x: 48, y: 21, r: 3 }, { n: 'Support desk', x: 78, y: 7, r: 4 },
-  { n: 'Contracts', x: 20, y: 93, r: 5 }, { n: 'Finance ledger', x: 50, y: 79, r: -3 }, { n: 'Shared docs', x: 79, y: 93, r: -4 },
+  { n: 'CRM', x: 20, y: 10, r: -5 }, { n: 'Email threads', x: 50, y: 21, r: 3 }, { n: 'Support desk', x: 78, y: 10, r: 4 },
+  { n: 'Contracts', x: 20, y: 76, r: 5 }, { n: 'Finance ledger', x: 50, y: 72, r: -3 }, { n: 'Shared docs', x: 79, y: 76, r: -4 },
 ];
 
 export function OpenScene() {
@@ -18,8 +18,8 @@ export function OpenScene() {
           <span style={{ width: '1.6vmin', height: '1.6vmin', borderRadius: 99, background: i % 2 ? C.warn : '#C32C43' }} />{t.n}
         </motion.div>
       ))}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <motion.div className="mono" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 1.15, delay: 0.35, times: [0, 0.25, 0.7, 1] }}
+      <div className="absolute flex flex-col items-center justify-center text-center" style={{ top: 0, left: 0, right: 0, bottom: '14%' }}>
+        <motion.div className="mono" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 2.2, delay: 0.35, times: [0, 0.2, 0.8, 1] }}
           style={{ position: 'absolute', fontSize: '3.2vmin', color: C.muted }}>context, scattered across tools</motion.div>
         <div className="disp" style={{ fontSize: '9.6vmin', fontWeight: 600, lineHeight: 1.02, color: C.ink }}>
           <Rise delay={1.6}>Humans govern</Rise><Rise delay={1.75}>the business.</Rise>
