@@ -64,8 +64,32 @@
     "speakerNotes": "- Walk through the four load-bearing boundaries that keep human governance intact across enterprise workflows.\n- Source authority & scoped delegation: existing tools retain their records and permissions, and AI cannot exceed user, organizational, or source authority.\n- Separated memory: personal context, AI working context, and organizational knowledge stay in separate scopes—never an ambient gateway into every host file, model, or conversation.\n- Explicit outcomes: requested, approved, attempted, accepted, and verified remain distinct states so teams know what actually completed.\n- Note that the approval queue visual is an illustrative example from a fictional account scenario."
   },
   {
-    "id": "fabc6cff-d591-4abe-96fb-075bf4ac4793",
+    "id": "9ad034b7-9d28-4f09-957e-b4f72f54b24a",
     "position": 9,
+    "filepath": "src/pages/slides/TechnicalEscalationWorkflow.tsx",
+    "title": "Technical Account Success escalation",
+    "description": "Escalation workflow and customer impact",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b2d25c1f-4dc9-4133-bc8f-d18e559df5b9",
+    "position": 10,
+    "filepath": "src/pages/slides/TechnicalEscalationHandoff.tsx",
+    "title": "Integration health and follow-through",
+    "description": "Cross-team technical resolution and verification",
+    "speakerNotes": ""
+  },
+  {
+    "id": "04264ad0-0334-4690-bdf8-551c9ae73fad",
+    "position": 11,
+    "filepath": "src/pages/slides/EvaluationDomains.tsx",
+    "title": "Evaluation-stage domains",
+    "description": "Sales, Finance, and Operations evaluation conversations",
+    "speakerNotes": ""
+  },
+  {
+    "id": "fabc6cff-d591-4abe-96fb-075bf4ac4793",
+    "position": 12,
     "filepath": "src/pages/slides/Closing.tsx",
     "title": "Start with one account",
     "description": "Close",
