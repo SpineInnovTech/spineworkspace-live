@@ -1,33 +1,65 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useQueryClient } from '@tanstack/react-query';
 import {
+  getGetMobilePushSubscriptionQueryKey,
   getGetMobileWorkspaceSummaryQueryKey,
+  useGetMobilePushSubscription,
   useGetMobileWorkspaceSummary,
+  useRegisterMobilePushToken,
+  useUnregisterMobilePushToken,
+  type PushMinRiskLevel,
 } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { useAuth } from '@/lib/auth';
+import {
+  getNotificationPermissionStatus,
+  openSystemNotificationSettings,
+  requestAndGetExpoPushToken,
+} from '@/lib/notifications';
 import {
   AuthorityChainCard,
   SignInGateCard,
   StatusBadge,
 } from '@/components/SpinePrimitives';
 
+const RISK_OPTIONS: Array<{ value: PushMinRiskLevel; label: string }> = [
+  { value: 'high', label: 'High & Critical' },
+  { value: 'medium', label: 'Medium+' },
+  { value: 'all', label: 'All' },
+];
+
 export default function AccessScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
   const { user, isAuthenticated, isLoading, login, logout, error } = useAuth();
+  const [pushBusy, setPushBusy] = useState<boolean>(false);
+  const [pushNotice, setPushNotice] = useState<string | null>(null);
+  const [pushNoticeTone, setPushNoticeTone] = useState<
+    'info' | 'danger' | 'warning'
+  >('info');
+  const [permissionDeniedPermanently, setPermissionDeniedPermanently] =
+    useState<boolean>(false);
+  const [selectedMinRisk, setSelectedMinRisk] =
+    useState<PushMinRiskLevel>('high');
+  const [currentDeviceToken, setCurrentDeviceToken] = useState<string | null>(
+    null,
+  );
 
   const summaryQuery = useGetMobileWorkspaceSummary({
     query: {
@@ -36,6 +68,142 @@ export default function AccessScreen() {
       retry: false,
     },
   });
+
+  const pushQuery = useGetMobilePushSubscription({
+    query: {
+      queryKey: getGetMobilePushSubscriptionQueryKey(),
+      enabled: isAuthenticated,
+      retry: false,
+    },
+  });
+
+  const registerPushMutation = useRegisterMobilePushToken({
+    mutation: {
+      onSuccess: (res) => {
+        setCurrentDeviceToken(res.expoPushToken);
+        setSelectedMinRisk(res.minRisk);
+        setPermissionDeniedPermanently(false);
+        setPushNoticeTone('info');
+        setPushNotice(res.message);
+        queryClient.invalidateQueries({
+          queryKey: getGetMobilePushSubscriptionQueryKey(),
+        });
+      },
+      onError: (err) => {
+        setPushNoticeTone('danger');
+        setPushNotice(
+          err instanceof Error
+            ? err.message
+            : 'Unable to register this device for approval notifications.',
+        );
+      },
+    },
+  });
+
+  const unregisterPushMutation = useUnregisterMobilePushToken({
+    mutation: {
+      onSuccess: (res) => {
+        setCurrentDeviceToken(null);
+        setPushNoticeTone('info');
+        setPushNotice(res.message);
+        queryClient.invalidateQueries({
+          queryKey: getGetMobilePushSubscriptionQueryKey(),
+        });
+      },
+      onError: (err) => {
+        setPushNoticeTone('danger');
+        setPushNotice(
+          err instanceof Error
+            ? err.message
+            : 'Unable to disable approval notifications right now.',
+        );
+      },
+    },
+  });
+
+  useEffect(() => {
+    if (pushQuery.data?.minRisk) {
+      setSelectedMinRisk(pushQuery.data.minRisk);
+    }
+  }, [pushQuery.data?.minRisk]);
+
+  useEffect(() => {
+    if (!isAuthenticated || Platform.OS === 'web') return;
+    getNotificationPermissionStatus()
+      .then((status) => {
+        setPermissionDeniedPermanently(status === 'denied');
+      })
+      .catch(() => {});
+  }, [isAuthenticated]);
+
+  const notificationsEnabled = pushQuery.data?.enabled ?? false;
+  const registeredDevices = pushQuery.data?.registeredDevices ?? 0;
+
+  const enablePushAlerts = async (minRisk: PushMinRiskLevel) => {
+    setPushBusy(true);
+    setPushNotice(null);
+    try {
+      const result = await requestAndGetExpoPushToken();
+      if (result.status !== 'granted') {
+        setPermissionDeniedPermanently(result.status === 'denied_permanent');
+        setPushNoticeTone(
+          result.status === 'denied_permanent' || result.status === 'error'
+            ? 'danger'
+            : 'warning',
+        );
+        setPushNotice(result.message);
+        return;
+      }
+
+      await registerPushMutation.mutateAsync({
+        data: {
+          expoPushToken: result.token,
+          platform: result.platform,
+          deviceName: result.deviceName,
+          minRisk,
+        },
+      });
+      Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => {});
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleToggleNotifications = async (nextValue: boolean) => {
+    if (pushBusy || registerPushMutation.isPending || unregisterPushMutation.isPending) {
+      return;
+    }
+    Haptics.selectionAsync().catch(() => {});
+
+    if (nextValue) {
+      await enablePushAlerts(selectedMinRisk);
+      return;
+    }
+
+    setPushBusy(true);
+    setPushNotice(null);
+    try {
+      await unregisterPushMutation.mutateAsync({
+        params: currentDeviceToken
+          ? { expoPushToken: currentDeviceToken }
+          : undefined,
+      });
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleSelectMinRisk = async (nextRisk: PushMinRiskLevel) => {
+    if (nextRisk === selectedMinRisk) return;
+    Haptics.selectionAsync().catch(() => {});
+    setSelectedMinRisk(nextRisk);
+
+    if (notificationsEnabled) {
+      await enablePushAlerts(nextRisk);
+    }
+  };
 
   const topPadding = Platform.OS === 'web' ? 67 : insets.top + 12;
   const bottomPadding = Platform.OS === 'web' ? 104 : insets.bottom + 96;
@@ -52,10 +220,25 @@ export default function AccessScreen() {
     .map((p) => p[0]?.toUpperCase() ?? '')
     .join('');
 
+  const performSignOut = async () => {
+    if (notificationsEnabled) {
+      try {
+        await unregisterPushMutation.mutateAsync({
+          params: currentDeviceToken
+            ? { expoPushToken: currentDeviceToken }
+            : undefined,
+        });
+      } catch {
+        // Proceed with sign-out even if token cleanup fails
+      }
+    }
+    await logout();
+  };
+
   const handleSignOut = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     if (Platform.OS === 'web') {
-      logout();
+      performSignOut();
       return;
     }
     Alert.alert(
@@ -63,7 +246,13 @@ export default function AccessScreen() {
       'Your encrypted session token will be removed from this device.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Sign out', style: 'destructive', onPress: () => logout() },
+        {
+          text: 'Sign out',
+          style: 'destructive',
+          onPress: () => {
+            performSignOut();
+          },
+        },
       ],
     );
   };
@@ -159,6 +348,246 @@ export default function AccessScreen() {
                 'Authenticated identity does not automatically grant tenant or administrator privileges.'
               }
             />
+
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                  borderRadius: colors.radiusLg,
+                },
+              ]}
+            >
+              <View style={styles.sectionHeaderRow}>
+                <Text
+                  style={[styles.sectionLabel, { color: colors.mutedForeground }]}
+                >
+                  APPROVAL NOTIFICATIONS
+                </Text>
+                <StatusBadge
+                  label={
+                    Platform.OS === 'web'
+                      ? 'Mobile Only'
+                      : notificationsEnabled
+                        ? 'Enabled'
+                        : permissionDeniedPermanently
+                          ? 'Blocked'
+                          : 'Off'
+                  }
+                  tone={
+                    Platform.OS === 'web'
+                      ? 'neutral'
+                      : notificationsEnabled
+                        ? 'success'
+                        : permissionDeniedPermanently
+                          ? 'danger'
+                          : 'neutral'
+                  }
+                  dot
+                />
+              </View>
+
+              <View style={styles.notifToggleRow}>
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[styles.notifTitle, { color: colors.foreground }]}
+                  >
+                    Urgent governed approval alerts
+                  </Text>
+                  <Text
+                    style={[
+                      styles.notifDesc,
+                      { color: colors.secondaryForeground },
+                    ]}
+                  >
+                    Receive lock-screen push alerts when high-risk Twin
+                    execution plans need review and jump straight to the
+                    approval screen.
+                  </Text>
+                </View>
+                {pushBusy ||
+                registerPushMutation.isPending ||
+                unregisterPushMutation.isPending ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <Switch
+                    testID="approval-notifications-toggle"
+                    value={notificationsEnabled}
+                    onValueChange={handleToggleNotifications}
+                    disabled={Platform.OS === 'web'}
+                    trackColor={{
+                      false: colors.border,
+                      true: colors.primary,
+                    }}
+                    thumbColor={colors.card}
+                  />
+                )}
+              </View>
+
+              <View style={styles.riskRow}>
+                <Text
+                  style={[styles.diagKey, { color: colors.mutedForeground }]}
+                >
+                  Alert threshold
+                </Text>
+                <View style={styles.riskPills}>
+                  {RISK_OPTIONS.map((option) => {
+                    const active = selectedMinRisk === option.value;
+                    return (
+                      <Pressable
+                        key={option.value}
+                        testID={`push-risk-${option.value}`}
+                        disabled={pushBusy}
+                        onPress={() => handleSelectMinRisk(option.value)}
+                        style={[
+                          styles.riskPill,
+                          {
+                            backgroundColor: active
+                              ? colors.primarySoft
+                              : colors.sunken,
+                            borderColor: active
+                              ? colors.primary
+                              : colors.border,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.riskPillText,
+                            {
+                              color: active
+                                ? colors.link
+                                : colors.secondaryForeground,
+                            },
+                          ]}
+                        >
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {registeredDevices > 0 ? (
+                <View style={styles.diagRow}>
+                  <Text
+                    style={[styles.diagKey, { color: colors.mutedForeground }]}
+                  >
+                    Registered devices
+                  </Text>
+                  <Text style={[styles.diagVal, { color: colors.foreground }]}>
+                    {registeredDevices}{' '}
+                    {registeredDevices === 1 ? 'device' : 'devices'}
+                  </Text>
+                </View>
+              ) : null}
+
+              {permissionDeniedPermanently && Platform.OS !== 'web' ? (
+                <Pressable
+                  testID="notifications-open-settings-button"
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    openSystemNotificationSettings();
+                  }}
+                  style={({ pressed }) => [
+                    styles.settingsBtn,
+                    {
+                      backgroundColor: colors.primarySoft,
+                      borderColor: colors.borderAccent,
+                      opacity: pressed ? 0.75 : 1,
+                    },
+                  ]}
+                >
+                  <Feather name="settings" size={14} color={colors.link} />
+                  <Text
+                    style={[styles.settingsBtnText, { color: colors.link }]}
+                  >
+                    Open System Settings
+                  </Text>
+                </Pressable>
+              ) : null}
+
+              {Platform.OS === 'web' && !pushNotice ? (
+                <View
+                  style={[
+                    styles.noticeBox,
+                    { backgroundColor: colors.sunken, borderColor: colors.border },
+                  ]}
+                >
+                  <Feather
+                    name="smartphone"
+                    size={14}
+                    color={colors.mutedForeground}
+                  />
+                  <Text
+                    style={[
+                      styles.noticeText,
+                      { color: colors.mutedForeground },
+                    ]}
+                  >
+                    Push token registration is available on the iOS and Android
+                    app. Open SpineWorkspace Mobile on your phone to opt in.
+                  </Text>
+                </View>
+              ) : null}
+
+              {pushNotice ? (
+                <View
+                  style={[
+                    styles.noticeBox,
+                    {
+                      backgroundColor:
+                        pushNoticeTone === 'danger'
+                          ? colors.dangerFill
+                          : pushNoticeTone === 'warning'
+                            ? colors.warningFill
+                            : colors.infoFill,
+                      borderColor:
+                        pushNoticeTone === 'danger'
+                          ? colors.danger
+                          : pushNoticeTone === 'warning'
+                            ? colors.warning
+                            : colors.borderAccent,
+                    },
+                  ]}
+                >
+                  <Feather
+                    name={
+                      pushNoticeTone === 'danger'
+                        ? 'alert-circle'
+                        : pushNoticeTone === 'warning'
+                          ? 'alert-triangle'
+                          : 'bell'
+                    }
+                    size={14}
+                    color={
+                      pushNoticeTone === 'danger'
+                        ? colors.dangerText
+                        : pushNoticeTone === 'warning'
+                          ? colors.warningText
+                          : colors.infoText
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.noticeText,
+                      {
+                        color:
+                          pushNoticeTone === 'danger'
+                            ? colors.dangerText
+                            : pushNoticeTone === 'warning'
+                              ? colors.warningText
+                              : colors.infoText,
+                      },
+                    ]}
+                  >
+                    {pushNotice}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
 
             <View
               style={[
@@ -346,6 +775,67 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sans,
     fontSize: 13,
     lineHeight: 19,
+    flex: 1,
+  },
+  notifToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  notifTitle: {
+    fontFamily: fonts.sansBold,
+    fontSize: 14,
+  },
+  notifDesc: {
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 3,
+  },
+  riskRow: {
+    gap: 8,
+  },
+  riskPills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  riskPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  riskPillText: {
+    fontFamily: fonts.sansBold,
+    fontSize: 12,
+  },
+  settingsBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 9,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  settingsBtnText: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13,
+  },
+  noticeBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  noticeText: {
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    lineHeight: 17,
     flex: 1,
   },
 });

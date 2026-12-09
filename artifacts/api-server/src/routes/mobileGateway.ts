@@ -1,11 +1,19 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { db, mobilePushTokensTable } from "@workspace/db";
 import {
   GetMobileApprovalReviewResponse,
   GetMobileConnectionsResponse,
   GetMobileGovernedWorkResponse,
+  GetMobilePushSubscriptionResponse,
   GetMobileWorkspaceSummaryResponse,
+  HandleGatewayApprovalWebhookBody,
+  HandleGatewayApprovalWebhookResponse,
+  RegisterMobilePushTokenBody,
+  RegisterMobilePushTokenResponse,
   SubmitMobileApprovalDecisionBody,
   SubmitMobileApprovalDecisionResponse,
+  UnregisterMobilePushTokenResponse,
   type ApprovalReviewItem,
   type GovernedWorkItem,
   type MobileConnection,
@@ -19,6 +27,14 @@ import {
   resolveGatewayBase,
   type OperationalStateKind,
 } from "../lib/gateway";
+import {
+  isValidExpoPushToken,
+  normalizeMinRisk,
+  riskMatchesThreshold,
+  sendExpoPushMessages,
+  verifyWebhookSecret,
+  type ExpoPushMessage,
+} from "../lib/expoPush";
 
 const router: IRouter = Router();
 
@@ -676,6 +692,302 @@ router.post(
         planId,
         action,
         message: `Gateway recorded ${action} decision for ${planId}.`,
+      }),
+    );
+  },
+);
+
+router.get("/mobile/push-tokens", async (req: Request, res: Response) => {
+  const correlationId = correlationIdFor(req);
+  if (!requireMobileAuth(req, res, correlationId)) return;
+
+  const rows = await db
+    .select()
+    .from(mobilePushTokensTable)
+    .where(eq(mobilePushTokensTable.userId, req.user!.id))
+    .orderBy(desc(mobilePushTokensTable.updatedAt));
+
+  const activeRows = rows.filter((row) => row.enabled);
+  const primaryMinRisk = normalizeMinRisk(activeRows[0]?.minRisk ?? rows[0]?.minRisk);
+
+  res.json(
+    GetMobilePushSubscriptionResponse.parse({
+      enabled: activeRows.length > 0,
+      minRisk: primaryMinRisk,
+      registeredDevices: activeRows.length,
+      tokens: rows.map((row) => ({
+        id: row.id,
+        expoPushToken: row.expoPushToken,
+        platform:
+          row.platform === "ios" || row.platform === "android"
+            ? row.platform
+            : "web",
+        deviceName: row.deviceName ?? null,
+        enabled: row.enabled,
+        minRisk: normalizeMinRisk(row.minRisk),
+        updatedAt: row.updatedAt.toISOString(),
+        lastNotifiedAt: row.lastNotifiedAt ? row.lastNotifiedAt.toISOString() : null,
+      })),
+    }),
+  );
+});
+
+router.post("/mobile/push-tokens", async (req: Request, res: Response) => {
+  const correlationId = correlationIdFor(req);
+  if (!requireMobileAuth(req, res, correlationId)) return;
+
+  const parsed = RegisterMobilePushTokenBody.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid push token registration payload.",
+      code: "invalid_push_token_payload",
+    });
+    return;
+  }
+
+  const expoPushToken = parsed.data.expoPushToken.trim();
+  if (!isValidExpoPushToken(expoPushToken)) {
+    res.status(400).json({
+      error:
+        "Push token must be a valid Expo push token (ExponentPushToken[...] or ExpoPushToken[...]).",
+      code: "invalid_expo_push_token",
+    });
+    return;
+  }
+
+  const minRisk = normalizeMinRisk(parsed.data.minRisk);
+  const deviceName = safeText(parsed.data.deviceName, 160);
+
+  const [saved] = await db
+    .insert(mobilePushTokensTable)
+    .values({
+      userId: req.user!.id,
+      expoPushToken,
+      platform: parsed.data.platform,
+      deviceName,
+      enabled: true,
+      minRisk,
+    })
+    .onConflictDoUpdate({
+      target: mobilePushTokensTable.expoPushToken,
+      set: {
+        userId: req.user!.id,
+        platform: parsed.data.platform,
+        deviceName,
+        enabled: true,
+        minRisk,
+        updatedAt: new Date(),
+      },
+    })
+    .returning();
+
+  res.json(
+    RegisterMobilePushTokenResponse.parse({
+      ok: true,
+      id: saved.id,
+      expoPushToken: saved.expoPushToken,
+      enabled: saved.enabled,
+      minRisk: normalizeMinRisk(saved.minRisk),
+      message: "Device registered for urgent governed approval alerts.",
+    }),
+  );
+});
+
+router.delete("/mobile/push-tokens", async (req: Request, res: Response) => {
+  const correlationId = correlationIdFor(req);
+  if (!requireMobileAuth(req, res, correlationId)) return;
+
+  const rawToken =
+    typeof req.query.expoPushToken === "string"
+      ? req.query.expoPushToken.trim()
+      : null;
+
+  const deleted = rawToken
+    ? await db
+        .delete(mobilePushTokensTable)
+        .where(
+          and(
+            eq(mobilePushTokensTable.userId, req.user!.id),
+            eq(mobilePushTokensTable.expoPushToken, rawToken),
+          ),
+        )
+        .returning({ id: mobilePushTokensTable.id })
+    : await db
+        .delete(mobilePushTokensTable)
+        .where(eq(mobilePushTokensTable.userId, req.user!.id))
+        .returning({ id: mobilePushTokensTable.id });
+
+  res.json(
+    UnregisterMobilePushTokenResponse.parse({
+      ok: true,
+      removedCount: deleted.length,
+      message:
+        deleted.length > 0
+          ? "Approval push notifications disabled for this device."
+          : "No active push registrations were found for this account.",
+    }),
+  );
+});
+
+router.post(
+  "/mobile/webhooks/gateway-approval",
+  async (req: Request, res: Response) => {
+    const correlationId = correlationIdFor(req);
+    applyNoStoreHeaders(res, correlationId);
+
+    const configuredSecret = process.env.GATEWAY_WEBHOOK_SECRET?.trim() ?? null;
+    const headerSecret = req.header("x-gateway-webhook-secret")?.trim() ?? null;
+    const authHeader = req.header("authorization")?.trim() ?? "";
+    const bearerSecret = authHeader.toLowerCase().startsWith("bearer ")
+      ? authHeader.slice(7).trim()
+      : null;
+
+    const authorizedBySecret =
+      configuredSecret !== null &&
+      (verifyWebhookSecret(headerSecret, configuredSecret) ||
+        verifyWebhookSecret(bearerSecret, configuredSecret));
+
+    const authorizedByUserSession =
+      configuredSecret === null && req.isAuthenticated();
+
+    if (!authorizedBySecret && !authorizedByUserSession) {
+      res.status(401).json({
+        error: "Unauthorized Gateway approval webhook request.",
+        code: "unauthorized_webhook",
+      });
+      return;
+    }
+
+    const parsed = HandleGatewayApprovalWebhookBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "Invalid Gateway approval webhook payload.",
+        code: "invalid_webhook_payload",
+      });
+      return;
+    }
+
+    const planId = parsed.data.planId.trim();
+    if (!PLAN_ID_REGEX.test(planId)) {
+      res.status(400).json({
+        error: "Invalid approval plan identifier.",
+        code: "invalid_plan_id",
+      });
+      return;
+    }
+
+    const risk = parsed.data.risk.trim().toLowerCase();
+    const capabilityId = parsed.data.capabilityId.trim();
+    const deepLink = `/approval/${planId}`;
+    const schemeUrl = `spine-mobile://approval/${planId}`;
+
+    const requestedUserIds = Array.isArray(parsed.data.targetUserIds)
+      ? parsed.data.targetUserIds
+          .map((id) => id.trim())
+          .filter((id) => id.length > 0)
+      : [];
+
+    // When invoked from an authenticated user session without webhook secret,
+    // scope delivery strictly to that user's own registered devices.
+    const scopedUserIds = authorizedBySecret
+      ? requestedUserIds
+      : [req.user!.id];
+
+    const candidateRows =
+      scopedUserIds.length > 0
+        ? await db
+            .select()
+            .from(mobilePushTokensTable)
+            .where(
+              and(
+                eq(mobilePushTokensTable.enabled, true),
+                inArray(mobilePushTokensTable.userId, scopedUserIds),
+              ),
+            )
+        : await db
+            .select()
+            .from(mobilePushTokensTable)
+            .where(eq(mobilePushTokensTable.enabled, true));
+
+    const matchingRows = candidateRows.filter((row) =>
+      riskMatchesThreshold(risk, normalizeMinRisk(row.minRisk)),
+    );
+
+    if (matchingRows.length === 0) {
+      res.json(
+        HandleGatewayApprovalWebhookResponse.parse({
+          ok: true,
+          planId,
+          risk,
+          matchedTokens: 0,
+          sentCount: 0,
+          failedCount: 0,
+          deepLink,
+          message:
+            "No opted-in mobile devices matched this approval risk threshold.",
+        }),
+      );
+      return;
+    }
+
+    const riskLabel = risk.toUpperCase();
+    const summaryText =
+      safeText(parsed.data.summary, 200) ??
+      `${capabilityId} requires governed approval.`;
+
+    const messages: ExpoPushMessage[] = matchingRows.map((row) => ({
+      to: row.expoPushToken,
+      sound: "default",
+      priority: "high",
+      channelId: "urgent-approvals",
+      title: `Urgent Approval (${riskLabel})`,
+      body: summaryText,
+      data: {
+        type: "approval_required",
+        planId,
+        risk,
+        capabilityId,
+        path: deepLink,
+        url: schemeUrl,
+      },
+    }));
+
+    const delivery = await sendExpoPushMessages(messages);
+
+    if (delivery.invalidTokens.length > 0) {
+      await db
+        .update(mobilePushTokensTable)
+        .set({ enabled: false, updatedAt: new Date() })
+        .where(
+          inArray(mobilePushTokensTable.expoPushToken, delivery.invalidTokens),
+        );
+    }
+
+    const invalidSet = new Set(delivery.invalidTokens);
+    const deliveredTokenIds = matchingRows
+      .filter((row) => !invalidSet.has(row.expoPushToken))
+      .map((row) => row.id);
+
+    if (delivery.sentCount > 0 && deliveredTokenIds.length > 0) {
+      await db
+        .update(mobilePushTokensTable)
+        .set({ lastNotifiedAt: new Date() })
+        .where(inArray(mobilePushTokensTable.id, deliveredTokenIds));
+    }
+
+    res.json(
+      HandleGatewayApprovalWebhookResponse.parse({
+        ok: true,
+        planId,
+        risk,
+        matchedTokens: matchingRows.length,
+        sentCount: delivery.sentCount,
+        failedCount: delivery.failedCount,
+        deepLink,
+        message:
+          delivery.sentCount > 0
+            ? `Dispatched ${delivery.sentCount} push alert(s) linking to ${deepLink}.`
+            : `Attempted ${matchingRows.length} push alert(s); Expo Push service reported ${delivery.failedCount} failure(s).`,
       }),
     );
   },

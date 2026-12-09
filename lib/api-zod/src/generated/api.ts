@@ -262,3 +262,89 @@ export const SubmitMobileApprovalDecisionResponse = zod.object({
 })
 
 
+/**
+ * @summary Get approval push notification subscription status for the authenticated user
+ */
+export const GetMobilePushSubscriptionResponse = zod.object({
+  "enabled": zod.boolean(),
+  "minRisk": zod.enum(['high', 'medium', 'all']),
+  "registeredDevices": zod.number(),
+  "tokens": zod.array(zod.object({
+  "id": zod.string(),
+  "expoPushToken": zod.string(),
+  "platform": zod.enum(['ios', 'android', 'web']),
+  "deviceName": zod.string().nullish(),
+  "enabled": zod.boolean(),
+  "minRisk": zod.enum(['high', 'medium', 'all']),
+  "updatedAt": zod.string(),
+  "lastNotifiedAt": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary Register or update an Expo push notification token for the authenticated user
+ */
+export const registerMobilePushTokenBodyExpoPushTokenMin = 10;
+export const registerMobilePushTokenBodyExpoPushTokenMax = 255;
+
+export const registerMobilePushTokenBodyDeviceNameMax = 160;
+
+
+
+export const RegisterMobilePushTokenBody = zod.object({
+  "expoPushToken": zod.string().min(registerMobilePushTokenBodyExpoPushTokenMin).max(registerMobilePushTokenBodyExpoPushTokenMax),
+  "platform": zod.enum(['ios', 'android', 'web']),
+  "deviceName": zod.string().max(registerMobilePushTokenBodyDeviceNameMax).nullish(),
+  "minRisk": zod.enum(['high', 'medium', 'all']).optional()
+})
+
+export const RegisterMobilePushTokenResponse = zod.object({
+  "ok": zod.boolean(),
+  "id": zod.string(),
+  "expoPushToken": zod.string(),
+  "enabled": zod.boolean(),
+  "minRisk": zod.enum(['high', 'medium', 'all']),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Unregister an Expo push notification token for the authenticated user
+ */
+export const UnregisterMobilePushTokenQueryParams = zod.object({
+  "expoPushToken": zod.coerce.string().optional().describe('Optional specific Expo push token to remove. When omitted, removes all registered tokens for the user.')
+})
+
+export const UnregisterMobilePushTokenResponse = zod.object({
+  "ok": zod.boolean(),
+  "removedCount": zod.number(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Receive a Spine Gateway approval webhook and send Expo push alerts for urgent approvals
+ */
+export const HandleGatewayApprovalWebhookBody = zod.object({
+  "planId": zod.string(),
+  "capabilityId": zod.string(),
+  "toolCapabilityId": zod.string().nullish(),
+  "risk": zod.string(),
+  "reversibility": zod.string().nullish(),
+  "summary": zod.string().nullish(),
+  "targetUserIds": zod.array(zod.string()).optional()
+})
+
+export const HandleGatewayApprovalWebhookResponse = zod.object({
+  "ok": zod.boolean(),
+  "planId": zod.string(),
+  "risk": zod.string(),
+  "matchedTokens": zod.number(),
+  "sentCount": zod.number(),
+  "failedCount": zod.number(),
+  "deepLink": zod.string(),
+  "message": zod.string()
+})
+
+

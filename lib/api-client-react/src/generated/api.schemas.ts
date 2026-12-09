@@ -298,6 +298,98 @@ export interface ApprovalDecisionResponse {
   message: string;
 }
 
+export type PushMinRiskLevel = typeof PushMinRiskLevel[keyof typeof PushMinRiskLevel];
+
+
+export const PushMinRiskLevel = {
+  high: 'high',
+  medium: 'medium',
+  all: 'all',
+} as const;
+
+export type PushPlatform = typeof PushPlatform[keyof typeof PushPlatform];
+
+
+export const PushPlatform = {
+  ios: 'ios',
+  android: 'android',
+  web: 'web',
+} as const;
+
+export interface MobilePushDeviceToken {
+  id: string;
+  expoPushToken: string;
+  platform: PushPlatform;
+  /** @nullable */
+  deviceName?: string | null;
+  enabled: boolean;
+  minRisk: PushMinRiskLevel;
+  updatedAt: string;
+  /** @nullable */
+  lastNotifiedAt?: string | null;
+}
+
+export interface MobilePushSubscriptionResponse {
+  enabled: boolean;
+  minRisk: PushMinRiskLevel;
+  registeredDevices: number;
+  tokens: MobilePushDeviceToken[];
+}
+
+export interface PushTokenRegisterPayload {
+  /**
+     * @minLength 10
+     * @maxLength 255
+     */
+  expoPushToken: string;
+  platform: PushPlatform;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  deviceName?: string | null;
+  minRisk?: PushMinRiskLevel;
+}
+
+export interface PushTokenRegisterResult {
+  ok: boolean;
+  id: string;
+  expoPushToken: string;
+  enabled: boolean;
+  minRisk: PushMinRiskLevel;
+  message: string;
+}
+
+export interface PushTokenUnregisterResult {
+  ok: boolean;
+  removedCount: number;
+  message: string;
+}
+
+export interface GatewayApprovalAlertPayload {
+  planId: string;
+  capabilityId: string;
+  /** @nullable */
+  toolCapabilityId?: string | null;
+  risk: string;
+  /** @nullable */
+  reversibility?: string | null;
+  /** @nullable */
+  summary?: string | null;
+  targetUserIds?: string[];
+}
+
+export interface GatewayApprovalAlertResult {
+  ok: boolean;
+  planId: string;
+  risk: string;
+  matchedTokens: number;
+  sentCount: number;
+  failedCount: number;
+  deepLink: string;
+  message: string;
+}
+
 /**
  * Opaque session token — `Bearer <sid>`.
  */
@@ -318,5 +410,12 @@ iss?: string;
 
 export type LogoutBrowserSessionParams = {
 returnTo?: string;
+};
+
+export type UnregisterMobilePushTokenParams = {
+/**
+ * Optional specific Expo push token to remove. When omitted, removes all registered tokens for the user.
+ */
+expoPushToken?: string;
 };
 

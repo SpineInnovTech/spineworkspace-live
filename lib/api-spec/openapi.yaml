@@ -288,6 +288,107 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile/push-tokens:
+    get:
+      tags: [MobileGateway]
+      operationId: getMobilePushSubscription
+      summary: Get approval push notification subscription status for the authenticated user
+      responses:
+        "200":
+          description: Push notification subscription state returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobilePushSubscriptionResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      tags: [MobileGateway]
+      operationId: registerMobilePushToken
+      summary: Register or update an Expo push notification token for the authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushTokenRegisterPayload"
+      responses:
+        "200":
+          description: Device push token registered.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushTokenRegisterResult"
+        "400":
+          description: Invalid Expo push token or request body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      tags: [MobileGateway]
+      operationId: unregisterMobilePushToken
+      summary: Unregister an Expo push notification token for the authenticated user
+      parameters:
+        - name: expoPushToken
+          in: query
+          required: false
+          description: Optional specific Expo push token to remove. When omitted, removes all registered tokens for the user.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Push token unregistered.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushTokenUnregisterResult"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile/webhooks/gateway-approval:
+    post:
+      tags: [MobileGateway]
+      operationId: handleGatewayApprovalWebhook
+      summary: Receive a Spine Gateway approval webhook and send Expo push alerts for urgent approvals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GatewayApprovalAlertPayload"
+      responses:
+        "200":
+          description: Webhook processed and push alerts dispatched.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GatewayApprovalAlertResult"
+        "400":
+          description: Invalid webhook payload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Unauthorized webhook request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
 components:
   parameters:
     AuthorizationSessionHeader:
@@ -641,6 +742,127 @@ components:
         planId:
           type: string
         action:
+          type: string
+        message:
+          type: string
+    PushMinRiskLevel:
+      type: string
+      enum: [high, medium, all]
+    PushPlatform:
+      type: string
+      enum: [ios, android, web]
+    MobilePushDeviceToken:
+      type: object
+      required: [id, expoPushToken, platform, enabled, minRisk, updatedAt]
+      properties:
+        id:
+          type: string
+        expoPushToken:
+          type: string
+        platform:
+          $ref: "#/components/schemas/PushPlatform"
+        deviceName:
+          type: [string, "null"]
+        enabled:
+          type: boolean
+        minRisk:
+          $ref: "#/components/schemas/PushMinRiskLevel"
+        updatedAt:
+          type: string
+        lastNotifiedAt:
+          type: [string, "null"]
+    MobilePushSubscriptionResponse:
+      type: object
+      required: [enabled, minRisk, registeredDevices, tokens]
+      properties:
+        enabled:
+          type: boolean
+        minRisk:
+          $ref: "#/components/schemas/PushMinRiskLevel"
+        registeredDevices:
+          type: number
+        tokens:
+          type: array
+          items:
+            $ref: "#/components/schemas/MobilePushDeviceToken"
+    PushTokenRegisterPayload:
+      type: object
+      required: [expoPushToken, platform]
+      properties:
+        expoPushToken:
+          type: string
+          minLength: 10
+          maxLength: 255
+        platform:
+          $ref: "#/components/schemas/PushPlatform"
+        deviceName:
+          type: [string, "null"]
+          maxLength: 160
+        minRisk:
+          $ref: "#/components/schemas/PushMinRiskLevel"
+    PushTokenRegisterResult:
+      type: object
+      required: [ok, id, expoPushToken, enabled, minRisk, message]
+      properties:
+        ok:
+          type: boolean
+        id:
+          type: string
+        expoPushToken:
+          type: string
+        enabled:
+          type: boolean
+        minRisk:
+          $ref: "#/components/schemas/PushMinRiskLevel"
+        message:
+          type: string
+    PushTokenUnregisterResult:
+      type: object
+      required: [ok, removedCount, message]
+      properties:
+        ok:
+          type: boolean
+        removedCount:
+          type: number
+        message:
+          type: string
+    GatewayApprovalAlertPayload:
+      type: object
+      required: [planId, capabilityId, risk]
+      properties:
+        planId:
+          type: string
+        capabilityId:
+          type: string
+        toolCapabilityId:
+          type: [string, "null"]
+        risk:
+          type: string
+        reversibility:
+          type: [string, "null"]
+        summary:
+          type: [string, "null"]
+        targetUserIds:
+          type: array
+          items:
+            type: string
+    GatewayApprovalAlertResult:
+      type: object
+      required: [ok, planId, risk, matchedTokens, sentCount, failedCount, deepLink, message]
+      properties:
+        ok:
+          type: boolean
+        planId:
+          type: string
+        risk:
+          type: string
+        matchedTokens:
+          type: number
+        sentCount:
+          type: number
+        failedCount:
+          type: number
+        deepLink:
           type: string
         message:
           type: string

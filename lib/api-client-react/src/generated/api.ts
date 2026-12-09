@@ -25,6 +25,8 @@ import type {
   AuthUserEnvelope,
   BeginBrowserLoginParams,
   ErrorEnvelope,
+  GatewayApprovalAlertPayload,
+  GatewayApprovalAlertResult,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
   LogoutBrowserSessionParams,
@@ -32,9 +34,14 @@ import type {
   MobileApprovalDetailResponse,
   MobileConnectionsResponse,
   MobileGovernedWorkResponse,
+  MobilePushSubscriptionResponse,
   MobileTokenExchangeRequest,
   MobileTokenExchangeSuccess,
-  MobileWorkspaceSummary
+  MobileWorkspaceSummary,
+  PushTokenRegisterPayload,
+  PushTokenRegisterResult,
+  PushTokenUnregisterResult,
+  UnregisterMobilePushTokenParams
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1030,5 +1037,339 @@ export const useSubmitMobileApprovalDecision = <TError = ErrorType<ErrorEnvelope
         TContext
       > => {
       return useMutation(getSubmitMobileApprovalDecisionMutationOptions(options));
+    }
+
+export const getGetMobilePushSubscriptionUrl = () => {
+
+
+
+
+  return `/api/mobile/push-tokens`
+}
+
+/**
+ * @summary Get approval push notification subscription status for the authenticated user
+ */
+export const getMobilePushSubscription = async ( options?: Parameters<typeof customFetch>[1]): Promise<MobilePushSubscriptionResponse> => {
+
+  return customFetch<MobilePushSubscriptionResponse>(getGetMobilePushSubscriptionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMobilePushSubscriptionQueryKey = () => {
+    return [
+    `/api/mobile/push-tokens`
+    ] as const;
+    }
+
+
+export const getGetMobilePushSubscriptionQueryOptions = <TData = Awaited<ReturnType<typeof getMobilePushSubscription>>, TError = ErrorType<ErrorEnvelope>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMobilePushSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMobilePushSubscriptionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMobilePushSubscription>>> = ({ signal }) => getMobilePushSubscription({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMobilePushSubscription>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMobilePushSubscriptionQueryResult = NonNullable<Awaited<ReturnType<typeof getMobilePushSubscription>>>
+export type GetMobilePushSubscriptionQueryError = ErrorType<ErrorEnvelope>
+
+
+/**
+ * @summary Get approval push notification subscription status for the authenticated user
+ */
+
+export function useGetMobilePushSubscription<TData = Awaited<ReturnType<typeof getMobilePushSubscription>>, TError = ErrorType<ErrorEnvelope>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMobilePushSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMobilePushSubscriptionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRegisterMobilePushTokenUrl = () => {
+
+
+
+
+  return `/api/mobile/push-tokens`
+}
+
+/**
+ * @summary Register or update an Expo push notification token for the authenticated user
+ */
+export const registerMobilePushToken = async (pushTokenRegisterPayload: PushTokenRegisterPayload, options?: Parameters<typeof customFetch>[1]): Promise<PushTokenRegisterResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PushTokenRegisterResult>(getRegisterMobilePushTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pushTokenRegisterPayload)
+  }
+);}
+
+
+
+
+
+export const getRegisterMobilePushTokenMutationKey = () => ['registerMobilePushToken'] as const;
+
+export const getRegisterMobilePushTokenMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerMobilePushToken>>, TError,RegisterMobilePushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerMobilePushToken>>, TError,RegisterMobilePushTokenMutationVariables, TContext> => {
+
+const mutationKey = getRegisterMobilePushTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerMobilePushToken>>, RegisterMobilePushTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerMobilePushToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterMobilePushTokenMutationResult = NonNullable<Awaited<ReturnType<typeof registerMobilePushToken>>>
+    export type RegisterMobilePushTokenMutationBody = BodyType<PushTokenRegisterPayload>
+    export type RegisterMobilePushTokenMutationError = ErrorType<ErrorEnvelope>
+    export type RegisterMobilePushTokenMutationVariables = {data: BodyType<PushTokenRegisterPayload>}
+
+    /**
+ * @summary Register or update an Expo push notification token for the authenticated user
+ */
+export const useRegisterMobilePushToken = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerMobilePushToken>>, TError,RegisterMobilePushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof registerMobilePushToken>>,
+        TError,
+        RegisterMobilePushTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegisterMobilePushTokenMutationOptions(options));
+    }
+
+export const getUnregisterMobilePushTokenUrl = (params?: UnregisterMobilePushTokenParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/mobile/push-tokens?${stringifiedParams}` : `/api/mobile/push-tokens`
+}
+
+/**
+ * @summary Unregister an Expo push notification token for the authenticated user
+ */
+export const unregisterMobilePushToken = async (params?: UnregisterMobilePushTokenParams, options?: Parameters<typeof customFetch>[1]): Promise<PushTokenUnregisterResult> => {
+
+  return customFetch<PushTokenUnregisterResult>(getUnregisterMobilePushTokenUrl(params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnregisterMobilePushTokenMutationKey = () => ['unregisterMobilePushToken'] as const;
+
+export const getUnregisterMobilePushTokenMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unregisterMobilePushToken>>, TError,UnregisterMobilePushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unregisterMobilePushToken>>, TError,UnregisterMobilePushTokenMutationVariables, TContext> => {
+
+const mutationKey = getUnregisterMobilePushTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unregisterMobilePushToken>>, UnregisterMobilePushTokenMutationVariables> = (props) => {
+          const {params} = props ?? {};
+
+          return  unregisterMobilePushToken(params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnregisterMobilePushTokenMutationResult = NonNullable<Awaited<ReturnType<typeof unregisterMobilePushToken>>>
+
+    export type UnregisterMobilePushTokenMutationError = ErrorType<ErrorEnvelope>
+    export type UnregisterMobilePushTokenMutationVariables = {params?: UnregisterMobilePushTokenParams}
+
+    /**
+ * @summary Unregister an Expo push notification token for the authenticated user
+ */
+export const useUnregisterMobilePushToken = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unregisterMobilePushToken>>, TError,UnregisterMobilePushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unregisterMobilePushToken>>,
+        TError,
+        UnregisterMobilePushTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnregisterMobilePushTokenMutationOptions(options));
+    }
+
+export const getHandleGatewayApprovalWebhookUrl = () => {
+
+
+
+
+  return `/api/mobile/webhooks/gateway-approval`
+}
+
+/**
+ * @summary Receive a Spine Gateway approval webhook and send Expo push alerts for urgent approvals
+ */
+export const handleGatewayApprovalWebhook = async (gatewayApprovalAlertPayload: GatewayApprovalAlertPayload, options?: Parameters<typeof customFetch>[1]): Promise<GatewayApprovalAlertResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<GatewayApprovalAlertResult>(getHandleGatewayApprovalWebhookUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(gatewayApprovalAlertPayload)
+  }
+);}
+
+
+
+
+
+export const getHandleGatewayApprovalWebhookMutationKey = () => ['handleGatewayApprovalWebhook'] as const;
+
+export const getHandleGatewayApprovalWebhookMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof handleGatewayApprovalWebhook>>, TError,HandleGatewayApprovalWebhookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof handleGatewayApprovalWebhook>>, TError,HandleGatewayApprovalWebhookMutationVariables, TContext> => {
+
+const mutationKey = getHandleGatewayApprovalWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof handleGatewayApprovalWebhook>>, HandleGatewayApprovalWebhookMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  handleGatewayApprovalWebhook(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HandleGatewayApprovalWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof handleGatewayApprovalWebhook>>>
+    export type HandleGatewayApprovalWebhookMutationBody = BodyType<GatewayApprovalAlertPayload>
+    export type HandleGatewayApprovalWebhookMutationError = ErrorType<ErrorEnvelope>
+    export type HandleGatewayApprovalWebhookMutationVariables = {data: BodyType<GatewayApprovalAlertPayload>}
+
+    /**
+ * @summary Receive a Spine Gateway approval webhook and send Expo push alerts for urgent approvals
+ */
+export const useHandleGatewayApprovalWebhook = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof handleGatewayApprovalWebhook>>, TError,HandleGatewayApprovalWebhookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof handleGatewayApprovalWebhook>>,
+        TError,
+        HandleGatewayApprovalWebhookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getHandleGatewayApprovalWebhookMutationOptions(options));
     }
 

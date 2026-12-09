@@ -21,8 +21,10 @@ import {
 } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
+import { useAuth } from '@/lib/auth';
 import {
   OperationalStateSurface,
+  SignInGateCard,
   SourceStampBar,
   StatusBadge,
 } from '@/components/SpinePrimitives';
@@ -32,12 +34,18 @@ export default function ApprovalDetailScreen() {
   const colors = useColors();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const {
+    isAuthenticated,
+    isLoading: authLoading,
+    login,
+    error: authError,
+  } = useAuth();
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const detailQuery = useGetMobileApprovalReview(String(planId ?? ''), {
     query: {
       queryKey: getGetMobileApprovalReviewQueryKey(String(planId ?? '')),
-      enabled: Boolean(planId),
+      enabled: Boolean(planId) && isAuthenticated,
       retry: false,
     },
   });
@@ -97,6 +105,16 @@ export default function ApprovalDetailScreen() {
   };
 
   const review = detailQuery.data?.review;
+  const isUrgent =
+    review?.risk === 'high' || review?.risk === 'critical';
+
+  const handleReturnToWork = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/work');
+    }
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -108,13 +126,7 @@ export default function ApprovalDetailScreen() {
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>
-        <SourceStampBar
-          sourceLabel="Gateway Governance"
-          asOf={detailQuery.data?.asOf}
-          state={detailQuery.data?.state ?? 'unavailable'}
-        />
-
-        {detailQuery.isLoading ? (
+        {authLoading ? (
           <View
             style={[
               styles.loadingCard,
@@ -123,186 +135,258 @@ export default function ApprovalDetailScreen() {
           >
             <ActivityIndicator size="small" color={colors.primary} />
             <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>
-              Loading read-only approval projection…
+              Verifying workspace session…
             </Text>
           </View>
-        ) : !review ? (
-          <OperationalStateSurface
-            state={
-              detailQuery.data && detailQuery.data.state !== 'ok'
-                ? detailQuery.data.state
-                : 'unavailable'
-            }
-            message={
-              detailQuery.data?.message ??
-              'This approval plan could not be loaded from the Spine Gateway.'
-            }
-            onRetry={() => detailQuery.refetch()}
+        ) : !isAuthenticated ? (
+          <SignInGateCard
+            onLogin={login}
+            isLoading={authLoading}
+            error={authError}
           />
         ) : (
           <>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  borderRadius: colors.radiusLg,
-                },
-              ]}
-            >
-              <View style={styles.badgeRow}>
-                <StatusBadge
-                  label={`Risk: ${review.risk}`}
-                  tone={
-                    review.risk === 'high' || review.risk === 'critical'
-                      ? 'danger'
-                      : review.risk === 'medium'
-                        ? 'warning'
-                        : 'success'
-                  }
-                  dot
-                />
-                <StatusBadge label={review.reversibility} tone="neutral" />
-              </View>
+            <SourceStampBar
+              sourceLabel="Gateway Governance"
+              asOf={detailQuery.data?.asOf}
+              state={detailQuery.data?.state ?? 'unavailable'}
+            />
 
-              <Text style={[styles.title, { color: colors.foreground }]}>
-                {review.capabilityId}
-              </Text>
-              <Text style={[styles.monoSub, { color: colors.mutedForeground }]}>
-                Tool: {review.toolCapabilityId}
-              </Text>
-              <Text style={[styles.monoSub, { color: colors.mutedForeground }]}>
-                Plan: {review.planId}
-              </Text>
-              {review.planHash ? (
-                <Text
-                  style={[styles.monoSub, { color: colors.mutedForeground }]}
-                  numberOfLines={1}
-                >
-                  Hash: {review.planHash}
-                </Text>
-              ) : null}
-            </View>
-
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  borderRadius: colors.radiusLg,
-                },
-              ]}
-            >
-              <Text
-                style={[styles.sectionLabel, { color: colors.mutedForeground }]}
+            {detailQuery.isLoading ? (
+              <View
+                style={[
+                  styles.loadingCard,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
               >
-                PLANNED EFFECTS ({review.effects.length})
-              </Text>
-              {review.effects.map((effect, idx) => (
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text
+                  style={[styles.loadingText, { color: colors.mutedForeground }]}
+                >
+                  Loading read-only approval projection…
+                </Text>
+              </View>
+            ) : !review ? (
+              <OperationalStateSurface
+                state={
+                  detailQuery.data && detailQuery.data.state !== 'ok'
+                    ? detailQuery.data.state
+                    : 'unavailable'
+                }
+                message={
+                  detailQuery.data?.message ??
+                  'This approval plan could not be loaded from the Spine Gateway.'
+                }
+                onRetry={() => detailQuery.refetch()}
+              />
+            ) : (
+              <>
+                {isUrgent ? (
+                  <View
+                    style={[
+                      styles.urgentBanner,
+                      {
+                        backgroundColor: colors.dangerFill,
+                        borderColor: colors.danger,
+                      },
+                    ]}
+                  >
+                    <Feather
+                      name="alert-triangle"
+                      size={16}
+                      color={colors.dangerText}
+                    />
+                    <Text
+                      style={[
+                        styles.urgentBannerText,
+                        { color: colors.dangerText },
+                      ]}
+                    >
+                      High-risk governed execution plan awaiting your decision.
+                    </Text>
+                  </View>
+                ) : null}
+
                 <View
-                  key={`${effect.operation}-${effect.targetType}-${idx}`}
                   style={[
-                    styles.effectRow,
-                    idx > 0 && {
-                      borderTopWidth: StyleSheet.hairlineWidth,
-                      borderTopColor: colors.border,
+                    styles.card,
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: colors.border,
+                      borderRadius: colors.radiusLg,
                     },
                   ]}
                 >
                   <View style={styles.badgeRow}>
-                    <StatusBadge label={effect.operation} tone="info" />
-                    <StatusBadge label={effect.targetType} tone="neutral" />
+                    <StatusBadge
+                      label={`Risk: ${review.risk}`}
+                      tone={
+                        review.risk === 'high' || review.risk === 'critical'
+                          ? 'danger'
+                          : review.risk === 'medium'
+                            ? 'warning'
+                            : 'success'
+                      }
+                      dot
+                    />
+                    <StatusBadge label={review.reversibility} tone="neutral" />
                   </View>
-                  <Text style={[styles.effectDesc, { color: colors.foreground }]}>
-                    {effect.description}
+
+                  <Text style={[styles.title, { color: colors.foreground }]}>
+                    {review.capabilityId}
                   </Text>
-                  {effect.targetId ? (
+                  <Text style={[styles.monoSub, { color: colors.mutedForeground }]}>
+                    Tool: {review.toolCapabilityId}
+                  </Text>
+                  <Text style={[styles.monoSub, { color: colors.mutedForeground }]}>
+                    Plan: {review.planId}
+                  </Text>
+                  {review.planHash ? (
                     <Text
                       style={[styles.monoSub, { color: colors.mutedForeground }]}
+                      numberOfLines={1}
                     >
-                      Target: {effect.targetId}
+                      Hash: {review.planHash}
                     </Text>
                   ) : null}
                 </View>
-              ))}
-            </View>
 
-            {feedback ? (
-              <View
-                style={[
-                  styles.feedbackBox,
-                  { backgroundColor: colors.infoFill },
-                ]}
-              >
-                <Feather name="info" size={15} color={colors.infoText} />
-                <Text style={[styles.feedbackText, { color: colors.infoText }]}>
-                  {feedback}
-                </Text>
-              </View>
-            ) : null}
-
-            <View style={styles.actionsRow}>
-              <Pressable
-                testID="reject-approval-button"
-                disabled={decisionMutation.isPending}
-                onPress={() => submitDecision('reject')}
-                style={({ pressed }) => [
-                  styles.actionBtn,
-                  {
-                    backgroundColor: colors.dangerFill,
-                    opacity: pressed || decisionMutation.isPending ? 0.7 : 1,
-                  },
-                ]}
-              >
-                <Feather name="x" size={17} color={colors.dangerText} />
-                <Text
-                  style={[styles.actionBtnText, { color: colors.dangerText }]}
-                >
-                  Reject
-                </Text>
-              </Pressable>
-
-              <Pressable
-                testID="approve-approval-button"
-                disabled={decisionMutation.isPending}
-                onPress={() => submitDecision('approve')}
-                style={({ pressed }) => [
-                  styles.actionBtn,
-                  {
-                    backgroundColor: colors.primary,
-                    opacity: pressed || decisionMutation.isPending ? 0.7 : 1,
-                  },
-                ]}
-              >
-                {decisionMutation.isPending ? (
-                  <ActivityIndicator
-                    size="small"
-                    color={colors.primaryForeground}
-                  />
-                ) : (
-                  <Feather
-                    name="check"
-                    size={17}
-                    color={colors.primaryForeground}
-                  />
-                )}
-                <Text
+                <View
                   style={[
-                    styles.actionBtnText,
-                    { color: colors.primaryForeground },
+                    styles.card,
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: colors.border,
+                      borderRadius: colors.radiusLg,
+                    },
                   ]}
                 >
-                  Approve
-                </Text>
-              </Pressable>
-            </View>
+                  <Text
+                    style={[
+                      styles.sectionLabel,
+                      { color: colors.mutedForeground },
+                    ]}
+                  >
+                    PLANNED EFFECTS ({review.effects.length})
+                  </Text>
+                  {review.effects.map((effect, idx) => (
+                    <View
+                      key={`${effect.operation}-${effect.targetType}-${idx}`}
+                      style={[
+                        styles.effectRow,
+                        idx > 0 && {
+                          borderTopWidth: StyleSheet.hairlineWidth,
+                          borderTopColor: colors.border,
+                        },
+                      ]}
+                    >
+                      <View style={styles.badgeRow}>
+                        <StatusBadge label={effect.operation} tone="info" />
+                        <StatusBadge label={effect.targetType} tone="neutral" />
+                      </View>
+                      <Text
+                        style={[styles.effectDesc, { color: colors.foreground }]}
+                      >
+                        {effect.description}
+                      </Text>
+                      {effect.targetId ? (
+                        <Text
+                          style={[
+                            styles.monoSub,
+                            { color: colors.mutedForeground },
+                          ]}
+                        >
+                          Target: {effect.targetId}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+
+                {feedback ? (
+                  <View
+                    style={[
+                      styles.feedbackBox,
+                      { backgroundColor: colors.infoFill },
+                    ]}
+                  >
+                    <Feather name="info" size={15} color={colors.infoText} />
+                    <Text
+                      style={[styles.feedbackText, { color: colors.infoText }]}
+                    >
+                      {feedback}
+                    </Text>
+                  </View>
+                ) : null}
+
+                <View style={styles.actionsRow}>
+                  <Pressable
+                    testID="reject-approval-button"
+                    disabled={decisionMutation.isPending}
+                    onPress={() => submitDecision('reject')}
+                    style={({ pressed }) => [
+                      styles.actionBtn,
+                      {
+                        backgroundColor: colors.dangerFill,
+                        opacity:
+                          pressed || decisionMutation.isPending ? 0.7 : 1,
+                      },
+                    ]}
+                  >
+                    <Feather name="x" size={17} color={colors.dangerText} />
+                    <Text
+                      style={[
+                        styles.actionBtnText,
+                        { color: colors.dangerText },
+                      ]}
+                    >
+                      Reject
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    testID="approve-approval-button"
+                    disabled={decisionMutation.isPending}
+                    onPress={() => submitDecision('approve')}
+                    style={({ pressed }) => [
+                      styles.actionBtn,
+                      {
+                        backgroundColor: colors.primary,
+                        opacity:
+                          pressed || decisionMutation.isPending ? 0.7 : 1,
+                      },
+                    ]}
+                  >
+                    {decisionMutation.isPending ? (
+                      <ActivityIndicator
+                        size="small"
+                        color={colors.primaryForeground}
+                      />
+                    ) : (
+                      <Feather
+                        name="check"
+                        size={17}
+                        color={colors.primaryForeground}
+                      />
+                    )}
+                    <Text
+                      style={[
+                        styles.actionBtnText,
+                        { color: colors.primaryForeground },
+                      ]}
+                    >
+                      Approve
+                    </Text>
+                  </Pressable>
+                </View>
+              </>
+            )}
           </>
         )}
 
         <Pressable
-          onPress={() => router.back()}
+          testID="return-to-work-button"
+          onPress={handleReturnToWork}
           style={styles.backLink}
         >
           <Text style={[styles.backLinkText, { color: colors.link }]}>
@@ -332,6 +416,19 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: fonts.sans,
     fontSize: 14,
+  },
+  urgentBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  urgentBannerText: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13,
+    flex: 1,
   },
   card: {
     borderWidth: 1,
