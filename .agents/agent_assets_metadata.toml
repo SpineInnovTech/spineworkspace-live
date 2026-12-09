@@ -8,3 +8,94 @@ type = "audio"
 title = "background music"
 description = "Generated music: Ambient atmospheric electronic instrumental scoring a calm, confident B2B software product film. Soft pulsing synth arpeggio, warm pads, light clean percussion entering, 100 BPM. Pat…"
 logical_id = "07326e1e-71a2-4ff6-99a3-498b91ff8b81"
+
+[[outputs]]
+id = "-S7Y_zeMIRWGTaPOhyNJi"
+uri = "file://attached_assets/generated_audio/test_vo.mp3"
+type = "audio"
+title = "test_vo"
+description = "Text-to-speech audio: Humans govern the business. AI helps the work."
+
+[[outputs]]
+id = "IVgrEnqSsJXXhy72iv-CT"
+uri = "file://attached_assets/generated_audio/test_sfx.mp3"
+type = "audio"
+title = "test_sfx"
+description = "Generated sound effect: Soft subtle modern UI click and confirmation chime, minimal, crisp"
+
+[[outputs]]
+id = "IcgHS4XXcQACfeAtsHHvK"
+uri = "file://artifacts/spineworkspace-promo/public/audio/vo_2.mp3"
+type = "audio"
+title = "vo1"
+description = "Text-to-speech audio: Your tools stay the systems of record."
+
+[[outputs]]
+id = "qQNCVlm6EY3z-Oo1nv2YS"
+uri = "file://artifacts/spineworkspace-promo/public/audio/vo_4.mp3"
+type = "audio"
+title = "vo3"
+description = "Text-to-speech audio: The Twin prepares the next step. People decide."
+
+[[outputs]]
+id = "5V42mceAXNndAF7QnaDxz"
+uri = "file://artifacts/spineworkspace-promo/public/audio/vo_1.mp3"
+type = "audio"
+title = "vo0"
+description = "Text-to-speech audio: Your business context is scattered. Humans govern. AI helps."
+
+[[outputs]]
+id = "a0WAysAARWxkoaK2GniVg"
+uri = "file://artifacts/spineworkspace-promo/public/audio/vo_6.mp3"
+type = "audio"
+title = "vo5"
+description = "Text-to-speech audio: SpineWorkspace. Governed context for humans and AI."
+
+[[outputs]]
+id = "jBXBzyRQwpLtKCgy9snFJ"
+uri = "file://artifacts/spineworkspace-promo/public/audio/vo_5.mp3"
+type = "audio"
+title = "vo4"
+description = "Text-to-speech audio: Runtime governs every step, through verification."
+
+[[outputs]]
+id = "qoaKih52ZJhkOSiB4Ps3y"
+uri = "file://artifacts/spineworkspace-promo/public/audio/vo_3.mp3"
+type = "audio"
+title = "vo2"
+description = "Text-to-speech audio: One shared context, built from what you own."
+
+[[outputs]]
+id = "B_6cXj-7ZVVMZ00KqNaAK"
+uri = "file://artifacts/spineworkspace-promo/public/audio/sfx_stamp.mp3"
+type = "audio"
+title = "sfx_stamp"
+description = "Generated sound effect: Subtle soft stamp confirm, muted UI approval thunk with gentle chime"
+
+[[outputs]]
+id = "e5huuRTr4qeGPJhSD1mHi"
+uri = "file://artifacts/spineworkspace-promo/public/audio/sfx_tick.mp3"
+type = "audio"
+title = "sfx_tick"
+description = "Generated sound effect: Soft clean UI tick click, subtle, minimal digital"
+
+[[outputs]]
+id = "2qrNLJcQZLQr24FuvMN5y"
+uri = "file://artifacts/spineworkspace-promo/public/audio/sfx_whoosh.mp3"
+type = "audio"
+title = "sfx_whoosh"
+description = "Generated sound effect: Very soft subtle UI whoosh, airy short swipe, gentle"
+
+[[outputs]]
+id = "sDyOss7ivN8x75cP8uTow"
+uri = "file://artifacts/spineworkspace-promo/public/audio/sfx_chime.mp3"
+type = "audio"
+title = "sfx_chime"
+description = "Generated sound effect: Soft warm resolved logo chime, glassy, gentle"
+
+[[outputs]]
+id = "GVtXyRyEgUUkgshZyx_cj"
+uri = "file://artifacts/spineworkspace-promo/public/audio/vo_6_2.mp3"
+type = "audio"
+title = "vo6"
+description = "Text-to-speech audio: SpineWorkspace. One governed view."

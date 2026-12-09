@@ -50,7 +50,7 @@ export default function VideoTemplate({
   useEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-    a.volume = 0.45;
+    a.volume = 0.95;
     if (paused) { a.pause(); return; }
     if (lastKey.current !== currentSceneKey) {
       lastKey.current = currentSceneKey;
@@ -73,7 +73,7 @@ export default function VideoTemplate({
         <AnimatePresence mode="sync">
           {SceneComponent && <SceneComponent key={currentSceneKey} />}
         </AnimatePresence>
-        <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/bg_music.mp3`} preload="auto" autoPlay muted={muted} />
+        <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/composite_audio.mp3`} preload="auto" autoPlay muted={muted} />
       </VideoCanvas>
     </VideoPausedContext.Provider>
   );

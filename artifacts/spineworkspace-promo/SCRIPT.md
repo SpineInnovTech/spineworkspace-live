@@ -17,4 +17,16 @@ Treatment
 6. close 26.05–30.0s — Logo lockup, "Governed shared context for humans & AI", core principle line in mono. Hold, fade to canvas for loop.
 
 ## Audio spec
-- Runtime: 30 s. Music: ambient electronic, 100 BPM, lift ~15 s, resolved ending, no vocals. Playback file: bg_music.mp3.
+- Runtime: 30 s (SCENE_DURATIONS total 30000 ms).
+- Music: ambient electronic, 100 BPM, lift ~15 s, resolved ending, no vocals. bg_music.mp3, ducked to 0.22 in the mix.
+- Voiceover (requested): calm male narrator (ElevenLabs premade onwK4e9ZLuTAKqWW03F9, speed 1.05).
+  1. open 0.20–4.80 s (vo_1, 4.60 s): "Your business context is scattered. Humans govern. AI helps."
+  2. sources 5.60–8.19 s (vo_2, 2.59 s): "Your tools stay the systems of record."
+  3. context 10.40–13.33 s (vo_3, 2.93 s): "One shared context, built from what you own."
+  4. workbench 15.40–18.82 s (vo_4, 3.42 s): "The Twin prepares the next step. People decide."
+  5. runtime 21.35–24.82 s (vo_5, 3.47 s): "Runtime governs every step, through verification."
+  6. close 26.45–29.40 s (vo_6, 2.95 s): "SpineWorkspace. One governed view."
+  Each line ends ≥0.45 s before the next cut.
+- SFX (requested, subtle): whoosh 4.85 s (1.04 s, vol 0.35); tick 10.05 s (0.52 s, 0.3); approval stamp 18.65 s (1.04 s, 0.4); logo chime 26.05 s (2.04 s, 0.35).
+- Mix: ffmpeg adelay + amix normalize=0, alimiter 0.95, -t 30.0.
+- Playback file: composite_audio.mp3 (element volume 0.95).
