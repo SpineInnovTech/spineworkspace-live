@@ -5,7 +5,7 @@
     "filepath": "src/pages/slides/Cover.tsx",
     "title": "SpineWorkspace",
     "description": "Cover",
-    "speakerNotes": ""
+    "speakerNotes": "- Open with the core positioning: \"Humans govern the business. AI helps the work.\"\n- Define SpineWorkspace in one sentence: the governed workspace where humans and AI share one view of the business, while existing tools remain the systems of record.\n- Establish the shared workspace idea first before introducing the five platform layers on later slides.\n- Note that the previewed Account Success Workbench is an illustrative example using a fictional account scenario, not live customer data."
   },
   {
     "id": "e171fdb7-9247-4a84-8132-1f829a9979e6",
@@ -13,7 +13,7 @@
     "filepath": "src/pages/slides/ContinuityGap.tsx",
     "title": "The continuity gap",
     "description": "Problem and founder origin",
-    "speakerNotes": ""
+    "speakerNotes": "- Frame the daily operational problem: work fragments across CRM, support, finance, contracts, documents, and chat, forcing teams to rebuild the story on every handoff.\n- Share the founder origin accurately: in earlier account work, an $8M renewal was already red with no reliable history; connecting authorized surfaces revealed the real problem and saved the account.\n- Clarify the boundary if asked: the $8M renewal is founder experience that shaped the product direction, not evidence of a SpineWorkspace customer result.\n- Close on the core principle: source systems stay authoritative, authority stays with people, and context stays with the work."
   },
   {
     "id": "e8ba06a5-ff2a-4d8c-9437-b9887a5d364f",
@@ -21,7 +21,7 @@
     "filepath": "src/pages/slides/PlatformArchitecture.tsx",
     "title": "Spine Intelligence Platform",
     "description": "Five platform layers",
-    "speakerNotes": ""
+    "speakerNotes": "- Transition from the shared workspace concept to the five layers that power SpineWorkspace without replacing existing systems of record.\n- Fabric assembles authorized records, evidence, goals, decisions, and outcomes into shared business context.\n- Workbench is the role-aware main working place where humans lead the work; Twin prepares the next step with reasoning and cited source evidence.\n- Runtime separates proposal, approval, execution, and source verification; Spine Network continues permitted context across compatible external AI hosts without bypassing either environment's controls.\n- Reinforce what SpineWorkspace is not: it is not a single source of truth or a universal integration service."
   },
   {
     "id": "7b57d99e-9274-4be2-8631-afe591e2ca52",
@@ -29,7 +29,7 @@
     "filepath": "src/pages/slides/WorkbenchSurface.tsx",
     "title": "Role-aware Workbench",
     "description": "Workbench surface",
-    "speakerNotes": ""
+    "speakerNotes": "- Emphasize that the Workbench is where humans primarily work, composed dynamically for each role by the Projection Engine.\n- Clarify the shared-context boundary: consistent business context does not mean identical visibility; each role sees only what its permissions authorize.\n- Show how account history, cited source evidence, and open decisions stay together in one operational view.\n- State current scope clearly: Account Success and Technical Account Success are the initial workflow focus, and the visual is an illustrative fictional account scenario."
   },
   {
     "id": "e68f3c05-bc7f-4747-949b-d3bd9461f88a",
@@ -37,7 +37,7 @@
     "filepath": "src/pages/slides/BusinessContextFlow.tsx",
     "title": "Business-context flow",
     "description": "Seven-stage governed flow",
-    "speakerNotes": ""
+    "speakerNotes": "- Walk left to right through the seven governed stages: Connect, Assemble context, Reason & prepare, Approve, Execute, Verify, and Continue.\n- Explain why each stage remains distinct: Fabric joins authorized sources, the Twin prepares the next step, and humans explicitly approve before Runtime executes and verifies against the source system.\n- Highlight Stage 7 (Continue): verified outcomes and decisions carry forward into the next handoff so teams never rebuild context from scratch in a new chat or tool switch."
   },
   {
     "id": "c4360182-b33e-40b5-ae7e-05d212d51c83",
@@ -45,7 +45,7 @@
     "filepath": "src/pages/slides/TwinAuthority.tsx",
     "title": "Twin preparation and human authority",
     "description": "Four governed controls",
-    "speakerNotes": ""
+    "speakerNotes": "- Explain the Twin's operating posture: it stays silent until it adds material value or a person engages it through four governed controls.\n- Walk through the controls: Store in Spine (Observe — capture verified truth), Ask your Twin (Orient — understand the work), Assign your Twin (Decide — delegate scoped intent), and Approve Twin's Action (Act — authorize execution).\n- Underline the core authority boundary: the Twin never acts without explicit human approval and is never an unrestricted autonomous agent.\n- Note that the action review screen shown is an illustrative example from a fictional account scenario."
   },
   {
     "id": "ab3c5919-1d8a-48ca-8682-526e194f92cf",
@@ -53,7 +53,7 @@
     "filepath": "src/pages/slides/PlatformIntegrations.tsx",
     "title": "Platform control and connections",
     "description": "Integrations and platform controls",
-    "speakerNotes": ""
+    "speakerNotes": "- Reiterate that existing CRM, support, finance, contract, and document tools remain the authoritative systems of record.\n- Cover the three control layers: Connector Registry (shared integration state across Platform and Workbench), MCP Network & Capability Catalog (hosts expose only interfaces and capabilities they authorize), and Governance & Runtime Controls (tenant policies, versioned APIs, SDKs, and observability).\n- Keep technical claims bounded to current release evidence—avoid promising unverified provider support, write operations, hosting, or certifications.\n- Note that the source review interface is an illustrative example from a fictional account scenario."
   },
   {
     "id": "3552cbf4-ad3d-4aec-9dbd-d78edc075fb3",
@@ -61,7 +61,7 @@
     "filepath": "src/pages/slides/GovernanceBoundaries.tsx",
     "title": "Governance and memory boundaries",
     "description": "Four boundaries",
-    "speakerNotes": ""
+    "speakerNotes": "- Walk through the four load-bearing boundaries that keep human governance intact across enterprise workflows.\n- Source authority & scoped delegation: existing tools retain their records and permissions, and AI cannot exceed user, organizational, or source authority.\n- Separated memory: personal context, AI working context, and organizational knowledge stay in separate scopes—never an ambient gateway into every host file, model, or conversation.\n- Explicit outcomes: requested, approved, attempted, accepted, and verified remain distinct states so teams know what actually completed.\n- Note that the approval queue visual is an illustrative example from a fictional account scenario."
   },
   {
     "id": "fabc6cff-d591-4abe-96fb-075bf4ac4793",
@@ -69,6 +69,6 @@
     "filepath": "src/pages/slides/Closing.tsx",
     "title": "Start with one account",
     "description": "Close",
-    "speakerNotes": ""
+    "speakerNotes": "- Invite the audience to begin with a focused evaluation around one account, one workflow, and one real team decision.\n- State availability transparently: Account Success and Technical Account Success are the initial workflow focus; Sales, Finance, and Operations are evaluation conversations rather than implied general availability.\n- Keep commercial framing disciplined: the next step is a scoped evaluation and commercial discussion with Spine InnovTech—do not quote unapproved pricing plans, free trials, or SLA terms.\n- Close with the canonical line: \"Humans govern the business. AI helps the work.\""
   }
 ]

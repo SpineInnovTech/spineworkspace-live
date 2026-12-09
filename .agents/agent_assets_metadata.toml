@@ -112,3 +112,31 @@ type = "audio"
 title = "vo6"
 description = "Text-to-speech audio: SpineWorkspace. One governed view."
 logical_id = "f46c794f-a291-4018-86ba-5151fc93b446"
+
+[[outputs]]
+id = "xyM5TgEshf5CQ8kAj_GsX"
+uri = "file://.local/outputs/SpineWorkspace-Pitch-Deck.pdf"
+type = "pdf"
+title = "SpineWorkspace Pitch Deck (PDF)"
+description = "Shareable PDF export of the 9-slide SpineWorkspace pitch deck."
+logical_id = "55da917a-ea24-4cbb-8854-54697de1c5e2"
+content_hash = "sha256:6b435fab29f1bc6e50669f416464f824126de64206d67b78ac2e7bec2f05cf36"
+size = 1190488
+mtime_ms = 1796826524918
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:b48d3104-3eac-4f70-9bc4-7cf9063ccd86/55da917a-ea24-4cbb-8854-54697de1c5e2/6fe26f88-47ed-472a-881c-9f0915bf424a"
+storage_version_token = "1796826527059967"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "WRdSyh6EUP2zoakXEuiBI"
+uri = "file://.local/outputs/SpineWorkspace-Pitch-Deck.pptx"
+type = "slides"
+title = "SpineWorkspace Pitch Deck (PPTX)"
+description = "Shareable PowerPoint export of the 9-slide SpineWorkspace pitch deck with presenter speaker notes."
+logical_id = "f468d79e-600a-46bd-bbee-06b250b242df"
+content_hash = "sha256:c57123b51bb4ccd16eea797450836155b11c0b4e5db4d57a6eefb66d0edac827"
+size = 1531239
+mtime_ms = 1796826742482
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:b48d3104-3eac-4f70-9bc4-7cf9063ccd86/f468d79e-600a-46bd-bbee-06b250b242df/6e48de3b-22a3-4668-baa0-f43baf6dcc12"
+storage_version_token = "1796826753016476"
+content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
