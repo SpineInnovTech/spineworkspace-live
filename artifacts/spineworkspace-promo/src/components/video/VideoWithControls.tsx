@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Pause, Play, Repeat, Volume2, VolumeX } from 'lucide-react';
+import { CaptionsOff, ChevronDown, ChevronUp, ClosedCaption, Pause, Play, Repeat, Volume2, VolumeX } from 'lucide-react';
 import VideoTemplate, { SCENE_DURATIONS } from './VideoTemplate';
 import { useSceneControls } from './useSceneControls';
 import { SCENE_DETAILS } from './sceneMeta';
@@ -43,11 +43,13 @@ function PlaybackStatus({ sceneKeys, activeIndex, activeDuration, activeStartTim
 }
 
 const btn = 'w-14 h-14 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors rounded-lg shrink-0';
+const activeBtn = 'w-14 h-14 flex items-center justify-center text-white bg-white/15 hover:bg-white/25 transition-colors rounded-lg shrink-0';
 
 export default function VideoWithControls() {
   const isIframed = typeof window !== 'undefined' && window.self !== window.top;
   const { sceneKeys, activeIndex, locked, paused, mountKey, tick, durations, activeDuration, activeStartTime, totalDuration, onSceneChange, jumpTo, toggleLock, togglePause } = useSceneControls(SCENE_DURATIONS);
   const [muted, setMuted] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
   const handleJumpTo = useCallback((i: number) => { jumpTo(i); announce(i, sceneKeys); }, [jumpTo, sceneKeys]);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function VideoWithControls() {
 
   return (
     <div className="relative w-full h-screen">
-      <VideoTemplate key={mountKey} durations={durations} loop paused={paused} muted={muted} onSceneChange={onSceneChange} />
+      <VideoTemplate key={mountKey} durations={durations} loop paused={paused} muted={muted} captionsEnabled={captionsEnabled} onSceneChange={onSceneChange} />
       <div ref={sensorRef} className="absolute bottom-0 left-0 right-0 z-50 flex flex-col justify-end" style={{ height: '25%' }}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovering(true); }}
         onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHovering(false); }}
@@ -84,8 +86,9 @@ export default function VideoWithControls() {
         <div className="flex-1 w-full" aria-hidden="true" />
         <div className={`flex items-center gap-3 bg-black/50 backdrop-blur-sm px-5 py-4 transition-all duration-200 ease-out ${visible ? 'translate-y-0 opacity-100 pointer-events-auto' : 'translate-y-full opacity-0 pointer-events-none'}`} aria-hidden={!visible}>
           <button onClick={togglePause} className={btn} aria-label={paused ? 'Play' : 'Pause'}>{paused ? <Play className="w-8 h-8" /> : <Pause className="w-8 h-8" />}</button>
-          <button onClick={toggleLock} aria-pressed={locked} aria-label="Loop current scene" className={locked ? 'w-14 h-14 flex items-center justify-center text-white bg-white/15 hover:bg-white/25 rounded-lg shrink-0' : btn}><Repeat className="w-8 h-8" /></button>
+          <button onClick={toggleLock} aria-pressed={locked} aria-label="Loop current scene" className={locked ? activeBtn : btn}><Repeat className="w-8 h-8" /></button>
           <button onClick={() => setMuted((m) => !m)} className={btn} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <VolumeX className="w-8 h-8" /> : <Volume2 className="w-8 h-8" />}</button>
+          <button onClick={() => setCaptionsEnabled((c) => !c)} aria-pressed={captionsEnabled} aria-label={captionsEnabled ? 'Hide captions' : 'Show captions'} title={captionsEnabled ? 'Hide captions (CC)' : 'Show captions (CC)'} className={captionsEnabled ? activeBtn : btn}>{captionsEnabled ? <ClosedCaption className="w-8 h-8" /> : <CaptionsOff className="w-8 h-8" />}</button>
           <div className="w-px self-stretch bg-white/15" aria-hidden="true" />
           <PlaybackStatus sceneKeys={sceneKeys} activeIndex={activeIndex} activeDuration={activeDuration} activeStartTime={activeStartTime} totalDuration={totalDuration} tick={tick} paused={paused} onJumpTo={handleJumpTo} />
           <button onClick={onToggleCollapsed} className={btn} aria-label={collapsed ? 'Show controls' : 'Hide controls'}>{collapsed ? <ChevronUp className="w-10 h-10" /> : <ChevronDown className="w-10 h-10" />}</button>

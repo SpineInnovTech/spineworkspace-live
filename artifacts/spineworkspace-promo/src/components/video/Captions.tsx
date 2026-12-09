@@ -12,16 +12,16 @@ const CUES: Record<string, { in: number; out: number; text: string }> = {
   close: { in: 0.4, out: 3.35, text: 'SpineWorkspace. One governed view.' },
 };
 
-export function Captions({ sceneKey }: { sceneKey: string }) {
+export function Captions({ sceneKey, enabled = true }: { sceneKey: string; enabled?: boolean }) {
   const cue = CUES[sceneKey.replace(/_r[12]$/, '')];
   return (
-    <div className="absolute pointer-events-none" style={{ left: 0, right: 0, bottom: '1.6%', display: 'flex', justifyContent: 'center', zIndex: 40 }}>
-      <AnimatePresence >{cue && <Cue key={sceneKey} cue={cue} />}</AnimatePresence>
+    <div className="absolute pointer-events-none" style={{ left: 0, right: 0, bottom: '1.6%', display: 'flex', justifyContent: 'center', zIndex: 40 }} aria-hidden={!enabled}>
+      <AnimatePresence>{cue && <Cue key={sceneKey} cue={cue} enabled={enabled} />}</AnimatePresence>
     </div>
   );
 }
 
-function Cue({ cue }: { cue: { in: number; out: number; text: string } }) {
+function Cue({ cue, enabled }: { cue: { in: number; out: number; text: string }; enabled: boolean }) {
   const [on, setOn] = useState(false);
   useSceneTimer([
     { time: cue.in * 1000, callback: () => setOn(true) },
@@ -29,7 +29,7 @@ function Cue({ cue }: { cue: { in: number; out: number; text: string } }) {
   ]);
   return (
     <AnimatePresence>
-      {on && (
+      {enabled && on && (
         <motion.div
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}

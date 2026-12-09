@@ -36,9 +36,9 @@ const SPINE_Y = [50, 50, 92, 95, 62, 88];
 const SPINE_O = [0.0, 0.0, 0.6, 0.6, 0, 0.9];
 
 export default function VideoTemplate({
-  durations = SCENE_DURATIONS, loop = true, paused = false, muted = false, onSceneChange,
+  durations = SCENE_DURATIONS, loop = true, paused = false, muted = false, captionsEnabled = true, onSceneChange,
 }: {
-  durations?: Record<string, number>; loop?: boolean; paused?: boolean; muted?: boolean; onSceneChange?: (k: string) => void;
+  durations?: Record<string, number>; loop?: boolean; paused?: boolean; muted?: boolean; captionsEnabled?: boolean; onSceneChange?: (k: string) => void;
 } = {}) {
   const { currentSceneKey } = useVideoPlayer({ durations, loop, paused });
   useEffect(() => { onSceneChange?.(currentSceneKey); }, [currentSceneKey, onSceneChange]);
@@ -74,7 +74,7 @@ export default function VideoTemplate({
         <AnimatePresence mode="sync">
           {SceneComponent && <SceneComponent key={currentSceneKey} />}
         </AnimatePresence>
-        <Captions sceneKey={currentSceneKey} />
+        <Captions sceneKey={currentSceneKey} enabled={captionsEnabled} />
         <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/composite_audio.mp3`} preload="auto" autoPlay muted={muted} />
       </VideoCanvas>
     </VideoPausedContext.Provider>
