@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/pitch-deck/"
+title = "SpineWorkspace Pitch Deck"
+description = "Standalone stakeholder and customer pitch deck for SpineWorkspace explaining its value proposition, Spine Intelligence Platform, role-aware Workbench, integrations, and governed business-context flows."
+version = "1.0.0"
+id = "artifacts/spineworkspace-pitch-deck"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/pitch-deck/" ]
+localPort = 22327
+
+[services.development]
+run = "pnpm --filter @workspace/spineworkspace-pitch-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spineworkspace-pitch-deck", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/spineworkspace-pitch-deck/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22327"
+BASE_PATH = "/pitch-deck/"

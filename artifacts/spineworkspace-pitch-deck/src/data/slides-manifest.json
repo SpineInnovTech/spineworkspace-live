@@ -1,0 +1,74 @@
+[
+  {
+    "id": "70c728ed-9719-4187-aac8-b26997b0c564",
+    "position": 1,
+    "filepath": "src/pages/slides/Cover.tsx",
+    "title": "SpineWorkspace",
+    "description": "Cover",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e171fdb7-9247-4a84-8132-1f829a9979e6",
+    "position": 2,
+    "filepath": "src/pages/slides/ContinuityGap.tsx",
+    "title": "The continuity gap",
+    "description": "Problem and founder origin",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e8ba06a5-ff2a-4d8c-9437-b9887a5d364f",
+    "position": 3,
+    "filepath": "src/pages/slides/PlatformArchitecture.tsx",
+    "title": "Spine Intelligence Platform",
+    "description": "Five platform layers",
+    "speakerNotes": ""
+  },
+  {
+    "id": "7b57d99e-9274-4be2-8631-afe591e2ca52",
+    "position": 4,
+    "filepath": "src/pages/slides/WorkbenchSurface.tsx",
+    "title": "Role-aware Workbench",
+    "description": "Workbench surface",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e68f3c05-bc7f-4747-949b-d3bd9461f88a",
+    "position": 5,
+    "filepath": "src/pages/slides/BusinessContextFlow.tsx",
+    "title": "Business-context flow",
+    "description": "Seven-stage governed flow",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4360182-b33e-40b5-ae7e-05d212d51c83",
+    "position": 6,
+    "filepath": "src/pages/slides/TwinAuthority.tsx",
+    "title": "Twin preparation and human authority",
+    "description": "Four governed controls",
+    "speakerNotes": ""
+  },
+  {
+    "id": "ab3c5919-1d8a-48ca-8682-526e194f92cf",
+    "position": 7,
+    "filepath": "src/pages/slides/PlatformIntegrations.tsx",
+    "title": "Platform control and connections",
+    "description": "Integrations and platform controls",
+    "speakerNotes": ""
+  },
+  {
+    "id": "3552cbf4-ad3d-4aec-9dbd-d78edc075fb3",
+    "position": 8,
+    "filepath": "src/pages/slides/GovernanceBoundaries.tsx",
+    "title": "Governance and memory boundaries",
+    "description": "Four boundaries",
+    "speakerNotes": ""
+  },
+  {
+    "id": "fabc6cff-d591-4abe-96fb-075bf4ac4793",
+    "position": 9,
+    "filepath": "src/pages/slides/Closing.tsx",
+    "title": "Start with one account",
+    "description": "Close",
+    "speakerNotes": ""
+  }
+]
