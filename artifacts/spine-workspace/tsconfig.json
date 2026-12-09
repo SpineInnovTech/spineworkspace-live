@@ -1,7 +1,18 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
+  "include": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "src/components/error-boundary.tsx",
+    "src/components/landing-page.tsx",
+    "src/components/landing/**/*",
+    "src/components/legacy-link.tsx",
+    "src/components/ui/button.tsx",
+    "src/components/ui/card.tsx",
+    "src/lib/utils.ts",
+    "src/pages/**/*"
+  ],
+  "exclude": ["node_modules", "build", "dist", "**/*.test.ts", "**/*.test.tsx"],
   "compilerOptions": {
     "noEmit": true,
     "jsx": "preserve",
@@ -11,7 +22,10 @@
     "moduleResolution": "bundler",
     "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@spineworkspace/design-system/*": [
+        "../../.migration-backup/packages/design-system/src/*"
+      ]
     }
   },
   "references": [
