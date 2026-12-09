@@ -1,0 +1,64 @@
+# Replit development previews for the two frontend applications
+# (ADR-2026-12-06-01): apps/platform and apps/marketing, run from this checkout.
+#
+# Development only. There is deliberately no [deployment] section: a Repl cannot
+# publish from this file. Releases go through Bitbucket Pipelines and Cloudflare.
+# Configuration comes from Replit Secrets, never from this file.
+#
+# Run button -> "Project": install, build the workspace packages the two apps
+# import (apps/platform resolves @spineworkspace/sdk and spine-schema from dist),
+# then start both dev servers.
+#   Spine Platform  -> localhost:3002 -> preview port 80
+#   Spine Marketing -> localhost:5001 -> preview port 3000
+modules = ["nodejs-22"]
+
+[[ports]]
+localPort = 3002
+externalPort = 80
+
+[[ports]]
+localPort = 5001
+externalPort = 3000
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --config.manage-package-manager-versions=false install --frozen-lockfile && pnpm --config.manage-package-manager-versions=false --filter \"@spineworkspace/platform^...\" --filter \"@spineworkspace/marketing^...\" run build"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Previews"
+
+[[workflows.workflow]]
+name = "Previews"
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Spine Platform"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Spine Marketing"
+
+[[workflows.workflow]]
+name = "Spine Platform"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --config.manage-package-manager-versions=false --filter @spineworkspace/platform exec next dev --webpack --hostname 0.0.0.0 --port 3002"
+waitForPort = 3002
+
+[[workflows.workflow]]
+name = "Spine Marketing"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --config.manage-package-manager-versions=false --filter @spineworkspace/marketing exec next dev --webpack --hostname 0.0.0.0 --port 5001"
+waitForPort = 5001
