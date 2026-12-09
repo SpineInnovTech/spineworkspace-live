@@ -1,5 +1,5 @@
 - [Assembly and authority boundaries](assembly-boundaries.md) — reuse the existing product; Replit is development and preview, not a competing backend or identity system.
-- [Replit authentication direction](replit-auth-direction.md) — user explicitly requested replacing existing sign-in with Replit Auth in both apps; supersedes the prior identity-provider constraint.
+- [Authentication provider direction](replit-auth-direction.md) — user requested switching from Replit Auth to Replit-managed Clerk authentication via the isolated migration task.
 - [Developer Studio product direction](developer-studio-direction.md) — visual-first creation is proposed as the default; engineering depth is advanced mode, subject to ADR reconciliation.
 - [Shared integration proof](shared-integration-proof.md) — connection state must agree across Platform and Workbench; rendering alone is not functional evidence.
 - [Reconciling architecture sources](architecture-reconciliation.md) — the supplied target differs from older frontend decisions; verify the latest canonical repository before migration.
