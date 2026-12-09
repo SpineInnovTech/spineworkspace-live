@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Replit external access tokens stay out of the repo
+
+- `replit.md` and the preview skill now say an external access token is minted in Publishing, stored as a secured variable, and sent as `Authorization: Bearer`. It is not committed and it is not a browser session.
+- Proof: docs-only change; no token was created or stored.
+- Boundary: no private deployment exists to call, and this session cannot open the Project's Publishing settings. No deploy.
+- Trace: SPINE-SEC.
+
 ## 2026-12-10: Replit project instructions
 
 - Added `replit.md` so Replit Agent knows this checkout is a development preview of Spine Platform and Spine Marketing, and added the `spine-replit-preview` skill for changes to that preview.

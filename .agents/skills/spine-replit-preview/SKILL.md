@@ -11,3 +11,4 @@ Read `replit.md` and `.replit` before changing how the preview starts.
 2. Spine Platform listens on port 3002. Spine Marketing listens on port 5001. Leave those ports as they are.
 3. Do not add a `[deployment]` section. A Repl does not publish this product. Releases stay on Bitbucket Pipelines and Cloudflare.
 4. Do not write secrets into `.replit`, `replit.md`, or any committed file.
+5. Do not mint or paste an external access token into the repository or into chat. A caller outside the browser uses a token stored in the secret manager, sent as `Authorization: Bearer`. Browser previews use a normal Replit sign-in.

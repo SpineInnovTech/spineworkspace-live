@@ -19,5 +19,6 @@ Install with pnpm 10.4.1 and a frozen lockfile. Build `@spineworkspace/sdk` and 
 
 - Bitbucket `iworg/spineworkspace-live` is the source. This Repl is a preview.
 - Do not add a `[deployment]` section, a secret, or a token to the project files. Secrets stay in Replit Secrets.
+- An external access token is minted in the Project's Publishing settings and shown once. Store it in Bitbucket as a secured variable. Send it as `Authorization: Bearer`. It is for API calls to a private dev URL or a private deployment, not for opening the preview in a browser.
 - Do not deploy Workers, change DNS, or treat a preview as production.
 - Project skills live in `.agents/skills`. For Expo or EAS work, load `expo-overview` first.
