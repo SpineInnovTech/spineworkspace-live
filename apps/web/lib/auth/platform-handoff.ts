@@ -1,5 +1,6 @@
 const TARGETS = {
   integrations: "/integrate",
+  connections: "/integrate?view=connections",
   marketplace: "/integrate/marketplace",
 } as const;
 

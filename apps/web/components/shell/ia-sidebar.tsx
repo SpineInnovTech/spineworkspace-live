@@ -45,6 +45,7 @@ import {
   type ShellGroupId,
   type ShellItem,
 } from "@spineworkspace/workbench-config";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections";
 import { SpineLogo } from "@/components/brand/spine-logo";
 import { AccountMenu } from "./account-menu";
 import {
@@ -159,6 +160,12 @@ function toPlatformNavItem(item: ShellItem): NavItem {
 }
 
 const PLATFORM_ITEMS: NavItem[] = SHELL_GROUP.platform.items.map((item) => toPlatformNavItem(item));
+
+function withSharedConnections(item: NavItem): NavItem {
+  if (item.id !== "integration-manager") return item;
+  const target = resolveSharedConnectionsHref();
+  return { ...item, href: target.href, external: target.external, planned: false, inactiveBadge: undefined };
+}
 const ADMIN_ITEMS: NavItem[] = SHELL_GROUP.administration.items.map((item) => toNavItem(item, ADMIN_ICONS));
 const BASE_WORK_NAV: NavItem[] = SHELL_GROUP.work.items.map((item) => toNavItem(item));
 
@@ -513,17 +520,21 @@ function BlueprintSubNavItem({
   icon: Icon,
   active,
   badge,
+  external = false,
 }: {
   href: string;
   label: string;
   icon?: LucideIcon;
   active: boolean;
   badge?: number;
+  external?: boolean;
 }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
       className={cn(
         "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
         active
@@ -1140,15 +1151,19 @@ function BlueprintSidebarContent({
             compact={compact}
             defaultExpanded={pathname.startsWith("/platform")}
           >
-            {navigation.platform.map((item) => (
-              <BlueprintSubNavItem
-                key={item.id}
-                href={item.href}
-                label={item.label}
-                icon={BLUEPRINT_PLATFORM_ICONS[item.id] ?? Network}
-                active={pathname === item.href}
-              />
-            ))}
+            {navigation.platform.map((item) => {
+              const external = item.href.startsWith("https://") || item.href.startsWith("http://");
+              return (
+                <BlueprintSubNavItem
+                  key={item.id}
+                  href={item.href}
+                  label={item.label}
+                  icon={BLUEPRINT_PLATFORM_ICONS[item.id] ?? Network}
+                  active={pathname === item.href}
+                  external={external}
+                />
+              );
+            })}
           </BlueprintCollapsibleNavItem>
         )}
 
@@ -1346,7 +1361,7 @@ export function IASidebar({
             }
 
             if (group.sections) {
-              const items = group.id === "platform" ? PLATFORM_ITEMS : canAdminister ? ADMIN_ITEMS : [];
+              const items = group.id === "platform" ? PLATFORM_ITEMS.map(withSharedConnections) : canAdminister ? ADMIN_ITEMS : [];
               return (
                 <Fragment key={group.id}>
                   {separator}

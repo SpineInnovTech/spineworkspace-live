@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { SharedConnectionsLink } from "@/components/platform/shared-connections-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -106,7 +107,7 @@ export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSur
       {variant === "standalone" ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" asChild size="sm">
-            <Link href="/platform/integration-manager">Integration Manager</Link>
+            <SharedConnectionsLink>Integration Manager</SharedConnectionsLink>
           </Button>
           <Button variant="outline" asChild size="sm">
             <Link href="/platform/connector-marketplace">Connected Ecosystem</Link>

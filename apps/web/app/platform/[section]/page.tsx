@@ -86,6 +86,7 @@ import { CapabilityManagerPanel } from "@/components/platform/capability-manager
 import { ContextAssemblyDashboard } from "@/components/platform/context-assembly-dashboard";
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
 import { PlatformSurfacePanel } from "@/components/platform/platform-surface-panel";
+import { SharedConnectionsLink } from "@/components/platform/shared-connections-link";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Plug, ShieldCheck } from "lucide-react";
 
@@ -123,7 +124,7 @@ function ConnectAppsCallout() {
         </div>
         <div className="flex flex-wrap gap-2 sm:shrink-0">
           <Button asChild><Link href="/platform/connector-marketplace">Connect apps</Link></Button>
-          <Button asChild variant="outline"><Link href="/platform/connector-marketplace?view=mine">My connections</Link></Button>
+          <Button asChild variant="outline"><SharedConnectionsLink>My connections</SharedConnectionsLink></Button>
           {consoleUrl ? <Button asChild variant="outline"><a href={consoleUrl}>Open Platform console</a></Button> : null}
         </div>
       </div>
@@ -345,12 +346,9 @@ export default function PlatformDynamicPage() {
           >
             Catalog
           </span>
-          <Link
-            href="/platform/integration-manager"
-            className="inline-flex min-h-9 items-center rounded-lg px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
+          <SharedConnectionsLink className="inline-flex min-h-9 items-center rounded-lg px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Integration Manager
-          </Link>
+          </SharedConnectionsLink>
         </nav>
         <ProviderAuthorizationPanel browseCatalog />
         <ConnectedEcosystemView />

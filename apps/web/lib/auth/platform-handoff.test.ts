@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 import { consoleLoginDestination, platformConsoleDestination, platformHandoffPath } from "./platform-handoff";
 
+it("maps the connections target onto the control-plane My Connections view", () => {
+  const path = "/auth/platform?target=connections";
+  expect(platformHandoffPath(path)).toBe(path);
+  expect(platformConsoleDestination(path, "https://console.fixture.test", true)).toBe(
+    "https://console.fixture.test/integrate?view=connections",
+  );
+});
 it.each(["integrations", "marketplace"])(
   "maps only the fixed %s target to a configured Console origin",
   (target) => {

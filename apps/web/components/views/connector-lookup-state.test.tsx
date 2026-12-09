@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlatformClientError } from "@/lib/platform/client";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections";
 import PlatformDynamicPage from "@/app/platform/[section]/page";
 import { ConnectorMarketplace } from "./connector-marketplace";
 
@@ -82,7 +83,9 @@ describe("Integration Manager discovery entry points", () => {
     state.error = status === "unavailable" ? new Error("network down") : null;
     render(<PlatformDynamicPage />);
     expect(screen.getByRole("link", { name: "Connect apps" }).getAttribute("href")).toBe("/platform/connector-marketplace");
-    expect(screen.getByRole("link", { name: "My connections" }).getAttribute("href")).toBe("/platform/connector-marketplace?view=mine");
+    const connections = resolveSharedConnectionsHref();
+    expect(screen.getByRole("link", { name: "My connections" }).getAttribute("href")).toBe(connections.href);
+    expect(connections.href).not.toContain("view=mine");
     expect(screen.getByRole("navigation", { name: "Connection Fabric" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Host Connections" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "ConnectionBindings" })).toBeDefined();

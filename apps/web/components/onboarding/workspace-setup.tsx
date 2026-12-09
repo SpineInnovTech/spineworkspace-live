@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { SharedConnectionsLink } from "@/components/platform/shared-connections-link";
 import type { WorkProfile } from "@spineworkspace/workbench-config";
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
@@ -421,9 +422,9 @@ export function WorkspaceSetup({
               In-app Connector Marketplace
             </Link>{" "}
             ·{" "}
-            <Link href="/platform/integration-manager" className="text-primary underline underline-offset-4">
+            <SharedConnectionsLink className="text-primary underline underline-offset-4">
               In-app Integration Manager
-            </Link>
+            </SharedConnectionsLink>
           </div>
         ) : null}
         {showInlineProviders ? (
@@ -433,7 +434,7 @@ export function WorkspaceSetup({
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <Link
-            href="/auth/platform?target=integrations"
+            href="/auth/platform?target=connections"
             className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
           >
             Review existing connections

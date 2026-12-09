@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 — My Connections uses the shared connections target
+
+Workbench links named My Connections, Integration Manager, and Review existing connections no longer open the marketplace `view=mine` filter. When a control-plane origin is configured they open `/integrate?view=connections` (external). Otherwise they stay on `/platform/integration-manager`. Onboarding handoff `target=connections` maps to that same control-plane path.
+
+- **Proven locally:** resolver cases for missing origin, configured origin, and a rejected non-http origin.
+- **Unproven:** authenticated Gateway readback of live connections, and the Platform console route itself (that app is not in this checkout).
+- **Path:** SPINE-UI → SPINE-ECO
+- Evidence: `docs/evidence/2026-12-09/shared-connections-bitbucket.md`
+
 ## 2026-12-10: Dismiss Replit AI Integrations
 
 - `replit.md` and the preview skill now say to dismiss a confirmation for OpenAI, Anthropic, Google, Grok, or OpenRouter marked "Replit managed", and not to supply a provider API key afterwards.

@@ -11,6 +11,7 @@ import {
   type DomainShellView,
   type DomainShellWorkMenu,
 } from "@spineworkspace/workbench-config";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections";
 
 /**
  * Role-scoped navigation contract. The tree is the only source the shell may
@@ -241,6 +242,13 @@ const PLATFORM: AuthorizedNavLink[] = [
   { id: "observability", label: "Observability", href: "/platform/observability" },
 ];
 
+function platformLinks(): AuthorizedNavLink[] {
+  const connections = resolveSharedConnectionsHref();
+  return PLATFORM.map((item) =>
+    item.id === "integration-manager" ? { ...item, href: connections.href } : item,
+  );
+}
+
 const ADMIN: AuthorizedNavLink[] = [
   { id: "organizations", label: "Organizations", href: "/admin/organizations" },
   { id: "users", label: "Users", href: "/admin/users" },
@@ -289,7 +297,7 @@ export function resolveAuthorizedNavigation(identity: NavigationIdentity): Autho
       label: facet.label,
       href: `/workspace/twin?tab=${facet.id}`,
     })),
-    platform: atLeast(tier, "admin") || platformRole ? PLATFORM : null,
+    platform: atLeast(tier, "admin") || platformRole ? platformLinks() : null,
     admin: atLeast(tier, "admin") ? ADMIN : null,
   };
 }

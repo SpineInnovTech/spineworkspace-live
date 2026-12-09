@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { SharedConnectionsLink } from "@/components/platform/shared-connections-link";
 import { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
 import {
   approveWorkbenchCapabilityPlan,
@@ -15,9 +15,9 @@ function McpPoolRuntimeLink() {
     <p className="text-sm text-muted-foreground">
       MCP Registry is the governed catalog under Capabilities. It registers servers, tools,
       mappings, health, and binding eligibility. Provider connect stays on{" "}
-      <Link href="/platform/integration-manager" className="font-medium text-primary underline-offset-4 hover:underline">
+      <SharedConnectionsLink className="font-medium text-primary underline-offset-4 hover:underline">
         Integrations
-      </Link>
+      </SharedConnectionsLink>
       .
     </p>
   );
