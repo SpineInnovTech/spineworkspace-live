@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-09: KT pack entry pointers + My Connections surface + route-manifest vitest
+
+- Point `AGENTS.md` and `docs/canon` at `docs/knowledge-transfer/2026-12-09/` and add
+  `CURRENT_STATE.md` after the full KT bodies landed on this branch.
+- Workbench **My connections** now targets Platform `/integrate?view=connections` (or
+  `/platform/integration-manager` without a control-plane origin), plus handoff target
+  `connections`. Platform vitest resolves `@spineworkspace/spine-fabric-ui` via alias.
+- Proof: Platform route-manifest vitest 12/12; Web platform-handoff + connector-lookup
+  tests (see evidence).
+- Boundary: no Gateway live proof; no production deploy; runbook file named in KT README
+  still absent.
+- Trace: SPINE-UI / SPINE-DOC / SPINE-ECO
+- Evidence: docs/evidence/2026-12-09/kt-pack-and-connections-surface.md
+
 ## 2026-12-09: Twin ACT_QUEUE wiring and connections redirect alignment
 
 - Twin Orchestrator now declares `ACT_QUEUE` producers for main/test/prod and maps

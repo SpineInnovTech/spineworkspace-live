@@ -995,6 +995,7 @@ Representative hello-world: mint cookie → open `/workspace/work/tickets` → T
 4. `services/spine/src/neon-workbench.ts` — How the spine serves data
 5. `services/pipeline/src/normalizer/normalize.ts` — How data enters the spine
 6. `packages/spine-schema/src/kpi.ts` — The KPI catalog with business context
+7. `docs/knowledge-transfer/2026-12-09/` — Dec 9 KT pack (see `README.md` / `CURRENT_STATE.md`; do not invent MISSING bodies)
 
 <!-- PERPLEXITY-MCP-START -->
 

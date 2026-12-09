@@ -113,6 +113,10 @@ Spine context, One Access, capability governance, approval, audit, or
 reconciliation.
 ```
 
+## Dated knowledge-transfer packs
+
+- [`../knowledge-transfer/2026-12-09/`](../knowledge-transfer/2026-12-09/) — Dec 9 KT pack index (`README.md` + `CURRENT_STATE.md`). Bodies marked `MISSING` must not be invented; replace stubs when the founder package is available.
+
 ## Other files in this directory
 
 - [`REPO-LAYOUT-CONFIG-MAP.md`](REPO-LAYOUT-CONFIG-MAP.md) —
