@@ -12,6 +12,7 @@ const authMock = vi.hoisted(() => ({
   viewPaths: null as null | Record<string, string>,
   signUpEmail: vi.fn(),
   signInEmailOtp: vi.fn(),
+  signInSocial: vi.fn(),
   verifyEmail: vi.fn(),
   sendVerificationOtp: vi.fn(),
 }));
@@ -36,7 +37,7 @@ vi.mock("@/lib/auth/neon-client", () => {
     useSession: () => authMock.session,
     signOut: vi.fn(),
     signUp: { email: authMock.signUpEmail },
-    signIn: { emailOtp: authMock.signInEmailOtp },
+    signIn: { emailOtp: authMock.signInEmailOtp, social: authMock.signInSocial },
     emailOtp: { verifyEmail: authMock.verifyEmail, sendVerificationOtp: authMock.sendVerificationOtp },
   } };
   return {
@@ -55,6 +56,7 @@ afterEach(() => {
   authMock.viewPaths = null;
   authMock.signUpEmail.mockReset();
   authMock.signInEmailOtp.mockReset();
+  authMock.signInSocial.mockReset();
   authMock.verifyEmail.mockReset();
   authMock.sendVerificationOtp.mockReset();
   vi.unstubAllGlobals();
@@ -388,6 +390,27 @@ describe("Neon Auth sign-in", () => {
     fireEvent.click(screen.getByRole("button", { name: "Organization A" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("workspace session could not be established"));
     expect(authMock.replace).not.toHaveBeenCalled();
+  });
+
+  it("starts Google and Microsoft social sign-in on both sign-in and sign-up views", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.signInSocial.mockResolvedValue({ data: { redirect: true }, error: null });
+
+    render(<NeonAuthSignIn mode="sign-in" next="/workspace/sales" />);
+    fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+    await waitFor(() => expect(authMock.signInSocial).toHaveBeenCalledWith({
+      provider: "google",
+      callbackURL: `${window.location.origin}/login?next=%2Fworkspace%2Fsales`,
+      errorCallbackURL: `${window.location.origin}/login?auth_error=social_sign_in_failed&next=%2Fworkspace%2Fsales`,
+    }));
+
+    cleanup();
+    authMock.signInSocial.mockReset();
+    authMock.signInSocial.mockResolvedValue({ data: null, error: { code: "PROVIDER_NOT_FOUND" } });
+    render(<NeonAuthSignIn mode="sign-up" next="/workspace" />);
+    fireEvent.click(screen.getByRole("button", { name: "Continue with Microsoft" }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("isn't enabled yet"));
+    expect(authMock.signInSocial).toHaveBeenCalledWith(expect.objectContaining({ provider: "microsoft" }));
   });
 
 });

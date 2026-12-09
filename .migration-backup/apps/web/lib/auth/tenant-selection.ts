@@ -22,7 +22,7 @@ function fromBase64Url(value: string): Uint8Array {
 
 async function selectionKey(): Promise<CryptoKey> {
   assertOnboardingConfigured();
-  const key = process.env.IW_ONBOARDING_SECRET || "dev-onboarding-secret-do-not-use-in-prod";
+  const key = process.env.IW_ONBOARDING_SECRET || process.env.SESSION_SECRET || "dev-onboarding-secret-do-not-use-in-prod";
   return crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 

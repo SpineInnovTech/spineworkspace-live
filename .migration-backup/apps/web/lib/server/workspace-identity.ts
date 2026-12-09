@@ -17,39 +17,6 @@ const record = (value: unknown): Record<string, unknown> => value && typeof valu
 
 /** Gateway verifies identity and resolves durable membership on every read. */
 export async function readWorkspaceIdentity(incoming: Headers): Promise<{ status: number; user: WorkspaceIdentity | null }> {
-  if (process.env.NODE_ENV !== "production" && (incoming.get("x-workbench-qa") === "true" || incoming.get("cookie")?.includes("iw_qa=true") || process.env.PLAYWRIGHT === "true")) {
-    const hint = incoming.get("x-projection-hint") || "account-success";
-    return {
-      status: 200,
-      user: {
-        userId: "qa-user-001",
-        email: "qa@spineworkspace.com",
-        name: "Visual QA",
-        tenantId: "tenant-acme",
-        tenantName: "Acme Corporation",
-        workspaceId: "wsp_acme",
-        membershipRole: "admin",
-        roles: ["admin"],
-        workProfile: {
-          role: "cs-manager",
-          projectionId: hint,
-          industry: "saas",
-        },
-        accessibleDomains: [
-          "account-success", "bizops", "finance", "it-admin", "marketing",
-          "personal", "procurement", "product-engineering", "revops", "salesops",
-          "service", "student-teacher", "leads", "support", "content",
-          "brandstore", "humanresources", "legal", "ops", "founderops",
-          "business-intelligence", "campaigns", "knowledge-management",
-          "technical-account-success", "book-of-records"
-        ],
-        needsWorkspace: false,
-        needsTenantSelection: false,
-        needsWorkProfile: false,
-        availableWorkRoles: WORK_ROLE_OPTIONS.map((option) => option.role),
-      }
-    };
-  }
   const bearer = bearerFromRequestHeaders(incoming);
   if (!bearer) return { status: 401, user: null };
   const origin = configuredGatewayOrigin();

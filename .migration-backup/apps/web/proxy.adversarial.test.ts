@@ -394,7 +394,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       expect(resPlaywright.status).toBe(307);
     });
 
-    it("allows QA bypass in non-production environments (test / development)", async () => {
+    it("requires authentication in non-production even with a QA header", async () => {
       process.env.NODE_ENV = "test";
 
       const req = new NextRequest("https://app.spineworkspace.com/workspace", {
@@ -404,9 +404,8 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
         },
       });
       const res = await proxy(req);
-      expect(res.status).toBe(200);
-      expect(res.headers.get("x-middleware-next")).toBe("1");
-      expect(res.headers.get("location")).toBeNull();
+      expect(res.status).toBe(307);
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
     });
 
     it("does not allow QA bypass via process.env.PLAYWRIGHT alone in non-production", async () => {

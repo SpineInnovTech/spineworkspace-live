@@ -62,6 +62,7 @@ function admin(tenantId: string, userId = "person-a") {
 }
 
 beforeEach(() => {
+  vi.stubEnv("SESSION_SECRET", "");
   mocks.jar.clear();
   for (const mock of [mocks.verifyJwt, mocks.verifyCredential, mocks.tenantChoices, mocks.getConsoleSession, mocks.resolveActor]) {
     mock.mockReset();
@@ -75,6 +76,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("Console administrator sign-in", () => {
+  it("returns a prefixed browser destination and scoped cookies in the mounted Console", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CONSOLE_BASE_PATH", "/platform-console");
+    mocks.verifyCredential.mockResolvedValue(admin("customer-tenant"));
+    const response = await signIn({ credential: "a.b.c", next: "/platform-console/control/tenants" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ destination: "/platform-console/", platformOwner: false });
+    for (const line of response.headers.getSetCookie()) expect(line).toContain("Path=/platform-console");
+  });
   it("refuses a request without this Console's origin before reading the credential", async () => {
     const attempts: Record<string, string>[] = [{ origin: "" }, { origin: "https://attacker.test" }, { "sec-fetch-site": "cross-site" }];
     for (const headers of attempts) {

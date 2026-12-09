@@ -20,7 +20,7 @@ function hex(bytes: Uint8Array): string {
 
 /** Verify Web's cookie signature and its binding to the exact session token. */
 export async function tenantSelectionHint(value: string | undefined, credential: string): Promise<TenantSelectionHint | null> {
-  const secret = process.env.IW_ONBOARDING_SECRET;
+  const secret = process.env.IW_ONBOARDING_SECRET || process.env.SESSION_SECRET;
   if (!secret || !value || value.length > 2048) return null;
   try {
     const [payload, signature, extra] = value.split(".");

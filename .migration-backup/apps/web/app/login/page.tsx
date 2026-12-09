@@ -60,6 +60,7 @@ function LoginContent() {
   const entry = resolveMarketingAuthEntry(searchParams);
   const entryDomain = entry.entryDomain;
   const resolvedNext = entry.next;
+  const authError = searchParams.get("auth_error");
   const domainLabel = entryDomain
     ? DOMAIN_LABELS[entryDomain] ?? entryDomain
     : null;
@@ -76,6 +77,11 @@ function LoginContent() {
       <div className="space-y-7">
         <div className="space-y-3"><h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">Sign in to your workspace</h1>
         <p className="text-sm leading-6 text-muted-foreground">Pick up where you left off with your work and connected tools.</p></div>
+        {authError ? (
+          <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+            Social sign-in could not be completed. Try again or sign in with your email.
+          </p>
+        ) : null}
         <NeonAuthSignIn next={resolvedNext} mode="sign-in" />
         <div className="border-t pt-6 text-center text-sm text-muted-foreground space-y-1.5">
           <p>

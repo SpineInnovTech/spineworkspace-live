@@ -1,6 +1,7 @@
 "use client";
 
 import useSWR, { mutate } from "swr";
+import { consolePath } from "@/lib/console-path";
 
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 
@@ -59,7 +60,7 @@ class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api/v1${path}`, {
+  const res = await fetch(consolePath(`/api/v1${path}`), {
     ...init,
     headers: {
       "content-type": "application/json",

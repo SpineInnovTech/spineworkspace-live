@@ -1,4 +1,8 @@
-import { vi } from "vitest";
+import { beforeEach, vi } from "vitest";
+
+// Unit tests must not depend on a real workspace signing secret. Tests that
+// exercise the alternate binding explicitly supply their own fixture value.
+beforeEach(() => vi.stubEnv("SESSION_SECRET", ""));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({

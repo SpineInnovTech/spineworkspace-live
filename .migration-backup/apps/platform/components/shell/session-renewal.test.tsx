@@ -47,9 +47,18 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("Console session renewal", () => {
+  it("renews against the mounted Console, never the Workspace session endpoint", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CONSOLE_BASE_PATH", "/platform-console");
+    const fetcher = fetchWith((url) =>
+      url === `${AUTH}/token` ? json({ token: "a.b.c" }) : json({ credentialExpiresAt: seconds() + 900 }),
+    );
+    await renewConsoleSession(AUTH, new AbortController().signal);
+    expect(fetcher.mock.calls[1][0]).toBe("/platform-console/api/v1/auth/session");
+  });
   it("exchanges a fresh One Auth credential with the Console and returns its new expiry", async () => {
     const fetcher = fetchWith((url) =>
       url === `${AUTH}/token` ? json({ token: "a.b.c" }) : json({ credentialExpiresAt: seconds() + 900 })

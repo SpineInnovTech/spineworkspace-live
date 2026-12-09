@@ -5,6 +5,7 @@ import { LockKeyhole } from "lucide-react";
 import { Button } from "@spineworkspace/design-system/primitives";
 import { trackEvent } from "@/lib/analytics";
 import { signOut } from "@/lib/api-client";
+import { consoleLoginPath } from "@/lib/console-login";
 
 export function SignOutButton({ compact = false, variant }: { compact?: boolean; variant?: "navigation" }) {
   const [pending, setPending] = useState(false);
@@ -19,7 +20,7 @@ export function SignOutButton({ compact = false, variant }: { compact?: boolean;
         surface: "platform_console",
         location: variant ?? "button",
       });
-      window.location.assign("/login");
+      window.location.assign(consoleLoginPath());
     } catch {
       setPending(false);
       setError(true);

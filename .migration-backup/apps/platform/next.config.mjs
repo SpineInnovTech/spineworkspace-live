@@ -30,6 +30,9 @@ const replitDevOrigins = [
 const nextConfig = {
   basePath: process.env.NEXT_BASE_PATH || "",
   allowedDevOrigins: replitDevOrigins,
+  env: {
+    NEXT_PUBLIC_CONSOLE_BASE_PATH: process.env.NEXT_BASE_PATH || "",
+  },
   experimental: {
     agentUpgrade: "security",
   },

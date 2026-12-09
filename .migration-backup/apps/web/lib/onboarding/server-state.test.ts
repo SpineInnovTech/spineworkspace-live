@@ -15,6 +15,16 @@ describe("onboarding server state", () => {
     completed: false,
   };
 
+  it("signs with the provisioned session secret when the legacy binding is absent", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "");
+    vi.stubEnv("SESSION_SECRET", "fixture-session-secret-not-a-live-key");
+    const cookie = await encodeOnboardingState(base);
+    expect(await decodeOnboardingState(cookie)).toMatchObject({ tenantId: base.tenantId });
+    vi.stubEnv("SESSION_SECRET", "different-fixture-session-secret");
+    expect(await decodeOnboardingState(cookie)).toBeNull();
+  });
+
   it("round-trips state through encode/decode", async () => {
     const cookie = await encodeOnboardingState(base);
     const decoded = await decodeOnboardingState(cookie);

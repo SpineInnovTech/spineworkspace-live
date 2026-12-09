@@ -6,6 +6,7 @@ import { mutate } from "swr";
 import { createSessionRenewal, SessionRenewalError, type RenewalStatus } from "@spineworkspace/sdk/browser-session";
 import { Button } from "@spineworkspace/design-system/primitives";
 import { consoleLoginPath } from "@/lib/console-login";
+import { consolePath } from "@/lib/console-path";
 
 /**
  * Renew the Console's own session (ADR-2026-11-20-01): fetch a fresh One Auth
@@ -25,7 +26,7 @@ export async function renewConsoleSession(authUrl: string, signal: AbortSignal):
   if (typeof token !== "string" || token.split(".").length !== 3) throw new SessionRenewalError("sign-in-required");
   let response: Response;
   try {
-    response = await fetch("/api/v1/auth/session", {
+    response = await fetch(consolePath("/api/v1/auth/session"), {
       method: "POST",
       credentials: "same-origin",
       cache: "no-store",
@@ -44,7 +45,7 @@ export async function renewConsoleSession(authUrl: string, signal: AbortSignal):
 }
 
 async function currentExpiry(): Promise<number> {
-  const response = await fetch("/api/v1/auth/session", { credentials: "same-origin", cache: "no-store" });
+  const response = await fetch(consolePath("/api/v1/auth/session"), { credentials: "same-origin", cache: "no-store" });
   const body = (await response.json().catch(() => null)) as { credentialExpiresAt?: unknown } | null;
   // Unknown or ended: schedule an immediate renewal attempt, which reports the outcome.
   return response.ok && typeof body?.credentialExpiresAt === "number"

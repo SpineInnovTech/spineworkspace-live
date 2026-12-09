@@ -38,6 +38,8 @@ async function state(overrides: Partial<ConsoleSessionState> = {}): Promise<Cons
 
 beforeEach(() => {
   jar.values.clear();
+  vi.stubEnv("SESSION_SECRET", "");
+  vi.stubEnv("NEXT_PUBLIC_CONSOLE_BASE_PATH", "");
   vi.stubEnv("IW_ONBOARDING_SECRET", "console-test-secret-0123456789");
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -99,6 +101,21 @@ describe("Console session state", () => {
     const options = consoleCookieOptions(300);
     expect(options).toEqual({ httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 300 });
     expect(options).not.toHaveProperty("domain");
+  });
+
+  it("uses the provisioned session secret when no legacy secret is configured", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "");
+    vi.stubEnv("SESSION_SECRET", "session-secret-test-only-0123456789");
+    const encoded = await encodeConsoleState(await state());
+    expect(await decodeConsoleState(encoded, CREDENTIAL, NOW)).not.toBeNull();
+    vi.stubEnv("SESSION_SECRET", "a-different-test-secret-0123456789");
+    expect(await decodeConsoleState(encoded, CREDENTIAL, NOW)).toBeNull();
+  });
+
+  it("scopes cookies to the mounted Console without sharing them with Workspace", () => {
+    vi.stubEnv("NEXT_PUBLIC_CONSOLE_BASE_PATH", "/platform-console");
+    expect(consoleCookieOptions(300)).toMatchObject({ path: "/platform-console", httpOnly: true, sameSite: "strict" });
+    expect(consoleCookieOptions(0)).toMatchObject({ path: "/platform-console", maxAge: 0 });
   });
 });
 

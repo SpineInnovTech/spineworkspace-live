@@ -113,26 +113,15 @@ export async function proxy(request: NextRequest) {
 
   /* --- Phase B: credential presence guard; server verifies membership/profile. --- */
   if (isGuarded(pathname)) {
-    // Visual QA bypass: explicit x-workbench-qa header or iw_qa cookie in non-prod
-    const isQaMode =
-      process.env.NODE_ENV !== "production" &&
-      (request.headers.get("x-workbench-qa") === "true" ||
-        request.cookies.get("iw_qa")?.value === "true" ||
-        request.headers.get("cookie")?.includes("iw_qa=true"));
-
-    if (!isQaMode) {
+    // Preview requests obey the same authentication boundary as production.
       // 1. Session gate: evaluate FIRST.
       // Guarded surfaces require the platform session cookie. A Descope DS cookie
       // is not a product session. Unauthenticated requests fail closed.
-      const identityConfigured =
-        process.env.NODE_ENV === "production" ||
-        process.env.NODE_ENV === "test" ||
-        Boolean(process.env.NEXT_PUBLIC_NEON_AUTH_URL);
       const hasSession = Boolean(
         request.cookies.get("iw_session")?.value ||
           request.headers.get("authorization")
       );
-      if (identityConfigured && !hasSession) {
+      if (!hasSession) {
         const url = new URL("/login", publicOrigin);
         url.search = `?next=${encodeURIComponent(pathname + search)}`;
         return tag(NextResponse.redirect(url));
@@ -152,7 +141,6 @@ export async function proxy(request: NextRequest) {
           return tag(NextResponse.redirect(url));
         }
       }
-    }
   }
 
   if (responseHeaders) {

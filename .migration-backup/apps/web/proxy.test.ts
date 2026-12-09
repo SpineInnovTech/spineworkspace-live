@@ -250,7 +250,7 @@ describe("workspace entry onboarding gate", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("bypasses onboarding gate when x-workbench-qa header is present", async () => {
+  it("requires sign-in even when x-workbench-qa header is present", async () => {
     const response = await proxy(
       new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
         headers: {
@@ -259,12 +259,11 @@ describe("workspace entry onboarding gate", () => {
         },
       })
     );
-    expect(response.status).toBe(200);
-    expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(response.headers.get("location")).toBeNull();
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
   });
 
-  it("bypasses onboarding gate when iw_qa cookie is present", async () => {
+  it("requires sign-in even when iw_qa cookie is present", async () => {
     const response = await proxy(
       new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
         headers: {
@@ -273,9 +272,8 @@ describe("workspace entry onboarding gate", () => {
         },
       })
     );
-    expect(response.status).toBe(200);
-    expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(response.headers.get("location")).toBeNull();
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
   });
 
   it("allows guarded workspace when session exists and strict onboarding is false", async () => {

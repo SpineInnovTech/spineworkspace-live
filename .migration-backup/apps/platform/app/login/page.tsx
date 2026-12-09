@@ -24,14 +24,28 @@ export const metadata: Metadata = {
  * When Create Account sent the reader to the Workbench, the preserved return
  * is restored here so the readiness destination survives the round trip.
  */
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
-  const { next } = await searchParams;
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[]; social?: string | string[]; error?: string | string[]; social_error?: string | string[] }>;
+}) {
+  const { next, social, error, social_error } = await searchParams;
   let nextPath = typeof next === "string" ? next : undefined;
   if (!nextPath) {
     const jar = await cookies();
     nextPath = readSignupReturn(jar.get(CONSOLE_SIGNUP_RETURN_COOKIE)?.value) ?? undefined;
   }
+  const socialCallback = social === "1";
+  const socialError = typeof error === "string" ? error : typeof social_error === "string" ? social_error : undefined;
   const viewer = await getViewer();
   if (viewer) redirect(consoleDestination(nextPath));
-  return <ConsoleSignIn authUrl={consoleAuthUrl()} next={nextPath} workbenchOrigin={workbenchOrigin()} />;
+  return (
+    <ConsoleSignIn
+      authUrl={consoleAuthUrl()}
+      next={nextPath}
+      workbenchOrigin={workbenchOrigin()}
+      socialCallback={socialCallback}
+      socialError={socialError}
+    />
+  );
 }

@@ -5,6 +5,8 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConsoleSignIn } from "./console-sign-in";
 
+const AUTH = "https://auth.fixture/neondb/auth";
+
 let root: Root;
 let container: HTMLDivElement;
 
@@ -19,6 +21,7 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -27,7 +30,7 @@ describe("ConsoleSignIn social login UI", () => {
     act(() => {
       root.render(
         <ConsoleSignIn
-          authUrl="https://auth.fixture/neondb/auth"
+          authUrl={AUTH}
           workbenchOrigin="https://app.fixture"
         />
       );
@@ -54,7 +57,7 @@ describe("ConsoleSignIn social login UI", () => {
   it("reveals and masks the password only on request without submitting the form", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    act(() => root.render(<ConsoleSignIn authUrl="https://auth.fixture/neondb/auth" workbenchOrigin={null} />));
+    act(() => root.render(<ConsoleSignIn authUrl={AUTH} workbenchOrigin={null} />));
     const input = container.querySelector<HTMLInputElement>("#console-password");
     const toggle = container.querySelector<HTMLButtonElement>('[aria-controls="console-password"]');
     expect(input?.type).toBe("password");
@@ -66,7 +69,8 @@ describe("ConsoleSignIn social login UI", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("starts live One Auth Google social sign-in on click", async () => {
+  it("starts live One Auth Google social sign-in with mounted callback URLs", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CONSOLE_BASE_PATH", "/platform-console");
     const fetchMock = vi.fn().mockResolvedValue(
       Response.json({
         url: "https://auth.fixture/neondb/auth/sign-in/social/init?token=test",
@@ -76,8 +80,10 @@ describe("ConsoleSignIn social login UI", () => {
     vi.stubGlobal("fetch", fetchMock);
     const assignMock = vi.fn();
     Object.defineProperty(window, "location", {
+      configurable: true,
       value: {
-        href: "https://platform.fixture/login",
+        href: "https://platform.fixture/platform-console/login",
+        origin: "https://platform.fixture",
         search: "",
         assign: assignMock,
       },
@@ -87,7 +93,8 @@ describe("ConsoleSignIn social login UI", () => {
     act(() => {
       root.render(
         <ConsoleSignIn
-          authUrl="https://auth.fixture/neondb/auth"
+          authUrl={AUTH}
+          next="/members?tab=pending"
           workbenchOrigin="https://app.fixture"
         />
       );
@@ -105,15 +112,118 @@ describe("ConsoleSignIn social login UI", () => {
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://auth.fixture/neondb/auth/sign-in/social",
+      `${AUTH}/sign-in/social`,
       expect.objectContaining({
         method: "POST",
         credentials: "include",
       })
     );
+    const payload = JSON.parse(String(fetchMock.mock.calls[0][1].body));
+    expect(payload).toEqual({
+      provider: "google",
+      callbackURL: "https://platform.fixture/platform-console/login?social=1&next=%2Fmembers%3Ftab%3Dpending",
+      errorCallbackURL: "https://platform.fixture/platform-console/login?social_error=1&next=%2Fmembers%3Ftab%3Dpending",
+      disableRedirect: true,
+    });
     expect(assignMock).toHaveBeenCalledWith(
       "https://auth.fixture/neondb/auth/sign-in/social/init?token=test"
     );
+  });
+
+  it("supports Microsoft and surfaces a clear message when the provider is not configured in One Auth", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ code: "PROVIDER_NOT_FOUND" }, { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const assignMock = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: {
+        href: "https://platform.fixture/login",
+        origin: "https://platform.fixture",
+        search: "",
+        assign: assignMock,
+      },
+      writable: true,
+    });
+
+    act(() => {
+      root.render(<ConsoleSignIn authUrl={AUTH} workbenchOrigin="https://app.fixture" />);
+    });
+
+    const msButton = container.querySelector('[data-social-provider="microsoft"]') as HTMLButtonElement | null;
+    await act(async () => {
+      msButton?.click();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).provider).toBe("microsoft");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("isn't enabled yet");
+    expect(assignMock).not.toHaveBeenCalled();
+  });
+
+  it("exchanges the One Auth JWT for a Console session on social callback return", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CONSOLE_BASE_PATH", "/platform-console");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ token: "header.payload.signature" }))
+      .mockResolvedValueOnce(Response.json({ destination: "/platform-console/overview" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const assignMock = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: {
+        href: "https://platform.fixture/platform-console/login?social=1",
+        origin: "https://platform.fixture",
+        search: "?social=1",
+        assign: assignMock,
+      },
+      writable: true,
+    });
+    const replaceState = vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+
+    await act(async () => {
+      root.render(<ConsoleSignIn authUrl={AUTH} next="/overview" workbenchOrigin={null} socialCallback />);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(fetchMock).toHaveBeenNthCalledWith(1, `${AUTH}/token`, { credentials: "include", cache: "no-store" });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/platform-console/api/v1/auth/session",
+      expect.objectContaining({ method: "POST", credentials: "same-origin" })
+    );
+    expect(assignMock).toHaveBeenCalledWith("/platform-console/overview");
+    replaceState.mockRestore();
+  });
+
+  it("rejects non-https social redirect URLs", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ url: "javascript:alert(1)" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const assignMock = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: {
+        href: "https://platform.fixture/login",
+        origin: "https://platform.fixture",
+        search: "",
+        assign: assignMock,
+      },
+      writable: true,
+    });
+
+    act(() => {
+      root.render(<ConsoleSignIn authUrl={AUTH} workbenchOrigin={null} />);
+    });
+
+    const googleButton = container.querySelector('[data-social-provider="google"]') as HTMLButtonElement | null;
+    await act(async () => {
+      googleButton?.click();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(assignMock).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("invalid redirect");
   });
 
   it("carries the readiness return into Create Account and keeps a first-party copy", () => {
@@ -121,7 +231,7 @@ describe("ConsoleSignIn social login UI", () => {
     act(() => {
       root.render(
         <ConsoleSignIn
-          authUrl="https://auth.fixture/neondb/auth"
+          authUrl={AUTH}
           next="/readiness?step=connectors"
           workbenchOrigin="https://app.fixture"
         />
@@ -144,7 +254,7 @@ describe("ConsoleSignIn social login UI", () => {
     act(() => {
       root.render(
         <ConsoleSignIn
-          authUrl="https://auth.fixture/neondb/auth"
+          authUrl={AUTH}
           workbenchOrigin="https://app.fixture"
         />
       );
@@ -161,7 +271,7 @@ describe("ConsoleSignIn social login UI", () => {
     act(() => {
       root.render(
         <ConsoleSignIn
-          authUrl="https://auth.fixture/neondb/auth"
+          authUrl={AUTH}
           next="/readiness"
           workbenchOrigin="https://app.fixture"
         />

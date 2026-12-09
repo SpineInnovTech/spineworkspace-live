@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { consoleBasePath } from "@/lib/console-path";
 
 /**
  * Platform Console session (ADR-2026-11-20-01).
@@ -47,7 +48,7 @@ export interface ConsoleSession {
 }
 
 function signingSecret(): string | null {
-  const secret = process.env.IW_ONBOARDING_SECRET;
+  const secret = process.env.IW_ONBOARDING_SECRET || process.env.SESSION_SECRET;
   return secret && secret.length >= 16 ? secret : null;
 }
 
@@ -144,7 +145,7 @@ export function consoleCookieOptions(maxAge: number) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict" as const,
-    path: "/",
+    path: consoleBasePath() || "/",
     maxAge: Math.max(0, Math.floor(maxAge)),
   };
 }

@@ -7,6 +7,8 @@
  * destination for anyone; operators use the external operator console link.
  */
 
+import { consolePath, withoutConsoleBasePath } from "./console-path";
+
 export const CONSOLE_LOGIN_PATH = "/login";
 
 const CREDENTIAL_KEYS = /^(token|access_token|session_token|credential|code)$/i;
@@ -24,21 +26,27 @@ export function boundedConsolePath(path: string | null | undefined): string | nu
   if (url.origin !== "https://console.invalid") return null;
   if ([...url.searchParams.keys()].some((key) => CREDENTIAL_KEYS.test(key))) return null;
   if (/(?:^#|[&#])(?:token|access_token|session_token|credential|code)=/i.test(url.hash)) return null;
-  const pathname = url.pathname;
-  if (pathname === CONSOLE_LOGIN_PATH || pathname.startsWith(`${CONSOLE_LOGIN_PATH}/`)) return null;
-  if (pathname === "/api" || pathname.startsWith("/api/")) return null;
+  const pathname = withoutConsoleBasePath(url.pathname);
+  // Encoded separators must not turn an allowed return into a different route
+  // after the browser or framework decodes it.
+  if (/%(?:2f|5c|25|0[0-9a-f]|1[0-9a-f]|7f)/i.test(pathname)) return null;
+  let decoded: string;
+  try { decoded = decodeURIComponent(pathname); } catch { return null; }
+  if (decoded === CONSOLE_LOGIN_PATH || decoded.startsWith(`${CONSOLE_LOGIN_PATH}/`)) return null;
+  if (decoded === "/api" || decoded.startsWith("/api/")) return null;
   return `${pathname}${url.search}${url.hash}`;
 }
 
 function isRetiredControlBoard(path: string): boolean {
-  const pathname = new URL(path, "https://console.invalid").pathname;
+  const pathname = decodeURIComponent(new URL(path, "https://console.invalid").pathname);
   return pathname === "/control" || pathname.startsWith("/control/");
 }
 
 /** The Console sign-in page, returning to `currentPath` afterwards when it is safe. */
 export function consoleLoginPath(currentPath?: string | null): string {
   const next = boundedConsolePath(currentPath);
-  return next && next !== "/" ? `${CONSOLE_LOGIN_PATH}?${new URLSearchParams({ next })}` : CONSOLE_LOGIN_PATH;
+  const login = consolePath(CONSOLE_LOGIN_PATH);
+  return next && next !== "/" ? `${login}?${new URLSearchParams({ next })}` : login;
 }
 
 /** Where a verified administrator, platform owner or not, lands after sign-in. */

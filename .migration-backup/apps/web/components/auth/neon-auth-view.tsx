@@ -12,8 +12,133 @@ import { Input } from "@/components/ui/input";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
 
 export type SignupStage = "details" | "verify" | "workspace";
+type SocialProvider = "google" | "microsoft";
 
 type NeonAuthClient = NonNullable<ReturnType<typeof getNeonAuthClient>>;
+
+function socialErrorMessage(error: unknown): string {
+  const code =
+    error && typeof error === "object" && "code" in error && typeof (error as { code?: unknown }).code === "string"
+      ? (error as { code: string }).code
+      : "";
+  if (code === "PROVIDER_NOT_FOUND") {
+    return "This social sign-in provider isn't enabled yet. Use email sign-in or ask your administrator to configure it in One Auth.";
+  }
+  if (code === "INVALID_ORIGIN") {
+    return "This address isn't authorized for social sign-in yet. Ask your administrator to add it to One Auth trusted domains.";
+  }
+  return "Social sign-in could not be started. Try again or continue with email.";
+}
+
+function isSafeSocialUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:") return true;
+    return url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function SocialAuthButtons({
+  client,
+  next,
+  disabled = false,
+}: {
+  client: NeonAuthClient;
+  next?: string;
+  disabled?: boolean;
+}) {
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSocial(provider: SocialProvider) {
+    if (disabled || pendingProvider) return;
+    setPendingProvider(provider);
+    setError(null);
+    try {
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
+      const callback = new URL("/login", window.location.origin);
+      if (safeNext) callback.searchParams.set("next", safeNext);
+      const errorCallback = new URL("/login", window.location.origin);
+      errorCallback.searchParams.set("auth_error", "social_sign_in_failed");
+      if (safeNext) errorCallback.searchParams.set("next", safeNext);
+
+      const result = await client.auth.signIn.social({
+        provider,
+        callbackURL: callback.toString(),
+        errorCallbackURL: errorCallback.toString(),
+      });
+      if (result?.error) {
+        setError(socialErrorMessage(result.error));
+        setPendingProvider(null);
+        return;
+      }
+      const redirectUrl = (result?.data as { url?: unknown } | null)?.url;
+      if (redirectUrl !== undefined) {
+        if (isSafeSocialUrl(redirectUrl)) {
+          window.location.assign(redirectUrl);
+          return;
+        }
+        setError("Social sign-in returned an invalid redirect. Try again or continue with email.");
+        setPendingProvider(null);
+        return;
+      }
+      setPendingProvider(null);
+    } catch (failure) {
+      setError(socialErrorMessage(failure));
+      setPendingProvider(null);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {error ? (
+        <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-label="Social sign-in">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled || pendingProvider !== null}
+          onClick={() => void handleSocial("google")}
+          className="min-h-12 w-full gap-2 text-sm font-semibold"
+        >
+          <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+          </svg>
+          {pendingProvider === "google" ? "Continuing…" : "Continue with Google"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled || pendingProvider !== null}
+          onClick={() => void handleSocial("microsoft")}
+          className="min-h-12 w-full gap-2 text-sm font-semibold"
+        >
+          <svg className="size-4 shrink-0" viewBox="0 0 21 21" aria-hidden="true">
+            <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+            <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+            <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+            <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+          </svg>
+          {pendingProvider === "microsoft" ? "Continuing…" : "Continue with Microsoft"}
+        </Button>
+      </div>
+      <div className="relative flex items-center py-0.5" aria-hidden="true">
+        <div className="flex-1 border-t border-border" />
+        <span className="px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">or</span>
+        <div className="flex-1 border-t border-border" />
+      </div>
+    </div>
+  );
+}
 
 type TenantChoice = { id: string; name: string };
 class TenantSelectionRequired extends Error {
@@ -255,22 +380,25 @@ function NeonEmailSignUp({ client, next, initialEmail = "", onStageChange }: {
       {error ? <p ref={errorMessage} tabIndex={-1} role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
       {stage === "details" ? (
-        <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void signUp(event)}>
-          <label className="block text-sm font-medium">Name
-            <Input className={fieldClass} autoComplete="name" required disabled={pending} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
-          </label>
-          <label className="block text-sm font-medium">Email
-            <Input className={fieldClass} type="email" autoComplete="email" required disabled={pending} value={email} onChange={(event) => setEmail(event.target.value)} />
-          </label>
-          <div><label htmlFor="signup-password" className="block text-sm font-medium">Password</label>
-            <div className="relative"><Input id="signup-password" className={`${fieldClass} pr-12`} type={showPassword ? "text" : "password"} aria-describedby="signup-password-help" autoComplete="new-password" minLength={8} required disabled={pending} value={password} onChange={(event) => setPassword(event.target.value)} />
-              <Button variant="ghost" type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}</Button>
-            </div><p id="signup-password-help" className="mt-2 text-xs leading-5 text-muted-foreground">Use at least 8 characters. A longer, unique password is best.</p>
-          </div>
-          <Button type="submit" disabled={pending} className={primaryClass}>
-            {pending ? "Creating account…" : "Create account"}
-          </Button>
-        </form>
+        <>
+          <SocialAuthButtons client={client} next={next} disabled={pending} />
+          <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void signUp(event)}>
+            <label className="block text-sm font-medium">Name
+              <Input className={fieldClass} autoComplete="name" required disabled={pending} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
+            </label>
+            <label className="block text-sm font-medium">Email
+              <Input className={fieldClass} type="email" autoComplete="email" required disabled={pending} value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <div><label htmlFor="signup-password" className="block text-sm font-medium">Password</label>
+              <div className="relative"><Input id="signup-password" className={`${fieldClass} pr-12`} type={showPassword ? "text" : "password"} aria-describedby="signup-password-help" autoComplete="new-password" minLength={8} required disabled={pending} value={password} onChange={(event) => setPassword(event.target.value)} />
+                <Button variant="ghost" type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}</Button>
+              </div><p id="signup-password-help" className="mt-2 text-xs leading-5 text-muted-foreground">Use at least 8 characters. A longer, unique password is best.</p>
+            </div>
+            <Button type="submit" disabled={pending} className={primaryClass}>
+              {pending ? "Creating account…" : "Create account"}
+            </Button>
+          </form>
+        </>
       ) : null}
       {stage === "verify" ? (
         <form className="space-y-5" aria-busy={pending} onSubmit={(event) => void verify(event)}>
@@ -422,6 +550,9 @@ export function NeonAuthSignIn({ next, mode, onStageChange }: { next?: string; m
   if (emailCode) return <div data-auth-provider="neon"><NeonEmailCodeSignIn client={client} next={next} onUsePassword={() => setEmailCode(false)} /></div>;
   return (
     <div data-auth-provider="neon">
+      <div className="mb-4">
+        <SocialAuthButtons client={client} next={next} />
+      </div>
       <NeonAuthUIProvider
         authClient={client.auth}
         emailVerification={{ otp: true }}

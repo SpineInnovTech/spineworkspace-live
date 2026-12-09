@@ -20,6 +20,8 @@ import { allowFixtureProofSessionPost, verifyLocalConsoleFixtureJwt } from "@/li
 import { getConsoleSession, resolveActor } from "@/lib/server/session";
 import { resolvePlatformOwner } from "@/lib/server/viewer";
 
+import { consolePath } from "@/lib/console-path";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -172,7 +174,7 @@ export async function POST(request: Request) {
   const platformOwner = resolvePlatformOwner(verified.profile, verified.tenantId);
   const response = json({
     authenticated: true,
-    destination: consoleDestination(typeof body.next === "string" ? body.next : null),
+    destination: consolePath(consoleDestination(typeof body.next === "string" ? body.next : null)),
     platformOwner,
     tenantId: verified.tenantId,
     signedInAt,

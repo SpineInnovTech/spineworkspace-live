@@ -23,7 +23,7 @@ const bytes = (value: string) =>
     (c) => c.charCodeAt(0)
   );
 async function key() {
-  const secret = process.env.IW_ONBOARDING_SECRET?.trim();
+  const secret = (process.env.IW_ONBOARDING_SECRET || process.env.SESSION_SECRET)?.trim();
   if (!secret) throw new Error("invitation_signing_not_configured");
   return crypto.subtle.importKey(
     "raw",

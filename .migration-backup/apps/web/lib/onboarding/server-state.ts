@@ -40,7 +40,7 @@ export class OnboardingConfigurationError extends Error {
 }
 
 function secret(): string {
-  const configured = process.env.IW_ONBOARDING_SECRET;
+  const configured = process.env.IW_ONBOARDING_SECRET || process.env.SESSION_SECRET;
   if (configured && configured !== "dev-onboarding-secret-do-not-use-in-prod") return configured;
   if (process.env.NODE_ENV === "production") throw new OnboardingConfigurationError();
   return "dev-onboarding-secret-do-not-use-in-prod";

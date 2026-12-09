@@ -4,7 +4,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, Database, Fingerprint, Scale } from "lucide-react";
 import { LogoMark } from "@spineworkspace/design-system/primitives";
 import { trackEvent } from "@/lib/analytics";
-import { CONSOLE_SIGNUP_RETURN_COOKIE, signupReturnCookie } from "@/lib/console-login";
+import {
+  CONSOLE_SIGNUP_RETURN_COOKIE,
+  boundedConsolePath,
+  signupReturnCookie,
+} from "@/lib/console-login";
+import { consolePath } from "@/lib/console-path";
 
 type SocialProvider = "google" | "github" | "microsoft" | "cloudflare-one";
 type TenantChoice = { id: string; name: string };
@@ -27,7 +32,22 @@ const SIGN_IN_PROBLEMS: Record<string, Problem> = {
     title: "The sign-in service doesn't accept this Console's address yet.",
     detail: "A platform operator needs to add this address to the trusted domains of the sign-in service.",
   },
+  PROVIDER_NOT_FOUND: {
+    title: "This social sign-in provider isn't enabled yet.",
+    detail: "A platform operator needs to configure this OAuth provider in One Auth.",
+  },
   TOO_MANY_REQUESTS: { title: "Too many attempts.", detail: "Wait a minute, then try again." },
+};
+
+const SOCIAL_CALLBACK_PROBLEMS: Record<string, Problem> = {
+  access_denied: {
+    title: "Social sign-in was cancelled.",
+    detail: "Choose a provider again or sign in with your work email and password.",
+  },
+  unable_to_create_user: {
+    title: "Couldn't complete social sign-in.",
+    detail: "Sign in with your work email or ask a platform operator for access.",
+  },
 };
 
 const SESSION_PROBLEMS: Record<string, Problem> = {
@@ -57,6 +77,17 @@ class SignInProblem extends Error {
 class ChooseOrganization extends Error {
   constructor(readonly tenants: TenantChoice[]) {
     super("tenant_selection_required");
+  }
+}
+
+function isSafeRedirectUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:") return true;
+    return url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  } catch {
+    return false;
   }
 }
 
@@ -97,7 +128,7 @@ async function oneAuthCredential(authUrl: string): Promise<string> {
 async function openConsoleSession(credential: string, next: string | undefined, tenantId?: string): Promise<string> {
   let response: Response;
   try {
-    response = await fetch("/api/v1/auth/session", {
+    response = await fetch(consolePath("/api/v1/auth/session"), {
       method: "POST",
       credentials: "same-origin",
       cache: "no-store",
@@ -127,8 +158,17 @@ async function openConsoleSession(credential: string, next: string | undefined, 
 async function startSocialWithOneAuth(
   authUrl: string,
   provider: Exclude<SocialProvider, "cloudflare-one">,
-  callbackURL: string
+  next: string | undefined
 ): Promise<string> {
+  const safeNext = boundedConsolePath(next);
+  const origin = new URL(window.location.href).origin;
+  const callback = new URL(consolePath("/login"), origin);
+  callback.searchParams.set("social", "1");
+  if (safeNext && safeNext !== "/") callback.searchParams.set("next", safeNext);
+  const errorCallback = new URL(consolePath("/login"), origin);
+  errorCallback.searchParams.set("social_error", "1");
+  if (safeNext && safeNext !== "/") errorCallback.searchParams.set("next", safeNext);
+
   let response: Response;
   try {
     response = await fetch(`${authUrl}/sign-in/social`, {
@@ -136,54 +176,85 @@ async function startSocialWithOneAuth(
       credentials: "include",
       cache: "no-store",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ provider, callbackURL }),
+      body: JSON.stringify({
+        provider,
+        callbackURL: callback.toString(),
+        errorCallbackURL: errorCallback.toString(),
+        disableRedirect: true,
+      }),
     });
   } catch {
     throw new SignInProblem(UNREACHABLE);
   }
   const body = (await response.json().catch(() => null)) as { url?: unknown; code?: unknown; error?: unknown } | null;
-  if (response.ok && typeof body?.url === "string") {
-    return body.url;
+  if (!response.ok) {
+    const code = typeof body?.code === "string" ? body.code : response.status === 429 ? "TOO_MANY_REQUESTS" : "";
+    if (code === "PROVIDER_NOT_SUPPORTED") {
+      throw new SignInProblem({
+        title: `${provider.charAt(0).toUpperCase() + provider.slice(1)} sign-in is not enabled on this identity instance yet.`,
+        detail: "Use Google sign-in or work email while OAuth client credentials are provisioned.",
+      });
+    }
+    throw new SignInProblem(
+      SIGN_IN_PROBLEMS[code] ?? {
+        title: "Social sign-in couldn't be started.",
+        detail: "Try again or sign in with your work email and password.",
+      }
+    );
   }
-  if (body?.code === "PROVIDER_NOT_SUPPORTED") {
+  if (!isSafeRedirectUrl(body?.url)) {
     throw new SignInProblem({
-      title: `${provider.charAt(0).toUpperCase() + provider.slice(1)} sign-in is not enabled on this identity instance yet.`,
-      detail: "Use Google sign-in or work email while OAuth client credentials are provisioned.",
+      title: "Social sign-in returned an invalid redirect.",
+      detail: "Try again or sign in with your work email and password.",
     });
   }
-  throw new SignInProblem({ title: "Social sign-in failed.", detail: "Try Google sign-in or your work email." });
+  return body.url;
 }
 
 export function ConsoleSignIn({
   authUrl,
   next,
   workbenchOrigin,
+  socialCallback = false,
+  socialError,
 }: {
   authUrl: string | null;
   next?: string;
   workbenchOrigin: string | null;
+  socialCallback?: boolean;
+  socialError?: string;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [activeSocial, setActiveSocial] = useState<SocialProvider | null>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(() =>
+    socialError
+      ? SOCIAL_CALLBACK_PROBLEMS[socialError] ?? {
+          title: "Social sign-in couldn't be completed.",
+          detail: "Try again or sign in with your work email and password.",
+        }
+      : null
+  );
   const [tenants, setTenants] = useState<TenantChoice[]>([]);
   const callbackHandled = useRef(false);
 
   async function complete(
     run: () => Promise<string>,
-    method: "social" | "email" | "tenant_selection"
+    method: "social" | "email" | "tenant_selection",
+    recordSuccess = true
   ) {
     setPending(true);
     setProblem(null);
     try {
       const destination = await run();
-      trackEvent("sign_in_succeeded", {
-        method,
-        surface: "platform_console",
-      });
+      if (recordSuccess) {
+        trackEvent("sign_in_succeeded", {
+          method,
+          surface: "platform_console",
+        });
+      }
       window.location.assign(destination);
     } catch (error) {
       if (error instanceof ChooseOrganization) {
@@ -209,10 +280,17 @@ export function ConsoleSignIn({
   useEffect(() => {
     if (!authUrl || callbackHandled.current || typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (!params.get("social_callback")) return;
+    const hasQueryCallback = Boolean(params.get("social_callback") || params.get("social") === "1");
+    if (!socialCallback && !hasQueryCallback) return;
     callbackHandled.current = true;
+    const clean = new URL(window.location.href);
+    clean.searchParams.delete("social");
+    clean.searchParams.delete("social_callback");
+    if (typeof window.history?.replaceState === "function") {
+      window.history.replaceState({}, "", clean.pathname + clean.search + clean.hash);
+    }
     void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next), "social");
-  }, [authUrl, next]);
+  }, [authUrl, next, socialCallback]);
 
   // One-shot: the login page consumed any preserved Create Account return on
   // this request. Clear it so a later visit starts without a stale destination.
@@ -238,9 +316,7 @@ export function ConsoleSignIn({
       setProblem(SESSION_PROBLEMS.sign_in_unconfigured);
       return;
     }
-    const returnUrl = new URL(window.location.href);
-    returnUrl.searchParams.set("social_callback", provider);
-    void complete(() => startSocialWithOneAuth(authUrl, provider, returnUrl.toString()), "social");
+    void complete(() => startSocialWithOneAuth(authUrl, provider, next), "social", false);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -356,21 +432,21 @@ export function ConsoleSignIn({
           ) : (
             <div className="mt-6 space-y-5" data-social-login-enabled="true">
               <div className="space-y-3" role="group" aria-label="Sign-in providers">
-                  {SOCIAL_PROVIDERS.map((provider) => (
-                    <button
-                      key={provider.id}
-                      type="button"
-                      disabled={pending}
-                      data-social-provider={provider.id}
-                      onClick={() => startSocial(provider.id)}
-                      className={`cs-control w-full justify-center gap-2 border border-[var(--cs-line)] font-medium hover:bg-slate-100 disabled:opacity-60 ${provider.id === "cloudflare-one" ? "bg-slate-50" : "bg-white"}`}
-                    >
-                      {provider.id === "cloudflare-one" ? <Building2 className="size-4" aria-hidden="true" /> : null}
-                      {pending && activeSocial === provider.id
-                        ? `Connecting ${provider.shortLabel}…`
-                        : provider.label}
-                    </button>
-                  ))}
+                {SOCIAL_PROVIDERS.map((provider) => (
+                  <button
+                    key={provider.id}
+                    type="button"
+                    disabled={pending}
+                    data-social-provider={provider.id}
+                    onClick={() => startSocial(provider.id)}
+                    className={`cs-control w-full justify-center gap-2 border border-[var(--cs-line)] font-medium hover:bg-slate-100 disabled:opacity-60 ${provider.id === "cloudflare-one" ? "bg-slate-50" : "bg-white"}`}
+                  >
+                    {provider.id === "cloudflare-one" ? <Building2 className="size-4" aria-hidden="true" /> : null}
+                    {pending && activeSocial === provider.id
+                      ? `Connecting ${provider.shortLabel}…`
+                      : provider.label}
+                  </button>
+                ))}
               </div>
               <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-[var(--cs-muted)]">
                 <div className="h-px flex-1 bg-[var(--cs-line)]" />
@@ -378,44 +454,44 @@ export function ConsoleSignIn({
                 <div className="h-px flex-1 bg-[var(--cs-line)]" />
               </div>
               <form className="space-y-4" onSubmit={submit} aria-labelledby="console-sign-in-title">
-              <label className="block space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">Work email</span>
-                <input
-                  id="console-email"
-                  type="email"
-                  autoComplete="username"
-                  placeholder="name@company.com"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  disabled={pending}
-                  className="cs-control cs-input w-full"
-                />
-              </label>
-              <div>
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <label htmlFor="console-password" className="text-xs font-semibold uppercase tracking-wider text-slate-700">Password</label>
-                  <button type="button" aria-controls="console-password" aria-label={passwordVisible ? "Hide password" : "Show password"} onClick={() => setPasswordVisible((visible) => !visible)} className="min-h-8 rounded px-2 text-xs font-medium text-indigo-700 hover:underline">{passwordVisible ? "Hide" : "Show"}</button>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">Work email</span>
+                  <input
+                    id="console-email"
+                    type="email"
+                    autoComplete="username"
+                    placeholder="name@company.com"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    disabled={pending}
+                    className="cs-control cs-input w-full"
+                  />
+                </label>
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <label htmlFor="console-password" className="text-xs font-semibold uppercase tracking-wider text-slate-700">Password</label>
+                    <button type="button" aria-controls="console-password" aria-label={passwordVisible ? "Hide password" : "Show password"} onClick={() => setPasswordVisible((visible) => !visible)} className="min-h-8 rounded px-2 text-xs font-medium text-indigo-700 hover:underline">{passwordVisible ? "Hide" : "Show"}</button>
+                  </div>
+                  <input
+                    id="console-password"
+                    type={passwordVisible ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    disabled={pending}
+                    className="cs-control cs-input w-full"
+                  />
                 </div>
-                <input
-                  id="console-password"
-                  type={passwordVisible ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  disabled={pending}
-                  className="cs-control cs-input w-full"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={pending || !email.trim() || !password}
-                className="cs-control w-full justify-center bg-[var(--cs-blue)] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[var(--cs-blue-strong)] disabled:opacity-60"
-              >
-                {pending ? "Signing in…" : "Sign in"}
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={pending || !email.trim() || !password}
+                  className="cs-control w-full justify-center bg-[var(--cs-blue)] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[var(--cs-blue-strong)] disabled:opacity-60"
+                >
+                  {pending ? "Signing in…" : "Sign in"}
+                </button>
+              </form>
             </div>
           )}
 
@@ -473,7 +549,9 @@ function BrandBadge({ compact = false }: { compact?: boolean }) {
         compact ? "text-slate-900" : "text-white"
       }`}
     >
-      <span className="grid size-8 place-items-center rounded border border-current bg-white/95"><LogoMark size="sm" /></span>
+      <span className="grid size-8 place-items-center rounded border border-current bg-white/95">
+        <LogoMark size="sm" />
+      </span>
       <p className="text-xl font-semibold leading-7">SpineWorkspace</p>
     </div>
   );
