@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { SWRConfig } from "swr";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import { CapabilityPanel } from "./capability-panel";
 
 let root: Root;
@@ -46,11 +47,11 @@ afterEach(async () => {
   container.remove();
   vi.unstubAllGlobals();
 });
-async function render(mode: "assets" | "capabilities" | "network" = "assets") {
+async function render(mode: "assets" | "capabilities" | "network" = "assets", initialSearch = "") {
   await act(async () =>
     root.render(
       <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-        <CapabilityPanel scope="fixture-scope" mode={mode} />
+        <CapabilityPanel scope="fixture-scope" mode={mode} initialSearch={initialSearch} />
       </SWRConfig>
     )
   );
@@ -101,18 +102,33 @@ it("retains a capability search empty state", async () => {
   await search("no match");
   expect(container.textContent).toContain("No capabilities match this search.");
 });
+it("matches a linked capability exactly without passing it into the owner read", async () => {
+  data.routes = [
+    ...data.routes,
+    { ...data.routes[0], capabilityId: "hubspot.company.update.batch", provider: "hubspot" },
+  ];
+  await render("capabilities", "hubspot.company.update");
+  expect(container.querySelector("input")?.value).toBe("hubspot.company.update");
+  expect(container.querySelector("article h3")?.textContent).toBe("hubspot.company.update");
+  expect(container.querySelectorAll("article")).toHaveLength(1);
+  expect(vi.mocked(fetch).mock.calls[0]?.[0]).not.toContain("hubspot.company.update");
+  await search("");
+  expect(container.querySelectorAll("article")).toHaveLength(2);
+});
+it("distinguishes no route for a linked capability from a failed owner read", async () => {
+  await render("capabilities", "hubspot.company");
+  expect(container.querySelectorAll("article")).toHaveLength(0);
+  expect(container.textContent).toContain("No activated route is reported for hubspot.company in this workspace.");
+});
 it.each(["capabilities", "network"] as const)(
-  "links both %s continuation actions to the actual Twin home",
+  "keeps a single general Twin link, separate from %s route records",
   async (mode) => {
     await render(mode);
     const links = [...container.querySelectorAll("a")].filter((link) =>
       link.textContent?.includes("Twin")
     );
-    expect(links).toHaveLength(2);
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/intelligence/twin",
-      "/intelligence/twin",
-    ]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([TWIN_HOME_ROUTE]);
+    expect(container.querySelector(`article a[href="${TWIN_HOME_ROUTE}"]`)).toBeNull();
     if (mode === "capabilities") {
       const provider = [...container.querySelectorAll("p")].find((item) => item.textContent === "hubspot");
       expect(provider?.className).toContain("tracking-[0.16em]");

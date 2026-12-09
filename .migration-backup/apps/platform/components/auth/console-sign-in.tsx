@@ -1,11 +1,20 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Fingerprint } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Building2, Database, Fingerprint, Scale } from "lucide-react";
 import { LogoMark } from "@spineworkspace/design-system/primitives";
+import { CONSOLE_SIGNUP_RETURN_COOKIE, signupReturnCookie } from "@/lib/console-login";
 
+type SocialProvider = "google" | "github" | "microsoft" | "cloudflare-one";
 type TenantChoice = { id: string; name: string };
 type Problem = { title: string; detail?: string; workbench?: boolean };
+
+const SOCIAL_PROVIDERS: ReadonlyArray<{ id: SocialProvider; label: string; shortLabel: string }> = [
+  { id: "google", label: "Continue with Google", shortLabel: "Google" },
+  { id: "github", label: "Continue with GitHub", shortLabel: "GitHub" },
+  { id: "microsoft", label: "Continue with Microsoft", shortLabel: "Microsoft" },
+  { id: "cloudflare-one", label: "Continue with Cloudflare One SSO", shortLabel: "Cloudflare One" },
+];
 
 const SIGN_IN_PROBLEMS: Record<string, Problem> = {
   INVALID_EMAIL_OR_PASSWORD: { title: "That email and password don't match an account." },
@@ -114,6 +123,36 @@ async function openConsoleSession(credential: string, next: string | undefined, 
   throw new SignInProblem(SESSION_PROBLEMS[code] ?? SESSION_PROBLEMS.identity_unavailable);
 }
 
+async function startSocialWithOneAuth(
+  authUrl: string,
+  provider: Exclude<SocialProvider, "cloudflare-one">,
+  callbackURL: string
+): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(`${authUrl}/sign-in/social`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ provider, callbackURL }),
+    });
+  } catch {
+    throw new SignInProblem(UNREACHABLE);
+  }
+  const body = (await response.json().catch(() => null)) as { url?: unknown; code?: unknown; error?: unknown } | null;
+  if (response.ok && typeof body?.url === "string") {
+    return body.url;
+  }
+  if (body?.code === "PROVIDER_NOT_SUPPORTED") {
+    throw new SignInProblem({
+      title: `${provider.charAt(0).toUpperCase() + provider.slice(1)} sign-in is not enabled on this identity instance yet.`,
+      detail: "Use Google sign-in or work email while OAuth client credentials are provisioned.",
+    });
+  }
+  throw new SignInProblem({ title: "Social sign-in failed.", detail: "Try Google sign-in or your work email." });
+}
+
 export function ConsoleSignIn({
   authUrl,
   next,
@@ -125,9 +164,12 @@ export function ConsoleSignIn({
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [pending, setPending] = useState(false);
+  const [activeSocial, setActiveSocial] = useState<SocialProvider | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [tenants, setTenants] = useState<TenantChoice[]>([]);
+  const callbackHandled = useRef(false);
 
   async function complete(run: () => Promise<string>) {
     setPending(true);
@@ -141,7 +183,40 @@ export function ConsoleSignIn({
         setProblem(error instanceof SignInProblem ? error.problem : UNREACHABLE);
       }
       setPending(false);
+      setActiveSocial(null);
     }
+  }
+
+  useEffect(() => {
+    if (!authUrl || callbackHandled.current || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.get("social_callback")) return;
+    callbackHandled.current = true;
+    void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next));
+  }, [authUrl, next]);
+
+  // One-shot: the login page consumed any preserved Create Account return on
+  // this request. Clear it so a later visit starts without a stale destination.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.cookie = `${CONSOLE_SIGNUP_RETURN_COOKIE}=; path=/; max-age=0`;
+  }, []);
+
+  function startSocial(provider: SocialProvider) {
+    if (pending) return;
+    setActiveSocial(provider);
+    if (provider === "cloudflare-one") {
+      window.location.assign("/cdn-cgi/access/login");
+      return;
+    }
+    if (!authUrl) {
+      setActiveSocial(null);
+      setProblem(SESSION_PROBLEMS.sign_in_unconfigured);
+      return;
+    }
+    const returnUrl = new URL(window.location.href);
+    returnUrl.searchParams.set("social_callback", provider);
+    void complete(() => startSocialWithOneAuth(authUrl, provider, returnUrl.toString()));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -159,66 +234,72 @@ export function ConsoleSignIn({
   }
 
   const workbench = (path: string) => (workbenchOrigin ? `${workbenchOrigin}${path}` : null);
+  // Create Account must not drop the readiness return: it rides to Workbench
+  // signup as a bounded `console_next` and is kept in a first-party cookie so
+  // a fresh visit to /login restores it. Both the param and the cookie are
+  // re-validated as bounded Console paths on every read.
+  const signupReturn = signupReturnCookie(next);
+  // `signupReturn.value` is already percent-encoded for cookie and query use.
+  const signupHref = workbench(
+    signupReturn ? `/signup?console_next=${signupReturn.value}` : "/signup"
+  );
   const links = [
-    { label: "Create account", href: workbench("/signup") },
-    { label: "Recover access", href: workbench("/auth/forgot-password") },
+    { label: "Forgot password / Recovery", href: workbench("/auth/forgot-password") },
     { label: "Accept invitation", href: workbench("/invitations/accept") },
   ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
   return (
-    <main className={`console-sign-in flex min-h-dvh bg-[var(--cs-canvas)] text-[var(--cs-ink)] ${styles}`}>
+    <main data-uxpilot-frame="IDN-AUTH-001" className={`console-sign-in flex min-h-dvh bg-[var(--cs-canvas)] text-[var(--cs-ink)] ${styles}`}>
       <section
         aria-label="Spine Intelligence Platform"
-        className="relative hidden w-[52.5%] flex-col justify-between bg-[var(--cs-blue)] p-12 text-white lg:flex"
+        className="hidden w-[45%] shrink-0 flex-col justify-between gap-12 bg-[var(--cs-brand-panel)] px-10 py-16 text-white lg:flex xl:px-16"
       >
         <BrandBadge />
         <div className="max-w-xl">
-          <span className="inline-flex rounded-[14px] border border-[var(--cs-line)] bg-white/95 px-2 py-0.5 text-xs leading-5 text-[var(--cs-muted)]">
-            Platform Console
-          </span>
-          <h1 className="mt-4 text-5xl font-semibold leading-[1.05] tracking-[-0.025em]">
-            Run your business through one governed operating environment.
-          </h1>
+          <p className="text-4xl font-bold leading-tight tracking-tight xl:text-5xl xl:leading-[60px]">
+            Context you own.<br />AI you rent.<br />Approval in between.
+          </p>
           <p className="mt-6 max-w-lg text-base leading-7 text-white/75">
             One Auth establishes identity. One Access resolves the organization, domain, data, tools, and actions
             available to you.
           </p>
-          <ul className="mt-12 grid max-w-[36rem] grid-cols-3 gap-3">
-            {[
-              ["Identity", "Verified session"],
-              ["Authority", "Policy-scoped access"],
-              ["Continuity", "Resumable Work"],
-            ].map(([label, value]) => (
-              <li key={label} className="rounded-[22px] border border-[var(--cs-line)] bg-white/5 p-4">
-                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/70">{label}</p>
-                <p className="mt-1 text-sm leading-5">{value}</p>
-              </li>
-            ))}
-          </ul>
         </div>
-        <p className="text-xs leading-4 text-white/60">Spine Intelligence Platform · One Auth · One Access</p>
+        <ul className="space-y-8">
+          {([
+            [Database, "Data sovereignty", "Access to records is scoped to your organization."],
+            [Fingerprint, "Identity and access", "One Access evaluates what the signed-in identity can do."],
+            [Scale, "Audit-first protocol", "Required approvals stay with authorized people."],
+          ] as const).map(([Icon, label, value]) => (
+            <li key={label} className="flex items-start gap-4">
+              <Icon className="mt-1 size-5 shrink-0 text-indigo-300" aria-hidden="true" />
+              <div><p className="font-medium">{label}</p><p className="mt-0.5 text-sm text-slate-300">{value}</p></div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-10">
-        <div className="mb-8 w-full max-w-[36rem] lg:hidden">
+        <div className="mb-6 w-full max-w-[420px] lg:hidden">
           <BrandBadge compact />
         </div>
-        <div className="w-full max-w-[36rem] rounded-[22px] border border-[var(--cs-line)] bg-white/80 px-6 py-7 shadow-sm sm:px-8">
-          <span
-            aria-hidden="true"
-            className="flex size-11 items-center justify-center rounded-[22px] bg-[var(--cs-blue)]/10 text-[var(--cs-blue)]"
-          >
-            <Fingerprint className="size-5" />
-          </span>
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--cs-muted)]">
-            Administrators
-          </p>
-          <h2 id="console-sign-in-title" className="mt-1 text-2xl font-semibold leading-8">
-            Welcome back
-          </h2>
-          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--cs-muted)]">
-            Sign in through One Auth to administer your organizations and the Platform.
-          </p>
+        <div className="w-full max-w-[420px] rounded-xl border border-[var(--cs-line)] bg-white p-6 shadow-sm sm:p-8">
+          <div className={`grid border-b border-slate-100 text-center text-sm ${signupHref ? "grid-cols-2" : "grid-cols-1"}`}>
+            <h1 id="console-sign-in-title" className="relative flex min-h-11 items-center justify-center font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-indigo-600">
+              Sign In<span className="sr-only"> to the Platform Console</span>
+            </h1>
+            {signupHref ? (
+              <a
+                href={signupHref}
+                onClick={() => {
+                  if (!signupReturn || typeof document === "undefined") return;
+                  document.cookie = `${signupReturn.name}=${signupReturn.value}; path=/; max-age=${signupReturn.maxAge}; samesite=lax`;
+                }}
+                className="flex min-h-11 items-center justify-center font-medium text-[var(--cs-muted)] hover:text-indigo-700"
+              >
+                Create Account
+              </a>
+            ) : null}
+          </div>
 
           {!authUrl ? (
             <p role="alert" className="mt-6 rounded-[14px] border border-[var(--cs-line)] bg-[var(--cs-canvas)] p-4 text-sm leading-6">
@@ -241,13 +322,37 @@ export function ConsoleSignIn({
               ))}
             </div>
           ) : (
-            <form className="mt-6 space-y-4" onSubmit={submit} aria-labelledby="console-sign-in-title">
+            <div className="mt-6 space-y-5" data-social-login-enabled="true">
+              <div className="space-y-3" role="group" aria-label="Sign-in providers">
+                  {SOCIAL_PROVIDERS.map((provider) => (
+                    <button
+                      key={provider.id}
+                      type="button"
+                      disabled={pending}
+                      data-social-provider={provider.id}
+                      onClick={() => startSocial(provider.id)}
+                      className={`cs-control w-full justify-center gap-2 border border-[var(--cs-line)] font-medium hover:bg-slate-100 disabled:opacity-60 ${provider.id === "cloudflare-one" ? "bg-slate-50" : "bg-white"}`}
+                    >
+                      {provider.id === "cloudflare-one" ? <Building2 className="size-4" aria-hidden="true" /> : null}
+                      {pending && activeSocial === provider.id
+                        ? `Connecting ${provider.shortLabel}…`
+                        : provider.label}
+                    </button>
+                  ))}
+              </div>
+              <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-[var(--cs-muted)]">
+                <div className="h-px flex-1 bg-[var(--cs-line)]" />
+                <span>or continue with work email</span>
+                <div className="h-px flex-1 bg-[var(--cs-line)]" />
+              </div>
+              <form className="space-y-4" onSubmit={submit} aria-labelledby="console-sign-in-title">
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium">Work email</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">Work email</span>
                 <input
                   id="console-email"
                   type="email"
                   autoComplete="username"
+                  placeholder="name@company.com"
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -255,11 +360,14 @@ export function ConsoleSignIn({
                   className="cs-control cs-input w-full"
                 />
               </label>
-              <label className="block space-y-1.5">
-                <span className="text-sm font-medium">Password</span>
+              <div>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label htmlFor="console-password" className="text-xs font-semibold uppercase tracking-wider text-slate-700">Password</label>
+                  <button type="button" aria-controls="console-password" aria-label={passwordVisible ? "Hide password" : "Show password"} onClick={() => setPasswordVisible((visible) => !visible)} className="min-h-8 rounded px-2 text-xs font-medium text-indigo-700 hover:underline">{passwordVisible ? "Hide" : "Show"}</button>
+                </div>
                 <input
                   id="console-password"
-                  type="password"
+                  type={passwordVisible ? "text" : "password"}
                   autoComplete="current-password"
                   required
                   value={password}
@@ -267,7 +375,7 @@ export function ConsoleSignIn({
                   disabled={pending}
                   className="cs-control cs-input w-full"
                 />
-              </label>
+              </div>
               <button
                 type="submit"
                 disabled={pending || !email.trim() || !password}
@@ -276,6 +384,7 @@ export function ConsoleSignIn({
                 {pending ? "Signing in…" : "Sign in"}
               </button>
             </form>
+            </div>
           )}
 
           {problem ? (
@@ -312,14 +421,15 @@ export function ConsoleSignIn({
 
 /** Figma "Spine Platform" sign-in palette, scoped to this page. */
 const styles = [
-  "[--cs-blue:#0665ff]",
-  "[--cs-blue-strong:#0459df]",
-  "[--cs-link:#0459df]",
-  "[--cs-ink:#08092e]",
-  "[--cs-muted:#586581]",
-  "[--cs-line:rgba(21,66,133,0.13)]",
-  "[--cs-canvas:#f6faff]",
-  "[&_.cs-control]:inline-flex [&_.cs-control]:h-11 [&_.cs-control]:items-center [&_.cs-control]:rounded-[14px] [&_.cs-control]:px-4 [&_.cs-control]:text-sm",
+  "[--cs-brand-panel:#0f172a]",
+  "[--cs-blue:#4f46e5]",
+  "[--cs-blue-strong:#4338ca]",
+  "[--cs-link:#4338ca]",
+  "[--cs-ink:#0f172a]",
+  "[--cs-muted:#475569]",
+  "[--cs-line:#e2e8f0]",
+  "[--cs-canvas:#f8fafc]",
+  "[&_.cs-control]:inline-flex [&_.cs-control]:h-11 [&_.cs-control]:items-center [&_.cs-control]:rounded-lg [&_.cs-control]:px-4 [&_.cs-control]:text-sm",
   "[&_.cs-control]:outline-none [&_.cs-control:focus-visible]:ring-2 [&_.cs-control:focus-visible]:ring-[var(--cs-blue)] [&_.cs-control:focus-visible]:ring-offset-2",
   "[&_.cs-input]:border [&_.cs-input]:border-[var(--cs-line)] [&_.cs-input]:bg-white [&_.cs-input]:px-3 [&_.cs-input]:shadow-[0_1px_2px_rgba(0,0,0,0.05)]",
 ].join(" ");
@@ -327,17 +437,12 @@ const styles = [
 function BrandBadge({ compact = false }: { compact?: boolean }) {
   return (
     <div
-      className={`inline-flex w-fit items-center gap-2 rounded-[22px] px-4 py-2.5 ${
-        compact ? "border border-[var(--cs-line)] bg-white" : "bg-white"
+      className={`inline-flex w-fit items-center gap-3 ${
+        compact ? "text-slate-900" : "text-white"
       }`}
     >
-      <LogoMark size="sm" />
-      <div className="leading-none">
-        <p className="text-sm font-semibold leading-5 text-[var(--cs-ink)]">
-          Spine <span className="text-[var(--cs-blue)]">InnovTech</span>
-        </p>
-        <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--cs-muted)]">Platform</p>
-      </div>
+      <span className="grid size-8 place-items-center rounded border border-current bg-white/95"><LogoMark size="sm" /></span>
+      <p className="text-xl font-semibold leading-7">SpineWorkspace</p>
     </div>
   );
 }

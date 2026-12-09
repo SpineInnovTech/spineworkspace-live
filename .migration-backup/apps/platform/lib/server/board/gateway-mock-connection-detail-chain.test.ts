@@ -74,7 +74,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("Board connection detail ↔ mock gateway fixture chain", () => {
+describe("Board connection detail ↔ mock gateway fixture chain (L)", () => {
   it("maps marketplace connection detail for integrate rail", async () => {
     fetchMock.mockImplementation(async (input) => {
       expect(fetchRequestUrl(input)).toBe(

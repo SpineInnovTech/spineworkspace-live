@@ -64,6 +64,7 @@ it("reads current own organization consent through Gateway and preserves no-stor
     "x-expected-workspace-id": actor.workspaceId,
     "x-correlation-id": expect.any(String),
   });
+  expect(response.headers.get("x-correlation-id")).toEqual(fetch.mock.calls[0][1].headers["x-correlation-id"]);
 });
 it("requires current browser session, selected scope, same origin and JSON", async () => {
   const fetch = vi.fn();

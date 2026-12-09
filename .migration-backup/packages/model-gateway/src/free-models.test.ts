@@ -45,7 +45,7 @@ function completion(model: string, extra: Record<string, unknown> = {}) {
 function fakeFetch(
   answers: Array<(url: string, init?: RequestInit) => Response | Promise<Response>>
 ) {
-  const calls: { url: string; body: any }[] = [];
+  const calls: { url: string; body: unknown }[] = [];
   const impl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     calls.push({ url, body: typeof init?.body === "string" ? JSON.parse(init.body) : null });

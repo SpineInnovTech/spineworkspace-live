@@ -1,6 +1,7 @@
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { CapabilityPanel } from "@/components/console/capability-panel";
+import { CATALOG_COUNTS } from "@/lib/catalog/catalog-items";
 import { boardScopeKey } from "@/lib/board-scope";
 import { readCollection } from "@/lib/console-collection";
 import { readPlugins } from "@/lib/server/console/plugins";
@@ -18,10 +19,11 @@ export default async function Page() {
   return (
     <ConsolePage
       route="/capabilities/assets"
-      title="Asset inventory"
-      description="Inspect provider assets contributing to the activated runtime."
+      title="Plugins, Skills & Accelerators"
+      description={`spine-packages · ${CATALOG_COUNTS.capabilities} provisioned capabilities; plugin packages read from the Gateway.`}
       binding="bound"
     >
+      <div data-uxpilot-frame="PLT-PKG-001" className="flex flex-col gap-5">
       <CapabilityPanel key={scope} scope={scope} mode="assets" />
       <section aria-labelledby="plugin-packages" className="mt-8 space-y-3">
         <h2
@@ -54,10 +56,11 @@ export default async function Page() {
           </p>
         )}
         <p className="text-xs text-muted-foreground">
-          Read from <span className="font-mono">/api/v1/plugin/install</span>. Install state and
+          Read from <span className="font-mono">/api/v1/plugins</span>. Install state and
           entitlement live in the Application Registry and the Gateway admission path, not here.
         </p>
       </section>
+      </div>
     </ConsolePage>
   );
 }

@@ -59,9 +59,9 @@ afterEach(() => {
   assign.mockReset();
 });
 
-async function render() {
+async function render(initialQuery?: string) {
   await act(async () => {
-    root.render(createElement(SWRConfig, { value: { provider: () => new Map() } }, createElement(ComposioApps, { scope: "scope-a", canConnect: true })));
+    root.render(createElement(SWRConfig, { value: { provider: () => new Map() } }, createElement(ComposioApps, { scope: "scope-a", canConnect: true, initialQuery })));
   });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -69,6 +69,22 @@ async function render() {
 }
 const button = (label: string) =>
   [...container.querySelectorAll("button")].find((element) => element.textContent === label)!;
+
+it("shows only the requested app and waits for an explicit connect click", async () => {
+  await render("perplexityai");
+  const apps = container.querySelector('[aria-label="Apps"]');
+  expect(apps?.querySelectorAll("li")).toHaveLength(1);
+  expect(apps?.textContent).toContain("Perplexity AI");
+  expect(calls.every((call) => call.method === "GET")).toBe(true);
+  expect(assign).not.toHaveBeenCalled();
+});
+
+it("does not replace a missing exact app with a substring match", async () => {
+  await render("perplexity");
+  expect(container.textContent).toContain("No app matches the requested catalog entry: perplexity.");
+  expect(container.querySelector('[aria-label="Apps"]')).toBeNull();
+  expect(calls.every((call) => call.method === "GET")).toBe(true);
+});
 
 it("lists provisioned apps, reads back connections and sends Connect to the Connect Link", async () => {
   await render();

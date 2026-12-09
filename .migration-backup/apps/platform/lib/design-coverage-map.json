@@ -1,0 +1,958 @@
+{
+  "version": "platform-design-coverage.v1",
+  "source": {
+    "page": "Pm8OPC1phTS2h0BRASEg",
+    "pageReadAt": "2026-12-08",
+    "note": "Live UX Pilot page read: 87 designs (58 active, 29 archived), unchanged since the 2026-12-02 freeze."
+  },
+  "appliedInCode": [
+    {
+      "frame": "IDN-AUTH-001",
+      "surface": "apps/platform console sign-in",
+      "marker": "data-uxpilot-frame"
+    },
+    {
+      "frame": "PLT-HOME-002",
+      "surface": "apps/platform Activity & Readiness",
+      "marker": "data-uxpilot-frame"
+    },
+    {
+      "frame": "MKT-HOME-001",
+      "surface": "apps/marketing homepage",
+      "marker": "data-uxpilot-frame"
+    },
+    {
+      "frame": "PLT-INT-001",
+      "surface": "apps/platform Integration Manager",
+      "marker": "data-uxpilot-frame",
+      "note": "Header hierarchy and terminology follow the frame; the manager body keeps its existing verified view set and states."
+    },
+    {
+      "frame": "PLT-MCP-001",
+      "surface": "apps/platform MCP Marketplace",
+      "marker": "data-uxpilot-frame",
+      "note": "Frame hierarchy applied: title and registry counts, canonical endpoint card, server table with recorded bindings; no sample data."
+    },
+    {
+      "frame": "PLT-CON-001",
+      "surface": "apps/platform frame application",
+      "marker": "data-uxpilot-frame",
+      "note": "Header, trust rule and catalog hierarchy applied; connector cards keep real provisioned catalog fields with no lifecycle states the catalog does not declare."
+    },
+    {
+      "frame": "PLT-HST-001",
+      "surface": "apps/platform frame application",
+      "marker": "data-uxpilot-frame",
+      "note": "Header hierarchy and section order applied; package IDs, per-host verification and session counts are not read by this view."
+    },
+    {
+      "frame": "PLT-PKG-001",
+      "surface": "apps/platform frame application",
+      "marker": "data-uxpilot-frame",
+      "note": "Header hierarchy applied; asset types and lifecycle states remain those the Gateway and provisioned catalog report."
+    },
+    {
+      "frame": "PLT-HOME-001",
+      "surface": "apps/platform Overview",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame (Overview; workspace health, governed activity, attention); KPI strip, live board and inspector keep their Gateway-backed values and honest states."
+    },
+    {
+      "frame": "PLT-ORG-001",
+      "surface": "apps/platform Organization & Workspaces",
+      "marker": "data-uxpilot-frame",
+      "note": "Title, description and the 'Discovery is not authorization' notice follow the frame; organization and workspace records remain the Tenancy reads."
+    },
+    {
+      "frame": "PLT-CFG-001",
+      "surface": "apps/platform Configuration Manager",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; the configuration board keeps its real drafts, drift and promotion states."
+    },
+    {
+      "frame": "PLT-RTE-001",
+      "surface": "apps/platform Integration Routes & Mapping",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; the routes panel keeps its published bindings and readback states."
+    },
+    {
+      "frame": "PLT-CAP-001",
+      "surface": "apps/platform Capability Fabric & MCP Pool",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; the tenant registry keeps its real servers, bindings and manage actions."
+    },
+    {
+      "frame": "PLT-ACT-001",
+      "surface": "apps/platform Activation Manager",
+      "marker": "data-uxpilot-frame",
+      "note": "Title and description follow the frame; runtime and personal activation keep their evidence timeline and resumable steps."
+    },
+    {
+      "frame": "Dk0IBRDGJODXAPY8qt44",
+      "surface": "apps/platform Governance Policies",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-002",
+      "note": "Title and description follow the frame; the governed reads keep their real rules/versions/decisions."
+    },
+    {
+      "frame": "W6Dh46bGJOqSQGVMg6HI",
+      "surface": "apps/platform Fortress Audit & Traces",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-004",
+      "note": "Title and description follow the frame; the audit chain keeps its retention-locked rows and shows a missing observation as a gap."
+    },
+    {
+      "frame": "9wEBd8oppa51Teh0TYrS",
+      "surface": "apps/platform Developer API keys",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-DEV-002",
+      "note": "Title and description follow the frame; the key panel keeps its real issue/revoke lifecycle and show-once rule."
+    },
+    {
+      "frame": "ZmygBZrNq95l4lMwqJpq",
+      "surface": "apps/platform Developer webhooks",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-DEV-003",
+      "note": "Title and description follow the frame; delivery evidence keeps real attempts and hidden signing secrets."
+    },
+    {
+      "frame": "nox2uj9onDZkrB06PTzN",
+      "surface": "apps/platform Developer request logs and usage",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-DEV-004",
+      "note": "Title and description follow the frame on both routes; request evidence keeps real correlation ids and usage windows."
+    },
+    {
+      "frame": "DAqaoNVKJeb2jtS6IJNy",
+      "surface": "apps/platform Pipelines & Event Backbone",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-CTX-003",
+      "note": "Title and description follow the frame; the pipeline console keeps its real admission, normalization and replay evidence."
+    },
+    {
+      "frame": "zIUAzbcUZoaye3rmzxJe",
+      "surface": "apps/platform Models & Routing",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-AIH-001",
+      "note": "Title and description follow the frame on both routes; admitted models and routes remain the published contract and intelligence reads."
+    },
+    {
+      "frame": "CaZKU7sUeYFzeWongTDt",
+      "surface": "apps/platform API Playground",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-DEV-001",
+      "routePages": ["/developers/playground"],
+      "note": "Allowlisted read checks rendered with saved Gateway receipts."
+    },
+    {
+      "frame": "RcLXBwX5FGNxQCMwGHBR",
+      "surface": "apps/platform Members & One Access",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-ORG-002",
+      "note": "Title and description follow the frame; membership records remain the Tenancy reads."
+    },
+    {
+      "frame": "V7WMlv2SFraXPNoS5LNE",
+      "surface": "apps/platform One Auth & Security",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-ORG-003",
+      "note": "Title and description follow the frame; federation settings remain the recorded configuration."
+    },
+    {
+      "frame": "vfMwif34D00yrODnXNKp",
+      "surface": "apps/platform Billing, Metering & Quotas",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-ORG-004",
+      "note": "Title and description follow the frame on billing, entitlements and quotas; values stay reported usage, never invoices."
+    },
+    {
+      "frame": "bWtvzvelEQjeSN1B8iqU",
+      "surface": "apps/platform Settings & Help",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-ORG-005",
+      "note": "Title and description follow the frame on preferences and support; both remain honest unbound states until the contract is bound."
+    },
+    {
+      "frame": "1Y0IB8YQcwcv2RyCMIfb",
+      "surface": "apps/platform Approvals & Execution Control",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-001",
+      "note": "Frame title and description over the real approval queue; plans stay immutable and readback independent."
+    },
+    {
+      "frame": "s1K05PwTAvxC80uDagIX",
+      "surface": "apps/platform Secrets & Bindings Health",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "OPS-SEC-001",
+      "note": "Frame title and description; metadata-only binding health remains an honest unbound state until the contract is bound."
+    },
+    {
+      "frame": "68NtLTbiiQUaUsGl0BBr",
+      "surface": "apps/platform Incidents & Change Management",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "OPS-INC-001",
+      "note": "Frame title and description; incidents remain an honest unbound state until the contract is bound."
+    },
+    {
+      "frame": "c6V1X8URB1EPQbLaShJA",
+      "surface": "apps/platform Feature Flags & Experiments",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-FLG-001",
+      "note": "Frame title and description; feature flags remain an honest unbound state until the contract is bound."
+    },
+    {
+      "frame": "CL0ulDABfwtG0pudXXEt",
+      "surface": "apps/platform Hermes Executions & Readback",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-GOV-003",
+      "note": "The executions view carries its own frame title and description inside the Activity & Readiness shell; mismatch or pending readback stays unresolved."
+    },
+    {
+      "frame": "AssscIuBNUncuwkWdoBP",
+      "surface": "apps/platform Service Management \u2014 Registry",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-SVC-001",
+      "note": "Frame title and description over the generated service inventory; declared vs observed stays separate and missing reads name their reason."
+    },
+    {
+      "frame": "icycX4Cx3OKPljjKndMd",
+      "surface": "apps/platform Service Management detail",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-SVC-002",
+      "routePages": ["/operations/services"],
+      "note": "Read-only detail for an inventory selection, with declared configuration and provenance. Runtime observations and execution controls remain unbound; this is not full frame parity."
+    },
+    {
+      "frame": "O0rcf6MAaFwKkhzQiQcE",
+      "surface": "apps/platform Platform Analytics",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-ANL-001",
+      "note": "Frame title and description over the real usage board; every metric keeps its window and source."
+    },
+    {
+      "frame": "BosMBqWAWh8vcdQpBuVs",
+      "surface": "apps/platform Tenant Usage & Metering Detail",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-USE-001",
+      "note": "Frame title and description over Billing's recorded usage; totals remain recorded events, not invoices."
+    },
+    {
+      "frame": "PLT-SFS-004",
+      "surface": "apps/platform Canonical Entity Explorer",
+      "marker": "data-uxpilot-frame",
+      "note": "Frame title applied to /context/graph; the entity graph keeps its admitted-record evidence."
+    },
+    {
+      "frame": "PLT-SFS-001",
+      "surface": "apps/platform Spine Fabric Store Overview",
+      "marker": "data-uxpilot-frame",
+      "routePages": ["/context/fabric"],
+      "note": "Scoped context graph evidence; storage telemetry remains separately unbound."
+    },
+    {
+      "frame": "rcZjRqWRQEcWOvWESq6p",
+      "surface": "apps/platform Data Operations",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "OPS-DAT-001",
+      "note": "Frame title and description over the recovery surface; backups, drills and receipts stay an honest unbound state until the contract is bound."
+    }
+  ],
+  "frames": [
+    {
+      "id": "IDN-AUTH-001",
+      "title": "One Auth \u2014 Sign In and Sign Up",
+      "app": "platform",
+      "destinations": ["/login"],
+      "appliedInCode": true
+    },
+    {
+      "id": "IDN-ONB-001",
+      "title": "Workspace Onboarding \u2014 Wizard",
+      "app": "platform",
+      "destinations": ["/onboarding"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-HOME-001",
+      "title": "Platform Overview \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-HOME-002",
+      "title": "Activity & Readiness \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/activity", "/readiness"],
+      "appliedInCode": true
+    },
+    {
+      "id": "PLT-HOME-003",
+      "title": "Platform Console \u2014 Application Overview",
+      "app": "platform",
+      "destinations": ["/"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-ORG-001",
+      "title": "Organization and Workspaces \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/admin/organizations"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-INT-001",
+      "title": "Integration Manager \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/integrate"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-CFG-001",
+      "title": "Configuration Manager \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/configuration"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-RTE-001",
+      "title": "Integration Routes & Mapping \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/configure/routes"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-CAP-001",
+      "title": "Capability Fabric & MCP Pool \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/capabilities/mcp-pool"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-CON-001",
+      "title": "Connector Marketplace \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/integrate/marketplace"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-MCP-001",
+      "title": "MCP Marketplace \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/capabilities/mcp-marketplace"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-PKG-001",
+      "title": "Plugins, Skills & Accelerators \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/capabilities/assets"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-HST-001",
+      "title": "Connected AI Hosts \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/integrate/hosts"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-ACT-001",
+      "title": "Activation Manager \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/integrate/activate"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-001",
+      "title": "Spine Fabric Store \u2014 Store Overview",
+      "app": "platform",
+      "destinations": ["/context/fabric"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-002",
+      "title": "JSONB Store \u2014 Collection Explorer",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-003",
+      "title": "JSONB Store \u2014 Record Inspector",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-004",
+      "title": "Entity Store \u2014 Canonical Entity Explorer",
+      "app": "platform",
+      "destinations": ["/context/graph"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-005",
+      "title": "Relationship Store \u2014 Relationship and Lineage Explorer",
+      "app": "platform",
+      "destinations": ["/context/graph"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-007",
+      "title": "Adaptive Schema Registry \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/configure/schemas"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-008",
+      "title": "Adaptive Schema Registry \u2014 Schema Evolution Review",
+      "app": "platform",
+      "destinations": ["/configure/schemas"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-009",
+      "title": "Projection Store \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-010",
+      "title": "Object Storage \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-011",
+      "title": "Bucket Manager \u2014 Bucket Explorer",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-012",
+      "title": "Bucket Manager \u2014 Object Inspector",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-015",
+      "title": "Vector Indexes \u2014 Registry",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-016",
+      "title": "Semantic Search \u2014 Retrieval Playground",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-022",
+      "title": "Storage Policies \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "PLT-SFS-023",
+      "title": "Usage & Health \u2014 Overview",
+      "app": "platform",
+      "destinations": ["/activity"],
+      "appliedInCode": false
+    },
+    {
+      "id": "Memory Stores",
+      "title": "Memory Stores",
+      "app": "platform",
+      "destinations": ["/memory"],
+      "appliedInCode": false
+    },
+    {
+      "id": "Event Store",
+      "title": "Event Store",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "Data Lineage",
+      "title": "Data Lineage",
+      "app": "platform",
+      "destinations": ["/context/graph"],
+      "appliedInCode": false
+    },
+    {
+      "id": "Data Quality and Reconciliation",
+      "title": "Data Quality and Reconciliation",
+      "app": "platform",
+      "destinations": ["/context/data-quality"],
+      "appliedInCode": false
+    },
+    {
+      "id": "Storage Policies",
+      "title": "Storage Policies",
+      "app": "platform",
+      "destinations": ["/context"],
+      "appliedInCode": false
+    },
+    {
+      "id": "Usage and Health",
+      "title": "Usage and Health",
+      "app": "platform",
+      "destinations": ["/activity"],
+      "appliedInCode": false
+    },
+    {
+      "id": "AI-AGT-001",
+      "title": "Agents \u2014 Registry",
+      "app": "agentic-home",
+      "destinations": ["/agents/registry"],
+      "appliedInCode": false
+    },
+    {
+      "id": "AI-AGT-002",
+      "title": "Agents \u2014 Detail",
+      "app": "agentic-home",
+      "destinations": ["/agents"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-HOME-001",
+      "title": "Product Homepage",
+      "app": "marketing",
+      "destinations": ["/"],
+      "appliedInCode": true
+    },
+    {
+      "id": "MKT-DOM-001",
+      "title": "Domain Solutions \u2014 Executive",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-002",
+      "title": "Domain Solutions \u2014 Account Success",
+      "app": "marketing",
+      "destinations": ["/solutions/account-success"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-003",
+      "title": "Domain Solutions \u2014 Engineering",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-004",
+      "title": "Domain Solutions \u2014 Legal",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-005",
+      "title": "Domain Solutions \u2014 Product",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-006",
+      "title": "Domain Solutions \u2014 Marketing",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-007",
+      "title": "Domain Solutions \u2014 People",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-008",
+      "title": "Domain Solutions \u2014 Finance",
+      "app": "marketing",
+      "destinations": ["/solutions/finance"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-009",
+      "title": "Domain Solutions \u2014 Sales",
+      "app": "marketing",
+      "destinations": ["/solutions/sales"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-010",
+      "title": "Domain Solutions \u2014 RevOps",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-011",
+      "title": "Domain Solutions \u2014 Operations",
+      "app": "marketing",
+      "destinations": ["/solutions/operations"],
+      "appliedInCode": false
+    },
+    {
+      "id": "MKT-DOM-012",
+      "title": "Domain Solutions \u2014 Support",
+      "app": "marketing",
+      "destinations": ["/solutions"],
+      "appliedInCode": false
+    },
+    {
+      "id": "1Y0IB8YQcwcv2RyCMIfb",
+      "title": "PLT-GOV-001 \u2014 Approvals & Execution Plans",
+      "app": "platform",
+      "destinations": ["/govern/approvals"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-001-approvals-and-execution-plans.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "Dk0IBRDGJODXAPY8qt44",
+      "title": "PLT-GOV-002 \u2014 Governance Policies",
+      "app": "platform",
+      "destinations": ["/govern/policies"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-002-governance-policies.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "CL0ulDABfwtG0pudXXEt",
+      "title": "PLT-GOV-003 \u2014 Hermes Executions & Readback",
+      "app": "platform",
+      "destinations": ["/govern/executions"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-003-hermes-executions-readback.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "W6Dh46bGJOqSQGVMg6HI",
+      "title": "PLT-GOV-004 \u2014 Fortress Audit & Traces",
+      "app": "platform",
+      "destinations": ["/govern/audit", "/govern/traces"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-gov-004-fortress-audit-traces.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "CaZKU7sUeYFzeWongTDt",
+      "title": "PLT-DEV-001 \u2014 API Playground",
+      "app": "platform",
+      "destinations": ["/developers/playground"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-001-api-playground.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "9wEBd8oppa51Teh0TYrS",
+      "title": "PLT-DEV-002 \u2014 API Keys & Service Principals",
+      "app": "platform",
+      "destinations": ["/developers/keys"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-002-api-keys-service-principals.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "ZmygBZrNq95l4lMwqJpq",
+      "title": "PLT-DEV-003 \u2014 Webhooks & Deliveries",
+      "app": "platform",
+      "destinations": ["/developers/webhooks"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-003-webhooks-deliveries.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "nox2uj9onDZkrB06PTzN",
+      "title": "PLT-DEV-004 \u2014 Request Logs & Usage",
+      "app": "platform",
+      "destinations": ["/developers/logs", "/developers/usage"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-dev-004-request-logs-usage.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "ZdNcJd8KTbcT7r7naBw0",
+      "title": "PLT-CTX-001 \u2014 Context Bundles & Projections",
+      "app": "platform",
+      "destinations": ["/context/bundles"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-001-context-bundles-projections.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "FUJEPgMcZhbgTMzRPqew",
+      "title": "PLT-CTX-002 \u2014 Files, Documents & Media",
+      "app": "platform",
+      "destinations": ["/context/files"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-002-files-documents-media.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "DAqaoNVKJeb2jtS6IJNy",
+      "title": "PLT-CTX-003 \u2014 Pipelines & Event Backbone",
+      "app": "platform",
+      "destinations": ["/pipelines"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-ctx-003-pipelines-event-backbone.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "zIUAzbcUZoaye3rmzxJe",
+      "title": "PLT-AIH-001 \u2014 Models & Routing",
+      "app": "platform",
+      "destinations": ["/intelligence/models", "/intelligence/routing"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-aih-001-models-routing.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "y8ELpiF9CIJAPe2Uummp",
+      "title": "PLT-AIH-002 \u2014 Playground & Evaluations",
+      "app": "platform",
+      "destinations": ["/agentic/playground"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-aih-002-playground-evaluations.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "9ShP41k3Bq6cweVtQTim",
+      "title": "PLT-AIH-003 \u2014 Prompts & Tools",
+      "app": "platform",
+      "destinations": ["/agentic/prompts"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-aih-003-prompts-tools.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "RcLXBwX5FGNxQCMwGHBR",
+      "title": "PLT-ORG-002 \u2014 Members & One Access",
+      "app": "platform",
+      "destinations": ["/admin/members", "/account"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-002-members-one-access.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "V7WMlv2SFraXPNoS5LNE",
+      "title": "PLT-ORG-003 \u2014 One Auth & Security",
+      "app": "platform",
+      "destinations": ["/admin/security", "/account"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-003-one-auth-security.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "vfMwif34D00yrODnXNKp",
+      "title": "PLT-ORG-004 \u2014 Billing, Metering & Quotas",
+      "app": "platform",
+      "destinations": ["/admin/billing", "/admin/entitlements", "/admin/quotas"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-004-billing-metering-quotas.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "bWtvzvelEQjeSN1B8iqU",
+      "title": "PLT-ORG-005 \u2014 Settings & Help",
+      "app": "platform",
+      "destinations": ["/settings/preferences", "/settings/support"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-org-005-settings-help.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "AssscIuBNUncuwkWdoBP",
+      "title": "PLT-SVC-001 \u2014 Service Management Registry",
+      "app": "platform",
+      "destinations": ["/operations/services"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-svc-001-service-management-registry.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "icycX4Cx3OKPljjKndMd",
+      "title": "PLT-SVC-002 \u2014 Service Management Detail",
+      "app": "platform",
+      "destinations": ["/operations/services"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-svc-002-service-management-detail.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "dFSOPpF7GGjQ55XxuIym",
+      "title": "PLT-APP-001 \u2014 Application Registry",
+      "app": "platform",
+      "destinations": ["/organization/application-registry"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-app-001-application-registry.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "O0rcf6MAaFwKkhzQiQcE",
+      "title": "PLT-ANL-001 \u2014 Platform Analytics",
+      "app": "platform",
+      "destinations": ["/usage"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-anl-001-platform-analytics.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "BosMBqWAWh8vcdQpBuVs",
+      "title": "PLT-USE-001 \u2014 Tenant Usage & Metering Detail",
+      "app": "platform",
+      "destinations": ["/admin/costs", "/admin/quotas"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-use-001-tenant-usage-metering-detail.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "s1K05PwTAvxC80uDagIX",
+      "title": "OPS-SEC-001 \u2014 Secrets & Bindings Health",
+      "app": "platform",
+      "destinations": ["/operations/bindings"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/ops-sec-001-secrets-bindings-health.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "68NtLTbiiQUaUsGl0BBr",
+      "title": "OPS-INC-001 \u2014 Incidents & Change Management",
+      "app": "platform",
+      "destinations": ["/operations/incidents"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/ops-inc-001-incidents-change-management.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "rcZjRqWRQEcWOvWESq6p",
+      "title": "OPS-DAT-001 \u2014 Data Operations",
+      "app": "platform",
+      "destinations": ["/operations/recovery"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/ops-dat-001-data-operations.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "c6V1X8URB1EPQbLaShJA",
+      "title": "PLT-FLG-001 \u2014 Feature Flags & Experiments",
+      "app": "platform",
+      "destinations": ["/settings/feature-flags"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-flg-001-feature-flags-experiments.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "ZlADuCjiwPqk4mI35Mqy",
+      "title": "PLT-EVD-001 \u2014 Compliance & Evidence Centre",
+      "app": "platform",
+      "destinations": ["/govern/evidence"],
+      "appliedInCode": false,
+      "note": "Imported from docs/design/ux-pilot-imports/plt-evd-001-compliance-evidence-centre.html (keepAsIs, zero credits)."
+    }
+  ],
+  "externalFrames": [
+    {
+      "id": "ADM-CT-001",
+      "title": "Control Tower \u2014 Overview",
+      "reason": "apps/admin application frame; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "AI-TWN-001",
+      "title": "Twin Home \u2014 Overview",
+      "reason": "Workspace application (apps/agentic-home / Human Workbench); not modified in this scope."
+    },
+    {
+      "id": "AI-TWN-002",
+      "title": "Twin Home \u2014 Application Overview",
+      "reason": "Workspace application; not modified in this scope."
+    },
+    {
+      "id": "AI-CNV-001",
+      "title": "Conversations \u2014 AI Conversation Workspace",
+      "reason": "Workspace application; not modified in this scope."
+    },
+    {
+      "id": "AI-CNV-002",
+      "title": "Conversations \u2014 Interaction States",
+      "reason": "Workspace application; not modified in this scope."
+    },
+    {
+      "id": "DOC-PAIR-001",
+      "title": "Frontend Beacon Pairing \u2014 Article",
+      "reason": "Docs application frame; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "Copy of WB-WRK-007",
+      "title": "Copy of WB-WRK-007 \u2014 Approval Inbox",
+      "reason": "Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of WB-SHELL-001",
+      "title": "Copy of WB-SHELL-001 \u2014 Shared Workbench Shell",
+      "reason": "Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of WB-TWN-005",
+      "title": "Copy of WB-TWN-005 \u2014 Twin Proposal",
+      "reason": "Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-001",
+      "title": "Copy of CS-001 \u2014 Customer Success Today",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-003",
+      "title": "Copy of CS-003 \u2014 Account Portfolio",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-004",
+      "title": "Copy of CS-004 \u2014 Account360",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of CS-027",
+      "title": "Copy of CS-027 \u2014 Technical Account Overview",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of OPS-001",
+      "title": "Copy of OPS-001 \u2014 Operations Today",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "Copy of OPS-002",
+      "title": "Copy of OPS-002 \u2014 Operations Command Center",
+      "reason": "Domain Human Workbench frame; not modified in this scope."
+    },
+    {
+      "id": "lREwvRXkys3Ajfhiwsp9",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "yHkHkqyaeEAOvYq2HEGk",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "cdT5mNAidwAVMFy80s8O",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "AOH4JuK6DgRWfNhS61i5",
+      "reason": "No routed Console destination yet; planned program surface."
+    },
+    {
+      "id": "UsEI0t0yPd3WarVVVgzk",
+      "reason": "No routed Console destination yet; planned program surface."
+    },
+    {
+      "id": "oQVk0YedS8gXRQSWWUVg",
+      "reason": "Operator Console / internal admin surface; out of the marketing/platform frontend scope."
+    },
+    {
+      "id": "wiXc20N2mo3KY0SpEXi9",
+      "reason": "Agentic Home / workspace application frame; not modified in this scope."
+    },
+    {
+      "id": "KXSCw6EfMKpuFRTnWe1T",
+      "reason": "Agentic Home / workspace application frame; not modified in this scope."
+    }
+  ],
+  "notCopied": [
+    {
+      "id": "Iq98K3G0RRRc16tfrp0B",
+      "reason": "Duplicate of PLT-SFS-007."
+    }
+  ]
+}

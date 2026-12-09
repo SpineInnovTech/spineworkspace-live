@@ -1,7 +1,7 @@
 {
   "name": "@spineworkspace/spine-schema",
+  "private": true,
   "version": "1.0.0",
-  "private": false,
   "description": "Canonical SpineWorkspace Spine v1 schema, workbench definitions, field semantics, and registry.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -25,7 +25,8 @@
     "typecheck": "tsc --noEmit"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "keywords": [
     "spineworkspace",
@@ -41,6 +42,12 @@
   "devDependencies": {
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
-    "vitest": "^1.6.0"
+    "vitest": "^3.2.7"
+  },
+  "homepage": "https://spineworkspace.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://bitbucket.org/iworg/spineworkspace-live.git",
+    "directory": "packages/spine-schema"
   }
 }

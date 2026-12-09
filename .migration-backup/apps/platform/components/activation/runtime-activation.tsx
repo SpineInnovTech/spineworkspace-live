@@ -202,11 +202,13 @@ export function RuntimeActivation({
   workspaceId,
   runId,
   canManage,
+  initialSource = "",
 }: {
   scope: string;
   workspaceId: string;
   runId?: string;
   canManage: boolean;
+  initialSource?: string;
 }) {
   const router = useRouter();
   const runs = useSWR(
@@ -224,7 +226,10 @@ export function RuntimeActivation({
     ([key, path]) => request<{ run: Run }>(key, path),
     { shouldRetryOnError: false }
   );
-  const [sourceRef, setSourceRef] = useState("");
+  const [selection, setSelection] = useState<string>();
+  const requestedSource = selection ?? initialSource;
+  const sourceRef = !sources.error && sources.data?.sources.some((source) => source.id === requestedSource) ? requestedSource : "";
+  const missingInitialSource = Boolean(!sources.error && sources.data && initialSource && selection === undefined && !sourceRef);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
   const inFlight = useRef(false);
@@ -300,6 +305,7 @@ export function RuntimeActivation({
           title="Start an activation run"
           description="Select an authorized, tenant-owned connection in the current workspace."
         >
+          {missingInitialSource ? <p role="status" className="mb-3 text-sm text-muted-foreground">The requested connection is not eligible for activation in this workspace.</p> : null}
           {sources.error ? (
             <Banner variant="warning" title="Connections unavailable">
               {statusMessage(sources.error)}
@@ -320,7 +326,7 @@ export function RuntimeActivation({
                 <ConsoleSelect
                   id="activation-source"
                   value={sourceRef}
-                  onChange={(event) => setSourceRef(event.target.value)}
+                  onChange={(event) => setSelection(event.target.value)}
                   className="mt-0"
                   disabled={pending}
                   required
@@ -404,6 +410,9 @@ export function RuntimeActivation({
           actions={<StatusPill tone={tone(run.status)}>{display(run.status)}</StatusPill>}
         >
           <div className="space-y-4">
+            {run.sourceKind === "connection" ? (
+              <Button asChild variant="link" className="h-auto px-0"><Link href={`/integrate/connections/${encodeURIComponent(run.sourceRef)}`}>Open source connection</Link></Button>
+            ) : null}
             {run.failure ? (
               <Banner variant="warning" title={display(run.failure.code)}>
                 {run.failure.message}

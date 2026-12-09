@@ -1,9 +1,9 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
-import { CATALOG_COUNTS } from "@/lib/catalog/catalog-items";
-
-const { captured } = vi.hoisted(() => ({ captured: { items: 0, noun: "", facetLabel: "" } }));
+import { CATALOG_COUNTS, mcpItems } from "@/lib/catalog/catalog-items";
+import { MCP_GATEWAY_URL } from "@/lib/runtime-url-bindings";
+import { SPINE_NETWORK_RATIFIED_TOOLS } from "@spineworkspace/contracts";
 
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) =>
@@ -11,45 +11,41 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("@/components/console/module-page", () => ({
-  ConsolePage: ({ children }: { children: ReactNode }) => createElement("main", null, children),
+  ConsolePage: ({ title, description, children }: { title?: string; description?: string; children: ReactNode }) =>
+    createElement("main", null, title ? createElement("h1", null, title) : null, description ?? null, children),
 }));
 
 vi.mock("@spineworkspace/design-system/primitives", () => ({
-  Banner: ({ title, children }: { title: string; children: ReactNode }) =>
-    createElement("div", null, title, children),
   Button: ({ children }: { children: ReactNode }) => createElement("span", null, children),
+  Panel: ({ title, description, children }: { title: string; description?: string; children: ReactNode }) =>
+    createElement("section", null, createElement("h2", null, title), description ?? null, children),
   SourceStamp: () => null,
-}));
-
-vi.mock("@/components/catalog/catalog-browser", () => ({
-  CatalogBrowser: ({ items, noun, facetLabel }: { items: unknown[]; noun: string; facetLabel: string }) => {
-    captured.items = items.length;
-    captured.noun = noun;
-    captured.facetLabel = facetLabel;
-    return createElement("div", null, "Catalog read");
-  },
 }));
 
 import McpMarketplacePage from "./page";
 
 beforeEach(() => {
-  captured.items = 0;
-  captured.noun = "";
-  captured.facetLabel = "";
+  vi.clearAllMocks();
 });
 
-it("browses every discoverable server in the provisioned MCP registry", () => {
+it("follows the PLT-MCP-001 frame: counts, canonical endpoint and one row per discoverable server", () => {
   const html = renderToStaticMarkup(createElement(McpMarketplacePage));
-  expect(html).toContain("Catalog read");
-  expect(captured.items).toBe(CATALOG_COUNTS.mcpServers);
-  expect(captured.items).toBeGreaterThan(0);
-  expect(captured.noun).toBe("MCP servers");
-  expect(captured.facetLabel).toBe("Plane");
+  expect(html).toContain('data-uxpilot-frame="PLT-MCP-001"');
+  expect(html).toContain(`${CATALOG_COUNTS.mcpServers} servers available`);
+  expect(html).toContain(`${SPINE_NETWORK_RATIFIED_TOOLS.length} governed tools`);
+  expect(html).toContain("Canonical workspace endpoint");
+  expect(html).toContain(`${MCP_GATEWAY_URL}/mcp`);
+  const servers = mcpItems();
+  expect(servers.length).toBe(CATALOG_COUNTS.mcpServers);
+  for (const server of servers.slice(0, 3)) {
+    expect(html).toContain(server.title);
+  }
 });
 
-it("says the host holds the connection and links to the tenant registry", () => {
+it("keeps the host-consent boundary and links to the tenant registry and host setup evidence", () => {
   const html = renderToStaticMarkup(createElement(McpMarketplacePage));
-  expect(html).toContain("The host holds the connection");
+  expect(html).toContain("listing a server grants nothing");
   expect(html).toContain('href="/capabilities/mcp-pool"');
+  expect(html).toContain('href="/integrate/hosts"');
   expect(html).not.toContain("text-[11px]");
 });

@@ -10,18 +10,37 @@
     }
   },
   "files": [
-    "index.ts",
-    "invalidation.ts",
-    "promotion.ts",
-    "access-tier.ts",
-    "domain-projection.ts",
-    "coverage-readiness.ts"
+    "dist",
+    "README.md"
   ],
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "build": "tsup index.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
+    "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache"
   },
   "devDependencies": {
     "vitest": "3.2.7"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "publishConfig": {
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      }
+    },
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://spineworkspace.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://bitbucket.org/iworg/spineworkspace-live.git",
+    "directory": "packages/projection-contracts"
+  }
 }

@@ -39,16 +39,33 @@ export interface DiscoveredEnvironmentSummary {
   category?: string;
 }
 
+export interface WorkbenchMcpRegistryEntrySummary {
+  version: "mcp-registry-entry.v1";
+  resourceId: string;
+  serverKey: string;
+  serverName: string;
+  releaseVersion: string;
+  trust?: "first_party" | "verified_publisher" | "community" | "unverified";
+  registrationStatus: "published" | "revoked";
+  plane?: "operational" | "cognitive" | "development";
+  declaredCapabilities?: readonly string[];
+  status?: string;
+}
+
 export interface WorkbenchMcpPoolEvidence {
   version: "workbench-mcp-pool-evidence.v1";
+  controlPlane?: "mcp-registry";
   generatedAt: string;
   poolHealthy: boolean;
   services: readonly WorkbenchMcpPoolServiceSummary[];
   capabilities: readonly WorkbenchMcpPoolCapabilitySummary[];
+  registryEntries?: readonly WorkbenchMcpRegistryEntrySummary[];
   spineNetworkMcp?: SpineNetworkMcpConfigSummary;
   ratifiedTools?: readonly RatifiedToolSummary[];
   discoveredEnvironments?: readonly DiscoveredEnvironmentSummary[];
 }
+
+export type WorkbenchMcpRegistryEvidence = WorkbenchMcpPoolEvidence;
 
 export const SPINE_NETWORK_RATIFIED_TOOLS: readonly RatifiedToolSummary[] = [
   // ── 1. Continuity & Context (13 tools) ──

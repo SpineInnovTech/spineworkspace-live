@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { Input, PlatformBadge } from "@spineworkspace/design-system";
 import { SCOPE_LABEL, type CatalogItem, type CatalogRoute, type CatalogScope } from "@/lib/catalog/catalog-items";
+import { HostSetupAction } from "./host-setup-action";
 
 const PAGE = 24;
 
@@ -47,12 +48,14 @@ export function CatalogBrowser({
   facetLabel = "Category",
   placeholder,
   routeFilter = true,
+  hostEndpoint,
 }: {
   items: readonly CatalogItem[];
   noun: string;
   facetLabel?: string;
   placeholder: string;
   routeFilter?: boolean;
+  hostEndpoint?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [facet, setFacet] = useState("all");
@@ -135,7 +138,7 @@ export function CatalogBrowser({
                   </li>
                 ))}
               </ul>
-              {item.action ? (
+              {hostEndpoint !== undefined ? <HostSetupAction id={item.id} title={item.title} endpoint={hostEndpoint} /> : item.action ? (
                 <Link href={item.action.href} className="mt-auto inline-flex h-8 items-center justify-between rounded-sm border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent">
                   {item.action.label}<ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>

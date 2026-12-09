@@ -11,9 +11,12 @@ import {
   CoreTableRow,
   consoleFieldLabelClass,
   Panel,
+  PlatformBadge,
 } from "@spineworkspace/design-system/primitives";
 import {
+  parseDeveloperCheck,
   parseDeveloperConsoleSnapshot,
+  type DeveloperCheck,
   type DeveloperConsoleSnapshot,
   type DeveloperWebhook,
 } from "@spineworkspace/contracts";
@@ -36,7 +39,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
   const [data, setData] = useState<DeveloperConsoleSnapshot | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [result, setResult] = useState<unknown>(null);
+    [result, setResult] = useState<{ check: DeveloperCheck; payload: unknown } | null>(null);
   const [operation, setOperation] = useState("session_actor"),
     [name, setName] = useState(""),
     [url, setUrl] = useState(""),
@@ -98,6 +101,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
   }, [read]);
   async function refresh() {
     setError("");
+    if (panel === "playground") setResult(null);
     try {
       await read();
     } catch (e) {
@@ -130,7 +134,7 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
         signal: AbortSignal.timeout(20_000),
       });
       const value: unknown = await response.json();
-      await read();
+      const snapshot = await read();
       if (!response.ok) {
         const code =
           value && typeof value === "object" && "error" in value ? String(value.error) : "";
@@ -140,7 +144,21 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
         );
       }
       if (active.current && scopeRef.current === scopeKey) {
-        if (path === "checks") setResult(value);
+        if (path === "checks") {
+          const check =
+            value && typeof value === "object" && "check" in value
+              ? parseDeveloperCheck(value.check)
+              : null;
+          const saved = snapshot.requests.find(
+            (receipt) =>
+              receipt.id === check?.id &&
+              receipt.actorId === scope.userId &&
+              receipt.operationId === body.operationId
+          );
+          if (!saved || !value || typeof value !== "object" || !("result" in value))
+            throw new Error("This check could not be confirmed in saved activity.");
+          setResult({ check: saved, payload: value.result });
+        }
         if (path === "webhooks") {
           setName("");
           setUrl("");
@@ -169,6 +187,8 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
   }
   const update = (webhook: DeveloperWebhook, state: DeveloperWebhook["state"]) =>
     mutate(`webhooks/${webhook.id}`, "PATCH", { revision: webhook.revision, state });
+  const selectedOperation =
+    data?.operations.find((item) => item.operationId === operation) ?? data?.operations[0];
   return (
     <div className="space-y-5">
       {error && (
@@ -196,44 +216,97 @@ export function DeveloperConsole({ scope, panel }: { scope: BoardScope; panel: D
       ) : (
         <>
           {panel === "playground" && (
-            <Panel
-              title="Check a Platform API"
-              description="Use your current verified workspace to run an approved read operation."
-            >
-              <form
-                className="space-y-4"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void mutate("checks", "POST", { operationId: operation }, true);
-                }}
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              <Panel
+                title="Live API Playground"
+                description="Choose a published read operation. Arbitrary URLs and write endpoints are not supported."
+                className="min-w-0"
               >
-                <label className="block text-sm leading-6">
-                  Operation
-                  <ConsoleSelect
-                    aria-label="API operation"
-                    value={operation}
-                    onChange={(event) => setOperation(event.target.value)}
-                  >
-                    {data.operations.map((item) => (
-                      <option key={item.operationId} value={item.operationId}>
-                        {item.label} — {item.method} {item.path}
-                      </option>
-                    ))}
-                  </ConsoleSelect>
-                </label>
-                <Button type="submit" disabled={busy || !data.operations.length}>
-                  {busy ? "Checking…" : "Run read check"}
-                </Button>
-              </form>
-              {result !== null && (
-                <pre
-                  aria-label="API check result"
-                  className="mt-4 max-h-96 overflow-auto rounded bg-muted p-3 text-xs"
+                <form
+                  className="flex flex-wrap items-end gap-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!selectedOperation || mutationPending.current) return;
+                    setResult(null);
+                    void mutate("checks", "POST", { operationId: selectedOperation.operationId }, true);
+                  }}
                 >
-                  {JSON.stringify(result, null, 2)}
-                </pre>
-              )}
-            </Panel>
+                  <label className="min-w-0 flex-1 basis-64 text-sm font-medium leading-6">
+                    API operation
+                    <ConsoleSelect
+                      value={selectedOperation?.operationId ?? ""}
+                      disabled={busy || !selectedOperation}
+                      onChange={(event) => {
+                        setOperation(event.target.value);
+                        setResult(null);
+                      }}
+                    >
+                      {!selectedOperation && <option value="">No approved reads available</option>}
+                      {data.operations.map((item) => (
+                        <option key={item.operationId} value={item.operationId}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </ConsoleSelect>
+                  </label>
+                  <Button type="submit" disabled={busy || !selectedOperation}>
+                    {busy ? "Checking…" : "Run read check"}
+                  </Button>
+                </form>
+                {selectedOperation && (
+                  <p className="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-muted px-3 py-2 font-mono text-sm">
+                    <PlatformBadge variant="neutral">{selectedOperation.method}</PlatformBadge>
+                    <code className="break-all">{selectedOperation.path}</code>
+                  </p>
+                )}
+                <div className="mt-5 border-t border-border pt-4">
+                  <h4 className="text-sm font-semibold">Response</h4>
+                  <div role="status" className="mt-2 text-sm leading-6 text-muted-foreground">
+                    {result ? (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <PlatformBadge variant="neutral">
+                          {result.check.statusCode === null ? result.check.state : `HTTP ${result.check.statusCode}`}
+                        </PlatformBadge>
+                        {result.check.durationMs !== null && <span>{result.check.durationMs} ms</span>}
+                        <span className="break-all">Check ID: <code>{result.check.id}</code></span>
+                      </div>
+                    ) : busy ? "Waiting for the Gateway and saved readback…"
+                      : error ? "No confirmed response to display."
+                        : "Run a read check to inspect the response here."}
+                  </div>
+                  {result && (result.payload === null ? (
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">No response body is available for this receipt.</p>
+                  ) : (
+                    <pre
+                      aria-label="API check result"
+                      tabIndex={0}
+                      className="mt-3 max-h-96 overflow-auto rounded-md bg-muted p-3 font-mono text-xs leading-5"
+                    >
+                      {JSON.stringify(result.payload, null, 2)}
+                    </pre>
+                  ))}
+                </div>
+              </Panel>
+              <Panel title="Endpoint contract" className="min-w-0">
+                <dl className="space-y-3 text-sm leading-6">
+                  <div>
+                    <dt className={consoleFieldLabelClass}>Operation ID</dt>
+                    <dd className="break-all font-mono">{selectedOperation?.operationId ?? "Unavailable"}</dd>
+                  </div>
+                  <div>
+                    <dt className={consoleFieldLabelClass}>Access</dt>
+                    <dd>Verified workspace administrator session. No API key is accepted here.</dd>
+                  </div>
+                  <div>
+                    <dt className={consoleFieldLabelClass}>Evidence</dt>
+                    <dd>Gateway check receipt and redacted response body, when available.</dd>
+                  </div>
+                </dl>
+                <p className="mt-4 border-t border-border pt-3 text-sm leading-6 text-muted-foreground">
+                  The target operation is read-only. The Gateway records the check and can notify active event receivers. This does not grant write access to the target API.
+                </p>
+              </Panel>
+            </div>
           )}
           {panel === "usage" && (
             <Panel

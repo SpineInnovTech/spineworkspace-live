@@ -60,6 +60,11 @@
       "types": "./dist/infrastructure/index.d.ts",
       "import": "./dist/infrastructure/index.mjs",
       "require": "./dist/infrastructure/index.js"
+    },
+    "./platform-runtime": {
+      "types": "./dist/platform-runtime/index.d.ts",
+      "import": "./dist/platform-runtime/index.mjs",
+      "require": "./dist/platform-runtime/index.js"
     }
   },
   "scripts": {
@@ -67,22 +72,36 @@
     "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache"
   },
   "dependencies": {
-    "@spineworkspace/context-contracts": "workspace:*",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"
   },
   "devDependencies": {
+    "@spineworkspace/context-contracts": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "eslint": "^10.8.0",
     "tsup": "^8.0.0",
     "typescript": "^5.3.0",
-    "vitest": "^1.0.0"
+    "vitest": "^3.2.7"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://spineworkspace.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://bitbucket.org/iworg/spineworkspace-live.git",
+    "directory": "packages/contracts"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

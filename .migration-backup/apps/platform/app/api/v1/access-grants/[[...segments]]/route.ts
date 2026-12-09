@@ -26,8 +26,7 @@ async function forward(request: Request, route: Route) {
     return reply(request, { error: "route_not_found" }, 404);
   if (request.method !== (operation ? "POST" : "GET"))
     return reply(request, { error: "method_not_allowed" }, 405);
-  if (operation && !isSameOriginMutation(request))
-    return reply(request, { error: "origin_rejected" }, 403);
+  if (operation && !isSameOriginMutation(request)) return reply(request, { error: "origin_rejected" }, 403);
   try {
     const actor = await resolveActor(request);
     if (!actor) return reply(request, { error: "authentication_required" }, 401);

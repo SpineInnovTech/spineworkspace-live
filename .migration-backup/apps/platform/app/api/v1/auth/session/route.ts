@@ -16,6 +16,7 @@ import {
   type ConsoleSessionState,
 } from "@/lib/server/console-session";
 import { tenantChoices, verifyCredential } from "@/lib/server/credential";
+import { allowFixtureProofSessionPost, verifyLocalConsoleFixtureJwt } from "@/lib/server/local-console-fixture";
 import { getConsoleSession, resolveActor } from "@/lib/server/session";
 import { resolvePlatformOwner } from "@/lib/server/viewer";
 
@@ -68,11 +69,14 @@ function validTenant(value: unknown): value is string {
  *                                          sign-in time and absolute end stay
  *
  * The credential is a Neon Auth JWT, verified here against Neon Auth's keys
- * and then by the Gateway, which alone decides membership and role. Only an
- * organization owner or admin receives a Console session.
+ * and then by the Gateway, which alone decides membership and role. Every
+ * verified organization member receives a Console session; only an owner or
+ * admin may change the organization (ADR-2026-12-02-01).
  */
 export async function POST(request: Request) {
-  if (!sameOrigin(request, true)) return json({ error: "origin_rejected" }, 403);
+  if (!sameOrigin(request, true) && !allowFixtureProofSessionPost(request)) {
+    return json({ error: "origin_rejected" }, 403);
+  }
   if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
     return json({ error: "json_required" }, 415);
   }
@@ -98,7 +102,13 @@ export async function POST(request: Request) {
     NEXT_PUBLIC_NEON_AUTH_URL: process.env.NEXT_PUBLIC_NEON_AUTH_URL,
   });
   if (!baseUrl) return json({ error: "sign_in_unconfigured" }, 503);
-  const claims = await verifyNeonAuthJwt(token, baseUrl);
+  const env = {
+    NEON_AUTH_URL: process.env.NEON_AUTH_URL,
+    NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL,
+    NEXT_PUBLIC_NEON_AUTH_URL: process.env.NEXT_PUBLIC_NEON_AUTH_URL,
+  };
+  const claims =
+    (await verifyLocalConsoleFixtureJwt(token, env)) ?? (await verifyNeonAuthJwt(token, baseUrl));
   if (!claims?.sub || typeof claims.exp !== "number") {
     const response = json({ error: "credential_rejected" }, 401);
     return renewal ? ended(response) : response;
@@ -136,7 +146,7 @@ export async function POST(request: Request) {
     const response = json({ error: "credential_rejected" }, 401);
     return renewal ? ended(response) : response;
   }
-  if (verified.profile !== "admin") {
+  if (verified.profile !== "admin" && verified.profile !== "member") {
     const response = json({ error: "console_admin_required", tenantId: verified.tenantId }, 403);
     return renewal ? ended(response) : response;
   }
@@ -162,7 +172,7 @@ export async function POST(request: Request) {
   const platformOwner = resolvePlatformOwner(verified.profile, verified.tenantId);
   const response = json({
     authenticated: true,
-    destination: consoleDestination(typeof body.next === "string" ? body.next : null, platformOwner),
+    destination: consoleDestination(typeof body.next === "string" ? body.next : null),
     platformOwner,
     tenantId: verified.tenantId,
     signedInAt,

@@ -5,6 +5,7 @@ import {
   createMcpApi,
 } from "./governed/ecosystem.js";
 import { createIntegrationsApi } from "./governed/integrations.js";
+import { createRegistryApi } from "./governed/registry.js";
 import { createSessionApi } from "./governed/session.js";
 import { createTwinApi } from "./governed/twin.js";
 import { createWorkApi } from "./governed/work.js";
@@ -27,6 +28,7 @@ import type {
   PendingCapabilityPlansQuery,
   PreparedCapabilityPlan,
 } from "./platform-types.js";
+import type { Marketplace } from "./marketplace-types.js";
 import { createTransport, pathSegment, requireValue, type JsonBody } from "./transport.js";
 
 /**
@@ -72,6 +74,15 @@ export class SpineWorkspace {
   readonly spineNetwork: ReturnType<typeof createSpineNetworkApi>;
   readonly mcp: ReturnType<typeof createMcpApi>;
   readonly continuity: ReturnType<typeof createContinuityApi>;
+  /** Unified MCP Registry discovery and capability-level invocation (`spine.invoke`). */
+  readonly registry: ReturnType<typeof createRegistryApi>;
+  readonly invoke: ReturnType<typeof createRegistryApi>["invoke"];
+
+  /**
+   * The published marketplace: external apps and how each connects, AI hosts, third-party MCP servers, and what
+   * Spine itself offers. Public and read-only; a listing is never a connection.
+   */
+  readonly marketplace: () => Promise<Marketplace>;
 
   /** Read-only, unauthenticated discovery of the public Gateway contract. */
   readonly platform: {
@@ -132,6 +143,10 @@ export class SpineWorkspace {
     this.spineNetwork = createSpineNetworkApi(transport);
     this.mcp = createMcpApi(transport);
     this.continuity = createContinuityApi(transport);
+    this.registry = createRegistryApi(this, transport);
+    this.invoke = this.registry.invoke;
+    this.marketplace = async () =>
+      (await transport.requestPublic<{ marketplace: Marketplace }>("/api/v1/connectors/catalog")).marketplace;
     this.platform = {
       catalogue: () => transport.requestPublic<PlatformCatalogue>("/api/v1/platform"),
       packages: () => transport.requestPublic<PlatformPackagesResponse>("/api/v1/platform/packages"),

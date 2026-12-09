@@ -6,8 +6,9 @@
     "dev": "next dev --webpack -p 3002",
     "build": "next build --webpack",
     "start": "next start -p 3002",
-    "test": "vitest run --config vitest.config.mts && node --experimental-strip-types --loader ./scripts/twin-home-loader.mjs --test ./scripts/verify-twin-home.mjs ./scripts/verify-twin-runtime.cjs",
+    "test": "vitest run --config vitest.config.mts",
     "typecheck": "tsc --noEmit",
+    "build:cf:test": "opennextjs-cloudflare build --env test",
     "build:cf:prod": "opennextjs-cloudflare build --env prod"
   },
   "dependencies": {
@@ -18,31 +19,34 @@
     "@spineworkspace/connectors": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/governance-ui": "workspace:*",
     "@spineworkspace/model-gateway": "workspace:*",
     "@spineworkspace/omni-router": "workspace:*",
     "@spineworkspace/projection-contracts": "workspace:*",
     "@spineworkspace/sdk": "workspace:*",
+    "@spineworkspace/spine-fabric-ui": "workspace:*",
     "@spineworkspace/spine-schema": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^0.487.0",
     "next": "16.4.6",
     "pg": "^8.23.0",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "server-only": "^0.0.1",
     "swr": "^2.3.0",
-    "tailwind-merge": "^3.3.1"
+    "tailwind-merge": "^3.3.1",
+    "@spineworkspace/platform-console": "workspace:*"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "1.20.14",
     "@tailwindcss/postcss": "^4.1.9",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "tailwindcss": "^4.1.9",
     "typescript": "^5.5.0",
+    "@opennextjs/cloudflare": "1.20.14",
     "wrangler": "4.134.0"
   }
 }

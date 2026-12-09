@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
 import { PLATFORM_CONNECTOR_PROVISION } from "@spineworkspace/connectors/registry";
+import { CURATED_CONNECTORS } from "@spineworkspace/connectors/curated-catalog";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { ConsolePage } from "@/components/console/module-page";
 import { AppCatalog } from "@/components/catalog/app-catalog";
@@ -9,6 +10,8 @@ import { CATALOG_COUNTS, hostItems, mcpItems } from "@/lib/catalog/catalog-items
 import { readCollection } from "@/lib/console-collection";
 import { readMarketplace } from "@/lib/server/console/marketplace";
 import { getViewer } from "@/lib/server/viewer";
+import { MCP_GATEWAY_URL } from "@/lib/runtime-url-bindings";
+import { hostMcpEndpoint } from "@/lib/catalog/host-setup";
 
 export const metadata = { title: "Connector Marketplace — SpineWorkspace Platform" };
 
@@ -21,7 +24,7 @@ const TABS = [
 
 const GATEWAY_STATE_COPY: Record<string, string> = {
   denied:
-    "The Gateway refused this read. It returns 401 for an unauthenticated call and for a route it does not serve, so this means either a missing session or a missing contract.",
+    "The Gateway did not authorize this read. No published listings are shown.",
   unbound:
     "The Gateway origin is not bound in this environment, so published listings cannot be read.",
   unavailable: "The Gateway did not answer. The provisioned catalogue above is unaffected.",
@@ -41,9 +44,14 @@ export default async function MarketplacePage({
   if (!viewer) return <SessionRecovery />;
   const query = await searchParams;
   const tab = TABS.find((entry) => entry.id === query.tab)?.id ?? "apps";
-  const provision = new Map(PLATFORM_CONNECTOR_PROVISION.map((entry) => [entry.connectorId, entry]));
+  const provision = new Map(
+    PLATFORM_CONNECTOR_PROVISION.map((entry) => [entry.connectorId, entry])
+  );
   const connectors = getSerializableCatalog().map(({ id, name, category, authType }) => ({
-    id, name, category, authType,
+    id,
+    name,
+    category,
+    authType,
     plane: provision.get(id)?.provisioningPlane,
     subjects: [...(provision.get(id)?.supportedBindingSubjects ?? [])],
   }));
@@ -51,28 +59,58 @@ export default async function MarketplacePage({
   const published = tab === "published" ? await readMarketplace(viewer) : null;
   const parsedPublished =
     published && published.state === "ready"
-      ? readCollection(published.payload, ["listings", "items", "results", "apps"])
+      ? readCollection(published.payload, ["listings", "apps", "items", "results"])
       : null;
 
   return (
     <ConsolePage
       route="/integrate/marketplace"
       title="Connector Marketplace"
-      description={`${connectors.length} Spine connectors, the provisioned app catalog, ${CATALOG_COUNTS.mcpServers} MCP servers and ${CATALOG_COUNTS.hosts} AI hosts. A listing is not a connection.`}
+      description={`${CURATED_CONNECTORS.length} curated apps for every domain first, then ${connectors.length} Spine connectors and the provisioned app catalog; ${CATALOG_COUNTS.mcpServers} MCP servers and ${CATALOG_COUNTS.hosts} AI hosts. A listing is not a connection.`}
     >
-      <div className="flex flex-col gap-5">
-        <nav aria-label="Catalog" className="flex flex-wrap items-center gap-1 border-b border-border pb-3">
+      <div data-uxpilot-frame="PLT-CON-001" className="flex flex-col gap-5">
+        <p className="text-sm leading-6 text-muted-foreground">
+          Catalog visibility never implies execution permission. A listing becomes usable only
+          through the provider's own authorization and the workspace's governed connection.
+        </p>
+        <nav
+          aria-label="Catalog"
+          className="flex flex-wrap items-center gap-1 border-b border-border pb-3"
+        >
           {TABS.map((entry) => (
-            <Link key={entry.id} href={`/integrate/marketplace?tab=${entry.id}`} aria-current={tab === entry.id ? "page" : undefined}
-              className={`rounded-sm px-4 py-2 text-sm font-medium ${tab === entry.id ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-accent"}`}>
+            <Link
+              key={entry.id}
+              href={`/integrate/marketplace?tab=${entry.id}`}
+              aria-current={tab === entry.id ? "page" : undefined}
+              className={`rounded-sm px-4 py-2 text-sm font-medium ${tab === entry.id ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-accent"}`}
+            >
               {entry.label}
             </Link>
           ))}
-          <Link href="/integrate?view=connections" className="ml-auto text-sm font-medium text-link hover:underline">Your connections</Link>
+          <Link
+            href="/integrate?view=connections"
+            className="ml-auto text-sm font-medium text-link hover:underline"
+          >
+            Your connections
+          </Link>
         </nav>
-        {tab === "apps" ? <AppCatalog connectors={connectors} /> : null}
-        {tab === "mcp" ? <CatalogBrowser items={mcpItems()} noun="MCP servers" facetLabel="Plane" placeholder="Search MCP servers, e.g. GitHub, Notion, Stripe" /> : null}
-        {tab === "hosts" ? <CatalogBrowser items={hostItems()} noun="AI hosts" facetLabel="Kind" placeholder="Search hosts, e.g. Claude, ChatGPT, Cursor" routeFilter={false} /> : null}
+        {tab === "apps" ? <AppCatalog connectors={connectors} canConnect={viewer.profile !== "guest"} /> : null}
+        {tab === "mcp" ? (
+          <>
+            <p className="text-sm text-muted-foreground">Catalog entries are not workspace registrations. <Link href="/capabilities/mcp-pool" className="font-medium text-link hover:underline">Open workspace MCP Pool</Link></p>
+            <CatalogBrowser items={mcpItems()} noun="MCP servers" facetLabel="Plane" placeholder="Search MCP servers, e.g. GitHub, Notion, Stripe" />
+          </>
+        ) : null}
+        {tab === "hosts" ? (
+          <CatalogBrowser
+            items={hostItems()}
+            noun="AI hosts"
+            facetLabel="Kind"
+            placeholder="Search hosts, e.g. Claude, ChatGPT, Cursor"
+            routeFilter={false}
+            hostEndpoint={hostMcpEndpoint(MCP_GATEWAY_URL)}
+          />
+        ) : null}
         {tab === "published" && published ? (
           published.state !== "ready" ? (
             <p className="text-sm text-muted-foreground">{GATEWAY_STATE_COPY[published.state]}</p>
@@ -99,15 +137,16 @@ export default async function MarketplacePage({
                 </tbody>
               </table>
               <p className="mt-3 text-xs text-muted-foreground">
-                Read live from <span className="font-mono">/api/v1/marketplace/apps</span>.
+                Read from <span className="font-mono">/api/v1/marketplace/apps</span>.
                 Publication belongs to spine-marketplace; installation, activation and execution
                 belong to the Platform.
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              The Gateway answered without listings
-              {parsedPublished ? ` (payload shape: ${parsedPublished.shape})` : ""}.
+              {parsedPublished && ["array", "listings", "apps", "items", "results"].includes(parsedPublished.shape)
+                ? "The Gateway returned no displayable listings."
+                : "The Gateway response did not contain the expected listings collection."}
             </p>
           )
         ) : null}

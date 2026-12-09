@@ -22,8 +22,7 @@ async function forward(request: Request, route: Route) {
     return reply(request, { error: "route_not_found" }, 404);
   if (request.method !== "GET" && !(mutating && id))
     return reply(request, { error: "method_not_allowed" }, 405);
-  if (mutating && !isSameOriginMutation(request))
-    return reply(request, { error: "origin_rejected" }, 403);
+  if (mutating && !isSameOriginMutation(request)) return reply(request, { error: "origin_rejected" }, 403);
   try {
     const actor = await resolveActor(request);
     if (!actor) return reply(request, { error: "authentication_required" }, 401);
@@ -89,9 +88,7 @@ async function forward(request: Request, route: Route) {
         : reply(request, { error: "domain_roles_invalid_response" }, 503);
     }
     const data = parseDomainRoles(value, expected, id);
-    return data
-      ? reply(request, { scope, data })
-      : reply(request, { error: "domain_roles_invalid_response" }, 503);
+    return data ? reply(request, { scope, data }) : reply(request, { error: "domain_roles_invalid_response" }, 503);
   } catch {
     return reply(request, { error: "domain_roles_unavailable" }, 503);
   }

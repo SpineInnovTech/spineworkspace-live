@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
+import {
+  Banner,
+  Button,
+  Panel,
+  StatusPill,
+} from "@spineworkspace/design-system/primitives";
 
 import { ConsoleFact, consoleRecordClass } from "@/components/console/console-fields";
 import { AsOfStamp, SurfaceSkeleton } from "@/components/board/board-states";
@@ -89,7 +94,9 @@ export function ConnectionDetailRail({
             <ConsoleFact label="Owner" value={connection.ownerId || "Not reported"} mono />
           </div>
           <dl className="mt-4 grid gap-2">
-            {(["connected", "ingestible", "executable", "persistent"] as const).map((name) => {
+            {(
+              ["connected", "ingestible", "executable", "persistent"] as const
+            ).map((name) => {
               const fact = connection.facts[name];
               return (
                 <div key={name} className={consoleRecordClass}>

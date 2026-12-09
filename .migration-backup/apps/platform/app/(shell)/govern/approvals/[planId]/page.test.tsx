@@ -51,6 +51,17 @@ vi.mock("@spineworkspace/design-system/primitives", () => {
       createElement("button", props),
     Textarea: (props: TextareaHTMLAttributes<HTMLTextAreaElement>) =>
       createElement("textarea", props),
+    // The list page renders the shared governance-ui panel, which builds its table from these.
+    ...Object.fromEntries(
+      [
+        ["CoreTable", "table"],
+        ["CoreTableHeader", "thead"],
+        ["CoreTableBody", "tbody"],
+        ["CoreTableRow", "tr"],
+        ["CoreTableHead", "th"],
+        ["CoreTableCell", "td"],
+      ].map(([name, tag]) => [name, ({ children }: { children?: ReactNode }) => createElement(tag, null, children)])
+    ),
   };
 });
 vi.mock("@/components/access/access-data", () => ({
@@ -104,10 +115,17 @@ beforeEach(() => {
 it("renders the saved effects before decision review and waits for fresh decision authority", async () => {
   const html = renderToStaticMarkup(await page());
   expect(readApprovalReview).toHaveBeenCalledWith(viewer, review.planId);
-  expect(html).toContain('data-title="Review and decide"');
+  expect(html).toContain(`data-title="${review.capabilityId}"`);
   expect(html).toContain('data-link-current="yes"');
   expect(html).toContain("Create the reviewed ticket");
   expect(html).toContain(review.planHash);
+  expect(html).toContain("Approval at a glance");
+  expect(html).toContain("Risk tier");
+  expect(html).toContain("Authority chain");
+  expect(html).toContain("Verified human");
+  expect(html.indexOf("Approval at a glance")).toBeLessThan(html.indexOf("Plan summary"));
+  expect(html.indexOf("Plan summary")).toBeLessThan(html.indexOf("Authority chain"));
+  expect(html.indexOf("Authority chain")).toBeLessThan(html.indexOf("Declared effects"));
   expect(html).toContain("Decision and execution");
   expect(html).toContain("Loading current decision authority");
   expect(html).toMatch(/role="status"[^>]*class="text-sm leading-6"|class="text-sm leading-6"[^>]*role="status"/);
@@ -163,6 +181,13 @@ it("links workspace plans to decision review while retaining personal grant rest
   const html = renderToStaticMarkup(await ApprovalsPage());
   expect(html).toContain('href="/govern/approvals/xpl_review"');
   expect(html).toContain("Review restricted to the grant owner");
-  expect(html).toContain("/intelligence/twin?");
+  expect(html).toContain("/workspace/twin?");
   expect(html).not.toContain('href="/govern/approvals/xpl_personal"');
+});
+
+it("tells a member that owners and admins review the queue instead of returning not found", async () => {
+  getViewer.mockResolvedValue({ ...viewer, profile: "member" });
+  const html = renderToStaticMarkup(await ApprovalsPage());
+  expect(html).toContain("Owners and admins review this queue");
+  expect(readApprovalQueue).not.toHaveBeenCalled();
 });

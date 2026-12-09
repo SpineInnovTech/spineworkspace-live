@@ -18,6 +18,19 @@ export default async function ShellLayout({ children }: { children: React.ReactN
     return <SignInGate />;
   }
 
+  // Determine the canonical surface from the viewer's profile and tenant context.
+  let surface: "customer-platform" | "platform-administration" | "internal-control" | "human-workbench" | "twin-workbench" =
+    "customer-platform";
+  // The Control Board left Platform (ADR-2026-11-26-04); a platform owner sees platform administration.
+  if (
+    viewer.platformOwner ||
+    viewer.profile?.toLowerCase().includes("admin") ||
+    viewer.profile?.toLowerCase().includes("platform")
+  )
+    surface = "platform-administration";
+  // Human Workbench surface is determined by role and domain grants;
+  // default to customer-platform for authenticated non-operator users.
+
   const facts: ViewerFacts = {
     userId: viewer.userId,
     tenantId: viewer.tenantId,
@@ -26,6 +39,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
     platformOwner: viewer.platformOwner,
     environment: viewer.environment,
     via: viewer.via,
+    surface,
   };
 
   return (
@@ -34,7 +48,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
       viewer={facts}
       groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, viewer.profile)}
       controlGroup={viewer.platformOwner ? operatorConsoleNavigation(process.env.PLATFORM_CONSOLE_URL) : null}
-      surface="console"
+      surface={surface}
       session={{ authUrl: consoleAuthUrl() }}
     >
       {children}

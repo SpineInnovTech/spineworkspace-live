@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Banner,
   Button,
@@ -21,10 +22,11 @@ import { AsOfStamp, formatStamp, SurfaceSkeleton } from "./board-states";
  * This view renders exactly what that contract reports, including a partial or
  * revoked status, and never upgrades it to "connected".
  */
-export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
+export function ConnectionDetail({ connectionId, scope, canInspectSync, showCapabilityNavigation = false }: {
   connectionId: string;
   scope: string;
   canInspectSync: boolean;
+  showCapabilityNavigation?: boolean;
 }) {
   const { data, error, isLoading, isValidating, mutate } = useConnectionDetail(connectionId, scope);
   const apiError = error as BoardApiError | undefined;
@@ -39,6 +41,19 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
           ? "danger"
           : "neutral";
 
+  // Workspace activation is offered only for a tenant-owned, healthy connection with live consent
+  // (Gateway activation sources). A personal connection can be active and still be ineligible.
+  let activationEligible = false;
+  if (connection && canInspectSync) {
+    const now = Date.now();
+    activationEligible =
+      connection.ownerKind === "tenant" && connection.health === "healthy" &&
+      connection.authorizationStatus === "active" && connection.facts?.connected?.state === "yes" &&
+      connection.grants.some((grant) =>
+        grant.status === "active" && !grant.revokedAt && grant.scopes.length > 0 &&
+        (!grant.expiresAt || Date.parse(grant.expiresAt) > now));
+  }
+
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
@@ -48,6 +63,9 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
         actions={
           <>
             {connection ? <StatusPill tone={tone}>{connection.authorizationStatus}</StatusPill> : null}
+            {activationEligible && connection ? (
+              <Button asChild size="sm" variant="outline"><Link href={`/integrate/activate?connection=${encodeURIComponent(connection.id)}`}>Review activation</Link></Button>
+            ) : null}
             <Button variant="outline" size="sm" disabled={isValidating} onClick={() => void mutate().catch(() => undefined)}>
               Refresh reference
             </Button>
@@ -158,7 +176,16 @@ export function ConnectionDetail({ connectionId, scope, canInspectSync }: {
                 <ul className="space-y-2 text-sm leading-6">
                   {connection.capabilityRoutes.map((route) => (
                     <li key={route.id} className={`${consoleRecordClass} flex flex-wrap justify-between gap-3`}>
-                      <span>{route.capabilityId} <span className="text-muted-foreground">· {route.operation} · {route.riskClass}</span></span>
+                      <span className="min-w-0 break-words">
+                        {showCapabilityNavigation && /^[a-z0-9_.:-]{1,150}$/i.test(route.capabilityId) ? (
+                          <Link href={`/capabilities?capability=${encodeURIComponent(route.capabilityId)}`}
+                            className="rounded text-link underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">
+                            {route.capabilityId}
+                            <span className="sr-only"> — search Capability Manager</span>
+                          </Link>
+                        ) : route.capabilityId}
+                        <span className="text-muted-foreground"> · {route.operation} · {route.riskClass}</span>
+                      </span>
                       <span>{route.enabled ? "Enabled" : "Not enabled"}{route.requiresApproval ? " · approval required" : ""}</span>
                     </li>
                   ))}

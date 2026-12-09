@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_
 vi.mock("@/lib/server/session", () => ({ getGatewaySessionCredential }));
 vi.mock("@/lib/server/viewer", () => ({ getViewer }));
 
-import { getAdministrationViewer, readConsent, readIdentity, readMembers, readMemberships } from "./owner-api";
+import { getAdministrationViewer, readConsent, readIdentity, readInvoices, readMembers, readMemberships, readUsage } from "./owner-api";
 
 const viewer: Viewer = {
   userId: "principal-a",
@@ -81,4 +81,24 @@ it("fails closed without a verified session and never calls the owner", async ()
   getGatewaySessionCredential.mockResolvedValue(null);
   expect(await readMembers(viewer)).toMatchObject({ kind: "denied" });
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+it("reads recorded usage and invoices through the authenticated Gateway billing paths", async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(Response.json({ usage: [{ metric_key: "api_calls", total: 1200, count: 40 }] }))
+    .mockResolvedValueOnce(Response.json({ invoices: [{ id: "inv-a", status: "paid", amount_due: 4900, currency: "inr", created_at: "2026-12-01T00:00:00Z" }] }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await readUsage(viewer)).toMatchObject({ kind: "ok", data: [{ metric: "api_calls", total: 1200, count: 40 }] });
+  expect(await readInvoices(viewer)).toMatchObject({ kind: "ok", data: [{ id: "inv-a", status: "paid", amount: 4900, currency: "inr" }] });
+  expect(fetcher.mock.calls[0][0]).toBe("https://gateway.test/api/v1/billing/usage/tenant-a");
+  expect(fetcher.mock.calls[1][0]).toBe("https://gateway.test/api/v1/billing/invoices/tenant-a?limit=20");
+});
+
+it("rejects malformed usage or invoice payloads instead of showing partial billing state", async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(Response.json({ usage: [{ metric_key: "", total: 1, count: 1 }] }))
+    .mockResolvedValueOnce(Response.json({ invoices: [{ status: "paid" }] }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await readUsage(viewer)).toMatchObject({ kind: "error" });
+  expect(await readInvoices(viewer)).toMatchObject({ kind: "error" });
 });

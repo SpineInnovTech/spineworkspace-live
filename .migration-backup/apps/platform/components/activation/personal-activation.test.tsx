@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { SWRConfig } from "swr";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { PersonalActivation } from "./personal-activation";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import type { PersonalActivation as Activation } from "@spineworkspace/contracts";
 let root: Root,
   container: HTMLDivElement,
@@ -80,7 +81,7 @@ it("shows the personal boundary and retains the exact Work when inspecting a run
   expect(container.textContent).toContain("Canonical persistence is not yet verified");
   expect(
     container.querySelector(
-      `a[href="/intelligence/twin?workId=work-retained&personalActivationId=${id}"]`
+      `a[href="${TWIN_HOME_ROUTE}?workId=work-retained&personalActivationId=${id}"]`
     )
   ).toBeTruthy();
 });
@@ -120,6 +121,6 @@ it("hides previous evidence after failed refresh", async () => {
   fail = true;
   await act(async () => button("Refresh personal runs").click());
   expect(container.textContent).not.toContain("Work work-retained");
-  expect(container.textContent).not.toContain("Resume this Work in Twin");
+  expect(container.textContent).not.toContain("Open Twin in the Workbench");
   expect(container.textContent).toContain("Personal activation unavailable");
 });

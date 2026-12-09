@@ -2,6 +2,10 @@
 export { ApiError } from "./errors.js";
 export { createPlatformClient, SpineWorkspace } from "./platform-client.js";
 export type {
+  RegisteredCapabilityDescriptor,
+  SdkRegistryProfile,
+} from "./governed/registry.js";
+export type {
   AccessTokenProvider,
   RequestContext,
   RequestContextProvider,
@@ -74,3 +78,4 @@ export type {
   WorkProfile,
 } from "./workbench-types.js";
 export type * from "./workspace-types.js";
+export type * from "./marketplace-types.js";

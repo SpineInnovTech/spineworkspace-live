@@ -1,0 +1,986 @@
+{
+  "version": "ux-pilot-screen-index.v1",
+  "source": "docs/design/UX-PILOT-FINAL-PROMPT.md",
+  "note": "The 59-screen program. 'frame' names the approved UX Pilot freeze frame where one exists; 'planned' means the screen has no routed Console destination yet. Prompt-level screens are not frames until an approved frame is generated and applied.",
+  "screens": [
+    {
+      "screen": 1,
+      "name": "Sign In / Sign Up",
+      "shell": "outside",
+      "batch": 1,
+      "destinations": [
+        {
+          "route": "/login",
+          "label": "Console sign-in",
+          "app": "platform"
+        }
+      ],
+      "frame": "IDN-AUTH-001",
+      "scope": null
+    },
+    {
+      "screen": 2,
+      "name": "Workspace Onboarding",
+      "shell": "outside",
+      "batch": 1,
+      "destinations": [
+        {
+          "route": "/onboarding",
+          "label": "Onboarding",
+          "app": "platform"
+        }
+      ],
+      "frame": "IDN-ONB-001",
+      "scope": null
+    },
+    {
+      "screen": 3,
+      "name": "Overview",
+      "shell": "global",
+      "batch": 1,
+      "destinations": [
+        {
+          "route": "/",
+          "label": "Platform overview",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-HOME-001",
+      "scope": null
+    },
+    {
+      "screen": 4,
+      "name": "Activity & Readiness",
+      "shell": "global",
+      "batch": 1,
+      "destinations": [
+        {
+          "route": "/activity",
+          "label": "Activity",
+          "app": "platform"
+        },
+        {
+          "route": "/readiness",
+          "label": "Readiness",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-HOME-002",
+      "scope": null
+    },
+    {
+      "screen": 5,
+      "name": "Connector Marketplace",
+      "shell": "global",
+      "batch": 2,
+      "destinations": [
+        {
+          "route": "/integrate/marketplace",
+          "label": "Connector Marketplace",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-CON-001",
+      "scope": null
+    },
+    {
+      "screen": 6,
+      "name": "MCP Marketplace",
+      "shell": "global",
+      "batch": 2,
+      "destinations": [
+        {
+          "route": "/capabilities/mcp-marketplace",
+          "label": "MCP Marketplace",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-MCP-001",
+      "scope": null
+    },
+    {
+      "screen": 7,
+      "name": "Plugins, Skills & Accelerators",
+      "shell": "global",
+      "batch": 2,
+      "destinations": [
+        {
+          "route": "/capabilities/assets",
+          "label": "Plugins, skills and accelerators",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-PKG-001",
+      "scope": null
+    },
+    {
+      "screen": 8,
+      "name": "Connected AI Hosts",
+      "shell": "global",
+      "batch": 2,
+      "destinations": [
+        {
+          "route": "/integrate/hosts",
+          "label": "Connected AI hosts",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-HST-001",
+      "scope": null
+    },
+    {
+      "screen": 9,
+      "name": "Integration Manager",
+      "shell": "global",
+      "batch": 3,
+      "destinations": [
+        {
+          "route": "/integrate",
+          "label": "Integration Manager",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-INT-001",
+      "scope": null
+    },
+    {
+      "screen": 10,
+      "name": "Activation Manager",
+      "shell": "global",
+      "batch": 3,
+      "destinations": [
+        {
+          "route": "/integrate/activate",
+          "label": "Activation Manager",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-ACT-001",
+      "scope": null
+    },
+    {
+      "screen": 11,
+      "name": "Configuration Manager",
+      "shell": "global",
+      "batch": 3,
+      "destinations": [
+        {
+          "route": "/configuration",
+          "label": "Configuration Manager",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-CFG-001",
+      "scope": null
+    },
+    {
+      "screen": 12,
+      "name": "Integration Routes & Mapping",
+      "shell": "global",
+      "batch": 3,
+      "destinations": [
+        {
+          "route": "/configure/routes",
+          "label": "Routes and mapping",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-RTE-001",
+      "scope": null
+    },
+    {
+      "screen": 13,
+      "name": "Capability Fabric & MCP Pool",
+      "shell": "global",
+      "batch": 3,
+      "destinations": [
+        {
+          "route": "/capabilities/mcp-pool",
+          "label": "MCP pool",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-CAP-001",
+      "scope": null
+    },
+    {
+      "screen": 14,
+      "name": "Living Context & Memory",
+      "shell": "global",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/context",
+          "label": "Living Context & Memory",
+          "app": "platform"
+        },
+        {
+          "route": "/memory",
+          "label": "Memory",
+          "app": "platform"
+        }
+      ],
+      "frame": null,
+      "designGap": "Living Context & Memory needs its own approved reference; the Fabric Store frame belongs to screen 16.",
+      "reviewCandidate": {
+        "designId": "3WdyFiHaJahv2FjW5qTh",
+        "route": "/context"
+      },
+      "scope": null
+    },
+    {
+      "screen": 15,
+      "name": "Memory Planes & Triage",
+      "shell": "global",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/memory",
+          "label": "Memory and promotions",
+          "app": "platform"
+        }
+      ],
+      "frame": "Memory Stores",
+      "scope": null
+    },
+    {
+      "screen": 16,
+      "name": "Book of Records & Spine Fabric",
+      "shell": "global",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/context/fabric",
+          "label": "Spine Fabric",
+          "app": "platform"
+        },
+        {
+          "route": "/context/graph",
+          "label": "Records, relationships & lineage",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-SFS-001",
+      "subviewFrames": ["PLT-SFS-004", "PLT-SFS-005"],
+      "scope": null
+    },
+    {
+      "screen": 17,
+      "name": "Context Bundles & Projections",
+      "shell": "global",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/context/bundles",
+          "label": "Context Bundles & Projections",
+          "app": "platform"
+        }
+      ],
+      "frame": "ZdNcJd8KTbcT7r7naBw0",
+      "scope": null
+    },
+    {
+      "screen": 18,
+      "name": "Files, Documents & Media",
+      "shell": "global",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/context/files",
+          "label": "Files, Documents & Media",
+          "app": "platform"
+        }
+      ],
+      "frame": "FUJEPgMcZhbgTMzRPqew",
+      "scope": null
+    },
+    {
+      "screen": 19,
+      "name": "Continuity & Checkpoints",
+      "shell": "global",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/context/continuity",
+          "label": "Continuity",
+          "app": "platform"
+        }
+      ],
+      "frame": null,
+      "designGap": "Continuity & Checkpoints needs its own approved reference; Relationship & Lineage is a subview of screen 16.",
+      "reviewCandidate": {
+        "designId": "gkyc9ddkNZy6pbQ3sdUT",
+        "route": "/context/continuity"
+      },
+      "scope": null
+    },
+    {
+      "screen": 20,
+      "name": "Pipelines & Event Backbone",
+      "shell": "global",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/pipelines",
+          "label": "Pipelines",
+          "app": "platform"
+        }
+      ],
+      "frame": "DAqaoNVKJeb2jtS6IJNy",
+      "scope": null
+    },
+    {
+      "screen": 21,
+      "name": "Agentic Home",
+      "shell": "agentic",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/workspace/twin",
+          "label": "Twin Home",
+          "app": "workspace"
+        }
+      ],
+      "frame": "AI-TWN-002",
+      "scope": null
+    },
+    {
+      "screen": 22,
+      "name": "Agents & Live Runs",
+      "shell": "agentic",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/agents",
+          "label": "Agent Manager",
+          "app": "platform"
+        },
+        {
+          "route": "/agents/executions",
+          "label": "Agent Executions",
+          "app": "platform"
+        }
+      ],
+      "frame": "AI-AGT-001",
+      "scope": null
+    },
+    {
+      "screen": 23,
+      "name": "Models & Routing",
+      "shell": "agentic",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/intelligence/models",
+          "label": "Models and providers",
+          "app": "platform"
+        },
+        {
+          "route": "/intelligence/routing",
+          "label": "Model router",
+          "app": "platform"
+        }
+      ],
+      "frame": "zIUAzbcUZoaye3rmzxJe",
+      "scope": null
+    },
+    {
+      "screen": 24,
+      "name": "Playground & Evaluations",
+      "shell": "agentic",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/agentic/playground",
+          "label": "Playground & Evaluations",
+          "app": "platform"
+        }
+      ],
+      "frame": "y8ELpiF9CIJAPe2Uummp",
+      "scope": null
+    },
+    {
+      "screen": 25,
+      "name": "Prompts & Tools",
+      "shell": "agentic",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/agentic/prompts",
+          "label": "Prompts & Tools",
+          "app": "platform"
+        }
+      ],
+      "frame": "9ShP41k3Bq6cweVtQTim",
+      "scope": null
+    },
+    {
+      "screen": 26,
+      "name": "Conversations",
+      "shell": "agentic",
+      "batch": 4,
+      "destinations": [
+        {
+          "route": "/workspace/twin",
+          "label": "Twin conversations",
+          "app": "workspace"
+        }
+      ],
+      "frame": "AI-CNV-001",
+      "scope": null
+    },
+    {
+      "screen": 27,
+      "name": "Approvals & Execution Plans",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/govern/approvals",
+          "label": "Approvals",
+          "app": "platform"
+        }
+      ],
+      "frame": "1Y0IB8YQcwcv2RyCMIfb",
+      "scope": null
+    },
+    {
+      "screen": 28,
+      "name": "Governance Policies",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/govern/policies",
+          "label": "Policies",
+          "app": "platform"
+        },
+        {
+          "route": "/configure/policies",
+          "label": "Policies",
+          "app": "platform"
+        }
+      ],
+      "frame": "Dk0IBRDGJODXAPY8qt44",
+      "scope": null
+    },
+    {
+      "screen": 29,
+      "name": "Hermes Executions & Readback",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/govern/executions",
+          "label": "Hermes executions",
+          "app": "platform"
+        }
+      ],
+      "frame": "CL0ulDABfwtG0pudXXEt",
+      "scope": null
+    },
+    {
+      "screen": 30,
+      "name": "Fortress Audit & Traces",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/govern/traces",
+          "label": "Traces",
+          "app": "platform"
+        },
+        {
+          "route": "/govern/audit",
+          "label": "Audit log",
+          "app": "platform"
+        }
+      ],
+      "frame": "W6Dh46bGJOqSQGVMg6HI",
+      "scope": null
+    },
+    {
+      "screen": 31,
+      "name": "Observability & Health",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/agents/runtime",
+          "label": "Runtime health",
+          "app": "platform"
+        },
+        {
+          "route": "/operations/services",
+          "label": "Service manager",
+          "app": "platform"
+        }
+      ],
+      "frame": "Usage and Health",
+      "scope": null
+    },
+    {
+      "screen": 32,
+      "name": "API Playground",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/developers/playground",
+          "label": "API Playground",
+          "app": "platform"
+        }
+      ],
+      "frame": "CaZKU7sUeYFzeWongTDt",
+      "scope": null
+    },
+    {
+      "screen": 33,
+      "name": "API Keys & Service Principals",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/developers/keys",
+          "label": "API keys",
+          "app": "platform"
+        }
+      ],
+      "frame": "9wEBd8oppa51Teh0TYrS",
+      "scope": null
+    },
+    {
+      "screen": 34,
+      "name": "Webhooks & Deliveries",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/developers/webhooks",
+          "label": "Webhooks",
+          "app": "platform"
+        }
+      ],
+      "frame": "ZmygBZrNq95l4lMwqJpq",
+      "scope": null
+    },
+    {
+      "screen": 35,
+      "name": "Request Logs & Usage",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/developers/logs",
+          "label": "Request logs",
+          "app": "platform"
+        },
+        {
+          "route": "/developers/usage",
+          "label": "Usage",
+          "app": "platform"
+        }
+      ],
+      "frame": "nox2uj9onDZkrB06PTzN",
+      "scope": null
+    },
+    {
+      "screen": 36,
+      "name": "Organization & Workspaces",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/admin/organizations",
+          "label": "Organizations",
+          "app": "platform"
+        },
+        {
+          "route": "/admin/workspaces",
+          "label": "Workspaces",
+          "app": "platform"
+        }
+      ],
+      "frame": "PLT-ORG-001",
+      "scope": null
+    },
+    {
+      "screen": 37,
+      "name": "Access Control, One Auth & Billing",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/admin/members",
+          "label": "Members and roles",
+          "app": "platform"
+        },
+        {
+          "route": "/account",
+          "label": "One Access scope",
+          "app": "platform"
+        }
+      ],
+      "frame": "RcLXBwX5FGNxQCMwGHBR",
+      "scope": null
+    },
+    {
+      "screen": 38,
+      "name": "One Auth & Security",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/admin/security",
+          "label": "Security",
+          "app": "platform"
+        },
+        {
+          "route": "/account",
+          "label": "One Access scope",
+          "app": "platform"
+        }
+      ],
+      "frame": "V7WMlv2SFraXPNoS5LNE",
+      "scope": null
+    },
+    {
+      "screen": 39,
+      "name": "Billing, Metering & Quotas",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/admin/billing",
+          "label": "Billing",
+          "app": "platform"
+        },
+        {
+          "route": "/admin/entitlements",
+          "label": "Entitlements",
+          "app": "platform"
+        },
+        {
+          "route": "/admin/quotas",
+          "label": "Quotas",
+          "app": "platform"
+        }
+      ],
+      "frame": "vfMwif34D00yrODnXNKp",
+      "scope": null
+    },
+    {
+      "screen": 40,
+      "name": "Settings & Help",
+      "shell": "global",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/settings/preferences",
+          "label": "Preferences",
+          "app": "platform"
+        },
+        {
+          "route": "/settings/support",
+          "label": "Support",
+          "app": "platform"
+        }
+      ],
+      "frame": "bWtvzvelEQjeSN1B8iqU",
+      "scope": null
+    },
+    {
+      "screen": 41,
+      "name": "Operator Console",
+      "shell": "operator",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/admin",
+          "label": "Operator console (apps/admin)",
+          "app": "operator"
+        }
+      ],
+      "frame": "lREwvRXkys3Ajfhiwsp9",
+      "scope": null
+    },
+    {
+      "screen": 42,
+      "name": "Operator Surface Pages (a\u2013f)",
+      "shell": "operator",
+      "batch": 5,
+      "destinations": [
+        {
+          "route": "/admin",
+          "label": "Operator surfaces (apps/admin)",
+          "app": "operator"
+        }
+      ],
+      "frame": "yHkHkqyaeEAOvYq2HEGk",
+      "scope": null
+    },
+    {
+      "screen": 43,
+      "name": "Service Management \u2014 Registry",
+      "shell": "global",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/operations/services",
+          "label": "Service manager",
+          "app": "platform"
+        }
+      ],
+      "frame": "AssscIuBNUncuwkWdoBP",
+      "scope": null
+    },
+    {
+      "screen": 44,
+      "name": "Service Management \u2014 Detail",
+      "shell": "global",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/operations/services",
+          "label": "Service detail",
+          "app": "platform"
+        }
+      ],
+      "frame": "icycX4Cx3OKPljjKndMd",
+      "scope": null
+    },
+    {
+      "screen": 45,
+      "name": "Deployment & Release Console",
+      "shell": "operator",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/admin",
+          "label": "Deployment and release (apps/admin)",
+          "app": "operator"
+        }
+      ],
+      "frame": "cdT5mNAidwAVMFy80s8O",
+      "scope": null
+    },
+    {
+      "screen": 46,
+      "name": "Application Registry",
+      "shell": "global",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/organization/application-registry",
+          "label": "Application Registry is not routed in the Console yet",
+          "app": "platform"
+        }
+      ],
+      "frame": "dFSOPpF7GGjQ55XxuIym",
+      "scope": "planned: no routed Console destination yet"
+    },
+    {
+      "screen": 47,
+      "name": "Platform Analytics",
+      "shell": "global",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/usage",
+          "label": "Platform analytics is not routed in the Console yet",
+          "app": "platform"
+        }
+      ],
+      "frame": "O0rcf6MAaFwKkhzQiQcE",
+      "scope": "planned: no routed Console destination yet"
+    },
+    {
+      "screen": 48,
+      "name": "Tenant Usage & Metering Detail",
+      "shell": "global",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/admin/costs",
+          "label": "Costs and usage",
+          "app": "platform"
+        },
+        {
+          "route": "/admin/quotas",
+          "label": "Quotas",
+          "app": "platform"
+        }
+      ],
+      "frame": "BosMBqWAWh8vcdQpBuVs",
+      "scope": null
+    },
+    {
+      "screen": 49,
+      "name": "Secrets & Bindings Health",
+      "shell": "operator",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/admin",
+          "label": "Secrets and bindings (apps/admin)",
+          "app": "operator"
+        },
+        {
+          "route": "/operations/bindings",
+          "label": "Resource bindings",
+          "app": "platform"
+        }
+      ],
+      "frame": "s1K05PwTAvxC80uDagIX",
+      "scope": null
+    },
+    {
+      "screen": 50,
+      "name": "Incidents & Change Management",
+      "shell": "operator",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/admin",
+          "label": "Incidents (apps/admin)",
+          "app": "operator"
+        },
+        {
+          "route": "/operations/incidents",
+          "label": "Incidents",
+          "app": "platform"
+        }
+      ],
+      "frame": "68NtLTbiiQUaUsGl0BBr",
+      "scope": null
+    },
+    {
+      "screen": 51,
+      "name": "Data Operations",
+      "shell": "operator",
+      "batch": 6,
+      "destinations": [
+        {
+          "route": "/admin",
+          "label": "Data operations (apps/admin)",
+          "app": "operator"
+        },
+        {
+          "route": "/operations/recovery",
+          "label": "Backup and recovery",
+          "app": "platform"
+        }
+      ],
+      "frame": "rcZjRqWRQEcWOvWESq6p",
+      "scope": null
+    },
+    {
+      "screen": 52,
+      "name": "Unified Inbox",
+      "shell": "global",
+      "batch": 7,
+      "destinations": [],
+      "frame": "AOH4JuK6DgRWfNhS61i5",
+      "scope": "Inbox has no routed Console destination yet"
+    },
+    {
+      "screen": 53,
+      "name": "Global Search Results",
+      "shell": "global",
+      "batch": 7,
+      "destinations": [],
+      "frame": "UsEI0t0yPd3WarVVVgzk",
+      "scope": "Cmd+K search has no routed results page yet"
+    },
+    {
+      "screen": 54,
+      "name": "Feature Flags & Experiments",
+      "shell": "global",
+      "batch": 7,
+      "destinations": [
+        {
+          "route": "/settings/feature-flags",
+          "label": "Feature flags",
+          "app": "platform"
+        }
+      ],
+      "frame": "c6V1X8URB1EPQbLaShJA",
+      "scope": null
+    },
+    {
+      "screen": 55,
+      "name": "Support Access & Impersonation",
+      "shell": "operator",
+      "batch": 7,
+      "destinations": [
+        {
+          "route": "/admin",
+          "label": "Support access (apps/admin)",
+          "app": "operator"
+        }
+      ],
+      "frame": "oQVk0YedS8gXRQSWWUVg",
+      "scope": null
+    },
+    {
+      "screen": 56,
+      "name": "Compliance & Evidence Centre",
+      "shell": "global",
+      "batch": 7,
+      "destinations": [
+        {
+          "route": "/govern/evidence",
+          "label": "Operational evidence",
+          "app": "platform"
+        }
+      ],
+      "frame": "ZlADuCjiwPqk4mI35Mqy",
+      "scope": null
+    },
+    {
+      "screen": 57,
+      "name": "Artifacts & Canvas",
+      "shell": "agentic",
+      "batch": 7,
+      "destinations": [
+        {
+          "route": "/workspace",
+          "label": "Workspace artifacts",
+          "app": "workspace"
+        }
+      ],
+      "frame": "AI-CNV-002",
+      "scope": null
+    },
+    {
+      "screen": 58,
+      "name": "Functions & Pipelines",
+      "shell": "agentic",
+      "batch": 7,
+      "destinations": [
+        {
+          "route": "/workspace",
+          "label": "Workspace functions",
+          "app": "workspace"
+        }
+      ],
+      "frame": "wiXc20N2mo3KY0SpEXi9",
+      "scope": null
+    },
+    {
+      "screen": 59,
+      "name": "Agentic Home Settings",
+      "shell": "agentic",
+      "batch": 7,
+      "destinations": [
+        {
+          "route": "/workspace",
+          "label": "Workspace settings",
+          "app": "workspace"
+        }
+      ],
+      "frame": "KXSCw6EfMKpuFRTnWe1T",
+      "scope": null
+    }
+  ]
+}

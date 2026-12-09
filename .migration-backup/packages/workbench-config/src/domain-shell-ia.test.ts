@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  DOMAIN_WORKBENCH_CONSUMER,
+  PURE_PLATFORM_APPS,
   CANONICAL_DOMAIN_SHELL_IDS,
   DOMAIN_SHELL_SUFFICIENCY_FLOOR,
   DOMAIN_SHELL_WORK_MENUS,
@@ -15,6 +17,20 @@ import {
 } from "./domain-shell-ia";
 
 describe("domain-shell-ia Full-Parity v2", () => {
+  it("keeps Pure Platform in spineworkspace-live and Account Success outside it", () => {
+    expect(PURE_PLATFORM_APPS.map((app) => app.id)).toEqual(["platform", "agentic-home", "admin"]);
+    expect(DOMAIN_WORKBENCH_CONSUMER.repository).toBe("NirmalPrinceJ/account-success");
+    expect(DOMAIN_WORKBENCH_CONSUMER.editable).toBe(false);
+    expect(SHARED_SHELL_NAV.platform).toEqual([
+      "Integrations Manager",
+      "Connector Marketplace",
+      "Activation Hub",
+      "Capability Manager",
+      "Pipelines",
+      "Observability",
+    ]);
+  });
+
   it("covers exactly the 13 canonical launch domains", () => {
     expect(CANONICAL_DOMAIN_SHELL_IDS).toHaveLength(13);
     expect(Object.keys(DOMAIN_SHELL_WORK_MENUS).sort()).toEqual([...CANONICAL_DOMAIN_SHELL_IDS].sort());

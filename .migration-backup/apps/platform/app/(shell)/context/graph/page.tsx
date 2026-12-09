@@ -6,5 +6,15 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
-  return <ConsolePage route="/context/graph" description="Inspect canonical entities, relationships and workspace admission evidence."><EntityGraph /></ConsolePage>;
+  return (
+    <ConsolePage
+      route="/context/graph"
+      title="Canonical Entity Explorer"
+      description="Inspect canonical entities, relationships and workspace admission evidence."
+    >
+      <div data-uxpilot-frame="PLT-SFS-004">
+        <EntityGraph />
+      </div>
+    </ConsolePage>
+  );
 }

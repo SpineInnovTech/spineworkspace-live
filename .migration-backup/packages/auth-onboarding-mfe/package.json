@@ -1,5 +1,6 @@
 {
   "name": "@spineworkspace/auth-onboarding-mfe",
+  "private": true,
   "version": "1.0.0",
   "description": "Reusable microfrontend: Login / Signup / Onboarding — separate invokable surface",
   "type": "module",
@@ -29,15 +30,15 @@
     "lucide-react": "^0.400.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.0",
-    "@types/react-dom": "^18.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "tsup": "^8.3.0",
     "typescript": "^5.7.0",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "peerDependencies": {
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   }
 }

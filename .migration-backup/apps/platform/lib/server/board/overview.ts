@@ -5,7 +5,6 @@ import { BoardStoreUnavailableError } from "./errors";
 import { loadSurface, type SurfaceContext } from "./surfaces";
 import { readApprovalQueue } from "../console/approvals";
 import type { BoardOverview, BoardSummary, BoardSurface, BoardSurfaceState } from "./types";
-import { connectionSummaryValue } from "@/lib/connection-summary";
 
 /**
  * The six Overview summaries.
@@ -19,6 +18,13 @@ import { connectionSummaryValue } from "@/lib/connection-summary";
 function dash(state: BoardSurfaceState): string {
   return state === "ready" || state === "partial" || state === "empty" ? "" : "—";
 }
+
+import {
+  connectionSummaryValue,
+  countConnectionsNeedingAttention,
+} from "@/lib/connection-summary";
+
+export { connectionSummaryValue, countConnectionsNeedingAttention };
 
 async function readinessSummary(ctx: SurfaceContext): Promise<BoardSummary> {
   const asOf = new Date().toISOString();
@@ -194,7 +200,7 @@ export async function buildOverview(ctx: SurfaceContext): Promise<BoardOverview>
         id: "context-freshness",
         label: "Business context",
         surface: "context/quality",
-        drilldown: { href: "/context/quality", label: "Open context quality" },
+        drilldown: { href: "/context", label: "Open business context" },
         value: (surface) => surface.rows.find((row) => row.id === "verdict")?.cells.value ?? "",
         detail: (surface) =>
           surface.rows.find((row) => row.id === "coverage")

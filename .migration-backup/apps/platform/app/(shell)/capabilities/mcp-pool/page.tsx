@@ -11,11 +11,13 @@ export default async function Page() {
   return (
     <ConsolePage
       route="/capabilities/mcp-pool"
-      title="MCP servers"
-      description="Register existing endpoints and inspect the tenant registry."
+      title="Capability Fabric & MCP Pool"
+      description="Manage capabilities and org MCP bindings. Inspect JSON-RPC requests for governed host access."
       binding="bound"
     >
-      <McpServersPanel key={scope} scope={scope} canManage={viewer.profile === "admin"} />
+      <div data-uxpilot-frame="PLT-CAP-001">
+        <McpServersPanel key={scope} scope={scope} canManage={viewer.profile === "admin"} />
+      </div>
     </ConsolePage>
   );
 }

@@ -32,6 +32,8 @@ export const CONTRACT_PATHS = {
   connection: (id: string) => `/api/v1/marketplace/connections/${encodeURIComponent(id)}`,
   /** Host clients: the One Auth consent ledger in Tenants, read through the Gateway. */
   hosts: "/api/v1/access/grants",
+  /** Host setup receipts: recorded by the Gateway when a host completes OAuth consent. */
+  hostEstate: "/api/v1/integrations/host-estate",
   marketplace: "/api/v1/connectors/catalog",
   /** Activation readiness is the latest run's step record; there is no separate readiness endpoint. */
   activationRuns: "/api/v1/activation/runs?limit=1",

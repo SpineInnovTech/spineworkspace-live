@@ -52,11 +52,13 @@ async function render() {
   });
 }
 
-it("uses one console heading for workspace drafts", async () => {
+it("uses the Configuration Manager frame heading for workspace drafts", async () => {
   await render();
   expect([...container.querySelectorAll("h1")].map((node) => node.textContent)).toEqual([
-    "Workspace Drafts",
+    "Configuration Manager",
   ]);
+  const frame = container.querySelector('[data-uxpilot-frame="PLT-CFG-001"]');
+  expect(frame).not.toBeNull();
   const breadcrumb = container.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? "";
   expect(breadcrumb).toContain("Platform");
   expect(breadcrumb).toContain("Configure");

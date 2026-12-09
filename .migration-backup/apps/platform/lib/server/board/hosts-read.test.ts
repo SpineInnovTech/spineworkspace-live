@@ -81,6 +81,74 @@ it("reports an empty ledger as empty, not as unavailable", async () => {
   expect(data.rows ?? []).toEqual([]);
 });
 
+const hostEstate = (hosts: unknown[]) => ({
+  hosts,
+  observed_at: "2026-12-01T00:00:00.000Z",
+});
+
+it("reads host setup receipts separately from consent grants after OAuth consent", async () => {
+  const fetcher = vi.fn().mockImplementation((url: string) => {
+    if (String(url).endsWith("/api/v1/access/grants")) return Promise.resolve(Response.json(evidence([grant])));
+    if (String(url).endsWith("/api/v1/integrations/host-estate")) {
+      return Promise.resolve(Response.json(hostEstate([
+        {
+          id: "claude", kind: "desktop", state: "reported", attestation: "oauth_exchange",
+          report_id: "rep_oauth_1", reported_at: "2026-12-01T10:00:00.000Z",
+          summary: { mcp_servers: 1, capabilities: 3 }, models: [],
+        },
+        { id: "cursor", kind: "ide", state: "not_reported" },
+      ])));
+    }
+    return Promise.reject(new Error(`unexpected fetch ${url}`));
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const { data } = await read();
+  expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+    "https://gateway.fixture/api/v1/access/grants",
+    "https://gateway.fixture/api/v1/integrations/host-estate",
+  ]);
+  expect(data.state).toBe("ready");
+  expect(data.rows?.map((row) => [row.id, row.cells.host, row.cells.evidence, row.cells.status, row.tone])).toEqual([
+    ["grant:grant-1", "claude", "Consent grant", "active", "success"],
+    ["setup:claude", "claude", "OAuth setup receipt", "authorized", "success"],
+  ]);
+  expect(data.facts?.map((fact) => [fact.label, fact.value])).toEqual([
+    ["Authorization", "1 active consent grant"],
+    ["Host setup", "1 host recorded setup"],
+    ["Tools · claude", "1 mcp servers · 3 capabilities (host-reported, reported 2026-12-01T10:00:00.000Z)"],
+  ]);
+});
+
+it("confirms consent from the setup receipt when the consent ledger is empty", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
+    if (String(url).endsWith("/api/v1/access/grants")) return Promise.resolve(Response.json(evidence([])));
+    return Promise.resolve(Response.json(hostEstate([
+      {
+        id: "claude", kind: "desktop", state: "reported", attestation: "oauth_exchange",
+        report_id: "rep_oauth_1", reported_at: "2026-12-01T10:00:00.000Z",
+        summary: { mcp_servers: 1, capabilities: 1 }, models: [{ model_id: "m1" }],
+      },
+    ])));
+  }));
+  const { data } = await read();
+  expect(data.state).toBe("ready");
+  expect(data.rows?.map((row) => [row.cells.host, row.cells.evidence, row.cells.status])).toEqual([
+    ["claude", "OAuth setup receipt", "authorized"],
+  ]);
+  expect(data.facts?.some((fact) => fact.label === "Observed models · claude" && fact.value === "1")).toBe(true);
+});
+
+it("keeps the consent ledger authoritative when the setup receipt cannot be read", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
+    if (String(url).endsWith("/api/v1/access/grants")) return Promise.resolve(Response.json(evidence([grant])));
+    return Promise.resolve(Response.json({ error: "unavailable" }, { status: 503 }));
+  }));
+  const { data } = await read();
+  expect(data.state).toBe("ready");
+  expect(data.rows?.map((row) => row.cells.host)).toEqual(["claude"]);
+  expect(data.facts?.find((fact) => fact.label === "Host setup")?.value).toBe("Host setup receipts could not be read.");
+});
+
 it("refuses evidence for another person, tenant or workspace", async () => {
   for (const scope of [
     { tenantId: "tenant-1", workspaceId: "workspace-1", principalId: "someone-else" },

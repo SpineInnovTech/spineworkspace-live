@@ -1,5 +1,7 @@
 import { FABRIC_SCREENS } from "./fabric-screens";
-import { allCustomerRoutes, CONTROL_NAV_GROUP } from "./navigation-catalog";
+import { FABRIC_MODULES, moduleHref } from "@spineworkspace/spine-fabric-ui";
+import { allCustomerRoutes, PROPOSED_MANAGEMENT_DESTINATIONS } from "./navigation-catalog";
+import { retiredConsoleRedirects } from "./legacy-platform-redirects";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
 
 export type PlatformRouteKind = "page" | "redirect";
@@ -18,52 +20,34 @@ const PAGES: ReadonlyArray<[path: string, area: string]> = [
   ["/workspace", "Work"],
   ["/workbench", "Work"],
   ["/communications", "Work"],
-  ["/onboarding", "Work"],
-  ["/agents", "Ecosystem"],
   ["/network", "Ecosystem"],
   ["/network/mcp", "Runtime"],
   ["/environment", "Runtime"],
-  ["/tenants", "Administration"],
   ["/settings", "Administration"],
   ["/admin", "Control Board"],
-  ["/admin/tenants", "Control Board"],
-  ["/admin/agents", "Control Board"],
-  ["/admin/brain", "Control Board"],
   ["/admin/capabilities", "Control Board"],
-  ["/architecture", "Documentation"],
-  ["/estate", "Operator planning"],
-  ["/estate/capabilities", "Operator planning"],
-  ["/estate/commercial", "Operator planning"],
-  ["/estate/cumulative-plan", "Operator planning"],
-  ["/estate/intelligence", "Operator planning"],
-  ["/estate/pricing", "Operator planning"],
   ["/adaptation", "Console"],
-  ["/audit", "Console"],
   ["/automations", "Console"],
-  ["/billing", "Console"],
   ["/configuration", "Console"],
   ["/configuration/versions/current", "Console"],
   ["/integrate/connections/default", "Console"],
-  ["/context/quality", "Console"],
-  ["/developer", "Console"],
   ["/govern", "Console"],
   ["/govern/approvals/xpl_fixture_review", "Governance"],
   ["/health", "Console"],
   ["/intelligence", "Console"],
-  ["/knowledge", "Console"],
   ["/login", "Console"],
   ["/memory", "Console"],
-  ["/organization", "Console"],
-  ["/overview", "Console"],
   ["/roles", "Console"],
   ["/security", "Console"],
   ["/usage", "Console"],
-  ["/workspaces", "Console"],
+  // Domain work moved to the Workbench; these catch-all pages only redirect there.
+  ["/customer-success", "Workbench relocation"],
+  ["/customer-success/accounts", "Workbench relocation"],
+  ["/technical-operations", "Workbench relocation"],
+  ["/technical-operations/escalations", "Workbench relocation"],
 ];
 
 const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
-  ["/twin", "/intelligence/twin"],
-  ["/command-center", "/control"],
   ["/admin/access", "/account"],
   ["/connections/default", "/integrate/connections/default"],
   ["/approvals", "/govern/approvals"],
@@ -76,11 +60,12 @@ const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/extensions", "/integrate/marketplace"],
   ["/context/mappings", "/configure/mappings"],
   ["/context/sources", "/context"],
+  ["/fabric", "/context/fabric"],
   ["/marketplace", "/integrate/marketplace"],
   ["/governance", "/govern/approvals"],
-  ["/platform", "/overview"],
+  ["/platform", "/"],
   ["/platform/api-keys", "/developers/keys"],
-  ["/tailadmin-architecture", "/architecture"],
+  ["/onboarding", "/"],
 ];
 
 /** Every concrete URL the Platform app serves, with dynamic segments expanded. */
@@ -89,12 +74,22 @@ export function platformRouteManifest(): PlatformRouteEntry[] {
 
   for (const [path, area] of PAGES) entries.push({ path, kind: "page", area });
 
+  for (const destination of Object.values(PROPOSED_MANAGEMENT_DESTINATIONS).flat())
+    entries.push({ path: destination.route, kind: "page", area: "Operations" });
+
   for (const [path, redirectsTo] of REDIRECTS) {
     entries.push({ path, kind: "redirect", redirectsTo, area: "Redirects" });
   }
 
+  for (const [path, redirectsTo] of Object.entries(retiredConsoleRedirects)) {
+    entries.push({ path, kind: "redirect", redirectsTo, area: "Retired duplicates" });
+  }
+
   for (const screen of FABRIC_SCREENS) {
     entries.push({ path: screen.path, kind: "page", area: "Configuration Fabric" });
+  }
+  for (const module of FABRIC_MODULES) {
+    entries.push({ path: moduleHref(module, "/fabric"), kind: "page", area: "Spine Fabric" });
   }
 
   for (const id of PLATFORM_SECTIONS) {
@@ -108,11 +103,6 @@ export function platformRouteManifest(): PlatformRouteEntry[] {
 
   for (const route of allCustomerRoutes()) {
     entries.push({ path: route, kind: "page", area: "Console" });
-  }
-
-  entries.push({ path: CONTROL_NAV_GROUP.route, kind: "page", area: "Control surfaces" });
-  for (const destination of CONTROL_NAV_GROUP.destinations) {
-    entries.push({ path: destination.route, kind: "page", area: "Control surfaces" });
   }
 
   const seen = new Set<string>();

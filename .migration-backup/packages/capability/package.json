@@ -16,7 +16,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
     "typescript": "^5.4.0",
-    "vitest": "^2.1.0",
+    "vitest": "^3.2.7",
     "@spineworkspace/spine-schema": "workspace:*",
     "fast-check": "^4.10.0"
   }

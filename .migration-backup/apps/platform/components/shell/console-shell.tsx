@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Banner, PlatformBadge } from "@spineworkspace/design-system/primitives";
@@ -11,6 +12,7 @@ import { ConsoleSidebar } from "./console-sidebar";
 import { ConsoleHeader } from "./console-header";
 import { TwinRail } from "./twin-rail";
 import { PlatformSessionRenewal } from "./session-renewal";
+import { RuntimeSyncPill } from "./runtime-sync-pill";
 
 /** Serialisable facts resolved on the server. These are not client-editable grants. */
 export interface ViewerFacts {
@@ -21,13 +23,20 @@ export interface ViewerFacts {
   platformOwner: boolean;
   environment: "development" | "production";
   via: "session";
+  /** Canonical navigational surface ownership. */
+  surface:
+    | "customer-platform"
+    | "platform-administration"
+    | "internal-control"
+    | "human-workbench"
+    | "twin-workbench";
 }
 
 export function ConsoleShell({ viewer, groups, controlGroup, surface, session, children }: {
   viewer: ViewerFacts;
   groups: NavGroup[];
   controlGroup: NavGroup | null;
-  surface: "console" | "control";
+  surface: ViewerFacts["surface"];
   session?: { authUrl: string | null };
   children: ReactNode;
 }) {
@@ -65,7 +74,7 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
           {session && <PlatformSessionRenewal authUrl={session.authUrl} />}
           <div className="flex min-h-0 flex-1">
             <main id="console-main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
-            {surface === "console" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
+            {surface !== "internal-control" && twinOpen ? <TwinRail viewer={viewer} onClose={() => setTwinOpen(false)} /> : null}
           </div>
         </div>
       </div>
@@ -78,30 +87,40 @@ export function ConsoleShell({ viewer, groups, controlGroup, surface, session, c
 export function ConsoleContextBar({ groups, controlGroup, surface, environment }: {
   groups: NavGroup[];
   controlGroup: NavGroup | null;
-  surface: "console" | "control";
+  surface: ViewerFacts["surface"];
   environment: ViewerFacts["environment"];
 }) {
   const pathname = usePathname() ?? "/";
-  const pool = surface === "control" && controlGroup ? [controlGroup] : groups;
+  const isControl = surface === "internal-control";
+  const pool = isControl && controlGroup ? [controlGroup] : groups;
   const groupId = activeConsoleGroup(pathname, pool);
   const group = pool.find((entry) => entry.id === groupId) ?? null;
   const page = group?.destinations
     .filter((destination) => matchesConsoleRoute(pathname, destination.route))
     .sort((a, b) => b.route.length - a.route.length)[0] ?? null;
-  const area = surface === "control" ? "Legacy Control Board" : "Platform";
+  const area = isControl ? "Legacy Control Board" : "Platform";
+  const parent = !isControl && group?.destinations.find((destination) => destination.route === group.route);
+  const nested = page && pathname !== page.route;
   const production = environment === "production";
   return (
     <div className="relative z-10 flex min-h-12 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 py-2 shadow-sm backdrop-blur-md">
       <nav aria-label="Current location" className="min-w-0">
-        <ol className="flex min-w-0 items-center gap-2 text-xs">
-          <li className="truncate text-muted-foreground">{group && surface === "console" ? group.label : area}</li>
+        <ol className="flex min-w-0 items-center gap-2 text-sm">
+          <li className="truncate text-muted-foreground">
+            {parent && parent !== page ? <Link href={parent.route} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-ring">{group?.label}</Link> : group && !isControl ? group.label : area}
+          </li>
           {page ? <>
             <li aria-hidden="true"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
-            <li aria-current="page" className="truncate font-semibold">{page.label}</li>
+            <li aria-current={nested ? undefined : "page"} className="truncate font-semibold">{nested ? <Link href={page.route} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-ring">{page.label}</Link> : page.label}</li>
+            {nested ? <>
+              <li aria-hidden="true"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
+              <li aria-current="page" className="truncate">Details</li>
+            </> : null}
           </> : null}
         </ol>
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <RuntimeSyncPill />
         <PlatformBadge variant={production ? "success" : "warning"} className="capitalize">
           <span className={`size-1.5 rounded-full ${production ? "bg-success" : "bg-warning"}`} aria-hidden="true" />
           {environment}

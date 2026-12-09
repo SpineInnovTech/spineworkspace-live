@@ -1,0 +1,32 @@
+{
+  "name": "@spineworkspace/spine-fabric-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Spine Fabric experiences embeddable in other customer applications: entity and relationship panels, record and source evidence, knowledge and memory views.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./store-catalogue": "./src/store-catalogue.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "typescript": "5.8.3"
+  }
+}

@@ -46,10 +46,6 @@ vi.mock("@spineworkspace/design-system/primitives", () => ({
   Banner: ({ title, children }: { title: string; children: ReactNode }) =>
     createElement("aside", null, title, children),
   StatusPill: ({ children }: { children: ReactNode }) => createElement("span", null, children),
-  KPI: ({ label, value }: { label: string; value: string }) =>
-    createElement("div", null, createElement("span", null, label), createElement("strong", null, value)),
-  KPIGrid: ({ children, className }: { children: ReactNode; className?: string }) =>
-    createElement("div", { className }, children),
   Input: (props: InputHTMLAttributes<HTMLInputElement>) => createElement("input", props),
 }));
 vi.mock("./personal-hubspot-company-grants", () => ({
@@ -66,7 +62,6 @@ vi.mock("@/lib/board-client", () => ({
   useBoardSurface: (surface: string) => ({
     data: {
       state: "ready",
-      source: "gateway",
       rows:
         surface === "marketplace"
           ? [
@@ -82,33 +77,8 @@ vi.mock("@/lib/board-client", () => ({
                 },
               },
             ]
-          : surface === "connections"
-            ? connectionRows
-            : [],
+          : [],
     },
-    mutate: vi.fn(),
-  }),
-  useConnectionDetail: () => ({
-    data: {
-      asOf: "2026-11-25T00:00:00.000Z",
-      source: "gateway",
-      connection: {
-        id: "cnn_hubspot",
-        displayName: "HubSpot Workspace",
-        provider: "hubspot",
-        authorizationStatus: "active",
-        health: "healthy",
-        ownerId: "workspace-owner",
-        facts: {
-          connected: { state: "yes" },
-          ingestible: { state: "yes" },
-          executable: { state: "unknown" },
-          persistent: { state: "yes" },
-        },
-      },
-    },
-    isLoading: false,
-    isValidating: false,
     mutate: vi.fn(),
   }),
 }));
@@ -127,7 +97,6 @@ let state: AuthorizationState;
 let providerAuthorized: boolean;
 const existingSource = { reference: "approved-fixture", revision: "r1", portalId: "42", label: "Approved company account" };
 let extraRows: Array<{ id: string; cells: Record<string, string> }> = [];
-let connectionRows: Array<{ id: string; cells: Record<string, string> }> = [];
 let showAdoption: boolean;
 let adoptedSource: typeof existingSource | null;
 let root: Root;
@@ -140,7 +109,6 @@ beforeEach(() => {
   providerAuthorized = false;
   showAdoption = false;
   extraRows = [];
-  connectionRows = [];
   adoptedSource = null;
   requests = [];
   onProviderEvent = undefined;
@@ -223,36 +191,6 @@ it("opens the governed connection list when the overview asks for it", async () 
   expect(heading?.className).not.toContain("font-display");
   expect(heading?.className).not.toContain("text-xl");
   expect(container.querySelector("input")).toBeNull();
-});
-
-it("shows governed connection metrics and opens the selected detail rail", async () => {
-  connectionRows = [
-    {
-      id: "cnn_hubspot",
-      cells: {
-        connection: "HubSpot Workspace",
-        provider: "hubspot",
-        authorization: "active",
-        connected: "yes",
-        ingestible: "yes",
-        executable: "unknown",
-        persistent: "yes",
-      },
-    },
-  ];
-  await render(true, "", "connections");
-
-  expect(container.textContent).toContain("Reported connections (live)");
-  expect(container.textContent).toContain("1 of 1");
-  expect(container.textContent).toContain("Select a row to preview its governed reference.");
-
-  const row = container.querySelector("tbody tr") as HTMLTableRowElement | null;
-  expect(row).not.toBeNull();
-  await act(async () => row!.click());
-
-  expect(container.querySelector("tbody tr")?.getAttribute("aria-selected")).toBe("true");
-  expect(container.textContent).toContain("HubSpot Workspace");
-  expect(container.textContent).toContain("Full connection review");
 });
 
 it("labels the tool catalog with the console eyebrow and the shared field", async () => {

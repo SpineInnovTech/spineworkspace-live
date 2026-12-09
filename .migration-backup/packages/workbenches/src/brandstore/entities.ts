@@ -1,4 +1,4 @@
-import type { EntityDefinition } from "../types.js";
+import type { EntityDefinition } from "../types";
 
 export const brandstoreEntities: EntityDefinition[] = [
   {

@@ -1,6 +1,5 @@
 
 type LogoPrimaryProps = {
-  src?: string;
   className?: string;
   variant?: "default" | "on-dark" | "mono";
   size?: "sm" | "md" | "lg" | "xl" | "2xl";
@@ -55,7 +54,6 @@ export function LogoPrimary({
  * Extracted from the primary logo's icon portion
  */
 export function LogoMark({
-  src = "/logo-primary.svg",
   className = "",
   variant = "default",
   size = "md",
@@ -79,7 +77,7 @@ export function LogoMark({
   return (
     <div className={`${sizeClasses[size]} overflow-hidden ${className}`}>
       <img
-        src={src}
+        src="/logo-primary.svg"
         alt={ariaLabel}
         width={545}
         height={159}

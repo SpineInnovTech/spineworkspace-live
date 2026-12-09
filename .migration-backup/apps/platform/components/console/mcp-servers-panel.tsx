@@ -157,9 +157,6 @@ export function McpServersPanel({ scope, canManage }: { scope: string; canManage
                         ]}
                       />
                     </div>
-                    <Button asChild variant="link" className="mt-3 h-auto px-0">
-                      <Link href="/integrate">Manage the provider connection</Link>
-                    </Button>
                     <p className="mt-3 text-sm leading-6 text-muted-foreground">
                       {server.status === "pending_discovery"
                         ? "Endpoint registered. Workspace discovery and review are tracked in the tool inventory above."

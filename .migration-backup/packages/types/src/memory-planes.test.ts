@@ -189,7 +189,7 @@ describe("Three-Plane Memory Architecture (@spineworkspace/types)", () => {
 
     it("validates a compliant org_memory envelope", () => {
       const envelope = {
-        id: "c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f",
+        id: "c3d4e5f6-a7b8-4c9d-8e1f-2a3b4c5d6e7f",
         tenant_id: "tenant_acme",
         scope: "org_memory",
         owner_id: "tenant_acme",

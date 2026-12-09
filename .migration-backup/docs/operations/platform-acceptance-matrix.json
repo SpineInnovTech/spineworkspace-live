@@ -1,0 +1,4001 @@
+{
+  "version": "platform-acceptance.v1",
+  "generatedFrom": {
+    "catalogue": "apps/platform/lib/navigation-catalog.ts",
+    "pages": "apps/platform/app/(shell)",
+    "applications": [
+      "apps/platform",
+      "apps/marketing"
+    ]
+  },
+  "counts": {
+    "destinations": 118,
+    "bound": 69,
+    "unbound": 49,
+    "contract": 8,
+    "unsupported": 41,
+    "moduleUnboundPages": 41,
+    "moduleUnboundMentions": 42
+  },
+  "reconciliation": {
+    "pagesNotInNavigation": [
+      "/activation",
+      "/adaptation",
+      "/admin/access",
+      "/admin/capabilities",
+      "/admin",
+      "/approvals",
+      "/automations",
+      "/communications",
+      "/configuration/versions/[id]",
+      "/connections/[id]",
+      "/connections",
+      "/connectors",
+      "/context/mappings",
+      "/context/sources",
+      "/customer-success/[[...path]]",
+      "/environment",
+      "/extensions",
+      "/fabric/[module]",
+      "/fabric",
+      "/govern/approvals/[planId]",
+      "/govern",
+      "/governance",
+      "/health",
+      "/hosts",
+      "/integrate/connections/[id]",
+      "/intelligence",
+      "/marketplace",
+      "/members",
+      "/my-work",
+      "/network/mcp",
+      "/network",
+      "/onboarding",
+      "/platform/[section]",
+      "/platform/configuration-fabric/checks",
+      "/platform/configuration-fabric/layers",
+      "/platform/configuration-fabric/lenses",
+      "/platform/configuration-fabric/manifests",
+      "/platform/configuration-fabric/provenance",
+      "/platform/configuration-fabric/variables",
+      "/roles",
+      "/runs",
+      "/security",
+      "/settings",
+      "/technical-operations/[[...path]]",
+      "/usage",
+      "/workbench",
+      "/workspace"
+    ],
+    "unboundWithoutModuleUnboundPage": [
+      {
+        "route": "/agentic/playground",
+        "page": "implemented"
+      },
+      {
+        "route": "/agentic/prompts",
+        "page": "implemented"
+      },
+      {
+        "route": "/context/bundles",
+        "page": "implemented"
+      },
+      {
+        "route": "/context/files",
+        "page": "implemented"
+      },
+      {
+        "route": "/govern/evidence",
+        "page": "implemented"
+      },
+      {
+        "route": "/operations/center",
+        "page": "implemented"
+      },
+      {
+        "route": "/operations/services",
+        "page": "implemented"
+      },
+      {
+        "route": "/organization/application-registry",
+        "page": "implemented"
+      }
+    ],
+    "moduleUnboundMentionFiles": [
+      "apps/platform/app/(shell)/admin/machine-identities/page.tsx",
+      "apps/platform/app/(shell)/admin/teams/page.tsx",
+      "apps/platform/app/(shell)/agents/autotuner/page.tsx",
+      "apps/platform/app/(shell)/agents/schedules/page.tsx",
+      "apps/platform/app/(shell)/agents/twin/page.tsx",
+      "apps/platform/app/(shell)/capabilities/extensions/page.tsx",
+      "apps/platform/app/(shell)/capabilities/releases/page.test.tsx",
+      "apps/platform/app/(shell)/capabilities/releases/page.tsx",
+      "apps/platform/app/(shell)/capabilities/testing/page.tsx",
+      "apps/platform/app/(shell)/capabilities/verification/page.tsx",
+      "apps/platform/app/(shell)/context/inspector/page.tsx",
+      "apps/platform/app/(shell)/context/retrieval-testing/page.tsx",
+      "apps/platform/app/(shell)/developers/docs/page.tsx",
+      "apps/platform/app/(shell)/developers/mcp-pool/page.tsx",
+      "apps/platform/app/(shell)/developers/repositories/page.tsx",
+      "apps/platform/app/(shell)/developers/testing/page.tsx",
+      "apps/platform/app/(shell)/developers/workbench/page.tsx",
+      "apps/platform/app/(shell)/govern/alerts/page.tsx",
+      "apps/platform/app/(shell)/govern/dependencies/page.tsx",
+      "apps/platform/app/(shell)/govern/metrics/page.tsx",
+      "apps/platform/app/(shell)/govern/performance/page.tsx",
+      "apps/platform/app/(shell)/intelligence/fallback/page.tsx",
+      "apps/platform/app/(shell)/operations/bindings/page.tsx",
+      "apps/platform/app/(shell)/operations/deployments/page.tsx",
+      "apps/platform/app/(shell)/operations/environments/page.tsx",
+      "apps/platform/app/(shell)/operations/incidents/page.tsx",
+      "apps/platform/app/(shell)/operations/infrastructure/page.tsx",
+      "apps/platform/app/(shell)/operations/networking/page.tsx",
+      "apps/platform/app/(shell)/operations/pipelines/page.tsx",
+      "apps/platform/app/(shell)/operations/recovery/page.tsx",
+      "apps/platform/app/(shell)/operations/secrets/page.tsx",
+      "apps/platform/app/(shell)/pipelines/automation/page.tsx",
+      "apps/platform/app/(shell)/pipelines/loaders/page.tsx",
+      "apps/platform/app/(shell)/pipelines/normalizers/page.tsx",
+      "apps/platform/app/(shell)/pipelines/scheduler/page.tsx",
+      "apps/platform/app/(shell)/pipelines/tasks/page.tsx",
+      "apps/platform/app/(shell)/pipelines/triggers/page.tsx",
+      "apps/platform/app/(shell)/settings/feature-flags/page.tsx",
+      "apps/platform/app/(shell)/settings/notifications/page.tsx",
+      "apps/platform/app/(shell)/settings/preferences/page.tsx",
+      "apps/platform/app/(shell)/settings/support/page.tsx",
+      "apps/platform/app/(shell)/settings/workspaces/page.tsx"
+    ],
+    "note": "ModuleUnbound mentions include test files; only page.tsx files count as placeholder destinations. Contract-bound destinations may render a real page that states its missing contract instead of ModuleUnbound."
+  },
+  "verification": {
+    "state": "unverified",
+    "note": "Deployment, live data and an external customer tenant were not inspected in this repository session. No destination is marked operational, deployed or verified by route binding alone."
+  },
+  "destinations": [
+    {
+      "route": "/",
+      "label": "Overview",
+      "group": "Home",
+      "module": "shared",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/page.tsx"
+      },
+      "owner": "Gateway · workspace discovery",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/account",
+      "label": "One Access",
+      "group": "Home",
+      "module": "shared",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/account/page.tsx"
+      },
+      "owner": "Gateway",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/activity",
+      "label": "Activity",
+      "group": "Home",
+      "module": "shared",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/activity/page.tsx"
+      },
+      "owner": "Gateway · activity evidence",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/billing",
+      "label": "Billing",
+      "group": "Admin",
+      "module": "organization-admin",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/billing/page.tsx"
+      },
+      "owner": "Billing · entitlements",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/costs",
+      "label": "Cost Management",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/costs/page.tsx"
+      },
+      "owner": "Billing · usage",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/entitlements",
+      "label": "Entitlements",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/entitlements/page.tsx"
+      },
+      "owner": "Billing · entitlements",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/invoices",
+      "label": "Invoices",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/invoices/page.tsx"
+      },
+      "owner": "Billing · invoices",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/machine-identities",
+      "label": "Machine Identities",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "admin.machine-identities — One Auth issues none yet",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/admin/machine-identities/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "admin.machine-identities — One Auth issues none yet"
+    },
+    {
+      "route": "/admin/members",
+      "label": "Members & Roles",
+      "group": "Admin",
+      "module": "organization-admin",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/members/page.tsx"
+      },
+      "owner": "Tenancy · members",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/organizations",
+      "label": "Organizations",
+      "group": "Admin",
+      "module": "organization-admin",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/organizations/page.tsx"
+      },
+      "owner": "Tenancy · identity and workspaces",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/quotas",
+      "label": "Quotas",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/quotas/page.tsx"
+      },
+      "owner": "Billing · entitlements",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/security",
+      "label": "Security",
+      "group": "Admin",
+      "module": "organization-admin",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/security/page.tsx"
+      },
+      "owner": "Tenancy · identity",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/admin/teams",
+      "label": "Teams",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "admin.teams — no team store exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/admin/teams/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "admin.teams — no team store exists"
+    },
+    {
+      "route": "/admin/workspaces",
+      "label": "Workspaces",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/admin/workspaces/page.tsx"
+      },
+      "owner": "Tenancy · workspaces",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/agentic/playground",
+      "label": "Playground & Evaluations",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Scoped evaluation runner and evidence read",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agentic/playground/page.tsx"
+      },
+      "owner": "Intelligence · Twin",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Scoped evaluation runner and evidence read"
+    },
+    {
+      "route": "/agentic/prompts",
+      "label": "Prompts & Tools",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Versioned workspace prompt registry and governed persistence",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agentic/prompts/page.tsx"
+      },
+      "owner": "Local browser draft; saved registry unbound",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "edit and validate local draft"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Versioned workspace prompt registry and governed persistence"
+    },
+    {
+      "route": "/agents",
+      "label": "Agent Manager",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agents/page.tsx"
+      },
+      "owner": "Intelligence · agent registry",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/agents/autotuner",
+      "label": "Adaptive Autotuner",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "agents.autotune — no tuning contract exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/agents/autotuner/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "agents.autotune — no tuning contract exists"
+    },
+    {
+      "route": "/agents/executions",
+      "label": "Agent Executions",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agents/executions/page.tsx"
+      },
+      "owner": "Gateway · governance console",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/agents/registry",
+      "label": "Agent Registry",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agents/registry/page.tsx"
+      },
+      "owner": "Intelligence · agent registry",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/agents/runtime",
+      "label": "Agent Runtime",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/agents/runtime/page.tsx"
+      },
+      "owner": "Intelligence · agent runtime health",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/agents/schedules",
+      "label": "Agent Schedules",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "agents.schedules — no scheduler contract exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/agents/schedules/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "agents.schedules — no scheduler contract exists"
+    },
+    {
+      "route": "/agents/twin",
+      "label": "Twin Management",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "twin.management — Twin lives in Agentic Home",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/agents/twin/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "twin.management — Twin lives in Agentic Home"
+    },
+    {
+      "route": "/capabilities",
+      "label": "Capability Manager",
+      "group": "Capabilities",
+      "module": "shared",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/page.tsx"
+      },
+      "owner": "Gateway",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/assets",
+      "label": "Plugins · Tools · Skills",
+      "group": "Capabilities",
+      "module": "shared",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/assets/page.tsx"
+      },
+      "owner": "Gateway",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/distribution",
+      "label": "Distribution Channels",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/distribution/page.tsx"
+      },
+      "owner": "Public spine-marketplace catalog",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/extensions",
+      "label": "Extension Manager",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "marketplace.extensions — no extension catalogue exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/capabilities/extensions/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "marketplace.extensions — no extension catalogue exists"
+    },
+    {
+      "route": "/capabilities/mcp-clients",
+      "label": "MCP Clients",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/mcp-clients/page.tsx"
+      },
+      "owner": "Gateway · tenant MCP inventory",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/mcp-marketplace",
+      "label": "MCP Marketplace",
+      "group": "Capabilities",
+      "module": "mcp-marketplace",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/mcp-marketplace/page.tsx"
+      },
+      "owner": "Gateway · MCP registry",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/mcp-pool",
+      "label": "MCP Pool",
+      "group": "Capabilities",
+      "module": "mcp-marketplace",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/mcp-pool/page.tsx"
+      },
+      "owner": "Gateway · tenant MCP inventory",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read",
+          "register",
+          "discover",
+          "activate",
+          "pause",
+          "revoke"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/mcp-registry",
+      "label": "MCP Registry",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/mcp-registry/page.tsx"
+      },
+      "owner": "Build · provisioned MCP catalog",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/network",
+      "label": "Spine Network",
+      "group": "Capabilities",
+      "module": "mcp-marketplace",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/capabilities/network/page.tsx"
+      },
+      "owner": "Gateway · MCP registry",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/releases",
+      "label": "Release Manager",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "marketplace.releases — no release record exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/capabilities/releases/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "marketplace.releases — no release record exists"
+    },
+    {
+      "route": "/capabilities/testing",
+      "label": "Capability Testing",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "capability.test — no invocation sandbox contract exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/capabilities/testing/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "capability.test — no invocation sandbox contract exists"
+    },
+    {
+      "route": "/capabilities/verification",
+      "label": "Verification Center",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "marketplace.verification — evidence is not served",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/capabilities/verification/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "marketplace.verification — evidence is not served"
+    },
+    {
+      "route": "/configuration",
+      "label": "Workspace Drafts",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configuration/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/configure",
+      "label": "Configuration Manager",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configure/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/configure/discovery",
+      "label": "Discovery",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configure/discovery/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/configure/mappings",
+      "label": "Mappings",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configure/mappings/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/configure/policies",
+      "label": "Policies",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configure/policies/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/configure/routes",
+      "label": "Routes",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configure/routes/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/configure/schemas",
+      "label": "Schemas",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configure/schemas/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/configure/versions",
+      "label": "Compiled Versions",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/configure/versions/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context",
+      "label": "Living Context & Memory",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/page.tsx"
+      },
+      "owner": "Pipeline · canonical context",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/bundles",
+      "label": "Bundles & Projections",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Scoped context bundle and projection inventories",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/bundles/page.tsx"
+      },
+      "owner": "Pipeline · canonical context",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Scoped context bundle and projection inventories"
+    },
+    {
+      "route": "/context/continuity",
+      "label": "Continuity & Checkpoints",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/continuity/page.tsx"
+      },
+      "owner": "Gateway · continuity",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/data-quality",
+      "label": "Data Quality",
+      "group": "Context",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/data-quality/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/fabric",
+      "label": "Fabric Store Overview",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/fabric/page.tsx"
+      },
+      "owner": "Gateway · scoped context graph",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/files",
+      "label": "Files, Documents & Media",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Authorized object inventory, metadata and access",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/files/page.tsx"
+      },
+      "owner": "Gateway · knowledge search",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "search authorized excerpts"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Authorized object inventory, metadata and access"
+    },
+    {
+      "route": "/context/graph",
+      "label": "Records & Lineage",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/graph/page.tsx"
+      },
+      "owner": "Pipeline · canonical context",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/inspector",
+      "label": "Context Inspector",
+      "group": "Context",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "context.inspect — no authorized composition read exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/context/inspector/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "context.inspect — no authorized composition read exists"
+    },
+    {
+      "route": "/context/knowledge",
+      "label": "Knowledge",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/knowledge/page.tsx"
+      },
+      "owner": "Gateway · knowledge",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/memory-providers",
+      "label": "Memory Providers",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/context/memory-providers/page.tsx"
+      },
+      "owner": "Pipeline · canonical context",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/context/retrieval-testing",
+      "label": "Retrieval Testing",
+      "group": "Context",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "knowledge.retrieve.test — retrieval has no test contract",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/context/retrieval-testing/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "knowledge.retrieve.test — retrieval has no test contract"
+    },
+    {
+      "route": "/control-plane",
+      "label": "Control plane",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/control-plane/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers",
+      "label": "API Reference",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/developers/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers/docs",
+      "label": "Documentation",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "docs.index — no documentation read exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/developers/docs/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "docs.index — no documentation read exists"
+    },
+    {
+      "route": "/developers/keys",
+      "label": "API Keys",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin",
+        "integrator"
+      ],
+      "adminOnly": true,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/developers/keys/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers/logs",
+      "label": "Request Logs",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/developers/logs/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers/mcp-pool",
+      "label": "Developer MCP Pool",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "dev.mcp.pool — pool binding exists, no runner behind it",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/developers/mcp-pool/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "dev.mcp.pool — pool binding exists, no runner behind it"
+    },
+    {
+      "route": "/developers/playground",
+      "label": "API Playground",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/developers/playground/page.tsx"
+      },
+      "owner": "Gateway · developer checks",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "run allowlisted read check",
+          "read saved receipt"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers/repositories",
+      "label": "Repository Manager",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "dev.repos — Bitbucket is not reached from the Console",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/developers/repositories/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "dev.repos — Bitbucket is not reached from the Console"
+    },
+    {
+      "route": "/developers/sdk",
+      "label": "SDK Manager",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/developers/sdk/page.tsx"
+      },
+      "owner": "Public npm registry",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers/testing",
+      "label": "Testing Center",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "dev.tests — no test-result read exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/developers/testing/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "dev.tests — no test-result read exists"
+    },
+    {
+      "route": "/developers/usage",
+      "label": "Usage",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/developers/usage/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers/webhooks",
+      "label": "Webhooks",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/developers/webhooks/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/developers/workbench",
+      "label": "Developer Workbench",
+      "group": "Developers",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "dev.workbench — Dev MCP has no runner or ingress",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/developers/workbench/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "dev.workbench — Dev MCP has no runner or ingress"
+    },
+    {
+      "route": "/govern/alerts",
+      "label": "Alerts",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "observability.alerts — no alert store exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/govern/alerts/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "observability.alerts — no alert store exists"
+    },
+    {
+      "route": "/govern/approvals",
+      "label": "Approvals",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/approvals/page.tsx"
+      },
+      "owner": "Gateway · governance console",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/govern/audit",
+      "label": "Audit",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/audit/page.tsx"
+      },
+      "owner": "Gateway · governance console",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/govern/dependencies",
+      "label": "Dependency Health",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "observability.dependencies — dependency graph is not served",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/govern/dependencies/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "observability.dependencies — dependency graph is not served"
+    },
+    {
+      "route": "/govern/evidence",
+      "label": "Compliance & Evidence Centre",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "Scoped compliance index, retention and evidence export",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/evidence/page.tsx"
+      },
+      "owner": "Gateway · Governance executions",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read bounded execution receipts"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Scoped compliance index, retention and evidence export"
+    },
+    {
+      "route": "/govern/executions",
+      "label": "Hermes Execution",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/executions/page.tsx"
+      },
+      "owner": "Gateway · governance console",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/govern/metrics",
+      "label": "Metrics",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "observability.metrics — no telemetry query exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/govern/metrics/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "observability.metrics — no telemetry query exists"
+    },
+    {
+      "route": "/govern/observability",
+      "label": "Observability",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/observability/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/govern/performance",
+      "label": "Performance",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "observability.performance — no latency read exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/govern/performance/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "observability.performance — no latency read exists"
+    },
+    {
+      "route": "/govern/policies",
+      "label": "Policies",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/policies/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/govern/traces",
+      "label": "Traces",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/govern/traces/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/integrate",
+      "label": "Integration Manager",
+      "group": "Integrate",
+      "module": "integration-manager",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/integrate/page.tsx"
+      },
+      "owner": "Gateway · connector marketplace",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/integrate/activate",
+      "label": "Activation Hub",
+      "group": "Integrate",
+      "module": "integration-manager",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/integrate/activate/page.tsx"
+      },
+      "owner": "Gateway · connector marketplace",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/integrate/connection-health",
+      "label": "Connection Health",
+      "group": "Integrate",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/integrate/connection-health/page.tsx"
+      },
+      "owner": "Gateway · marketplace connections",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/integrate/hosts",
+      "label": "Connected Hosts",
+      "group": "Integrate",
+      "module": "integration-manager",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/integrate/hosts/page.tsx"
+      },
+      "owner": "Tenancy · consent ledger + Gateway host setup receipts",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/integrate/inventory",
+      "label": "Integration inventory",
+      "group": "Integrate",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/integrate/inventory/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/integrate/marketplace",
+      "label": "Connector Marketplace",
+      "group": "Integrate",
+      "module": "connector-marketplace",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/integrate/marketplace/page.tsx"
+      },
+      "owner": "Gateway · connector marketplace",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/intelligence/domains",
+      "label": "Domain Intelligence",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/intelligence/domains/page.tsx"
+      },
+      "owner": "Intelligence · Twin",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/intelligence/fallback",
+      "label": "Fallback Policies",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "models.fallback.policy — routing contract does not expose policies",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/intelligence/fallback/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "models.fallback.policy — routing contract does not expose policies"
+    },
+    {
+      "route": "/intelligence/models",
+      "label": "Models & Providers",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/intelligence/models/page.tsx"
+      },
+      "owner": "Intelligence · Twin",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/intelligence/routing",
+      "label": "Model Router",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/intelligence/routing/page.tsx"
+      },
+      "owner": "Intelligence · Twin",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/memory",
+      "label": "Published Memory",
+      "group": "Context",
+      "module": "memory-business-context",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/memory/page.tsx"
+      },
+      "owner": "Gateway · memory",
+      "operations": {
+        "status": "declared",
+        "items": [
+          "read"
+        ],
+        "source": "route implementation"
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/operations/bindings",
+      "label": "Resource Bindings",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.bindings — Worker settings are not read",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/bindings/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.bindings — Worker settings are not read"
+    },
+    {
+      "route": "/operations/center",
+      "label": "Operations Center",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "contract",
+      "contract": "GET /api/v1/operations/services — runtime state, logs and metrics",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/operations/center/page.tsx"
+      },
+      "owner": "Operations · committed service inventory",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "GET /api/v1/operations/services — runtime state, logs and metrics"
+    },
+    {
+      "route": "/operations/deployments",
+      "label": "Deployment Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.deployments — Bitbucket Pipelines is not read",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/deployments/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.deployments — Bitbucket Pipelines is not read"
+    },
+    {
+      "route": "/operations/environments",
+      "label": "Environment Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.environments — environments are deploy config only",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/environments/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.environments — environments are deploy config only"
+    },
+    {
+      "route": "/operations/incidents",
+      "label": "Incidents",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.incidents — no incident store exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/incidents/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.incidents — no incident store exists"
+    },
+    {
+      "route": "/operations/infrastructure",
+      "label": "Infrastructure Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.infrastructure — no infrastructure read exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/infrastructure/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.infrastructure — no infrastructure read exists"
+    },
+    {
+      "route": "/operations/networking",
+      "label": "Networking",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.networking — no DNS or route read exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/networking/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.networking — no DNS or route read exists"
+    },
+    {
+      "route": "/operations/pipelines",
+      "label": "Bitbucket Pipelines",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.pipelines — no pipeline API client exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/pipelines/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.pipelines — no pipeline API client exists"
+    },
+    {
+      "route": "/operations/recovery",
+      "label": "Backup & Recovery",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.recovery — no backup contract exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/recovery/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.recovery — no backup contract exists"
+    },
+    {
+      "route": "/operations/secrets",
+      "label": "Secrets Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "operations.secrets — Infisical is read out-of-band, names only",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/operations/secrets/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.secrets — Infisical is read out-of-band, names only"
+    },
+    {
+      "route": "/operations/services",
+      "label": "Service Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "contract",
+      "contract": "operations.service.inventory — GET /api/v1/operations/services",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/operations/services/page.tsx"
+      },
+      "owner": "Operations · committed service inventory",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "operations.service.inventory — GET /api/v1/operations/services"
+    },
+    {
+      "route": "/organization/application-registry",
+      "label": "Application Registry",
+      "group": "Admin",
+      "module": "organization-admin",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": true,
+      "binding": "contract",
+      "contract": "Organization client registry and entitlement-scoped switcher preview",
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/organization/application-registry/page.tsx"
+      },
+      "owner": "Tenancy · identity",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "Organization client registry and entitlement-scoped switcher preview"
+    },
+    {
+      "route": "/pipelines",
+      "label": "Pipelines",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/pipelines/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/pipelines/automation",
+      "label": "Automation Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "automation.rules — no automation store exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/pipelines/automation/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "automation.rules — no automation store exists"
+    },
+    {
+      "route": "/pipelines/loaders",
+      "label": "Loader Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "pipeline.loaders — loaders are bundled into the Pipeline Worker",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/pipelines/loaders/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "pipeline.loaders — loaders are bundled into the Pipeline Worker"
+    },
+    {
+      "route": "/pipelines/normalizers",
+      "label": "Normalizer Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "pipeline.normalizers — normalizers are bundled into the Pipeline Worker",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/pipelines/normalizers/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "pipeline.normalizers — normalizers are bundled into the Pipeline Worker"
+    },
+    {
+      "route": "/pipelines/reconciliation",
+      "label": "Reconciliation",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/pipelines/reconciliation/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/pipelines/runs",
+      "label": "Runs",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/pipelines/runs/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/pipelines/scheduler",
+      "label": "Job Scheduler",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "pipeline.scheduler — no scheduler contract exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/pipelines/scheduler/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "pipeline.scheduler — no scheduler contract exists"
+    },
+    {
+      "route": "/pipelines/tasks",
+      "label": "Task Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "pipeline.tasks — no task projection exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/pipelines/tasks/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "pipeline.tasks — no task projection exists"
+    },
+    {
+      "route": "/pipelines/triggers",
+      "label": "Trigger Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "pipeline.triggers — triggers are not readable",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/pipelines/triggers/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "pipeline.triggers — triggers are not readable"
+    },
+    {
+      "route": "/pipelines/workflows",
+      "label": "Workflows",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/pipelines/workflows/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/platform/configuration-fabric",
+      "label": "Configuration Fabric",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "surface": "customer-platform",
+      "roles": [
+        "admin",
+        "operator",
+        "integrator"
+      ],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/platform/configuration-fabric/page.tsx"
+      },
+      "owner": "Gateway · configuration",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/readiness",
+      "label": "Readiness",
+      "group": "Home",
+      "module": "shared",
+      "surface": "customer-platform",
+      "roles": [],
+      "adminOnly": false,
+      "binding": "bound",
+      "contract": null,
+      "page": {
+        "kind": "implemented",
+        "file": "apps/platform/app/(shell)/readiness/page.tsx"
+      },
+      "owner": "Gateway · workspace discovery",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": true,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": null
+    },
+    {
+      "route": "/settings/feature-flags",
+      "label": "Feature Flags",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "settings.flags — no flag service exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/settings/feature-flags/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "settings.flags — no flag service exists"
+    },
+    {
+      "route": "/settings/notifications",
+      "label": "Notifications",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "settings.notifications — no notification channel exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/settings/notifications/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "settings.notifications — no notification channel exists"
+    },
+    {
+      "route": "/settings/preferences",
+      "label": "Preferences",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "settings.preferences — no preference store exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/settings/preferences/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "settings.preferences — no preference store exists"
+    },
+    {
+      "route": "/settings/support",
+      "label": "Support",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "support.request — no support contract exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/settings/support/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "support.request — no support contract exists"
+    },
+    {
+      "route": "/settings/workspaces",
+      "label": "Workspace Settings",
+      "group": "Admin",
+      "module": "governance-operations",
+      "surface": "platform-administration",
+      "roles": [
+        "admin"
+      ],
+      "adminOnly": false,
+      "binding": "unsupported",
+      "contract": "settings.workspaces — no workspace settings API exists",
+      "page": {
+        "kind": "module_unbound",
+        "file": "apps/platform/app/(shell)/settings/workspaces/page.tsx"
+      },
+      "owner": "Gateway · governance",
+      "operations": {
+        "status": "unclassified",
+        "items": [],
+        "source": null
+      },
+      "readiness": {
+        "implemented": true,
+        "contractBound": false,
+        "liveData": false,
+        "operational": false,
+        "deployed": false,
+        "verified": false
+      },
+      "blocking": "settings.workspaces — no workspace settings API exists"
+    }
+  ]
+}

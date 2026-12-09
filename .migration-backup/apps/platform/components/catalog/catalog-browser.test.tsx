@@ -70,3 +70,23 @@ it("filters by search, category and how it connects", () => {
   type("zzz");
   expect(container.textContent).toContain("No apps match these filters.");
 });
+
+it("opens the selected host in place, shows the right config, and never connects automatically", () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const before = window.location.href;
+  act(() => root.render(<CatalogBrowser items={[item("codex", "Coding agent", "host"), item("gh-cli", "Command line", "host")]} noun="hosts" placeholder="Search hosts" hostEndpoint="https://mcp.spineworkspace.com/mcp" />));
+  expect(container.textContent).toContain("No direct Spine setup documented");
+  expect(container.querySelector('[aria-label="Set up gh-cli"]')).toBeNull();
+  const trigger = container.querySelector<HTMLButtonElement>('[aria-label="Set up codex"]');
+  expect(trigger).not.toBeNull();
+  act(() => trigger?.click());
+  const dialog = document.querySelector('[role="dialog"]');
+  expect(dialog?.textContent).toContain("Set up codex");
+  expect(dialog?.textContent).toContain("[mcp_servers.spine-network]");
+  expect(dialog?.querySelector('a[href*="install-mcp"]')).toBeNull();
+  expect(container.querySelector('a[href="#connect-a-host"]')).toBeNull();
+  expect(window.location.href).toBe(before);
+  expect(fetch).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});

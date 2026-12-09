@@ -1,0 +1,1309 @@
+{
+  "projectionKind": "derived_founder_execution_report",
+  "derivedFromCanonicalSpine": true,
+  "certification": {
+    "assessmentKind": "independent_paxel_inspired",
+    "ycCertified": false,
+    "officialYCPaxelSeparate": true,
+    "disclosure": "Independent founder execution assessment modeled on YC Paxel dimensions and audited against L0\u2013L6 evidence. Not an official YC-certified Paxel assessment."
+  },
+  "snapshotId": "continuity-freeze-2026-11-28",
+  "generatedAt": "2026-11-28T05:55:52.532Z",
+  "tenantId": "iw-platform",
+  "workspaceId": "founder-ops",
+  "domainSnapshot": {
+    "contractVersion": "projection-snapshot.v1",
+    "snapshotId": "continuity-freeze-2026-11-28",
+    "projectionVersion": "founder-execution-projection.v1",
+    "stateVersion": "1.0.1",
+    "tenantId": "iw-platform",
+    "workspaceId": "founder-ops",
+    "generatedAt": "2026-11-28T05:55:52.532Z",
+    "expiresAt": "2026-11-29T05:42:30.933Z",
+    "contextHash": "ea55ab957065bd48",
+    "domains": [
+      {
+        "domain": "outcomes",
+        "coverage": "covered",
+        "freshness": {
+          "state": "current",
+          "ownerReportedAt": "2026-11-28T05:42:30.933251+00:00",
+          "evaluatedAt": "2026-11-28T05:55:52.532Z",
+          "windowMs": 86400000
+        },
+        "contextHash": "ce341ed88f57fd61",
+        "expiresAt": "2026-11-29T05:42:30.933Z",
+        "confidence": 0.65,
+        "score": 68,
+        "reasons": []
+      },
+      {
+        "domain": "work",
+        "coverage": "covered",
+        "freshness": {
+          "state": "current",
+          "ownerReportedAt": "2026-11-28T05:42:30.933251+00:00",
+          "evaluatedAt": "2026-11-28T05:55:52.532Z",
+          "windowMs": 86400000
+        },
+        "contextHash": "9a08ce95e807328e",
+        "expiresAt": "2026-11-29T05:42:30.933Z",
+        "confidence": 0.9,
+        "score": 75,
+        "reasons": []
+      }
+    ],
+    "traceId": "trace-continuity-freeze-2026-11-28"
+  },
+  "canonicalCounts": {
+    "totalEnvelopes": 477,
+    "byEntityType": {
+      "Work": 438,
+      "Release": 11,
+      "Decision": 10,
+      "Signal": 10,
+      "Task": 8
+    },
+    "byEvidenceTier": {
+      "L0": 1,
+      "L1": 122,
+      "L2": 336,
+      "L3": 17,
+      "L4": 1,
+      "L5": 0,
+      "L6": 0
+    },
+    "activeDecisions": 7,
+    "supersededDecisions": 3,
+    "unresolvedCommitments": 119
+  },
+  "dimensions": [
+    {
+      "dimension": "planning",
+      "activityScore": 91,
+      "evidenceCalibratedScore": 84,
+      "calibrationDelta": -7,
+      "verifiedCeiling": "L3",
+      "ceilingCapApplied": false,
+      "verifiedEvidence": [
+        "99 canonical ADRs + 29 Cursor plans + 504 ADR/plan/contract commits (8.6%)",
+        "Zero-drift 6-app convergence (ADR-2026-11-26-05; 114/114 component baseline, drift=0)",
+        "Two-phase Adaptive Spine schema verified locally (19 files / 218 spine-schema tests pass)",
+        "YC W27 Account Success + TAM wedge documented with explicit decision supersession lineage"
+      ],
+      "blockingGaps": [
+        "34 unmanaged wrangler.toml configs and 14 open deployment-ownership items",
+        "Auth authority churn (Descope -> Clerk -> Neon Auth) still completing prod cutover",
+        "43.2% of substantive sessions spent on agent meta-tooling vs production launch sequence"
+      ]
+    },
+    {
+      "dimension": "engineering",
+      "activityScore": 90,
+      "evidenceCalibratedScore": 79,
+      "calibrationDelta": -11,
+      "verifiedCeiling": "L3",
+      "ceilingCapApplied": false,
+      "verifiedEvidence": [
+        "32/32 strict architecture boundary rules LIVE PASS (check-architecture-boundaries --strict)",
+        "137-op Platform Contract + 27-op Frontend Pairing + Workers redirect gates LIVE PASS",
+        "1,041 test files; live verified today: spine-schema 218/218, projection-engine 174/174, pipeline normalizer 48/48",
+        "Zero secret/email leakage across 512 frozen sessions and SHA-256 10/10 verified manifest"
+      ],
+      "blockingGaps": [
+        "verify-gateway-bindings.mjs LIVE FAIL (prod 26/27 \u2014 SCHEMA_AI missing)",
+        "CI/CD release automation DEGRADED (CircleCI exhausted, GH Actions inactive, Vercel blocked)",
+        "Neon 114/115 + non-owner RLS role unapplied in prod; 66+ unregistered service D1 migrations",
+        "14 services lack test or typecheck scripts; 49 uncommitted entries in spineworkspace-live"
+      ]
+    },
+    {
+      "dimension": "execution",
+      "activityScore": 93,
+      "evidenceCalibratedScore": 68,
+      "calibrationDelta": -25,
+      "verifiedCeiling": "L3",
+      "ceilingCapApplied": false,
+      "verifiedEvidence": [
+        "5,864 product Git commits across 10 repos (209 active days, 59-day unbroken streak Sep 9\u2013Nov 6)",
+        "74.7% substantive session completion at code/test level (327 Done / 438 substantive)",
+        "Local continuity cron + 15-surface harvester operating live at L4\u2013L5 locally"
+      ],
+      "blockingGaps": [
+        "Activity volume != verified production execution: 0/7 core platform tracks at L6 external proof",
+        "P0.1\u2013P0.4 production blockers open (schema-ai undeployed, gateway /health/ready 503, Neon RLS unapplied)",
+        "Only 1 renewal-risk job proved end-to-end, and only in test/preview harnesses (not prod)"
+      ]
+    },
+    {
+      "dimension": "steering",
+      "activityScore": 87,
+      "evidenceCalibratedScore": 80,
+      "calibrationDelta": -7,
+      "verifiedCeiling": "L3",
+      "ceilingCapApplied": false,
+      "verifiedEvidence": [
+        "Orchestrates 15 distinct agent surfaces (56.2% multi-agent days; peak 6 agents/day on 2026-11-26)",
+        "Disciplined course correction: only 14 reverts (0.24%), PR #649 rollback, PR #864-886 consolidation",
+        "Cross-agent adversarial auditing + 10 Workbench Rules enforced after <70/100 UX score"
+      ],
+      "blockingGaps": [
+        "High concurrent WIP: 90 In progress + 21 Blocked sessions across 5 dirty local repositories",
+        "Recurring harness friction (provider 5h limits, Dropbox-symlinked ~/.hermes, sandbox 403s)"
+      ]
+    },
+    {
+      "dimension": "product_instinct",
+      "activityScore": 81,
+      "evidenceCalibratedScore": 64,
+      "calibrationDelta": -17,
+      "verifiedCeiling": "L3",
+      "ceilingCapApplied": false,
+      "verifiedEvidence": [
+        "Narrowed multi-domain vision to Account Success + TAM wedge ('pull requests for account work')",
+        "Account Success workbench built with 33 views, 36 bindings, 188 passing tests, and Vite SSR build",
+        "Strict corporate (spinemarketing) vs product (apps/marketing) boundary + honest UI state banners"
+      ],
+      "blockingGaps": [
+        "0 paying customers and 0 live external CSM/TAM production design-partner runs (L6 gap)",
+        "Demonstrated customer time-saved / before-after outcome remains [FILL] in YC W27 draft",
+        "Meta-tooling gravity (43.2% substantive sessions) still outweighs external customer validation"
+      ]
+    }
+  ],
+  "compositeActivityScore": 88.4,
+  "compositeEvidenceCalibratedScore": 75,
+  "calibrationGap": -13.4,
+  "decisionLineage": [
+    {
+      "canonicalId": "canon_10314e",
+      "title": "OmniRoute containment doctrine (superseded by owned replaceable runtime fork)",
+      "status": "Superseded",
+      "supersededById": "ADR-2026-09-06-02",
+      "supersedesId": null,
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-09-06T12:00:00.000Z"
+    },
+    {
+      "canonicalId": "canon_10314d",
+      "title": "Owned replaceable OmniRoute AI fabric separated from Spine business-context plane",
+      "status": "Accepted",
+      "supersededById": null,
+      "supersedesId": "ADR-2026-09-06-01",
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-09-06T20:59:00.000Z"
+    },
+    {
+      "canonicalId": "canon_ymzq0b",
+      "title": "Descope primary identity provider (superseded by Clerk then Neon Auth)",
+      "status": "Superseded",
+      "supersededById": "ADR-CLERK-CUTOVER",
+      "supersedesId": null,
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-10-18T12:00:00.000Z"
+    },
+    {
+      "canonicalId": "canon_4nyodb",
+      "title": "Clerk + Cloudflare Access primary user auth (superseded by Neon Auth canonical sign-in)",
+      "status": "Superseded",
+      "supersededById": "ADR-2026-11-27-01",
+      "supersedesId": "ADR-DESCOPE-PRIMARY",
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-11-12T12:00:00.000Z"
+    },
+    {
+      "canonicalId": "canon_ijf6oh",
+      "title": "Canonical 6-app structure (platform, web, agentic-home, admin, marketing, docs; 11 ghost dirs removed)",
+      "status": "Accepted",
+      "supersededById": null,
+      "supersedesId": null,
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-11-26T23:49:00.000Z"
+    },
+    {
+      "canonicalId": "canon_ijejp2",
+      "title": "Neon Auth canonical sign-in + Adaptive Spine Base Schema v1 + app.tenant_id RLS",
+      "status": "Accepted",
+      "supersededById": null,
+      "supersedesId": "ADR-CLERK-CUTOVER",
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-11-27T11:35:00.000Z"
+    },
+    {
+      "canonicalId": "canon_ijejp1",
+      "title": "Dual-profile Unified MCP Registry (Profile 1 dev vs Profile 2 customer runtime) & 13-domain remix blueprint",
+      "status": "Accepted",
+      "supersededById": null,
+      "supersedesId": null,
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-11-27T19:54:00.000Z"
+    },
+    {
+      "canonicalId": "canon_in0joy",
+      "title": "YC W27 wedge locked to Account Success + TAM lens on unified account page",
+      "status": "Accepted",
+      "supersededById": null,
+      "supersedesId": null,
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-10-21T18:00:00.000Z"
+    },
+    {
+      "canonicalId": "canon_8x29q9",
+      "title": "Extend services/dev-mcp with 5 lifecycle tools; keep dev tools out of customer-runtime services/hermes",
+      "status": "Accepted",
+      "supersededById": null,
+      "supersedesId": null,
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-11-26T16:01:00.000Z"
+    },
+    {
+      "canonicalId": "canon_csi6h9",
+      "title": "10 Workbench Rules + L0-L6 honest evidence discipline (no collapsed states, no synthetic placeholders)",
+      "status": "Accepted",
+      "supersededById": null,
+      "supersedesId": null,
+      "sourceSystem": "adr-canon",
+      "observedAt": "2026-11-24T18:08:00.000Z"
+    }
+  ],
+  "unresolvedCommitments": [
+    {
+      "canonicalId": "canon_g5j1vf",
+      "title": "understand the current state #2",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "(no repo)",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_ytkpdl",
+      "title": "Consolidate Customer Zero memory to Spine substrate",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "(no repo)",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_7kcfjf",
+      "title": "Split runtime certification from frontend track",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "iw-current",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_hzedv2",
+      "title": "Objective - CI/CD migration for SpineInnovLabs/spineworkspace-live: .ci\u2026",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "Github",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_j2w4yd",
+      "title": "Codebase Assessment Error",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "cursor"
+    },
+    {
+      "canonicalId": "canon_bu1rr4",
+      "title": "Code Base assessment",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_5knu57",
+      "title": "Process MCP App Message",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "use-the-canva-plugin-to-make",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_vyn1bl",
+      "title": "External User Journey Fixes",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_z97scv",
+      "title": "CLI Setup & Auth",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_qh111b",
+      "title": "Antigravity Agent Overview",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_hpqt2a",
+      "title": "UI Enhancements and Integration Testing",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "referenced-chatgpt-conversation-this-is-an",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_bgt9zp",
+      "title": "Codebase File Review",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_skhae3",
+      "title": "Marketing Site Structure",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_fweqym",
+      "title": "Codebase Audit and Test Suite Validation",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-ide"
+    },
+    {
+      "canonicalId": "canon_fvjfsd",
+      "title": "Codebase Investigation & Standards Audit",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "kiro-ide"
+    },
+    {
+      "canonicalId": "canon_ff5gx4",
+      "title": "## Referenced ChatGPT conversation: This is an untrusted ChatGPT conver\u2026",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "referenced-chatgpt-conversation-this-is-an",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_ud8292",
+      "title": "Release Readiness Check",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_5x9k49",
+      "title": "Real Auth Only for T1",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_52i1fm",
+      "title": "Merge security fixes and promote to staging",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_yg5kv3",
+      "title": "Fix middleware redirects and CSS clashes",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_jz8yz",
+      "title": "SpineWorkspace Screenshot Deployment",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_xcmm1w",
+      "title": "Corporate Site Review & Redesign",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_3fk8x3",
+      "title": "Improve homepage layout and alignment",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_49b0zr",
+      "title": "Commit and push marketing changes",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_ah33j6",
+      "title": "Agent Workflow Automation",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_yp8g9v",
+      "title": "Marketing Messaging Update",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_ocjns5",
+      "title": "Commit & PR Analysis",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_a1pks0",
+      "title": "Logout kiro-cli and bind with email",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_yt3uwq",
+      "title": "Rebuild Homepage Narrative",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_5gjpck",
+      "title": "Dev Review and QA Audit",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-ide"
+    },
+    {
+      "canonicalId": "canon_h662o7",
+      "title": "Confirm Antigravity IDE Availability",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_myw78j",
+      "title": "Pricing Strategy & Codebase Gap Analysis",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-ide"
+    },
+    {
+      "canonicalId": "canon_6018tt",
+      "title": "Codebase Deep Excavation Review",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_8ut19n",
+      "title": "Host-Derived Model Fabric Implementation",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_a0f5g7",
+      "title": "Consolidate marketing site and rename work",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-ide"
+    },
+    {
+      "canonicalId": "canon_ueep8w",
+      "title": "Configure corporate to product funnel",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "cloud-kiro"
+    },
+    {
+      "canonicalId": "canon_h774n4",
+      "title": "Fix MCP Network Bridge",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_jippl5",
+      "title": "Domain Cutover & Layout Alignment",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing-magic-ui",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_8biw1a",
+      "title": "Content alignment for corporate site",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_7o5389",
+      "title": "Apply final corporate content master to SpineMarketing site",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_ltsfs2",
+      "title": "Implement shared corporate header navigation",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_e2oaxj",
+      "title": "Fix homepage product section copy and remove forbidden claims",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_svevpr",
+      "title": "Add corporate pages per master content",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_msh9hw",
+      "title": "Rebase and merge PR #43 after upstream changes",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_4deuus",
+      "title": "Draft repository map prompt for spineworkspace-live",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_1gzvsg",
+      "title": "Round 9 navigation audit acceptance & start Round 10 deploy",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_9anw3h",
+      "title": "Apply refined product website content to marketing app",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_2rmv6f",
+      "title": "Add legacy route redirects and fix kept-page links",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_y7ea79",
+      "title": "Merge four feature PRs into dev and clean up local worktrees",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_jyjhtl",
+      "title": "Update Mintlify docs content and rename IntegrateWise to Spine InnovTech",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_dx9365",
+      "title": "Apply content master to marketing app and manage merge tasks",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_xkt899",
+      "title": "Rename \"02 Hermes Governance\" to \"Operational Governance\" in UI",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing-magic-ui",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_d84f8g",
+      "title": "Define layout plan and subdomain routing for solution pages",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_xebhiu",
+      "title": "Repair Spine Network MCP \u2013 decide repair path and provide auth token",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_g0tjlp",
+      "title": "Await owner decision on YC fix base and active editor",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_m2m6y3",
+      "title": "Await owner decision on build strategy for SpineWorkspace release",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_jpr1qx",
+      "title": "Determine YC fix approach for SpineWorkspace release",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_yy7lyn",
+      "title": "Fix subline spacing in OpenGraph image for SpineWorkspace",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_doewf9",
+      "title": "Promote PRs #67-#72 from test to main (SpineWorkspace)",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "dev-spine-vault",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_6sazzz",
+      "title": "The Spine InnovTech homepage presents a coherent product philosophy, bu\u2026",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spinemarketing",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_ektmhm",
+      "title": "Organize my files",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Downloads",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_10ebyf",
+      "title": "Finalize YC W27 Application Answers & Checklist",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_3wwz48",
+      "title": "Plain-language marketing copy update",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "cloud-cursor"
+    },
+    {
+      "canonicalId": "canon_26f2pj",
+      "title": "Investigate prod deployment blockage after PR #700 merge",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_3wwz4c",
+      "title": "Add Magic UI layout and plain-language copy to corporate home",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "cloud-cursor"
+    },
+    {
+      "canonicalId": "canon_yvbngo",
+      "title": "Apply homepage review, rename governance page, rebuild header dropdowns, update\u2026",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spinemarketing",
+      "sourceSystem": "kiro-cli"
+    },
+    {
+      "canonicalId": "canon_t0oq8y",
+      "title": "Trigger on-demand production release for web and marketing",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_9ka00t",
+      "title": "Merge dev PRs and trigger CI for SpineWorkspace",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_ugo2vy",
+      "title": "Fix cloudflare-adapters typecheck and open PR into dev",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_7il8er",
+      "title": "Create continuous product demo recording script",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_j7684o",
+      "title": "Promote step\u2011113 unit\u2011test fix to main and start production release",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_o37kaw",
+      "title": "Define first\u2011run data seeding and sync strategy",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_lo9ugr",
+      "title": "[Image]",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_pxqeff",
+      "title": "~/Downloads/Spine_Workspace_Complete_Goals_Based_Architecture_v2.md",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_r2duin",
+      "title": "Design subdomain solution routing with Magic UI",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_6ihv0a",
+      "title": "Assess deep research security report against current code",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_2ub36o",
+      "title": "Define tenant\u2011user mapping model",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_kwv29o",
+      "title": "Consolidate platform boot docs and enforce effective config loading",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_u6ra73",
+      "title": "Deep dive performance plan for Workbench",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_ek052q",
+      "title": "Review merged authentication & onboarding PR",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "cloud-v0"
+    },
+    {
+      "canonicalId": "canon_ek052r",
+      "title": "Align entry UI with apps/web shell",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "cloud-v0"
+    },
+    {
+      "canonicalId": "canon_ce7jla",
+      "title": "Vercel deploy blocked by .devin symlink",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "grok"
+    },
+    {
+      "canonicalId": "canon_12rl6z",
+      "title": "Restore deleted accounts via Proton CLI",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_j104e8",
+      "title": "[https://chatgpt.com/share/6af132a3-f908-8324-8805-1d37e9431bbf](https:\u2026",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "https-chatgpt-com-share-6af132a3-f908",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_pnwt5t",
+      "title": "# Files mentioned by the user: ## Spine_Platform_Console_Continuation_P\u2026",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "gh-pr-checkout-794",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_kp4ztu",
+      "title": "Connect governance queue to work and receipt links",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "referenced-chatgpt-conversation-this-is-an",
+      "sourceSystem": "codex"
+    },
+    {
+      "canonicalId": "canon_rlbcha",
+      "title": "Add Composio managed connection support",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "cloud-claude"
+    },
+    {
+      "canonicalId": "canon_rlbchh",
+      "title": "Add frontend pairing flow and documentation",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "cloud-claude"
+    },
+    {
+      "canonicalId": "canon_x8fnzf",
+      "title": "Continue previous conversation",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_9jj30m",
+      "title": "MCP authorization error",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_9ohcbj",
+      "title": "Install composio CLI and login",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "(no repo)",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_4iurq4",
+      "title": "Create Hermes MCPs and connectors",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-main-release",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_yrv36l",
+      "title": "Assess platform readiness to serve users",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-main-release",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_pfpd9q",
+      "title": "Continue previous task",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "(no repo)",
+      "sourceSystem": "hermes"
+    },
+    {
+      "canonicalId": "canon_7aoh28",
+      "title": "Spine Gateway connector provisioning",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "claude"
+    },
+    {
+      "canonicalId": "canon_z501pk",
+      "title": "Add Cloudflare MCP plugin to SpineWorkspace",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_afc852",
+      "title": "Identify and plan remediation of MCP security and tenant\u2011isolation gaps",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_xpyq7v",
+      "title": "hermes auth add anthropic",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "Github",
+      "sourceSystem": "claude"
+    },
+    {
+      "canonicalId": "canon_58dgau",
+      "title": "Create SSH key for Git origin",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "Github",
+      "sourceSystem": "grok"
+    },
+    {
+      "canonicalId": "canon_ckmz1j",
+      "title": "Setup automated Notion sync for Mac Knowledge folders",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_l4m2ix",
+      "title": "Design and register Spine Dev MCP with free\u2011model routing",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "claude"
+    },
+    {
+      "canonicalId": "canon_18o7cb",
+      "title": "Add Spineworkspace UI Wire repo to env and update layout docs",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_pjsvvh",
+      "title": "Mac storage & knowledge sync to Notion",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_dlxm75",
+      "title": "Initialize Code Connect CLI for SpineWorkspace",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "Github",
+      "sourceSystem": "grok"
+    },
+    {
+      "canonicalId": "canon_d9kenp",
+      "title": "Review Marketplace domain packs PR",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spine-marketplace",
+      "sourceSystem": "cloud-codex"
+    },
+    {
+      "canonicalId": "canon_rlbcmm",
+      "title": "Add iw-fallback and iw-continuity Claude plugins",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "cloud-claude"
+    },
+    {
+      "canonicalId": "canon_rlbcna",
+      "title": "Rename Provider Management capabilities and add contract test",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "cloud-claude"
+    },
+    {
+      "canonicalId": "canon_1i2emi",
+      "title": "Refine navigation, split apps, and explore tenant isolation & RLS",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "spineplatform",
+      "sourceSystem": "grok"
+    },
+    {
+      "canonicalId": "canon_1oe9zv",
+      "title": "Identify admin credentials setup location",
+      "priority": "P2",
+      "status": "In progress",
+      "repo": "nirmalprincej",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_x3ljz3",
+      "title": "Analyze local SpineWorkspace versions",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_w3yzue",
+      "title": "Sync Mac storage metrics and knowledge to Notion",
+      "priority": "P2",
+      "status": "Blocked",
+      "repo": "(no repo)",
+      "sourceSystem": "antigravity"
+    },
+    {
+      "canonicalId": "canon_hyt75e",
+      "title": "Deploy spineworkspace-schema-ai (prod & test), apply D1 0003/0004, bind SCHEMA_AI in gateway prod (fixes 26/27 FAIL)",
+      "priority": "P0",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "readiness-audit"
+    },
+    {
+      "canonicalId": "canon_wag7uc",
+      "title": "Deploy services/gateway with HUB_CONTROLLER removed from /health/ready and legacy /api/auth/* returning 410",
+      "priority": "P0",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "readiness-audit"
+    },
+    {
+      "canonicalId": "canon_okqz6m",
+      "title": "Apply Neon Base Schema v1 + 114/115 + 112/113 + create non-owner Postgres role with FORCE ROW LEVEL SECURITY",
+      "priority": "P0",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "readiness-audit"
+    },
+    {
+      "canonicalId": "canon_4j7brf",
+      "title": "Restore automated CI/CD (CircleCI/Workers Builds/Vercel) and verify prod mesh secret parity",
+      "priority": "P0",
+      "status": "Blocked",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "readiness-audit"
+    },
+    {
+      "canonicalId": "canon_p398jy",
+      "title": "Execute end-to-end live production Account Success job with 3-5 external CSM/TAM design partners (L6 proof)",
+      "priority": "P0",
+      "status": "Blocked",
+      "repo": "account-success",
+      "sourceSystem": "readiness-audit"
+    },
+    {
+      "canonicalId": "canon_mv4hda",
+      "title": "Land SEC-01..SEC-05 MCP tenant-isolation fixes and Integration Management Govern execution wiring",
+      "priority": "P1",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "readiness-audit"
+    },
+    {
+      "canonicalId": "canon_hbg2j1",
+      "title": "Review/merge PR #890, PR #887, spine-marketplace#2 and resolve 49 uncommitted entries in spineworkspace-live",
+      "priority": "P1",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "readiness-audit"
+    },
+    {
+      "canonicalId": "canon_5npykq",
+      "title": "Register critical unmanaged Wrangler services (34 total unmanaged) and add missing test/typecheck scripts across 14 services",
+      "priority": "P1",
+      "status": "In progress",
+      "repo": "spineworkspace-live",
+      "sourceSystem": "readiness-audit"
+    }
+  ],
+  "regressions": [],
+  "pipelineAudit": {
+    "stagesExecuted": [
+      "analyze",
+      "classify",
+      "filter",
+      "refine",
+      "extract",
+      "validate",
+      "sanity",
+      "sectorize"
+    ],
+    "stageCounts": {
+      "analyze": 551,
+      "classify": 551,
+      "filter_passed": 527,
+      "filter_quarantined": 24,
+      "refine": 527,
+      "extract": 527,
+      "validate_passed": 527,
+      "validate_quarantined": 0,
+      "sanity_passed": 477,
+      "sanity_quarantined": 50,
+      "sectorized": 477
+    },
+    "sectorCounts": {
+      "build": 8,
+      "decide": 0,
+      "run": 0,
+      "grow": 0,
+      "cross": 469
+    },
+    "relationCount": 13,
+    "quarantineCount": 74,
+    "quarantineByReason": {
+      "SANITY_THRESHOLD_FAILED": 50,
+      "DUPLICATE_RECORD": 24
+    },
+    "tenantSchemaVersion": "1.0.1",
+    "adaptationStage": "adapted",
+    "activeNamespaces": [
+      "founder_continuity"
+    ]
+  },
+  "liveGates": {
+    "arch_boundaries_strict": {
+      "status": "PASS",
+      "detail": "\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 | \u2705 All architecture boundaries pass."
+    },
+    "platform_contract": {
+      "status": "PASS",
+      "detail": "sdk routes: 48 | Platform contract check passed."
+    },
+    "frontend_pairing": {
+      "status": "PASS",
+      "detail": "\u2713 frontend pairing contract clean \u2014 spineworkspace-frontend-pairing.v1 1.1.0, 27 operations, sha256 8df151f73f69\u2026"
+    },
+    "workers_redirect": {
+      "status": "PASS",
+      "detail": "check:workers-redirect-mode: no Workers subrequest uses redirect: \"error\""
+    },
+    "component_value": {
+      "status": "PASS",
+      "detail": "\"runtimeVerifiedByThisAudit\": 0 | } | Reports: .tmp/component-value-audit/report.json and report.md"
+    },
+    "deployment_ownership": {
+      "status": "PASS",
+      "detail": "- web is deployed to production on cloudflare, vercel; keep custom-domain ownership with one platform. | - marketing is deployed to production on cloudflare, vercel; keep custom-domain ownership with "
+    },
+    "gateway_bindings": {
+      "status": "FAIL",
+      "detail": "[env]  prod    services-declared=32  required-covered=26/27  missing: SCHEMA_AI | [info] declared-but-never-fetched: LOADER, PROVIDER_MANAGEMENT_MCP, SIGNALS, STORE, TELEMETRY, TWIN_ORCHESTRATOR | RES"
+    },
+    "spine_schema_tests": {
+      "status": "PASS",
+      "detail": "19 passed (19) \u00b7 218 passed (218)"
+    },
+    "projection_engine_tests": {
+      "status": "PASS",
+      "detail": "18 passed (18) \u00b7 174 passed (174)"
+    },
+    "pipeline_normalizer_tests": {
+      "status": "PASS",
+      "detail": "3 passed (3) \u00b7 48 passed (48)"
+    }
+  }
+}

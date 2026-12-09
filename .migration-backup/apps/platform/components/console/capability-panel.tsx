@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Banner, Button, consoleFieldLabelClass, Label, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./console-fields";
 import type { EcosystemEvidence } from "@/lib/console-evidence";
-import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import {
   EvidenceLinks,
   EvidenceStatus,
@@ -17,15 +16,18 @@ import {
 export function CapabilityPanel({
   scope,
   mode = "capabilities",
+  initialSearch = "",
 }: {
   scope: string;
   mode?: "capabilities" | "assets" | "network";
+  initialSearch?: string;
 }) {
   const read = useConsoleEvidence<EcosystemEvidence>(scope, "ecosystem");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
+  const [exact, setExact] = useState(mode === "capabilities" && Boolean(initialSearch));
   const evidence = read.error ? undefined : read.data;
   const routes =
-    evidence?.routes.filter((route) =>
+    evidence?.routes.filter((route) => exact ? route.capabilityId === initialSearch :
       `${route.provider} ${route.capabilityId} ${route.contribution}`
         .toLowerCase()
         .includes(search.toLowerCase())
@@ -85,8 +87,9 @@ export function CapabilityPanel({
                 className="mt-0"
                 placeholder="Search this workspace…"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => { setSearch(event.target.value); setExact(false); }}
               />
+              {exact ? <Button size="sm" variant="ghost" onClick={() => { setExact(false); setSearch(""); }}>Show all workspace routes</Button> : null}
             </div>
             {mode === "assets" ? (
               <div className="grid gap-3 lg:grid-cols-2">
@@ -145,14 +148,13 @@ export function CapabilityPanel({
                         Connection registry: {route.health.state}. This is not an execution receipt.
                       </p>
                     </details>
-                    <Button asChild variant="link" className="mt-4 h-auto px-0">
-                      <Link href={TWIN_HOME_ROUTE}>Choose context in Twin</Link>
-                    </Button>
                   </article>
                 ))}
               </div>
             )}
-            {!total ? (
+            {exact && !matched ? (
+              <p className="text-sm leading-6 text-muted-foreground">No activated route is reported for <code>{initialSearch}</code> in this workspace.</p>
+            ) : !total ? (
               <p className="text-sm leading-6 text-muted-foreground">
                 No activated {mode === "assets" ? "connector assets" : "routes"} are reported. Open
                 an activation run to connect an authorized source to this workspace.

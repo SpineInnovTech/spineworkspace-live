@@ -3,8 +3,10 @@ import "server-only";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "../../board-scope";
 import { isSameOriginMutation } from "../request-origin";
 import { listAuditForTarget } from "./audit";
+import { CHANGE_AUTHORITY_MESSAGE } from "../session";
 import {
   BoardAuthorizationError,
+  changeAuthorityRequired,
   requirePermission,
   resolveBoardActor,
 } from "./authority";
@@ -315,6 +317,10 @@ export async function dispatchBoardRequest(
 
   const actor = await resolveBoardActor(request);
   if (!actor) {
+    const blocked =
+      typeof changeAuthorityRequired === "function" ? await changeAuthorityRequired(request) : false;
+    if (blocked)
+      return fail(403, "change_authority_required", CHANGE_AUTHORITY_MESSAGE, "unauthenticated");
     return fail(401, "unauthorized", "Sign in to use the Platform Board.", "unauthenticated");
   }
 

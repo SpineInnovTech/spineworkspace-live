@@ -1,11 +1,11 @@
-import type { DomainWorkbenchDefinition } from "../types.js";
-import { revopsManifest } from "./manifest.js";
-import { revopsViews } from "./views.js";
-import { revopsEntities } from "./entities.js";
-import { revopsKPIs } from "./kpis.js";
-import { revopsSignals } from "./signals.js";
-import { revopsCapabilities } from "./capabilities.js";
-import { revopsTwins, revopsWorkflows, revopsRoles } from "./context.js";
+import type { DomainWorkbenchDefinition } from "../types";
+import { revopsManifest } from "./manifest";
+import { revopsViews } from "./views";
+import { revopsEntities } from "./entities";
+import { revopsKPIs } from "./kpis";
+import { revopsSignals } from "./signals";
+import { revopsCapabilities } from "./capabilities";
+import { revopsTwins, revopsWorkflows, revopsRoles } from "./context";
 
 export const revopsWorkbench: DomainWorkbenchDefinition = {
   manifest: revopsManifest,

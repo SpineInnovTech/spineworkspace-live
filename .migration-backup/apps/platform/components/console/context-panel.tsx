@@ -11,16 +11,18 @@ import {
   type ContextEvidence,
 } from "@/lib/context-snapshot";
 import {
-  EvidenceLinks,
+  EvidenceReadError,
+  EvidenceReadRecovery,
   EvidenceStatus,
-  Metric,
-  RefreshEvidence,
+  isBlockedEvidenceRead,
   label,
   useConsoleEvidence,
 } from "./evidence-client";
 
 export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceId: string }) {
   const read = useConsoleEvidence<ContextEvidence>(scope, "context");
+  const status = read.error instanceof EvidenceReadError ? read.error.status : undefined;
+  const blocked = isBlockedEvidenceRead(status);
   const [gapsOnly, setGapsOnly] = useState(false);
   const [, setClockTick] = useState(0);
   const snapshot = read.error ? undefined : read.data?.snapshot;
@@ -34,36 +36,57 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
     evidence?.trust.domains.filter(
       (domain) => domain.coverage === "met" && domain.quality === "current"
     ).length ?? 0;
+  const gaps = domains.length - current;
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <EvidenceLinks />
-        <RefreshEvidence refresh={() => void read.mutate()} pending={read.isValidating} />
-      </div>
-      <EvidenceStatus error={read.error} loading={read.isLoading} />
+      <Panel
+        title="Coverage and freshness"
+        description="Workspace evidence distinguishes missing coverage from evidence that is out of date."
+        className="border-t-4 border-t-primary"
+        actions={!blocked ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            disabled={read.isValidating}
+            onClick={() => void read.mutate().catch(() => undefined)}
+          >
+            {read.isValidating ? "Reading coverage…" : read.error ? "Retry coverage read" : "Refresh coverage"}
+          </Button>
+        ) : undefined}
+      >
+        {blocked ? <EvidenceReadRecovery status={status} route="/context" /> : <EvidenceStatus error={read.error} loading={read.isLoading} />}
+        {evidence ? (
+          <dl className="grid gap-4 sm:grid-cols-3">
+            <div className="border-s border-border ps-3">
+              <dt className="text-sm font-semibold">Current domains</dt>
+              <dd className="mt-1 font-mono text-lg tabular-nums">{current} / {domains.length}</dd>
+              <dd className="text-sm text-muted-foreground">Covered and current</dd>
+            </div>
+            <div className="border-s border-border ps-3">
+              <dt className="text-sm font-semibold">Domains needing attention</dt>
+              <dd className="mt-1 font-mono text-lg tabular-nums">{gaps}</dd>
+              <dd className="text-sm text-muted-foreground">Missing, unresolved, or not current</dd>
+            </div>
+            <div className="min-w-0 border-s border-border ps-3">
+              <dt className="text-sm font-semibold">Snapshot validity</dt>
+              <dd className="mt-1 text-lg capitalize">{label(evidence.trust.quality)}</dd>
+              <dd className="break-words text-sm text-muted-foreground">
+                {evidence.trust.snapshot.expired ? "Snapshot expired" : <>Expires <time dateTime={evidence.snapshot.expiresAt}>{evidence.snapshot.expiresAt}</time></>}
+              </dd>
+            </div>
+          </dl>
+        ) : !read.isLoading && !blocked ? (
+          <div className="space-y-3">
+            {!read.error ? <p className="text-sm leading-6 text-muted-foreground">No coverage snapshot has been reported for this workspace.</p> : null}
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href="/integrate">Review connected sources</Link>
+            </Button>
+          </div>
+        ) : null}
+      </Panel>
       {evidence ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Metric
-              label="Context domains"
-              value={`${current} / ${domains.length}`}
-              detail="Covered and current according to owner evidence"
-            />
-            <Metric
-              label="Coverage gaps"
-              value={domains.filter((domain) => domain.coverage !== "covered").length}
-              detail="Unmet or unresolved source coverage"
-            />
-            <Metric
-              label="Freshness"
-              value={label(evidence.trust.quality)}
-              detail={
-                evidence.trust.snapshot.expired
-                  ? "The snapshot has expired"
-                  : `Snapshot expires ${evidence.snapshot.expiresAt}`
-              }
-            />
-          </div>
           {!evidence.trust.usableForDecisions ? (
             <Banner variant="warning" title="Context needs attention">
               {evidence.trust.reasons.join(" ") ||
@@ -125,7 +148,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
                         </ul>
                       ) : null}
                       <details className="mt-3 text-sm leading-6">
-                        <summary className="cursor-pointer text-primary">Inspect evidence</summary>
+                          <summary className="min-h-7 cursor-pointer text-link underline-offset-4 hover:underline">Inspect evidence</summary>
                         <dl className="mt-2 space-y-2 break-all">
                           <div>
                             <dt className={consoleFieldLabelClass}>Context hash</dt>
@@ -184,7 +207,7 @@ export function ContextPanel({ scope, workspaceId }: { scope: string; workspaceI
           </Panel>
         </>
       ) : null}
-      {!evidence && !read.isLoading ? (
+      {!evidence && !read.isLoading && !blocked ? (
         <Panel
           title="Connect context to this workspace"
           description="Context arrives through authorized connections and verified activation runs."

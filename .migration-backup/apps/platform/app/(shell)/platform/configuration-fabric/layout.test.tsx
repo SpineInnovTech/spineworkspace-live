@@ -20,6 +20,13 @@ vi.mock("next/link", () => ({
   } & AnchorHTMLAttributes<HTMLAnchorElement>) => createElement("a", { href, ...props }, children),
 }));
 
+const access = vi.hoisted(() => ({ value: { profile: "admin", tenantId: "tenant-a" } as unknown }));
+vi.mock("@/lib/server/viewer", () => ({
+  requireConsoleAdmin: async () => access.value,
+  isConsoleViewer: (value: unknown) =>
+    typeof value === "object" && value !== null && "profile" in value && "tenantId" in value,
+}));
+
 import ConfigurationFabricLayout from "./layout";
 
 let container: HTMLDivElement;
@@ -39,9 +46,7 @@ afterEach(async () => {
 
 it("uses one console heading and keeps the fabric screens under it", async () => {
   await act(async () => {
-    root.render(
-      createElement(ConfigurationFabricLayout, null, createElement("p", null, "Layer stack"))
-    );
+    root.render(await ConfigurationFabricLayout({ children: createElement("p", null, "Layer stack") }));
   });
 
   expect([...container.querySelectorAll("h1")].map((node) => node.textContent)).toEqual([
@@ -56,4 +61,14 @@ it("uses one console heading and keeps the fabric screens under it", async () =>
   );
   expect(container.textContent).toContain("Layer stack");
   expect(container.textContent).toContain("They do not edit the configuration.");
+});
+
+it("shows a member the locked state instead of compiled configuration", async () => {
+  access.value = createElement("p", null, "Organization owners and admins only");
+  await act(async () => {
+    root.render(await ConfigurationFabricLayout({ children: createElement("p", null, "Layer stack") }));
+  });
+  expect(container.textContent).toContain("Organization owners and admins only");
+  expect(container.textContent).not.toContain("Layer stack");
+  access.value = { profile: "admin", tenantId: "tenant-a" };
 });

@@ -38,7 +38,7 @@ export type EntryLane = "prod" | "test";
  *
  * Derived from `domain-estate.ts` (founder multi-subdomain inventory).
  * Kept in lockstep with `apps/web/lib/projection-registry/hosts.ts` by
- * `scripts/audit-domain-estate.mjs` + host tests.
+ * `scripts/inventory/audit-domain-estate.mjs` + host tests.
  */
 export const ENTRY_PROJECTION_LABELS = estateProjectionLabels() as readonly string[];
 

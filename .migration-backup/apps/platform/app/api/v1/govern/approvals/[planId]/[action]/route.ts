@@ -33,18 +33,10 @@ async function forward(request: Request, route: Route) {
     const body = writing ? await request.text() : undefined;
     if (body !== undefined && body.length > 6_000) return reply(request, { error: "invalid_decision_request" }, 400);
     const response = await fetch(`${base}/api/v1/govern/approvals/${planId}/${action}`, {
-      method: request.method,
-      headers: {
-        authorization: `Bearer ${credential}`,
-        "content-type": "application/json",
-        "x-tenant-id": actor.tenantId,
-        "x-expected-workspace-id": actor.workspaceId,
-        "x-correlation-id": correlationIdFor(request),
-      },
-      body,
-      cache: "no-store",
-      redirect: "manual",
-      signal: AbortSignal.timeout(writing ? 45_000 : 20_000),
+      method: request.method, headers: { authorization: `Bearer ${credential}`, "content-type": "application/json",
+        "x-tenant-id": actor.tenantId, "x-expected-workspace-id": actor.workspaceId,
+        "x-correlation-id": correlationIdFor(request) }, body,
+      cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(writing ? 45_000 : 20_000),
     });
     const raw: unknown = await response.json();
     const expected = { tenantId: actor.tenantId, workspaceId: actor.workspaceId, planId };

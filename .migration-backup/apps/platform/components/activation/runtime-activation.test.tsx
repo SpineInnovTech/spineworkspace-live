@@ -64,7 +64,7 @@ beforeEach(() => {
       }
       return Response.json(
         path.endsWith("/sources")
-          ? { sources: [] }
+          ? { sources: [{ id: "connection-a", name: "Source A" }] }
           : path.endsWith("/runs")
             ? { runs: [run()] }
             : { run: run() }
@@ -77,7 +77,7 @@ afterEach(async () => {
   container.remove();
   vi.unstubAllGlobals();
 });
-async function render(canManage = true) {
+async function render(canManage = true, initialSource?: string) {
   await act(async () =>
     root.render(
       <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
@@ -86,6 +86,7 @@ async function render(canManage = true) {
           workspaceId="workspace-a"
           runId="run-a"
           canManage={canManage}
+          initialSource={initialSource}
         />
       </SWRConfig>
     )
@@ -94,6 +95,20 @@ async function render(canManage = true) {
 function button(text: string) {
   return [...container.querySelectorAll("button")].find((item) => item.textContent === text);
 }
+it("preselects only the eligible connection without starting a run", async () => {
+  await render(true, "connection-a");
+  expect(container.querySelector<HTMLSelectElement>("#activation-source")?.value).toBe("connection-a");
+  expect(container.querySelector('a[href="/integrate/connections/connection-a"]')?.textContent).toBe("Open source connection");
+  expect(requests.every((item) => item.init?.method === "GET")).toBe(true);
+});
+
+it("does not preselect an ineligible connection or start a run", async () => {
+  await render(true, "connection-other");
+  expect(container.querySelector<HTMLSelectElement>("#activation-source")?.value).toBe("");
+  expect(container.textContent).toContain("The requested connection is not eligible");
+  expect(button("Start run")?.disabled).toBe(true);
+  expect(requests.every((item) => item.init?.method === "GET")).toBe(true);
+});
 it("recovers the same interrupted run before permitting an explicit step retry", async () => {
   await render();
   expect(button("Retry hydration")).toBeUndefined();

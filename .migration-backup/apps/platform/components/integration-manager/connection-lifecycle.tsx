@@ -89,6 +89,7 @@ export function ConnectionRegistryTable({
                   onKeyDown={
                     onSelect
                       ? (event) => {
+                          if (event.target !== event.currentTarget) return;
                           if (event.key === "Enter" || event.key === " ") {
                             event.preventDefault();
                             onSelect(row.id);
@@ -129,6 +130,7 @@ export function ConnectionRegistryTable({
                     >
                       <Link
                         href={row.href || `/integrate/connections/${encodeURIComponent(row.id)}`}
+                        onKeyDown={(event) => event.stopPropagation()}
                       >
                         Review
                         <span className="sr-only"> {name}</span>

@@ -10,12 +10,18 @@ import { readPublishedContract } from "@/lib/server/console/intelligence";
 export default async function ModelsPage() {
   const contract = await readPublishedContract();
   return (
-    <ConsolePage route="/intelligence/models" description="Published model capabilities from /v1/contract.">
-      <ContractRoutesTable
-        state={contract}
-        filterTags={["ai", "intelligence", "models", "twin", "cognitive"]}
-        emptyHint="The published contract has no model routes."
-      />
+    <ConsolePage
+      route="/intelligence/models"
+      title="Models & Routing"
+      description="Admitted models, primary/fallback rules, budgets and source windows. Admitted is distinct from runnable."
+    >
+      <div data-uxpilot-frame="PLT-AIH-001">
+        <ContractRoutesTable
+          state={contract}
+          filterTags={["ai", "intelligence", "models", "twin", "cognitive"]}
+          emptyHint="The published contract has no model routes."
+        />
+      </div>
     </ConsolePage>
   );
 }

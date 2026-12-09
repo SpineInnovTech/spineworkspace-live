@@ -18,6 +18,8 @@ import { boardScopeKey } from "@/lib/board-scope";
 import { CatalogBrowser } from "@/components/catalog/catalog-browser";
 import { ConnectAHost } from "@/components/catalog/connect-a-host";
 import { hostItems } from "@/lib/catalog/catalog-items";
+import { hostMcpEndpoint } from "@/lib/catalog/host-setup";
+import { MCP_GATEWAY_URL } from "@/lib/runtime-url-bindings";
 
 export default async function ConnectedHostsPage() {
   const viewer = await getViewer();
@@ -27,19 +29,22 @@ export default async function ConnectedHostsPage() {
   const hosts = Object.values(registry.hosts ?? {});
 
   return (
-    <ConsolePage route="/integrate/hosts">
-      <div className="flex flex-col gap-5">
+    <ConsolePage
+      route="/integrate/hosts"
+      title="Connected AI Hosts"
+      description="Host clients and their setup evidence: One Auth consent grants and OAuth setup receipts recorded by the Gateway."
+      binding="bound"
+    >
+      <div data-uxpilot-frame="PLT-HST-001" className="flex flex-col gap-5">
         <ConnectAHost />
         <section aria-labelledby="supported-hosts" className="flex flex-col gap-3">
           <h2 id="supported-hosts" className="text-sm font-semibold">Supported AI hosts</h2>
-          <CatalogBrowser items={hostItems()} noun="AI hosts" facetLabel="Kind" placeholder="Search hosts, e.g. Claude, ChatGPT, Cursor" routeFilter={false} />
+          <CatalogBrowser items={hostItems()} noun="AI hosts" facetLabel="Kind" placeholder="Search hosts, e.g. Claude, ChatGPT, Cursor" routeFilter={false} hostEndpoint={hostMcpEndpoint(MCP_GATEWAY_URL)} />
         </section>
-        <SourcePanel
-          surfaceId="hosts"
-          title="Tenant host inventory"
-          scope={scope}
-          description="Clients reported by the host inventory contract. Access and reachability are checked independently."
-        />
+        <div id="tenant-host-inventory">
+          <SourcePanel surfaceId="hosts" title="Tenant host inventory" scope={scope}
+            description="Consent grants from the One Auth ledger and host setup receipts recorded at OAuth consent, shown as separate evidence. Authorization and usable tool access are checked independently; verify tools in the host itself." />
+        </div>
         <details className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm">
           <summary className={`cursor-pointer ${consoleRecordTitleClass}`}>Declared hosts</summary>
           <Banner variant="info" title="Registry configuration">

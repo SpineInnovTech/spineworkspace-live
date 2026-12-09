@@ -5,6 +5,10 @@ import { OrganizationInstallations } from "@/components/integration-manager/orga
 import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
+export const metadata = {
+  title: "Integrate — SpineWorkspace Platform",
+};
+
 /**
  * Integration Manager — the customer view over verified provider
  * authorizations and governed connection references.
@@ -35,12 +39,13 @@ export default async function IntegrationManagerPage({
   return (
     <ConsolePage
       route="/integrate"
-      title="Integrations"
-      description="Connect your tools, review access, and follow your data into Spine."
+      title="Integration Manager"
+      description="Manage governed provider connections across workspaces."
+      binding="bound"
     >
-      <div className="flex flex-col gap-4">
+      <div data-uxpilot-frame="PLT-INT-001" className="flex flex-col gap-4">
         <IntegrationManager
-          key={scope}
+          key={JSON.stringify([scope, initialView, provider, app, initialConnectionId])}
           scope={scope}
           initialProvider={provider}
           initialView={initialView}
@@ -50,7 +55,11 @@ export default async function IntegrationManagerPage({
           canConnect={viewer.profile !== "guest"}
         />
         {viewer.profile !== "guest" ? (
-          <OrganizationInstallations key={`organization:${scope}`} scope={scope} canAdminister={viewer.profile === "admin"} />
+          <OrganizationInstallations
+            key={`organization:${scope}`}
+            scope={scope}
+            canAdminister={viewer.profile === "admin"}
+          />
         ) : null}
       </div>
     </ConsolePage>

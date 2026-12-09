@@ -5,6 +5,10 @@ import { SessionRecovery } from "@/components/shell/session-recovery";
 import { boardScopeKey } from "@/lib/board-scope";
 import { getViewer } from "@/lib/server/viewer";
 
+export const metadata = {
+  title: "Developers — SpineWorkspace Platform",
+};
+
 /** Use the same validated Gateway catalogue as Configure, never a second registry. */
 export default async function ApiReferencePage() {
   const viewer = await getViewer();

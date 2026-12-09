@@ -10,7 +10,7 @@ export const SHARED_HOSTS = [
     surface: "public_marketing",
     owner: "apps/marketing",
   },
-  { hostname: "auth.spineworkspace.com", surface: "one_access", owner: "apps/auth" },
+  { hostname: "auth.spineworkspace.com", surface: "one_access", owner: "services/gateway" },
   {
     hostname: "connector.spineworkspace.com",
     surface: "connector_runtime",
@@ -34,7 +34,7 @@ export const SHARED_HOSTS = [
   {
     hostname: "mcp-gateway.spineworkspace.com",
     surface: "mcp_gateway",
-    owner: "apps/mcp-servers",
+    owner: "services/mcp-gateway",
   },
   {
     hostname: "admin.spineworkspace.com",
@@ -49,7 +49,7 @@ export const SHARED_HOSTS = [
   {
     hostname: "console.spineworkspace.com",
     surface: "platform_console",
-    owner: "apps/platform-console",
+    owner: "apps/admin",
   },
 ] as const satisfies readonly SharedHostDefinition[];
 

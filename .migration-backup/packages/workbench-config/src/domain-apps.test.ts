@@ -89,10 +89,48 @@ describe("thirteen domain apps (ADR-2026-11-17-01)", () => {
   });
 
   it("records the apps that still lack an entry or a domain package", () => {
-    expect(domainAppGaps()).toEqual([
-      { id: "people", missing: ["domain-package"] },
-      { id: "legal", missing: ["domain-package"] },
-      { id: "platform-administration", missing: ["entry", "domain-package"] },
-    ]);
+    // Frozen baseline: the debt may only shrink. `people`, `legal` and
+    // `platform-administration` now own their `packages/workbenches` packages, so the only
+    // remaining gap is the Platform & Administration entry — it has no solution entry because
+    // admin is an internal surface, not a customer entry point.
+    expect(domainAppGaps()).toEqual([{ id: "platform-administration", missing: ["entry"] }]);
+  });
+
+  it("declares capability-first remix blueprints for all 13 domain apps", () => {
+    expect(DOMAIN_APPS.every((app) => app.remixBlueprint.registeredCapabilities.length >= 8)).toBe(true);
+    expect(DOMAIN_APPS.every((app) => app.remixBlueprint.platformCapabilities.includes("integration.list"))).toBe(true);
+    const cs = DOMAIN_APPS.find((app) => app.id === "customer-success");
+    expect(cs?.remixBlueprint.workbenchRepository).toBe("NirmalPrinceJ/account-success");
+    expect(cs?.remixBlueprint.repositoryStatus).toBe("active");
+    expect(cs?.remixBlueprint.template).toBe("account-success-tam");
+  });
+});
+
+describe("subdomain-only hosts for domain apps", () => {
+  /**
+   * Founder direction (2026-12-03): Account Success and Business Intelligence are reached on their own
+   * subdomains, never on a core domain. Every domain app must therefore declare a subdomain of
+   * spineworkspace.com, and none may claim the host that serves the Platform console.
+   */
+  const hosts = DOMAIN_APPS.map((app) => ({ id: app.id, host: app.remixBlueprint.targetHost }));
+
+  it("gives every app a subdomain of spineworkspace.com, never the apex", () => {
+    for (const { id, host } of hosts) {
+      expect(host, `${id} has no host`).toBeTruthy();
+      expect(host.endsWith(".spineworkspace.com"), `${id}: ${host}`).toBe(true);
+      expect(host.split(".").length, `${id}: ${host} must be a subdomain`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("never places two apps on one host", () => {
+    const seen = new Set<string>();
+    for (const { id, host } of hosts) {
+      expect(seen.has(host), `${id} duplicates ${host}`).toBe(false);
+      seen.add(host);
+    }
+  });
+
+  it("never claims the Platform console host, which ADR-2026-11-26-02 §4 freezes to the Lovable console", () => {
+    expect(hosts.map((h) => h.host)).not.toContain("platform.spineworkspace.com");
   });
 });

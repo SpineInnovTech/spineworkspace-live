@@ -153,9 +153,9 @@ export interface WorkspaceCapability {
 export interface WorkspaceConnectorSummary {
   provider: string;
   status: "connected" | "error" | "revoked" | "not-connected";
-  /** Whether this connection is eligible for One Auth reuse. */
-  reuseEligible: boolean;
-  lastSyncAt: string | null;
+  /** Whether this connection is eligible for One Auth reuse. Not reported by every source. */
+  reuseEligible?: boolean;
+  lastSyncAt?: string | null;
 }
 
 export interface WorkspaceDiscoveryProjection {
@@ -168,10 +168,31 @@ export interface WorkspaceDiscoveryProjection {
   role: WorkspaceRole;
   profile: string;
   entitlement: EntitlementLevel;
+  /**
+   * Health of the sources behind this projection, as the Gateway resolved
+   * it. Absent when the Gateway did not report it. `degraded`/`partial`
+   * mean some sources could not be resolved — never that the workspace is
+   * empty.
+   */
+  state?: "ready" | "partial" | "degraded" | "pending";
+  /** Sources that could not be resolved, keyed by source. Present only when state is not "ready". */
+  errors?: Record<string, string>;
   /** Ordered navigation items the Workbench should render. */
   navigation: WorkspaceNavigationItem[];
   capabilities: WorkspaceCapability[];
+  /** Per-provider connections the Gateway resolved. Confirmed-empty when present and empty. */
   connectors: WorkspaceConnectorSummary[];
+  /**
+   * Connector counts the Gateway resolved. `errors.connectors` alongside
+   * these counts means the sources were unavailable — distinct from a
+   * confirmed-empty `connectors` list.
+   */
+  connectorCounts?: {
+    available: number;
+    connected: number;
+    degraded: number;
+    syncRunning: number;
+  };
   /** ISO-8601 — consumer must not cache past this time. */
   freshUntil: string;
   /** Projection sequence number for event-stream continuity. */

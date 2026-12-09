@@ -1,14 +1,12 @@
-import { NextResponse } from "next/server";
-
 import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 import { createTraceId } from "@spineworkspace/projection-contracts";
 
+import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
+import { callPlatform, platformReply } from "@/lib/server/platform-api";
 import { getGatewaySessionCredential, resolveActor } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" } as const;
 
 /**
  * GET /api/v1/workspace/discovery
@@ -54,12 +52,13 @@ interface GatewayDiscoveryEnvelope {
   data: {
     navigation: { id: string; label: string; items: GatewayNavigationItem[] }[];
     connectors: { available: number; connected: number; degraded: number; syncRunning: number };
+    connectedTools?: { id: string; name?: string; status: string; capabilityIds?: string[] }[];
     capabilities: { id: string; title: string; access: string }[];
     continuity: { freshness: string; lastHydratedAt?: string; contextAvailable: boolean };
   };
 }
 
-function gatewayBaseUrl(): string | null {
+function discoveryGatewayBase(): string | null {
   const value = process.env.IW_GATEWAY_URL ?? process.env.GATEWAY_URL ?? process.env.NEXT_PUBLIC_IW_API_URL;
   return value && value.trim().length > 0 ? value.trim().replace(/\/+$/, "") : null;
 }
@@ -67,67 +66,78 @@ function gatewayBaseUrl(): string | null {
 export async function GET(request: Request) {
   const actor = await resolveActor(request);
   if (actor?.via !== "session" || !actor.workspaceId) {
-    return NextResponse.json(
-      { error: "Unauthorized", schemaVersion: "1.0" },
-      { status: 401, headers: NO_STORE }
-    );
+    return platformReply(request, { error: "Unauthorized", schemaVersion: "1.0" }, 401);
   }
 
-  const base = gatewayBaseUrl();
+  const base = discoveryGatewayBase();
   if (!base) {
     // Fail closed. Falling back to locally computed navigation is what made
     // this a second authority in the first place.
-    return NextResponse.json(
+    return platformReply(
+      request,
       {
         error: "gateway_not_configured",
         detail:
           "IW_GATEWAY_URL is not set. Discovery is owned by the Gateway and is not computed locally.",
         schemaVersion: "1.0",
       },
-      { status: 503, headers: NO_STORE }
+      503
     );
   }
 
   const credential = await getGatewaySessionCredential(request);
   const authorization = credential ? `Bearer ${credential}` : null;
   if (!authorization?.startsWith("Bearer ")) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+    return platformReply(request, { error: "Unauthorized" }, 401);
+  }
+  const scopeKey = boardScopeKey({
+    tenantId: actor.tenantId,
+    workspaceId: actor.workspaceId,
+    userId: actor.userId,
+  });
+  if (request.headers.get(BOARD_SCOPE_HEADER) !== scopeKey) {
+    return platformReply(request, { error: "workspace_changed", schemaVersion: "1.0" }, 409);
   }
 
   let envelope: GatewayDiscoveryEnvelope;
   try {
-    const upstream = await fetch(`${base}/api/v1/workspace/discovery`, {
-      headers: { authorization, "x-tenant-id": actor.tenantId },
-      cache: "no-store",
-      redirect: "manual",
-      signal: AbortSignal.timeout(8_000),
-    });
+    const upstream = await callPlatform(
+      request,
+      {
+        tenantId: actor.tenantId,
+        workspaceId: actor.workspaceId,
+        userId: actor.userId,
+        profile: actor.profile,
+      },
+      { base, authorization },
+      { method: "GET", path: "/api/v1/workspace/discovery", timeoutMs: 8_000, json: false }
+    );
 
     if (!upstream.ok) {
-      return NextResponse.json(
+      return platformReply(
+        request,
         { error: "discovery_unavailable", status: upstream.status, schemaVersion: "1.0" },
-        { status: upstream.status === 401 || upstream.status === 403 ? upstream.status : 502, headers: NO_STORE }
+        upstream.status === 401 || upstream.status === 403 ? upstream.status : 502
       );
     }
 
     envelope = (await upstream.json()) as GatewayDiscoveryEnvelope;
   } catch {
-    return NextResponse.json(
-      { error: "discovery_unreachable", schemaVersion: "1.0" },
-      { status: 502, headers: NO_STORE }
-    );
+    return platformReply(request, { error: "discovery_unreachable", schemaVersion: "1.0" }, 502);
   }
 
   if (envelope?.tenantId !== actor.tenantId || envelope.workspaceId !== actor.workspaceId) {
-    return NextResponse.json(
+    return platformReply(
+      request,
       { error: "Discovery did not match the current workspace.", schemaVersion: "1.0" },
-      { status: 502, headers: NO_STORE }
+      502
     );
   }
 
   if (!Array.isArray(envelope.data?.navigation) || !Array.isArray(envelope.data.capabilities) ||
-      envelope.data.navigation.some((section) => !Array.isArray(section?.items))) {
-    return NextResponse.json({ error: "Discovery returned an incomplete projection." }, { status: 502, headers: NO_STORE });
+      envelope.data.navigation.some((section) => !Array.isArray(section?.items)) ||
+      (envelope.data.connectedTools != null && !Array.isArray(envelope.data.connectedTools))) {
+    return platformReply(request, { error: "Discovery returned an incomplete projection." }, 502);
   }
 
   const navigation = envelope.data.navigation.flatMap((section) =>
@@ -168,17 +178,35 @@ export async function GET(request: Request) {
               ? "analyst"
               : "guest",
     profile: actor.profile,
-    // Previously hardcoded to 'growth'. Entitlement is owned by the Tenancy
-    // service and is not something this handler may assert, so it is reported
-    // as unknown until that resolution exists upstream.
+    // Entitlement is owned by the Tenancy service and is not something this
+    // handler may assert, so it is reported as unknown until that resolution
+    // exists upstream.
     entitlement: "unknown",
+    // Carry the Gateway's own health verdict. Dropping it made a degraded
+    // projection look like a healthy, empty workspace.
+    state: envelope.state,
+    ...(envelope.errors && Object.keys(envelope.errors).length > 0
+      ? { errors: envelope.errors }
+      : {}),
     navigation,
     capabilities,
-    connectors: [],
+    // Per-provider connections as the Gateway resolved them. The Gateway
+    // envelope does not report reuse eligibility or last sync for these
+    // rows, so those fields stay absent rather than being invented here.
+    connectors: (envelope.data.connectedTools ?? []).map((tool) => ({
+      provider: tool.id,
+      status:
+        tool.status === "active"
+          ? ("connected" as const)
+          : tool.status === "revoked"
+            ? ("revoked" as const)
+            : ("error" as const),
+    })),
+    connectorCounts: envelope.data.connectors ?? undefined,
     freshUntil: new Date(Date.now() + 60 * 1000).toISOString(),
     sequence: 0,
     traceId: envelope.traceId ?? createTraceId(),
   } as WorkspaceDiscoveryProjection;
 
-  return NextResponse.json(projection, { headers: NO_STORE });
+  return platformReply(request, projection);
 }

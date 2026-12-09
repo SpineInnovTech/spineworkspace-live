@@ -1,5 +1,6 @@
 import { BoardSurfaceView } from "@/components/board/board-surface-view";
 import { ConsolePage } from "@/components/console/module-page";
+import { WORKSPACE_APP_ORIGIN } from "@/lib/runtime-url-bindings";
 
 export const metadata = {
   title: "Memory — SpineWorkspace Platform",
@@ -18,7 +19,9 @@ export default function MemoryPage() {
         title="Memory"
         description="Published memory promotions and continuity state."
         drilldowns={[
-          { href: "/knowledge", label: "Knowledge" },
+          { href: `${WORKSPACE_APP_ORIGIN}/workspace/approvals`, label: "Promotion queue (Workbench)" },
+          { href: "/context/knowledge", label: "Knowledge" },
+          { href: "/context/continuity", label: "Continuity checkpoints" },
           { href: "/adaptation", label: "Adaptation" },
         ]}
       />

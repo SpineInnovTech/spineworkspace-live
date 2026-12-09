@@ -11,11 +11,13 @@ export default async function Page() {
   return (
     <ConsolePage
       route="/configure/routes"
-      title="Routes"
-      description="Inspect published API routes, access requirements, response contracts, and independent readback paths."
+      title="Integration Routes & Mapping"
+      description="Map provider data to canonical Spine Fabric entities through governed routes."
       binding="bound"
     >
-      <RoutesPanel key={scope} scope={scope} />
+      <div data-uxpilot-frame="PLT-RTE-001">
+        <RoutesPanel key={scope} scope={scope} />
+      </div>
     </ConsolePage>
   );
 }

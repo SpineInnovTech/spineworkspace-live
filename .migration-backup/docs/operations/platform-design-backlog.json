@@ -1,0 +1,744 @@
+{
+  "version": "platform-design-backlog.v1",
+  "source": {
+    "map": "apps/platform/lib/design-coverage-map.json",
+    "matrix": "docs/operations/platform-acceptance-matrix.json"
+  },
+  "counts": {
+    "destinations": 118,
+    "designed": 54,
+    "backlog": 64,
+    "frames": 79,
+    "appliedInCode": 38,
+    "externalFrames": 23
+  },
+  "designedDestinations": {
+    "/": [
+      "PLT-HOME-001",
+      "PLT-HOME-003",
+      "MKT-HOME-001"
+    ],
+    "/account": [
+      "RcLXBwX5FGNxQCMwGHBR",
+      "V7WMlv2SFraXPNoS5LNE"
+    ],
+    "/activity": [
+      "PLT-HOME-002",
+      "PLT-SFS-023",
+      "Usage and Health"
+    ],
+    "/admin/billing": [
+      "vfMwif34D00yrODnXNKp"
+    ],
+    "/admin/costs": [
+      "BosMBqWAWh8vcdQpBuVs"
+    ],
+    "/admin/entitlements": [
+      "vfMwif34D00yrODnXNKp"
+    ],
+    "/admin/members": [
+      "RcLXBwX5FGNxQCMwGHBR"
+    ],
+    "/admin/organizations": [
+      "PLT-ORG-001"
+    ],
+    "/admin/quotas": [
+      "vfMwif34D00yrODnXNKp",
+      "BosMBqWAWh8vcdQpBuVs"
+    ],
+    "/admin/security": [
+      "V7WMlv2SFraXPNoS5LNE"
+    ],
+    "/agentic/playground": [
+      "y8ELpiF9CIJAPe2Uummp"
+    ],
+    "/agentic/prompts": [
+      "9ShP41k3Bq6cweVtQTim"
+    ],
+    "/agents": [
+      "AI-AGT-002"
+    ],
+    "/agents/registry": [
+      "AI-AGT-001"
+    ],
+    "/capabilities/assets": [
+      "PLT-PKG-001"
+    ],
+    "/capabilities/mcp-marketplace": [
+      "PLT-MCP-001"
+    ],
+    "/capabilities/mcp-pool": [
+      "PLT-CAP-001"
+    ],
+    "/configuration": [
+      "PLT-CFG-001"
+    ],
+    "/configure/routes": [
+      "PLT-RTE-001"
+    ],
+    "/configure/schemas": [
+      "PLT-SFS-007",
+      "PLT-SFS-008"
+    ],
+    "/context": [
+      "PLT-SFS-002",
+      "PLT-SFS-003",
+      "PLT-SFS-009",
+      "PLT-SFS-010",
+      "PLT-SFS-011",
+      "PLT-SFS-012",
+      "PLT-SFS-015",
+      "PLT-SFS-016",
+      "PLT-SFS-022",
+      "Event Store",
+      "Storage Policies"
+    ],
+    "/context/bundles": [
+      "ZdNcJd8KTbcT7r7naBw0"
+    ],
+    "/context/data-quality": [
+      "Data Quality and Reconciliation"
+    ],
+    "/context/fabric": [
+      "PLT-SFS-001"
+    ],
+    "/context/files": [
+      "FUJEPgMcZhbgTMzRPqew"
+    ],
+    "/context/graph": [
+      "PLT-SFS-004",
+      "PLT-SFS-005",
+      "Data Lineage"
+    ],
+    "/developers/keys": [
+      "9wEBd8oppa51Teh0TYrS"
+    ],
+    "/developers/logs": [
+      "nox2uj9onDZkrB06PTzN"
+    ],
+    "/developers/playground": [
+      "CaZKU7sUeYFzeWongTDt"
+    ],
+    "/developers/usage": [
+      "nox2uj9onDZkrB06PTzN"
+    ],
+    "/developers/webhooks": [
+      "ZmygBZrNq95l4lMwqJpq"
+    ],
+    "/govern/approvals": [
+      "1Y0IB8YQcwcv2RyCMIfb"
+    ],
+    "/govern/audit": [
+      "W6Dh46bGJOqSQGVMg6HI"
+    ],
+    "/govern/evidence": [
+      "ZlADuCjiwPqk4mI35Mqy"
+    ],
+    "/govern/executions": [
+      "CL0ulDABfwtG0pudXXEt"
+    ],
+    "/govern/policies": [
+      "Dk0IBRDGJODXAPY8qt44"
+    ],
+    "/govern/traces": [
+      "W6Dh46bGJOqSQGVMg6HI"
+    ],
+    "/integrate": [
+      "PLT-INT-001"
+    ],
+    "/integrate/activate": [
+      "PLT-ACT-001"
+    ],
+    "/integrate/hosts": [
+      "PLT-HST-001"
+    ],
+    "/integrate/marketplace": [
+      "PLT-CON-001"
+    ],
+    "/intelligence/models": [
+      "zIUAzbcUZoaye3rmzxJe"
+    ],
+    "/intelligence/routing": [
+      "zIUAzbcUZoaye3rmzxJe"
+    ],
+    "/login": [
+      "IDN-AUTH-001"
+    ],
+    "/memory": [
+      "Memory Stores"
+    ],
+    "/onboarding": [
+      "IDN-ONB-001"
+    ],
+    "/operations/bindings": [
+      "s1K05PwTAvxC80uDagIX"
+    ],
+    "/operations/incidents": [
+      "68NtLTbiiQUaUsGl0BBr"
+    ],
+    "/operations/recovery": [
+      "rcZjRqWRQEcWOvWESq6p"
+    ],
+    "/operations/services": [
+      "AssscIuBNUncuwkWdoBP",
+      "icycX4Cx3OKPljjKndMd"
+    ],
+    "/organization/application-registry": [
+      "dFSOPpF7GGjQ55XxuIym"
+    ],
+    "/pipelines": [
+      "DAqaoNVKJeb2jtS6IJNy"
+    ],
+    "/readiness": [
+      "PLT-HOME-002"
+    ],
+    "/settings/feature-flags": [
+      "c6V1X8URB1EPQbLaShJA"
+    ],
+    "/settings/preferences": [
+      "bWtvzvelEQjeSN1B8iqU"
+    ],
+    "/settings/support": [
+      "bWtvzvelEQjeSN1B8iqU"
+    ],
+    "/solutions": [
+      "MKT-DOM-001",
+      "MKT-DOM-003",
+      "MKT-DOM-004",
+      "MKT-DOM-005",
+      "MKT-DOM-006",
+      "MKT-DOM-007",
+      "MKT-DOM-010",
+      "MKT-DOM-012"
+    ],
+    "/solutions/account-success": [
+      "MKT-DOM-002"
+    ],
+    "/solutions/finance": [
+      "MKT-DOM-008"
+    ],
+    "/solutions/operations": [
+      "MKT-DOM-011"
+    ],
+    "/solutions/sales": [
+      "MKT-DOM-009"
+    ],
+    "/usage": [
+      "O0rcf6MAaFwKkhzQiQcE"
+    ]
+  },
+  "backlog": [
+    {
+      "route": "/admin/invoices",
+      "label": "Invoices",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/admin/machine-identities",
+      "label": "Machine Identities",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "admin.machine-identities — One Auth issues none yet"
+    },
+    {
+      "route": "/admin/teams",
+      "label": "Teams",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "admin.teams — no team store exists"
+    },
+    {
+      "route": "/admin/workspaces",
+      "label": "Workspaces",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/settings/notifications",
+      "label": "Notifications",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "settings.notifications — no notification channel exists"
+    },
+    {
+      "route": "/settings/workspaces",
+      "label": "Workspace Settings",
+      "group": "Admin",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "settings.workspaces — no workspace settings API exists"
+    },
+    {
+      "route": "/capabilities",
+      "label": "Capability Manager",
+      "group": "Capabilities",
+      "module": "shared",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/distribution",
+      "label": "Distribution Channels",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/extensions",
+      "label": "Extension Manager",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "marketplace.extensions — no extension catalogue exists"
+    },
+    {
+      "route": "/capabilities/mcp-clients",
+      "label": "MCP Clients",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/mcp-registry",
+      "label": "MCP Registry",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/network",
+      "label": "Spine Network",
+      "group": "Capabilities",
+      "module": "mcp-marketplace",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/releases",
+      "label": "Release Manager",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "marketplace.releases — no release record exists"
+    },
+    {
+      "route": "/capabilities/testing",
+      "label": "Capability Testing",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "capability.test — no invocation sandbox contract exists"
+    },
+    {
+      "route": "/capabilities/verification",
+      "label": "Verification Center",
+      "group": "Capabilities",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "marketplace.verification — evidence is not served"
+    },
+    {
+      "route": "/configure",
+      "label": "Configuration Manager",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/discovery",
+      "label": "Discovery",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/mappings",
+      "label": "Mappings",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/policies",
+      "label": "Policies",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/versions",
+      "label": "Compiled Versions",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/platform/configuration-fabric",
+      "label": "Configuration Fabric",
+      "group": "Configure",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/context/continuity",
+      "label": "Continuity & Checkpoints",
+      "group": "Context",
+      "module": "memory-business-context",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/context/inspector",
+      "label": "Context Inspector",
+      "group": "Context",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "context.inspect — no authorized composition read exists"
+    },
+    {
+      "route": "/context/knowledge",
+      "label": "Knowledge",
+      "group": "Context",
+      "module": "memory-business-context",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/context/memory-providers",
+      "label": "Memory Providers",
+      "group": "Context",
+      "module": "memory-business-context",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/context/retrieval-testing",
+      "label": "Retrieval Testing",
+      "group": "Context",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "knowledge.retrieve.test — retrieval has no test contract"
+    },
+    {
+      "route": "/developers",
+      "label": "API Reference",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/developers/docs",
+      "label": "Documentation",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "docs.index — no documentation read exists"
+    },
+    {
+      "route": "/developers/mcp-pool",
+      "label": "Developer MCP Pool",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.mcp.pool — pool binding exists, no runner behind it"
+    },
+    {
+      "route": "/developers/repositories",
+      "label": "Repository Manager",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.repos — Bitbucket is not reached from the Console"
+    },
+    {
+      "route": "/developers/sdk",
+      "label": "SDK Manager",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/developers/testing",
+      "label": "Testing Center",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.tests — no test-result read exists"
+    },
+    {
+      "route": "/developers/workbench",
+      "label": "Developer Workbench",
+      "group": "Developers",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.workbench — Dev MCP has no runner or ingress"
+    },
+    {
+      "route": "/control-plane",
+      "label": "Control plane",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/govern/alerts",
+      "label": "Alerts",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.alerts — no alert store exists"
+    },
+    {
+      "route": "/govern/dependencies",
+      "label": "Dependency Health",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.dependencies — dependency graph is not served"
+    },
+    {
+      "route": "/govern/metrics",
+      "label": "Metrics",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.metrics — no telemetry query exists"
+    },
+    {
+      "route": "/govern/observability",
+      "label": "Observability",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/govern/performance",
+      "label": "Performance",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.performance — no latency read exists"
+    },
+    {
+      "route": "/operations/center",
+      "label": "Operations Center",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "contract",
+      "blocking": "GET /api/v1/operations/services — runtime state, logs and metrics"
+    },
+    {
+      "route": "/operations/deployments",
+      "label": "Deployment Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.deployments — Bitbucket Pipelines is not read"
+    },
+    {
+      "route": "/operations/environments",
+      "label": "Environment Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.environments — environments are deploy config only"
+    },
+    {
+      "route": "/operations/infrastructure",
+      "label": "Infrastructure Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.infrastructure — no infrastructure read exists"
+    },
+    {
+      "route": "/operations/networking",
+      "label": "Networking",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.networking — no DNS or route read exists"
+    },
+    {
+      "route": "/operations/pipelines",
+      "label": "Bitbucket Pipelines",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.pipelines — no pipeline API client exists"
+    },
+    {
+      "route": "/operations/secrets",
+      "label": "Secrets Manager",
+      "group": "Govern",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.secrets — Infisical is read out-of-band, names only"
+    },
+    {
+      "route": "/integrate/connection-health",
+      "label": "Connection Health",
+      "group": "Integrate",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/integrate/inventory",
+      "label": "Integration inventory",
+      "group": "Integrate",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/agents/autotuner",
+      "label": "Adaptive Autotuner",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "agents.autotune — no tuning contract exists"
+    },
+    {
+      "route": "/agents/executions",
+      "label": "Agent Executions",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/agents/runtime",
+      "label": "Agent Runtime",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/agents/schedules",
+      "label": "Agent Schedules",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "agents.schedules — no scheduler contract exists"
+    },
+    {
+      "route": "/agents/twin",
+      "label": "Twin Management",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "twin.management — Twin lives in Agentic Home"
+    },
+    {
+      "route": "/intelligence/domains",
+      "label": "Domain Intelligence",
+      "group": "Intelligence",
+      "module": "twin-ai-home",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/intelligence/fallback",
+      "label": "Fallback Policies",
+      "group": "Intelligence",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "models.fallback.policy — routing contract does not expose policies"
+    },
+    {
+      "route": "/pipelines/automation",
+      "label": "Automation Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "automation.rules — no automation store exists"
+    },
+    {
+      "route": "/pipelines/loaders",
+      "label": "Loader Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "pipeline.loaders — loaders are bundled into the Pipeline Worker"
+    },
+    {
+      "route": "/pipelines/normalizers",
+      "label": "Normalizer Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "pipeline.normalizers — normalizers are bundled into the Pipeline Worker"
+    },
+    {
+      "route": "/pipelines/reconciliation",
+      "label": "Reconciliation",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/pipelines/runs",
+      "label": "Runs",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/pipelines/scheduler",
+      "label": "Job Scheduler",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "pipeline.scheduler — no scheduler contract exists"
+    },
+    {
+      "route": "/pipelines/tasks",
+      "label": "Task Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "pipeline.tasks — no task projection exists"
+    },
+    {
+      "route": "/pipelines/triggers",
+      "label": "Trigger Manager",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "pipeline.triggers — triggers are not readable"
+    },
+    {
+      "route": "/pipelines/workflows",
+      "label": "Workflows",
+      "group": "Pipelines",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    }
+  ]
+}

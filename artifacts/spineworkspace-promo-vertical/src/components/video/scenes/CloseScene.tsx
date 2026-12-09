@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import logo from '@assets/spineworkspace-logo-primary.svg';
+import logo from '../../../assets/spineworkspace-logo-primary.svg';
 import { C, ease } from './common';
 
 const PRINCIPLES = ['Source systems stay authoritative.', 'Authority stays with people.', 'Context stays with the work.'];

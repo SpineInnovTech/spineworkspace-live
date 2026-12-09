@@ -1,11 +1,12 @@
 "use client";
 
 import { KPI, KPIGrid } from "@spineworkspace/design-system/primitives";
-import type { BoardRow, BoardSurfaceState } from "@/lib/board-client";
+import type { BoardRow } from "@/lib/board-client";
 import {
   connectionSummaryValue,
   countConnectionsNeedingAttention,
 } from "@/lib/connection-summary";
+import type { BoardSurfaceState } from "@/lib/server/board/types";
 
 /** KPI strip for Integration Manager → My connections (UX Pilot table + metrics). */
 export function IntegrationConnectionsKpis({

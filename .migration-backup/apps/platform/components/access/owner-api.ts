@@ -171,3 +171,36 @@ export function readEntitlements(viewer: Viewer) {
     return { plan, limits: numericEntries(limits), usage: numericEntries(usage), features };
   });
 }
+
+export function readUsage(viewer: Viewer) {
+  return read(viewer, "Billing · Usage", `/api/v1/billing/usage/${encodeURIComponent(viewer.tenantId)}`, (data) =>
+    list(data.usage, (row) => {
+      const metric = string(row.metric_key);
+      const total = typeof row.total === "number" && Number.isFinite(row.total) ? row.total : null;
+      const count = typeof row.count === "number" && Number.isFinite(row.count) ? row.count : null;
+      return metric && total !== null && count !== null ? { metric, total, count } : null;
+    })
+  );
+}
+
+export function readInvoices(viewer: Viewer) {
+  return read(viewer, "Billing · Invoices", `/api/v1/billing/invoices/${encodeURIComponent(viewer.tenantId)}?limit=20`, (data) =>
+    list(data.invoices, (row) => {
+      const id = string(row.id);
+      if (!id) return null;
+      const amount =
+        typeof row.amount_due === "number" && Number.isFinite(row.amount_due)
+          ? row.amount_due
+          : typeof row.amount === "number" && Number.isFinite(row.amount)
+            ? row.amount
+            : null;
+      return {
+        id,
+        status: string(row.status),
+        amount,
+        currency: string(row.currency),
+        createdAt: string(row.created_at),
+      };
+    })
+  );
+}

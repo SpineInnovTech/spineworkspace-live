@@ -1,0 +1,161 @@
+{
+  "executed_at": "2026-11-28T09:47:52.582Z",
+  "signing_mode": "RS256",
+  "probes": [
+    {
+      "name": "marketing_edge",
+      "url": "https://spineworkspace.com",
+      "status": 200,
+      "duration_ms": 1166,
+      "snippet": "<!DOCTYPE html><html lang=\"en\" data-scroll-behavior=\"smooth\" class=\"__variable_8fa419\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale"
+    },
+    {
+      "name": "platform_edge",
+      "url": "https://platform.spineworkspace.com",
+      "status": 200,
+      "duration_ms": 543,
+      "snippet": "<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/assets/styles-N08SBqe"
+    },
+    {
+      "name": "gateway_health",
+      "url": "https://gateway.spineworkspace.com/health",
+      "status": 200,
+      "duration_ms": 918,
+      "json": {
+        "status": "ok",
+        "service": "gateway",
+        "ts": 1795859268658,
+        "build": {
+          "commit": "41ce4cf808dd56bc15cbe8033772c62ab2eb478d",
+          "branch": "main",
+          "buildId": "cf-prod-20261128T093602Z",
+          "runner": "workers-builds",
+          "versionId": null,
+          "versionTag": null,
+          "marked": true
+        }
+      }
+    },
+    {
+      "name": "gateway_ready",
+      "url": "https://gateway.spineworkspace.com/health/ready",
+      "status": 200,
+      "duration_ms": 708,
+      "json": {
+        "status": "ready",
+        "service": "gateway",
+        "ts": 1795859269357,
+        "services": [
+          {
+            "name": "connector",
+            "healthy": true,
+            "latency_ms": 41,
+            "status": 200
+          },
+          {
+            "name": "pipeline",
+            "healthy": true,
+            "latency_ms": 208,
+            "status": 200
+          },
+          {
+            "name": "intelligence",
+            "healthy": true,
+            "latency_ms": 255,
+            "status": 200
+          },
+          {
+            "name": "knowledge",
+            "healthy": true,
+            "latency_ms": 95,
+            "status": 200
+          },
+          {
+            "name": "bff",
+            "healthy": true,
+            "latency_ms": 131,
+            "status": 200
+          },
+          {
+            "name": "webhook-ingress",
+            "healthy": true,
+            "latency_ms": 35,
+            "status": 200
+          },
+          {
+            "name": "folder-watcher",
+            "healthy": true,
+            "latency_ms": 23,
+            "status": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "auth_redirect",
+      "url": "https://auth.spineworkspace.com",
+      "status": 302,
+      "duration_ms": 408,
+      "location": "https://app.spineworkspace.com/login",
+      "snippet": ""
+    },
+    {
+      "name": "mcp_oauth_discovery",
+      "url": "https://mcp.spineworkspace.com/.well-known/oauth-protected-resource/mcp",
+      "status": 200,
+      "duration_ms": 444,
+      "json": {
+        "resource": "https://mcp.spineworkspace.com/mcp",
+        "authorization_servers": [
+          "https://auth.spineworkspace.com"
+        ],
+        "bearer_methods_supported": [
+          "header"
+        ],
+        "scopes_supported": [
+          "mcp:tools",
+          "mcp:resources",
+          "tenant:read",
+          "tenant:write",
+          "memory:read",
+          "memory:write",
+          "continuity:read",
+          "continuity:observe",
+          "continuity:think",
+          "continuity:write",
+          "continuity:approve",
+          "context:share"
+        ],
+        "spineworkspace_availability": "enabled"
+      }
+    },
+    {
+      "name": "unauth_gateway_schema",
+      "url": "https://gateway.spineworkspace.com/api/v1/onboarding/schema",
+      "status": 401,
+      "duration_ms": 429,
+      "json": {
+        "error": "Unauthorized: Missing JWT. All requests require Cf-Access-Jwt-Assertion or Authorization header."
+      }
+    },
+    {
+      "name": "unauth_mcp_post",
+      "url": "https://mcp.spineworkspace.com/mcp",
+      "status": 401,
+      "duration_ms": 129,
+      "json": {
+        "error": "unauthorized",
+        "message": "Bearer token required"
+      }
+    },
+    {
+      "name": "external_workspace_provision",
+      "url": "https://gateway.spineworkspace.com/api/v1/onboarding/workspace",
+      "status": 401,
+      "duration_ms": 493,
+      "json": {
+        "error": "Invalid identity session token"
+      }
+    }
+  ]
+}

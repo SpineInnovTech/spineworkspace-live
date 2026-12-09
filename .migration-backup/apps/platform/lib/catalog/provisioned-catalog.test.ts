@@ -21,11 +21,11 @@ describe("provisioned catalog", () => {
   });
 
   it("provisions every registry server, host and capability", () => {
-    expect(PROVISIONED_MCP_SERVERS).toHaveLength(92);
+    expect(PROVISIONED_MCP_SERVERS).toHaveLength(94);
     expect(mcpItems().length).toBe(PROVISIONED_MCP_SERVERS.filter((server) => server.discoverable).length);
     expect(PROVISIONED_HOSTS.map((host) => host.id)).toEqual(expect.arrayContaining(["claude-desktop", "claude-code", "openai-chatgpt", "cursor"]));
     expect(PROVISIONED_HOSTS.map((host) => host.kind)).not.toContain("repo");
-    expect(capabilityItems()).toHaveLength(180);
+    expect(capabilityItems()).toHaveLength(185);
     expect(hostItems().length).toBe(PROVISIONED_HOSTS.length);
   });
 });

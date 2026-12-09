@@ -1,11 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BOARD_SCOPE_HEADER, boardScopeKey } from "@/lib/board-scope";
 
-const { resolveActor, getGatewaySessionCredential } = vi.hoisted(() => ({
+const { resolveActor, getGatewaySessionCredential, changeAuthorityRequired } = vi.hoisted(() => ({
   resolveActor: vi.fn(),
   getGatewaySessionCredential: vi.fn(),
+  changeAuthorityRequired: vi.fn(),
 }));
-vi.mock("@/lib/server/session", () => ({ resolveActor, getGatewaySessionCredential }));
+vi.mock("@/lib/server/session", () => ({
+  resolveActor,
+  getGatewaySessionCredential,
+  changeAuthorityRequired,
+  CHANGE_AUTHORITY_MESSAGE: "Requires an organization owner or admin",
+}));
 vi.mock("server-only", () => ({}));
 import { GET, POST } from "./route";
 
@@ -44,6 +50,7 @@ describe("scoped console owner facade", () => {
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.fixture");
     resolveActor.mockResolvedValue(actor);
     getGatewaySessionCredential.mockResolvedValue("fixture-session");
+    changeAuthorityRequired.mockResolvedValue(false);
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -175,7 +182,7 @@ describe("scoped console owner facade", () => {
     );
     const response = await GET(request(), route("mcp-servers"));
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: "forbidden" });
+    expect(await response.json()).toEqual({ error: "forbidden", code: "forbidden" });
   });
   it("rejects malformed inventories and cross-workspace snapshots", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ servers: [{}] })));
@@ -308,6 +315,31 @@ describe("scoped console owner facade", () => {
     }
   );
 
+  it("forwards a search phrase that contains dots", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      Response.json({
+        success: true,
+        data: {
+          query: "renewal...",
+          totalResults: 0,
+          results: [],
+        },
+      })
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const response = await GET(
+      new Request("https://platform.fixture/api/v1/console/knowledge-search?q=renewal...", {
+        headers: { [BOARD_SCOPE_HEADER]: scope },
+      }),
+      route("knowledge-search")
+    );
+    expect(response.status).toBe(200);
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://gateway.fixture/api/v1/knowledge/search?q=renewal...&limit=20",
+      expect.any(Object)
+    );
+  });
+
   it("does not search under a previous workspace", async () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
@@ -333,6 +365,6 @@ describe("scoped console owner facade", () => {
       route("knowledge-search")
     );
     expect(response.status).toBe(502);
-    expect(await response.json()).toEqual({ error: "owner_unavailable" });
+    expect(await response.json()).toEqual({ error: "owner_unavailable", code: "owner_unavailable" });
   });
 });
