@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+  - name: MobileGateway
+    description: Authenticated Gateway-backed mobile companion endpoints.
 paths:
   /healthz:
     get:
@@ -24,7 +28,282 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+        - $ref: "#/components/parameters/SessionCookie"
+      responses:
+        "200":
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserEnvelope"
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          description: Relative path to redirect to after login (must start with `/`). Defaults to `/`.
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to the OIDC authorization endpoint.
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uri
+      responses:
+        "302":
+          description: Redirect to the `returnTo` path on success (defaults to `/`) or `/api/login` on failure.
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+        - $ref: "#/components/parameters/SessionCookie"
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+            default: /
+      responses:
+        "302":
+          description: Redirect to the OIDC provider logout URL with a post-logout redirect back to the validated `returnTo` path.
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange a mobile OIDC code for a session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobileTokenExchangeRequest"
+      responses:
+        "200":
+          description: Session created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileTokenExchangeSuccess"
+        "400":
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Token did not contain usable claims.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Token exchange failed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      summary: Delete a mobile session token
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationSessionHeader"
+      responses:
+        "200":
+          description: Logout processed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutSuccess"
+  /mobile/workspace/summary:
+    get:
+      tags: [MobileGateway]
+      operationId: getMobileWorkspaceSummary
+      summary: Get authenticated workspace summary and Gateway connectivity status
+      responses:
+        "200":
+          description: Workspace summary returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileWorkspaceSummary"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile/connections:
+    get:
+      tags: [MobileGateway]
+      operationId: getMobileConnections
+      summary: Read workspace connections from the authoritative Spine Gateway
+      responses:
+        "200":
+          description: Connection registry projection returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileConnectionsResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile/governed-work:
+    get:
+      tags: [MobileGateway]
+      operationId: getMobileGovernedWork
+      summary: Read governed work items and pending approvals from the Spine Gateway
+      responses:
+        "200":
+          description: Governed work and approval review projection returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileGovernedWorkResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile/governed-work/approvals/{planId}:
+    get:
+      tags: [MobileGateway]
+      operationId: getMobileApprovalReview
+      summary: Inspect a read-only approval plan review from the Spine Gateway
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Approval plan review returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileApprovalDetailResponse"
+        "400":
+          description: Invalid plan ID.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile/governed-work/approvals/{planId}/{action}:
+    post:
+      tags: [MobileGateway]
+      operationId: submitMobileApprovalDecision
+      summary: Forward an approve or reject decision to the Spine Gateway
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [approve, reject]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalDecisionRequest"
+      responses:
+        "200":
+          description: Gateway decision recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalDecisionResponse"
+        "400":
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Gateway refused decision for current role/workspace.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "502":
+          description: Gateway unreachable or returned an upstream error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — `Bearer <sid>`.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +312,335 @@ components:
           type: string
       required:
         - status
-
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, "null"]
+          format: email
+        firstName:
+          type: [string, "null"]
+        lastName:
+          type: [string, "null"]
+        profileImageUrl:
+          type: [string, "null"]
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        code_verifier:
+          type: string
+          minLength: 1
+        redirect_uri:
+          type: string
+          minLength: 1
+          format: uri
+        state:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          const: true
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+    OperationalStateKind:
+      type: string
+      enum: [ok, zero, unbound, denied, unavailable]
+    GatewayStatus:
+      type: object
+      required: [configured, reachable, baseUrl, checkedAt]
+      properties:
+        configured:
+          type: boolean
+        reachable:
+          type: boolean
+        baseUrl:
+          type: [string, "null"]
+        latencyMs:
+          type: [number, "null"]
+        httpStatus:
+          type: [number, "null"]
+        checkedAt:
+          type: string
+    MobileWorkspaceSummary:
+      type: object
+      required:
+        - state
+        - message
+        - asOf
+        - gateway
+        - authority
+        - counts
+      properties:
+        state:
+          $ref: "#/components/schemas/OperationalStateKind"
+        message:
+          type: string
+        asOf:
+          type: string
+        gateway:
+          $ref: "#/components/schemas/GatewayStatus"
+        authority:
+          type: object
+          required: [userId, workspaceBound, role, tenantId, workspaceId, boundaryNote]
+          properties:
+            userId:
+              type: string
+            workspaceBound:
+              type: boolean
+            role:
+              type: [string, "null"]
+            tenantId:
+              type: [string, "null"]
+            workspaceId:
+              type: [string, "null"]
+            boundaryNote:
+              type: string
+        counts:
+          type: object
+          required: [connections, activeConnections, workItems, pendingApprovals]
+          properties:
+            connections:
+              type: [number, "null"]
+            activeConnections:
+              type: [number, "null"]
+            workItems:
+              type: [number, "null"]
+            pendingApprovals:
+              type: [number, "null"]
+    ConnectionSourceAvailability:
+      type: object
+      required:
+        - organization_installation
+        - managed_intent
+        - tenant_connection
+        - mcp_server
+      properties:
+        organization_installation:
+          type: string
+          enum: [available, unavailable]
+        managed_intent:
+          type: string
+          enum: [available, unavailable]
+        tenant_connection:
+          type: string
+          enum: [available, unavailable]
+        mcp_server:
+          type: string
+          enum: [available, unavailable]
+    MobileConnection:
+      type: object
+      required:
+        - id
+        - source
+        - ownershipMode
+        - subject
+        - broker
+        - providerKey
+        - grantedScopes
+        - status
+        - verification
+        - lastVerifiedAt
+        - updatedAt
+        - yours
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+          enum: [organization_installation, managed_intent, tenant_connection, mcp_server]
+        ownershipMode:
+          type: string
+          enum: [platform_managed, host_managed]
+        subject:
+          type: string
+          enum: [user, organization]
+        broker:
+          type: string
+          enum: [composio, vercel_connect, nango, host, legacy]
+        providerKey:
+          type: string
+        grantedScopes:
+          oneOf:
+            - type: array
+              items:
+                type: string
+            - type: "null"
+        status:
+          type: string
+          enum: [pending, active, degraded, disabled, revoked]
+        verification:
+          type: string
+          enum: [readback, runtime, none]
+        lastVerifiedAt:
+          type: [string, "null"]
+        updatedAt:
+          type: string
+        yours:
+          type: boolean
+    MobileConnectionsResponse:
+      type: object
+      required: [state, source, message, asOf, gatewayBase, connections, sources]
+      properties:
+        state:
+          $ref: "#/components/schemas/OperationalStateKind"
+        source:
+          type: string
+        message:
+          type: string
+        asOf:
+          type: string
+        gatewayBase:
+          type: [string, "null"]
+        connections:
+          type: array
+          items:
+            $ref: "#/components/schemas/MobileConnection"
+        sources:
+          $ref: "#/components/schemas/ConnectionSourceAvailability"
+    GovernedWorkItem:
+      type: object
+      required: [id, title, status, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        objective:
+          type: [string, "null"]
+        status:
+          type: string
+        priority:
+          type: [string, "null"]
+        department:
+          type: [string, "null"]
+        allocation:
+          type: [string, "null"]
+        evidenceCount:
+          type: number
+        updatedAt:
+          type: string
+    ApprovalEffect:
+      type: object
+      required: [operation, targetType, description]
+      properties:
+        operation:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: [string, "null"]
+        description:
+          type: string
+    ApprovalReviewItem:
+      type: object
+      required: [planId, capabilityId, toolCapabilityId, risk, reversibility, createdAt, effects]
+      properties:
+        planId:
+          type: string
+        planHash:
+          type: [string, "null"]
+        capabilityId:
+          type: string
+        toolCapabilityId:
+          type: string
+        risk:
+          type: string
+        reversibility:
+          type: string
+        status:
+          type: [string, "null"]
+        createdAt:
+          type: string
+        effects:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApprovalEffect"
+    MobileGovernedWorkResponse:
+      type: object
+      required: [state, source, message, asOf, gatewayBase, workItems, approvals]
+      properties:
+        state:
+          $ref: "#/components/schemas/OperationalStateKind"
+        source:
+          type: string
+        message:
+          type: string
+        asOf:
+          type: string
+        gatewayBase:
+          type: [string, "null"]
+        workItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernedWorkItem"
+        approvals:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApprovalReviewItem"
+    MobileApprovalDetailResponse:
+      type: object
+      required: [state, source, message, asOf, review]
+      properties:
+        state:
+          $ref: "#/components/schemas/OperationalStateKind"
+        source:
+          type: string
+        message:
+          type: string
+        asOf:
+          type: string
+        review:
+          oneOf:
+            - $ref: "#/components/schemas/ApprovalReviewItem"
+            - type: "null"
+    ApprovalDecisionRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+    ApprovalDecisionResponse:
+      type: object
+      required: [ok, planId, action, message]
+      properties:
+        ok:
+          type: boolean
+        planId:
+          type: string
+        action:
+          type: string
+        message:
+          type: string

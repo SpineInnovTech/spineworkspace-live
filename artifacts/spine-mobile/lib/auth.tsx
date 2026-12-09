@@ -1,0 +1,278 @@
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import { Platform } from 'react-native';
+import * as AuthSession from 'expo-auth-session';
+import * as SecureStore from 'expo-secure-store';
+import * as WebBrowser from 'expo-web-browser';
+
+WebBrowser.maybeCompleteAuthSession();
+
+export const AUTH_TOKEN_KEY = 'auth_session_token';
+const ISSUER_URL =
+  process.env.EXPO_PUBLIC_ISSUER_URL ?? 'https://replit.com/oidc';
+
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  profileImageUrl: string | null;
+}
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  error: string | null;
+  login: () => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue>({
+  user: null,
+  isLoading: true,
+  isAuthenticated: false,
+  error: null,
+  login: async () => {},
+  logout: async () => {},
+  refreshUser: async () => {},
+});
+
+let webMemoryToken: string | null = null;
+
+export async function getStoredAuthToken(): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    try {
+      return window.sessionStorage.getItem(AUTH_TOKEN_KEY) ?? webMemoryToken;
+    } catch {
+      return webMemoryToken;
+    }
+  }
+  return SecureStore.getItemAsync(AUTH_TOKEN_KEY);
+}
+
+async function setStoredAuthToken(token: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    webMemoryToken = token;
+    try {
+      window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+    } catch {
+      // fallback to memory token
+    }
+    return;
+  }
+  await SecureStore.setItemAsync(AUTH_TOKEN_KEY, token);
+}
+
+async function clearStoredAuthToken(): Promise<void> {
+  if (Platform.OS === 'web') {
+    webMemoryToken = null;
+    try {
+      window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    return;
+  }
+  await SecureStore.deleteItemAsync(AUTH_TOKEN_KEY);
+}
+
+export function getApiBaseUrl(): string {
+  if (process.env.EXPO_PUBLIC_DOMAIN) {
+    return `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+  }
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    return window.location.origin;
+  }
+  return '';
+}
+
+function getClientId(): string {
+  return process.env.EXPO_PUBLIC_REPL_ID || '';
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const discovery = AuthSession.useAutoDiscovery(ISSUER_URL);
+  const redirectUri = AuthSession.makeRedirectUri({ scheme: 'spine-mobile' });
+
+  const [request, response, promptAsync] = AuthSession.useAuthRequest(
+    {
+      clientId: getClientId(),
+      scopes: ['openid', 'email', 'profile', 'offline_access'],
+      redirectUri,
+      prompt: AuthSession.Prompt.Login,
+    },
+    discovery,
+  );
+
+  const fetchUser = useCallback(async () => {
+    try {
+      const apiBase = getApiBaseUrl();
+      if (!apiBase) {
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      const token = await getStoredAuthToken();
+      if (!token && Platform.OS !== 'web') {
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      const res = await fetch(`${apiBase}/api/auth/user`, {
+        headers,
+        credentials: Platform.OS === 'web' ? 'include' : 'omit',
+      });
+      if (!res.ok) {
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      const data = await res.json();
+      if (data?.user) {
+        setUser(data.user);
+        setError(null);
+      } else {
+        if (token) {
+          await clearStoredAuthToken();
+        }
+        setUser(null);
+      }
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUser();
+  }, [fetchUser]);
+
+  useEffect(() => {
+    if (response?.type !== 'success' || !request?.codeVerifier) return;
+
+    const { code, state } = response.params;
+
+    (async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const apiBase = getApiBaseUrl();
+        if (!apiBase) {
+          setError('Service endpoint is not configured.');
+          setIsLoading(false);
+          return;
+        }
+
+        const exchangeRes = await fetch(
+          `${apiBase}/api/mobile-auth/token-exchange`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              code,
+              code_verifier: request.codeVerifier,
+              redirect_uri: redirectUri,
+              state,
+              nonce: (request as { nonce?: string }).nonce,
+            }),
+          },
+        );
+
+        if (!exchangeRes.ok) {
+          setError('Sign-in verification failed. Please try again.');
+          setIsLoading(false);
+          return;
+        }
+
+        const data = await exchangeRes.json();
+        if (data?.token) {
+          await setStoredAuthToken(data.token);
+          await fetchUser();
+        } else {
+          setError('Session token was not issued.');
+          setIsLoading(false);
+        }
+      } catch {
+        setError('Unable to complete sign-in. Check your connection and retry.');
+        setIsLoading(false);
+      }
+    })();
+  }, [response, request, redirectUri, fetchUser]);
+
+  const login = useCallback(async () => {
+    setError(null);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const apiBase = getApiBaseUrl();
+      if (apiBase) {
+        const returnTo = encodeURIComponent(window.location.pathname || '/');
+        window.location.assign(`${apiBase}/api/login?returnTo=${returnTo}`);
+        return;
+      }
+    }
+
+    try {
+      await promptAsync();
+    } catch {
+      setError('Unable to open the sign-in flow.');
+    }
+  }, [promptAsync]);
+
+  const logout = useCallback(async () => {
+    try {
+      const token = await getStoredAuthToken();
+      const apiBase = getApiBaseUrl();
+      if (token && apiBase) {
+        await fetch(`${apiBase}/api/mobile-auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
+    } catch {
+      // clear local session regardless of network failure
+    } finally {
+      await clearStoredAuthToken();
+      setUser(null);
+    }
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        isAuthenticated: !!user,
+        error,
+        login,
+        logout,
+        refreshUser: fetchUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  return useContext(AuthContext);
+}

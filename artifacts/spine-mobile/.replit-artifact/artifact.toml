@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/mobile/"
+title = "SpineWorkspace Mobile"
+description = "Native iOS and Android companion app for SpineWorkspace. Lets signed-in operators and workspace members review Gateway-backed connections, inspect governed work and approval queues, and verify authority boundaries on the go."
+version = "1.0.0"
+id = "artifacts/spine-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/mobile/" ]
+localPort = 19741
+
+[services.development]
+run = "pnpm --filter @workspace/spine-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spine-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/spine-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "19741"
+BASE_PATH = "/mobile/"
