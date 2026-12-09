@@ -62,7 +62,7 @@ export default function VideoTemplate({
 
   return (
     <VideoPausedContext.Provider value={paused}>
-      <VideoCanvas aspectRatio={VIDEO_ASPECT_RATIO} style={{ backgroundColor: '#F6FAFF' }}>
+      <VideoCanvas aspectRatio={VIDEO_ASPECT_RATIO} data-scene-key={baseSceneKey} style={{ backgroundColor: '#F6FAFF' }}>
         <div className="absolute inset-0" style={{
           backgroundImage: 'linear-gradient(#D6E4F7 1px, transparent 1px), linear-gradient(90deg, #D6E4F7 1px, transparent 1px)',
           backgroundSize: '7vw 7vw', opacity: 0.45,

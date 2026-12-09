@@ -3,7 +3,7 @@ import { C, Rise, Shell, ease } from './common';
 
 const TOOLS = [
   { n: 'CRM', x: 22, y: 10, r: -6 }, { n: 'Support desk', x: 74, y: 15, r: 5 }, { n: 'Email threads', x: 30, y: 24, r: 4 },
-  { n: 'Finance ledger', x: 72, y: 74, r: -3 }, { n: 'Contracts', x: 24, y: 82, r: 5 }, { n: 'Shared docs', x: 68, y: 91, r: -2 },
+  { n: 'Finance ledger', x: 72, y: 78, r: -3 }, { n: 'Contracts', x: 24, y: 85, r: 5 }, { n: 'Shared docs', x: 68, y: 92, r: -2 },
 ];
 
 export function OpenScene() {
