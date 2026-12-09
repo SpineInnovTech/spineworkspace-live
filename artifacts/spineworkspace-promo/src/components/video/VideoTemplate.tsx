@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Captions } from './Captions';
 import { AnimatePresence, motion } from 'framer-motion';
 import { VideoCanvas, VideoPausedContext, type VideoAspectRatio, useVideoPlayer } from '@/lib/video';
 import { OpenScene } from './scenes/OpenScene';
@@ -73,6 +74,7 @@ export default function VideoTemplate({
         <AnimatePresence mode="sync">
           {SceneComponent && <SceneComponent key={currentSceneKey} />}
         </AnimatePresence>
+        <Captions sceneKey={currentSceneKey} />
         <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/composite_audio.mp3`} preload="auto" autoPlay muted={muted} />
       </VideoCanvas>
     </VideoPausedContext.Provider>

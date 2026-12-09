@@ -30,3 +30,7 @@ Treatment
 - SFX (requested, subtle): whoosh 4.85 s (1.04 s, vol 0.35); tick 10.05 s (0.52 s, 0.3); approval stamp 18.65 s (1.04 s, 0.4); logo chime 26.05 s (2.04 s, 0.35).
 - Mix: ffmpeg adelay + amix normalize=0, alimiter 0.95, -t 30.0.
 - Playback file: composite_audio.mp3 (element volume 0.95).
+
+## Captions (muted viewing)
+- Captions.tsx overlay, one cue per VO line timed to the windows above (scene-relative via useSceneTimer, pause-aware).
+- Navy pill (#08092E @86%), ice text, IBM Plex Sans 500 1.5vw, centered at bottom 1.6% — below all headlines, source cards (end ~90%) and the Workbench panel (22–90%).
