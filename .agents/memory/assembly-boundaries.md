@@ -11,8 +11,9 @@ The user's implementation plan says **"assembly-first, not rebuild-first."**
 - Gateway remains the backend entry point. Do not duplicate authentication, connector bindings, MCP registries, or the business-context database.
 - No direct production database access from Replit. No direct AI writes to canonical business truth.
 - Preserve working routes, existing build/deployment contracts, and application boundaries. Do not move or delete code before confirming ownership and dependencies.
+- Keep the imported Spine applications in Next.js on Replit; do not convert them to Vite during main-branch synchronization.
 - Production promotion requires explicit approval and the established reviewed release process.
 
-**Why:** The user supplied these constraints to consolidate an existing product without duplicating authority or discarding working functionality.
+**Why:** The user supplied these constraints to consolidate an existing product without duplicating authority or discarding working functionality. The user explicitly chose Next.js because the canonical monorepo and its routes should remain intact during selective synchronization.
 
-**How to apply:** Before resuming migration, use the latest canonical repository and its current decisions. Prefer adapting existing implementations over generating replacements. Environment limitations are blockers to report, not permission to change the product architecture.
+**How to apply:** Before resuming migration, use the latest canonical repository and its current decisions. Prefer adapting existing implementations over generating replacements. Use Replit workflows to run and preview the existing Next.js apps. Environment limitations are blockers to report, not permission to change the product architecture.
