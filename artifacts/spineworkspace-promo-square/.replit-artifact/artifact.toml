@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "1:1"
+previewPath = "/spineworkspace-promo-square/"
+title = "SpineWorkspace Promo Video (1:1 Square)"
+description = "Square 1:1 social cut of the SpineWorkspace promo video recomposed with compact centered framing for LinkedIn and X feed posts, preserving SpineWorkspace's canonical positioning, palette, and typography."
+version = "1.0.0"
+id = "artifacts/spineworkspace-promo-square"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/spineworkspace-promo-square/" ]
+localPort = 26079
+
+[services.development]
+run = "pnpm --filter @workspace/spineworkspace-promo-square run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spineworkspace-promo-square", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/spineworkspace-promo-square/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26079"
+BASE_PATH = "/spineworkspace-promo-square/"
