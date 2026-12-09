@@ -85,26 +85,50 @@ async function clearStoredAuthToken(): Promise<void> {
 }
 
 const WEB_TOKEN_FRAGMENT_PARAM = 'session_token';
+const WEB_AUTH_ERROR_FRAGMENT_PARAM = 'auth_error';
+
+const WEB_AUTH_ERROR_MESSAGES: Record<string, string> = {
+  cancelled: 'Sign-in was cancelled. Tap sign in to try again.',
+  expired: 'Your sign-in session timed out. Tap sign in to try again.',
+  failed: 'Sign-in could not be completed. Please try again.',
+};
+
+let pendingWebAuthError: string | null = null;
 
 /**
- * After web sign-in, the API redirects back to this origin with the session
- * token in the URL fragment. Store it and strip it from the address bar so it
- * is not kept in history or shared by copy/paste.
+ * After web sign-in, the API redirects back to this origin with either the
+ * session token or an `auth_error` code in the URL fragment. Store the token
+ * (or remember the error for the sign-in screen) and strip both from the
+ * address bar so they are not kept in history or shared by copy/paste.
  */
 function consumeWebTokenFromUrl(): void {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return;
   const hash = window.location.hash;
-  if (!hash || !hash.includes(WEB_TOKEN_FRAGMENT_PARAM)) return;
+  if (
+    !hash ||
+    (!hash.includes(WEB_TOKEN_FRAGMENT_PARAM) &&
+      !hash.includes(WEB_AUTH_ERROR_FRAGMENT_PARAM))
+  ) {
+    return;
+  }
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   const token = params.get(WEB_TOKEN_FRAGMENT_PARAM);
-  if (!token) return;
-  webMemoryToken = token;
-  try {
-    window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
-  } catch {
-    // fallback to memory token
+  const authError = params.get(WEB_AUTH_ERROR_FRAGMENT_PARAM);
+  if (!token && authError === null) return;
+  if (token) {
+    webMemoryToken = token;
+    pendingWebAuthError = null;
+    try {
+      window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+    } catch {
+      // fallback to memory token
+    }
+  } else if (authError !== null) {
+    pendingWebAuthError =
+      WEB_AUTH_ERROR_MESSAGES[authError] ?? WEB_AUTH_ERROR_MESSAGES.failed;
   }
   params.delete(WEB_TOKEN_FRAGMENT_PARAM);
+  params.delete(WEB_AUTH_ERROR_FRAGMENT_PARAM);
   const rest = params.toString();
   const cleanUrl =
     window.location.pathname + window.location.search + (rest ? `#${rest}` : '');
@@ -113,6 +137,12 @@ function consumeWebTokenFromUrl(): void {
   } catch {
     // ignore history errors
   }
+}
+
+function takePendingWebAuthError(): string | null {
+  const message = pendingWebAuthError;
+  pendingWebAuthError = null;
+  return message;
 }
 
 consumeWebTokenFromUrl();
@@ -152,6 +182,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchUser = useCallback(async () => {
     try {
       consumeWebTokenFromUrl();
+      const webAuthError = takePendingWebAuthError();
+      if (webAuthError) {
+        setError(webAuthError);
+      }
       const apiBase = getApiBaseUrl();
       if (!apiBase) {
         setUser(null);

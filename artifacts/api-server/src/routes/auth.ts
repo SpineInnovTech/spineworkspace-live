@@ -106,6 +106,67 @@ function getSafeAbsoluteReturnTo(
   return url.href;
 }
 
+const MOBILE_WEB_AUTH_ERROR_PARAM = 'auth_error';
+const STATE_RETURN_SEPARATOR = '.';
+
+type MobileWebAuthError = 'cancelled' | 'expired' | 'failed';
+
+/**
+ * For cross-origin (Expo web) sign-ins, the return URL is also carried in the
+ * OIDC `state` parameter so a failed callback can still find its way back to
+ * the mobile web origin when the short-lived login cookies are gone.
+ * The state value is compared verbatim to the cookie, so this does not weaken
+ * CSRF protection; the decoded URL is re-validated against allowed hosts.
+ */
+function encodeStateWithReturnTo(state: string, returnTo: string): string {
+  return `${state}${STATE_RETURN_SEPARATOR}${Buffer.from(returnTo, 'utf8').toString('base64url')}`;
+}
+
+function getReturnToFromState(req: Request, state: unknown): string | null {
+  if (typeof state !== 'string') return null;
+  const idx = state.indexOf(STATE_RETURN_SEPARATOR);
+  if (idx < 0) return null;
+  let decoded: string;
+  try {
+    decoded = Buffer.from(state.slice(idx + 1), 'base64url').toString('utf8');
+  } catch {
+    return null;
+  }
+  return getSafeAbsoluteReturnTo(req, decoded);
+}
+
+function clearOidcCookies(res: Response) {
+  res.clearCookie('code_verifier', { path: '/' });
+  res.clearCookie('nonce', { path: '/' });
+  res.clearCookie('state', { path: '/' });
+  res.clearCookie('return_to', { path: '/' });
+}
+
+/**
+ * Sends a failed sign-in back where it started. Expo web sign-ins return to
+ * the mobile web origin with an error flag in the URL fragment; everything
+ * else keeps the existing behavior of restarting at /api/login.
+ */
+function redirectAuthFailure(
+  req: Request,
+  res: Response,
+  reason: MobileWebAuthError,
+) {
+  const mobileReturnTo =
+    getSafeAbsoluteReturnTo(req, req.cookies?.return_to) ??
+    getReturnToFromState(req, req.query.state);
+  if (!mobileReturnTo) {
+    res.redirect('/api/login');
+    return;
+  }
+  clearOidcCookies(res);
+  const target = new URL(mobileReturnTo);
+  target.hash = new URLSearchParams({
+    [MOBILE_WEB_AUTH_ERROR_PARAM]: reason,
+  }).toString();
+  res.redirect(target.href);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -182,7 +243,10 @@ router.get('/login', async (req: Request, res: Response) => {
     getSafeAbsoluteReturnTo(req, req.query.returnTo) ??
     getSafeReturnTo(req.query.returnTo);
 
-  const state = oidc.randomState();
+  const randomState = oidc.randomState();
+  const state = returnTo.startsWith('/')
+    ? randomState
+    : encodeStateWithReturnTo(randomState, returnTo);
   const nonce = oidc.randomNonce();
   const codeVerifier = oidc.randomPKCECodeVerifier();
   const codeChallenge = await oidc.calculatePKCECodeChallenge(codeVerifier);
@@ -215,8 +279,18 @@ router.get('/callback', async (req: Request, res: Response) => {
   const nonce = req.cookies?.nonce;
   const expectedState = req.cookies?.state;
 
+  const providerError = req.query.error;
+  if (typeof providerError === 'string' && providerError) {
+    redirectAuthFailure(
+      req,
+      res,
+      providerError === 'access_denied' ? 'cancelled' : 'failed',
+    );
+    return;
+  }
+
   if (!codeVerifier || !expectedState) {
-    res.redirect('/api/login');
+    redirectAuthFailure(req, res, 'expired');
     return;
   }
 
@@ -232,8 +306,12 @@ router.get('/callback', async (req: Request, res: Response) => {
       expectedState,
       idTokenExpected: true,
     });
-  } catch {
-    res.redirect('/api/login');
+  } catch (error) {
+    req.log.warn(
+      getSafeErrorMetadata(error),
+      'OIDC callback token exchange failed',
+    );
+    redirectAuthFailure(req, res, 'failed');
     return;
   }
 
@@ -243,13 +321,18 @@ router.get('/callback', async (req: Request, res: Response) => {
   );
   const returnTo = getSafeReturnTo(req.cookies?.return_to);
 
-  res.clearCookie('code_verifier', { path: '/' });
-  res.clearCookie('nonce', { path: '/' });
-  res.clearCookie('state', { path: '/' });
-  res.clearCookie('return_to', { path: '/' });
+  clearOidcCookies(res);
 
   const claims = tokens.claims();
   if (!claims) {
+    if (absoluteReturnTo) {
+      const target = new URL(absoluteReturnTo);
+      target.hash = new URLSearchParams({
+        [MOBILE_WEB_AUTH_ERROR_PARAM]: 'failed',
+      }).toString();
+      res.redirect(target.href);
+      return;
+    }
     res.redirect('/api/login');
     return;
   }
