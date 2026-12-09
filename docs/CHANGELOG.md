@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-09: Workbench App Router not-found boundary (Task #117)
+
+- `apps/web` now ships `app/not-found.tsx` so Next/Turbopack can resolve `/_not-found/page`
+  instead of turning a missing route into `GET /` 500 (`PageNotFoundError` ENOENT).
+- Vitest guard `apps/web/app-not-found.guard.test.ts` fails if that file is removed or loses
+  its default export. Operational recovery (stop server, finish installs, `rm -rf apps/web/.next`,
+  restart) remains required when Turbopack settles over a stale cache.
+- Proof: `pnpm --filter @spineworkspace/web exec vitest run app-not-found.guard.test.ts public-assets.guard.test.ts` — 2 files / 5 tests passed
+- Boundary: source PR #912 only; no production deploy; live Replit/host acceptance after pull is separate
+- Trace: SPINE-UI
+- Evidence: docs/evidence/2026-12-09/task-117-web-not-found-recovery.md
+
 ## 2026-12-08: Console evidence recovery and frontend readiness checks
 
 - Living Context and Continuity now give users distinct recovery actions for expired sessions,
