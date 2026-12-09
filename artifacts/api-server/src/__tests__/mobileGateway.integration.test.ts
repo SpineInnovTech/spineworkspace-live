@@ -70,6 +70,9 @@ describe("Signed-in mobile OIDC & Spine Gateway integration flows", () => {
   const testUserEmail = `mobile-e2e-${testRunId}@spineworkspace.test`;
   const testClientId = `repl-test-${testRunId}`;
   const expectedRedirectUri = "spine-mobile://auth/callback";
+  const webApiHost = "api.spine.test";
+  const webCallbackUri = `https://${webApiHost}/api/callback`;
+  const expoWebHost = "expo.spine.test";
   const expectedCode = `auth-code-${testRunId}`;
   const expectedNonce = `nonce-${testRunId}`;
   const expectedState = `state-${testRunId}`;
@@ -101,6 +104,7 @@ describe("Signed-in mobile OIDC & Spine Gateway integration flows", () => {
     GATEWAY_URL: process.env.GATEWAY_URL,
     NEXT_PUBLIC_GATEWAY_URL: process.env.NEXT_PUBLIC_GATEWAY_URL,
     NEXT_PUBLIC_IW_API_URL: process.env.NEXT_PUBLIC_IW_API_URL,
+    REPLIT_EXPO_DEV_DOMAIN: process.env.REPLIT_EXPO_DEV_DOMAIN,
   };
 
   let signedInToken: string;
@@ -122,6 +126,7 @@ describe("Signed-in mobile OIDC & Spine Gateway integration flows", () => {
   before(async () => {
     process.env.NODE_ENV = "test";
     process.env.REPL_ID = testClientId;
+    process.env.REPLIT_EXPO_DEV_DOMAIN = expoWebHost;
 
     // 1. Start local OIDC server with real RS256 signing & PKCE S256 verification
     const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", {
@@ -188,7 +193,8 @@ describe("Signed-in mobile OIDC & Spine Gateway integration flows", () => {
 
         if (
           code !== expectedCode ||
-          redirectUri !== expectedRedirectUri ||
+          (redirectUri !== expectedRedirectUri &&
+            redirectUri !== webCallbackUri) ||
           computedChallenge !== expectedCodeChallenge
         ) {
           res.statusCode = 400;
@@ -1050,6 +1056,99 @@ describe("Signed-in mobile OIDC & Spine Gateway integration flows", () => {
         const body = (await res.json()) as { code: string };
         assert.equal(body.code, tc.expectedCode, tc.label);
       }
+    });
+  });
+
+  describe("Expo web sign-in redirect (GET /api/login + /api/callback)", () => {
+    const webHeaders = {
+      "x-forwarded-host": webApiHost,
+      "x-forwarded-proto": "https",
+    };
+
+    function getCookie(res: Response, name: string): string | undefined {
+      for (const header of res.headers.getSetCookie()) {
+        const [pair] = header.split(";");
+        const idx = pair.indexOf("=");
+        if (pair.slice(0, idx) === name) {
+          return decodeURIComponent(pair.slice(idx + 1));
+        }
+      }
+      return undefined;
+    }
+
+    it("keeps an allowlisted absolute returnTo and falls back to / for foreign hosts", async () => {
+      const allowed = `https://${expoWebHost}/mobile/`;
+      const okRes = await fetch(
+        `${apiBaseUrl}/api/login?returnTo=${encodeURIComponent(allowed)}`,
+        { headers: webHeaders, redirect: "manual" },
+      );
+      assert.equal(okRes.status, 302);
+      assert.equal(getCookie(okRes, "return_to"), allowed);
+
+      for (const bad of [
+        "https://evil.example/mobile/",
+        `http://${expoWebHost}/mobile/`,
+        "//evil.example/",
+      ]) {
+        const badRes = await fetch(
+          `${apiBaseUrl}/api/login?returnTo=${encodeURIComponent(bad)}`,
+          { headers: webHeaders, redirect: "manual" },
+        );
+        assert.equal(badRes.status, 302);
+        assert.equal(getCookie(badRes, "return_to"), "/", bad);
+      }
+    });
+
+    it("returns to the Expo web origin with a session token usable as a bearer", async () => {
+      const returnTo = `https://${expoWebHost}/mobile/`;
+      const cookie = [
+        `code_verifier=${validCodeVerifier}`,
+        `nonce=${expectedNonce}`,
+        `state=${expectedState}`,
+        `return_to=${encodeURIComponent(returnTo)}`,
+      ].join("; ");
+
+      const res = await fetch(
+        `${apiBaseUrl}/api/callback?code=${expectedCode}&state=${expectedState}`,
+        { headers: { ...webHeaders, cookie }, redirect: "manual" },
+      );
+      assert.equal(res.status, 302);
+      const location = new URL(res.headers.get("location") ?? "");
+      assert.equal(location.origin, `https://${expoWebHost}`);
+      assert.equal(location.pathname, "/mobile/");
+      const token = new URLSearchParams(location.hash.slice(1)).get(
+        "session_token",
+      );
+      assert.ok(token && token.length >= 32);
+      createdSessionIds.add(token);
+
+      const userRes = await fetch(`${apiBaseUrl}/api/auth/user`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const userBody = (await userRes.json()) as { user: { id: string } | null };
+      assert.equal(userBody.user?.id, testUserSub);
+
+      const connRes = await fetch(`${apiBaseUrl}/api/mobile/connections`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.notEqual(connRes.status, 401);
+    });
+
+    it("keeps relative returnTo redirects on the API origin without a token", async () => {
+      const cookie = [
+        `code_verifier=${validCodeVerifier}`,
+        `nonce=${expectedNonce}`,
+        `state=${expectedState}`,
+        `return_to=${encodeURIComponent("/workspace")}`,
+      ].join("; ");
+      const res = await fetch(
+        `${apiBaseUrl}/api/callback?code=${expectedCode}&state=${expectedState}`,
+        { headers: { ...webHeaders, cookie }, redirect: "manual" },
+      );
+      assert.equal(res.status, 302);
+      assert.equal(res.headers.get("location"), "/workspace");
+      const sid = getCookie(res, "sid");
+      if (sid) createdSessionIds.add(sid);
     });
   });
 

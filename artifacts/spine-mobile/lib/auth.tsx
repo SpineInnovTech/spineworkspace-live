@@ -84,6 +84,39 @@ async function clearStoredAuthToken(): Promise<void> {
   await SecureStore.deleteItemAsync(AUTH_TOKEN_KEY);
 }
 
+const WEB_TOKEN_FRAGMENT_PARAM = 'session_token';
+
+/**
+ * After web sign-in, the API redirects back to this origin with the session
+ * token in the URL fragment. Store it and strip it from the address bar so it
+ * is not kept in history or shared by copy/paste.
+ */
+function consumeWebTokenFromUrl(): void {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+  const hash = window.location.hash;
+  if (!hash || !hash.includes(WEB_TOKEN_FRAGMENT_PARAM)) return;
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  const token = params.get(WEB_TOKEN_FRAGMENT_PARAM);
+  if (!token) return;
+  webMemoryToken = token;
+  try {
+    window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+  } catch {
+    // fallback to memory token
+  }
+  params.delete(WEB_TOKEN_FRAGMENT_PARAM);
+  const rest = params.toString();
+  const cleanUrl =
+    window.location.pathname + window.location.search + (rest ? `#${rest}` : '');
+  try {
+    window.history.replaceState(window.history.state, '', cleanUrl);
+  } catch {
+    // ignore history errors
+  }
+}
+
+consumeWebTokenFromUrl();
+
 export function getApiBaseUrl(): string {
   if (process.env.EXPO_PUBLIC_DOMAIN) {
     return `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
@@ -118,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUser = useCallback(async () => {
     try {
+      consumeWebTokenFromUrl();
       const apiBase = getApiBaseUrl();
       if (!apiBase) {
         setUser(null);
@@ -225,7 +259,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const apiBase = getApiBaseUrl();
       if (apiBase) {
-        const returnTo = encodeURIComponent(window.location.pathname || '/');
+        // Expo web runs on a different origin than the API, so send the full
+        // URL of this page; the API returns here with a session token.
+        const current = new URL(window.location.href);
+        current.hash = '';
+        const returnTo = encodeURIComponent(current.href);
         window.location.assign(`${apiBase}/api/login?returnTo=${returnTo}`);
         return;
       }

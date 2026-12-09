@@ -62,6 +62,50 @@ function getSafeReturnTo(value: unknown): string {
   return value;
 }
 
+const MOBILE_WEB_TOKEN_PARAM = 'session_token';
+
+function getAllowedAppHosts(req: Request): Set<string> {
+  const hosts = new Set<string>();
+  const add = (value: string | undefined) => {
+    if (!value) return;
+    for (const part of value.split(',')) {
+      const host = part.trim().toLowerCase();
+      if (host) hosts.add(host);
+    }
+  };
+  add(process.env.REPLIT_DOMAINS);
+  add(process.env.REPLIT_DEV_DOMAIN);
+  add(process.env.REPLIT_EXPO_DEV_DOMAIN);
+  add(process.env.MOBILE_WEB_ALLOWED_HOSTS);
+  add(new URL(getOrigin(req)).host);
+  return hosts;
+}
+
+/**
+ * Accepts an absolute https URL only when its host belongs to this
+ * deployment (API origin, Replit domains, or the Expo web dev domain).
+ * Used by Expo web, which is served from a different origin than the API
+ * and therefore cannot rely on the session cookie.
+ */
+function getSafeAbsoluteReturnTo(
+  req: Request,
+  value: unknown,
+): string | null {
+  if (typeof value !== 'string' || !/^https:\/\//i.test(value)) {
+    return null;
+  }
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.username || url.password) return null;
+  if (!getAllowedAppHosts(req).has(url.host.toLowerCase())) return null;
+  url.hash = '';
+  return url.href;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -134,7 +178,9 @@ router.get('/login', async (req: Request, res: Response) => {
   const config = await getOidcConfig();
   const callbackUrl = `${getOrigin(req)}/api/callback`;
 
-  const returnTo = getSafeReturnTo(req.query.returnTo);
+  const returnTo =
+    getSafeAbsoluteReturnTo(req, req.query.returnTo) ??
+    getSafeReturnTo(req.query.returnTo);
 
   const state = oidc.randomState();
   const nonce = oidc.randomNonce();
@@ -191,6 +237,10 @@ router.get('/callback', async (req: Request, res: Response) => {
     return;
   }
 
+  const absoluteReturnTo = getSafeAbsoluteReturnTo(
+    req,
+    req.cookies?.return_to,
+  );
   const returnTo = getSafeReturnTo(req.cookies?.return_to);
 
   res.clearCookie('code_verifier', { path: '/' });
@@ -222,6 +272,19 @@ router.get('/callback', async (req: Request, res: Response) => {
 
   const sid = await createSession(sessionData);
   setSessionCookie(res, sid);
+
+  if (absoluteReturnTo) {
+    // Cross-origin app (Expo web): hand the session token back in the URL
+    // fragment, which browsers never send to servers. The app stores it and
+    // uses it as a Bearer token, then strips it from the address bar.
+    const target = new URL(absoluteReturnTo);
+    target.hash = new URLSearchParams({
+      [MOBILE_WEB_TOKEN_PARAM]: sid,
+    }).toString();
+    res.redirect(target.href);
+    return;
+  }
+
   res.redirect(returnTo);
 });
 
