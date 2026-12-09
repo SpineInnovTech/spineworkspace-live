@@ -114,6 +114,7 @@ describe("openPlatformConnection", () => {
 
   it("fails closed without a Gateway ingress", async () => {
     gatewayBase.mockReturnValue(null);
+    vi.stubEnv("GATEWAY_URL", "");
     expect(await openPlatformConnection(request(), unavailable)).toEqual({ ok: false, failure: { status: 503, ...unavailable } });
     expect(getGatewaySessionCredential).not.toHaveBeenCalled();
   });

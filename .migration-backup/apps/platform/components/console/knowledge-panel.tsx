@@ -7,9 +7,14 @@ import { consoleRecordClass, consoleRecordTitleClass, ConsoleInput } from "./con
 import type { KnowledgeSearchEvidence } from "@/lib/knowledge-evidence";
 import { EvidenceStatus, evidenceRequest, RefreshEvidence } from "./evidence-client";
 
-export function KnowledgePanel({ scope }: { scope: string }) {
-  const [query, setQuery] = useState("");
-  const [submitted, setSubmitted] = useState("");
+export function KnowledgePanel({
+  scope,
+  initialQuery = "",
+}: {
+  scope: string;
+  initialQuery?: string;
+}) {
+  const [submitted, setSubmitted] = useState(initialQuery);
   const read = useSWR<KnowledgeSearchEvidence>(
     submitted ? ["knowledge-search", scope, submitted] : null,
     ([, key, value]: [string, string, string]) =>
@@ -19,7 +24,7 @@ export function KnowledgePanel({ scope }: { scope: string }) {
   const data = read.error ? undefined : read.data;
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = query.trim();
+    const value = String(new FormData(event.currentTarget).get("q") ?? "").trim();
     if (!value || value.length > 1000) return;
     if (value === submitted) void read.mutate();
     else setSubmitted(value);
@@ -30,19 +35,20 @@ export function KnowledgePanel({ scope }: { scope: string }) {
         title="Search knowledge"
         description="Find documents and evidence available to your current workspace and account."
       >
-        <form onSubmit={search} className="flex flex-wrap items-end gap-3">
+        <form method="get" onSubmit={search} className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1 space-y-1">
             <Label htmlFor="knowledge-query">Search text</Label>
             <ConsoleInput
               id="knowledge-query"
+              name="q"
               className="mt-0"
-              value={query}
+              defaultValue={initialQuery}
+              required
               maxLength={1000}
-              onChange={(event) => setQuery(event.target.value)}
               placeholder="Find an account, topic, or document…"
             />
           </div>
-          <Button type="submit" disabled={!query.trim() || read.isLoading}>
+          <Button type="submit" disabled={read.isLoading}>
             Search knowledge
           </Button>
         </form>

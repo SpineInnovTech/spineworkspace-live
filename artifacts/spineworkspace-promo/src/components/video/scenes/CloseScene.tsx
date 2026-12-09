@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import logo from '@assets/spineworkspace-logo-primary.svg';
+import logo from '../../../assets/spineworkspace-logo-primary.svg';
 import { C, ease } from './common';
 
 export function CloseScene() {

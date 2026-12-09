@@ -16,9 +16,17 @@ function legacyPlatformRedirects() {
   ];
 }
 
+const replitDevOrigins = [
+  "*.replit.dev",
+  "*.sisko.replit.dev",
+  "*.replit.app",
+  ...(process.env.REPLIT_DEV_DOMAIN ? [process.env.REPLIT_DEV_DOMAIN] : []),
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: process.env.NEXT_BASE_PATH || "",
+  allowedDevOrigins: replitDevOrigins,
   experimental: {
     agentUpgrade: "security",
   },
