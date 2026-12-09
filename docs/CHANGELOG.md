@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Replit preview does not hold model credentials
+
+- `replit.md` tells Replit Agent to refuse Replit-managed model credentials. Model choice, routing, metering, and execution stay in the Spine AI Model Control Plane.
+- Proof: docs-only change. No model call was made and no key was stored.
+- Boundary: this does not change the Platform model router. No deploy.
+- Trace: SPINE-TWIN.
+
 ## 2026-12-10: Replit integrations stay on Spine authority
 
 - `replit.md` tells Replit Agent to connect Bitbucket source control for `iworg/spineworkspace-live`, and not to add Replit Auth or Replit Database.

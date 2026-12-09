@@ -21,6 +21,8 @@ Connect **Bitbucket (Source Control)** in the Project Editor. The repository is 
 
 Do not add Replit Auth. One Auth is the Gateway. Do not add Replit Database as a business store. Neon and D1 remain the stores. A connector may read or write a named service only after someone connects it in the Project Editor.
 
+Do not approve Replit-managed model credentials and do not put a provider key in this Repl. Model choice, routing, metering, and execution stay in the Spine AI Model Control Plane.
+
 ## Boundaries
 
 - Bitbucket `iworg/spineworkspace-live` is the source. This Repl is a preview.
