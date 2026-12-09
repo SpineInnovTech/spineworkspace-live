@@ -34,7 +34,7 @@ function tile(label: string, value: string, note: string) {
 
 export default async function ServiceManagerPage({ searchParams }: {
   searchParams?: Promise<{ service?: string | string[] }>;
-} = {}) {
+}) {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
 
