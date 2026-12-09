@@ -934,10 +934,10 @@ importers:
         version: 10.1.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@react-three/drei':
         specifier: ^10.7.7
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.182.0))(@types/react@19.3.0)(@types/three@0.187.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.182.0)
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(expo-asset@58.0.21(expo@58.0.26)(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.1.0))(react@19.1.0)(typescript@6.0.3))(expo-file-system@58.0.17(expo@58.0.26)(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.1.0)))(expo@58.0.26)(react-dom@19.1.0(react@19.1.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.1.0))(react@19.1.0)(three@0.182.0))(@types/react@19.3.0)(@types/three@0.187.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.182.0)
       '@react-three/fiber':
         specifier: ^9.5.0
-        version: 9.8.2(@types/react@19.3.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.182.0)
+        version: 9.8.2(@types/react@19.3.0)(expo-asset@58.0.21(expo@58.0.26)(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.1.0))(react@19.1.0)(typescript@6.0.3))(expo-file-system@58.0.17(expo@58.0.26)(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.1.0)))(expo@58.0.26)(react-dom@19.1.0(react@19.1.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.1.0))(react@19.1.0)(three@0.182.0)
       '@replit/vite-plugin-cartographer':
         specifier: 'catalog:'
         version: 0.5.21
@@ -949,7 +949,7 @@ importers:
         version: 0.0.6
       '@tailwindcss/vite':
         specifier: 'catalog:'
-        version: 4.3.3(vite@7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.15)(yaml@2.9.1))
+        version: 4.3.3(vite@7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@types/node':
         specifier: 'catalog:'
         version: 25.9.9
@@ -961,7 +961,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 5.2.0(vite@7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.2.0(vite@7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
@@ -994,7 +994,7 @@ importers:
         version: 0.182.0
       vite:
         specifier: 'catalog:'
-        version: 7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.15)(yaml@2.9.1)
+        version: 7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
   lib/api-client-react:
     dependencies:
@@ -1154,10 +1154,6 @@ packages:
 
   '@babel/helper-plugin-utils@7.29.17':
     resolution: {integrity: sha512-pdztM6tDPJu52CYy07frAD1XpDAvndtxPhPyehcarNv5Pyq5hutWmTVXd0XIPaI749vUIJ+vxG6KYWoVExn+lg==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/helper-plugin-utils@7.29.7':
-    resolution: {integrity: sha512-G7sHYigPY17oO5SYWnfD/0MTBwVR781S/JI643e/JhUYgVgWE/61SoW3NH9KWUKyKq5LVh3npif99Wkt6j86Jw==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-remap-async-to-generator@7.29.17':
@@ -6868,8 +6864,6 @@ snapshots:
 
   '@babel/helper-plugin-utils@7.29.17': {}
 
-  '@babel/helper-plugin-utils@7.29.7': {}
-
   '@babel/helper-remap-async-to-generator@7.29.17(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
@@ -6950,7 +6944,7 @@ snapshots:
   '@babel/plugin-syntax-dynamic-import@7.8.3(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@babel/helper-plugin-utils': 7.29.7
+      '@babel/helper-plugin-utils': 7.29.17
 
   '@babel/plugin-syntax-export-default-from@7.29.17(@babel/core@7.29.7)':
     dependencies:
@@ -6970,12 +6964,12 @@ snapshots:
   '@babel/plugin-syntax-nullish-coalescing-operator@7.8.3(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@babel/helper-plugin-utils': 7.29.7
+      '@babel/helper-plugin-utils': 7.29.17
 
   '@babel/plugin-syntax-optional-chaining@7.8.3(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@babel/helper-plugin-utils': 7.29.7
+      '@babel/helper-plugin-utils': 7.29.17
 
   '@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.7)':
     dependencies:
@@ -7150,12 +7144,12 @@ snapshots:
   '@babel/plugin-transform-react-jsx-self@7.29.7(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@babel/helper-plugin-utils': 7.29.7
+      '@babel/helper-plugin-utils': 7.29.17
 
   '@babel/plugin-transform-react-jsx-source@7.29.7(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@babel/helper-plugin-utils': 7.29.7
+      '@babel/helper-plugin-utils': 7.29.17
 
   '@babel/plugin-transform-react-jsx@7.29.17(@babel/core@7.29.7)':
     dependencies:
@@ -9110,7 +9104,7 @@ snapshots:
   '@react-native/codegen@0.88.2(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@babel/parser': 7.29.9
+      '@babel/parser': 7.29.18
       flow-parser: 0.327.0
       invariant: 2.2.4
       nullthrows: 1.1.1
@@ -9549,24 +9543,24 @@ snapshots:
 
   '@types/babel__core@7.20.5':
     dependencies:
-      '@babel/parser': 7.29.9
-      '@babel/types': 7.29.8
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
       '@types/babel__generator': 7.27.0
       '@types/babel__template': 7.4.4
       '@types/babel__traverse': 7.28.0
 
   '@types/babel__generator@7.27.0':
     dependencies:
-      '@babel/types': 7.29.8
+      '@babel/types': 7.29.18
 
   '@types/babel__template@7.4.4':
     dependencies:
-      '@babel/parser': 7.29.9
-      '@babel/types': 7.29.8
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
 
   '@types/babel__traverse@7.28.0':
     dependencies:
-      '@babel/types': 7.29.8
+      '@babel/types': 7.29.18
 
   '@types/body-parser@1.19.6':
     dependencies:
@@ -11434,7 +11428,7 @@ snapshots:
   metro-babel-transformer@0.88.1:
     dependencies:
       '@babel/core': 7.29.7
-      '@babel/types': 7.29.8
+      '@babel/types': 7.29.18
       '@types/babel__core': 7.20.5
       flow-enums-runtime: 0.0.6
       flow-parser: 0.340.0
@@ -11650,7 +11644,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7
       '@babel/traverse': 7.29.10
-      '@babel/types': 7.29.8
+      '@babel/types': 7.29.18
       '@types/babel__core': 7.20.5
       flow-enums-runtime: 0.0.6
       invariant: 2.2.4
@@ -11723,7 +11717,7 @@ snapshots:
       '@babel/generator': 7.29.8
       '@babel/template': 7.29.7
       '@babel/traverse': 7.29.10
-      '@babel/types': 7.29.8
+      '@babel/types': 7.29.18
       '@types/babel__core': 7.20.5
       '@types/babel__traverse': 7.28.0
       flow-enums-runtime: 0.0.6
@@ -11755,8 +11749,8 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7
       '@babel/generator': 7.29.8
-      '@babel/parser': 7.29.9
-      '@babel/types': 7.29.8
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
       '@jridgewell/sourcemap-codec': 1.6.0
       flow-enums-runtime: 0.0.6
       metro: 0.87.3
@@ -11776,8 +11770,8 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7
       '@babel/generator': 7.29.8
-      '@babel/parser': 7.29.9
-      '@babel/types': 7.29.8
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
       '@jridgewell/sourcemap-codec': 1.6.0
       flow-enums-runtime: 0.0.6
       metro: 0.88.1
@@ -11885,10 +11879,10 @@ snapshots:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.7
       '@babel/generator': 7.29.8
-      '@babel/parser': 7.29.9
+      '@babel/parser': 7.29.18
       '@babel/template': 7.29.7
       '@babel/traverse': 7.29.10
-      '@babel/types': 7.29.8
+      '@babel/types': 7.29.18
       '@types/babel__core': 7.20.5
       '@types/babel__traverse': 7.28.0
       '@types/connect': 3.4.38

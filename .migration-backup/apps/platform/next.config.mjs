@@ -34,6 +34,8 @@ const nextConfig = {
     agentUpgrade: "security",
   },
   transpilePackages: ["@spineworkspace/spine-fabric-ui"],
+  // `next dev` uses Turbopack; the webpack aliases below apply to `next build --webpack`.
+  turbopack: {},
   // Compile workspace ESM exports rather than externalizing them from the
   // isolated pnpm package during server page-data collection.
   webpack(config) {

@@ -5,3 +5,4 @@
 - [Reconciling architecture sources](architecture-reconciliation.md) — the supplied target differs from older frontend decisions; verify the latest canonical repository before migration.
 - [Nested monorepo installs](pnpm-import-setup.md) — run pnpm from the imported source root to avoid changing the Replit scaffold lockfiles.
 - [Figma and screen references](figma-deployment-direction.md) — GitHub stays canonical; use SpinePlatform-main as the primary screen reference and canonical design-system tokens.
+- [Platform dev bundler](platform-dev-turbopack.md) — keep turbopack: {} beside upstream webpack aliases or the Platform preview won't start.
