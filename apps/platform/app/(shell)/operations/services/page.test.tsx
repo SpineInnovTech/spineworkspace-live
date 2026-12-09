@@ -16,6 +16,10 @@ vi.mock("@/components/shell/session-recovery", () => ({
 
 import ServiceManagerPage from "./page";
 
+function renderPage(searchParams: { service?: string | string[] } = {}) {
+  return ServiceManagerPage({ searchParams: Promise.resolve(searchParams) });
+}
+
 const viewer: Viewer = {
   userId: "fixture-user",
   tenantId: "fixture-tenant",
@@ -32,7 +36,7 @@ beforeEach(() => {
 });
 
 it("lists the services the repository deploys, from the generated inventory", async () => {
-  const html = renderToStaticMarkup(await ServiceManagerPage());
+  const html = renderToStaticMarkup(await renderPage());
   const summary = summariseServices();
   expect(html).toContain(String(summary.total));
   expect(html).toContain(String(summary.releaseUnits));
@@ -46,7 +50,7 @@ it("lists the services the repository deploys, from the generated inventory", as
 });
 
 it("claims no runtime state and offers no action that cannot act", async () => {
-  const html = renderToStaticMarkup(await ServiceManagerPage());
+  const html = renderToStaticMarkup(await renderPage());
   expect(html).toContain("Unverified");
   expect(html).not.toMatch(/>\s*(Healthy|Running|Deployed|Live)\s*</);
   expect(html).not.toContain("<button");
@@ -55,17 +59,17 @@ it("claims no runtime state and offers no action that cannot act", async () => {
 
 it("refuses a member the internal infrastructure view", async () => {
   getViewer.mockResolvedValue({ ...viewer, profile: "member", platformOwner: false });
-  const html = renderToStaticMarkup(await ServiceManagerPage());
+  const html = renderToStaticMarkup(await renderPage());
   expect(html).toContain("available to platform administrators only");
   expect(html).not.toContain("spineworkspace-gateway");
   expect(html).not.toContain("services/gateway");
-  const detail = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({ service: "gateway" }) }));
+  const detail = renderToStaticMarkup(await renderPage({ service: "gateway" }));
   expect(detail).not.toContain("services/gateway");
   expect(detail).not.toContain("PLT-SVC-002");
 });
 
 it("shows one service's declared evidence without fabricated runtime facts", async () => {
-  const html = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({ service: "gateway" }) }));
+  const html = renderToStaticMarkup(await renderPage({ service: "gateway" }));
   expect(html).toContain('data-uxpilot-frame="PLT-SVC-002"');
   expect(html).toContain("services/gateway/wrangler.toml");
   expect(html).toContain("Not observed");
@@ -75,7 +79,7 @@ it("shows one service's declared evidence without fabricated runtime facts", asy
 });
 
 it.each([{ service: "missing-service" }, { service: ["gateway", "admin"] }])("recovers from an invalid selection: $service", async ({ service }) => {
-  const html = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({ service }) }));
+  const html = renderToStaticMarkup(await renderPage({ service }));
   expect(html).toContain("Service not found");
   expect(html).toContain('href="/operations/services"');
   expect(html).not.toContain("services/gateway");
@@ -83,5 +87,5 @@ it.each([{ service: "missing-service" }, { service: ["gateway", "admin"] }])("re
 
 it("asks for a verified session before showing anything", async () => {
   getViewer.mockResolvedValue(null);
-  expect(renderToStaticMarkup(await ServiceManagerPage())).toContain("Verify your session to continue");
+  expect(renderToStaticMarkup(await renderPage())).toContain("Verify your session to continue");
 });

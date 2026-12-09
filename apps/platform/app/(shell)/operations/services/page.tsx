@@ -32,9 +32,11 @@ function tile(label: string, value: string, note: string) {
   );
 }
 
-export default async function ServiceManagerPage({ searchParams }: {
-  searchParams?: Promise<{ service?: string | string[] }>;
-} = {}) {
+export default async function ServiceManagerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string | string[] }>;
+}) {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
 
@@ -57,7 +59,7 @@ export default async function ServiceManagerPage({ searchParams }: {
     );
   }
 
-  const { service: serviceId } = (await searchParams) ?? {};
+  const { service: serviceId } = await searchParams;
   const rows = serviceRows();
   if (serviceId !== undefined) {
     const service = typeof serviceId === "string" ? rows.find(({ id }) => id === serviceId) : undefined;
