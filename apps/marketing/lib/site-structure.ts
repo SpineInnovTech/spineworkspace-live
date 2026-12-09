@@ -22,58 +22,12 @@ export type NavGroup = { label: string; href?: string; children?: NavChild[] };
  * Platform · Workspace · Solutions · Marketplace · Developers · Resources · Pricing.
  */
 export const SITE_NAV: NavGroup[] = [
-  {
-    label: "Platform",
-    href: "/platform",
-    children: [
-      { label: "Spine Platform", href: "/platform" },
-      { label: "Spine Fabric", href: "/platform/spine-fabric" },
-      { label: "Integration Manager", href: "/platform/integration" },
-      { label: "Connector Marketplace", href: "/marketplace" },
-      { label: "Plugin / App Marketplace", href: "/platform/spine-network#marketplace" },
-      { label: "MCP Marketplace and MCP Pool", href: "/platform/spine-network" },
-      { label: "Capability Manager", href: "/platform/runtime#capabilities" },
-      { label: "Activation Hub", href: "/platform/runtime#activation" },
-      { label: "Memory & Continuity", href: "/platform/memory-continuity" },
-      { label: "Intelligence & AI", href: "/platform/intelligence" },
-      { label: "Governance & Execution", href: "/platform/governance" },
-      { label: "Platform Operations", href: "/platform/operations" },
-    ],
-  },
-  {
-    label: "Workspace",
-    href: "/workspace",
-    children: [
-      { label: "Human Workbench", href: "/platform/workbench" },
-      { label: "Twin Workbench", href: "/platform/twin" },
-      { label: "Business Context", href: "/features#business-context" },
-      { label: "Application Mode", href: "/workspace/application-mode" },
-      { label: "Canvas Mode", href: "/workspace/canvas-mode" },
-      { label: "Custom Experiences", href: "/workspace/custom" },
-      { label: "Domain Experiences", href: "/workspace/domains" },
-      { label: "Approvals and Governance", href: "/security" },
-    ],
-  },
-  {
-    label: "Solutions",
-    href: "/solutions",
-    children: SOLUTION_NAV_CHILDREN,
-  },
-  { label: "Marketplace", href: "/marketplace" },
-  { label: "Developers", href: "/developers" },
-  {
-    label: "Resources",
-    href: "/insights",
-    children: [
-      { label: "Documentation", href: SITE_LINKS.documentation },
-      { label: "Insights", href: "/insights" },
-      { label: "Security", href: "/security" },
-      { label: "How it works", href: "/how-it-works" },
-      { label: "Book a demo", href: "/demo" },
-      { label: "Product demonstrations & proof", href: "/proof" },
-    ],
-  },
+  { label: "Spine Workspace", href: "/workspace" },
+  { label: "Spine Platform", href: "/platform" },
+  { label: "Twin", href: "/platform/twin" },
+  { label: "Security", href: "/security" },
   { label: "Pricing", href: "/pricing" },
+  { label: "About", href: "/about" },
 ];
 
 /** Supporting text shown inside the Solutions menu (section 00). */
@@ -81,15 +35,10 @@ export const SOLUTIONS_MENU_SUPPORTING =
   "Choose your domain to explore its features, workbench and Twin.";
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
-export const SITE_NAV_PRIMARY: NavChild[] = [
-  { label: "Platform", href: "/platform" },
-  { label: "Workspace", href: "/workspace" },
-  { label: "Solutions", href: "/solutions" },
-  { label: "Marketplace", href: "/marketplace" },
-  { label: "Developers", href: "/developers" },
-  { label: "Resources", href: "/insights" },
-  { label: "Pricing", href: "/pricing" },
-];
+export const SITE_NAV_PRIMARY: NavChild[] = SITE_NAV.map(({ label, href }) => ({
+  label,
+  href: href ?? "/",
+}));
 
 /** Header CTA + evaluation contact (section 00). Sign-in uses SITE_LINKS on the product site. */
 export const GET_STARTED = {
@@ -114,6 +63,12 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   {
     title: "Product",
     links: [
+      { label: "Spine Workspace", href: "/workspace" },
+      { label: "Spine Platform", href: "/platform" },
+      { label: "Twin", href: "/platform/twin" },
+      { label: "Spine for Claude and ChatGPT", href: "/claude-and-chatgpt" },
+      { label: "Account Success", href: "/workspace/account-success" },
+      { label: "Technical Account Success", href: "/workspace/technical-account-success" },
       { label: "Product overview", href: "/product" },
       { label: "Features", href: "/features" },
       { label: "How it works", href: "/how-it-works" },
@@ -145,14 +100,16 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
       { label: "Blog", href: "/insights" },
       { label: "Insights", href: "/insights" },
       { label: "Security & governance", href: "/security" },
+      { label: "Industries", href: "/industries" },
+      { label: "Domains", href: "/domains" },
       { label: "Contact us", href: "/contact" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About Spine InnovTech", href: SITE_LINKS.corporate },
-      { label: "Our story", href: `${SITE_LINKS.corporate}/company` },
+      { label: "About", href: "/about" },
+      { label: "Spine InnovTech", href: SITE_LINKS.corporate },
     ],
   },
 ];
@@ -162,10 +119,11 @@ export const FOOTER_BRAND_STATEMENT = MARKETING_POSITIONING.footerBrandStatement
 export const FOOTER_BRAND_DESCRIPTION = MARKETING_POSITIONING.oneLiner;
 export const FOOTER_CLOSING_LINE = MARKETING_POSITIONING.closingLine;
 
-/**
- * Legal links are shown only when approved & published (section 00 / 26.J).
- * No privacy/terms/cookies pages exist yet, so this stays empty.
- */
-export const FOOTER_LEGAL_LINKS: NavChild[] = [];
+/** Website legal pages. A signed workspace agreement is separate. */
+export const FOOTER_LEGAL_LINKS: NavChild[] = [
+  { label: "Privacy", href: "/legal/privacy" },
+  { label: "Terms", href: "/legal/terms" },
+  { label: "Cookies", href: "/legal/cookies" },
+];
 
-export const FOOTER_COPYRIGHT = "© 2026 Spine InnovTech. All rights reserved.";
+export const FOOTER_COPYRIGHT = "© 2026 Spine InnovTech Private Limited, Bengaluru.";

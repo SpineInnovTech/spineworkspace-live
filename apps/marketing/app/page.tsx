@@ -73,6 +73,6 @@ export default async function Home() {
     return <LensAuthDoor lens={lens} fontClassName={marketingFontClassName} />;
   }
 
-  const { UxPilotHome } = await import("@/components/home/ux-pilot-home");
-  return <UxPilotHome />;
+  const { LaunchHome } = await import("@/components/launch/launch-site");
+  return <LaunchHome />;
 }

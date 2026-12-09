@@ -36,13 +36,12 @@ describe("Canon Guard: brand and frame", () => {
 
   it("locks the section-00 header nav labels and destinations", () => {
     const byLabel = Object.fromEntries(SITE_NAV.map((g) => [g.label, g.href]));
-    expect(byLabel["Workspace"]).toBe("/workspace");
-    expect(byLabel["Platform"]).toBe("/platform");
-    expect(byLabel["Solutions"]).toBe("/solutions");
-    expect(byLabel["Marketplace"]).toBe("/marketplace");
-    expect(byLabel["Developers"]).toBe("/developers");
-    expect(byLabel["Resources"]).toBe("/insights");
+    expect(byLabel["Spine Workspace"]).toBe("/workspace");
+    expect(byLabel["Spine Platform"]).toBe("/platform");
+    expect(byLabel["Twin"]).toBe("/platform/twin");
+    expect(byLabel["Security"]).toBe("/security");
     expect(byLabel["Pricing"]).toBe("/pricing");
+    expect(byLabel["About"]).toBe("/about");
   });
 
   it("locks the footer groups and the exact copyright line", () => {
@@ -53,7 +52,7 @@ describe("Canon Guard: brand and frame", () => {
       "Resources",
       "Company",
     ]);
-    expect(FOOTER_COPYRIGHT).toBe("© 2026 Spine InnovTech. All rights reserved.");
+    expect(FOOTER_COPYRIGHT).toBe("© 2026 Spine InnovTech Private Limited, Bengaluru.");
   });
 });
 
@@ -89,7 +88,7 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
 
 describe("Canon Guard: the product route map (section 26.H + /product, /features)", () => {
   it("has the apex routes the app serves", () => {
-    expect(PRODUCT_ROUTES).toHaveLength(59 + Object.keys(REUSED_PUBLIC_PAGES).length);
+    expect(PRODUCT_ROUTES).toHaveLength(71 + Object.keys(REUSED_PUBLIC_PAGES).length);
     expect(new Set(PRODUCT_ROUTES).size).toBe(PRODUCT_ROUTES.length);
     for (const route of PRODUCT_ROUTES) {
       expect(isApexProductPath(route), `${route} must be a product route`).toBe(true);
@@ -160,6 +159,12 @@ describe("Canon Guard: the product route map (section 26.H + /product, /features
     expect(retiredRouteRedirect("/solutions/personal-workspace")).toBe("/solutions/personal");
     expect(retiredRouteRedirect("/solutions/knowledge-records")).toBe("/solutions");
     expect(retiredRouteRedirect("/solutions/people-legal")).toBe("/solutions/humanresources");
+    expect(retiredRouteRedirect("/solutions/executive-strategy")).toBe("/domains/executive");
+    expect(retiredRouteRedirect("/solutions/revenue-operations")).toBe("/solutions/revops");
+    expect(retiredRouteRedirect("/solutions/product-adoption")).toBe("/domains/product");
+    expect(retiredRouteRedirect("/solutions/people-talent")).toBe("/solutions/humanresources");
+    expect(retiredRouteRedirect("/solutions/legal-compliance")).toBe("/solutions/legal");
+    expect(retiredRouteRedirect("/solutions/platform-administration")).toBe("/platform");
   });
 
   it("every non-home route carries a title, description and a single hero heading", () => {

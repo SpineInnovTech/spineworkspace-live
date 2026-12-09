@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-09: Launch marketing pages (held security, unpublished prices)
+
+- Public marketing now serves the 6 Dec 2026 launch copy on the homepage, Spine Workspace, Spine Platform, Account Success, Technical Account Success, Twin, Spine for Claude and ChatGPT, Pricing, and About.
+- The security page stays unpublished: it does not describe sign-in, identity, credential handling, approval records, or access rules as done, and it does not offer a security pack.
+- Pricing shows the commercial model with "Talk to us". No bracketed fees.
+- Header actions on the apex site are Sign in and Book a pilot. Footer copyright names Spine InnovTech Private Limited, Bengaluru.
+- Proof: python route-and-copy assertion — 73 product routes (71 explicit + 2 reused), ten launch routes wired, no bracket prices, no SOC 2, no pipeline stage list on the platform page.
+- Boundary: claims C1–C23 are unverified. C10 still blocks traffic to spineworkspace.com. Vitest was not run (no installed dependencies). No deploy.
+- Trace: SPINE-UI. See [launch copy evidence](evidence/2026-12-09/launch-marketing-copy.md).
+
 ## 2026-12-08: Console evidence recovery and frontend readiness checks
 
 - Living Context and Continuity now give users distinct recovery actions for expired sessions,

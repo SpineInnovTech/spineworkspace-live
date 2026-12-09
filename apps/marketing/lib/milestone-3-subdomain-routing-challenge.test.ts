@@ -459,16 +459,16 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(html).not.toContain("ws-bar-signin");
 
       // Verify actions container
-      expect(html).toContain("Solutions");
-      expect(html).toContain("Get started");
-      expect(html).toContain('href="/get-started"');
+      expect(html).toContain("Spine Workspace");
+      expect(html).toContain("Book a pilot");
+      expect(html).toContain('href="/contact?topic=pilot"');
       expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
-      expect(html).toContain("Log in");
+      expect(html).toContain("Sign in");
 
-      // The apex navigation uses the requested Log in label and still omits generic signup.
-      const hasGenericSignIn = />\s*Log in\s*</i.test(html);
+      // The apex navigation uses the requested Sign in label and still omits generic signup.
+      const hasGenericSignIn = />\s*Sign in\s*</i.test(html);
       const hasGenericSignUp = />\s*Sign up\s*</i.test(html);
-      expect(hasGenericSignIn, "Apex SiteHeader must render the requested 'Log in' link").toBe(
+      expect(hasGenericSignIn, "Apex SiteHeader must render the requested 'Sign in' link").toBe(
         true
       );
       expect(hasGenericSignUp, "Apex SiteHeader must not render generic 'Sign up' link").toBe(

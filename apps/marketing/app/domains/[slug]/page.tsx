@@ -132,7 +132,7 @@ function Shell({ page, children }: { page: DomainPage; children: React.ReactNode
             </div>
           </div>
           <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 font-mono text-[11px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2025 IntegrateWise. SpineWorkspace is a product of IntegrateWise.</p>
+            <p>© 2026 Spine InnovTech Private Limited. SpineWorkspace is a product of Spine InnovTech.</p>
             <p>spineworkspace.com</p>
           </div>
         </div>

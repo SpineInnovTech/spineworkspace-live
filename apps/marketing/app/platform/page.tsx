@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PlatformOverviewPage } from "@/components/pages/platform-overview-page";
+import { LaunchPlatform } from "@/components/launch/launch-site";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 const hero = ROUTE_HERO["/platform"];
@@ -17,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <PlatformOverviewPage />;
+  return <LaunchPlatform />;
 }

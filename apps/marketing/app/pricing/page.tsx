@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PricingPage } from "@/components/pages/pricing-page";
+import { LaunchPricing } from "@/components/launch/launch-site";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 const hero = ROUTE_HERO["/pricing"];
@@ -17,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <PricingPage />;
+  return <LaunchPricing />;
 }

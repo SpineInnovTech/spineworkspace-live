@@ -2,7 +2,7 @@ import Link from "@/components/marketing-link";
 import { ArrowUpRight, ChevronDown, Mail } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { FOOTER_BRAND_STATEMENT, FOOTER_GROUPS, type NavChild } from "@/lib/site-structure";
+import { FOOTER_BRAND_STATEMENT, FOOTER_COPYRIGHT, FOOTER_GROUPS, FOOTER_LEGAL_LINKS, type NavChild } from "@/lib/site-structure";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { referralUrl, SITE_LINKS } from "@/lib/site-links";
 import { apexMarketingUrl } from "@/lib/marketing-apex-url";
@@ -91,20 +91,17 @@ export function SiteFooter({ domainDoor = false }: { domainDoor?: boolean }) {
         </nav>
 
         <div className="ws-footer-base flex flex-col gap-4 border-t border-[#D6E8F8] pt-6 text-xs leading-5 text-[#4E607A] lg:flex-row lg:items-center lg:justify-between">
-          <p>© {new Date().getFullYear()} Spine InnovTech Private Limited. All rights reserved.</p>
+          <p>{FOOTER_COPYRIGHT}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a
-              href={`${SITE_LINKS.corporate}/privacy`}
-              className="rounded-sm hover:text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]"
-            >
-              Privacy
-            </a>
-            <a
-              href={`${SITE_LINKS.corporate}/terms`}
-              className="rounded-sm hover:text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]"
-            >
-              Terms
-            </a>
+            {FOOTER_LEGAL_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={publicHref(link.href)}
+                className="rounded-sm hover:text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]"
+              >
+                {link.label}
+              </Link>
+            ))}
             <a
               href={corporateUrl}
               className="rounded-sm hover:text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]"

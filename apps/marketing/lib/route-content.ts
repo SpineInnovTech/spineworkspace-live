@@ -44,9 +44,9 @@ export type RouteHero = {
 
 export const APEX_HOME_COPY = {
   company: "Spine InnovTech",
-  title: "Spine InnovTech — Spine Platform and Spine Workspace",
-  headline: "Connect your business. Unlock its intelligence.",
-  intro: "Bring your applications, data, knowledge, and AI together. Turn disconnected information into trusted business context, meaningful intelligence, and accountable action.",
+  title: "Spine, the governed record of your business",
+  headline: "Your tools change. Your continuity doesn't.",
+  intro: "Spine connects your systems into one reconciled record your team and its AI work from, with approval before anything changes.",
 } as const;
 
 export const ROUTE_HERO: Record<string, RouteHero> = {
@@ -67,6 +67,75 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     intro: ["Use Spine Platform as your integration, contextual data, memory, intelligence, and governed capability infrastructure. Your frontend. Your business logic. One shared intelligence foundation."],
     primary: { label: "Explore APIs & SDKs", href: "#interfaces" },
     secondary: { label: "Explore Developer Documentation", href: "#documentation" },
+  },
+  "/business-models": {
+    title: "Business models — SpineWorkspace",
+    description: "Product organizations and services organizations share one workspace. The work changes. The authority does not.",
+    eyebrow: "BUSINESS MODELS",
+    heading: "The model changes the work. It does not change who decides.",
+    intro: ["Whether you ship a product or deliver a service, the account, the commitment, and the next step stay together."],
+    primary: { label: "See domains", href: "/domains" },
+    secondary: { label: "Get started", href: "/get-started" },
+  },
+  "/industries": {
+    title: "Industries — SpineWorkspace",
+    description: "Industry packs add context for software, services, healthcare, education, and manufacturing. They do not create a separate system of record.",
+    eyebrow: "INDUSTRIES",
+    heading: "Industry is context. The domain is the work.",
+    intro: ["Pick the industry your organization operates in, then open the domain door your team actually uses."],
+    primary: { label: "Browse domains", href: "/domains" },
+    secondary: { label: "See solutions", href: "/solutions" },
+  },
+  "/accelerators": {
+    title: "Accelerators — SpineWorkspace",
+    description: "Plugins, skills, and workflows extend a workspace you already govern. They do not take authority, and they do not replace your tools.",
+    eyebrow: "ACCELERATORS",
+    heading: "Extend the work. Keep the authority.",
+    intro: ["A plugin, a skill, or a workflow can prepare the next step. The person who owns the outcome still decides."],
+    primary: { label: "See the marketplace", href: "/marketplace" },
+    secondary: { label: "See the runtime", href: "/platform/runtime" },
+  },
+  "/domains": {
+    title: "Domains — SpineWorkspace",
+    description: "Twelve domain doors on one business context, from executive work through finance, product, engineering, people, and legal.",
+    eyebrow: "DOMAINS",
+    heading: "Same Spine. Different work.",
+    intro: ["Each door is a projection of the same authorized context. The navigation grammar does not change. The work does."],
+    primary: { label: "Open the directory", href: "/domains" },
+    secondary: { label: "See solutions", href: "/solutions" },
+  },
+  "/enter": {
+    title: "Customer entry — SpineWorkspace",
+    description: "Sign in, create a workspace, choose a package, and connect an AI host. This site does not run a second account system.",
+    eyebrow: "CUSTOMER ENTRY",
+    heading: "Enter the workspace you already have authority for.",
+    intro: ["Sign-in, signup, package choice, and host connection are one path. One Access still decides what you can do after you arrive."],
+    primary: { label: "Get started", href: "/get-started" },
+    secondary: { label: "See connections", href: "/connections" },
+  },
+  "/legal/terms": {
+    title: "Terms — SpineWorkspace",
+    description: "Website terms for spineworkspace.com, published by Spine InnovTech Private Limited. A signed agreement covers a workspace.",
+    eyebrow: "TERMS",
+    heading: "Terms for this website.",
+    intro: ["SpineWorkspace assembles authorized context. Your tools remain the systems of record. A workspace you buy is covered by the agreement you sign."],
+    primary: { label: "Contact us", href: "/contact" },
+  },
+  "/legal/privacy": {
+    title: "Privacy — SpineWorkspace",
+    description: "What the SpineWorkspace website collects when you contact us, and how a workspace keeps tenant-scoped context.",
+    eyebrow: "PRIVACY",
+    heading: "Privacy for this website.",
+    intro: ["If you write to us, we keep what you send so we can reply. We do not sell it. Workspace data stays inside the workspace."],
+    primary: { label: "Contact us", href: "/contact" },
+  },
+  "/legal/cookies": {
+    title: "Cookies — SpineWorkspace",
+    description: "Essential cookies that keep the SpineWorkspace website working. This site does not set advertising cookies.",
+    eyebrow: "COOKIES",
+    heading: "Cookies that keep the site working.",
+    intro: ["Essential cookies support the pages and forms on this site. They are not an advertising profile."],
+    primary: { label: "Privacy", href: "/legal/privacy" },
   },
   "/developers/mcp": {
     title: "Spine Network MCP — Spine Platform",
@@ -116,15 +185,25 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     secondary: { label: "Take a product tour", href: "/demo" },
     visualSlug: "how-it-works",
   },
-  "/platform": {
-    title: "Platform — SpineWorkspace",
+  "/workspace": {
+    title: "Spine Workspace — Spine",
     description:
-      "Fabric assembles context, people work in Workbench, the Twin prepares, humans decide and Runtime governs execution. The history carries forward.",
-    eyebrow: "THE FOUNDATION OF THE WORKSPACE",
-    heading: "One architecture for shared context, human work, and governed follow-through.",
+      "The working surface where your team and its AI share one reconciled record, with approval before anything changes.",
+    eyebrow: "SPINE WORKSPACE",
+    heading: "One place for the work, the record, and the approval.",
+    intro: ["Keep your applications. Choose your AI. Own the record."],
+    primary: { label: "Book a pilot", href: "/contact?topic=pilot" },
+    secondary: { label: "See pricing", href: "/pricing" },
+    visualSlug: "workbench",
+  },
+  "/platform": {
+    title: "Spine Platform — Spine",
+    description:
+      "The governed record underneath Spine Workspace: connect, reconcile, remember, govern, act, and verify.",
+    eyebrow: "SPINE PLATFORM",
+    heading: "The governed record of your business.",
     intro: [
-      "Fabric holds the context. Workbench is where people work. Twin prepares. Runtime governs execution after you decide.",
-      "Your existing tools remain the systems of record.",
+      "Spine Platform connects your systems into one reconciled record. Your existing tools remain the systems of record.",
     ],
     primary: { label: "See how it works", href: "/how-it-works" },
     secondary: { label: "Discuss your environment", href: "/contact?topic=architecture" },
@@ -157,11 +236,11 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "workbench",
   },
   "/platform/twin": {
-    title: "Twin — SpineWorkspace",
+    title: "Twin — Spine",
     description:
-      "Work with an AI counterpart that investigates permitted business context and prepares the next step within a defined scope.",
-    eyebrow: "AI PREPARATION WITHIN YOUR SCOPE",
-    heading: "An AI counterpart grounded in the context of your work.",
+      "Twin prepares the next step from the record you own. You approve before anything changes.",
+    eyebrow: "TWIN",
+    heading: "AI you rent. Approval in between.",
     intro: [
       "Investigate permitted context, draft the next step, and surface evidence for human review — within the scope you authorize.",
     ],
@@ -456,11 +535,11 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
   },
 
   "/pricing": {
-    title: "Pricing & Evaluation — SpineWorkspace",
+    title: "Pricing — Spine",
     description:
-      "Discuss the supported scope, evaluation arrangement and commercial options for your first SpineWorkspace workflow.",
-    eyebrow: "SCOPE THE WORK FIRST",
-    heading: "Plan the right starting point for your team.",
+      "The commercial model for Spine Workspace. Prices are not published yet. Talk to us.",
+    eyebrow: "PRICING",
+    heading: "Talk to us.",
     intro: [
       "Choose the workflow, the people involved and the systems holding its context. Discuss the supported scope and commercial options for your first evaluation.",
     ],
@@ -469,17 +548,61 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "pricing",
   },
   "/security": {
-    title: "Security & Governance — SpineWorkspace",
+    title: "Security — Spine",
     description:
-      "Explore access boundaries, delegated authority, source provenance and outcome evidence, then discuss your deployment requirements.",
-    eyebrow: "ACCESS, AUTHORITY AND EVIDENCE",
-    heading: "Shared context needs clear boundaries.",
+      "The security overview is held until the controls behind it are verified. Contact security@spineworkspace.com.",
+    eyebrow: "SECURITY",
+    heading: "Built so you can prove what happened.",
     intro: [
-      "SpineWorkspace is designed around authorized context, human authority and accountable execution. Review the controls and evidence that apply to your release, deployment and connected systems.",
+      "This overview stays unpublished until the controls behind it are verified. Write to security@spineworkspace.com.",
     ],
-    primary: { label: "Discuss your security requirements", href: "/contact?topic=security" },
-    secondary: { label: "Explore Runtime", href: "/platform/runtime" },
+    primary: { label: "Contact", href: "/contact" },
+    secondary: { label: "Email security", href: "mailto:security@spineworkspace.com" },
     visualSlug: "access",
+  },
+  "/about": {
+    title: "About — Spine InnovTech",
+    description:
+      "Spine InnovTech builds Spine Platform and Spine Workspace. Founded in Bengaluru.",
+    eyebrow: "ABOUT",
+    heading: "We run our own company on it.",
+    intro: ["Truth you own. AI you rent. Approval in between."],
+    primary: { label: "Book a pilot", href: "/contact?topic=pilot" },
+    secondary: { label: "Contact", href: "/contact" },
+    visualSlug: "workbench",
+  },
+  "/claude-and-chatgpt": {
+    title: "Spine for Claude and ChatGPT — Spine",
+    description:
+      "A private alpha. Use Claude or ChatGPT against the governed record, with approval before anything changes.",
+    eyebrow: "PRIVATE ALPHA",
+    heading: "Spine for Claude and ChatGPT.",
+    intro: ["Keep your applications. Choose your AI. Own the record."],
+    primary: { label: "Request access", href: "/contact?topic=pilot" },
+    secondary: { label: "Developers", href: "/developers" },
+    visualSlug: "twin",
+  },
+  "/workspace/account-success": {
+    title: "Account Success — Spine Workspace",
+    description:
+      "The launch edition of Spine Workspace for account teams. An example, not a customer story.",
+    eyebrow: "SPINE WORKSPACE",
+    heading: "Account Success.",
+    intro: ["The record of the account, shared by the team and its Twin."],
+    primary: { label: "Book a pilot", href: "/contact?topic=pilot" },
+    secondary: { label: "Spine Workspace", href: "/workspace" },
+    visualSlug: "workbench",
+  },
+  "/workspace/technical-account-success": {
+    title: "Technical Account Success — Spine Workspace",
+    description:
+      "The launch edition of Spine Workspace for technical account teams. An example, not a customer story.",
+    eyebrow: "SPINE WORKSPACE",
+    heading: "Technical Account Success.",
+    intro: ["The technical record of the account, with approval before anything changes."],
+    primary: { label: "Book a pilot", href: "/contact?topic=pilot" },
+    secondary: { label: "Account Success", href: "/workspace/account-success" },
+    visualSlug: "workbench",
   },
   "/faq": {
     title: "Frequently Asked Questions — SpineWorkspace",
