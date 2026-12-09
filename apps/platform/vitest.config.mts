@@ -11,6 +11,7 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),
       "@spineworkspace/cloudflare-adapters": path.resolve(__dirname, "../../packages/cloudflare-adapters/src/index.ts"),
+      "@spineworkspace/spine-fabric-ui": path.resolve(__dirname, "../../packages/spine-fabric-ui/src/index.ts"),
       "@spineworkspace/types": path.resolve(__dirname, "../../packages/types/src/index.ts"),
     },
   },

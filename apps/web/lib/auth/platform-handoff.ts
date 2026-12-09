@@ -1,6 +1,8 @@
 const TARGETS = {
   integrations: "/integrate",
   marketplace: "/integrate/marketplace",
+  /** Shared My Connections surface — Platform Integration Manager connections view. */
+  connections: "/integrate?view=connections",
 } as const;
 
 export type PlatformTarget = keyof typeof TARGETS;

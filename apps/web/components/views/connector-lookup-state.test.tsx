@@ -82,7 +82,10 @@ describe("Integration Manager discovery entry points", () => {
     state.error = status === "unavailable" ? new Error("network down") : null;
     render(<PlatformDynamicPage />);
     expect(screen.getByRole("link", { name: "Connect apps" }).getAttribute("href")).toBe("/platform/connector-marketplace");
-    expect(screen.getByRole("link", { name: "My connections" }).getAttribute("href")).toBe("/platform/connector-marketplace?view=mine");
+    // Without a control-plane origin, fall back to Workbench Integration Manager — not marketplace?view=mine.
+    expect(screen.getByRole("link", { name: "My connections" }).getAttribute("href")).toBe(
+      "/platform/integration-manager",
+    );
     expect(screen.getByRole("navigation", { name: "Connection Fabric" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Host Connections" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "ConnectionBindings" })).toBeDefined();

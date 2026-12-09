@@ -1,16 +1,15 @@
 import { expect, it } from "vitest";
 import { consoleLoginDestination, platformConsoleDestination, platformHandoffPath } from "./platform-handoff";
 
-it.each(["integrations", "marketplace"])(
-  "maps only the fixed %s target to a configured Console origin",
-  (target) => {
-    const path = `/auth/platform?target=${target}`;
-    expect(platformHandoffPath(path)).toBe(path);
-    expect(platformConsoleDestination(path, "https://console.fixture.test", true)).toBe(
-      `https://console.fixture.test/integrate${target === "marketplace" ? "/marketplace" : ""}`
-    );
-  }
-);
+it.each([
+  ["integrations", "https://console.fixture.test/integrate"],
+  ["marketplace", "https://console.fixture.test/integrate/marketplace"],
+  ["connections", "https://console.fixture.test/integrate?view=connections"],
+] as const)("maps only the fixed %s target to a configured Console origin", (target, destination) => {
+  const path = `/auth/platform?target=${target}`;
+  expect(platformHandoffPath(path)).toBe(path);
+  expect(platformConsoleDestination(path, "https://console.fixture.test", true)).toBe(destination);
+});
 it.each([
   "/auth/platform",
   "/auth/platform?target=integrations&target=marketplace",
