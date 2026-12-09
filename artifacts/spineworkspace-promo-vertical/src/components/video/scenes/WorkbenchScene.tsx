@@ -14,7 +14,7 @@ export function WorkbenchScene() {
         <Rise delay={0.2}>The Twin prepares.</Rise><Rise delay={0.45} style={{ color: C.blue }}>People decide.</Rise>
       </div>
       <motion.div className="card absolute" initial={{ opacity: 0, y: 140, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.2, duration: 1, ease }}
-        style={{ left: '6%', right: '6%', top: '29%', height: '62%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        style={{ left: '6%', right: '6%', top: '25.5%', height: '54%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ background: C.ink, color: C.ice, padding: '2.8vw 4vw', display: 'flex', alignItems: 'center', gap: '3vw' }}>
           <span className="mono" style={{ fontSize: '2.8vw', fontWeight: 600 }}>WORKBENCH</span>
           {['Accounts', 'Approvals'].map((n, i) => (

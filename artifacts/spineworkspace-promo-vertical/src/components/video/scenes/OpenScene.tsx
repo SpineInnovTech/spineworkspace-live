@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { C, Rise, Shell, ease } from './common';
 
 const TOOLS = [
-  { n: 'CRM', x: 22, y: 10, r: -6 }, { n: 'Support desk', x: 74, y: 15, r: 5 }, { n: 'Email threads', x: 30, y: 24, r: 4 },
-  { n: 'Finance ledger', x: 72, y: 78, r: -3 }, { n: 'Contracts', x: 24, y: 85, r: 5 }, { n: 'Shared docs', x: 68, y: 92, r: -2 },
+  { n: 'CRM', x: 22, y: 10, r: -6 }, { n: 'Support desk', x: 74, y: 14, r: 5 }, { n: 'Email threads', x: 30, y: 21, r: 4 },
+  { n: 'Finance ledger', x: 73, y: 69, r: -3 }, { n: 'Contracts', x: 24, y: 73, r: 5 }, { n: 'Shared docs', x: 70, y: 78, r: -2 },
 ];
 
 export function OpenScene() {
@@ -22,7 +22,7 @@ export function OpenScene() {
           </motion.div>
         );
       })}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center" style={{ padding: '0 7vw' }}>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center" style={{ padding: '0 7vw 10vh' }}>
         <motion.div className="mono" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 2.2, times: [0, 0.2, 0.8, 1] }}
           style={{ position: 'absolute', fontSize: '4vw', color: C.muted }}>context, scattered across tools</motion.div>
         <div className="disp" style={{ fontSize: '13vw', fontWeight: 600, lineHeight: 1, color: C.ink }}>

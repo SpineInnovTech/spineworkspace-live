@@ -6,7 +6,7 @@ const PRINCIPLES = ['Source systems stay authoritative.', 'Authority stays with 
 
 export function CloseScene() {
   return (
-    <motion.div className="absolute inset-0 flex flex-col items-center justify-center text-center" style={{ padding: '0 8vw' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }}>
+    <motion.div className="absolute inset-0 flex flex-col items-center justify-center text-center" style={{ padding: '0 8vw 10vh' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }}>
       <motion.img src={logo} alt="SpineWorkspace" initial={{ opacity: 0, scale: 0.85, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 1, ease }} style={{ width: '92vw', maxWidth: 'none' }} />
       <motion.div className="disp" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.8, ease }} style={{ fontSize: '7.4vw', fontWeight: 600, lineHeight: 1.08, color: C.ink, marginTop: '4vw' }}>
         Governed shared context<br />for humans &amp; AI

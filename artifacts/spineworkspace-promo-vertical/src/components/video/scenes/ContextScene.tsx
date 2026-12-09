@@ -20,7 +20,7 @@ export function ContextScene() {
         </div>
       </div>
       <motion.div className="card absolute" initial={{ opacity: 0, y: 120, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: 0.3, duration: 0.9, ease }}
-        style={{ left: '6%', right: '6%', top: '36%', padding: '4vw', boxSizing: 'border-box' }}>
+        style={{ left: '6%', right: '6%', top: '33%', padding: '4vw', boxSizing: 'border-box' }}>
         <div className="mono" style={{ fontSize: '2.4vw', color: C.muted }}>ILLUSTRATIVE EXAMPLE · FICTIONAL ACCOUNT</div>
         <div style={{ fontSize: '5vw', fontWeight: 600, margin: '1.2vw 0 2.4vw' }}>Harbor Freight Lines — renewal</div>
         {ROWS.map((r, i) => (
