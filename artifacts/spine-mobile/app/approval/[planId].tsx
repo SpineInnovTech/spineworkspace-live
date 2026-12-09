@@ -22,6 +22,7 @@ import {
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { useAuth } from '@/lib/auth';
+import { isTestApprovalPlanId } from '@/lib/notifications';
 import {
   OperationalStateSurface,
   SignInGateCard,
@@ -105,14 +106,26 @@ export default function ApprovalDetailScreen() {
   };
 
   const review = detailQuery.data?.review;
+  const isTestAlert =
+    review?.status === 'test' ||
+    detailQuery.data?.source === 'test_alert' ||
+    isTestApprovalPlanId(planId);
   const isUrgent =
-    review?.risk === 'high' || review?.risk === 'critical';
+    !isTestAlert && (review?.risk === 'high' || review?.risk === 'critical');
 
   const handleReturnToWork = () => {
     if (router.canGoBack()) {
       router.back();
     } else {
       router.replace('/(tabs)/work');
+    }
+  };
+
+  const handleReturnToAccess = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/access');
     }
   };
 
@@ -147,7 +160,9 @@ export default function ApprovalDetailScreen() {
         ) : (
           <>
             <SourceStampBar
-              sourceLabel="Gateway Governance"
+              sourceLabel={
+                isTestAlert ? 'Test Alert Verification' : 'Gateway Governance'
+              }
               asOf={detailQuery.data?.asOf}
               state={detailQuery.data?.state ?? 'unavailable'}
             />
@@ -181,7 +196,33 @@ export default function ApprovalDetailScreen() {
               />
             ) : (
               <>
-                {isUrgent ? (
+                {isTestAlert ? (
+                  <View
+                    testID="test-alert-verified-banner"
+                    style={[
+                      styles.urgentBanner,
+                      {
+                        backgroundColor: colors.successFill,
+                        borderColor: colors.success,
+                      },
+                    ]}
+                  >
+                    <Feather
+                      name="check-circle"
+                      size={16}
+                      color={colors.successText}
+                    />
+                    <Text
+                      style={[
+                        styles.urgentBannerText,
+                        { color: colors.successText },
+                      ]}
+                    >
+                      Test alert delivered and opened cleanly. No live Gateway
+                      action is affected.
+                    </Text>
+                  </View>
+                ) : isUrgent ? (
                   <View
                     style={[
                       styles.urgentBanner,
@@ -319,66 +360,97 @@ export default function ApprovalDetailScreen() {
                   </View>
                 ) : null}
 
-                <View style={styles.actionsRow}>
+                {isTestAlert ? (
                   <Pressable
-                    testID="reject-approval-button"
-                    disabled={decisionMutation.isPending}
-                    onPress={() => submitDecision('reject')}
-                    style={({ pressed }) => [
-                      styles.actionBtn,
-                      {
-                        backgroundColor: colors.dangerFill,
-                        opacity:
-                          pressed || decisionMutation.isPending ? 0.7 : 1,
-                      },
-                    ]}
-                  >
-                    <Feather name="x" size={17} color={colors.dangerText} />
-                    <Text
-                      style={[
-                        styles.actionBtnText,
-                        { color: colors.dangerText },
-                      ]}
-                    >
-                      Reject
-                    </Text>
-                  </Pressable>
-
-                  <Pressable
-                    testID="approve-approval-button"
-                    disabled={decisionMutation.isPending}
-                    onPress={() => submitDecision('approve')}
+                    testID="dismiss-test-alert-button"
+                    onPress={() => {
+                      Haptics.selectionAsync().catch(() => {});
+                      handleReturnToAccess();
+                    }}
                     style={({ pressed }) => [
                       styles.actionBtn,
                       {
                         backgroundColor: colors.primary,
-                        opacity:
-                          pressed || decisionMutation.isPending ? 0.7 : 1,
+                        opacity: pressed ? 0.75 : 1,
                       },
                     ]}
                   >
-                    {decisionMutation.isPending ? (
-                      <ActivityIndicator
-                        size="small"
-                        color={colors.primaryForeground}
-                      />
-                    ) : (
-                      <Feather
-                        name="check"
-                        size={17}
-                        color={colors.primaryForeground}
-                      />
-                    )}
+                    <Feather
+                      name="check"
+                      size={17}
+                      color={colors.primaryForeground}
+                    />
                     <Text
                       style={[
                         styles.actionBtnText,
                         { color: colors.primaryForeground },
                       ]}
                     >
-                      Approve
+                      Done — Return to Access
                     </Text>
                   </Pressable>
-                </View>
+                ) : (
+                  <View style={styles.actionsRow}>
+                    <Pressable
+                      testID="reject-approval-button"
+                      disabled={decisionMutation.isPending}
+                      onPress={() => submitDecision('reject')}
+                      style={({ pressed }) => [
+                        styles.actionBtn,
+                        {
+                          backgroundColor: colors.dangerFill,
+                          opacity:
+                            pressed || decisionMutation.isPending ? 0.7 : 1,
+                        },
+                      ]}
+                    >
+                      <Feather name="x" size={17} color={colors.dangerText} />
+                      <Text
+                        style={[
+                          styles.actionBtnText,
+                          { color: colors.dangerText },
+                        ]}
+                      >
+                        Reject
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      testID="approve-approval-button"
+                      disabled={decisionMutation.isPending}
+                      onPress={() => submitDecision('approve')}
+                      style={({ pressed }) => [
+                        styles.actionBtn,
+                        {
+                          backgroundColor: colors.primary,
+                          opacity:
+                            pressed || decisionMutation.isPending ? 0.7 : 1,
+                        },
+                      ]}
+                    >
+                      {decisionMutation.isPending ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.primaryForeground}
+                        />
+                      ) : (
+                        <Feather
+                          name="check"
+                          size={17}
+                          color={colors.primaryForeground}
+                        />
+                      )}
+                      <Text
+                        style={[
+                          styles.actionBtnText,
+                          { color: colors.primaryForeground },
+                        ]}
+                      >
+                        Approve
+                      </Text>
+                    </Pressable>
+                  </View>
+                )}
               </>
             )}
           </>

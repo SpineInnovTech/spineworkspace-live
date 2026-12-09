@@ -5,6 +5,14 @@ import * as Notifications from 'expo-notifications';
 
 export const URGENT_APPROVALS_CHANNEL_ID = 'urgent-approvals';
 const PLAN_ID_REGEX = /^xpl_[\w-]{1,150}$/;
+const TEST_PLAN_ID_REGEX = /^xpl_test(?:_[\w-]{1,120})?$/;
+
+export function isTestApprovalPlanId(
+  planId: string | null | undefined,
+): boolean {
+  if (typeof planId !== 'string') return false;
+  return TEST_PLAN_ID_REGEX.test(planId.trim());
+}
 
 let notificationHandlerConfigured = false;
 

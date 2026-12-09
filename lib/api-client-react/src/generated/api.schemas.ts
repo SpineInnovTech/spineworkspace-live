@@ -366,6 +366,26 @@ export interface PushTokenUnregisterResult {
   message: string;
 }
 
+export interface SendMobileTestPushAlertRequest {
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  expoPushToken?: string | null;
+}
+
+export interface SendMobileTestPushAlertResult {
+  ok: boolean;
+  planId: string;
+  matchedTokens: number;
+  sentCount: number;
+  failedCount: number;
+  deepLink: string;
+  /** @nullable */
+  lastNotifiedAt?: string | null;
+  message: string;
+}
+
 export interface GatewayApprovalAlertPayload {
   planId: string;
   capabilityId: string;

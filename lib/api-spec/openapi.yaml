@@ -359,6 +359,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile/push-tokens/test:
+    post:
+      tags: [MobileGateway]
+      operationId: sendMobileTestPushAlert
+      summary: Send a test urgent approval push notification to the signed-in user's registered devices
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMobileTestPushAlertRequest"
+      responses:
+        "200":
+          description: Test alert delivery attempted for the user's registered devices.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendMobileTestPushAlertResult"
+        "400":
+          description: No enabled devices registered or invalid push token supplied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /mobile/webhooks/gateway-approval:
     post:
       tags: [MobileGateway]
@@ -824,6 +854,32 @@ components:
           type: boolean
         removedCount:
           type: number
+        message:
+          type: string
+    SendMobileTestPushAlertRequest:
+      type: object
+      properties:
+        expoPushToken:
+          type: [string, "null"]
+          maxLength: 255
+    SendMobileTestPushAlertResult:
+      type: object
+      required: [ok, planId, matchedTokens, sentCount, failedCount, deepLink, message]
+      properties:
+        ok:
+          type: boolean
+        planId:
+          type: string
+        matchedTokens:
+          type: number
+        sentCount:
+          type: number
+        failedCount:
+          type: number
+        deepLink:
+          type: string
+        lastNotifiedAt:
+          type: [string, "null"]
         message:
           type: string
     GatewayApprovalAlertPayload:

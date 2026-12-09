@@ -324,6 +324,29 @@ export const UnregisterMobilePushTokenResponse = zod.object({
 
 
 /**
+ * @summary Send a test urgent approval push notification to the signed-in user's registered devices
+ */
+export const sendMobileTestPushAlertBodyExpoPushTokenMax = 255;
+
+
+
+export const SendMobileTestPushAlertBody = zod.object({
+  "expoPushToken": zod.string().max(sendMobileTestPushAlertBodyExpoPushTokenMax).nullish()
+})
+
+export const SendMobileTestPushAlertResponse = zod.object({
+  "ok": zod.boolean(),
+  "planId": zod.string(),
+  "matchedTokens": zod.number(),
+  "sentCount": zod.number(),
+  "failedCount": zod.number(),
+  "deepLink": zod.string(),
+  "lastNotifiedAt": zod.string().nullish(),
+  "message": zod.string()
+})
+
+
+/**
  * @summary Receive a Spine Gateway approval webhook and send Expo push alerts for urgent approvals
  */
 export const HandleGatewayApprovalWebhookBody = zod.object({

@@ -51,4 +51,6 @@ export * from './pushPlatform';
 export * from './pushTokenRegisterPayload';
 export * from './pushTokenRegisterResult';
 export * from './pushTokenUnregisterResult';
+export * from './sendMobileTestPushAlertRequest';
+export * from './sendMobileTestPushAlertResult';
 export * from './unregisterMobilePushTokenParams';

@@ -20,7 +20,9 @@ import {
   useGetMobilePushSubscription,
   useGetMobileWorkspaceSummary,
   useRegisterMobilePushToken,
+  useSendMobileTestPushAlert,
   useUnregisterMobilePushToken,
+  type MobilePushDeviceToken,
   type PushMinRiskLevel,
 } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
@@ -42,6 +44,49 @@ const RISK_OPTIONS: Array<{ value: PushMinRiskLevel; label: string }> = [
   { value: 'medium', label: 'Medium+' },
   { value: 'all', label: 'All' },
 ];
+
+function formatPlatformLabel(
+  platform: MobilePushDeviceToken['platform'],
+): string {
+  if (platform === 'ios') return 'iOS';
+  if (platform === 'android') return 'Android';
+  return 'Web';
+}
+
+function formatDeviceFallbackName(
+  platform: MobilePushDeviceToken['platform'],
+): string {
+  if (platform === 'ios') return 'iOS Device';
+  if (platform === 'android') return 'Android Device';
+  return 'Web Browser';
+}
+
+function formatLastNotified(iso: string | null | undefined): string {
+  if (!iso) return 'Not yet notified';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Not yet notified';
+  const diffMs = Date.now() - date.getTime();
+  if (diffMs >= 0 && diffMs < 60_000) {
+    return 'Last notified just now';
+  }
+  const now = new Date();
+  const sameDay =
+    now.getFullYear() === date.getFullYear() &&
+    now.getMonth() === date.getMonth() &&
+    now.getDate() === date.getDate();
+  const timeText = date.toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  if (sameDay) {
+    return `Last notified ${timeText}`;
+  }
+  const dateText = date.toLocaleDateString([], {
+    month: 'short',
+    day: 'numeric',
+  });
+  return `Last notified ${dateText}, ${timeText}`;
+}
 
 export default function AccessScreen() {
   const colors = useColors();
@@ -121,6 +166,34 @@ export default function AccessScreen() {
     },
   });
 
+  const sendTestAlertMutation = useSendMobileTestPushAlert({
+    mutation: {
+      onSuccess: (res) => {
+        Haptics.notificationAsync(
+          res.ok
+            ? Haptics.NotificationFeedbackType.Success
+            : Haptics.NotificationFeedbackType.Warning,
+        ).catch(() => {});
+        setPushNoticeTone(res.ok ? 'info' : 'warning');
+        setPushNotice(res.message);
+        queryClient.invalidateQueries({
+          queryKey: getGetMobilePushSubscriptionQueryKey(),
+        });
+      },
+      onError: (err) => {
+        Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Error,
+        ).catch(() => {});
+        setPushNoticeTone('danger');
+        setPushNotice(
+          err instanceof Error
+            ? err.message
+            : 'Unable to send a test approval alert right now.',
+        );
+      },
+    },
+  });
+
   useEffect(() => {
     if (pushQuery.data?.minRisk) {
       setSelectedMinRisk(pushQuery.data.minRisk);
@@ -138,6 +211,14 @@ export default function AccessScreen() {
 
   const notificationsEnabled = pushQuery.data?.enabled ?? false;
   const registeredDevices = pushQuery.data?.registeredDevices ?? 0;
+  const deviceTokens = pushQuery.data?.tokens ?? [];
+
+  const handleSendTestAlert = () => {
+    if (pushBusy || sendTestAlertMutation.isPending) return;
+    Haptics.selectionAsync().catch(() => {});
+    setPushNotice(null);
+    sendTestAlertMutation.mutate({ data: {} });
+  };
 
   const enablePushAlerts = async (minRisk: PushMinRiskLevel) => {
     setPushBusy(true);
@@ -470,17 +551,145 @@ export default function AccessScreen() {
                 </View>
               </View>
 
-              {registeredDevices > 0 ? (
-                <View style={styles.diagRow}>
+              {notificationsEnabled && registeredDevices > 0 ? (
+                <Pressable
+                  testID="send-test-alert-button"
+                  disabled={pushBusy || sendTestAlertMutation.isPending}
+                  onPress={handleSendTestAlert}
+                  style={({ pressed }) => [
+                    styles.settingsBtn,
+                    {
+                      backgroundColor: colors.primarySoft,
+                      borderColor: colors.borderAccent,
+                      opacity:
+                        pressed || pushBusy || sendTestAlertMutation.isPending
+                          ? 0.7
+                          : 1,
+                    },
+                  ]}
+                >
+                  {sendTestAlertMutation.isPending ? (
+                    <ActivityIndicator size="small" color={colors.primary} />
+                  ) : (
+                    <Feather name="send" size={14} color={colors.link} />
+                  )}
                   <Text
-                    style={[styles.diagKey, { color: colors.mutedForeground }]}
+                    style={[styles.settingsBtnText, { color: colors.link }]}
                   >
-                    Registered devices
+                    {sendTestAlertMutation.isPending
+                      ? 'Sending test alert…'
+                      : 'Send test alert'}
                   </Text>
-                  <Text style={[styles.diagVal, { color: colors.foreground }]}>
-                    {registeredDevices}{' '}
-                    {registeredDevices === 1 ? 'device' : 'devices'}
-                  </Text>
+                </Pressable>
+              ) : null}
+
+              {deviceTokens.length > 0 ? (
+                <View
+                  testID="registered-devices-list"
+                  style={[
+                    styles.deviceListBox,
+                    {
+                      backgroundColor: colors.sunken,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <View style={styles.sectionHeaderRow}>
+                    <Text
+                      style={[
+                        styles.deviceListHeading,
+                        { color: colors.mutedForeground },
+                      ]}
+                    >
+                      REGISTERED DEVICES ({registeredDevices})
+                    </Text>
+                  </View>
+                  {deviceTokens.map((device, index) => {
+                    const isCurrentDevice =
+                      currentDeviceToken !== null &&
+                      device.expoPushToken === currentDeviceToken;
+                    const deviceLabel =
+                      device.deviceName ||
+                      formatDeviceFallbackName(device.platform);
+                    const statusLabel = !device.enabled
+                      ? 'Disabled'
+                      : device.lastNotifiedAt
+                        ? 'Notified'
+                        : 'Ready';
+                    const statusTone = !device.enabled
+                      ? 'danger'
+                      : device.lastNotifiedAt
+                        ? 'success'
+                        : 'info';
+                    const deliveryLine = !device.enabled
+                      ? 'Delivery disabled · re-enable on device'
+                      : formatLastNotified(device.lastNotifiedAt);
+
+                    return (
+                      <View
+                        key={device.id}
+                        testID={`registered-device-${device.id}`}
+                        style={[
+                          styles.deviceRow,
+                          index > 0 && {
+                            borderTopWidth: StyleSheet.hairlineWidth,
+                            borderTopColor: colors.border,
+                          },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.deviceIconWrap,
+                            {
+                              backgroundColor: colors.card,
+                              borderColor: colors.border,
+                            },
+                          ]}
+                        >
+                          <Feather
+                            name={
+                              device.platform === 'web' ? 'globe' : 'smartphone'
+                            }
+                            size={14}
+                            color={
+                              device.enabled
+                                ? colors.foreground
+                                : colors.mutedForeground
+                            }
+                          />
+                        </View>
+                        <View style={styles.deviceMeta}>
+                          <View style={styles.deviceTitleRow}>
+                            <Text
+                              style={[
+                                styles.deviceName,
+                                { color: colors.foreground },
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {deviceLabel}
+                              {isCurrentDevice ? ' (This device)' : ''}
+                            </Text>
+                          </View>
+                          <Text
+                            style={[
+                              styles.deviceSub,
+                              { color: colors.mutedForeground },
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {formatPlatformLabel(device.platform)} ·{' '}
+                            {deliveryLine}
+                          </Text>
+                        </View>
+                        <StatusBadge
+                          label={statusLabel}
+                          tone={statusTone}
+                          dot
+                        />
+                      </View>
+                    );
+                  })}
                 </View>
               ) : null}
 
@@ -823,6 +1032,50 @@ const styles = StyleSheet.create({
   settingsBtnText: {
     fontFamily: fonts.sansBold,
     fontSize: 13,
+  },
+  deviceListBox: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 6,
+  },
+  deviceListHeading: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 10,
+    letterSpacing: 0.7,
+  },
+  deviceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingTop: 8,
+    paddingBottom: 2,
+  },
+  deviceIconWrap: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deviceMeta: {
+    flex: 1,
+    gap: 2,
+  },
+  deviceTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  deviceName: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13,
+  },
+  deviceSub: {
+    fontFamily: fonts.mono,
+    fontSize: 11,
   },
   noticeBox: {
     flexDirection: 'row',

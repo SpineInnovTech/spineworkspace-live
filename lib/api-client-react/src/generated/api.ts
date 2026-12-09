@@ -41,6 +41,8 @@ import type {
   PushTokenRegisterPayload,
   PushTokenRegisterResult,
   PushTokenUnregisterResult,
+  SendMobileTestPushAlertRequest,
+  SendMobileTestPushAlertResult,
   UnregisterMobilePushTokenParams
 } from './api.schemas';
 
@@ -1283,6 +1285,94 @@ export const useUnregisterMobilePushToken = <TError = ErrorType<ErrorEnvelope>,
         TContext
       > => {
       return useMutation(getUnregisterMobilePushTokenMutationOptions(options));
+    }
+
+export const getSendMobileTestPushAlertUrl = () => {
+
+
+
+
+  return `/api/mobile/push-tokens/test`
+}
+
+/**
+ * @summary Send a test urgent approval push notification to the signed-in user's registered devices
+ */
+export const sendMobileTestPushAlert = async (sendMobileTestPushAlertRequest?: SendMobileTestPushAlertRequest, options?: Parameters<typeof customFetch>[1]): Promise<SendMobileTestPushAlertResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SendMobileTestPushAlertResult>(getSendMobileTestPushAlertUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sendMobileTestPushAlertRequest)
+  }
+);}
+
+
+
+
+
+export const getSendMobileTestPushAlertMutationKey = () => ['sendMobileTestPushAlert'] as const;
+
+export const getSendMobileTestPushAlertMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendMobileTestPushAlert>>, TError,SendMobileTestPushAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendMobileTestPushAlert>>, TError,SendMobileTestPushAlertMutationVariables, TContext> => {
+
+const mutationKey = getSendMobileTestPushAlertMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendMobileTestPushAlert>>, SendMobileTestPushAlertMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  sendMobileTestPushAlert(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendMobileTestPushAlertMutationResult = NonNullable<Awaited<ReturnType<typeof sendMobileTestPushAlert>>>
+    export type SendMobileTestPushAlertMutationBody = BodyType<SendMobileTestPushAlertRequest> | undefined
+    export type SendMobileTestPushAlertMutationError = ErrorType<ErrorEnvelope>
+    export type SendMobileTestPushAlertMutationVariables = {data?: BodyType<SendMobileTestPushAlertRequest>}
+
+    /**
+ * @summary Send a test urgent approval push notification to the signed-in user's registered devices
+ */
+export const useSendMobileTestPushAlert = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendMobileTestPushAlert>>, TError,SendMobileTestPushAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendMobileTestPushAlert>>,
+        TError,
+        SendMobileTestPushAlertMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendMobileTestPushAlertMutationOptions(options));
     }
 
 export const getHandleGatewayApprovalWebhookUrl = () => {

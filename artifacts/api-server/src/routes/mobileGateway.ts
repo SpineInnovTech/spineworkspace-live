@@ -11,6 +11,8 @@ import {
   HandleGatewayApprovalWebhookResponse,
   RegisterMobilePushTokenBody,
   RegisterMobilePushTokenResponse,
+  SendMobileTestPushAlertBody,
+  SendMobileTestPushAlertResponse,
   SubmitMobileApprovalDecisionBody,
   SubmitMobileApprovalDecisionResponse,
   UnregisterMobilePushTokenResponse,
@@ -28,6 +30,8 @@ import {
   type OperationalStateKind,
 } from "../lib/gateway";
 import {
+  buildTestApprovalPlanId,
+  isTestApprovalPlanId,
   isValidExpoPushToken,
   normalizeMinRisk,
   riskMatchesThreshold,
@@ -578,8 +582,40 @@ router.get(
       return;
     }
 
-    const gatewayBase = resolveGatewayBase();
     const now = new Date().toISOString();
+    if (isTestApprovalPlanId(planId)) {
+      res.json(
+        GetMobileApprovalReviewResponse.parse({
+          state: "ok",
+          source: "test_alert",
+          message:
+            "Test approval alert verified. Lock-screen deep-link routing is working cleanly.",
+          asOf: now,
+          review: {
+            planId,
+            planHash: null,
+            capabilityId: "spine.notifications.test_alert",
+            toolCapabilityId: "spine.notifications.verify_delivery",
+            risk: "high",
+            reversibility: "reversible",
+            status: "test",
+            createdAt: now,
+            effects: [
+              {
+                operation: "verify",
+                targetType: "mobile_notification",
+                targetId: req.user!.id,
+                description:
+                  "Simulated high-risk approval alert to confirm lock-screen delivery and approval screen routing. No Spine Gateway action will be executed.",
+              },
+            ],
+          },
+        }),
+      );
+      return;
+    }
+
+    const gatewayBase = resolveGatewayBase();
     if (!gatewayBase) {
       res.json(
         GetMobileApprovalReviewResponse.parse({
@@ -643,6 +679,15 @@ router.post(
       res.status(400).json({
         error: "Invalid approval plan identifier or decision action.",
         code: "invalid_approval_action",
+      });
+      return;
+    }
+
+    if (isTestApprovalPlanId(planId)) {
+      res.status(400).json({
+        error:
+          "Test alert previews are read-only and cannot be submitted to the Spine Gateway.",
+        code: "test_plan_read_only",
       });
       return;
     }
@@ -829,6 +874,131 @@ router.delete("/mobile/push-tokens", async (req: Request, res: Response) => {
   );
 });
 
+router.post("/mobile/push-tokens/test", async (req: Request, res: Response) => {
+  const correlationId = correlationIdFor(req);
+  if (!requireMobileAuth(req, res, correlationId)) return;
+
+  const parsed = SendMobileTestPushAlertBody.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid test alert request payload.",
+      code: "invalid_test_alert_payload",
+    });
+    return;
+  }
+
+  const requestedToken =
+    typeof parsed.data.expoPushToken === "string" &&
+    parsed.data.expoPushToken.trim().length > 0
+      ? parsed.data.expoPushToken.trim()
+      : null;
+
+  if (requestedToken && !isValidExpoPushToken(requestedToken)) {
+    res.status(400).json({
+      error:
+        "Push token must be a valid Expo push token (ExponentPushToken[...] or ExpoPushToken[...]).",
+      code: "invalid_expo_push_token",
+    });
+    return;
+  }
+
+  const matchingRows = requestedToken
+    ? await db
+        .select()
+        .from(mobilePushTokensTable)
+        .where(
+          and(
+            eq(mobilePushTokensTable.userId, req.user!.id),
+            eq(mobilePushTokensTable.enabled, true),
+            eq(mobilePushTokensTable.expoPushToken, requestedToken),
+          ),
+        )
+    : await db
+        .select()
+        .from(mobilePushTokensTable)
+        .where(
+          and(
+            eq(mobilePushTokensTable.userId, req.user!.id),
+            eq(mobilePushTokensTable.enabled, true),
+          ),
+        );
+
+  if (matchingRows.length === 0) {
+    res.status(400).json({
+      error:
+        "Enable approval notifications on a mobile device before sending a test alert.",
+      code: "no_registered_devices",
+    });
+    return;
+  }
+
+  const planId = buildTestApprovalPlanId();
+  const deepLink = `/approval/${planId}`;
+  const schemeUrl = `spine-mobile://approval/${planId}`;
+
+  const messages: ExpoPushMessage[] = matchingRows.map((row) => ({
+    to: row.expoPushToken,
+    sound: "default",
+    priority: "high",
+    channelId: "urgent-approvals",
+    title: "Test Approval Alert (HIGH)",
+    body: "Tap to confirm SpineWorkspace alerts open the approval review screen.",
+    data: {
+      type: "approval_required",
+      isTest: true,
+      planId,
+      risk: "high",
+      capabilityId: "spine.notifications.test_alert",
+      path: deepLink,
+      url: schemeUrl,
+    },
+  }));
+
+  const delivery = await sendExpoPushMessages(messages);
+  const now = new Date();
+
+  if (delivery.invalidTokens.length > 0) {
+    await db
+      .update(mobilePushTokensTable)
+      .set({ enabled: false, updatedAt: now })
+      .where(
+        inArray(mobilePushTokensTable.expoPushToken, delivery.invalidTokens),
+      );
+  }
+
+  const deliveredSet = new Set(delivery.deliveredTokens);
+  const deliveredTokenIds = matchingRows
+    .filter((row) => deliveredSet.has(row.expoPushToken))
+    .map((row) => row.id);
+
+  if (deliveredTokenIds.length > 0) {
+    await db
+      .update(mobilePushTokensTable)
+      .set({ lastNotifiedAt: now })
+      .where(inArray(mobilePushTokensTable.id, deliveredTokenIds));
+  }
+
+  const message =
+    delivery.sentCount > 0 && delivery.failedCount === 0
+      ? `Test alert sent to ${delivery.sentCount} ${delivery.sentCount === 1 ? "device" : "devices"}. Tap the notification to verify approval review routing.`
+      : delivery.sentCount > 0
+        ? `Test alert sent to ${delivery.sentCount} of ${matchingRows.length} devices (${delivery.failedCount} failed).`
+        : `Could not deliver test alert (${delivery.failedCount} ${delivery.failedCount === 1 ? "failure" : "failures"}). Re-enable notifications on your device and try again.`;
+
+  res.json(
+    SendMobileTestPushAlertResponse.parse({
+      ok: delivery.sentCount > 0,
+      planId,
+      matchedTokens: matchingRows.length,
+      sentCount: delivery.sentCount,
+      failedCount: delivery.failedCount,
+      deepLink,
+      lastNotifiedAt: deliveredTokenIds.length > 0 ? now.toISOString() : null,
+      message,
+    }),
+  );
+});
+
 router.post(
   "/mobile/webhooks/gateway-approval",
   async (req: Request, res: Response) => {
@@ -963,12 +1133,12 @@ router.post(
         );
     }
 
-    const invalidSet = new Set(delivery.invalidTokens);
+    const deliveredSet = new Set(delivery.deliveredTokens);
     const deliveredTokenIds = matchingRows
-      .filter((row) => !invalidSet.has(row.expoPushToken))
+      .filter((row) => deliveredSet.has(row.expoPushToken))
       .map((row) => row.id);
 
-    if (delivery.sentCount > 0 && deliveredTokenIds.length > 0) {
+    if (deliveredTokenIds.length > 0) {
       await db
         .update(mobilePushTokensTable)
         .set({ lastNotifiedAt: new Date() })
