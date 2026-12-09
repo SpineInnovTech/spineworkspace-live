@@ -56,10 +56,6 @@ const PROGRAM_BLOCKERS = new Map([
     "Legacy frame lives only in UX Pilot (source gap); its usage/health subject is not the runtime/service destination.",
   ],
   [
-    44,
-    "Service Management Detail is a subview of /operations/services, which already carries PLT-SVC-001.",
-  ],
-  [
     46,
     "Details and switcher preview are composed; scoped registry reads and registration remain unbound.",
   ],

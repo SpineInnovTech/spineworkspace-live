@@ -215,6 +215,14 @@
       "note": "Frame title and description over the generated service inventory; declared vs observed stays separate and missing reads name their reason."
     },
     {
+      "frame": "icycX4Cx3OKPljjKndMd",
+      "surface": "apps/platform Service Management detail",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "PLT-SVC-002",
+      "routePages": ["/operations/services"],
+      "note": "Read-only detail for an inventory selection, with declared configuration and provenance. Runtime observations and execution controls remain unbound; this is not full frame parity."
+    },
+    {
       "frame": "O0rcf6MAaFwKkhzQiQcE",
       "surface": "apps/platform Platform Analytics",
       "marker": "data-uxpilot-frame",

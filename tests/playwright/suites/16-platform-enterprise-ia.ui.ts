@@ -156,6 +156,27 @@ test("coverage retry and checkpoint selection are keyboard reachable", async ({
   await expect(page.getByRole("heading", { name: "Persisted stage timeline" })).toHaveCount(0);
 });
 
+test("service detail is reachable from the registry and separates declarations from live evidence", async ({ page, baseURL }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await openConsoleFixtureSession(page, { baseURL });
+  await page.goto("/operations/services");
+  const service = page.getByRole("link", { name: "spineworkspace-gateway", exact: true });
+  await service.focus();
+  await service.press("Enter");
+  await expect(page).toHaveURL(/\/operations\/services\?service=gateway$/);
+  await expect(page.getByRole("heading", { name: "Service Management: Detail", level: 1 })).toBeVisible();
+  await expect(page.getByText("services/gateway/wrangler.toml", { exact: true })).toBeVisible();
+  await expect(page.getByText("Not observed", { exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const axe = await new AxeBuilder({ page: page as never })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("390-service-detail.png") });
+  await page.getByRole("link", { name: "Back to service registry" }).click();
+  await expect(service).toBeVisible();
+});
+
 test("signed-out users retain the requested Console destination", async ({ page }) => {
   await page.goto("/context/continuity");
   await expect(page).toHaveURL(/\/login\?next=%2Fcontext%2Fcontinuity$/);
