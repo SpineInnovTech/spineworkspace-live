@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Marketing dev workflow
+
+- The Cloud Agent environment starts Spine Marketing on port 5001, beside the workbench (3000), platform (3002), and mock gateway (8786).
+- Proof: `bash -n .cursor/cloud-agent-marketing-dev.sh` clean; environment JSON lists the marketing terminal and port 5001; `next dev` reported Ready; `GET /` and `GET /pricing` returned 200.
+- Boundary: this does not refresh the saved environment snapshot and does not attach Bitbucket to that environment. No deploy.
+- Trace: SPINE-OPS.
+
 ## 2026-12-09: Launch marketing pages (held security, unpublished prices)
 
 - Public marketing now serves the 6 Dec 2026 launch copy on the homepage, Spine Workspace, Spine Platform, Account Success, Technical Account Success, Twin, Spine for Claude and ChatGPT, Pricing, and About.
