@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, Database, Fingerprint, Scale } from "lucide-react";
 import { LogoMark } from "@spineworkspace/design-system/primitives";
+import { trackEvent } from "@/lib/analytics";
 import { CONSOLE_SIGNUP_RETURN_COOKIE, signupReturnCookie } from "@/lib/console-login";
 
 type SocialProvider = "google" | "github" | "microsoft" | "cloudflare-one";
@@ -171,15 +172,33 @@ export function ConsoleSignIn({
   const [tenants, setTenants] = useState<TenantChoice[]>([]);
   const callbackHandled = useRef(false);
 
-  async function complete(run: () => Promise<string>) {
+  async function complete(
+    run: () => Promise<string>,
+    method: "social" | "email" | "tenant_selection"
+  ) {
     setPending(true);
     setProblem(null);
     try {
-      window.location.assign(await run());
+      const destination = await run();
+      trackEvent("sign_in_succeeded", {
+        method,
+        surface: "platform_console",
+      });
+      window.location.assign(destination);
     } catch (error) {
       if (error instanceof ChooseOrganization) {
+        trackEvent("sign_in_failed", {
+          reason: "tenant_selection_required",
+          method,
+          surface: "platform_console",
+        });
         setTenants(error.tenants);
       } else {
+        trackEvent("sign_in_failed", {
+          reason: "auth_error",
+          method,
+          surface: "platform_console",
+        });
         setProblem(error instanceof SignInProblem ? error.problem : UNREACHABLE);
       }
       setPending(false);
@@ -192,7 +211,7 @@ export function ConsoleSignIn({
     const params = new URLSearchParams(window.location.search);
     if (!params.get("social_callback")) return;
     callbackHandled.current = true;
-    void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next));
+    void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next), "social");
   }, [authUrl, next]);
 
   // One-shot: the login page consumed any preserved Create Account return on
@@ -204,6 +223,11 @@ export function ConsoleSignIn({
 
   function startSocial(provider: SocialProvider) {
     if (pending) return;
+    trackEvent("sign_in_started", {
+      method: "social",
+      provider,
+      surface: "platform_console",
+    });
     setActiveSocial(provider);
     if (provider === "cloudflare-one") {
       window.location.assign("/cdn-cgi/access/login");
@@ -216,21 +240,26 @@ export function ConsoleSignIn({
     }
     const returnUrl = new URL(window.location.href);
     returnUrl.searchParams.set("social_callback", provider);
-    void complete(() => startSocialWithOneAuth(authUrl, provider, returnUrl.toString()));
+    void complete(() => startSocialWithOneAuth(authUrl, provider, returnUrl.toString()), "social");
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!authUrl || pending) return;
+    trackEvent("sign_in_started", {
+      method: "email",
+      provider: "email",
+      surface: "platform_console",
+    });
     void complete(async () => {
       await signInWithOneAuth(authUrl, email.trim(), password);
       return openConsoleSession(await oneAuthCredential(authUrl), next);
-    });
+    }, "email");
   }
 
   function choose(tenantId: string) {
     if (!authUrl || pending) return;
-    void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next, tenantId));
+    void complete(async () => openConsoleSession(await oneAuthCredential(authUrl), next, tenantId), "tenant_selection");
   }
 
   const workbench = (path: string) => (workbenchOrigin ? `${workbenchOrigin}${path}` : null);
@@ -291,6 +320,9 @@ export function ConsoleSignIn({
               <a
                 href={signupHref}
                 onClick={() => {
+                  trackEvent("create_account_clicked", {
+                    surface: "platform_console",
+                  });
                   if (!signupReturn || typeof document === "undefined") return;
                   document.cookie = `${signupReturn.name}=${signupReturn.value}; path=/; max-age=${signupReturn.maxAge}; samesite=lax`;
                 }}

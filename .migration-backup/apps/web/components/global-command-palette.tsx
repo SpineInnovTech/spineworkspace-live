@@ -21,6 +21,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
+import { trackEvent } from "@/lib/analytics";
 import { visibleProjectionGroups, resolveViewerFromDepartment } from "@/lib/projections";
 import { useDepartment } from "@/components/providers/department-provider";
 
@@ -76,7 +77,16 @@ export function GlobalCommandPalette({
 
         <CommandGroup heading="Quick access">
           {onAIOpen ? (
-            <CommandItem onSelect={() => runCommand(onAIOpen)}>
+            <CommandItem
+              onSelect={() => {
+                trackEvent("command_palette_selected", {
+                  target: "twin",
+                  destination: "ai_assistant",
+                  surface: "workspace",
+                });
+                runCommand(onAIOpen);
+              }}
+            >
               <Sparkles className="mr-2 h-4 w-4 text-purple-500" />
               <span>Ask your Twin</span>
               <Badge variant="secondary" className="ml-auto text-[10px]">
@@ -85,16 +95,41 @@ export function GlobalCommandPalette({
             </CommandItem>
           ) : null}
           <CommandItem
-            onSelect={() => runCommand(() => router.push("/workspace/communications/email"))}
+            onSelect={() => {
+              trackEvent("command_palette_selected", {
+                target: "email",
+                destination: "/workspace/communications/email",
+                surface: "workspace",
+              });
+              runCommand(() => router.push("/workspace/communications/email"));
+            }}
           >
             <Mail className="mr-2 h-4 w-4" />
             <span>Open email</span>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => router.push("/workspace/tasks"))}>
+          <CommandItem
+            onSelect={() => {
+              trackEvent("command_palette_selected", {
+                target: "tasks",
+                destination: "/workspace/tasks",
+                surface: "workspace",
+              });
+              runCommand(() => router.push("/workspace/tasks"));
+            }}
+          >
             <ListChecks className="mr-2 h-4 w-4" />
             <span>Open tasks</span>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => router.push("/workspace/approvals"))}>
+          <CommandItem
+            onSelect={() => {
+              trackEvent("command_palette_selected", {
+                target: "approvals",
+                destination: "/workspace/approvals",
+                surface: "workspace",
+              });
+              runCommand(() => router.push("/workspace/approvals"));
+            }}
+          >
             <CheckCheck className="mr-2 h-4 w-4" />
             <span>Open approvals</span>
           </CommandItem>
@@ -110,7 +145,14 @@ export function GlobalCommandPalette({
                 return (
                   <CommandItem
                     key={item.href}
-                    onSelect={() => runCommand(() => router.push(item.href))}
+                    onSelect={() => {
+                      trackEvent("command_palette_selected", {
+                        target: "navigation",
+                        destination: item.href,
+                        surface: "workspace",
+                      });
+                      runCommand(() => router.push(item.href));
+                    }}
                   >
                     <Icon className="mr-2 h-4 w-4" />
                     <span>{item.label}</span>

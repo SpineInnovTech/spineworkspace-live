@@ -8,6 +8,7 @@ import { parseApprovalOutcome, type ApprovalOutcome } from "@spineworkspace/cont
 import { BOARD_SCOPE_HEADER, boardScopeKey, type BoardScope } from "@/lib/board-scope";
 import { parseApprovalWorkflow, type ApprovalWorkflow } from "@/lib/approval-workflow";
 import { twinHomeHref } from "@/lib/console-navigation";
+import { trackEvent } from "@/lib/analytics";
 import { formatAccessTime } from "@/components/access/access-data";
 
 export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScope; planId: string; planHash: string }) {
@@ -72,6 +73,11 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
         parseApprovalOutcome(raw.outcome, { tenantId, workspaceId, planId, planHash }) : null;
       const code = raw && typeof raw === "object" && "error" in raw ? raw.error : null;
       if (!response.ok && ["plan_domain_context_required", "plan_domain_changed", "domain_contributor_required", "domain_policy_invalid", "domain_membership_required"].includes(String(code))) {
+        trackEvent("approval_decision_submitted", {
+          decision,
+          outcome: "blocked",
+          surface: "platform_console",
+        });
         setDecisionBlocked(true); setConfirmed(false);
         // The catch still independently reads the owner. An unavailable read
         // must not turn this definite authorization denial into a retry hint.
@@ -80,6 +86,11 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
           : "Current domain authority does not permit this decision. Ask an administrator to review your access before taking further action.");
       }
       if (!response.ok && code === "execution_authority_denied") {
+        trackEvent("approval_decision_submitted", {
+          decision,
+          outcome: "blocked",
+          surface: "platform_console",
+        });
         setDecisionBlocked(true); setConfirmed(false);
         throw new Error("Approval is saved, but execution was blocked by its current permissions or policy. Review its authority and execution evidence before taking further action. A claimed action must not be retried automatically.");
       }
@@ -89,6 +100,11 @@ export function ApprovalDecision({ scope, planId, planHash }: { scope: BoardScop
       if (!response.ok || !outcome) throw new Error(current.outcome.decision ?
         "The decision is saved. Review its current execution status below before taking another action." :
         "The decision was not confirmed. Review the current status before retrying.");
+      trackEvent("approval_decision_submitted", {
+        decision,
+        outcome: "confirmed",
+        surface: "platform_console",
+      });
       setConfirmed(false);
     } catch (e) {
       try { await read(); } catch { setWorkflow(null); }

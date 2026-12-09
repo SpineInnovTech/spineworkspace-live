@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { LogOut } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { trackEvent } from "@/lib/analytics";
 import { clearSession } from "@/lib/spineworkspace/auth";
 import { usePlatformSessionLogout } from "@/components/providers/descope-auth-provider";
 
@@ -10,6 +11,10 @@ export function PlatformSignOutMenuItem({ mockSignOut }: { mockSignOut: () => vo
   const logoutIdentitySession = usePlatformSessionLogout();
 
   const onClick = useCallback(async () => {
+    trackEvent("sign_out_completed", {
+      surface: "workspace",
+      location: "user_menu",
+    });
     clearSession();
     mockSignOut();
     try {

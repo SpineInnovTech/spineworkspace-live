@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CONNECTOR_DISCOVERY_CATALOG, CONNECTOR_DISCOVERY_CATEGORIES } from "@/lib/connectors/discovery-catalog";
 import { Input } from "@/components/ui/input";
+import { trackEvent } from "@/lib/analytics";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 
 type ProviderStatus = "unavailable" | "not_connected" | "disabled" | "authorization_required" | "connected" | "error";
@@ -165,6 +166,11 @@ function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity, browseC
     setError(null);
     setNotice(null);
     setAuthorization(null);
+    trackEvent("provider_connection_started", {
+      provider_key: provider.providerKey,
+      action,
+      surface: "workspace",
+    });
     try {
       const response = await fetch(`/api/connect/${action}`, {
         method: "POST", credentials: "same-origin", cache: "no-store", signal: controller.signal,
@@ -175,6 +181,12 @@ function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity, browseC
         ? value as Record<string, unknown> : null;
       if (!active.current || controller.signal.aborted) return;
       if (!response.ok) {
+        trackEvent("provider_connection_failed", {
+          provider_key: provider.providerKey,
+          action,
+          status_code: response.status,
+          surface: "workspace",
+        });
         if (action === "disconnect" && body?.disabled === true) {
           setProviders((previous) => previous?.map((item) => item.providerKey === provider.providerKey ? { ...item, status: "disabled" } : item) ?? null);
           setError({ message: "This connection is disabled for your workspace, but the provider could not confirm access was removed. Check the provider’s connected apps before reconnecting." });
@@ -189,10 +201,20 @@ function ScopedProviderPanel({ navigateToAuthorization, refreshIdentity, browseC
         if (body?.status !== "authorization_required" || typeof body.authorizationUrl !== "string") throw new Error("invalid_response");
         const target = new URL(body.authorizationUrl);
         if (target.protocol !== "https:" || target.username || target.password) throw new Error("invalid_response");
+        trackEvent("provider_connection_completed", {
+          provider_key: provider.providerKey,
+          action,
+          surface: "workspace",
+        });
         setAuthorization({ providerKey: provider.providerKey, url: target.href });
         navigateToAuthorization(target.href);
       } else {
         if (body?.status !== "disabled" || body.revoked !== true) throw new Error("invalid_response");
+        trackEvent("provider_connection_completed", {
+          provider_key: provider.providerKey,
+          action,
+          surface: "workspace",
+        });
         setProviders((previous) => previous?.map((item) => item.providerKey === provider.providerKey ? { ...item, status: "disabled" } : item) ?? null);
         setNotice(`${provider.name} is disconnected for this workspace.`);
       }

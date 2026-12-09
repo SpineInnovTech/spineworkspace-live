@@ -7,6 +7,7 @@ import { configurationPayloadSchema } from "@spineworkspace/contracts";
 import { Banner, Button, Input, Label, Panel, Textarea } from "@spineworkspace/design-system/primitives";
 import { ConsoleSelect } from "@/components/console/console-fields";
 import type { BoardScope } from "@/lib/board-scope";
+import { trackEvent } from "@/lib/analytics";
 import { BoardApiError, saveDraft, type ConfigVersion } from "@/lib/board-client";
 import { compareWorkspaceDocuments, WorkspaceConfigDiff } from "./workspace-config-diff";
 
@@ -85,6 +86,11 @@ export function WorkspaceDraftEditor({
         return;
       }
       const version = await saveDraft(scope, document);
+      trackEvent("workspace_draft_saved", {
+        based_on_existing: Boolean(base),
+        change_count: changes.length,
+        surface: "platform_console",
+      });
       router.push(`/configuration/versions/${version.id}`);
     } catch (caught) {
       setError(caught instanceof BoardApiError

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Copy } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@spineworkspace/design-system/primitives";
+import { trackEvent } from "@/lib/analytics";
 import { getHostSetup } from "@/lib/catalog/host-setup";
 
 export function HostSetupAction({ id, title, endpoint }: { id: string; title: string; endpoint: string | null }) {
@@ -11,10 +12,15 @@ export function HostSetupAction({ id, title, endpoint }: { id: string; title: st
   const guide = endpoint ? getHostSetup(id, endpoint) : null;
   const snippet = guide?.snippet;
 
-  async function copy(text: string, label: string) {
+  async function copy(text: string, label: string, artifact: "mcp_url" | "configuration") {
     try {
       await navigator.clipboard.writeText(text);
       setMessage(`${label} copied.`);
+      trackEvent("host_setup_copied", {
+        host_id: id,
+        artifact,
+        surface: "platform_console",
+      });
     } catch {
       setMessage("Clipboard unavailable. Select the text above to copy it manually.");
     }
@@ -25,7 +31,17 @@ export function HostSetupAction({ id, title, endpoint }: { id: string; title: st
   }
 
   return (
-    <Dialog onOpenChange={() => setMessage("")}>
+    <Dialog
+      onOpenChange={(open) => {
+        setMessage("");
+        if (open) {
+          trackEvent("host_setup_opened", {
+            host_id: id,
+            surface: "platform_console",
+          });
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm" aria-label={`Set up ${title}`} className="mt-auto w-full justify-between">
           Set up host <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -42,12 +58,12 @@ export function HostSetupAction({ id, title, endpoint }: { id: string; title: st
         <div className="min-w-0 space-y-2 rounded-md border border-border bg-muted/40 p-3">
           <p className="text-xs font-semibold text-muted-foreground">Streamable HTTP endpoint</p>
           <code className="block break-all text-xs">{endpoint}</code>
-          <Button type="button" size="sm" variant="outline" onClick={() => void copy(endpoint, "MCP URL")}><Copy className="size-4" aria-hidden="true" />Copy MCP URL</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => void copy(endpoint, "MCP URL", "mcp_url")}><Copy className="size-4" aria-hidden="true" />Copy MCP URL</Button>
         </div>
         {snippet ? (
           <div className="min-w-0 space-y-2">
             <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs" aria-label="Host configuration"><code>{snippet}</code></pre>
-            <Button type="button" size="sm" variant="outline" onClick={() => void copy(snippet, "Configuration")}><Copy className="size-4" aria-hidden="true" />Copy configuration</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => void copy(snippet, "Configuration", "configuration")}><Copy className="size-4" aria-hidden="true" />Copy configuration</Button>
           </div>
         ) : null}
         <p role="status" className="text-xs text-muted-foreground">{message}</p>
