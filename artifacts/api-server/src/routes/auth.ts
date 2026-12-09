@@ -288,14 +288,28 @@ router.get('/callback', async (req: Request, res: Response) => {
   res.redirect(returnTo);
 });
 
+const POST_LOGOUT_RETURN_COOKIE = 'post_logout_return_to';
+
 router.get('/logout', async (req: Request, res: Response) => {
   const config = await getOidcConfig();
   const origin = getOrigin(req);
-  const returnTo = getSafeReturnTo(req.query.returnTo);
-  const postLogoutRedirectUrl = new URL(returnTo, `${origin}/`).href;
 
   const sid = getSessionId(req);
   await clearSession(res, sid);
+
+  // Expo web lives on a different origin than the API. Remember where to send
+  // the browser in a short-lived cookie and have the identity provider return
+  // to this API origin first, so only API-origin URLs are ever registered as
+  // post-logout redirects.
+  const absoluteReturnTo = getSafeAbsoluteReturnTo(req, req.query.returnTo);
+  let postLogoutRedirectUrl: string;
+  if (absoluteReturnTo) {
+    setOidcCookie(res, POST_LOGOUT_RETURN_COOKIE, absoluteReturnTo);
+    postLogoutRedirectUrl = `${origin}/api/logout/complete`;
+  } else {
+    const returnTo = getSafeReturnTo(req.query.returnTo);
+    postLogoutRedirectUrl = new URL(returnTo, `${origin}/`).href;
+  }
 
   const endSessionUrl = oidc.buildEndSessionUrl(config, {
     client_id: process.env.REPL_ID!,
@@ -303,6 +317,17 @@ router.get('/logout', async (req: Request, res: Response) => {
   });
 
   res.redirect(endSessionUrl.href);
+});
+
+router.get('/logout/complete', (req: Request, res: Response) => {
+  const target = getSafeAbsoluteReturnTo(
+    req,
+    req.cookies?.[POST_LOGOUT_RETURN_COOKIE],
+  );
+  res.clearCookie(POST_LOGOUT_RETURN_COOKIE, { path: '/' });
+  // Defensive: make sure no API-origin session cookie survives sign-out.
+  res.clearCookie(SESSION_COOKIE, { path: '/' });
+  res.redirect(target ?? '/');
 });
 
 router.post(

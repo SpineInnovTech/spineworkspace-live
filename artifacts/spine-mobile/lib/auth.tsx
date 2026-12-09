@@ -277,9 +277,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [promptAsync]);
 
   const logout = useCallback(async () => {
+    const apiBase = getApiBaseUrl();
     try {
       const token = await getStoredAuthToken();
-      const apiBase = getApiBaseUrl();
       if (token && apiBase) {
         await fetch(`${apiBase}/api/mobile-auth/logout`, {
           method: 'POST',
@@ -291,6 +291,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       await clearStoredAuthToken();
       setUser(null);
+    }
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && apiBase) {
+      // Web sign-in also created an API-origin session cookie and an identity
+      // provider session. Navigate through the API logout so it clears that
+      // cookie and ends the provider session, then returns to this page.
+      const current = new URL(window.location.href);
+      current.hash = '';
+      const returnTo = encodeURIComponent(current.href);
+      window.location.assign(`${apiBase}/api/logout?returnTo=${returnTo}`);
     }
   }, []);
 
