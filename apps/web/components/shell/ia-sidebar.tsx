@@ -65,6 +65,7 @@ import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index"
 import { hasWorkbookRuntimeView } from "@/lib/projection-registry/workbook-runtime-views";
 import { cn } from "@/lib/utils";
 import { resolvePlatformSurface } from "@/lib/platform/resolve-platform-nav";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections-surface";
 
 /* ─── Shell groups (SSOT: WORKBENCH_SHELL) ───────────────────────── */
 
@@ -144,6 +145,18 @@ const FIXED_LINK_ICONS: Record<string, LucideIcon> = {
 };
 
 function toPlatformNavItem(item: ShellItem): NavItem {
+  // Shared My Connections / IM handoff — prefer control-plane Integrate view.
+  if (item.id === "integration-manager") {
+    const connections = resolveSharedConnectionsHref();
+    return {
+      id: item.id,
+      label: item.label,
+      href: connections.href,
+      planned: false,
+      external: connections.external,
+      icon: PLATFORM_ICONS[item.id] ?? Settings,
+    };
+  }
   const surface = item.surface;
   if (!surface) return toNavItem(item, PLATFORM_ICONS);
   const resolved = resolvePlatformSurface(surface);
@@ -158,7 +171,10 @@ function toPlatformNavItem(item: ShellItem): NavItem {
   };
 }
 
-const PLATFORM_ITEMS: NavItem[] = SHELL_GROUP.platform.items.map((item) => toPlatformNavItem(item));
+/** Resolve Platform shell items at call time so control-plane origin is current. */
+function platformNavItems(): NavItem[] {
+  return SHELL_GROUP.platform.items.map((item) => toPlatformNavItem(item));
+}
 const ADMIN_ITEMS: NavItem[] = SHELL_GROUP.administration.items.map((item) => toNavItem(item, ADMIN_ICONS));
 const BASE_WORK_NAV: NavItem[] = SHELL_GROUP.work.items.map((item) => toNavItem(item));
 
@@ -513,17 +529,21 @@ function BlueprintSubNavItem({
   icon: Icon,
   active,
   badge,
+  external = false,
 }: {
   href: string;
   label: string;
   icon?: LucideIcon;
   active: boolean;
   badge?: number;
+  external?: boolean;
 }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
       className={cn(
         "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
         active
@@ -1146,7 +1166,8 @@ function BlueprintSidebarContent({
                 href={item.href}
                 label={item.label}
                 icon={BLUEPRINT_PLATFORM_ICONS[item.id] ?? Network}
-                active={pathname === item.href}
+                active={!item.external && pathname === item.href}
+                external={item.external ?? false}
               />
             ))}
           </BlueprintCollapsibleNavItem>
@@ -1346,7 +1367,7 @@ export function IASidebar({
             }
 
             if (group.sections) {
-              const items = group.id === "platform" ? PLATFORM_ITEMS : canAdminister ? ADMIN_ITEMS : [];
+              const items = group.id === "platform" ? platformNavItems() : canAdminister ? ADMIN_ITEMS : [];
               return (
                 <Fragment key={group.id}>
                   {separator}

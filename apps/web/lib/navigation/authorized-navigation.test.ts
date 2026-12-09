@@ -1,8 +1,44 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  PLATFORM_CONNECTIONS_PATH,
+  WORKBENCH_INTEGRATION_MANAGER_PATH,
+} from "@/lib/platform/shared-connections-surface";
 import { authorizeWorkRoute, canonicalDomainId, resolveAuthorizedNavigation } from "./authorized-navigation";
 
 const navigation = (accessibleDomains: string[]) => resolveAuthorizedNavigation({
   tenantId: "tenant", workspaceId: "workspace", membershipRole: "member", accessibleDomains,
+});
+
+afterEach(() => {
+  delete process.env.NEXT_PUBLIC_PLATFORM_ORIGIN;
+  delete process.env.NEXT_PUBLIC_PLATFORM_URL;
+});
+
+describe("platform Integrations Manager uses shared connections resolver", () => {
+  it("falls back to Workbench Integration Manager without a control-plane origin", () => {
+    const nav = resolveAuthorizedNavigation({ membershipRole: "admin" });
+    const im = nav.platform?.find((item) => item.id === "integration-manager");
+    expect(im).toEqual({
+      id: "integration-manager",
+      label: "Integrations Manager",
+      href: WORKBENCH_INTEGRATION_MANAGER_PATH,
+      external: false,
+    });
+    expect(im?.href).not.toContain("view=mine");
+    expect(im?.href).not.toContain("connector-marketplace");
+  });
+
+  it("hands off to control-plane Integrate connections when origin is set", () => {
+    process.env.NEXT_PUBLIC_PLATFORM_ORIGIN = "https://platform.example.com";
+    const nav = resolveAuthorizedNavigation({ membershipRole: "admin" });
+    const im = nav.platform?.find((item) => item.id === "integration-manager");
+    expect(im).toEqual({
+      id: "integration-manager",
+      label: "Integrations Manager",
+      href: `https://platform.example.com${PLATFORM_CONNECTIONS_PATH}`,
+      external: true,
+    });
+  });
 });
 
 describe("registered domain identity is not a presentation-menu alias", () => {

@@ -11,6 +11,7 @@ import {
   type DomainShellView,
   type DomainShellWorkMenu,
 } from "@spineworkspace/workbench-config";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections-surface";
 
 /**
  * Role-scoped navigation contract. The tree is the only source the shell may
@@ -29,6 +30,8 @@ export interface AuthorizedNavLink {
   label: string;
   href: string;
   badgeKey?: NavBadgeKey;
+  /** True when href is an absolute control-plane URL (open off-origin). */
+  external?: boolean;
 }
 
 export interface AuthorizedNavView {
@@ -232,14 +235,22 @@ const TWIN_FACETS: { id: string; label: string; floor: AccessTier }[] = [
   { id: "handoff", label: "Handoff", floor: "member" },
 ];
 
-const PLATFORM: AuthorizedNavLink[] = [
-  { id: "integration-manager", label: "Integrations Manager", href: "/platform/integration-manager" },
-  { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/connector-marketplace" },
-  { id: "activation-hub", label: "Activation Hub", href: "/platform/activation-hub" },
-  { id: "capability-manager", label: "Capability Manager", href: "/platform/capability-manager" },
-  { id: "pipelines", label: "Pipelines", href: "/platform/pipelines" },
-  { id: "observability", label: "Observability", href: "/platform/observability" },
-];
+function platformNavLinks(): AuthorizedNavLink[] {
+  const connections = resolveSharedConnectionsHref();
+  return [
+    {
+      id: "integration-manager",
+      label: "Integrations Manager",
+      href: connections.href,
+      external: connections.external,
+    },
+    { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/connector-marketplace" },
+    { id: "activation-hub", label: "Activation Hub", href: "/platform/activation-hub" },
+    { id: "capability-manager", label: "Capability Manager", href: "/platform/capability-manager" },
+    { id: "pipelines", label: "Pipelines", href: "/platform/pipelines" },
+    { id: "observability", label: "Observability", href: "/platform/observability" },
+  ];
+}
 
 const ADMIN: AuthorizedNavLink[] = [
   { id: "organizations", label: "Organizations", href: "/admin/organizations" },
@@ -289,7 +300,7 @@ export function resolveAuthorizedNavigation(identity: NavigationIdentity): Autho
       label: facet.label,
       href: `/workspace/twin?tab=${facet.id}`,
     })),
-    platform: atLeast(tier, "admin") || platformRole ? PLATFORM : null,
+    platform: atLeast(tier, "admin") || platformRole ? platformNavLinks() : null,
     admin: atLeast(tier, "admin") ? ADMIN : null,
   };
 }

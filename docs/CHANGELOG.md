@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-09: Platform nav / sidebar shared connections handoff
+
+- Authorized navigation, blueprint/legacy Platform sidebar, and Admin Console
+  Integrations now use `resolveSharedConnectionsHref()` so a configured
+  control-plane origin opens `/integrate?view=connections` (never
+  `marketplace?view=mine`); Workbench IM remains the fallback.
+- Bring `apps/web/app/not-found.tsx` onto this lineage (from PR #912 hotfix)
+  so Workbench does not regress `/_not-found` ENOENT 500.
+- Proof: pnpm --filter ./apps/web exec vitest run lib/navigation/authorized-navigation.test.ts
+  components/shell/ia-sidebar-blueprint.test.tsx components/views/admin-dashboard-view.test.tsx
+  lib/platform/shared-connections-surface.test.ts — see commit
+- Boundary: no Gateway live proof; no production deploy; no auth migration;
+  Replit runbook still MISSING.
+- Trace: SPINE-UI / SPINE-ECO
+- Evidence: docs/evidence/2026-12-09/platform-nav-shared-connections.md
+
 ## 2026-12-09: Shared My Connections / Integration Manager handoffs
 
 - Shared Workbench helper prefers Platform `/integrate?view=connections`, else

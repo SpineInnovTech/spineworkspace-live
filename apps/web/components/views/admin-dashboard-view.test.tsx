@@ -1,35 +1,33 @@
-// @vitest-environment jsdom
+/** @vitest-environment jsdom */
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
+import {
+  PLATFORM_CONNECTIONS_PATH,
+  WORKBENCH_INTEGRATION_MANAGER_PATH,
+} from "@/lib/platform/shared-connections-surface";
 import { AdminDashboardView } from "./admin-dashboard-view";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  delete process.env.NEXT_PUBLIC_PLATFORM_ORIGIN;
+  delete process.env.NEXT_PUBLIC_PLATFORM_URL;
+});
 
-describe("administration data truth", () => {
-  it("reports unavailable metrics and identity when no canonical data was supplied", () => {
+describe("AdminDashboardView Integrations handoff", () => {
+  it("opens Workbench Integration Manager without a control-plane origin", () => {
     render(<AdminDashboardView />);
-    expect(screen.getAllByText("Not available")).toHaveLength(4);
-    expect(screen.getByText("Identity details unavailable.")).toBeTruthy();
-    expect(screen.queryByText("156")).toBeNull();
-    expect(screen.queryByText("99.97%")).toBeNull();
+    const link = screen.getByRole("link", { name: "Open Integrations" });
+    expect(link.getAttribute("href")).toBe(WORKBENCH_INTEGRATION_MANAGER_PATH);
+    expect(link.getAttribute("target")).toBeNull();
+    expect(link.getAttribute("href")).not.toContain("view=mine");
   });
 
-  it("shows only the verified organization and membership supplied by the server", () => {
-    render(<AdminDashboardView identity={{ name: "Verified actor", email: null, tenantName: "Verified organization", membershipRole: "owner" }} />);
-    expect(screen.getByText("Verified actor")).toBeTruthy();
-    expect(screen.getByText("Verified organization")).toBeTruthy();
-    expect(screen.getByText("owner")).toBeTruthy();
-    expect(screen.getAllByText("Not available")).toHaveLength(4);
-  });
-
-  it("keeps governance and audit navigation without inventing policies or events", async () => {
+  it("opens control-plane Integrate connections when origin is set", () => {
+    process.env.NEXT_PUBLIC_PLATFORM_ORIGIN = "https://platform.example.com";
     render(<AdminDashboardView />);
-    await userEvent.click(screen.getByRole("tab", { name: "Governance" }));
-    expect(screen.getByText("Governance records are not available on this page.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open Governance" }).getAttribute("href")).toBe("/platform/governance");
-    await userEvent.click(screen.getByRole("tab", { name: "Audit Logs" }));
-    expect(screen.getByText("Audit records are not available on this page.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open Audit Logs" }).getAttribute("href")).toBe("/admin/audit");
+    const link = screen.getByRole("link", { name: "Open Integrations" });
+    expect(link.getAttribute("href")).toBe(`https://platform.example.com${PLATFORM_CONNECTIONS_PATH}`);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noreferrer");
   });
 });

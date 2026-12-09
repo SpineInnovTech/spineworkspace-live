@@ -174,6 +174,25 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     expect(screen.queryByText("Execution Lists")).toBeNull();
   });
 
+  it("hands Integrations Manager to control-plane connections when origin is configured", () => {
+    const prevOrigin = process.env.NEXT_PUBLIC_PLATFORM_ORIGIN;
+    const prevUrl = process.env.NEXT_PUBLIC_PLATFORM_URL;
+    process.env.NEXT_PUBLIC_PLATFORM_ORIGIN = "https://platform.example.com";
+    delete process.env.NEXT_PUBLIC_PLATFORM_URL;
+    state.pathname = "/platform";
+    try {
+      render(<IASidebar />);
+      const im = screen.getByRole("link", { name: "Integrations Manager" });
+      expect(im.getAttribute("href")).toBe("https://platform.example.com/integrate?view=connections");
+      expect(im.getAttribute("target")).toBe("_blank");
+      expect(im.getAttribute("rel")).toBe("noreferrer");
+      expect(im.getAttribute("href")).not.toContain("view=mine");
+    } finally {
+      process.env.NEXT_PUBLIC_PLATFORM_ORIGIN = prevOrigin;
+      process.env.NEXT_PUBLIC_PLATFORM_URL = prevUrl;
+    }
+  });
+
   it("renders authorized domain views in exact canonical workbook order across all 13 domains", () => {
     state.accessibleDomains = [
       "founderops",
