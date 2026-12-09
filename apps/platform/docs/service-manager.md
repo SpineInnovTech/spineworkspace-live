@@ -63,3 +63,12 @@ pnpm check:service-inventory           # committed inventory is current
 cd apps/platform && ../../node_modules/.bin/vitest run "app/(shell)/operations/services" lib/services
 cd apps/platform && ./node_modules/.bin/tsc --noEmit
 ```
+
+## Tranche note (2026-12-09)
+
+- PLT-SVC-001 (Registry) is applied on `/operations/services` with declared inventory and
+  explicit "Unverified" runtime columns — no health API is invented.
+- PLT-SVC-002 (Detail) remains framed-only: a detail subview needs
+  `GET /api/v1/operations/services` (or equivalent) before it can be honest.
+- No TS2344 on this page's `ConsolePage` props in the current tree; Platform `tsc` still
+  reports unrelated pre-existing package/resolution errors outside this surface.

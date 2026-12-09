@@ -10,7 +10,8 @@ import { TwinState } from "./state";
 import { reasonAboutContext } from "./reasoning";
 import { generateProposals } from "./proposals";
 import { dispatchApproved, monitorOutcomes } from "./coordination";
-import type { Env } from "./types";
+import { mapApprovedProposalPayload } from "./proposal-map";
+import type { Env, Proposal } from "./types";
 import { buildTwinContext as buildContext } from "./context";
 
 async function resolveSecretString(raw: unknown): Promise<string> {
@@ -38,15 +39,21 @@ async function membershipFromTwinHeaders(c: {
   const expectedAuth = await resolveSecretString(c.env.GATEWAY_CONNECTOR_AUTH_SECRET);
   const presentedAuth = (c.req.header("x-iw-gateway-auth") || "").trim();
   if (!expectedAuth || !secretsEqual(presentedAuth, expectedAuth)) {
-    return { error: c.json({ error: "Unauthorized", code: "TWIN_GATEWAY_AUTH_REQUIRED" }, { status: 401 }) };
+    return {
+      error: c.json({ error: "Unauthorized", code: "TWIN_GATEWAY_AUTH_REQUIRED" }, { status: 401 }),
+    };
   }
   const tenantId = (c.req.header("x-tenant-id") || "").trim();
   const principalId = (c.req.header("x-user-id") || c.env.TWIN_SERVICE_PRINCIPAL_ID || "").trim();
   if (!principalId) {
-    return { error: c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, { status: 401 }) };
+    return {
+      error: c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, { status: 401 }),
+    };
   }
   if (!tenantId) {
-    return { error: c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, { status: 403 }) };
+    return {
+      error: c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, { status: 403 }),
+    };
   }
   return { tenantId, principalId };
 }
@@ -338,10 +345,13 @@ export async function scheduled(event: ScheduledEvent, env: Env): Promise<void> 
         console.log("[Twin] Proposals created:", proposals.length);
       }
 
-      await coordinateApprovedActions(env, tenantId);
+      const dispatchedIds = await coordinateApprovedActions(env, tenantId);
 
       const checkpoint = await getCheckpoint(env);
-      await monitorOutcomes(checkpoint.pendingProposals || [], env, tenantId);
+      const outcomeIds = Array.from(
+        new Set([...(dispatchedIds || []), ...(checkpoint.pendingProposals || [])])
+      );
+      await monitorOutcomes(outcomeIds, env, tenantId);
 
       await env.CACHE.put(`twin:last_observe:${tenantId}`, new Date().toISOString(), {
         expirationTtl: 86400,
@@ -369,7 +379,7 @@ async function listTwinEnabledTenants(env: Env): Promise<string[]> {
   }
 }
 
-async function coordinateApprovedActions(env: Env, tenantId: string): Promise<void> {
+async function coordinateApprovedActions(env: Env, tenantId: string): Promise<string[]> {
   try {
     const mcpInvoke = (toolName: string, args: Record<string, unknown>) => ({
       request_id: `twin-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -391,17 +401,27 @@ async function coordinateApprovedActions(env: Env, tenantId: string): Promise<vo
       })
     );
 
-    if (!proposalsRes.ok) return;
+    if (!proposalsRes.ok) return [];
 
     const proposalsData: any = await proposalsRes.json();
-    const approved = proposalsData.proposals || [];
+    const approvedRaw: unknown[] = Array.isArray(proposalsData?.proposals)
+      ? proposalsData.proposals
+      : [];
 
-    for (const proposal of approved) {
-      console.log("[Twin Coordinate] Dispatching action for proposal:", proposal.id);
-      // TODO: Wire to Act service in Phase 4
-    }
+    const mapped = approvedRaw
+      .map((row) => mapApprovedProposalPayload(row))
+      .filter((proposal): proposal is Proposal => proposal !== null);
+
+    if (mapped.length === 0) return [];
+
+    console.log(
+      "[Twin Coordinate] Dispatching approved proposals:",
+      mapped.map((p) => p.id)
+    );
+    return await dispatchApproved(mapped, env);
   } catch (err) {
     console.error("[Twin Coordinate] Failed:", err);
+    return [];
   }
 }
 

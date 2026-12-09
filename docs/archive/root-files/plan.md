@@ -1,14 +1,22 @@
-1. **Add `ACT_QUEUE` binding to `services/twin-orchestrator/wrangler.toml`**
-   - Add `[[queues.producers]]` with `queue = "intelligence-act"` and `binding = "ACT_QUEUE"` to the main config.
-   - Add `[[env.test.queues.producers]]` with `queue = "intelligence-act-test"` and `binding = "ACT_QUEUE"` to the test env.
-   - Add `[[env.prod.queues.producers]]` with `queue = "intelligence-act"` and `binding = "ACT_QUEUE"` to the prod env.
+# Twin Orchestrator — ACT_QUEUE wiring plan
 
-2. **Update `coordinateApprovedActions` in `services/twin-orchestrator/src/index.ts`**
-   - Import `dispatchApproved` from `./coordination`.
-   - Update the `TODO` block to dispatch proposals using `dispatchApproved(approved, env)`.
+**Status (2026-12-09):** Completed in source. Producer bindings and
+`coordinateApprovedActions` → `dispatchApproved` wiring are landed. No production
+publish was performed from this change.
 
-3. **Complete pre-commit steps**
-   - Run formatting and typechecking to make sure proper testing, verifications, reviews and reflections are done.
+## Checklist
 
-4. **Submit changes**
-   - Create a PR with the required PR description template.
+1. **Add `ACT_QUEUE` binding to `services/twin-orchestrator/wrangler.toml`** — DONE
+   - `[[queues.producers]]` queue=`intelligence-act` binding=`ACT_QUEUE` (main)
+   - `[[env.test.queues.producers]]` queue=`intelligence-act-test` binding=`ACT_QUEUE`
+   - `[[env.prod.queues.producers]]` queue=`intelligence-act` binding=`ACT_QUEUE`
+
+2. **Update `coordinateApprovedActions` in `services/twin-orchestrator/src/index.ts`** — DONE
+   - Maps `proposal.list` payloads into the `Proposal` shape
+   - Calls `dispatchApproved(mapped, env)` (skips twin-auto / unapproved)
+   - Returned IDs feed `monitorOutcomes` together with checkpoint pending IDs
+
+3. **Pre-commit verification** — run package typecheck + focused tests before merge.
+
+4. **Submit changes** — feature branch only unless a PR is explicitly requested.
+   Production publish remains a separate approved action.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-09: Twin ACT_QUEUE wiring and connections redirect alignment
+
+- Twin Orchestrator now declares `ACT_QUEUE` producers for main/test/prod and maps
+  approved `proposal.list` payloads into `dispatchApproved`, feeding returned IDs to
+  `monitorOutcomes`. Service inventory regenerated for the new queue bindings.
+- Platform `/connections` route-manifest redirect matches the page redirect to
+  `/integrate?view=connections`. Service Management Registry remains declared-vs-unverified;
+  PLT-SVC-002 Detail stays framed-only until a runtime services API exists.
+- Proof: `services/twin-orchestrator` `tsc --noEmit` clean; vitest act-queue + proposals
+  7/7 pass; Platform services + route-manifest vitest green after inventory regen.
+- Boundary: no production publish; Act consumer runtime and authenticated live dispatch
+  remain unproven. No invented health API for Service Management Detail.
+- Trace: SPINE-TWIN / SPINE-EXEC / SPINE-UI
+- Evidence: docs/archive/root-files/plan.md (status completed in source)
+
 ## 2026-12-08: Console evidence recovery and frontend readiness checks
 
 - Living Context and Continuity now give users distinct recovery actions for expired sessions,

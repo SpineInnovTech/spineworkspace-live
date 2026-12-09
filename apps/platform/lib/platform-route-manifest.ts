@@ -53,7 +53,7 @@ const REDIRECTS: ReadonlyArray<[path: string, to: string]> = [
   ["/approvals", "/govern/approvals"],
   ["/activation", "/integrate/activate"],
   ["/connectors", "/integrate"],
-  ["/connections", "/integrate"],
+  ["/connections", "/integrate?view=connections"],
   ["/hosts", "/integrate/hosts"],
   ["/members", "/admin/members"],
   ["/runs", "/pipelines/runs"],

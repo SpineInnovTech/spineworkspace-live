@@ -4,7 +4,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { allCustomerRoutes, CUSTOMER_NAV_GROUPS } from "./navigation-catalog";
-import { legacyPlatformRedirects, platformSectionRedirects, retiredConsoleRedirects } from "./legacy-platform-redirects";
+import {
+  legacyPlatformRedirects,
+  platformSectionRedirects,
+  retiredConsoleRedirects,
+} from "./legacy-platform-redirects";
 import { platformRouteManifest } from "./platform-route-manifest";
 import { PLATFORM_SECTIONS, resolvePlatformSection } from "./platform-sections";
 import nextConfig from "../next.config.mjs";
@@ -53,7 +57,8 @@ describe("platform route manifest", () => {
     const configRedirects = new Set(legacyPlatformRedirects().map(([source]) => source));
     const orphans = manifest.filter(
       (entry) =>
-        !configRedirects.has(entry.path) && !patterns.some((pattern) => toMatcher(pattern).test(entry.path))
+        !configRedirects.has(entry.path) &&
+        !patterns.some((pattern) => toMatcher(pattern).test(entry.path))
     );
     expect(orphans.map((entry) => entry.path)).toEqual([]);
   });
@@ -73,8 +78,17 @@ describe("platform route manifest", () => {
   it("sends every redirect to a URL that renders a page", () => {
     const pagePaths = new Set(pageEntries.map((entry) => entry.path));
     for (const entry of manifest.filter((item) => item.kind === "redirect")) {
-      expect(pagePaths.has(entry.redirectsTo ?? ""), `${entry.path} -> ${entry.redirectsTo}`).toBe(true);
+      const target = (entry.redirectsTo ?? "").split(/[?#]/)[0];
+      expect(pagePaths.has(target), `${entry.path} -> ${entry.redirectsTo}`).toBe(true);
     }
+  });
+
+  it("sends /connections to Integration Manager connections view", () => {
+    const entry = manifest.find((item) => item.path === "/connections");
+    expect(entry).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/integrate?view=connections",
+    });
   });
 });
 
@@ -86,7 +100,9 @@ describe("navigation catalog", () => {
     for (const route of allCustomerRoutes()) {
       const entry = byPath.get(route);
       expect(entry, `${route} is not in the route manifest`).toBeDefined();
-      expect(entry?.kind, `${route} is a redirect, link to ${entry?.redirectsTo} instead`).toBe("page");
+      expect(entry?.kind, `${route} is a redirect, link to ${entry?.redirectsTo} instead`).toBe(
+        "page"
+      );
     }
   });
 
@@ -97,15 +113,36 @@ describe("navigation catalog", () => {
 
   it("sends legacy board urls to the catalog owner", () => {
     const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
-    expect(byPath.get("/hosts")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/hosts" });
+    expect(byPath.get("/hosts")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/integrate/hosts",
+    });
     expect(byPath.get("/onboarding")).toMatchObject({ kind: "redirect", redirectsTo: "/" });
-    expect(byPath.get("/members")).toMatchObject({ kind: "redirect", redirectsTo: "/admin/members" });
+    expect(byPath.get("/members")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/admin/members",
+    });
     expect(byPath.get("/runs")).toMatchObject({ kind: "redirect", redirectsTo: "/pipelines/runs" });
-    expect(byPath.get("/extensions")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });
-    expect(byPath.get("/context/mappings")).toMatchObject({ kind: "redirect", redirectsTo: "/configure/mappings" });
-    expect(byPath.get("/context/sources")).toMatchObject({ kind: "redirect", redirectsTo: "/context" });
-    expect(byPath.get("/marketplace")).toMatchObject({ kind: "redirect", redirectsTo: "/integrate/marketplace" });
-    expect(byPath.get("/governance")).toMatchObject({ kind: "redirect", redirectsTo: "/govern/approvals" });
+    expect(byPath.get("/extensions")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/integrate/marketplace",
+    });
+    expect(byPath.get("/context/mappings")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/configure/mappings",
+    });
+    expect(byPath.get("/context/sources")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/context",
+    });
+    expect(byPath.get("/marketplace")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/integrate/marketplace",
+    });
+    expect(byPath.get("/governance")).toMatchObject({
+      kind: "redirect",
+      redirectsTo: "/govern/approvals",
+    });
     // Architecture and estate moved to the Monitor section of apps/admin (ADR-2026-11-26-05).
     expect(byPath.has("/architecture")).toBe(false);
     expect(byPath.has("/estate")).toBe(false);
@@ -115,7 +152,10 @@ describe("navigation catalog", () => {
     const byPath = new Map(manifest.map((entry) => [entry.path, entry]));
     expect(byPath.get("/platform")).toMatchObject({ kind: "redirect", redirectsTo: "/" });
     for (const [source, destination] of Object.entries(retiredConsoleRedirects)) {
-      expect(byPath.get(source), source).toMatchObject({ kind: "redirect", redirectsTo: destination });
+      expect(byPath.get(source), source).toMatchObject({
+        kind: "redirect",
+        redirectsTo: destination,
+      });
     }
     expect(retiredConsoleRedirects).toEqual({
       "/overview": "/",
@@ -148,7 +188,7 @@ describe("navigation catalog", () => {
         source,
         destination,
         permanent: false,
-      })),
+      }))
     );
   });
 

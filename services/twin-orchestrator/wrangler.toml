@@ -54,6 +54,11 @@ service = "spineworkspace-knowledge"
 binding = "CONTINUITY"
 service = "spineworkspace-continuity"
 
+# Approved proposals → Act queue (intelligence-act consumer)
+[[queues.producers]]
+queue = "intelligence-act"
+binding = "ACT_QUEUE"
+
 # D1 for Twin state + proposals
 [[d1_databases]]
 binding = "D1"
@@ -130,6 +135,10 @@ service = "knowledge-test"
 binding = "CONTINUITY"
 service = "continuity-test"
 
+[[env.test.queues.producers]]
+queue = "intelligence-act-test"
+binding = "ACT_QUEUE"
+
 [[env.test.d1_databases]]
 binding = "D1"
 # Twin tenant eligibility reads the same operational membership store as Gateway.
@@ -191,6 +200,10 @@ service = "spineworkspace-knowledge"
 [[env.prod.services]]
 binding = "CONTINUITY"
 service = "spineworkspace-continuity"
+
+[[env.prod.queues.producers]]
+queue = "intelligence-act"
+binding = "ACT_QUEUE"
 
 [[env.prod.d1_databases]]
 binding = "D1"
