@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "jIITa7mmOfdu_rkTwF8qu"
+uri = "file://artifacts/spineworkspace-promo/public/audio/bg_music.mp3"
+type = "audio"
+title = "background music"
+description = "Generated music: Ambient atmospheric electronic instrumental scoring a calm, confident B2B software product film. Soft pulsing synth arpeggio, warm pads, light clean percussion entering, 100 BPM. Pat…"

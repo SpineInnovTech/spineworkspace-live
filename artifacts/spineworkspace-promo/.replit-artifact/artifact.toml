@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/spineworkspace-promo/"
+title = "SpineWorkspace Promo Video"
+description = "A short animated motion graphics showcase presenting how SpineWorkspace connects business context, governed integrations, and real work across Platform and Workbench."
+version = "1.0.0"
+id = "artifacts/spineworkspace-promo"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/spineworkspace-promo/" ]
+localPort = 26126
+
+[services.development]
+run = "pnpm --filter @workspace/spineworkspace-promo run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spineworkspace-promo", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/spineworkspace-promo/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26126"
+BASE_PATH = "/spineworkspace-promo/"
