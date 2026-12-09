@@ -150,7 +150,15 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
 
   metroProcess = spawn(
     'pnpm',
-    ['exec', 'expo', 'start', '--no-dev', '--minify', '--localhost'],
+    [
+      '--config.manage-package-manager-versions=false',
+      'exec',
+      'expo',
+      'start',
+      '--no-dev',
+      '--minify',
+      '--localhost',
+    ],
     {
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: false,
