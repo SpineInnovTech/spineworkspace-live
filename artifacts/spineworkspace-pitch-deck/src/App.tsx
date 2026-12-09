@@ -14,6 +14,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { slides } from '@/slideLoader';
+import { SpeakerNotesDrawer } from '@/components/SpeakerNotesDrawer';
 import type { Action } from '@/.sdm/core/schema';
 import {
   hasActiveSdmSelection,
@@ -35,9 +36,34 @@ const PARENT_OWNS_NAVIGATION =
 function SlideEditor() {
   const [location, navigate] = useLocation();
   const currentIndex = getSlideIndex(location);
+  const [notesOpen, setNotesOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('notes') === '1',
+  );
 
   const navigationDisabledRef = useRef(PARENT_OWNS_NAVIGATION);
   const touchHandledRefStable = useRef(false);
+  const notesOpenRef = useRef(notesOpen);
+  notesOpenRef.current = notesOpen;
+
+  const handlePrevSlide = () => {
+    if (navigationDisabledRef.current) {
+      window.parent.postMessage({ type: 'retreatSlide', source: 'keyboard' }, '*');
+      return;
+    }
+    if (currentIndex > 0) {
+      navigate(`/slide${slides[currentIndex - 1].position}`);
+    }
+  };
+
+  const handleNextSlide = () => {
+    if (navigationDisabledRef.current) {
+      window.parent.postMessage({ type: 'advanceSlide', source: 'keyboard' }, '*');
+      return;
+    }
+    if (currentIndex < slides.length - 1) {
+      navigate(`/slide${slides[currentIndex + 1].position}`);
+    }
+  };
 
   useEffect(() => {
     if (currentIndex === -1) return;
@@ -48,6 +74,11 @@ function SlideEditor() {
 
     const isInteractive = (target: EventTarget | null) =>
       (target as HTMLElement | null)?.closest?.(INTERACTIVE);
+
+    const isSpeakerNotesUi = (target: EventTarget | null) =>
+      (target as HTMLElement | null)?.closest?.(
+        '[data-speaker-notes-ui="true"]',
+      );
 
     const ARROW_KEY_CONSUMERS =
       'input:not([type="button"]):not([type="submit"]):not([type="reset"]),' +
@@ -66,6 +97,22 @@ function SlideEditor() {
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (hasActiveSdmSelection() || event.defaultPrevented) return;
+      if (
+        (event.key === 'n' || event.key === 'N') &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !consumesArrowKeys(event.target)
+      ) {
+        event.preventDefault();
+        setNotesOpen((open) => !open);
+        return;
+      }
+      if (event.key === 'Escape' && notesOpenRef.current) {
+        event.preventDefault();
+        setNotesOpen(false);
+        return;
+      }
       if (navigationDisabledRef.current) {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
           return;
@@ -135,6 +182,7 @@ function SlideEditor() {
         return;
       }
       if (event.button !== 0 || event.metaKey || event.ctrlKey) return;
+      if (isSpeakerNotesUi(event.target)) return;
       if (isInteractive(event.target)) return;
 
       if (navigationDisabledRef.current) {
@@ -163,6 +211,7 @@ function SlideEditor() {
       const dx = event.changedTouches[0].clientX - touchStartX;
       const dy = event.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) >= 10 || Math.abs(dy) >= 10) return;
+      if (isSpeakerNotesUi(touchTarget)) return;
       if (isInteractive(touchTarget)) return;
       touchHandledRef.current = true;
 
@@ -191,6 +240,8 @@ function SlideEditor() {
     };
   }, [currentIndex, navigate]);
 
+  const activeSlide = currentIndex >= 0 ? slides[currentIndex] : undefined;
+
   return (
     <div className="select-none">
       {slides.map((slide, index) => (
@@ -201,6 +252,18 @@ function SlideEditor() {
           <slide.Component active={index === currentIndex} />
         </div>
       ))}
+      {activeSlide && (
+        <SpeakerNotesDrawer
+          slide={activeSlide}
+          slideIndex={currentIndex}
+          totalSlides={slides.length}
+          isOpen={notesOpen}
+          onToggle={() => setNotesOpen((open) => !open)}
+          onClose={() => setNotesOpen(false)}
+          onPrev={handlePrevSlide}
+          onNext={handleNextSlide}
+        />
+      )}
     </div>
   );
 }
@@ -252,9 +315,14 @@ function SlideViewer() {
       if (
         event.key !== 'ArrowLeft' &&
         event.key !== 'ArrowRight' &&
+        event.key !== 'ArrowUp' &&
+        event.key !== 'ArrowDown' &&
         event.key !== 'PageUp' &&
         event.key !== 'PageDown' &&
-        event.key !== ' '
+        event.key !== ' ' &&
+        event.key !== 'n' &&
+        event.key !== 'N' &&
+        event.key !== 'Escape'
       )
         return;
       if (event.key === ' ') event.preventDefault();
