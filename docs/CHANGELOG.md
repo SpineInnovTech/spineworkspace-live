@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Bitbucket mirror to spineworkspace-live-1
+
+- Custom Bitbucket pipeline `mirror-spineworkspace-live-1` fast-forwards the branch that started it to `NirmalPrinceJ/spineworkspace-live-1`. The token stays in the secured variable `MIRROR_GH_TOKEN`.
+- Proof: `bash -n scripts/mirror/spineworkspace-live-1.sh` clean; `node --test scripts/bitbucket/required-gates.test.mjs` passed.
+- Boundary: the pipeline does not run on every push, does not force-push, and does not publish Workers. A missing token skips the mirror.
+- Trace: SPINE-OPS.
+
 ## 2026-12-10: Expo agent skills
 
 - Installed the 25 skills from `expo/skills` into `.agents/skills` for Cursor, including EAS workflows, hosting, updates, and the Expo app guides.

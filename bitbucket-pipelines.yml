@@ -105,3 +105,10 @@ pipelines:
           script:
             - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping mirror"; exit 0; fi
             - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/spine-intelligence-platform.sh
+    # Manual fast-forward of the branch that started the pipeline. It does not publish Workers.
+    mirror-spineworkspace-live-1:
+      - step:
+          name: Mirror branch to NirmalPrinceJ/spineworkspace-live-1
+          script:
+            - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping mirror"; exit 0; fi
+            - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/spineworkspace-live-1.sh
