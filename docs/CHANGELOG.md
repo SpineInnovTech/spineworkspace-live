@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Dismiss Replit AI Integrations
+
+- `replit.md` and the preview skill now say to dismiss a confirmation for OpenAI, Anthropic, Google, Grok, or OpenRouter marked "Replit managed", and not to supply a provider API key afterwards.
+- Proof: docs-only change. No provider was connected and no key was stored.
+- Boundary: the confirmation itself appears in the Replit Project Editor. This session cannot click Dismiss there. No deploy.
+- Trace: SPINE-TWIN.
+
 ## 2026-12-10: Replit preview does not hold model credentials
 
 - `replit.md` tells Replit Agent to refuse Replit-managed model credentials. Model choice, routing, metering, and execution stay in the Spine AI Model Control Plane.

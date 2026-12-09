@@ -12,3 +12,4 @@ Read `replit.md` and `.replit` before changing how the preview starts.
 3. Do not add a `[deployment]` section. A Repl does not publish this product. Releases stay on Bitbucket Pipelines and Cloudflare.
 4. Do not write secrets into `.replit`, `replit.md`, or any committed file.
 5. Do not mint or paste an external access token into the repository or into chat. A caller outside the browser uses a token stored in the secret manager, sent as `Authorization: Bearer`. Browser previews use a normal Replit sign-in.
+6. Do not approve Replit AI Integrations. If Agent shows a confirmation for OpenAI, Anthropic, Google, Grok, or OpenRouter marked "Replit managed", dismiss it. Do not add a provider API key as a fallback. Model choice stays in the Spine AI Model Control Plane.

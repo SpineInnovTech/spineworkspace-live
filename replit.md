@@ -21,7 +21,7 @@ Connect **Bitbucket (Source Control)** in the Project Editor. The repository is 
 
 Do not add Replit Auth. One Auth is the Gateway. Do not add Replit Database as a business store. Neon and D1 remain the stores. A connector may read or write a named service only after someone connects it in the Project Editor.
 
-Do not approve Replit-managed model credentials and do not put a provider key in this Repl. Model choice, routing, metering, and execution stay in the Spine AI Model Control Plane.
+Do not approve Replit AI Integrations. If the Project Editor asks to add OpenAI, Anthropic, Google, Grok, or OpenRouter as "Replit managed", choose Dismiss. Do not approve that prompt, and do not supply a provider API key afterwards. Naming one of those providers in a build prompt makes Agent attach Replit-managed credentials and bill usage to Replit credits. This preview does not call those providers. Model choice, routing, metering, and execution stay in the Spine AI Model Control Plane. A provider key does not go in Replit Secrets for this preview either.
 
 ## Boundaries
 
