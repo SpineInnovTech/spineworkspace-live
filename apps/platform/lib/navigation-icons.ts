@@ -24,7 +24,7 @@ export const GROUP_ICONS: Record<string, Icon> = {
  */
 const DESTINATION_ICONS: Record<string, Icon> = {
   overview: LayoutDashboard, access: KeyRound, readiness: ListChecks, activity: History,
-  "integration-manager": Cable, marketplace: Store, hosts: Server, activate: Rocket,
+  "integration-manager": Cable, connections: PlugZap, marketplace: Store, hosts: Server, activate: Rocket,
   environment: Globe, "workspace-drafts": FilePen, discovery: Radar, schemas: Braces,
   mappings: Shuffle, routes: Route, "config-policies": ShieldCheck, versions: GitCommitHorizontal,
   "configuration-fabric": Layers,

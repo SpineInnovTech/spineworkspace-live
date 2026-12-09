@@ -83,9 +83,10 @@ describe("Integration Manager discovery entry points", () => {
     render(<PlatformDynamicPage />);
     expect(screen.getByRole("link", { name: "Connect apps" }).getAttribute("href")).toBe("/platform/connector-marketplace");
     // Without a control-plane origin, fall back to Workbench Integration Manager — not marketplace?view=mine.
-    expect(screen.getByRole("link", { name: "My connections" }).getAttribute("href")).toBe(
-      "/platform/integration-manager",
-    );
+    const myConnectionsHref = screen.getByRole("link", { name: "My connections" }).getAttribute("href");
+    expect(myConnectionsHref).toBe("/platform/integration-manager");
+    expect(myConnectionsHref).not.toContain("view=mine");
+    expect(myConnectionsHref).not.toContain("connector-marketplace");
     expect(screen.getByRole("navigation", { name: "Connection Fabric" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Host Connections" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "ConnectionBindings" })).toBeDefined();

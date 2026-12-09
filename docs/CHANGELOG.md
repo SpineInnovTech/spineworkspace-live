@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-09: Shared My Connections / Integration Manager handoffs
+
+- Shared Workbench helper prefers Platform `/integrate?view=connections`, else
+  `/platform/integration-manager` — never `marketplace?view=mine`. Marketplace,
+  Activation Hub, Capability Manager, and onboarding connections entry points aligned.
+- Platform Integrate nav gains **My Connections** → `/integrate?view=connections`.
+- KT README / SHA256SUMS / CURRENT_STATE mark `Replit_First_Session_Runbook.md` MISSING.
+- Proof: pnpm --filter ./apps/web exec vitest run shared-connections + handoff +
+  connector-lookup + connector-discovery + workspace-setup — 65/65 pass
+- Proof: pnpm --filter ./apps/platform exec vitest run lib/platform-route-manifest.test.ts
+  lib/platform-ux.test.ts — 14/14 pass
+- Boundary: no Gateway live proof; no production deploy; no auth migration.
+- Trace: SPINE-UI / SPINE-ECO / SPINE-DOC
+- Evidence: docs/evidence/2026-12-09/shared-connections-surface-handoffs.md
+
 ## 2026-12-09: KT pack entry pointers + My Connections surface + route-manifest vitest
 
 - Point `AGENTS.md` and `docs/canon` at `docs/knowledge-transfer/2026-12-09/` and add

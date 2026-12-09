@@ -9,15 +9,23 @@ import {
 } from "@/lib/workbench/governed-capability-flow";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections-surface";
 
 function McpPoolRuntimeLink() {
+  const connections = resolveSharedConnectionsHref();
   return (
     <p className="text-sm text-muted-foreground">
       MCP Registry is the governed catalog under Capabilities. It registers servers, tools,
       mappings, health, and binding eligibility. Provider connect stays on{" "}
-      <Link href="/platform/integration-manager" className="font-medium text-primary underline-offset-4 hover:underline">
-        Integrations
-      </Link>
+      {connections.external ? (
+        <a href={connections.href} className="font-medium text-primary underline-offset-4 hover:underline">
+          Integrations
+        </a>
+      ) : (
+        <Link href={connections.href} className="font-medium text-primary underline-offset-4 hover:underline">
+          Integrations
+        </Link>
+      )}
       .
     </p>
   );

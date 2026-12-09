@@ -164,6 +164,17 @@ const BASE_NAV_GROUPS: NavGroup[] = [
           "Host connections, direct connections, ConnectionBindings, and workspace grants",
       },
       {
+        id: "connections",
+        label: "My Connections",
+        route: "/integrate?view=connections",
+        roles: [],
+        surface: "customer-platform",
+        module: "integration-manager",
+        binding: "bound",
+        description:
+          "Personal and authorized team provider accounts — shared connections surface (not marketplace)",
+      },
+      {
         id: "marketplace",
         label: "Connector Marketplace",
         route: "/integrate/marketplace",

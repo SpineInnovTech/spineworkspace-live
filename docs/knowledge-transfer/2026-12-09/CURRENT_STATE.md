@@ -31,6 +31,6 @@ agents that continue after that landing.
 
 ## Note
 
-README also references `Replit_First_Session_Runbook.md`, which is **not** in the
-canonical filename list from the continuation task and is not present in this
-directory yet.
+`Replit_First_Session_Runbook.md` is **MISSING** from this directory. README and
+`SHA256SUMS.txt` now mark that gap explicitly (checksum commented for provenance
+only). Do not invent the runbook body.

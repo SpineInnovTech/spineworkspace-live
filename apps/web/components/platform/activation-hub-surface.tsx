@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { OperatingProfileSetup } from "@/components/platform/operating-profile-setup";
 import { GoalsV1ScopeNote } from "@/components/platform/goals-v1-scope-note";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections-surface";
 
 type Stage = {
   id: string;
@@ -95,6 +96,7 @@ export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSur
   const hasOpenStages = data.stages.some((s) => s.status !== "complete");
   const operatingProfileStage = data.stages.find((s) => s.id === "operating-profile");
   const showProfileSetup = operatingProfileStage?.status !== "complete";
+  const connections = resolveSharedConnectionsHref();
 
   return (
     <div className="space-y-6">
@@ -106,7 +108,11 @@ export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSur
       {variant === "standalone" ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" asChild size="sm">
-            <Link href="/platform/integration-manager">Integration Manager</Link>
+            {connections.external ? (
+              <a href={connections.href}>Integration Manager</a>
+            ) : (
+              <Link href={connections.href}>Integration Manager</Link>
+            )}
           </Button>
           <Button variant="outline" asChild size="sm">
             <Link href="/platform/connector-marketplace">Connected Ecosystem</Link>

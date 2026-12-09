@@ -21,7 +21,7 @@ Two matching Platform Replit projects were found: spineworkspace-live and spinew
 | Spine_Replit_Full_KT_2026-12-09.md | Complete product/architecture/implementation handover with source references. |
 | REPLIT_START_HERE.md | Ready-to-paste transfer and continuation prompt. |
 | replit.md | Concise proposed root context; merge with existing project guidance. |
-| Replit_First_Session_Runbook.md | Initial inspection, continuation order and evidence expectations. |
+| Replit_First_Session_Runbook.md | **MISSING from this pack** — referenced by START_HERE / SHA256SUMS but not shipped; do not invent the body. |
 | Acceptance_Matrix.csv | 30 verification gates; every result begins unverified. |
 | Domain_Screen_Inventory.csv | All 296 named target screens across D01–D13. |
 | Shared_Surface_Inventory.csv | Source table rows describing shared apps and common Workbench coverage. |

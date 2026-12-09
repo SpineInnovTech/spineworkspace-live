@@ -63,6 +63,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   settings: Settings,
   "connector-marketplace": Network,
   "integration-manager": PlugZap,
+  connections: PlugZap,
   "activation-hub": Sparkles,
   knowledge: Database,
   "memory-continuity": HardDrive,

@@ -421,7 +421,7 @@ export function WorkspaceSetup({
               In-app Connector Marketplace
             </Link>{" "}
             ·{" "}
-            <Link href="/platform/integration-manager" className="text-primary underline underline-offset-4">
+            <Link href="/auth/platform?target=connections" className="text-primary underline underline-offset-4">
               In-app Integration Manager
             </Link>
           </div>
@@ -433,7 +433,7 @@ export function WorkspaceSetup({
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <Link
-            href="/auth/platform?target=integrations"
+            href="/auth/platform?target=connections"
             className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
           >
             Review existing connections

@@ -55,11 +55,15 @@ describe("platform route manifest", () => {
 
   it("lists no URL that neither a page file nor a next.config redirect serves", () => {
     const configRedirects = new Set(legacyPlatformRedirects().map(([source]) => source));
-    const orphans = manifest.filter(
-      (entry) =>
+    const orphans = manifest.filter((entry) => {
+      // Query/hash destinations (e.g. /integrate?view=connections) render the pathname page.
+      const pathOnly = entry.path.split(/[?#]/)[0] || "/";
+      return (
         !configRedirects.has(entry.path) &&
-        !patterns.some((pattern) => toMatcher(pattern).test(entry.path))
-    );
+        !configRedirects.has(pathOnly) &&
+        !patterns.some((pattern) => toMatcher(pattern).test(pathOnly))
+      );
+    });
     expect(orphans.map((entry) => entry.path)).toEqual([]);
   });
 
@@ -196,9 +200,18 @@ describe("navigation catalog", () => {
     const destinations = CUSTOMER_NAV_GROUPS.flatMap((group) => group.destinations);
     const mcp = destinations.find((destination) => destination.id === "mcp-pool");
     const manager = destinations.find((destination) => destination.id === "integration-manager");
+    const connections = destinations.find((destination) => destination.id === "connections");
     expect(mcp?.description).toContain("Provider connections stay in Integration Manager");
     expect(mcp?.description?.toLowerCase()).not.toContain("connect github");
     expect(manager?.description).toContain("ConnectionBindings");
+    expect(connections).toMatchObject({
+      label: "My Connections",
+      route: "/integrate?view=connections",
+      module: "integration-manager",
+      binding: "bound",
+    });
+    expect(connections?.route).not.toContain("view=mine");
+    expect(connections?.route).not.toContain("marketplace");
   });
 
   it("only treats a /platform/<slug> destination as a page when the slug is a known section", () => {

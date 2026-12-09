@@ -79,6 +79,7 @@ import { resolvePlatformSection } from "@/lib/platform/section-routes";
 import { SectionLedger } from "@/components/shell/section-ledger";
 import { PLATFORM_SURFACE_BY_ID } from "@spineworkspace/workbench-config";
 import { getControlPlaneUrl } from "@/lib/platform/control-plane-origin";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections-surface";
 import { ConnectedEcosystemView } from "@/components/iw/views/connected-ecosystem-view";
 import { ActivationHubSurface } from "@/components/platform/activation-hub-surface";
 import { ProviderAuthorizationPanel } from "@/components/connections/provider-authorization-panel";
@@ -108,8 +109,7 @@ function PlatformSectionHeader({ title, description }: PlatformSectionCopy) {
 function ConnectAppsCallout() {
   const consoleUrl = getControlPlaneUrl("/integrate");
   /** Shared My Connections surface: Platform Integration Manager, not marketplace?view=mine. */
-  const myConnectionsConsoleUrl = getControlPlaneUrl("/integrate?view=connections");
-  const myConnectionsHref = myConnectionsConsoleUrl ?? "/platform/integration-manager";
+  const myConnections = resolveSharedConnectionsHref();
   return (
     <div className="mx-auto w-full max-w-6xl px-6 pt-6">
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -127,10 +127,10 @@ function ConnectAppsCallout() {
         <div className="flex flex-wrap gap-2 sm:shrink-0">
           <Button asChild><Link href="/platform/connector-marketplace">Connect apps</Link></Button>
           <Button asChild variant="outline">
-            {myConnectionsConsoleUrl ? (
-              <a href={myConnectionsHref}>My connections</a>
+            {myConnections.external ? (
+              <a href={myConnections.href}>My connections</a>
             ) : (
-              <Link href={myConnectionsHref}>My connections</Link>
+              <Link href={myConnections.href}>My connections</Link>
             )}
           </Button>
           {consoleUrl ? <Button asChild variant="outline"><a href={consoleUrl}>Open Platform console</a></Button> : null}
@@ -336,6 +336,7 @@ export default function PlatformDynamicPage() {
 
   if (sectionKey === "connector-marketplace") {
     const consoleUrl = getControlPlaneUrl("/integrate/marketplace");
+    const connections = resolveSharedConnectionsHref();
     return (
       <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
         <PlatformSectionHeader {...config} />
@@ -354,12 +355,21 @@ export default function PlatformDynamicPage() {
           >
             Catalog
           </span>
-          <Link
-            href="/platform/integration-manager"
-            className="inline-flex min-h-9 items-center rounded-lg px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Integration Manager
-          </Link>
+          {connections.external ? (
+            <a
+              href={connections.href}
+              className="inline-flex min-h-9 items-center rounded-lg px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Integration Manager
+            </a>
+          ) : (
+            <Link
+              href={connections.href}
+              className="inline-flex min-h-9 items-center rounded-lg px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Integration Manager
+            </Link>
+          )}
         </nav>
         <ProviderAuthorizationPanel browseCatalog />
         <ConnectedEcosystemView />
