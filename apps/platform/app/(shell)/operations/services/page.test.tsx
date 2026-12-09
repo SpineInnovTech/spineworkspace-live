@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 it("lists the services the repository deploys, from the generated inventory", async () => {
-  const html = renderToStaticMarkup(await ServiceManagerPage());
+  const html = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({}) }));
   const summary = summariseServices();
   expect(html).toContain(String(summary.total));
   expect(html).toContain(String(summary.releaseUnits));
@@ -46,7 +46,7 @@ it("lists the services the repository deploys, from the generated inventory", as
 });
 
 it("claims no runtime state and offers no action that cannot act", async () => {
-  const html = renderToStaticMarkup(await ServiceManagerPage());
+  const html = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({}) }));
   expect(html).toContain("Unverified");
   expect(html).not.toMatch(/>\s*(Healthy|Running|Deployed|Live)\s*</);
   expect(html).not.toContain("<button");
@@ -55,7 +55,7 @@ it("claims no runtime state and offers no action that cannot act", async () => {
 
 it("refuses a member the internal infrastructure view", async () => {
   getViewer.mockResolvedValue({ ...viewer, profile: "member", platformOwner: false });
-  const html = renderToStaticMarkup(await ServiceManagerPage());
+  const html = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({}) }));
   expect(html).toContain("available to platform administrators only");
   expect(html).not.toContain("spineworkspace-gateway");
   expect(html).not.toContain("services/gateway");
@@ -83,5 +83,5 @@ it.each([{ service: "missing-service" }, { service: ["gateway", "admin"] }])("re
 
 it("asks for a verified session before showing anything", async () => {
   getViewer.mockResolvedValue(null);
-  expect(renderToStaticMarkup(await ServiceManagerPage())).toContain("Verify your session to continue");
+  expect(renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({}) }))).toContain("Verify your session to continue");
 });
