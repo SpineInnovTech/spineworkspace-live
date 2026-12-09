@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { startPushReceiptPoller } from "./lib/pushReceipts";
 
 const rawPort = process.env["PORT"];
 
@@ -19,6 +20,10 @@ app.listen(port, (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");
     process.exit(1);
+  }
+
+  if (process.env.NODE_ENV !== "test") {
+    startPushReceiptPoller();
   }
 
   logger.info({ port }, "Server listening");

@@ -39,6 +39,10 @@ import {
   verifyWebhookSecret,
   type ExpoPushMessage,
 } from "../lib/expoPush";
+import {
+  processPendingPushReceipts,
+  recordExpoPushTickets,
+} from "../lib/pushReceipts";
 
 const router: IRouter = Router();
 
@@ -984,6 +988,16 @@ router.post("/mobile/push-tokens/test", async (req: Request, res: Response) => {
       .where(inArray(mobilePushTokensTable.id, deliveredTokenIds));
   }
 
+  if (delivery.tickets.length > 0) {
+    await recordExpoPushTickets({
+      tickets: delivery.tickets,
+      tokenIdByPushToken: new Map(
+        matchingRows.map((row) => [row.expoPushToken, row.id]),
+      ),
+      now,
+    });
+  }
+
   const message =
     delivery.sentCount > 0 && delivery.failedCount === 0
       ? `Test alert sent to ${delivery.sentCount} ${delivery.sentCount === 1 ? "device" : "devices"}. Tap the notification to verify approval review routing.`
@@ -1129,11 +1143,12 @@ router.post(
     }));
 
     const delivery = await sendExpoPushMessages(messages);
+    const now = new Date();
 
     if (delivery.invalidTokens.length > 0) {
       await db
         .update(mobilePushTokensTable)
-        .set({ enabled: false, updatedAt: new Date() })
+        .set({ enabled: false, updatedAt: now })
         .where(
           inArray(mobilePushTokensTable.expoPushToken, delivery.invalidTokens),
         );
@@ -1147,8 +1162,18 @@ router.post(
     if (deliveredTokenIds.length > 0) {
       await db
         .update(mobilePushTokensTable)
-        .set({ lastNotifiedAt: new Date() })
+        .set({ lastNotifiedAt: now })
         .where(inArray(mobilePushTokensTable.id, deliveredTokenIds));
+    }
+
+    if (delivery.tickets.length > 0) {
+      await recordExpoPushTickets({
+        tickets: delivery.tickets,
+        tokenIdByPushToken: new Map(
+          matchingRows.map((row) => [row.expoPushToken, row.id]),
+        ),
+        now,
+      });
     }
 
     res.json(
@@ -1166,6 +1191,57 @@ router.post(
             : `Attempted ${matchingRows.length} push alert(s); Expo Push service reported ${delivery.failedCount} failure(s).`,
       }),
     );
+  },
+);
+
+router.post(
+  "/mobile/webhooks/push-receipts/check",
+  async (req: Request, res: Response) => {
+    const correlationId = correlationIdFor(req);
+    applyNoStoreHeaders(res, correlationId);
+
+    const configuredSecret = process.env.GATEWAY_WEBHOOK_SECRET?.trim() ?? null;
+    const headerSecret = req.header("x-gateway-webhook-secret")?.trim() ?? null;
+    const authHeader = req.header("authorization")?.trim() ?? "";
+    const bearerSecret = authHeader.toLowerCase().startsWith("bearer ")
+      ? authHeader.slice(7).trim()
+      : null;
+
+    const authorizedBySecret =
+      configuredSecret !== null &&
+      (verifyWebhookSecret(headerSecret, configuredSecret) ||
+        verifyWebhookSecret(bearerSecret, configuredSecret));
+
+    const authorizedByUserSession =
+      configuredSecret === null && req.isAuthenticated();
+
+    if (!authorizedBySecret && !authorizedByUserSession) {
+      res.status(401).json({
+        error: "Unauthorized push receipt verification request.",
+        code: "unauthorized_webhook",
+      });
+      return;
+    }
+
+    const body = asRecord(req.body);
+    const ignoreSchedule = body?.ignoreSchedule === true;
+    const rawLimit = typeof body?.limit === "number" ? body.limit : undefined;
+    const limit =
+      rawLimit !== undefined && Number.isFinite(rawLimit)
+        ? Math.floor(rawLimit)
+        : undefined;
+
+    const summary = await processPendingPushReceipts({
+      ignoreSchedule,
+      limit,
+      userId: authorizedBySecret ? undefined : req.user!.id,
+    });
+
+    res.json({
+      ok: true,
+      ...summary,
+      deactivatedCount: summary.deactivatedTokens.length,
+    });
   },
 );
 

@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import {
+  EXPO_PUSH_ENDPOINT,
+  EXPO_PUSH_RECEIPTS_ENDPOINT,
+  fetchExpoPushReceipts,
   isValidExpoPushToken,
   normalizeMinRisk,
+  parseExpoPushReceipts,
   riskMatchesThreshold,
   sendExpoPushMessages,
   verifyWebhookSecret,
@@ -199,12 +203,14 @@ describe("expoPush unit tests", () => {
       assert.deepEqual(result, {
         sentCount: 0,
         failedCount: 0,
+        deliveredTokens: [],
         invalidTokens: [],
+        tickets: [],
       });
       assert.equal(fetchCalls, 0);
     });
 
-    it("chunks messages in batches of 100, sends Bearer token when configured, and extracts DeviceNotRegistered tokens", async () => {
+    it("chunks messages in batches of 100, sends Bearer token when configured, and extracts DeviceNotRegistered tokens and ticket IDs", async () => {
       process.env.EXPO_ACCESS_TOKEN = "expo_test_access_token";
       const capturedRequests: Array<{
         url: string;
@@ -249,7 +255,7 @@ describe("expoPush unit tests", () => {
       const result = await sendExpoPushMessages(messages);
 
       assert.equal(capturedRequests.length, 2);
-      assert.equal(capturedRequests[0].url, "https://exp.host/--/api/v2/push/send");
+      assert.equal(capturedRequests[0].url, EXPO_PUSH_ENDPOINT);
       assert.equal(
         capturedRequests[0].headers.Authorization,
         "Bearer expo_test_access_token",
@@ -260,6 +266,12 @@ describe("expoPush unit tests", () => {
       // Each of the 2 chunks had 1 DeviceNotRegistered (idx 1) and 1 MessageRateExceeded (idx 2)
       assert.equal(result.sentCount, 101);
       assert.equal(result.failedCount, 4);
+      assert.equal(result.deliveredTokens.length, 101);
+      assert.equal(result.tickets.length, 101);
+      assert.deepEqual(result.tickets[0], {
+        ticketId: "ticket-ExponentPushToken[token_0000]",
+        expoPushToken: "ExponentPushToken[token_0000]",
+      });
       assert.deepEqual(result.invalidTokens, [
         "ExponentPushToken[token_0001]",
         "ExponentPushToken[token_0101]",
@@ -288,7 +300,9 @@ describe("expoPush unit tests", () => {
       assert.deepEqual(nonOkResult, {
         sentCount: 0,
         failedCount: 2,
+        deliveredTokens: [],
         invalidTokens: [],
+        tickets: [],
       });
 
       const throwResult = await sendExpoPushMessages([
@@ -297,8 +311,179 @@ describe("expoPush unit tests", () => {
       assert.deepEqual(throwResult, {
         sentCount: 0,
         failedCount: 1,
+        deliveredTokens: [],
         invalidTokens: [],
+        tickets: [],
       });
+    });
+  });
+
+  describe("parseExpoPushReceipts", () => {
+    it("categorizes ok, DeviceNotRegistered, transient error, missing, and malformed receipt entries", () => {
+      const parsed = parseExpoPushReceipts(
+        ["t-ok", "t-unreg", "t-rate", "t-err-nodetails", "t-missing", "t-bad"],
+        {
+          "t-ok": { status: "ok" },
+          "t-unreg": {
+            status: "error",
+            message: "The device is no longer registered",
+            details: { error: "DeviceNotRegistered" },
+          },
+          "t-rate": {
+            status: "error",
+            message: "Too many messages",
+            details: { error: "MessageRateExceeded" },
+          },
+          "t-err-nodetails": {
+            status: "error",
+            message: "Unknown provider error",
+          },
+          "t-bad": { status: "unexpected" },
+        },
+      );
+
+      assert.deepEqual(parsed.okTicketIds, ["t-ok"]);
+      assert.deepEqual(parsed.deviceNotRegisteredTicketIds, ["t-unreg"]);
+      assert.deepEqual(parsed.errorReceipts, [
+        {
+          ticketId: "t-unreg",
+          errorCode: "DeviceNotRegistered",
+          message: "The device is no longer registered",
+        },
+        {
+          ticketId: "t-rate",
+          errorCode: "MessageRateExceeded",
+          message: "Too many messages",
+        },
+        {
+          ticketId: "t-err-nodetails",
+          errorCode: null,
+          message: "Unknown provider error",
+        },
+      ]);
+      assert.deepEqual(parsed.missingTicketIds, ["t-missing", "t-bad"]);
+    });
+  });
+
+  describe("fetchExpoPushReceipts", () => {
+    it("returns empty result without calling fetch when ticket list is empty", async () => {
+      let fetchCalls = 0;
+      globalThis.fetch = (async () => {
+        fetchCalls += 1;
+        throw new Error("fetch should not be called");
+      }) as typeof fetch;
+
+      const result = await fetchExpoPushReceipts(["", "   "]);
+      assert.equal(fetchCalls, 0);
+      assert.deepEqual(result, {
+        receipts: {},
+        okTicketIds: [],
+        errorReceipts: [],
+        deviceNotRegisteredTicketIds: [],
+        missingTicketIds: [],
+        failedRequestTicketIds: [],
+      });
+    });
+
+    it("chunks receipt IDs in batches of 1000, deduplicates IDs, sends Bearer token, and parses receipts", async () => {
+      process.env.EXPO_ACCESS_TOKEN = "expo_receipt_token";
+      const capturedRequests: Array<{
+        url: string;
+        headers: Record<string, string>;
+        ids: string[];
+      }> = [];
+
+      globalThis.fetch = (async (input, init) => {
+        const parsedBody = JSON.parse(String(init?.body ?? "{}")) as {
+          ids: string[];
+        };
+        capturedRequests.push({
+          url: String(input),
+          headers: (init?.headers ?? {}) as Record<string, string>,
+          ids: parsedBody.ids,
+        });
+
+        const data: Record<string, unknown> = {};
+        for (const id of parsedBody.ids) {
+          if (id === "ticket-0001" || id === "ticket-1001") {
+            data[id] = {
+              status: "error",
+              message: "Uninstalled",
+              details: { error: "DeviceNotRegistered" },
+            };
+          } else if (id === "ticket-0002") {
+            data[id] = {
+              status: "error",
+              message: "Rate limited",
+              details: { error: "MessageRateExceeded" },
+            };
+          } else if (id === "ticket-0003") {
+            // Omit to simulate not-yet-ready receipt
+          } else {
+            data[id] = { status: "ok" };
+          }
+        }
+
+        return new Response(JSON.stringify({ data }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }) as typeof fetch;
+
+      const ids = Array.from(
+        { length: 1005 },
+        (_, i) => `ticket-${String(i).padStart(4, "0")}`,
+      );
+      ids.push("ticket-0001"); // duplicate
+
+      const result = await fetchExpoPushReceipts(ids);
+
+      assert.equal(capturedRequests.length, 2);
+      assert.equal(capturedRequests[0].url, EXPO_PUSH_RECEIPTS_ENDPOINT);
+      assert.equal(
+        capturedRequests[0].headers.Authorization,
+        "Bearer expo_receipt_token",
+      );
+      assert.equal(capturedRequests[0].ids.length, 1000);
+      assert.equal(capturedRequests[1].ids.length, 5);
+
+      assert.equal(result.okTicketIds.length, 1001);
+      assert.equal(result.errorReceipts.length, 3);
+      assert.deepEqual(result.deviceNotRegisteredTicketIds, [
+        "ticket-0001",
+        "ticket-1001",
+      ]);
+      assert.deepEqual(result.missingTicketIds, ["ticket-0003"]);
+      assert.deepEqual(result.failedRequestTicketIds, []);
+    });
+
+    it("records failedRequestTicketIds on non-2xx, malformed payload, or thrown fetch error", async () => {
+      delete process.env.EXPO_ACCESS_TOKEN;
+
+      let call = 0;
+      globalThis.fetch = (async () => {
+        call += 1;
+        if (call === 1) {
+          return new Response("service unavailable", { status: 503 });
+        }
+        if (call === 2) {
+          return new Response(JSON.stringify({ data: null }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        throw new Error("socket hang up");
+      }) as typeof fetch;
+
+      const res1 = await fetchExpoPushReceipts(["t-1", "t-2"]);
+      assert.deepEqual(res1.failedRequestTicketIds, ["t-1", "t-2"]);
+      assert.deepEqual(res1.deviceNotRegisteredTicketIds, []);
+
+      const res2 = await fetchExpoPushReceipts(["t-3"]);
+      assert.deepEqual(res2.failedRequestTicketIds, ["t-3"]);
+
+      const res3 = await fetchExpoPushReceipts(["t-4"]);
+      assert.deepEqual(res3.failedRequestTicketIds, ["t-4"]);
     });
   });
 });
