@@ -69,7 +69,7 @@
     "filepath": "src/pages/slides/TechnicalEscalationWorkflow.tsx",
     "title": "Technical Account Success escalation",
     "description": "Escalation workflow and customer impact",
-    "speakerNotes": ""
+    "speakerNotes": "- Connect technical incidents, integration dependencies, and adoption blockers directly to the affected customer goal or commitment.\n- Emphasize evidence and certainty: keep possible impact clearly separated from confirmed impact so teams do not overstate technical risk.\n- Reinforce the authority boundary: the Twin can prepare technical investigation and context, while humans authorize any customer commitment.\n- Note that the Technical Account Success dashboard shown is an illustrative example from a fictional account scenario."
   },
   {
     "id": "b2d25c1f-4dc9-4133-bc8f-d18e559df5b9",
@@ -77,7 +77,7 @@
     "filepath": "src/pages/slides/TechnicalEscalationHandoff.tsx",
     "title": "Integration health and follow-through",
     "description": "Cross-team technical resolution and verification",
-    "speakerNotes": ""
+    "speakerNotes": "- Show how integration health stays visible across connected accounts while existing CRM, support, and monitoring tools retain their authoritative records.\n- Highlight cross-team continuity: technical resolution and customer follow-up stay linked even when different owners handle each side.\n- Walk through the five explicit outcome states—requested, approved, attempted, accepted, and verified—so teams confirm completion with source evidence rather than assumptions.\n- Note that the integration health monitoring view shown is an illustrative example from a fictional account scenario."
   },
   {
     "id": "04264ad0-0334-4690-bdf8-551c9ae73fad",
@@ -85,7 +85,7 @@
     "filepath": "src/pages/slides/EvaluationDomains.tsx",
     "title": "Evaluation-stage domains",
     "description": "Sales, Finance, and Operations evaluation conversations",
-    "speakerNotes": ""
+    "speakerNotes": "- State product availability transparently: Account Success and Technical Account Success are the initial workflow focus.\n- Frame Sales, Finance, and Operations accurately as active evaluation conversations—general availability is not implied.\n- Explain how each evaluation domain preserves source authority: CRM, financial, contract, and operational tools keep their authoritative records while SpineWorkspace carries shared context across handoffs.\n- Close on the core principle: source systems stay authoritative, authority stays with people, and context stays with the work."
   },
   {
     "id": "fabc6cff-d591-4abe-96fb-075bf4ac4793",

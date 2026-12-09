@@ -33,6 +33,7 @@ import {
   type SdmValidationIssue,
   type SdmValidationIo,
 } from './sdmValidation';
+import { validateDeckCanon } from './canonValidation';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -503,6 +504,17 @@ async function main() {
   const warnings: Array<string> = [];
   const rollups: Array<string> = [];
   validateSdmSlides(issues, warnings, rollups);
+  issues.push(
+    ...validateDeckCanon(slides, {
+      readFile: (relativePath) => {
+        try {
+          return readFileSync(path.join(projectRoot, relativePath), 'utf8');
+        } catch {
+          return null;
+        }
+      },
+    }),
+  );
 
   if (issues.length > 0) {
     console.error(
