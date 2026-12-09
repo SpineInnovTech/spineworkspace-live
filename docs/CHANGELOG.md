@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Replit project instructions
+
+- Added `replit.md` so Replit Agent knows this checkout is a development preview of Spine Platform and Spine Marketing, and added the `spine-replit-preview` skill for changes to that preview.
+- Proof: `replit.md` is at the repository root; the skill has `name` and `description` frontmatter. No server was started and nothing was published.
+- Boundary: workspace-level Replit custom instructions stay in Replit Settings. This account's Replit connection still has no editable apps. No deploy.
+- Trace: SPINE-OPS.
+
 ## 2026-12-10: Bitbucket mirror to spineworkspace-live-1
 
 - Custom Bitbucket pipeline `mirror-spineworkspace-live-1` fast-forwards the branch that started it to `NirmalPrinceJ/spineworkspace-live-1`. The token stays in the secured variable `MIRROR_GH_TOKEN`.
