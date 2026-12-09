@@ -31,7 +31,7 @@ const SCENE_START_SEC: Record<string, number> = (() => {
 })();
 
 // persistent spine thread: y position (%) and opacity per scene index
-const SPINE_Y = [50, 50, 92, 94, 50, 70];
+const SPINE_Y = [50, 50, 92, 94, 50, 90];
 const SPINE_O = [0.0, 0.5, 0.6, 0.6, 0, 0.9];
 
 export default function VideoTemplate({
