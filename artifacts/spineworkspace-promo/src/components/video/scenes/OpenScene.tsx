@@ -19,7 +19,7 @@ export function OpenScene() {
         </motion.div>
       ))}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <motion.div className="mono" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 2.2, times: [0, 0.2, 0.8, 1] }}
+        <motion.div className="mono" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 1.55, times: [0, 0.18, 0.72, 1] }}
           style={{ position: 'absolute', fontSize: '1.6vw', color: C.muted }}>context, scattered across tools</motion.div>
         <div className="disp" style={{ fontSize: '6.4vw', fontWeight: 600, lineHeight: 1.02, color: C.ink }}>
           <Rise delay={1.6}>Humans govern the business.</Rise>

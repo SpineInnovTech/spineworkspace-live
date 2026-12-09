@@ -6,7 +6,7 @@ export const ease = [0.16, 1, 0.3, 1] as const;
 
 export function Rise({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: React.CSSProperties }) {
   return (
-    <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em', ...style }}>
+    <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.16em', marginBottom: '-0.08em', ...style }}>
       <motion.span style={{ display: 'block' }} initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ duration: 0.9, ease, delay }}>
         {children}
       </motion.span>

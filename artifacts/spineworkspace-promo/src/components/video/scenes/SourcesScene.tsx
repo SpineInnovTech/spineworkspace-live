@@ -8,15 +8,15 @@ export function SourcesScene() {
     <Shell>
       <svg className="absolute inset-0" viewBox="0 0 100 56.25" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
         {SRC.map((_, i) => (
-          <motion.path key={i} d={`M 27 ${9 + i * 9.6} C 36 ${9 + i * 9.6}, 36 28, 45 28`} fill="none" stroke={C.cyan} strokeWidth={0.22}
+          <motion.path key={i} d={`M 29 ${9 + i * 9.6} C 37 ${9 + i * 9.6}, 37 28, 45 28`} fill="none" stroke={C.cyan} strokeWidth={0.22}
             initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.7 + i * 0.25, duration: 0.9, ease }} />
         ))}
       </svg>
       {SRC.map((s, i) => (
         <motion.div key={s} className="card absolute" initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.12, duration: 0.7, ease }}
-          style={{ left: '6%', top: `${(9 + i * 9.6) / 0.5625 - 5.5}%`, width: '21%', height: '11%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.4vw', boxSizing: 'border-box' }}>
-          <span style={{ fontSize: '1.6vw', fontWeight: 600 }}>{s}</span>
-          <span className="mono" style={{ fontSize: '0.85vw', color: C.ok, background: '#E3F3EE', padding: '0.3vw 0.6vw', borderRadius: 6 }}>SYSTEM OF RECORD</span>
+          style={{ left: '5%', top: `${(9 + i * 9.6) / 0.5625 - 5.5}%`, width: '24%', height: '11%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6vw', padding: '0 1.2vw', boxSizing: 'border-box' }}>
+          <span style={{ fontSize: '1.5vw', fontWeight: 600, whiteSpace: 'nowrap' }}>{s}</span>
+          <span className="mono" style={{ fontSize: '0.78vw', color: C.ok, background: '#E3F3EE', padding: '0.28vw 0.55vw', borderRadius: 6, whiteSpace: 'nowrap', flexShrink: 0 }}>SYSTEM OF RECORD</span>
         </motion.div>
       ))}
       <motion.div className="absolute flex items-center justify-center" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.6, type: 'spring', stiffness: 180, damping: 14 }}
