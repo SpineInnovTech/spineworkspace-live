@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Banner, Button, Panel, StatusPill } from "@spineworkspace/design-system/primitives";
 import { ConsolePage } from "@/components/console/module-page";
 import { SessionRecovery } from "@/components/shell/session-recovery";
 import { getViewer } from "@/lib/server/viewer";
@@ -30,12 +32,11 @@ function tile(label: string, value: string, note: string) {
   );
 }
 
-export default async function ServiceManagerPage() {
+export default async function ServiceManagerPage({ searchParams }: {
+  searchParams?: Promise<{ service?: string | string[] }>;
+} = {}) {
   const viewer = await getViewer();
   if (!viewer) return <SessionRecovery />;
-
-  const summary = summariseServices();
-  const rows = serviceRows();
 
   if (viewer.profile !== "admin") {
     return (
@@ -56,6 +57,58 @@ export default async function ServiceManagerPage() {
     );
   }
 
+  const { service: serviceId } = (await searchParams) ?? {};
+  const rows = serviceRows();
+  if (serviceId !== undefined) {
+    const service = typeof serviceId === "string" ? rows.find(({ id }) => id === serviceId) : undefined;
+    return (
+      <ConsolePage
+        route="/operations/services"
+        title="Service Management: Detail"
+        description="Review a service's declared configuration separately from observed runtime evidence."
+        actions={<Button asChild variant="outline"><Link href="/operations/services">Back to service registry</Link></Button>}
+      >
+        {service ? (
+          <div data-uxpilot-frame="PLT-SVC-002" className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Panel title={service.worker} description={service.id} actions={<StatusPill tone="neutral">Declared</StatusPill>}>
+              <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                {[
+                  ["Runtime", service.runtime],
+                  ["Declared environments", service.environmentLabel],
+                  ["Bindings", service.bindingLabel],
+                  ["Compatibility date", service.compatibilityDate ?? "Not declared"],
+                  ["MCP registry", service.mcpRegistryState ?? "Not listed"],
+                  ["Release scope", service.releaseUnit ? "Release unit" : "Outside release"],
+                ].map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="font-semibold">{label}</dt>
+                    <dd className="break-words text-muted-foreground">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">{service.ownershipNote}</p>
+            </Panel>
+            <div className="min-w-0 space-y-4">
+              <Panel title="Provenance" description="Configuration checked into the repository, not a runtime observation.">
+                <code className="break-all text-sm">{service.config}</code>
+              </Panel>
+              <Panel title="Observed runtime and executed receipts">
+                <Banner variant="info" title="Not observed">
+                  Live health, instances, metrics, deployed versions, and execution receipts are not available in this view. No production operation can be started here.
+                </Banner>
+              </Panel>
+            </div>
+          </div>
+        ) : (
+          <Banner variant="warning" title="Service not found">
+            Choose a service from the current inventory to view its declared configuration.
+          </Banner>
+        )}
+      </ConsolePage>
+    );
+  }
+
+  const summary = summariseServices();
   return (
     <ConsolePage
       route="/operations/services"
@@ -87,7 +140,7 @@ export default async function ServiceManagerPage() {
           not guess them.
         </p>
 
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+        <div role="region" aria-label="Declared service inventory" tabIndex={0} className="overflow-x-auto rounded-lg border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring">
           <table className="w-full min-w-[52rem] text-xs">
             <caption className="sr-only">
               Platform services, their source, environments, bindings and release status
@@ -127,8 +180,10 @@ export default async function ServiceManagerPage() {
                     scope="row"
                     className="px-3 py-2 text-left font-medium whitespace-nowrap text-foreground"
                   >
-                    {service.worker}
-                    <span className="block text-[10px] font-normal text-muted-foreground">
+                    <Link href={`/operations/services?${new URLSearchParams({ service: service.id })}`} prefetch={false} className="inline-flex min-h-7 items-center text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                      {service.worker}
+                    </Link>
+                    <span className="block text-xs font-normal text-muted-foreground">
                       {service.id}
                     </span>
                   </th>

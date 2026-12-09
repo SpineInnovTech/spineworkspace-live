@@ -11,13 +11,13 @@
   "note": "Applied means a registered frame marker was found, not full visual or functional parity. Screen implementation, backend bindings and deployment evidence are tracked separately.",
   "summary": {
     "screens": 59,
-    "screensApplied": 35,
-    "screensFramedOnly": 22,
+    "screensApplied": 36,
+    "screensFramedOnly": 21,
     "screensMissing": 2,
     "screensFramedOnlyWithoutSource": 2,
     "screensWithCandidateImplementation": 2,
     "framesRecorded": 102,
-    "framesApplied": 37,
+    "framesApplied": 38,
     "destinations": 118,
     "destinationsDesigned": 54,
     "destinationsApplied": 42,
@@ -739,10 +739,10 @@
       "routes": [
         "/operations/services"
       ],
-      "status": "framed",
+      "status": "applied",
       "sourceGap": false,
-      "appliedMarker": null,
-      "blocker": "Service Management Detail is a subview of /operations/services, which already carries PLT-SVC-001."
+      "appliedMarker": "PLT-SVC-002",
+      "blocker": null
     },
     {
       "screen": 45,
@@ -1247,6 +1247,14 @@
       "frame": "AssscIuBNUncuwkWdoBP",
       "markerValue": "PLT-SVC-001",
       "surface": "apps/platform Service Management — Registry",
+      "routes": [
+        "/operations/services"
+      ]
+    },
+    {
+      "frame": "icycX4Cx3OKPljjKndMd",
+      "markerValue": "PLT-SVC-002",
+      "surface": "apps/platform Service Management detail",
       "routes": [
         "/operations/services"
       ]

@@ -29,11 +29,11 @@ Regenerate with `pnpm ownership:packages`; `pnpm check:ownership:packages` fails
 | `connectors` | `@spineworkspace/connectors` | provider-adapter | 20 | 9 | 14 | library | private |
 | `context` | `@spineworkspace/context` | shared-library | 2 | 2 | 1 | library | private |
 | `context-contracts` | `@spineworkspace/context-contracts` | contract-package | 92 | 10 | 12 | library | private |
-| `contracts` | `@spineworkspace/contracts` | contract-package | 263 | 17 | 21 | library | public |
+| `contracts` | `@spineworkspace/contracts` | contract-package | 286 | 17 | 23 | library | public |
 | `core` | `@spineworkspace/core` | unused | 0 | 0 | 0 | library | private |
 | `db` | `@spineworkspace/db` | unused | 0 | 0 | 0 | library | private |
 | `descope-mcp` | `@spineworkspace/descope-mcp` | validation-tooling | 0 | 0 | 0 | library | private |
-| `design-system` | `@spineworkspace/design-system` | shared-library | 162 | 15 | 0 | library | private |
+| `design-system` | `@spineworkspace/design-system` | shared-library | 185 | 15 | 0 | library | private |
 | `discovery-fabric` | `@spineworkspace/discovery-fabric` | unused | 0 | 0 | 2 | library | private |
 | `gateway-sdk` | `@spineworkspace/gateway-sdk` | sdk | 3 | 0 | 0 | library | public |
 | `governance-ui` | `@spineworkspace/governance-ui` | shared-library | 1 | 1 | 1 | library | private |
@@ -73,7 +73,7 @@ Regenerate with `pnpm ownership:packages`; `pnpm check:ownership:packages` fails
 | `spineworkspace-mcp-tool-connector` | `spineworkspace-mcp-tool-connector` | retired | 0 | 0 | 0 | library | private |
 | `tenancy` | `@spineworkspace/tenancy` | shared-library | 0 | 2 | 1 | library | private |
 | `types` | `@spineworkspace/types` | shared-library | 136 | 41 | 12 | library | private |
-| `ui` | `@spineworkspace/ui` | shared-library | 8 | 3 | 0 | library | private |
+| `ui` | `@spineworkspace/ui` | shared-library | 9 | 3 | 0 | library | private |
 | `webhooks` | `spineworkspace-webhooks` | runtime-implementation | 3 | 1 | 1 | worker-config-present | private |
 | `workbench-config` | `@spineworkspace/workbench-config` | shared-library | 152 | 9 | 26 | library | private |
 | `workbench-platform-adapter` | `@spineworkspace/workbench-platform-adapter` | unused | 0 | 0 | 1 | library | private |

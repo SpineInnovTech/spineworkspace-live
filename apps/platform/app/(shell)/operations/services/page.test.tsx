@@ -7,7 +7,8 @@ import { SERVICE_INVENTORY, summariseServices } from "@/lib/services/service-inv
 const { getViewer } = vi.hoisted(() => ({ getViewer: vi.fn() }));
 vi.mock("@/lib/server/viewer", () => ({ getViewer }));
 vi.mock("@/components/console/module-page", () => ({
-  ConsolePage: ({ children }: { children: ReactNode }) => createElement("main", null, children),
+  ConsolePage: ({ actions, children }: { actions?: ReactNode; children: ReactNode }) =>
+    createElement("main", null, actions, children),
 }));
 vi.mock("@/components/shell/session-recovery", () => ({
   SessionRecovery: () => createElement("p", null, "Verify your session to continue"),
@@ -40,6 +41,7 @@ it("lists the services the repository deploys, from the generated inventory", as
   expect(html).toContain("Release unit");
   expect(html).toContain("Bitbucket Pipelines");
   expect(html).toContain("/api/v1/operations/services");
+  expect(html).toContain('href="/operations/services?service=gateway"');
   for (const service of SERVICE_INVENTORY.services.slice(0, 3)) expect(html).toContain(service.worker);
 });
 
@@ -56,6 +58,26 @@ it("refuses a member the internal infrastructure view", async () => {
   const html = renderToStaticMarkup(await ServiceManagerPage());
   expect(html).toContain("available to platform administrators only");
   expect(html).not.toContain("spineworkspace-gateway");
+  expect(html).not.toContain("services/gateway");
+  const detail = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({ service: "gateway" }) }));
+  expect(detail).not.toContain("services/gateway");
+  expect(detail).not.toContain("PLT-SVC-002");
+});
+
+it("shows one service's declared evidence without fabricated runtime facts", async () => {
+  const html = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({ service: "gateway" }) }));
+  expect(html).toContain('data-uxpilot-frame="PLT-SVC-002"');
+  expect(html).toContain("services/gateway/wrangler.toml");
+  expect(html).toContain("Not observed");
+  expect(html).not.toContain("spineworkspace-agent-registry");
+  expect(html).not.toContain(SERVICE_INVENTORY.services.find(({ id }) => id === "gateway")!.accountId!);
+  expect(html).not.toMatch(/>\s*(Healthy|Running|Deployed|Live)\s*</);
+});
+
+it.each([{ service: "missing-service" }, { service: ["gateway", "admin"] }])("recovers from an invalid selection: $service", async ({ service }) => {
+  const html = renderToStaticMarkup(await ServiceManagerPage({ searchParams: Promise.resolve({ service }) }));
+  expect(html).toContain("Service not found");
+  expect(html).toContain('href="/operations/services"');
   expect(html).not.toContain("services/gateway");
 });
 
