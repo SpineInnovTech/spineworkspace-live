@@ -1057,6 +1057,118 @@ describe("Signed-in mobile OIDC & Spine Gateway integration flows", () => {
         assert.equal(body.code, tc.expectedCode, tc.label);
       }
     });
+
+    it("returns the read-only test preview for GET /api/mobile/governed-work/approvals/xpl_test_* without calling Gateway", async () => {
+      gatewayResponder = () => {
+        throw new Error("Gateway must not be called for xpl_test_* previews");
+      };
+
+      const testPlanIds = ["xpl_test_alert_m9z123", "xpl_test"];
+
+      for (const gatewayConfigured of [true, false]) {
+        setGatewayEnv(gatewayConfigured ? gatewayBaseUrl : null);
+
+        for (const planId of testPlanIds) {
+          const res = await fetch(
+            `${apiBaseUrl}/api/mobile/governed-work/approvals/${planId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${signedInToken}`,
+                "x-gateway-authorization": "Bearer gw-should-not-be-called",
+              },
+            },
+          );
+          assert.equal(
+            res.status,
+            200,
+            `${planId} (gatewayConfigured=${String(gatewayConfigured)})`,
+          );
+          assert.equal(res.headers.get("cache-control"), "private, no-store");
+
+          const body = (await res.json()) as {
+            state: string;
+            source: string;
+            message: string;
+            review: {
+              planId: string;
+              planHash: string | null;
+              capabilityId: string;
+              toolCapabilityId: string;
+              risk: string;
+              reversibility: string;
+              status: string;
+              effects: Array<{
+                operation: string;
+                targetType: string;
+                targetId: string | null;
+                description: string;
+              }>;
+            } | null;
+          };
+
+          assert.equal(body.state, "ok");
+          assert.equal(body.source, "test_alert");
+          assert.match(body.message, /Test approval alert verified/i);
+          assert.ok(body.review);
+          assert.equal(body.review.planId, planId);
+          assert.equal(body.review.planHash, null);
+          assert.equal(
+            body.review.capabilityId,
+            "spine.notifications.test_alert",
+          );
+          assert.equal(
+            body.review.toolCapabilityId,
+            "spine.notifications.verify_delivery",
+          );
+          assert.equal(body.review.risk, "high");
+          assert.equal(body.review.reversibility, "reversible");
+          assert.equal(body.review.status, "test");
+          assert.equal(body.review.effects.length, 1);
+          assert.equal(body.review.effects[0].operation, "verify");
+          assert.equal(
+            body.review.effects[0].targetType,
+            "mobile_notification",
+          );
+          assert.equal(body.review.effects[0].targetId, testUserSub);
+        }
+      }
+
+      assert.equal(gatewayRequests.length, 0);
+    });
+
+    it("blocks approve and reject mutations on xpl_test_* plans with 400 test_plan_read_only without calling Gateway", async () => {
+      gatewayResponder = () => {
+        throw new Error("Gateway must not be called for xpl_test_* mutations");
+      };
+
+      const mutationCases = [
+        { planId: "xpl_test_alert_m9z123", action: "approve" },
+        { planId: "xpl_test_alert_m9z123", action: "reject" },
+        { planId: "xpl_test", action: "approve" },
+      ];
+
+      for (const tc of mutationCases) {
+        const res = await fetch(
+          `${apiBaseUrl}/api/mobile/governed-work/approvals/${tc.planId}/${tc.action}`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${signedInToken}`,
+              "x-gateway-authorization": "Bearer gw-should-not-be-called",
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({ reason: "Attempting decision on test alert" }),
+          },
+        );
+        assert.equal(res.status, 400, `${tc.planId}/${tc.action}`);
+        assert.equal(res.headers.get("cache-control"), "private, no-store");
+        const body = (await res.json()) as { code: string; error: string };
+        assert.equal(body.code, "test_plan_read_only");
+        assert.match(body.error, /read-only/i);
+      }
+
+      assert.equal(gatewayRequests.length, 0);
+    });
   });
 
   describe("Expo web sign-in redirect (GET /api/login + /api/callback)", () => {

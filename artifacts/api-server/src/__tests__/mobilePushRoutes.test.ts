@@ -17,6 +17,7 @@ import { createSession } from "../lib/auth";
 import {
   EXPO_PUSH_ENDPOINT,
   EXPO_PUSH_RECEIPTS_ENDPOINT,
+  isTestApprovalPlanId,
   type ExpoPushMessage,
   type ExpoPushReceipt,
 } from "../lib/expoPush";
@@ -210,26 +211,32 @@ describe("Mobile push token & approval webhook routes", () => {
   });
 
   describe("Unauthenticated push token routes", () => {
-    it("rejects GET, POST, and DELETE /api/mobile/push-tokens with 401 and no-store headers", async () => {
-      const cases: Array<{ method: string; body?: unknown }> = [
-        { method: "GET" },
+    it("rejects GET, POST, DELETE /api/mobile/push-tokens and POST /api/mobile/push-tokens/test with 401 and no-store headers", async () => {
+      const cases: Array<{ path: string; method: string; body?: unknown }> = [
+        { path: "/api/mobile/push-tokens", method: "GET" },
         {
+          path: "/api/mobile/push-tokens",
           method: "POST",
           body: {
             expoPushToken: `ExponentPushToken[unauth_${runId}]`,
             platform: "ios",
           },
         },
-        { method: "DELETE" },
+        { path: "/api/mobile/push-tokens", method: "DELETE" },
+        { path: "/api/mobile/push-tokens/test", method: "POST", body: {} },
       ];
 
       for (const tc of cases) {
-        const res = await fetch(`${apiBaseUrl}/api/mobile/push-tokens`, {
+        const res = await fetch(`${apiBaseUrl}${tc.path}`, {
           method: tc.method,
           headers: tc.body ? { "content-type": "application/json" } : undefined,
           body: tc.body ? JSON.stringify(tc.body) : undefined,
         });
-        assert.equal(res.status, 401, `${tc.method} should require auth`);
+        assert.equal(
+          res.status,
+          401,
+          `${tc.method} ${tc.path} should require auth`,
+        );
         assert.equal(res.headers.get("cache-control"), "private, no-store");
         assert.equal(res.headers.get("vary"), "Authorization, Cookie");
         assert.ok(res.headers.get("x-correlation-id"));
@@ -1378,6 +1385,355 @@ describe("Mobile push token & approval webhook routes", () => {
         .from(mobilePushTokensTable)
         .where(inArray(mobilePushTokensTable.expoPushToken, [tokenB]));
       assert.equal(checkB.enabled, true);
+    });
+  });
+
+  describe("POST /api/mobile/push-tokens/test", () => {
+    it("rejects invalid payloads, invalid Expo push tokens, and accounts with no enabled devices without calling Expo", async () => {
+      const badPayloadRes = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens/test`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${sessionTokenA}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ expoPushToken: 12345 }),
+        },
+      );
+      assert.equal(badPayloadRes.status, 400);
+      assert.equal(
+        ((await badPayloadRes.json()) as { code: string }).code,
+        "invalid_test_alert_payload",
+      );
+
+      const badTokenRes = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens/test`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${sessionTokenA}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            expoPushToken: "FCMToken[not_an_expo_token_99999]",
+          }),
+        },
+      );
+      assert.equal(badTokenRes.status, 400);
+      assert.equal(
+        ((await badTokenRes.json()) as { code: string }).code,
+        "invalid_expo_push_token",
+      );
+
+      // Register only a disabled device for user A and an enabled device for user B
+      await db.insert(mobilePushTokensTable).values([
+        {
+          userId: userAId,
+          expoPushToken: `ExponentPushToken[disabled_only_${runId}]`,
+          platform: "ios",
+          enabled: false,
+          minRisk: "high",
+        },
+        {
+          userId: userBId,
+          expoPushToken: `ExponentPushToken[other_user_${runId}]`,
+          platform: "ios",
+          enabled: true,
+          minRisk: "high",
+        },
+      ]);
+
+      const noDeviceRes = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens/test`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${sessionTokenA}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({}),
+        },
+      );
+      assert.equal(noDeviceRes.status, 400);
+      assert.equal(
+        ((await noDeviceRes.json()) as { code: string }).code,
+        "no_registered_devices",
+      );
+      assert.equal(expoRequests.length, 0);
+    });
+
+    it("updates lastNotifiedAt only for tokens Expo accepted and disables DeviceNotRegistered tokens", async () => {
+      const acceptedToken = `ExponentPushToken[test_ok_${runId}]`;
+      const unregisteredToken = `ExponentPushToken[test_unreg_${runId}]`;
+      const rateLimitedToken = `ExponentPushToken[test_rate_${runId}]`;
+      const disabledToken = `ExponentPushToken[test_disabled_${runId}]`;
+      const userBToken = `ExponentPushToken[test_userb_${runId}]`;
+
+      await db.insert(mobilePushTokensTable).values([
+        {
+          userId: userAId,
+          expoPushToken: acceptedToken,
+          platform: "ios",
+          deviceName: "iPhone Primary",
+          enabled: true,
+          minRisk: "high",
+        },
+        {
+          userId: userAId,
+          expoPushToken: unregisteredToken,
+          platform: "android",
+          deviceName: "Old Pixel",
+          enabled: true,
+          minRisk: "high",
+        },
+        {
+          userId: userAId,
+          expoPushToken: rateLimitedToken,
+          platform: "ios",
+          deviceName: "iPad Backup",
+          enabled: true,
+          minRisk: "medium",
+        },
+        {
+          userId: userAId,
+          expoPushToken: disabledToken,
+          platform: "ios",
+          deviceName: "Disabled Device",
+          enabled: false,
+          minRisk: "all",
+        },
+        {
+          userId: userBId,
+          expoPushToken: userBToken,
+          platform: "ios",
+          deviceName: "Beta Phone",
+          enabled: true,
+          minRisk: "all",
+        },
+      ]);
+
+      expoResponder = (messages) =>
+        messages.map((m) => {
+          if (m.to === unregisteredToken) {
+            return {
+              status: "error",
+              details: { error: "DeviceNotRegistered" },
+            };
+          }
+          if (m.to === rateLimitedToken) {
+            return {
+              status: "error",
+              details: { error: "MessageRateExceeded" },
+            };
+          }
+          return { status: "ok", id: `ticket-${m.to}` };
+        });
+
+      const res = await fetch(`${apiBaseUrl}/api/mobile/push-tokens/test`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${sessionTokenA}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({}),
+      });
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("cache-control"), "private, no-store");
+
+      const body = (await res.json()) as {
+        ok: boolean;
+        planId: string;
+        matchedTokens: number;
+        sentCount: number;
+        failedCount: number;
+        deepLink: string;
+        lastNotifiedAt: string | null;
+        message: string;
+      };
+      assert.equal(body.ok, true);
+      assert.equal(isTestApprovalPlanId(body.planId), true);
+      assert.equal(body.matchedTokens, 3);
+      assert.equal(body.sentCount, 1);
+      assert.equal(body.failedCount, 2);
+      assert.equal(body.deepLink, `/approval/${body.planId}`);
+      assert.ok(typeof body.lastNotifiedAt === "string");
+      assert.match(body.message, /1 of 3 devices \(2 failed\)/);
+
+      // Expo received only user A's 3 enabled tokens with the synthetic test alert payload
+      assert.equal(expoRequests.length, 1);
+      assert.deepEqual(
+        expoRequests[0].map((m) => m.to).sort(),
+        [acceptedToken, rateLimitedToken, unregisteredToken].sort(),
+      );
+      for (const msg of expoRequests[0]) {
+        assert.equal(msg.channelId, "urgent-approvals");
+        assert.equal(msg.priority, "high");
+        assert.deepEqual(msg.data, {
+          type: "approval_required",
+          isTest: true,
+          planId: body.planId,
+          risk: "high",
+          capabilityId: "spine.notifications.test_alert",
+          path: `/approval/${body.planId}`,
+          url: `spine-mobile://approval/${body.planId}`,
+        });
+      }
+
+      // Inspect persisted DB state for every token
+      const rows = await db
+        .select()
+        .from(mobilePushTokensTable)
+        .where(
+          inArray(mobilePushTokensTable.expoPushToken, [
+            acceptedToken,
+            unregisteredToken,
+            rateLimitedToken,
+            disabledToken,
+            userBToken,
+          ]),
+        );
+      const byToken = new Map(rows.map((r) => [r.expoPushToken, r]));
+
+      assert.equal(byToken.get(acceptedToken)?.enabled, true);
+      assert.equal(
+        byToken.get(acceptedToken)?.lastNotifiedAt?.toISOString(),
+        body.lastNotifiedAt,
+      );
+
+      assert.equal(byToken.get(unregisteredToken)?.enabled, false);
+      assert.equal(byToken.get(unregisteredToken)?.lastNotifiedAt, null);
+
+      assert.equal(byToken.get(rateLimitedToken)?.enabled, true);
+      assert.equal(byToken.get(rateLimitedToken)?.lastNotifiedAt, null);
+
+      assert.equal(byToken.get(disabledToken)?.enabled, false);
+      assert.equal(byToken.get(disabledToken)?.lastNotifiedAt, null);
+
+      assert.equal(byToken.get(userBToken)?.enabled, true);
+      assert.equal(byToken.get(userBToken)?.lastNotifiedAt, null);
+
+      // GET /api/mobile/push-tokens surfaces updated lastNotifiedAt and disabled status
+      const subRes = await fetch(`${apiBaseUrl}/api/mobile/push-tokens`, {
+        headers: { Authorization: `Bearer ${sessionTokenA}` },
+      });
+      assert.equal(subRes.status, 200);
+      const subBody = (await subRes.json()) as {
+        registeredDevices: number;
+        tokens: Array<{
+          expoPushToken: string;
+          enabled: boolean;
+          lastNotifiedAt: string | null;
+        }>;
+      };
+      assert.equal(subBody.registeredDevices, 2);
+      assert.equal(
+        subBody.tokens.find((t) => t.expoPushToken === acceptedToken)
+          ?.lastNotifiedAt,
+        body.lastNotifiedAt,
+      );
+      assert.equal(
+        subBody.tokens.find((t) => t.expoPushToken === unregisteredToken)
+          ?.enabled,
+        false,
+      );
+      assert.equal(
+        subBody.tokens.find((t) => t.expoPushToken === rateLimitedToken)
+          ?.lastNotifiedAt,
+        null,
+      );
+    });
+
+    it("scopes test alerts to a requested expoPushToken and returns lastNotifiedAt null when all deliveries fail", async () => {
+      const tokenOne = `ExponentPushToken[scoped_one_${runId}]`;
+      const tokenTwo = `ExponentPushToken[scoped_two_${runId}]`;
+
+      await db.insert(mobilePushTokensTable).values([
+        {
+          userId: userAId,
+          expoPushToken: tokenOne,
+          platform: "ios",
+          enabled: true,
+          minRisk: "high",
+        },
+        {
+          userId: userAId,
+          expoPushToken: tokenTwo,
+          platform: "android",
+          enabled: true,
+          minRisk: "high",
+        },
+      ]);
+
+      // Send targeted alert to tokenOne only
+      const targetedRes = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens/test`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${sessionTokenA}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ expoPushToken: tokenOne }),
+        },
+      );
+      assert.equal(targetedRes.status, 200);
+      const targetedBody = (await targetedRes.json()) as {
+        ok: boolean;
+        matchedTokens: number;
+        sentCount: number;
+        lastNotifiedAt: string | null;
+      };
+      assert.equal(targetedBody.ok, true);
+      assert.equal(targetedBody.matchedTokens, 1);
+      assert.equal(targetedBody.sentCount, 1);
+      assert.ok(targetedBody.lastNotifiedAt);
+      assert.equal(expoRequests.length, 1);
+      assert.deepEqual(
+        expoRequests[0].map((m) => m.to),
+        [tokenOne],
+      );
+
+      // Now fail delivery for tokenTwo with DeviceNotRegistered
+      expoResponder = () => [
+        { status: "error", details: { error: "DeviceNotRegistered" } },
+      ];
+      const failedRes = await fetch(
+        `${apiBaseUrl}/api/mobile/push-tokens/test`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${sessionTokenA}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ expoPushToken: tokenTwo }),
+        },
+      );
+      assert.equal(failedRes.status, 200);
+      const failedBody = (await failedRes.json()) as {
+        ok: boolean;
+        matchedTokens: number;
+        sentCount: number;
+        failedCount: number;
+        lastNotifiedAt: string | null;
+      };
+      assert.equal(failedBody.ok, false);
+      assert.equal(failedBody.matchedTokens, 1);
+      assert.equal(failedBody.sentCount, 0);
+      assert.equal(failedBody.failedCount, 1);
+      assert.equal(failedBody.lastNotifiedAt, null);
+
+      const rows = await db
+        .select()
+        .from(mobilePushTokensTable)
+        .where(
+          inArray(mobilePushTokensTable.expoPushToken, [tokenOne, tokenTwo]),
+        );
+      const byToken = new Map(rows.map((r) => [r.expoPushToken, r]));
+      assert.equal(byToken.get(tokenOne)?.enabled, true);
+      assert.ok(byToken.get(tokenOne)?.lastNotifiedAt instanceof Date);
+      assert.equal(byToken.get(tokenTwo)?.enabled, false);
+      assert.equal(byToken.get(tokenTwo)?.lastNotifiedAt, null);
     });
   });
 });

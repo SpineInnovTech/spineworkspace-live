@@ -11,6 +11,8 @@ import {
   sendExpoPushMessages,
   verifyWebhookSecret,
   type ExpoPushMessage,
+  buildTestApprovalPlanId,
+  isTestApprovalPlanId,
 } from "../lib/expoPush";
 
 function makeMessage(to: string, planId = "xpl_plan_01"): ExpoPushMessage {
@@ -191,6 +193,31 @@ describe("expoPush unit tests", () => {
     });
   });
 
+  describe("test approval plan IDs", () => {
+    it("builds synthetic xpl_test_* plan IDs recognized by isTestApprovalPlanId", () => {
+      const generated = buildTestApprovalPlanId();
+      assert.match(generated, /^xpl_test_alert_[a-z0-9]+$/);
+      assert.equal(isTestApprovalPlanId(generated), true);
+      assert.equal(isTestApprovalPlanId("xpl_test"), true);
+      assert.equal(isTestApprovalPlanId("  xpl_test_preview-01  "), true);
+
+      for (const nonTestId of [
+        "",
+        "xpl_plan_01",
+        "xpl_testing_01",
+        "xpl_test_",
+        "not_xpl_test_01",
+        "xpl_test/approve",
+      ]) {
+        assert.equal(
+          isTestApprovalPlanId(nonTestId),
+          false,
+          `expected "${nonTestId}" not to match test plan ID pattern`,
+        );
+      }
+    });
+  });
+
   describe("sendExpoPushMessages", () => {
     it("returns zero counts without calling fetch for empty messages", async () => {
       let fetchCalls = 0;
@@ -272,6 +299,18 @@ describe("expoPush unit tests", () => {
         ticketId: "ticket-ExponentPushToken[token_0000]",
         expoPushToken: "ExponentPushToken[token_0000]",
       });
+      assert.equal(
+        result.deliveredTokens.includes("ExponentPushToken[token_0000]"),
+        true,
+      );
+      assert.equal(
+        result.deliveredTokens.includes("ExponentPushToken[token_0001]"),
+        false,
+      );
+      assert.equal(
+        result.deliveredTokens.includes("ExponentPushToken[token_0002]"),
+        false,
+      );
       assert.deepEqual(result.invalidTokens, [
         "ExponentPushToken[token_0001]",
         "ExponentPushToken[token_0101]",
