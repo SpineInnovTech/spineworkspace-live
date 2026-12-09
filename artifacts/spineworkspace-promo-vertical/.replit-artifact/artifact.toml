@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "9:16"
+previewPath = "/spineworkspace-promo-vertical/"
+title = "SpineWorkspace Promo Video (9:16 Social)"
+description = "Vertical 9:16 social cut of the SpineWorkspace promo video recomposed for LinkedIn mobile, YouTube Shorts, and Reels, preserving SpineWorkspace's canonical positioning, palette, and typography."
+version = "1.0.0"
+id = "artifacts/spineworkspace-promo-vertical"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/spineworkspace-promo-vertical/" ]
+localPort = 21159
+
+[services.development]
+run = "pnpm --filter @workspace/spineworkspace-promo-vertical run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spineworkspace-promo-vertical", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/spineworkspace-promo-vertical/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21159"
+BASE_PATH = "/spineworkspace-promo-vertical/"
