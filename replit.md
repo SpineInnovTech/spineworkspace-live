@@ -15,6 +15,12 @@ The Run button is the Project workflow in `.replit`.
 
 Install with pnpm 10.4.1 and a frozen lockfile. Build `@spineworkspace/sdk` and `@spineworkspace/spine-schema` before the apps, because they import those packages from `dist`.
 
+## Integrations
+
+Connect **Bitbucket (Source Control)** in the Project Editor. The repository is `https://bitbucket.org/iworg/spineworkspace-live`. Sign in once there. Do not paste a token into chat or into a file.
+
+Do not add Replit Auth. One Auth is the Gateway. Do not add Replit Database as a business store. Neon and D1 remain the stores. A connector may read or write a named service only after someone connects it in the Project Editor.
+
 ## Boundaries
 
 - Bitbucket `iworg/spineworkspace-live` is the source. This Repl is a preview.

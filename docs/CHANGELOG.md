@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10: Replit integrations stay on Spine authority
+
+- `replit.md` tells Replit Agent to connect Bitbucket source control for `iworg/spineworkspace-live`, and not to add Replit Auth or Replit Database.
+- Proof: docs-only change. No connector was signed in and no secret was stored.
+- Boundary: the Bitbucket connector is connected in the Replit Project Editor by a person. This session cannot complete that sign-in. No deploy.
+- Trace: SPINE-AUTH.
+
 ## 2026-12-10: Replit external access tokens stay out of the repo
 
 - `replit.md` and the preview skill now say an external access token is minted in Publishing, stored as a secured variable, and sent as `Authorization: Bearer`. It is not committed and it is not a browser session.
