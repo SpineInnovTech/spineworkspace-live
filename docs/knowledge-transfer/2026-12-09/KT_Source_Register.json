@@ -1,0 +1,177 @@
+{
+  "title": "Spine Platform / Spine Workspace knowledge transfer to Replit",
+  "prepared_date": "2026-12-09",
+  "timezone": "Asia/Kolkata",
+  "verification_boundary": "Consolidated requirements and historical implementation reports; no current Git or runtime audit, deployment or provider write.",
+  "counts": {
+    "domain_sections": 13,
+    "domain_target_screens": 296,
+    "shared_surface_table_rows": 267,
+    "acceptance_gates": 30
+  },
+  "sources": [
+    {
+      "ref": "U01",
+      "kind": "supplied_conversation_decisions",
+      "authority": "Latest explicit user directions for intended product behavior",
+      "topics": [
+        "Spine Platform / Spine Workspace brands",
+        "optional Workspace",
+        "shared Platform",
+        "one role-aware Twin",
+        "tenant MCP Pools",
+        "Clerk target with conflict",
+        "CircleCI preference",
+        "external customer proof"
+      ]
+    },
+    {
+      "ref": "U02",
+      "kind": "supplied_recent_reports",
+      "authority": "Reported implementation and permission history; not live verified",
+      "anchors": [
+        "d95f34841",
+        "49281753a",
+        "b060292f2"
+      ],
+      "lovable_url": "https://lovable.dev/projects/84b4bcca-75aa-4ab2-ad20-642533432e09"
+    },
+    {
+      "ref": "S01",
+      "title": "Pasted text(20261203-000910).txt",
+      "library_file_id": "libfile_9d7ce3791f1c8191a188f2c2e4c0c3ed",
+      "file_id": "file_0000000057008208aefd4c10d905afa2",
+      "source_date": "2026-12-03",
+      "read_coverage": "Full 1363 lines",
+      "authority": "Target specification, not implementation status"
+    },
+    {
+      "ref": "S02",
+      "title": "Pasted text(20261202-104543).txt",
+      "library_file_id": "libfile_a29b181f38408191be163fd24b1b37f1",
+      "file_id": "file_00000000468c81fa9007fb1c61085d49",
+      "source_date": "2026-12-02",
+      "read_coverage": "Lines 1-220; report contains repeated material",
+      "authority": "Historical implementation report with auth/storage conflicts"
+    },
+    {
+      "ref": "S03",
+      "title": "Pasted text(1).txt",
+      "library_file_id": "libfile_fde3_f-94e2c9d34a948191823ac9aacd20d3a4_e39c2b2b293881918b060bf66649c665",
+      "file_id": "file_000000000cc082118a6ba7a22fe56b86",
+      "source_date": "2026-12-03",
+      "read_coverage": "Lines 1-300",
+      "authority": "Architecture and adoption-model clarification"
+    },
+    {
+      "ref": "S04",
+      "title": "Spine_Platform_Console_Continuation_Prompt.md",
+      "library_file_id": "libfile_f606700d43348191a0fa0e403c42967f",
+      "file_id": "file_000000005bf4820aa81646d6feadd034",
+      "source_date": "2026-11-09",
+      "read_coverage": "Full file reviewed by delegated source reviewer; key windows read by primary",
+      "authority": "Prior continuation requirements; newer explicit corrections govern"
+    },
+    {
+      "ref": "S05",
+      "title": "SpineWorkspace_Canonical_Ecosystem.md",
+      "library_file_id": "libfile_981ba66d8b5c819188e78cbd8e2d940c",
+      "file_id": "file_00000000c9ac820a85a633a9a47ad6cf",
+      "source_date": "2026-11-26",
+      "read_coverage": "Full file reviewed by delegated source reviewer; lines 299-343 read by primary",
+      "authority": "Proposed baseline explicitly not a live audit"
+    },
+    {
+      "ref": "S06",
+      "title": "Spine Workspace Human Workbench.txt",
+      "library_file_id": "libfile_fde3_f-50ce4c4b67c08191b023989a133dce9a_e39c2b2b293881918b060bf66649c665",
+      "source_date": "2026-12-02",
+      "read_coverage": "Full 246 lines",
+      "authority": "Sample-data UI capture only"
+    },
+    {
+      "ref": "S07a",
+      "title": "spine-customer-facing-website-copy.md",
+      "library_file_id": "libfile_fde3_f-09241f8118a48191966dcb3382911df0_e39c2b2b293881918b060bf66649c665",
+      "source_date": "2026-12-06",
+      "read_coverage": "Opening sections; historical branding superseded by U01",
+      "authority": "Draft positioning"
+    },
+    {
+      "ref": "S07b",
+      "title": "spine-marketing-frame-aligned-copy.md",
+      "library_file_id": "libfile_fde3_f-2fd12de3e2308191aef2a94b09d77cac_e39c2b2b293881918b060bf66649c665",
+      "source_date": "2026-12-06",
+      "read_coverage": "Lines 1-80",
+      "authority": "Draft positioning and illustrative proof UX"
+    },
+    {
+      "ref": "R01",
+      "kind": "live_replit_app_metadata_search",
+      "observed_date": "2026-12-09",
+      "apps": [
+        {
+          "title": "spineworkspace-live (1)",
+          "url": "https://replit.com/@Spineinnovtech/spineworkspace-live-1",
+          "last_updated": "2026-12-09T14:36:43.123Z"
+        },
+        {
+          "title": "spineworkspace-live",
+          "url": "https://replit.com/@Spineinnovtech/spineworkspace-live",
+          "last_updated": "2026-11-26T05:19:56.150Z"
+        },
+        {
+          "title": "spinemarketing",
+          "url": "https://replit.com/@Spineinnovtech/spinemarketing",
+          "last_updated": "2026-11-26T02:36:31.815Z"
+        }
+      ],
+      "authority": "Project identity metadata only; no code inspection"
+    },
+    {
+      "ref": "W01",
+      "title": "Replit replit.md documentation",
+      "url": "https://docs.replit.com/features/project-setup/replit-dot-md",
+      "accessed": "2026-12-09"
+    },
+    {
+      "ref": "W02",
+      "title": "Replit import documentation",
+      "url": "https://docs.replit.com/build/import-from-providers",
+      "accessed": "2026-12-09"
+    },
+    {
+      "ref": "W03",
+      "title": "Replit Secrets documentation",
+      "url": "https://docs.replit.com/core-concepts/project-editor/app-setup/secrets",
+      "accessed": "2026-12-09"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "AUTH",
+      "requested_target": "Clerk per latest supplied user correction",
+      "contrary_report": "Dec 2 report says Neon Auth (Clerk superseded)",
+      "action": "Inspect accepted ADRs, source and deployment; do not migrate from KT alone"
+    },
+    {
+      "id": "STORAGE",
+      "historical": "CouchDB / Redis",
+      "contrary_report": "Storage ADR maps roles to D1 / KV",
+      "action": "Read current storage ADR and runtime bindings"
+    },
+    {
+      "id": "CI",
+      "user_preference": "CircleCI",
+      "historical_proposal": "Cloudflare Workers Builds",
+      "action": "Inspect accepted release policy and actual pipeline"
+    },
+    {
+      "id": "REMOTES",
+      "historical": "GitHub canonical / Bitbucket mirror",
+      "newer_reports": "Work pushed to Bitbucket",
+      "action": "Inspect current remotes, branches and promotion source"
+    }
+  ]
+}
+
