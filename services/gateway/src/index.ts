@@ -1,5 +1,6 @@
 import { handlePersonalContinuityGateway } from "./personal-continuity";
 import { handlePlatformClosureRoute } from "./platform-closure-routes";
+import { handlePublicContactRequest } from "./public-contact";
 import { readBuildMarker, type BuildMarkerEnv } from "@spineworkspace/contracts";
 import { SQL_ACTIVE_MEMBERSHIP_TENANT } from "./active-tenant";
 /**
@@ -2509,7 +2510,13 @@ const handler = {
       (url.pathname === "/api/v1/public/contact" || url.pathname === "/api/v1/public/newsletter") &&
       request.method === "POST"
     ) {
-      const response = await routeSupportRequest(request, env);
+      const response =
+        url.pathname === "/api/v1/public/contact"
+          ? await handlePublicContactRequest(request, {
+              rateLimiter: env.TENANT_RATE_LIMITER,
+              forward: (forwardedRequest) => routeSupportRequest(forwardedRequest, env),
+            })
+          : await routeSupportRequest(request, env);
       const corsResponse = new Response(response.body, response);
       // App origins (ALLOWED_ORIGINS): keep today's credentialed grant.
       const appOrigin = corsOrigin;
