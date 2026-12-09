@@ -3,16 +3,18 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 
-export const URGENT_APPROVALS_CHANNEL_ID = 'urgent-approvals';
-const PLAN_ID_REGEX = /^xpl_[\w-]{1,150}$/;
-const TEST_PLAN_ID_REGEX = /^xpl_test(?:_[\w-]{1,120})?$/;
+export {
+  APPROVAL_DEEP_LINK_SCHEME,
+  PLAN_ID_REGEX,
+  TEST_PLAN_ID_REGEX,
+  extractApprovalPlanId,
+  extractApprovalPlanIdFromPath,
+  extractApprovalPlanIdFromUrl,
+  isTestApprovalPlanId,
+  isValidApprovalPlanId,
+} from './notificationDeepLink';
 
-export function isTestApprovalPlanId(
-  planId: string | null | undefined,
-): boolean {
-  if (typeof planId !== 'string') return false;
-  return TEST_PLAN_ID_REGEX.test(planId.trim());
-}
+export const URGENT_APPROVALS_CHANNEL_ID = 'urgent-approvals';
 
 let notificationHandlerConfigured = false;
 
@@ -167,25 +169,4 @@ export async function openSystemNotificationSettings(): Promise<void> {
   } catch {
     // ignore if settings cannot be opened
   }
-}
-
-export function extractApprovalPlanId(
-  data: Record<string, unknown> | undefined | null,
-): string | null {
-  if (!data || typeof data !== 'object') return null;
-
-  const direct = data.planId;
-  if (typeof direct === 'string' && PLAN_ID_REGEX.test(direct.trim())) {
-    return direct.trim();
-  }
-
-  for (const field of [data.path, data.url]) {
-    if (typeof field !== 'string') continue;
-    const match = field.match(/\/approval\/(xpl_[\w-]{1,150})(?:[/?#]|$)/);
-    if (match?.[1] && PLAN_ID_REGEX.test(match[1])) {
-      return match[1];
-    }
-  }
-
-  return null;
 }
