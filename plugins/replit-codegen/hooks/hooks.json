@@ -1,0 +1,17 @@
+{
+  "description": "PreToolUse guard for Replit MCP tools: Agent work only on the project's configured Repl; publishing and new Repls follow the project policy.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*[Rr]eplit.*__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-replit.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

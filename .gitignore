@@ -111,7 +111,9 @@ Open-AutoGLM/
 .mimosa/
 .v2c/
 .video_agent/
-.claude/
+# Local Claude Code state stays out; the shared replit-codegen project config is tracked.
+.claude/*
+!.claude/replit-codegen.json
 .kimi/
 .kiro/
 .kilo/
