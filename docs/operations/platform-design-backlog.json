@@ -6,17 +6,18 @@
   },
   "counts": {
     "destinations": 118,
-    "designed": 54,
-    "backlog": 64,
-    "frames": 79,
-    "appliedInCode": 38,
-    "externalFrames": 23
+    "designed": 59,
+    "backlog": 59,
+    "frames": 90,
+    "appliedInCode": 39,
+    "externalFrames": 26
   },
   "designedDestinations": {
     "/": [
       "PLT-HOME-001",
       "PLT-HOME-003",
-      "MKT-HOME-001"
+      "MKT-HOME-001",
+      "Q7W9y3nqpNOj71D1Lo1B"
     ],
     "/account": [
       "RcLXBwX5FGNxQCMwGHBR",
@@ -28,19 +29,23 @@
       "Usage and Health"
     ],
     "/admin/billing": [
-      "vfMwif34D00yrODnXNKp"
+      "vfMwif34D00yrODnXNKp",
+      "JOQ0p9UW8j500AqNSEJG"
     ],
     "/admin/costs": [
       "BosMBqWAWh8vcdQpBuVs"
     ],
     "/admin/entitlements": [
-      "vfMwif34D00yrODnXNKp"
+      "vfMwif34D00yrODnXNKp",
+      "7uHGFzJd5ol5yKJloZDG"
     ],
     "/admin/members": [
-      "RcLXBwX5FGNxQCMwGHBR"
+      "RcLXBwX5FGNxQCMwGHBR",
+      "JOQ0p9UW8j500AqNSEJG"
     ],
     "/admin/organizations": [
-      "PLT-ORG-001"
+      "PLT-ORG-001",
+      "JOQ0p9UW8j500AqNSEJG"
     ],
     "/admin/quotas": [
       "vfMwif34D00yrODnXNKp",
@@ -56,7 +61,8 @@
       "9ShP41k3Bq6cweVtQTim"
     ],
     "/agents": [
-      "AI-AGT-002"
+      "AI-AGT-002",
+      "B8Z61M9x5MtSflmjzmKp"
     ],
     "/agents/registry": [
       "AI-AGT-001"
@@ -68,7 +74,11 @@
       "PLT-MCP-001"
     ],
     "/capabilities/mcp-pool": [
-      "PLT-CAP-001"
+      "PLT-CAP-001",
+      "elYTSTEig8GKVYq8qj40"
+    ],
+    "/capabilities/mcp-registry": [
+      "elYTSTEig8GKVYq8qj40"
     ],
     "/configuration": [
       "PLT-CFG-001"
@@ -110,8 +120,12 @@
       "PLT-SFS-005",
       "Data Lineage"
     ],
+    "/developers": [
+      "YPTitz2Nhgy5hHYxvCwL"
+    ],
     "/developers/keys": [
-      "9wEBd8oppa51Teh0TYrS"
+      "9wEBd8oppa51Teh0TYrS",
+      "YPTitz2Nhgy5hHYxvCwL"
     ],
     "/developers/logs": [
       "nox2uj9onDZkrB06PTzN"
@@ -120,16 +134,19 @@
       "CaZKU7sUeYFzeWongTDt"
     ],
     "/developers/usage": [
-      "nox2uj9onDZkrB06PTzN"
+      "nox2uj9onDZkrB06PTzN",
+      "YPTitz2Nhgy5hHYxvCwL"
     ],
     "/developers/webhooks": [
       "ZmygBZrNq95l4lMwqJpq"
     ],
     "/govern/approvals": [
-      "1Y0IB8YQcwcv2RyCMIfb"
+      "1Y0IB8YQcwcv2RyCMIfb",
+      "d4HwAN2aOeiyZ3lu0EDc"
     ],
     "/govern/audit": [
-      "W6Dh46bGJOqSQGVMg6HI"
+      "W6Dh46bGJOqSQGVMg6HI",
+      "d4HwAN2aOeiyZ3lu0EDc"
     ],
     "/govern/evidence": [
       "ZlADuCjiwPqk4mI35Mqy"
@@ -138,37 +155,47 @@
       "CL0ulDABfwtG0pudXXEt"
     ],
     "/govern/policies": [
-      "Dk0IBRDGJODXAPY8qt44"
+      "Dk0IBRDGJODXAPY8qt44",
+      "d4HwAN2aOeiyZ3lu0EDc"
     ],
     "/govern/traces": [
       "W6Dh46bGJOqSQGVMg6HI"
     ],
     "/integrate": [
-      "PLT-INT-001"
+      "PLT-INT-001",
+      "xhoWE8UDwnSd38E7Eevq"
     ],
     "/integrate/activate": [
-      "PLT-ACT-001"
+      "PLT-ACT-001",
+      "7uHGFzJd5ol5yKJloZDG"
+    ],
+    "/integrate/connection-health": [
+      "xhoWE8UDwnSd38E7Eevq"
     ],
     "/integrate/hosts": [
-      "PLT-HST-001"
+      "PLT-HST-001",
+      "B8Z61M9x5MtSflmjzmKp"
     ],
     "/integrate/marketplace": [
       "PLT-CON-001"
     ],
     "/intelligence/models": [
-      "zIUAzbcUZoaye3rmzxJe"
+      "zIUAzbcUZoaye3rmzxJe",
+      "B8Z61M9x5MtSflmjzmKp"
     ],
     "/intelligence/routing": [
       "zIUAzbcUZoaye3rmzxJe"
     ],
     "/login": [
-      "IDN-AUTH-001"
+      "IDN-AUTH-001",
+      "zFBW17aVx1ECTSK1ATLc"
     ],
     "/memory": [
       "Memory Stores"
     ],
     "/onboarding": [
-      "IDN-ONB-001"
+      "IDN-ONB-001",
+      "cj7qgh6O9kLV6jLLxA9U"
     ],
     "/operations/bindings": [
       "s1K05PwTAvxC80uDagIX"
@@ -187,7 +214,14 @@
       "dFSOPpF7GGjQ55XxuIym"
     ],
     "/pipelines": [
-      "DAqaoNVKJeb2jtS6IJNy"
+      "DAqaoNVKJeb2jtS6IJNy",
+      "doSOIoudsFzg79kY8ZQn"
+    ],
+    "/pipelines/runs": [
+      "doSOIoudsFzg79kY8ZQn"
+    ],
+    "/pipelines/workflows": [
+      "doSOIoudsFzg79kY8ZQn"
     ],
     "/readiness": [
       "PLT-HOME-002"
@@ -341,14 +375,6 @@
       "blocking": "admin.machine-identities — One Auth issues none yet"
     },
     {
-      "route": "/developers",
-      "label": "API registry",
-      "group": "API Management",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
       "route": "/developers/docs",
       "label": "Documentation",
       "group": "API Management",
@@ -477,14 +503,6 @@
       "blocking": null
     },
     {
-      "route": "/pipelines/runs",
-      "label": "Run history",
-      "group": "Integration Console",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
       "route": "/pipelines/scheduler",
       "label": "Scheduler",
       "group": "Integration Console",
@@ -507,22 +525,6 @@
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "pipeline.triggers — triggers are not readable"
-    },
-    {
-      "route": "/pipelines/workflows",
-      "label": "Integration flows",
-      "group": "Integration Console",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/integrate/connection-health",
-      "label": "Sync & connection health",
-      "group": "Integration Manager",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
     },
     {
       "route": "/integrate/inventory",
@@ -559,14 +561,6 @@
     {
       "route": "/capabilities/mcp-clients",
       "label": "MCP clients",
-      "group": "MCP Management",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/capabilities/mcp-registry",
-      "label": "MCP servers",
       "group": "MCP Management",
       "module": "governance-operations",
       "binding": "bound",

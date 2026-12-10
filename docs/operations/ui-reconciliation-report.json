@@ -16,12 +16,12 @@
     "screensMissing": 2,
     "screensFramedOnlyWithoutSource": 2,
     "screensWithCandidateImplementation": 2,
-    "framesRecorded": 102,
-    "framesApplied": 38,
+    "framesRecorded": 116,
+    "framesApplied": 39,
     "destinations": 118,
-    "destinationsDesigned": 54,
+    "destinationsDesigned": 59,
     "destinationsApplied": 42,
-    "destinationsBacklog": 64,
+    "destinationsBacklog": 59,
     "backlogWithCandidateImplementation": 1
   },
   "screens": [
@@ -1299,6 +1299,14 @@
       "routes": [
         "/operations/recovery"
       ]
+    },
+    {
+      "frame": "Q7W9y3nqpNOj71D1Lo1B",
+      "markerValue": "Q7W9y3nqpNOj71D1Lo1B",
+      "surface": "apps/platform Overview (control plane overview)",
+      "routes": [
+        "/"
+      ]
     }
   ],
   "backlogByGroup": {
@@ -1321,8 +1329,8 @@
       "withCandidateImplementation": 0
     },
     "API Management": {
-      "total": 8,
-      "bound": 2,
+      "total": 7,
+      "bound": 1,
       "unbound": 6,
       "withCandidateImplementation": 0
     },
@@ -1333,20 +1341,20 @@
       "withCandidateImplementation": 0
     },
     "Integration Console": {
-      "total": 10,
-      "bound": 4,
+      "total": 8,
+      "bound": 2,
       "unbound": 6,
       "withCandidateImplementation": 0
     },
     "Integration Manager": {
-      "total": 2,
-      "bound": 2,
+      "total": 1,
+      "bound": 1,
       "unbound": 0,
       "withCandidateImplementation": 0
     },
     "MCP Management": {
-      "total": 9,
-      "bound": 5,
+      "total": 8,
+      "bound": 4,
       "unbound": 4,
       "withCandidateImplementation": 0
     },
@@ -1451,13 +1459,6 @@
     {
       "route": "/capabilities/mcp-clients",
       "label": "MCP clients",
-      "group": "MCP Management",
-      "module": "governance-operations",
-      "binding": "bound"
-    },
-    {
-      "route": "/capabilities/mcp-registry",
-      "label": "MCP servers",
       "group": "MCP Management",
       "module": "governance-operations",
       "binding": "bound"
@@ -1569,13 +1570,6 @@
       "binding": "bound"
     },
     {
-      "route": "/developers",
-      "label": "API registry",
-      "group": "API Management",
-      "module": "governance-operations",
-      "binding": "bound"
-    },
-    {
       "route": "/developers/docs",
       "label": "Documentation",
       "group": "API Management",
@@ -1651,13 +1645,6 @@
       "group": "Operations",
       "module": "governance-operations",
       "binding": "unsupported"
-    },
-    {
-      "route": "/integrate/connection-health",
-      "label": "Sync & connection health",
-      "group": "Integration Manager",
-      "module": "governance-operations",
-      "binding": "bound"
     },
     {
       "route": "/integrate/inventory",
@@ -1758,13 +1745,6 @@
       "binding": "bound"
     },
     {
-      "route": "/pipelines/runs",
-      "label": "Run history",
-      "group": "Integration Console",
-      "module": "governance-operations",
-      "binding": "bound"
-    },
-    {
       "route": "/pipelines/scheduler",
       "label": "Scheduler",
       "group": "Integration Console",
@@ -1784,13 +1764,6 @@
       "group": "Integration Console",
       "module": "governance-operations",
       "binding": "unsupported"
-    },
-    {
-      "route": "/pipelines/workflows",
-      "label": "Integration flows",
-      "group": "Integration Console",
-      "module": "governance-operations",
-      "binding": "bound"
     },
     {
       "route": "/platform/configuration-fabric",

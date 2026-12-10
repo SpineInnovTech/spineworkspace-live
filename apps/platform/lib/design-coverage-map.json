@@ -3,7 +3,12 @@
   "source": {
     "page": "Pm8OPC1phTS2h0BRASEg",
     "pageReadAt": "2026-12-08",
-    "note": "Live UX Pilot page read: 87 designs (58 active, 29 archived), unchanged since the 2026-12-02 freeze."
+    "note": "Live UX Pilot page read: 87 designs (58 active, 29 archived), unchanged since the 2026-12-02 freeze.",
+    "platformConsoleSet": {
+      "page": "6xsuJ0X1vW5YNGzKwRk0",
+      "pageReadAt": "2026-12-07",
+      "note": "27 designs: #14\u201322 Platform Console modules, #23\u201325 Agentic and Twin homes, #26 sign-in, #27 onboarding; #1\u201313 are marketing or blank. The shell and module grouping in lib/navigation-catalog.ts (PLATFORM_MODULES) follow #14\u201322."
+    }
   },
   "appliedInCode": [
     {
@@ -55,7 +60,7 @@
       "frame": "PLT-HOME-001",
       "surface": "apps/platform Overview",
       "marker": "data-uxpilot-frame",
-      "note": "Title and description follow the frame (Overview; workspace health, governed activity, attention); KPI strip, live board and inspector keep their Gateway-backed values and honest states."
+      "note": "Superseded on / by the Platform Console overview (Q7W9y3nqpNOj71D1Lo1B, 2026-12-10). PlatformHomeScreen keeps this marker and is retained, unrouted, under the preservation doctrine."
     },
     {
       "frame": "PLT-ORG-001",
@@ -255,6 +260,12 @@
       "marker": "data-uxpilot-frame",
       "markerValue": "OPS-DAT-001",
       "note": "Frame title and description over the recovery surface; backups, drills and receipts stay an honest unbound state until the contract is bound."
+    },
+    {
+      "frame": "Q7W9y3nqpNOj71D1Lo1B",
+      "surface": "apps/platform Overview (control plane overview)",
+      "marker": "data-uxpilot-frame",
+      "note": "Shell, KPI row and module panels follow design 14. Every tile and panel is one Board or Govern read with its own empty, denied, not-configured and unavailable state; labels name what the read measures where the Gateway does not report the design value (MCP tool count, API request count, token usage)."
     }
   ],
   "frames": [
@@ -838,6 +849,94 @@
       "destinations": ["/govern/evidence"],
       "appliedInCode": false,
       "note": "Imported from docs/design/ux-pilot-imports/plt-evd-001-compliance-evidence-centre.html (keepAsIs, zero credits)."
+    },
+    {
+      "id": "Q7W9y3nqpNOj71D1Lo1B",
+      "title": "Platform Console \u2014 Control Plane Overview",
+      "app": "platform",
+      "destinations": ["/"],
+      "appliedInCode": true,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "xhoWE8UDwnSd38E7Eevq",
+      "title": "Platform Console \u2014 Integration Manager",
+      "app": "platform",
+      "destinations": ["/integrate", "/integrate/connection-health"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "doSOIoudsFzg79kY8ZQn",
+      "title": "Platform Console \u2014 Integration Console",
+      "app": "platform",
+      "destinations": ["/pipelines", "/pipelines/workflows", "/pipelines/runs"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "YPTitz2Nhgy5hHYxvCwL",
+      "title": "Platform Console \u2014 API Management",
+      "app": "platform",
+      "destinations": ["/developers", "/developers/keys", "/developers/usage"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "elYTSTEig8GKVYq8qj40",
+      "title": "Platform Console \u2014 MCP Management",
+      "app": "platform",
+      "destinations": ["/capabilities/mcp-pool", "/capabilities/mcp-registry"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "B8Z61M9x5MtSflmjzmKp",
+      "title": "Platform Console \u2014 AI Platform",
+      "app": "platform",
+      "destinations": ["/intelligence/models", "/integrate/hosts", "/agents"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "7uHGFzJd5ol5yKJloZDG",
+      "title": "Platform Console \u2014 Activation Management",
+      "app": "platform",
+      "destinations": ["/integrate/activate", "/admin/entitlements"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "d4HwAN2aOeiyZ3lu0EDc",
+      "title": "Platform Console \u2014 Governance",
+      "app": "platform",
+      "destinations": ["/govern/approvals", "/govern/policies", "/govern/audit"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "JOQ0p9UW8j500AqNSEJG",
+      "title": "Platform Console \u2014 Administration",
+      "app": "platform",
+      "destinations": ["/admin/organizations", "/admin/members", "/admin/billing"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "zFBW17aVx1ECTSK1ATLc",
+      "title": "One Auth \u2014 Sign In / Sign Up",
+      "app": "platform",
+      "destinations": ["/login"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
+    },
+    {
+      "id": "cj7qgh6O9kLV6jLLxA9U",
+      "title": "Workspace Onboarding \u2014 Setup steps",
+      "app": "platform",
+      "destinations": ["/onboarding"],
+      "appliedInCode": false,
+      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
     }
   ],
   "externalFrames": [
@@ -947,6 +1046,18 @@
     {
       "id": "KXSCw6EfMKpuFRTnWe1T",
       "reason": "Agentic Home / workspace application frame; not modified in this scope."
+    },
+    {
+      "id": "W4azxrr2G0uDkrym9d3o",
+      "reason": "Twin Home for a business user (design #23); Workspace application, not apps/platform."
+    },
+    {
+      "id": "nXRCcu9chIOgUbgEGsLm",
+      "reason": "Platform Agentic Home for an administrator (design #24); apps/platform has no routed Agentic Home destination until ADR-2026-12-06-01 phase C1."
+    },
+    {
+      "id": "ib5ENcnS9xSD5DiGCxGE",
+      "reason": "Chat-first Twin home (design #25); Workspace application, not apps/platform."
     }
   ],
   "notCopied": [
