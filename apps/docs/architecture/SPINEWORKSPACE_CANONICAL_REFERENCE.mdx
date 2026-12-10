@@ -25,7 +25,7 @@
   1. **Promise:** Your workspace organizes itself around your work.
   2. **Product:** Tables (structured truth), Views (role lenses), and Docs (narrative) unified by Twin.
   3. **Outcome:** Nothing is forgotten. Context follows the work.
-  4. **Platform Proof:** OneAuth, Adaptive Spine, Connectors, Memory, Orchestration, and Governance.
+  4. **Platform Proof:** One Auth (a Gateway capability), Adaptive Spine, Connectors, Memory, Orchestration, and Governance.
 
 ### 3. The Product Promise (Frozen)
 
@@ -62,9 +62,9 @@
 └────────────────────────────────────────▲─────────────────────────────────────────┘
                                          │ Access Controlled Via
 ┌────────────────────────────────────────┴─────────────────────────────────────────┐
-│  LAYER 1: ONEAUTH (Entry & Session Ingress)                                      │
-│  • Host-controlled authentication • Zero client credential copies                │
-│  • Resolves identity, tenant, workspace, roles, entitlements, and policies       │
+│  LAYER 1: GATEWAY (One Auth — Session Ingress)                                   │
+│  • Clerk IdP at auth.spineworkspace.com • Zero client credential copies          │
+│  • Gateway resolves identity, tenant, workspace, roles and entitlements          │
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -78,7 +78,7 @@ One unified schema where every role, department, and vertical is an additive pro
 
 | Domain            | Core Entities & Tables                                                  | Primary Ownership        |
 | :---------------- | :---------------------------------------------------------------------- | :----------------------- |
-| **Identity**      | `tenants`, `users`, `teams`, `roles`, `permissions`, `policies`         | Platform Admin / OneAuth |
+| **Identity**      | `tenants`, `users`, `teams`, `roles`, `permissions`, `policies`         | Platform Admin / Gateway (One Auth) |
 | **Entity**        | `customers`, `contacts`, `accounts`, `projects`, `products`, `vendors`  | All Roles (Scoped)       |
 | **Work**          | `tasks`, `work_items`, `queues`, `approvals`, `assignments`, `SLAs`     | All Roles (Scoped)       |
 | **Communication** | `email_threads`, `calendar_events`, `meetings`, `chat_threads`, `calls` | All Roles (Scoped)       |

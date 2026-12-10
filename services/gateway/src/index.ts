@@ -167,7 +167,8 @@ import { handleDataQualityGateway } from "./data-quality";
 import { handleIntelligenceConsoleGateway, handleWorkspaceTwinChat, handleWorkspaceTwinOperation } from "./intelligence-console";
 import { handleConfigurationLifecycleGateway } from "./configuration-lifecycle";
 import { handleMcpInventory, type McpDiscoveryBinding } from "./mcp-inventory";
-import { handleMcpRegistryManagement } from "./mcp-pool-management";
+import {
+  isActivePlatformOperator, handleMcpRegistryManagement } from "./mcp-pool-management";
 import { handleUnifiedRegistryGateway } from "./unified-registry-gateway";
 import { handleContinuityConsoleGateway } from "./continuity-console";
 import { handleOperatorReconciliationGateway } from "./operator-reconciliation";
@@ -2113,9 +2114,47 @@ const handler = {
       };
       for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
         if (path.startsWith(routePrefix)) {
-          const userId = request.headers.get("x-user-id") || `ip:${ip}`;
+          // AI computation fails CLOSED when its limiter is unavailable. An unbounded model call is a cost and abuse
+          // incident, and "the limiter is down" is not authorisation to proceed — it is the moment the protection
+          // matters most. Low-risk reads may degrade; inference may not.
+          if (!env.RATE_LIMITS) {
+            return new Response(
+              JSON.stringify({ error: "rate_limit_unavailable", retry_after: 30 }),
+              {
+                status: 503,
+                headers: {
+                  "Content-Type": "application/json",
+                  "Access-Control-Allow-Origin": corsOrigin,
+                  "Retry-After": "30",
+                },
+              }
+            );
+          }
+          // Quota identity must never come from a client-supplied header. `x-user-id` is only trustworthy after this
+          // Gateway has verified a principal and re-written the header itself; at this pre-authorization point any value
+          // in it is attacker-controlled, so one caller could exhaust another's quota — or dodge its own by rotating it.
+          // Pre-auth AI throttling keys on the observed peer instead, and per-principal quotas belong downstream where
+          // the verified subject exists.
+          const userId = `ip:${ip}`;
           const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
-          const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || "0", 10);
+          let aiRaw: string | null;
+          try {
+            aiRaw = await env.RATE_LIMITS.get(aiRateKey);
+          } catch {
+            // A limiter that throws must not silently permit inference.
+            return new Response(
+              JSON.stringify({ error: "rate_limit_unavailable", retry_after: 30 }),
+              {
+                status: 503,
+                headers: {
+                  "Content-Type": "application/json",
+                  "Access-Control-Allow-Origin": corsOrigin,
+                  "Retry-After": "30",
+                },
+              }
+            );
+          }
+          const aiCount = parseInt(aiRaw || "0", 10);
           if (aiCount >= maxPerMin) {
             return new Response(
               JSON.stringify({
@@ -2257,11 +2296,19 @@ const handler = {
     }
 
     if (url.pathname === "/metrics/signals") {
-      // Require authentication — this endpoint exposes operational data
-      const metricsAuth = request.headers.get("Authorization");
-      if (!metricsAuth?.startsWith("Bearer ")) {
+      // Operator-only operational telemetry.
+      //
+      // This used to test whether `Authorization` merely *starts with* "Bearer " — a header prefix, not authentication — and then
+      // served SIGNAL_CACHE contents, BFF approval counts and pipeline latency to any caller who sent the word. Presence is not
+      // identity, and a customer's own tenant administrator is not a Spine platform operator.
+      //
+      // Authority comes from the existing model rather than a new one: the verified principal and tenant from
+      // resolveRequestAuthority, plus an active, unexpired `platform_operators` grant read through the same predicate the MCP pool
+      // already relies on. `PLATFORM_OPERATOR_TENANT_ID` is scoping configuration and confers nothing by itself.
+      const metricsAuthority = await resolveRequestAuthority(request, env);
+      if (!metricsAuthority.ok) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
+          status: metricsAuthority.status === 403 ? 403 : 401,
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": corsOrigin,
@@ -2271,6 +2318,29 @@ const handler = {
         });
       }
 
+      // Fail closed when the grant store is unreachable: an operator check that cannot run is not a pass.
+      if (!env.DB) {
+        return new Response(JSON.stringify({ error: "operator_authority_unavailable" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      const operatorState = await isActivePlatformOperator(
+        env.DB,
+        metricsAuthority.tenantId ?? "",
+        metricsAuthority.userId
+      );
+      if (!operatorState.operator) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+            "Access-Control-Allow-Credentials": "true",
+            Vary: "Origin",
+          },
+        });
+      }
       if (!isSignalsEnabled(env)) {
         return new Response(
           JSON.stringify({

@@ -16,6 +16,15 @@ import Link from "@/components/marketing-link";
  * something the product has to be able to prove; the four proof obligations close the page rather than hide in a doc.
  */
 
+/**
+ * Closing CTAs. Data rather than inline JSX so the destinations are greppable and a broken link is a build-time diff
+ * instead of a runtime surprise.
+ */
+const CTAS = [
+  { label: "Start with one team", href: "/get-started", note: "One team, one decision. No migration." },
+  { label: "See the solutions", href: "/solutions", note: "How each function consumes the same Platform." },
+];
+
 const STEPS = [
   {
     name: "Extract",
@@ -238,7 +247,23 @@ export function ProductOverviewPage() {
         </div>
       </section>
 
+      <section className="px-5 py-14 sm:px-8">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap gap-4">
+          {CTAS.map((cta) => (
+            <Link
+              key={cta.href}
+              href={cta.href}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#006fe8] px-5 text-sm font-medium text-white"
+            >
+              {cta.label}
+              <ArrowRight size={15} />
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <SolutionLinks />
+
       <MarketingClose title="Replace nothing. Juggle nothing. Decide faster." />
       <ClaimNote />
     </ProductFrame>

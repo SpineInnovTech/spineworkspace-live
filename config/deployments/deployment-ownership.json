@@ -292,8 +292,8 @@
       "tier": "control-app",
       "path": "apps/platform",
       "config": "apps/platform/wrangler.jsonc",
-      "releaseTarget": false,
-      "note": "Frozen (ADR-2026-11-26-02): platform.spineworkspace.com is served by the Lovable Platform console (NirmalPrinceJ/archive-to-app-bridge-85) on the same Worker; this app must not be released until it is retired."
+      "releaseTarget": true,
+      "note": "Canonical Platform Console and an independent release target (ADR-2026-12-05-01, supersedes ADR-2026-11-26-02 \u00a74). Test releases are permitted; platform.spineworkspace.com production ownership stays with the transitional Lovable deployment until reconciliation and transfer are verified."
     },
     {
       "id": "docs",

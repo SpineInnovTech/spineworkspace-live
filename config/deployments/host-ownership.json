@@ -1,0 +1,678 @@
+{
+  "$comment": "Machine-checked hostname ownership. Every hostname declared in any apps/*/wrangler.jsonc must appear here with an owner and a note; scripts/validate/check-host-ownership.mjs fails otherwise. Generated from the wrangler configs on 2026-12-05, then edited by hand where the intended owner differs from the current one.",
+  "generatedFrom": "apps/*/wrangler.jsonc",
+  "hosts": [
+    {
+      "host": "account-success.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "activation.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/platform",
+      "intendedOwner": "apps/platform",
+      "note": "Platform Console function",
+      "state": "correct"
+    },
+    {
+      "host": "admin.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/admin",
+      "intendedOwner": "apps/admin",
+      "note": "Internal administration",
+      "state": "correct"
+    },
+    {
+      "host": "ai.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/agentic-home",
+      "intendedOwner": "apps/agentic-home",
+      "note": "AI Workbench / Twin",
+      "state": "correct"
+    },
+    {
+      "host": "app.spineworkspace.com",
+      "environment": "prod",
+      "owner": "external:human-workbench",
+      "intendedOwner": "external:human-workbench",
+      "note": "Human Workbench entry; held by apps/web pending transfer",
+      "state": "transfer-pending"
+    },
+    {
+      "host": "business-intelligence.spineworkspace.com",
+      "environment": "prod",
+      "owner": "external:bi-workbench",
+      "intendedOwner": "external:bi-workbench",
+      "note": "BI domain experience; held by apps/web pending transfer",
+      "state": "transfer-pending"
+    },
+    {
+      "host": "businessops.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "connector.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/platform",
+      "intendedOwner": "apps/platform",
+      "note": "Platform Console function",
+      "state": "correct"
+    },
+    {
+      "host": "content.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "docs.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/docs",
+      "intendedOwner": "apps/docs",
+      "note": "Documentation",
+      "state": "correct"
+    },
+    {
+      "host": "executive.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "fabric.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/spine-fabric",
+      "intendedOwner": "apps/spine-fabric",
+      "note": "Business context visualisation",
+      "state": "correct"
+    },
+    {
+      "host": "finance.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "founderops.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "humanresources.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "legal.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "marketing.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "marketplace.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/platform",
+      "intendedOwner": "apps/platform",
+      "note": "Platform Console function",
+      "state": "correct"
+    },
+    {
+      "host": "onboarding.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/platform",
+      "intendedOwner": "apps/platform",
+      "note": "Platform Console function",
+      "state": "correct"
+    },
+    {
+      "host": "operations.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "ops.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "personal.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "platform.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/platform",
+      "intendedOwner": "apps/platform",
+      "note": "Customer Platform Console",
+      "state": "correct"
+    },
+    {
+      "host": "product.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "productengineering.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "revops.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "sales.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "service.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Product website",
+      "state": "correct"
+    },
+    {
+      "host": "success.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "support.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "technical-account-success.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Domain solution door today; domain Workbench later",
+      "state": "correct"
+    },
+    {
+      "host": "www.spineworkspace.com",
+      "environment": "prod",
+      "owner": "apps/marketing",
+      "intendedOwner": "apps/marketing",
+      "note": "Product website",
+      "state": "correct"
+    },
+    {
+      "host": "account-success.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "account-success.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "activation.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "activation.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "app.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "app.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "business-intelligence.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "business-intelligence.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "businessops.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "businessops.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "connector.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "connector.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "content.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "content.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "executive.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "finance.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "finance.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "founderops.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "founderops.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "humanresources.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "humanresources.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "legal.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "legal.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "marketing-site.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "marketing.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "marketing.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "marketplace.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "marketplace.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "onboarding.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "onboarding.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "operations.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "ops.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "ops.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "personal.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "personal.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "platform.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "product.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "productengineering.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "productengineering.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "revops.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "sales.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "sales.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "service.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "service.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "success.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "support.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "support.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "technical-account-success.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "technical-account-success.test.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    },
+    {
+      "host": "www.spineworkspace.com",
+      "environment": "test",
+      "owner": "apps/web",
+      "intendedOwner": "apps/web",
+      "note": "test-lane address; not a product surface",
+      "state": "correct"
+    }
+  ]
+}

@@ -210,7 +210,8 @@ test("Tenants is standalone, maps the exact named environments, and precedes Gat
   assert.equal(releaseEnvironment("tenants", "prod"), "production");
   assert.equal(releaseEnvironment("tenants", "test"), "test");
   assert.deepEqual(explicitReleaseTargets("gateway,tenants"), ["tenants", "gateway"]);
-  assert.throws(() => explicitReleaseTargets("gateway,platform,tenants"), /frozen/);
+  // ADR-2026-12-05-01: the Console is a release target, so an explicit selection of it resolves instead of throwing.
+  assert.ok(explicitReleaseTargets("gateway,platform,tenants").includes("platform"));
   assert.deepEqual(explicitReleaseTargets("gateway"), ["gateway"]);
   assert.deepEqual(validateReleaseTargetConfigs({ tenants: fixtureConfig("spineworkspace-tenants") }, "prod"), ["tenants: missing explicit env.production"]);
 });
@@ -861,12 +862,15 @@ test("validation-only exits without a marker; a planned failure emits FAILED", a
 });
 
 
-test("apps/platform is frozen: the Lovable Platform console serves platform.spineworkspace.com (ADR-2026-11-26-02)", () => {
-  assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), []);
-  assert.throws(() => releaseTarget("platform"), /frozen/);
-  for (const value of ["platform", "platform,gateway,connector", "platform,marketing,web"])
-    assert.throws(() => explicitReleaseTargets(value), /frozen/);
-  assert.equal(SERVICES.includes("platform"), false);
+test("apps/platform is a release target: the canonical Console supersedes the Lovable implementation (ADR-2026-12-05-01)", () => {
+  // A changed Console path selects the Console, and the Console is a registered target.
+  assert.deepEqual(selectTargets(["apps/platform/app/(console)/integrate/page.tsx"]), ["platform"]);
+  assert.equal(SERVICES.includes("platform"), true);
+  assert.equal(releaseTarget("platform").type, "frontend");
+  // Explicit selection resolves instead of being refused.
+  assert.ok(explicitReleaseTargets("platform,marketing,web").includes("platform"));
+  // The freeze is gone, but production hostname ownership is not: the Web Worker still holds platform.spineworkspace.com
+  // until the ownership transfer is verified.
   const configs = readReleaseTargetConfigs(["web"], root);
   assert.equal(configs.web.env.prod.routes.some(route => route.pattern === "platform.spineworkspace.com"), false);
 });
