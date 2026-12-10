@@ -81,12 +81,24 @@ definitions:
           - pnpm install --frozen-lockfile
           - pnpm -r --filter './packages/*' build
           - bash scripts/validate/check-web-authority.sh
+    - step: &sync-github
+        name: Sync to GitHub (SpineInnovTech/spineworkspace-live)
+        # Full clone depth avoids "shallow update not allowed" on fast-forward pushes.
+        clone:
+          depth: full
+        script:
+          - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping GitHub sync"; exit 0; fi
+          - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/github-spineworkspace-live.sh
 
 pipelines:
   default:
     - parallel:
         - step: *required-gates
         - step: *web-authority
+        - step: *sync-github
+  tags:
+    "**":
+      - step: *sync-github
   pull-requests:
     "**":
       - parallel:
@@ -97,6 +109,15 @@ pipelines:
       - parallel:
           - step: *required-gates
           - step: *web-authority
+    # Manual full catch-up sync of all Bitbucket branches and tags to GitHub (fast-forward only).
+    sync-github-all:
+      - step:
+          name: Sync all branches and tags to GitHub
+          clone:
+            depth: full
+          script:
+            - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping GitHub sync"; exit 0; fi
+            - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/github-spineworkspace-live.sh --all
     # Manual mirror of the codebase to the downstream Lovable-connected repository. It is not on the default
     # branch path because it force-pushes a snapshot: a human starts it.
     mirror-downstream:
