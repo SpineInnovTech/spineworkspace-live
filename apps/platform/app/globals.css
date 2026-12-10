@@ -1,3 +1,9 @@
+/* Establish layer precedence before the Tailwind imports register layers. Without this, the design
+   system's ds-base layer lands after utilities and its `* { border-color }` overrides every colour
+   utility (tab underlines, selected states). ds-base sits after Tailwind's preflight, so the token
+   border colour still replaces preflight's currentColor default, and before utilities. */
+@layer theme, base, ds-base, components, utilities;
+
 @import "tailwindcss";
 @import "@spineworkspace/design-system/styles.css";
 @source "../../../packages/spine-fabric-ui/src";
