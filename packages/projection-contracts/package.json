@@ -5,8 +5,9 @@
   "type": "module",
   "exports": {
     ".": {
-      "import": "./index.ts",
-      "types": "./index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     }
   },
   "files": [
@@ -42,5 +43,6 @@
     "type": "git",
     "url": "git+https://bitbucket.org/iworg/spineworkspace-live.git",
     "directory": "packages/projection-contracts"
-  }
+  },
+  "main": "./dist/index.js"
 }

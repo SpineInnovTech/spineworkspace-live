@@ -209,7 +209,7 @@ export function ConsoleHeader({
             aria-label="Toggle Twin"
             aria-expanded={twinOpen}
             aria-controls="console-twin"
-            className={`flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium ${twinOpen ? "bg-[#EFF6FF] text-[#1D4ED8]" : onShell}`}
+            className={`flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium ${twinOpen ? "bg-white/15 text-white" : onShell}`}
           >
             <Bot className="size-4" aria-hidden="true" />
             <span className="hidden lg:inline">Twin</span>

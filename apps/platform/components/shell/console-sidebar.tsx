@@ -17,7 +17,7 @@ export const OPEN_PAGE_SEARCH_EVENT = "iw:open-page-search";
 const item = "flex h-7 w-full items-center gap-2 rounded px-2 text-[13px] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const idle = "text-slate-600 hover:bg-slate-100 hover:text-[#0B1B3A]";
-const selected = "bg-[#EFF6FF] font-medium text-link";
+const selected = "bg-primary/10 font-semibold text-link";
 /** UX Pilot flagship uses a filled brand row, not an inset bar. */
 const marker = "";
 

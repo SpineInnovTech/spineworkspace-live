@@ -371,13 +371,13 @@ export function SiteHeader({
                   className="text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
                   href={`${SITE_LINKS.app}/login`}
                 >
-                  Log in
+                  Sign in
                 </a>
                 <Link
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-4 py-2 text-[14px] font-semibold text-white shadow-[0_4px_14px_rgba(0,111,232,0.25)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
-                  href="/get-started"
+                  href="/contact?topic=pilot"
                 >
-                  Get started
+                  Book a pilot
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </>
@@ -503,14 +503,14 @@ export function SiteHeader({
                     href={`${SITE_LINKS.app}/login`}
                     onClick={closeMobile}
                   >
-                    Log in
+                    Sign in
                   </a>
                   <Link
                     className="flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-sm font-semibold text-white"
-                    href="/get-started"
+                    href="/contact?topic=pilot"
                     onClick={closeMobile}
                   >
-                    Get started
+                    Book a pilot
                   </Link>
                 </div>
               </div>

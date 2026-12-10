@@ -1,281 +1,456 @@
 {
-  "version": 2,
   "skills": {
     "banner-design": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
-      "sourceType": "github",
-      "skillPath": ".claude/skills/banner-design/SKILL.md",
       "computedHash": "4b22f6f48afc6fcd72e6f3ae106a4dca11b33b88221efded1f5c62d8f9afb50d",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".claude/skills/banner-design/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "brand": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
-      "sourceType": "github",
-      "skillPath": ".claude/skills/brand/SKILL.md",
       "computedHash": "d5619310b76bd204efd2f8b3832f72b5a2899712be0ab94d1b4b671271419c54",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".claude/skills/brand/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "building-components": {
-      "source": "vercel/components.build",
       "commit": "0861fbcfe4f78c50eaafc202f5fb7661d641ddff",
-      "sourceType": "github",
-      "skillPath": "skills/building-components/SKILL.md",
       "computedHash": "16fd7cdf98f3d4d85ccb987407d9963a054ea4f65c4ae45bd38fa6e567820f5e",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/building-components/SKILL.md",
+      "source": "vercel/components.build",
+      "sourceType": "github"
     },
     "codebase-design": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "ae9516079d0dcc67318c9fb15e48211b820277f4680978cbb00a55741b943f09",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
-      "computedHash": "ae9516079d0dcc67318c9fb15e48211b820277f4680978cbb00a55741b943f09"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "deploy-to-vercel": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/deploy-to-vercel/SKILL.md",
       "computedHash": "66b99dfa063b1c405155e9bffd99c04ca3e312e81b168d540b757bb194b7400a",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/deploy-to-vercel/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "design": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
-      "sourceType": "github",
-      "skillPath": ".claude/skills/design/SKILL.md",
       "computedHash": "da1c68168b9619307d517ab836215d8a6ef249b0da096078769629eeaebb3f7a",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".claude/skills/design/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "design-system": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
-      "sourceType": "github",
-      "skillPath": ".claude/skills/design-system/SKILL.md",
       "computedHash": "9efdc106c73d8d298b5a90d55c56995840a37f754fb9d498d14e6562bdaadc23",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".claude/skills/design-system/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "diagnosing-bugs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "dcdc23d479b392b7a59fd54c8a56a01b343f9a50259a95cff36766c07bf6907c",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "computedHash": "dcdc23d479b392b7a59fd54c8a56a01b343f9a50259a95cff36766c07bf6907c"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "eas-app-stores": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "1e7f6e78962fee16491dc004a32656021c972f7f3500222b0e26a115ee3e868c",
+      "skillPath": "plugins/expo/skills/eas-app-stores/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "eas-hosting": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "5066b216cdcd141a633ec1ceed5b2f2c29226686f5f80d510fa3f51c537d90ff",
+      "skillPath": "plugins/expo/skills/eas-hosting/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "eas-observe": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "8dc288db9e9f7c94a645d232886a89a7401a665fc577902242c521d733c8f504",
+      "skillPath": "plugins/expo/skills/eas-observe/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "eas-simulator": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "2ecbc12cdadc403a6ac30f96ef3eb4b94811bb87710d2615a98ec1f1e6752639",
+      "skillPath": "plugins/expo/skills/eas-simulator/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "eas-update": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "e4b54b70ac607f3750f5518bed83bffee3c0d5a1195753058b84c0f42c21473a",
+      "skillPath": "plugins/expo/skills/eas-update/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "eas-update-insights": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "5ac8bd82f12753309f75c231e743f89ecd9e6e2e6af1b552b7d9ce5d56edc205",
+      "skillPath": "plugins/expo/skills/eas-update-insights/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "eas-workflows": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "ecd2bfd95f4057414cf7bae1e2a1d81757b1906e49dd6386ff0a32ab9c2892f1",
+      "skillPath": "plugins/expo/skills/eas-workflows/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-animation": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "b16ce0b66ffeb70479baa0095e06495a352debe12894b81ab98dbd40d93d43cd",
+      "skillPath": "plugins/expo/skills/expo-animation/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-app-clip": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "d97a72838c74b1a02f91d48a13ea14b8db5f6f56d2fe31e5c5e060c49fca8e58",
+      "skillPath": "plugins/expo/skills/expo-app-clip/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-brownfield": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "8a1334116a1fd1c0bc0d3d67f1c26e4ea3d5caa795b534a8d5bb13cfa402b941",
+      "skillPath": "plugins/expo/skills/expo-brownfield/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-data-fetching": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "bda9f3549d963b6c518f1c34646b55cc1ec751ed69c128356b7ecb2f371d6c94",
+      "skillPath": "plugins/expo/skills/expo-data-fetching/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-design-system": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "254dcadd51eadecb0582b8b2ae5083cf958f55fad13bc5d97ebac1f511f770c5",
+      "skillPath": "plugins/expo/skills/expo-design-system/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-dev-client": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "e04d875eff8cbe80ff8179179eea3ed82865c9dbb9eb3172c831dcb4d94e632c",
+      "skillPath": "plugins/expo/skills/expo-dev-client/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-dom": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "5f1a8d6723e2cf30cb080cdfccf5e828f3d2791ec2948629ac52372cd51f1f95",
+      "skillPath": "plugins/expo/skills/expo-dom/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-examples": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "dfbc498b72eefb9a7baebbef4965b9cd8292f46c581b602d59012b88e92cf668",
+      "skillPath": "plugins/expo/skills/expo-examples/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-mascot": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "6b50ac147a6f8ee36cb6d866b819b1b4642c1db9381aa16e05c35f66c0deb4cc",
+      "skillPath": "plugins/expo-experiments/skills/expo-mascot/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-migrate-module": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "cec2c0c413afe390933019334707403f317a9999dcf4f7bd6618e7d19505f854",
+      "skillPath": "plugins/expo-experiments/skills/expo-migrate-module/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-module": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "5bb6039b1d5d6b6ba9639ad992fb18e3d837c46f287036e649ecfcf1088af916",
+      "skillPath": "plugins/expo/skills/expo-module/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-native-ui": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "6f2514b968534810bbabec5003d7ff9caa8553385e19fe6d6a7685ab5882e744",
+      "skillPath": "plugins/expo/skills/expo-native-ui/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-overview": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "ca477599d6cc60eae11b8e1e216a5231984e9d3a2327b97067308027ef7fe7f9",
+      "skillPath": "plugins/expo/skills/expo-overview/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-project-structure": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "04c927facb55e9983bb26451f4fa6acbde2b97650c6566942c223be4766a308d",
+      "skillPath": "plugins/expo/skills/expo-project-structure/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-router": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "ee023d92fdf52f8ddf50c267b72e453e592249110e9ad262ed186248bc296199",
+      "skillPath": "plugins/expo/skills/expo-router/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-ui": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "7314eef4d38959d0223f70ed05df364ef67b976dc181fa223cc482af338bc3d2",
+      "skillPath": "plugins/expo/skills/expo-ui/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-upgrade": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "c2300ce4ef5465c8ff657bc4ab6089a2fc153093bcd521535aed0f14ac376520",
+      "skillPath": "plugins/expo/skills/expo-upgrade/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-web-to-native": {
+      "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+      "computedHash": "65528c78dbfdd32470b4f7f68960fd3545e6589d381c04fab44876466dd7c9d8",
+      "skillPath": "plugins/expo/skills/expo-web-to-native/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
     },
     "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "internal-dev-workbench": {
-      "source": "vercel/workflow",
       "commit": "0fbcc2ffbe2554fd977c0f9952fa8c575c6b90e1",
-      "sourceType": "github",
-      "skillPath": "skills/internal-dev-workbench/SKILL.md",
       "computedHash": "8862073a7f84e7e7b90a44e99632f15cedff62d11ee87ffef383571c8cad5693",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/internal-dev-workbench/SKILL.md",
+      "source": "vercel/workflow",
+      "sourceType": "github"
     },
     "migrating-to-workflow-sdk": {
-      "source": "vercel/workflow",
       "commit": "0fbcc2ffbe2554fd977c0f9952fa8c575c6b90e1",
-      "sourceType": "github",
-      "skillPath": "skills/migrating-to-workflow-sdk/SKILL.md",
       "computedHash": "d58ab958894b61756a8e40af022623d854c5694ad5bc8c14ccafad2a73f0f49a",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/migrating-to-workflow-sdk/SKILL.md",
+      "source": "vercel/workflow",
+      "sourceType": "github"
     },
     "migrating-workflow-v4-to-v5": {
-      "source": "vercel/workflow",
       "commit": "0fbcc2ffbe2554fd977c0f9952fa8c575c6b90e1",
-      "sourceType": "github",
-      "skillPath": "skills/migrating-workflow-v4-to-v5/SKILL.md",
       "computedHash": "ef04fcb99c9fedd2fbccc5ff6664cbdbe797802d4879aa2f16b311717b7a0058",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/migrating-workflow-v4-to-v5/SKILL.md",
+      "source": "vercel/workflow",
+      "sourceType": "github"
     },
     "migrating-world-v4-to-v5": {
-      "source": "vercel/workflow",
       "commit": "0fbcc2ffbe2554fd977c0f9952fa8c575c6b90e1",
-      "sourceType": "github",
-      "skillPath": "skills/migrating-world-v4-to-v5/SKILL.md",
       "computedHash": "4683ecdf85e23f2edd1aaf25eb2a5e104b2b5276cbbbf820f5a88ef2ee936389",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/migrating-world-v4-to-v5/SKILL.md",
+      "source": "vercel/workflow",
+      "sourceType": "github"
     },
     "neon": {
-      "source": "neondatabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "150a8e3dcc8eed43744853f2caa3afb5f4ae6d9dd80df850854095415a29f1da",
       "skillPath": "skills/neon/SKILL.md",
-      "computedHash": "150a8e3dcc8eed43744853f2caa3afb5f4ae6d9dd80df850854095415a29f1da"
+      "source": "neondatabase/agent-skills",
+      "sourceType": "github"
     },
     "neon-auth": {
-      "source": "neondatabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "8ab034b6b60917b99184bb6f3319ffd8158602addba705c49c6426e3f688f4ca",
       "skillPath": "skills/neon-auth/SKILL.md",
-      "computedHash": "8ab034b6b60917b99184bb6f3319ffd8158602addba705c49c6426e3f688f4ca"
+      "source": "neondatabase/agent-skills",
+      "sourceType": "github"
     },
     "neon-postgres": {
-      "source": "neondatabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "54c7e1a0f3d1ff5404da1ecb8656a734d56cd0cafc14d5a586da0b04107bcefd",
       "skillPath": "skills/neon-postgres/SKILL.md",
-      "computedHash": "54c7e1a0f3d1ff5404da1ecb8656a734d56cd0cafc14d5a586da0b04107bcefd"
+      "source": "neondatabase/agent-skills",
+      "sourceType": "github"
     },
     "next-bundle-optimizer": {
-      "source": "vercel/next.js",
       "commit": "bd02023153773d7595973ae9073d6b67f72ca2c2",
-      "sourceType": "github",
-      "skillPath": "skills/next-bundle-optimizer/SKILL.md",
       "computedHash": "2a2d38e9ba5476f6eef7a86cc1531801b454fdcd5ee8b96745973e01b5d25397",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/next-bundle-optimizer/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-cache-components-adoption": {
-      "source": "vercel/next.js",
       "commit": "bd02023153773d7595973ae9073d6b67f72ca2c2",
-      "sourceType": "github",
-      "skillPath": "skills/next-cache-components-adoption/SKILL.md",
       "computedHash": "004440bc8cfbf30291fc9564e14ade7874c886189e2df3a4bcbb7c937ef58b07",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/next-cache-components-adoption/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-cache-components-optimizer": {
-      "source": "vercel/next.js",
       "commit": "bd02023153773d7595973ae9073d6b67f72ca2c2",
-      "sourceType": "github",
-      "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
       "computedHash": "97a5b125e85aff3ebe90626b887cf016f4de33c01b479a42758bd57fe233db4c",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-dev-loop": {
-      "source": "vercel/next.js",
       "commit": "bd02023153773d7595973ae9073d6b67f72ca2c2",
-      "sourceType": "github",
-      "skillPath": "skills/next-dev-loop/SKILL.md",
       "computedHash": "78ebafaabaa8fd170da34957943f5845436f66c04daf85a93fc759f38a50a4ca",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-partial-prefetching-adoption": {
-      "source": "vercel/next.js",
       "commit": "bd02023153773d7595973ae9073d6b67f72ca2c2",
-      "sourceType": "github",
-      "skillPath": "skills/next-partial-prefetching-adoption/SKILL.md",
       "computedHash": "846465406dbe131257bfeba359e9966973a63c19b732cc5551f630851a9435cc",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/next-partial-prefetching-adoption/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-partial-prefetching-optimizer": {
-      "source": "vercel/next.js",
       "commit": "bd02023153773d7595973ae9073d6b67f72ca2c2",
-      "sourceType": "github",
-      "skillPath": "skills/next-partial-prefetching-optimizer/SKILL.md",
       "computedHash": "c14905fe96b7cae2af2d359edbfa6f07cc1fae5ff94709ed58092834677dc24d",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/next-partial-prefetching-optimizer/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "slides": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
-      "sourceType": "github",
-      "skillPath": ".claude/skills/slides/SKILL.md",
       "computedHash": "059825b15a508a5f1533ab646f968ffcbcdbb8eadd76c2d122151bfbcf19d287",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".claude/skills/slides/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "ui-styling": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
-      "sourceType": "github",
-      "skillPath": ".claude/skills/ui-styling/SKILL.md",
       "computedHash": "a598d8ad69832a394d4040e4c94e4b9c7b8daf2b1fdca050929058f7b70bc816",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".claude/skills/ui-styling/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
-      "sourceType": "github",
-      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
       "computedHash": "fd5f6458b0693762013c678e08a407e359d0a32bd57a58fba089db984bce4c7b",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "vercel-cli-with-tokens": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/vercel-cli-with-tokens/SKILL.md",
       "computedHash": "39bc591c79aad0a92737bf8932ccb6a72921e60cdb60ab3cef23afd330416fa1",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/vercel-cli-with-tokens/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-composition-patterns": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/composition-patterns/SKILL.md",
       "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-optimize": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/vercel-optimize/SKILL.md",
       "computedHash": "f69b2d70e9928eb4ae0b0acdaabb2ba2f42ba694aa33df52b4ee41e8fb9ced60",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/vercel-optimize/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/react-best-practices/SKILL.md",
       "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-react-native-skills": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/react-native-skills/SKILL.md",
       "computedHash": "4c160f1f4e623b989cadb71f42a0813be574d172acf5e32a6411c87f3e28c05a",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/react-native-skills/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-react-view-transitions": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/react-view-transitions/SKILL.md",
       "computedHash": "d5bdffc1f132ae0d6d9260c260ae206d48cd83cb148e3e3b75fc1a3b94b249fa",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/react-view-transitions/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/web-design-guidelines/SKILL.md",
       "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "web-guidelines": {
-      "source": "vercel/workflow",
       "commit": "0fbcc2ffbe2554fd977c0f9952fa8c575c6b90e1",
-      "sourceType": "github",
-      "skillPath": ".agents/skills/web-guidelines/SKILL.md",
       "computedHash": "e36e9e2f1a66149053e372d3ab920b65fe2e4c30f108b686569536db27ff7768",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": ".agents/skills/web-guidelines/SKILL.md",
+      "source": "vercel/workflow",
+      "sourceType": "github"
     },
     "workflow": {
-      "source": "vercel/workflow",
       "commit": "0fbcc2ffbe2554fd977c0f9952fa8c575c6b90e1",
-      "sourceType": "github",
-      "skillPath": "skills/workflow/SKILL.md",
       "computedHash": "366f280f27ed290b43d08dd2cebdb8c88b21333e0275a87f4a9ea7fa084c981c",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/workflow/SKILL.md",
+      "source": "vercel/workflow",
+      "sourceType": "github"
     },
     "workflow-init": {
-      "source": "vercel/workflow",
       "commit": "0fbcc2ffbe2554fd977c0f9952fa8c575c6b90e1",
-      "sourceType": "github",
-      "skillPath": "skills/workflow-init/SKILL.md",
       "computedHash": "e21b7fe0aeab17c7ea1762b6fa51c855ee13b8c3990588ecea5c693271406b06",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/workflow-init/SKILL.md",
+      "source": "vercel/workflow",
+      "sourceType": "github"
     },
     "writing-guidelines": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
-      "skillPath": "skills/writing-guidelines/SKILL.md",
       "computedHash": "fe1390adbe2f7ba68d5fb85d3b14a1d55e71ce04cff5c175245c550d1c3a6f7e",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/writing-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

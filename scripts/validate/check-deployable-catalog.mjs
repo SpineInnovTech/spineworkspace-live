@@ -8,6 +8,7 @@
  */
 
 import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -158,8 +159,30 @@ if (isDirectExecution) {
   const appsDir = path.join(rootDir, "apps");
   const servicesDir = path.join(rootDir, "services");
 
-  const apps = existsSync(appsDir) ? readdirSync(appsDir) : [];
-  const services = existsSync(servicesDir) ? readdirSync(servicesDir) : [];
+  /**
+   * Enumerate what the *repository* contains, not what this working copy happens to hold.
+   *
+   * `readdirSync` used to decide the truth. A gitignored leftover directory — the residue of checking out a branch that
+   * still carried `apps/one-auth`, which `git status` does not even list — then demanded a catalogue entry, so the gate
+   * failed on local debris that CI could never see. Tracked paths are the only honest input.
+   */
+  const trackedDirs = (prefix) => {
+    try {
+      const out = execFileSync("git", ["ls-files", prefix], { cwd: rootDir, encoding: "utf-8" });
+      const dirs = new Set();
+      for (const line of out.split("\n")) {
+        const [first, second] = line.split("/");
+        if (first === prefix.replace("/", "") && second) dirs.add(second);
+      }
+      return [...dirs];
+    } catch {
+      return null;
+    }
+  };
+
+  const apps = trackedDirs("apps/") ?? (existsSync(appsDir) ? readdirSync(appsDir) : []);
+  const services =
+    trackedDirs("services/") ?? (existsSync(servicesDir) ? readdirSync(servicesDir) : []);
 
   let registeredTargets = [];
   const topoPath = path.join(rootDir, "config/deployments/product-release-topology.json");

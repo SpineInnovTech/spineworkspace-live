@@ -61,11 +61,15 @@ Every Spine store enforces tenant isolation:
 
 | Mechanism | Description |
 |-----------|-------------|
-| **One Auth** | Single sign-on across all surfaces |
+| **Gateway (One Auth)** | Single sign-on across all surfaces; Clerk is the human identity provider at `auth.spineworkspace.com` |
 | **MFA** | Multi-factor authentication |
 | **SSO** | SAML/OIDC integration |
 | **API Keys** | Service-to-service authentication |
 | **JWT** | Token-based session management |
+
+The Gateway owns authentication and authorization. Clerk is the human identity provider behind
+`auth.spineworkspace.com`; One Auth is the Gateway capability that issues and validates the
+session, not a standalone application.
 
 ---
 

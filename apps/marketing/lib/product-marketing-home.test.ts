@@ -74,13 +74,12 @@ describe("SpineWorkspace product marketing homepage", () => {
 
   it("publishes the requested primary navigation", () => {
     expect(SITE_NAV.map(({ label }) => label)).toEqual([
-      "Platform",
-      "Workspace",
-      "Solutions",
-      "Marketplace",
-      "Developers",
-      "Resources",
+      "Spine Workspace",
+      "Spine Platform",
+      "Twin",
+      "Security",
       "Pricing",
+      "About",
     ]);
   });
 });

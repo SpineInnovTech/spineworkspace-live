@@ -369,6 +369,97 @@ describe("Admin Service", () => {
 
       expect(res.status).toBe(201);
     });
+
+    it("bounds public contact payloads before persistence", async () => {
+      const res = await app.request(
+        "/v1/public/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "Jane Doe",
+            email: "jane@example.com",
+            message: "x".repeat(70_000),
+          }),
+        },
+        env(),
+      );
+
+      expect(res.status).toBe(413);
+      expect(await res.json()).toEqual({ error: "request_too_large" });
+      expect(mockSql).not.toHaveBeenCalled();
+    });
+
+    it("requires JSON on the public contact route", async () => {
+      const res = await app.request(
+        "/v1/public/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: "not-json",
+        },
+        env(),
+      );
+
+      expect(res.status).toBe(415);
+      expect(await res.json()).toEqual({ error: "json_required" });
+      expect(mockSql).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [{ name: "x".repeat(201), email: "jane@example.com", message: "Hello" }],
+      [{ name: "Jane", email: "jane@example.com", message: "x".repeat(10_001) }],
+      [{ name: "Jane", email: "jane@example.com", message: "Hello", company_website: "filled" }],
+      [{ name: "Jane", email: "jane@example.com", message: "Hello", company: "x".repeat(501) }],
+    ])("rejects invalid or overlong contact fields before persistence", async (payload) => {
+      const res = await app.request(
+        "/v1/public/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+        env(),
+      );
+
+      expect(res.status).toBe(400);
+      expect(mockSql).not.toHaveBeenCalled();
+    });
+
+    it("stores only bounded scalar metadata while preserving the 201 receipt contract", async () => {
+      mockSql.mockResolvedValueOnce([]);
+
+      const res = await app.request(
+        "/v1/public/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "Jane Doe",
+            email: "jane@example.com",
+            message: "Need a demo",
+            metadata: {
+              source: "contact-form",
+              score: 3,
+              verified: true,
+              nested: { ignored: true },
+              oversized: "x".repeat(501),
+            },
+          }),
+        },
+        env(),
+      );
+
+      expect(res.status).toBe(201);
+      expect(mockSql).toHaveBeenCalled();
+      const parameters = mockSql.mock.calls[0]?.[1] as unknown[];
+      const storedMetadata = JSON.parse(String(parameters[18]));
+      expect(storedMetadata).toEqual({
+        source: "contact-form",
+        score: 3,
+        verified: true,
+      });
+    });
   });
 
   describe("Support intake", () => {

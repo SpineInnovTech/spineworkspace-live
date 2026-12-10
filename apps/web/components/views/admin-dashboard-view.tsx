@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { resolveSharedConnectionsHref } from "@/lib/platform/shared-connections";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ const SECTIONS = [
 ];
 
 export function AdminDashboardView({ identity }: AdminDashboardViewProps) {
+  const connections = resolveSharedConnectionsHref();
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="space-y-2">
@@ -73,7 +75,11 @@ export function AdminDashboardView({ identity }: AdminDashboardViewProps) {
             <Card>
               <CardHeader><CardTitle>{section.title}</CardTitle><CardDescription>{section.message}</CardDescription></CardHeader>
               <CardContent className="flex flex-wrap items-center gap-3">
-                <Link href={section.href} className="text-sm text-primary underline">Open {section.label}</Link>
+                {section.value === "integrations" && connections.external ? (
+                  <a href={connections.href} target="_blank" rel="noreferrer" className="text-sm text-primary underline">Open {section.label}</a>
+                ) : (
+                  <Link href={section.value === "integrations" ? connections.href : section.href} className="text-sm text-primary underline">Open {section.label}</Link>
+                )}
                 <Button variant="outline" disabled>Data controls unavailable</Button>
               </CardContent>
             </Card>

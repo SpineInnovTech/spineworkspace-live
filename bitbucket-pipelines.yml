@@ -49,10 +49,16 @@ definitions:
           - bash scripts/validate/check-runtime-boundaries.sh
           - pnpm --filter @spineworkspace/signals typecheck
           - pnpm --filter @spineworkspace/signals test
+          # The documentation integrity gate. It was red until 7793da3cd (58 of 148 nav entries pointed at nothing); it is now the
+          # only check that stops a page from being linked but unpublishable, which filesystem-existence alone cannot catch.
+          - pnpm --filter @spineworkspace/docs test
           - pnpm run test:governed-chain
           - node scripts/validate/check-deployment-policy.mjs
           - node scripts/validate/check-deployment-ownership.mjs
           - node scripts/validate/check-cloudflare-build-bindings.mjs
+          # Every hostname a Worker declares must have exactly one owner with a stated reason. `business-intelligence`
+          # lived in `apps/web/wrangler.jsonc` with no registry entry until this check existed.
+          - node scripts/validate/check-host-ownership.mjs
           - node scripts/validate/check-external-coverage.mjs --check
           - pnpm run check:applications
           - pnpm run check:platform-acceptance
@@ -97,6 +103,30 @@ pipelines:
       - parallel:
           - step: *required-gates
           - step: *web-authority
+    # Deployment environments. Nothing runs these automatically: they exist so Bitbucket creates the `test` and
+    # `production` environments, which is the only place environment-scoped variables can live. With no `deployment:`
+    # key on any step, Bitbucket never creates an environment, so no deployment environment could be set up and
+    # `scripts/release/setup-bitbucket-deployments.mjs` had no target.
+    # Start by hand: Pipelines -> Run pipeline -> Custom -> deploy-test / deploy-production.
+    deploy-test:
+      - step:
+          name: Deploy test services
+          deployment: test
+          script:
+            - corepack enable && corepack prepare pnpm@10.4.1 --activate
+            - pnpm install --frozen-lockfile
+            - bash scripts/release/deploy-platform.sh --environment test --service core
+    deploy-production:
+      # Manual, and deploy-platform.sh still refuses without CONFIRM_PRODUCTION, which belongs in the production
+      # environment's variables -- never in this file.
+      - step:
+          name: Deploy production services
+          deployment: production
+          trigger: manual
+          script:
+            - corepack enable && corepack prepare pnpm@10.4.1 --activate
+            - pnpm install --frozen-lockfile
+            - bash scripts/release/deploy-platform.sh --environment prod --service core
     # Manual mirror of the codebase to the downstream Lovable-connected repository. It is not on the default
     # branch path because it force-pushes a snapshot: a human starts it.
     mirror-downstream:
@@ -105,3 +135,10 @@ pipelines:
           script:
             - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping mirror"; exit 0; fi
             - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/spine-intelligence-platform.sh
+    # Manual fast-forward of the branch that started the pipeline. It does not publish Workers.
+    mirror-spineworkspace-live-1:
+      - step:
+          name: Mirror branch to NirmalPrinceJ/spineworkspace-live-1
+          script:
+            - if [ -z "${MIRROR_GH_TOKEN:-}" ]; then echo "MIRROR_GH_TOKEN is not set; skipping mirror"; exit 0; fi
+            - GH_TOKEN="$MIRROR_GH_TOKEN" bash scripts/mirror/spineworkspace-live-1.sh

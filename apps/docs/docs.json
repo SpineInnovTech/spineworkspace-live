@@ -16,11 +16,15 @@
     "tabs": [
       {
         "tab": "Home",
-        "pages": ["index"]
+        "pages": [
+          "index"
+        ]
       },
       {
         "tab": "Get Started",
-        "pages": ["quickstart"]
+        "pages": [
+          "quickstart"
+        ]
       },
       {
         "tab": "The Problem",
@@ -169,63 +173,30 @@
         "tab": "SpineWorkspace",
         "groups": [
           {
-            "group": "00 · Founder Canon",
-            "collapsed": false,
-            "pages": [
-              "canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON-6.1",
-              "canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON",
-              "canonical/01-SPINEWORKSPACE-OPERATING-MODEL",
-              "canonical/01-PRODUCT-AND-EXPERIENCE",
-              "canonical/02-BUSINESS-CONTEXT-SPINE-6.1",
-              "canonical/02-BUSINESS-CONTEXT-SPINE",
-              "canonical/03-SPINEWORKSPACE-UPDATED-FULL-FORM",
-              "canonical/04-CANONICAL-END-TO-END-SPECIFICATION",
-              "canonical/05-SPINE-SCHEMA-BUSINESS-CONTEXT-STANDARD",
-              "canonical/03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY",
-              "canonical/04-AI-WORKBENCH-TWIN-AGENTS-AND-AI-MEMORY",
-              "canonical/05-WORK-CONTINUITY-AND-HANDOFF",
-              "canonical/06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1",
-              "canonical/06-IDENTITY-CONFIG-INTEGRATION-DISCOVERY-ACTIVATION",
-              "canonical/07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES",
-              "canonical/08-PROJECTION-UI-AND-CONTEXT-COMPOSITION",
-              "canonical/09-CAPABILITY-FABRIC-AND-ADK",
-              "canonical/10-GOVERNANCE-AUTHORITY-AND-APPROVAL",
-              "canonical/11-HERMES-EXECUTION-AND-PROVIDERS",
-              "canonical/12-SYNC-VERIFICATION-RECONCILIATION",
-              "canonical/13-MEMORY-KNOWLEDGE-EVIDENCE-AND-PRIVACY",
-              "canonical/14-MCP-CONTINUITY-BRIDGE-MARKETPLACE-SDK",
-              "canonical/15-SECURITY-TENANCY-AUDIT-OBSERVABILITY",
-              "canonical/16-ONBOARDING-CUSTOMER-ZERO-AND-GO-LIVE",
-              "canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER",
-              "canonical/18-CANONICAL-GLOSSARY",
-              "canonical/FOUNDER-ARCHITECTURE-FLOW-2026-09-04",
-              "canonical/FOUNDER-FINAL-ARCHITECTURE-2026-09-04",
-              "canonical/FOUNDER-FINAL-GOAL-2026-09-04"
-            ]
-          },
-          {
             "group": "PART I — Top Product View",
             "collapsed": false,
             "pages": [
-              "spineworkspace/top-view",
-              "spineworkspace/business-context",
-              "spineworkspace/workspace-experience",
-              "spineworkspace/human-ai-experience"
+              "architecture/01_BUSINESS_CONTEXT",
+              "architecture/06_HUMAN_WORKBENCH",
+              "architecture/07_TWIN_WORKBENCH"
             ]
           },
           {
             "group": "PART II — Work Model",
             "collapsed": false,
-            "pages": ["work/work-view", "work/pipeline-view"]
+            "pages": [
+              "architecture/04_WORK_GRAPH",
+              "architecture/16_LOOP_STATE"
+            ]
           },
           {
             "group": "PART III — AI & Agent Execution",
             "collapsed": false,
             "pages": [
-              "ai/ai-workbench-execution",
-              "ai/twin-execution",
-              "ai/spine-agent-execution",
-              "ai/agent-collaboration"
+              "architecture/13_EXECUTION",
+              "architecture/AGENT_FABRIC",
+              "architecture/12_AGENTS",
+              "architecture/11_COMMUNICATION_BRIDGE"
             ]
           },
           {
@@ -251,45 +222,31 @@
             "group": "PART VI — Spine, Data & Continuity",
             "collapsed": true,
             "pages": [
-              "spine/spine-architecture",
-              "spine/ingestion-normalization-pipeline",
-              "spine/projection-context-assembly",
-              "spine/memory-continuity"
+              "architecture/02_SPINE_FABRIC",
+              "architecture/14_SOURCE_SYSTEMS",
+              "architecture/05_PROJECTIONS",
+              "architecture/03_ORGANIZATIONAL_MEMORY"
             ]
           },
           {
             "group": "PART VII — Closure",
             "collapsed": true,
-            "pages": ["closure/execution-closure", "closure/verification-reconciliation"]
+            "pages": [
+              "architecture/15_RECONCILIATION"
+            ]
           },
           {
             "group": "PART VIII — Implementation",
             "collapsed": true,
             "pages": [
-              "implementation/reference-architecture",
-              "implementation/codebase-alignment",
-              "implementation/runtime-wiring",
-              "implementation/contracts",
-              "implementation/adrs"
+              "architecture/PROJECTION_CONTRACT"
             ]
           },
           {
             "group": "PART IX — Operating / Governance",
             "collapsed": true,
             "pages": [
-              "implementation/security-governance",
-              "implementation/observability-operations",
-              "implementation/testing-verification"
-            ]
-          },
-          {
-            "group": "PART X — Canonical Map",
-            "collapsed": true,
-            "pages": [
-              "reference/terminology",
-              "reference/founder-decision-register",
-              "reference/canonical-change-log",
-              "reference/archive"
+              "architecture/10_GOVERNANCE"
             ]
           },
           {
@@ -355,7 +312,11 @@
           {
             "group": "Company",
             "collapsed": true,
-            "pages": ["company/about-spineworkspace", "company/contact", "company/careers"]
+            "pages": [
+              "company/about-spineworkspace",
+              "company/contact",
+              "company/careers"
+            ]
           }
         ]
       }
@@ -384,6 +345,15 @@
     }
   },
   "contextual": {
-    "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"]
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
   }
 }

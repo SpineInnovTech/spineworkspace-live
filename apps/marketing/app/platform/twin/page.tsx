@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { TwinPage } from "@/components/pages/twin-page";
+import { LaunchTwin } from "@/components/launch/launch-site";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 const hero = ROUTE_HERO["/platform/twin"];
@@ -17,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <TwinPage />;
+  return <LaunchTwin />;
 }

@@ -1,5 +1,89 @@
 # Changelog
 
+## 2026-12-10 — Historical sync of GitHub, Bitbucket and Replit
+
+GitHub `main` now carries the work that had reached Bitbucket or a Replit workspace but not GitHub: Bitbucket `main` (9 commits, same SHAs), the Bitbucket-only contact-ingress hardening, 35 Hermes commits from Bitbucket `fix/app-acceptance-gates`, the Bitbucket-only My Connections commit, and the uncommitted W2 One Auth browser entry from the SpineWorkspace Monorepo Repl. Two superseded commits are recorded in history without changing content.
+
+- **Proven locally:** gateway suite and typecheck, admin and touched web tests (see evidence).
+- **Unproven:** Bitbucket Pipelines on the merged branch, live Clerk sign-in, and Repl (2) commit `2640b6b` (not captured yet).
+- **Path:** SPINE-OPS → SPINE-AUTH
+- Evidence: `docs/evidence/2026-12-10/historical-sync-github-bitbucket-replit.md`
+
+## 2026-12-09 — My Connections uses the shared connections target
+
+Workbench links named My Connections, Integration Manager, and Review existing connections no longer open the marketplace `view=mine` filter. When a control-plane origin is configured they open `/integrate?view=connections` (external). Otherwise they stay on `/platform/integration-manager`. Onboarding handoff `target=connections` maps to that same control-plane path.
+
+- **Proven locally:** resolver cases for missing origin, configured origin, and a rejected non-http origin.
+- **Unproven:** authenticated Gateway readback of live connections, and the Platform console route itself (that app is not in this checkout).
+- **Path:** SPINE-UI → SPINE-ECO
+- Evidence: `docs/evidence/2026-12-09/shared-connections-bitbucket.md`
+
+## 2026-12-10: Dismiss Replit AI Integrations
+
+- `replit.md` and the preview skill now say to dismiss a confirmation for OpenAI, Anthropic, Google, Grok, or OpenRouter marked "Replit managed", and not to supply a provider API key afterwards.
+- Proof: docs-only change. No provider was connected and no key was stored.
+- Boundary: the confirmation itself appears in the Replit Project Editor. This session cannot click Dismiss there. No deploy.
+- Trace: SPINE-TWIN.
+
+## 2026-12-10: Replit preview does not hold model credentials
+
+- `replit.md` tells Replit Agent to refuse Replit-managed model credentials. Model choice, routing, metering, and execution stay in the Spine AI Model Control Plane.
+- Proof: docs-only change. No model call was made and no key was stored.
+- Boundary: this does not change the Platform model router. No deploy.
+- Trace: SPINE-TWIN.
+
+## 2026-12-10: Replit integrations stay on Spine authority
+
+- `replit.md` tells Replit Agent to connect Bitbucket source control for `iworg/spineworkspace-live`, and not to add Replit Auth or Replit Database.
+- Proof: docs-only change. No connector was signed in and no secret was stored.
+- Boundary: the Bitbucket connector is connected in the Replit Project Editor by a person. This session cannot complete that sign-in. No deploy.
+- Trace: SPINE-AUTH.
+
+## 2026-12-10: Replit external access tokens stay out of the repo
+
+- `replit.md` and the preview skill now say an external access token is minted in Publishing, stored as a secured variable, and sent as `Authorization: Bearer`. It is not committed and it is not a browser session.
+- Proof: docs-only change; no token was created or stored.
+- Boundary: no private deployment exists to call, and this session cannot open the Project's Publishing settings. No deploy.
+- Trace: SPINE-SEC.
+
+## 2026-12-10: Replit project instructions
+
+- Added `replit.md` so Replit Agent knows this checkout is a development preview of Spine Platform and Spine Marketing, and added the `spine-replit-preview` skill for changes to that preview.
+- Proof: `replit.md` is at the repository root; the skill has `name` and `description` frontmatter. No server was started and nothing was published.
+- Boundary: workspace-level Replit custom instructions stay in Replit Settings. This account's Replit connection still has no editable apps. No deploy.
+- Trace: SPINE-OPS.
+
+## 2026-12-10: Bitbucket mirror to spineworkspace-live-1
+
+- Custom Bitbucket pipeline `mirror-spineworkspace-live-1` fast-forwards the branch that started it to `NirmalPrinceJ/spineworkspace-live-1`. The token stays in the secured variable `MIRROR_GH_TOKEN`.
+- Proof: `bash -n scripts/mirror/spineworkspace-live-1.sh` clean; `node --test scripts/bitbucket/required-gates.test.mjs` passed.
+- Boundary: the pipeline does not run on every push, does not force-push, and does not publish Workers. A missing token skips the mirror.
+- Trace: SPINE-OPS.
+
+## 2026-12-10: Expo agent skills
+
+- Installed the 25 skills from `expo/skills` into `.agents/skills` for Cursor, including EAS workflows, hosting, updates, and the Expo app guides.
+- Proof: `npx skills add expo/skills -y --agent cursor` reported "Installed 25 skills".
+- Boundary: these are agent instructions. They do not add an Expo app or run an EAS workflow. Snyk marked `eas-simulator` high and `expo-upgrade` critical; Gen and Socket reported safe. No deploy.
+- Trace: SPINE-DOC.
+
+## 2026-12-10: Marketing dev workflow
+
+- The Cloud Agent environment starts Spine Marketing on port 5001, beside the workbench (3000), platform (3002), and mock gateway (8786).
+- Proof: `bash -n .cursor/cloud-agent-marketing-dev.sh` clean; environment JSON lists the marketing terminal and port 5001; `next dev` reported Ready; `GET /` and `GET /pricing` returned 200.
+- Boundary: this does not refresh the saved environment snapshot and does not attach Bitbucket to that environment. No deploy.
+- Trace: SPINE-OPS.
+
+## 2026-12-09: Launch marketing pages (held security, unpublished prices)
+
+- Public marketing now serves the 6 Dec 2026 launch copy on the homepage, Spine Workspace, Spine Platform, Account Success, Technical Account Success, Twin, Spine for Claude and ChatGPT, Pricing, and About.
+- The security page stays unpublished: it does not describe sign-in, identity, credential handling, approval records, or access rules as done, and it does not offer a security pack.
+- Pricing shows the commercial model with "Talk to us". No bracketed fees.
+- Header actions on the apex site are Sign in and Book a pilot. Footer copyright names Spine InnovTech Private Limited, Bengaluru.
+- Proof: python route-and-copy assertion — 73 product routes (71 explicit + 2 reused), ten launch routes wired, no bracket prices, no SOC 2, no pipeline stage list on the platform page.
+- Boundary: claims C1–C23 are unverified. C10 still blocks traffic to spineworkspace.com. Vitest was not run (no installed dependencies). No deploy.
+- Trace: SPINE-UI. See [launch copy evidence](evidence/2026-12-09/launch-marketing-copy.md).
+
 ## 2026-12-08: Console evidence recovery and frontend readiness checks
 
 - Living Context and Continuity now give users distinct recovery actions for expired sessions,

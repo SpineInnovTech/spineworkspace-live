@@ -138,7 +138,7 @@ it("keeps shared profile editing with owners while members can reach connections
   ).toBe("/auth/platform?target=marketplace");
   expect(
     screen.getByRole("link", { name: "Review existing connections" }).getAttribute("href")
-  ).toBe("/auth/platform?target=integrations");
+  ).toBe("/auth/platform?target=connections");
   expect(screen.getByRole("link", { name: /Explore the workbench/ }).getAttribute("href")).toBe(
     props.nextPath
   );

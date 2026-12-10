@@ -37,6 +37,16 @@ test("the Bitbucket pipeline runs the required gates and does not publish", () =
   for (const body of [script, webScript]) assert.doesNotMatch(body, /wrangler|deploy:cf|versions upload|git push/);
 });
 
+test("the GitHub mirror for spineworkspace-live-1 is a separate manual step", () => {
+  const mirror = config.pipelines.custom["mirror-spineworkspace-live-1"];
+  assert.equal(mirror.length, 1);
+  assert.equal(mirror[0].step.name, "Mirror branch to NirmalPrinceJ/spineworkspace-live-1");
+  const body = mirror[0].step.script.join("\n");
+  assert.match(body, /scripts\/mirror\/spineworkspace-live-1\.sh/);
+  assert.match(body, /MIRROR_GH_TOKEN/);
+  assert.doesNotMatch(body, /--force|wrangler|deploy:cf/);
+});
+
 test("the storage proofs run against the step's own disposable PostgreSQL service", () => {
   assert.deepEqual(gatesStep.services, ["postgres"]);
   assert.equal(config.definitions.services.postgres.variables.POSTGRES_HOST_AUTH_METHOD, "trust");

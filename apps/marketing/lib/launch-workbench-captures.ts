@@ -24,11 +24,13 @@ function image(name: string, mobile = false): DemoCapture["desktop"] {
 
 /** Current application screens, explicitly separate from live customer evidence. */
 export const LAUNCH_WORKBENCH_CAPTURES: readonly DemoCapture[] = [
-  {
-    ...ACCOUNT_SUCCESS_CAPTURE,
+  // `Object.assign` rather than a spread: with a spread, esbuild inlines the base object and sees `title`/`caption` twice, which
+  // surfaces as a duplicate-object-key warning and blocks the release gate (Wrangler refuses to publish a bundle that warns).
+  Object.assign({}, ACCOUNT_SUCCESS_CAPTURE, {
     title: "Account health",
-    caption: "Review account health, renewals and follow-ups. This populated dashboard uses illustrative records; a new workspace starts with setup and empty data states.",
-  },
+    caption:
+      "Review account health, renewals and follow-ups. This populated dashboard uses illustrative records; a new workspace starts with setup and empty data states.",
+  }),
   {
     id: "account-success-workspace-setup",
     domainId: "account-success",

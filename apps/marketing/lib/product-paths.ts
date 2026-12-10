@@ -22,7 +22,6 @@ export const DOCS_SITE = SITE_LINKS.documentation;
 
 /** Approved entry paths that currently reuse older bodies and their canonical metadata. */
 export const REUSED_PUBLIC_PAGES = {
-  "/workspace": "/product",
   "/platform/spine-fabric": "/platform/fabric",
   "/platform/integration": "/connections",
 } as const;
@@ -44,6 +43,19 @@ export const PRODUCT_ROUTES = [
   "/marketplace",
   "/developers",
   "/developers/mcp",
+  "/workspace",
+  "/workspace/account-success",
+  "/workspace/technical-account-success",
+  "/claude-and-chatgpt",
+  "/about",
+  "/business-models",
+  "/industries",
+  "/accelerators",
+  "/domains",
+  "/enter",
+  "/legal/terms",
+  "/legal/privacy",
+  "/legal/cookies",
   "/solutions",
   ...SOLUTION_TOPIC_SLUGS.map((slug) => `/solutions/${slug}` as const),
   "/solutions/account-success",
@@ -129,6 +141,12 @@ const RETIRED_EXACT: Record<string, string> = {
   "/story": "/why",
   // Retired solution slugs → closest canonical destination or overview.
   "/solutions/business-operations": "/solutions/operations",
+  "/solutions/executive-strategy": "/domains/executive",
+  "/solutions/revenue-operations": "/solutions/revops",
+  "/solutions/product-adoption": "/domains/product",
+  "/solutions/people-talent": "/solutions/humanresources",
+  "/solutions/legal-compliance": "/solutions/legal",
+  "/solutions/platform-administration": "/platform",
   "/solutions/revenue": "/solutions/sales",
   "/solutions/founders": "/solutions/founderops",
   "/solutions/teams": "/solutions",
@@ -166,7 +184,6 @@ export function companyRedirectFor(pathname: string): string | null {
   if (
     path === "/company" ||
     path.startsWith("/company/") ||
-    path === "/about" ||
     path.startsWith("/about/") ||
     path === "/profile" ||
     path.startsWith("/profile/") ||

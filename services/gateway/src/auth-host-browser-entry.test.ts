@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import gateway from "./index";
-import { resolveAuthHostBrowserRedirect } from "./auth-host-browser-entry";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -11,6 +10,7 @@ const deployment = (test = false) => {
     ENVIRONMENT: test ? "test" : "prod",
     OAUTH_ISSUER: `https://auth.${suffix}`,
     OAUTH_RESOURCE: `https://mcp.${suffix}`,
+    CLERK_ISSUER: "https://clerk.spineworkspace.com",
     MCP_EXTERNAL_OAUTH_ENABLED: "true",
     MCP_OAUTH_REQUIRED: "true",
     GATEWAY_CONNECTOR_AUTH_SECRET: "routing-test-only",
@@ -21,53 +21,51 @@ const deployment = (test = false) => {
   } as any;
 };
 
-const redirect = (href: string, method = "GET") => resolveAuthHostBrowserRedirect(new URL(href), method);
+const securityHeaders = {
+  "Cache-Control": "private, no-store",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+};
 
-describe("auth host browser entry", () => {
-  it.each([
-    ["https://auth.spineworkspace.com/", "https://app.spineworkspace.com/login"],
-    ["https://auth.spineworkspace.com/login", "https://app.spineworkspace.com/login"],
-    ["https://auth.spineworkspace.com/login/", "https://app.spineworkspace.com/login"],
-    ["https://auth.spineworkspace.com/sign-in", "https://app.spineworkspace.com/login"],
-    ["https://auth.spineworkspace.com/signup", "https://app.spineworkspace.com/signup"],
-    ["https://auth.test.spineworkspace.com/login", "https://app.test.spineworkspace.com/login"],
-  ])("sends %s to the Workbench entry %s", (from, to) => {
-    expect(redirect(from)).toBe(to);
-  });
-
-  it("keeps a same-origin relative next path", () => {
-    expect(redirect("https://auth.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work"))
-      .toBe("https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
-  });
-
-  it.each(["https://evil.example/x", "//evil.example/x", "/\\evil.example", "javascript:alert(1)"])(
-    "drops an unsafe next value %s",
-    (next) => {
-      expect(redirect(`https://auth.spineworkspace.com/login?next=${encodeURIComponent(next)}`))
-        .toBe("https://app.spineworkspace.com/login");
-    },
-  );
-
-  it.each([
-    "https://auth.spineworkspace.com/oauth/authorize",
-    "https://auth.spineworkspace.com/admin",
-    "https://auth.evil.example/login",
-    "https://auth.spineworkspace.com.evil.example/login",
-  ])("does not redirect %s", (href) => {
-    expect(redirect(href)).toBeNull();
-  });
-
-  it("ignores non-navigation methods", () => {
-    expect(redirect("https://auth.spineworkspace.com/login", "POST")).toBeNull();
-  });
-});
-
-describe("gateway auth host routing", () => {
-  it.each([false, true])("redirects browser sign-in on the auth host (TEST=%s)", async (test) => {
+describe("Gateway One Auth browser entry", () => {
+  it.each([false, true])("sends sign-in to Clerk with a registered return target (TEST=%s)", async (test) => {
     const env = deployment(test);
-    const response = await gateway.fetch(new Request(`${env.OAUTH_ISSUER}/login`), env, context);
+    const suffix = test ? "test.spineworkspace.com" : "spineworkspace.com";
+    const response = await gateway.fetch(
+      new Request(`${env.OAUTH_ISSUER}/sign-in?redirect_url=${encodeURIComponent(`https://cs.${suffix}/workspace/my-work?view=work`)}`),
+      env,
+      context,
+    );
     expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe(`${env.OAUTH_ISSUER.replace("auth.", "app.")}/login`);
+    const location = new URL(response.headers.get("location")!);
+    expect(location.origin).toBe("https://clerk.spineworkspace.com");
+    expect(location.pathname).toBe("/sign-in");
+    const callback = new URL(location.searchParams.get("redirect_url")!);
+    expect(callback.origin).toBe(env.OAUTH_ISSUER);
+    expect(callback.pathname).toBe("/callback");
+    expect(callback.searchParams.get("redirect_url")).toBe(`https://cs.${suffix}/workspace/my-work?view=work`);
+    for (const [key, value] of Object.entries(securityHeaders)) {
+      expect(response.headers.get(key)).toBe(value);
+    }
+  });
+
+  it("sends sign-up through the same safe callback", async () => {
+    const env = deployment();
+    const response = await gateway.fetch(new Request(`${env.OAUTH_ISSUER}/signup?next=https%3A%2F%2Fevil.example%2F`), env, context);
+    const location = new URL(response.headers.get("location")!);
+    expect(location.pathname).toBe("/sign-up");
+    const callback = new URL(location.searchParams.get("redirect_url")!);
+    expect(callback.searchParams.get("redirect_url")).toBe("https://cs.spineworkspace.com/");
+  });
+
+  it("keeps unknown auth host paths closed with all One Auth security headers", async () => {
+    const env = deployment();
+    const response = await gateway.fetch(new Request(`${env.OAUTH_ISSUER}/anything-else`), env, context);
+    expect(response.status).toBe(404);
+    for (const [key, value] of Object.entries(securityHeaders)) {
+      expect(response.headers.get(key)).toBe(value);
+    }
   });
 
   it("still serves OAuth discovery from the auth host", async () => {
@@ -78,11 +76,5 @@ describe("gateway auth host routing", () => {
     expect(response.status).toBe(200);
     const body = await response.json() as { issuer: string };
     expect(body.issuer).toBe(env.OAUTH_ISSUER);
-  });
-
-  it("keeps unknown auth host paths closed", async () => {
-    const env = deployment();
-    const response = await gateway.fetch(new Request(`${env.OAUTH_ISSUER}/anything-else`), env, context);
-    expect(response.status).toBe(404);
   });
 });

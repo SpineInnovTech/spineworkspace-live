@@ -1142,9 +1142,12 @@ describe("Gateway", () => {
 
     it("should allow public contact submissions without JWT", async () => {
       const env = createMockEnv();
+      mockAdminFetch.mockResolvedValueOnce(
+        Response.json({ success: true, id: "receipt-1", external_system: null }, { status: 201 }),
+      );
       const req = new Request("https://gateway.spineworkspace.com/api/v1/public/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.21" },
         body: JSON.stringify({
           name: "Prospect",
           email: "prospect@test.com",
@@ -1154,10 +1157,12 @@ describe("Gateway", () => {
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(201);
       expect(mockAdminFetch).toHaveBeenCalledTimes(1);
       const forwardedRequest = mockAdminFetch.mock.calls[0]?.[0] as Request;
       expect(forwardedRequest.url).toContain("/v1/public/contact");
+      expect(forwardedRequest.headers.get("authorization")).toBeNull();
+      expect(forwardedRequest.headers.get("cookie")).toBeNull();
     });
 
     // ── Route-scoped public-form CORS (website origins, no credentials) ──────
@@ -1176,15 +1181,24 @@ describe("Gateway", () => {
       "grants a website origin credential-less CORS on the POST form route %s (origin %s)",
       async (path, origin) => {
         const env = createMockEnv(FORM_ENV);
+        if (path.endsWith("/contact")) {
+          mockAdminFetch.mockResolvedValueOnce(
+            Response.json({ success: true, id: "receipt-1" }, { status: 201 }),
+          );
+        }
         const req = new Request(`https://gateway.spineworkspace.com${path}`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Origin: origin },
-          body: JSON.stringify({ email: "p@test.com", message: "hi" }),
+          headers: {
+            "Content-Type": "application/json",
+            Origin: origin,
+            "CF-Connecting-IP": "192.0.2.22",
+          },
+          body: JSON.stringify({ name: "Prospect", email: "p@test.com", message: "hi" }),
         });
 
         const res = await gateway.fetch(req, env, createMockCtx());
 
-        expect(res.status).toBe(200);
+        expect(res.status).toBe(path.endsWith("/contact") ? 201 : 200);
         expect(res.headers.get("Access-Control-Allow-Origin")).toBe(origin);
         expect(res.headers.get("Vary")).toBe("Origin");
         expect(res.headers.get("Access-Control-Allow-Credentials")).toBeNull();
@@ -1234,15 +1248,22 @@ describe("Gateway", () => {
 
     it("leaves an app origin on a form route credentialed (unchanged behaviour)", async () => {
       const env = createMockEnv(FORM_ENV);
+      mockAdminFetch.mockResolvedValueOnce(
+        Response.json({ success: true, id: "receipt-1" }, { status: 201 }),
+      );
       const req = new Request("https://gateway.spineworkspace.com/api/v1/public/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Origin: "https://app.spineworkspace.com" },
-        body: JSON.stringify({ email: "p@test.com", message: "hi" }),
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://app.spineworkspace.com",
+          "CF-Connecting-IP": "192.0.2.23",
+        },
+        body: JSON.stringify({ name: "Prospect", email: "p@test.com", message: "hi" }),
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(201);
       expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://app.spineworkspace.com");
       expect(res.headers.get("Access-Control-Allow-Credentials")).toBe("true");
       expect(res.headers.get("Vary")).toBe("Origin");
@@ -1255,15 +1276,22 @@ describe("Gateway", () => {
       "https://spineworkspace.com.evil.com",
     ])("gives an unknown / near-miss origin %s nothing on a form route POST", async (origin) => {
       const env = createMockEnv(FORM_ENV);
+      mockAdminFetch.mockResolvedValueOnce(
+        Response.json({ success: true, id: "receipt-1" }, { status: 201 }),
+      );
       const req = new Request("https://gateway.spineworkspace.com/api/v1/public/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Origin: origin },
-        body: JSON.stringify({ email: "p@test.com", message: "hi" }),
+        headers: {
+          "Content-Type": "application/json",
+          Origin: origin,
+          "CF-Connecting-IP": "192.0.2.24",
+        },
+        body: JSON.stringify({ name: "Prospect", email: "p@test.com", message: "hi" }),
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
-      expect(res.status).toBe(200); // the route itself was always open to non-browser clients
+      expect(res.status).toBe(201); // unknown origins receive no CORS grant; the route remains open
       expect(res.headers.get("Access-Control-Allow-Origin")).toBeNull();
       expect(res.headers.get("Access-Control-Allow-Credentials")).toBeNull();
     });

@@ -90,6 +90,7 @@ docs/archive/
 !.cursor/cloud-agent-start.sh
 !.cursor/cloud-agent-web-dev.sh
 !.cursor/cloud-agent-platform-dev.sh
+!.cursor/cloud-agent-marketing-dev.sh
 !.cursor/mock-gateway.mjs
 !.cursor/mock-platform-console.mjs
 !.cursor/mock-platform-console.test.mjs
@@ -138,7 +139,7 @@ next-env.d.ts
 # Reviewed pnpm compatibility patches are source inputs required by the lockfile.
 !patches/*.patch
 file-mis/
-releases/
+/releases/
 
 # Vendored agent skills
 scripts/ai-gateway-demo/.agents/skills/
@@ -163,7 +164,7 @@ docs/status/
 apps/marketing-sites/
 
 # Build artifacts
-releases/
+/releases/
 .gstack/
 
 # AI Runtime State — NEVER commit

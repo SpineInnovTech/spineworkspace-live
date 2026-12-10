@@ -6,6 +6,7 @@
  */
 
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { neon } from "@neondatabase/serverless";
 
@@ -68,6 +69,24 @@ function normalizeRequestKind(value: unknown, fallback: string): string {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
   return normalized || fallback;
+}
+
+function sanitizeContactMetadata(value: unknown): Record<string, string | number | boolean> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result: Record<string, string | number | boolean> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (Object.keys(result).length >= 20) break;
+    if (!key || key.length > 64) continue;
+    if (typeof entry === "string") {
+      const normalized = entry.trim();
+      if (normalized && normalized.length <= 500) result[key] = normalized;
+    } else if (typeof entry === "number" && Number.isFinite(entry)) {
+      result[key] = entry;
+    } else if (typeof entry === "boolean") {
+      result[key] = entry;
+    }
+  }
+  return result;
 }
 
 function toZendeskTag(value: string): string {
@@ -1224,7 +1243,38 @@ app.get("/v1/newsletter/subscribers", async (c) => {
  */
 const contactSubmissionHandler = async (c: any) => {
   const sql = neon(c.env.DATABASE_URL);
-  const body = await c.req.json();
+  const contentType = c.req.header("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (contentType !== "application/json") {
+    return c.json({ error: "json_required" }, 415);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const parsed: unknown = await c.req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return c.json({ error: "invalid_request" }, 400);
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return c.json({ error: "invalid_request" }, 400);
+  }
+
+  const companyWebsite = normalizeText(body.company_website);
+  if (companyWebsite) return c.json({ error: "invalid_request" }, 400);
+  const optionalTextFields = [
+    body.company,
+    body.request_kind,
+    body.type,
+    body.source_surface,
+    body.priority,
+    body.severity,
+    body.owner,
+    body.submitted_at,
+  ];
+  if (optionalTextFields.some((value) => typeof value === "string" && value.trim().length > 500)) {
+    return c.json({ error: "invalid_request" }, 400);
+  }
+
   const name = normalizeText(body.name);
   const email = normalizeEmail(body.email);
   const company = optionalText(body.company);
@@ -1237,11 +1287,17 @@ const contactSubmissionHandler = async (c: any) => {
   const submittedAt = optionalText(body.submitted_at) || new Date().toISOString();
   const tenantId = optionalText(c.req.header("x-tenant-id"));
   const userId = optionalText(c.req.header("x-user-id"));
-  const metadata = JSON.stringify(
-    body.metadata && typeof body.metadata === "object" ? body.metadata : {}
-  );
+  const metadata = JSON.stringify(sanitizeContactMetadata(body.metadata));
 
-  if (!name || !email || !message || !isValidEmail(email)) {
+  if (
+    !name ||
+    name.length > 200 ||
+    !email ||
+    email.length > 254 ||
+    !message ||
+    message.length > 10_000 ||
+    !isValidEmail(email)
+  ) {
     return c.json({ error: "Name, valid email, and message are required" }, 400);
   }
 
@@ -1331,8 +1387,12 @@ const contactSubmissionHandler = async (c: any) => {
     return c.json({ error: "Failed to submit contact form", message: err.message }, 500);
   }
 };
-app.post("/v1/contact-submissions", contactSubmissionHandler);
-app.post("/v1/public/contact", contactSubmissionHandler);
+const contactSubmissionBodyLimit = bodyLimit({
+  maxSize: 64 * 1024,
+  onError: (c) => c.json({ error: "request_too_large" }, 413),
+});
+app.post("/v1/contact-submissions", contactSubmissionBodyLimit, contactSubmissionHandler);
+app.post("/v1/public/contact", contactSubmissionBodyLimit, contactSubmissionHandler);
 
 /**
  * GET /v1/contact-submissions

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SecurityPage } from "@/components/pages/security-page";
+import { LaunchSecurityHeld } from "@/components/launch/launch-site";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 const hero = ROUTE_HERO["/security"];
@@ -17,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <SecurityPage />;
+  return <LaunchSecurityHeld />;
 }

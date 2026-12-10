@@ -38,13 +38,23 @@ export const BACKEND_SERVICES = [
 ];
 import { FRONTEND_TARGETS } from "./frontend-targets.mjs";
 
-export const SERVICES = [...BACKEND_SERVICES, "marketing", "web", "admin", "agentic-home", "spine-fabric", "docs"];
+export const SERVICES = [
+  ...BACKEND_SERVICES,
+  "marketing",
+  "web",
+  "platform",
+  "admin",
+  "agentic-home",
+  "spine-fabric",
+  "docs",
+];
 
 // platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02). apps/platform deploys to
 // the same Worker, so releasing it would overwrite the live console. It stays frozen until it is retired.
-export const FROZEN_RELEASE_TARGETS = Object.freeze({
-  platform: "apps/platform is frozen: platform.spineworkspace.com is served by the Lovable Platform console (ADR-2026-11-26-02)",
-});
+// Superseded by ADR-2026-12-05-01: `apps/platform` is the canonical Console and a release target. The freeze that lived
+// here blocked the canonical implementation from ever being built. Production hostname ownership is a separate, gated
+// transfer — it is not expressed as a code-level refusal to release.
+export const FROZEN_RELEASE_TARGETS = Object.freeze({});
 
 // A binding to a newly introduced named entrypoint cannot be uploaded until
 // its provider is live. These edges order the explicitly reviewed batch only;
@@ -54,6 +64,8 @@ export const RELEASE_DEPENDENCIES = Object.freeze({
   "context-fetch": ["pipeline"],
   web: ["pipeline", "gateway"],
   marketing: ["web"],
+  // The Console reads Gateway contracts; it never ships its own identity or data plane.
+  platform: ["gateway"],
   gateway: ["connector", "tenants", "schema-ai"],
   connector: ["loader"],
 });
@@ -239,7 +251,11 @@ export function selectTargets(changedPaths) {
       targets.add("web");
       continue;
     }
-    if (name.startsWith("apps/platform/")) continue; // frozen: FROZEN_RELEASE_TARGETS.platform
+    if (name.startsWith("apps/platform/")) {
+      targets.add("platform");
+      continue;
+    }
+
     if (name.startsWith("apps/marketing/")) {
       targets.add("marketing");
       continue;

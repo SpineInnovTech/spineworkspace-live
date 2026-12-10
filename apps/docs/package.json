@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start --port 3004",
     "lint": "eslint .",
+    "test": "vitest run",
     "type-check": "tsc --noEmit",
     "typecheck": "pnpm run type-check",
     "build:cf:test": "opennextjs-cloudflare build --env test",
