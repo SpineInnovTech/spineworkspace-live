@@ -38,6 +38,19 @@
         "usage-limit",
         "session"
       ]
+    },
+    {
+      "name": "replit-codegen",
+      "source": "./plugins/replit-codegen",
+      "description": "Use Replit Agent as a code generator: scoped change requests to the project's Repl, a 3-way landing of only what changed, an audit, tests and a pull request. Guards keep Agent work on the configured Repl and ask before publishing or creating Repls.",
+      "version": "0.1.0",
+      "category": "development",
+      "keywords": [
+        "replit",
+        "codegen",
+        "replit-agent",
+        "pull-request"
+      ]
     }
   ]
 }

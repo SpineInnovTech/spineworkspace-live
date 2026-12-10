@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-10: Replit Code Gen plugin for Claude Code
+
+- Add `plugins/replit-codegen`: Claude Code sends a scoped change request to the project's Repl,
+  snapshots the scoped files before and after Replit Agent runs, and lands only the Agent's changes
+  with a per-file 3-way merge, so newer work on `main` is kept. An audit blocks out-of-scope and
+  protected paths, secrets, and Replit Auth or Replit DB code before anything is committed. A
+  `harvest` skill brings Repl-only work into a pull request the same way.
+- A PreToolUse hook keeps Replit Agent calls on the Repl named in `.claude/replit-codegen.json`,
+  denies `publish_app` for this repository (Replit is development and preview only), and asks before
+  a new Repl is created. `.gitignore` now tracks that one file under `.claude/`.
+- Proof: 23/23 plugin tests; `claude plugin validate` passed for the plugin and the marketplace; the
+  landing and audit ran on real Repl content read without an Agent call.
+- Boundary: no paid Replit Agent round trip was run; no app code, deployment, secret or Repl change.
+- Trace: SPINE-OPS. See [evidence](evidence/2026-12-10/replit-codegen-plugin.md).
+
 ## 2026-12-08: Console evidence recovery and frontend readiness checks
 
 - Living Context and Continuity now give users distinct recovery actions for expired sessions,

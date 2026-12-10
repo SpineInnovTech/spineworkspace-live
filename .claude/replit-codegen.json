@@ -1,0 +1,43 @@
+{
+  "$comment": "Project config for the replit-codegen plugin (plugins/replit-codegen). Replit Agent work goes only to the Repls listed here; GitHub main is canonical and every change lands through a pull request.",
+  "repls": [
+    {
+      "replId": "3f320076-e9eb-4270-adf5-ea042d40fe9f",
+      "name": "spineworkspace-live (2)",
+      "url": "https://replit.com/@Spineinnovtech/spineworkspace-live-2"
+    }
+  ],
+  "publish": "deny",
+  "createApps": "ask",
+  "baseRef": "origin/main",
+  "branchPrefix": "replit/",
+  "protectedPaths": [
+    ".github/",
+    ".circleci/",
+    ".githooks/",
+    ".claude/",
+    "wrangler.toml",
+    "wrangler.json",
+    "wrangler.jsonc",
+    "sql-migrations/",
+    "**/migrations/",
+    "docs/canonical/",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "warnPaths": [
+    "package.json",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "tsconfig.base.json"
+  ],
+  "changeRules": [
+    "GitHub SpineInnovTech/spineworkspace-live main is the canonical source. This Repl is a working copy: leave changes in the working tree for review.",
+    "Identity and access stay with One Auth and One Access through the Gateway. Do not add Replit Auth, Replit DB, or any sign-in, session, user, tenant or connector-binding store.",
+    "No provider secrets or API keys in code, and none in frontend applications. Read configuration from the environment.",
+    "Replit is for development and previews only: do not edit .replit, replit.nix or deployment settings, and do not publish. Production runs on Cloudflare.",
+    "Reuse the existing packages (design-system, sdk, contracts, workbench-config, workbenches) before writing new code or adding dependencies.",
+    "Do not hardcode domain-specific routing or role logic in shared frontend code; navigation is resolved by the server.",
+    "Twin never writes canonical business truth directly, and consequential actions go through governed execution."
+  ]
+}

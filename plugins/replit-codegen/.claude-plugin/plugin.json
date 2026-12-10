@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "replit-codegen",
+  "displayName": "Replit Code Gen",
+  "version": "0.1.0",
+  "description": "Use Replit Agent as a code generator for a GitHub repository: send a scoped change request to the project's Repl, bring back only what changed with a 3-way merge, audit it, test it and open a pull request. Guards keep Agent work on the configured Repl and ask before publishing or creating Repls.",
+  "author": {
+    "name": "Spine InnovTech"
+  },
+  "homepage": "https://github.com/SpineInnovTech/spineworkspace-live/tree/main/plugins/replit-codegen",
+  "repository": "https://github.com/SpineInnovTech/spineworkspace-live",
+  "license": "Apache-2.0",
+  "keywords": ["replit", "codegen", "replit-agent", "mcp", "pull-request", "github"],
+  "userConfig": {
+    "repl_ids": {
+      "type": "string",
+      "title": "Extra Repl IDs",
+      "description": "Optional. Comma-separated replIds that Replit Agent work may also go to on this machine, in addition to the Repls in the project's .claude/replit-codegen.json.",
+      "required": false,
+      "default": ""
+    }
+  }
+}
