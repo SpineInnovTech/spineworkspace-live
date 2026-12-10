@@ -1379,11 +1379,219 @@ export const PROPOSED_MANAGEMENT_DESTINATIONS: Record<string, NavDestination[]> 
   {} as Record<string, NavDestination[]>
 );
 
-/** Every surface consumes the same catalogue: the curated groups plus the proposed management destinations. */
-export const CUSTOMER_NAV_GROUPS: NavGroup[] = BASE_NAV_GROUPS.map((group) => {
+/** The curated groups plus the proposed management destinations, before module composition. */
+export const CATALOGUED_NAV_GROUPS: NavGroup[] = BASE_NAV_GROUPS.map((group) => {
   const proposed = PROPOSED_MANAGEMENT_DESTINATIONS[group.id];
   return proposed ? { ...group, destinations: [...group.destinations, ...proposed] } : group;
 });
+
+/**
+ * One Platform Console module in the sidebar. `items` names catalogued destinations by id, in
+ * display order; a tuple relabels the destination in the module's own vocabulary. Composition
+ * moves and relabels destinations only: their routes, roles, surfaces, bindings and admin-only
+ * locks come from the catalogue unchanged, so the server-side filter is the same filter.
+ */
+export interface PlatformModuleSpec {
+  id: string;
+  label: string;
+  route: string;
+  icon: string;
+  surface: NavGroup["surface"];
+  module: NavGroup["module"];
+  items: (string | readonly [id: string, label: string])[];
+}
+
+/**
+ * Platform Console information architecture, from the UX Pilot Platform Console set
+ * (designs 14–22, page 6xsuJ0X1vW5YNGzKwRk0): Overview, then Integration Manager, Integration
+ * Console, API Management, MCP Management, AI Platform, Activation Manager, Governance and
+ * Administration. The designs do not draw Spine Fabric, Configuration or Operations; those
+ * ADR-2026-12-06-01 modules keep their own groups so no documented view disappears.
+ */
+export const PLATFORM_MODULES: readonly PlatformModuleSpec[] = [
+  {
+    id: "home", label: "Overview", route: "/", icon: "home", surface: "customer-platform", module: "shared",
+    items: ["overview"],
+  },
+  {
+    id: "integrate", label: "Integration Manager", route: "/integrate", icon: "plug",
+    surface: "customer-platform", module: "integration-manager",
+    items: [
+      ["integration-manager", "Connections"],
+      "marketplace",
+      ["connection-health", "Sync & connection health"],
+      ["webhooks", "Webhooks"],
+      "integration-inventory",
+    ],
+  },
+  {
+    id: "pipelines", label: "Integration Console", route: "/pipelines", icon: "git-branch",
+    surface: "customer-platform", module: "configuration-manager",
+    items: [
+      ["workflows", "Integration flows"],
+      ["pipelines-home", "Pipeline configuration"],
+      ["mappings", "Schema mapping"],
+      ["routes", "Routes"],
+      ["normalizer-manager", "Transformations"],
+      ["trigger-manager", "Triggers"],
+      ["runs", "Run history"],
+      "reconciliation",
+      ["loader-manager", "Loaders"],
+      ["automation-manager", "Automations"],
+      ["task-manager", "Tasks"],
+      ["job-scheduler", "Scheduler"],
+    ],
+  },
+  {
+    id: "developers", label: "API Management", route: "/developers", icon: "code",
+    surface: "customer-platform", module: "configuration-manager",
+    items: [
+      ["api-reference", "API registry"],
+      ["api-playground", "API explorer"],
+      ["api-keys", "API keys"],
+      ["machine-identities", "Service accounts"],
+      ["usage", "Usage & rate limits"],
+      ["logs", "Request logs"],
+      ["sdk-manager", "SDKs"],
+      ["developer-docs", "Documentation"],
+      ["testing-center", "Testing"],
+      ["repository-manager", "Repositories"],
+      "developer-workbench",
+      "developer-mcp-pool",
+    ],
+  },
+  {
+    id: "capabilities", label: "MCP Management", route: "/capabilities/mcp-pool", icon: "boxes",
+    surface: "customer-platform", module: "mcp-marketplace",
+    items: [
+      ["mcp-pool", "Tenant MCP Pool"],
+      ["mcp-registry", "MCP servers"],
+      "mcp-marketplace",
+      ["network", "Tool discovery"],
+      ["capability-manager", "Capabilities"],
+      ["capability-testing", "Tool playground"],
+      ["mcp-clients", "MCP clients"],
+      ["extension-manager", "Extensions"],
+      ["distribution-channels", "Distribution"],
+      ["release-manager", "Releases"],
+      ["verification-center", "Verification"],
+    ],
+  },
+  {
+    id: "intelligence", label: "AI Platform", route: "/intelligence/models", icon: "sparkles",
+    surface: "customer-platform", module: "twin-ai-home",
+    items: [
+      ["models", "AI providers"],
+      ["routing", "Models & routing"],
+      ["hosts", "AI hosts"],
+      ["agent-manager", "Agents"],
+      ["assets", "Skills & plugins"],
+      ["agentic-prompts", "Prompts & tools"],
+      ["agentic-playground", "Playground & evaluations"],
+      ["domains", "Domain intelligence"],
+      ["agent-registry", "Agent registry"],
+      ["agent-runtime", "Agent runtime"],
+      ["agent-executions", "Agent executions"],
+      "twin-management",
+      ["agent-autotuner", "Adaptive autotuner"],
+      ["agent-schedules", "Agent schedules"],
+      ["fallback-policies", "Fallback policies"],
+    ],
+  },
+  {
+    id: "activation", label: "Activation Manager", route: "/integrate/activate", icon: "rocket",
+    surface: "customer-platform", module: "integration-manager",
+    items: [
+      ["activate", "Capability activation"],
+      ["readiness", "Readiness"],
+      ["entitlements", "Entitlements"],
+      ["dependency-health", "Dependencies"],
+    ],
+  },
+  {
+    id: "govern", label: "Governance", route: "/govern", icon: "shield",
+    surface: "customer-platform", module: "governance-operations",
+    items: [
+      "approvals",
+      ["policies", "Approval & access policies"],
+      ["executions", "Executions & receipts"],
+      "audit",
+      "traces",
+      ["evidence-centre", "Compliance & evidence"],
+      "activity",
+    ],
+  },
+  {
+    id: "context", label: "Spine Fabric", route: "/context", icon: "database",
+    surface: "customer-platform", module: "memory-business-context",
+    items: [
+      "fabric", "fabric-store", "context-bundles", "context-files", "knowledge", "memory-providers", "memory",
+      "continuity", "graph", "data-quality", "context-inspector", "retrieval-testing",
+    ],
+  },
+  {
+    id: "configure", label: "Configuration", route: "/configure", icon: "sliders",
+    surface: "customer-platform", module: "configuration-manager",
+    items: ["environment", "workspace-drafts", "discovery", "schemas", "config-policies", "versions", "configuration-fabric"],
+  },
+  {
+    id: "operations", label: "Operations", route: "/operations/services", icon: "terminal",
+    surface: "platform-administration", module: "governance-operations",
+    items: [
+      "service-manager", "observability", "metrics", "alerts", "performance", "control-plane", "operations-center",
+      "operations-incidents", "infrastructure-manager", "environment-manager", "deployment-manager",
+      "bitbucket-pipelines", "resource-bindings", "secrets-manager", "networking", "backup-recovery",
+    ],
+  },
+  {
+    id: "admin", label: "Administration", route: "/admin", icon: "settings",
+    surface: "platform-administration", module: "organization-admin",
+    items: [
+      "organizations", "workspaces", ["members", "Members"], ["access", "One Access"], "security",
+      ["billing", "Billing & subscriptions"], "quotas", "invoices", "cost-management", "teams",
+      "application-registry", "workspace-settings", "preferences", "notifications", "feature-flags", "support",
+    ],
+  },
+];
+
+/**
+ * Compose the catalogued destinations into the Platform Console modules. Throws when a
+ * catalogued destination is placed twice or not at all, or when a module names a destination
+ * that does not exist, so a regrouping can never silently drop a view.
+ */
+export function composePlatformModules(groups: readonly NavGroup[], modules: readonly PlatformModuleSpec[]): NavGroup[] {
+  const byId = new Map<string, NavDestination>();
+  for (const group of groups) {
+    for (const destination of group.destinations) {
+      if (byId.has(destination.id)) throw new Error(`Navigation destination "${destination.id}" is catalogued twice.`);
+      byId.set(destination.id, destination);
+    }
+  }
+  const placed = new Set<string>();
+  const composed = modules.map((spec): NavGroup => ({
+    id: spec.id,
+    label: spec.label,
+    route: spec.route,
+    icon: spec.icon,
+    defaultOpen: false,
+    surface: spec.surface,
+    module: spec.module,
+    destinations: spec.items.map((item) => {
+      const [id, label] = typeof item === "string" ? [item, undefined] : item;
+      const destination = byId.get(id);
+      if (!destination) throw new Error(`Platform module "${spec.id}" names unknown destination "${id}".`);
+      if (placed.has(id)) throw new Error(`Navigation destination "${id}" is placed in more than one module.`);
+      placed.add(id);
+      return label ? { ...destination, label } : destination;
+    }),
+  }));
+  const unplaced = [...byId.keys()].filter((id) => !placed.has(id));
+  if (unplaced.length) throw new Error(`Navigation destinations not placed in any module: ${unplaced.join(", ")}.`);
+  return composed;
+}
+
+/** Every surface consumes the same catalogue, composed into the Platform Console modules. */
+export const CUSTOMER_NAV_GROUPS: NavGroup[] = composePlatformModules(CATALOGUED_NAV_GROUPS, PLATFORM_MODULES);
 
 export function isDestinationVisible(
   dest: NavDestination,

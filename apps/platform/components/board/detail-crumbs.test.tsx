@@ -39,7 +39,7 @@ afterEach(async () => {
   container.remove();
 });
 
-it("places a connection under the Integrate breadcrumb", async () => {
+it("places a connection under the Integration Manager breadcrumb", async () => {
   await act(async () => {
     root.render(
       <ConnectionDetail connectionId="conn-1" scope="scope" canInspectSync={false} />
@@ -50,7 +50,7 @@ it("places a connection under the Integrate breadcrumb", async () => {
   ]);
   const breadcrumb = container.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? "";
   expect(breadcrumb).toContain("Platform");
-  expect(breadcrumb).toContain("Integrate");
+  expect(breadcrumb).toContain("Integration Manager");
 });
 
 it("places a configuration version under Workspace Drafts", async () => {

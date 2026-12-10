@@ -4,7 +4,8 @@ import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { NavGroup } from "@/lib/navigation-catalog";
-import { ConsoleSidebar, OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
+import { ConsoleSidebar, profileLabel } from "./console-sidebar";
+import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
 import { PLATFORM_SCOPE_TOOLTIP } from "@/lib/platform-ux";
 import { operatorConsoleNavigation } from "@/lib/operator-console-link";
 
@@ -88,16 +89,16 @@ function renderSidebar(overrides: Partial<Parameters<typeof ConsoleSidebar>[0]> 
   });
 }
 
-it("follows the Figma Make navigation: header, product, scope, search, groups", async () => {
+it("follows the Platform Console navigation: product, scope, environment, modules, principle, person", async () => {
   await renderSidebar();
   const aside = container.querySelector("aside#console-navigation");
   expect(aside?.className).toContain("bg-card");
   expect(aside?.className).toContain("md:motion-reduce:transition-none");
-  expect(container.textContent).toContain("Navigation");
-  expect(container.textContent).toContain("Platform");
-  expect(container.textContent).toContain("Product switcher");
+  expect(container.textContent).toContain("Spine Platform");
+  expect(container.textContent).toContain("Platform Console");
+  expect(container.textContent).toContain("Spine principle");
+  expect(container.textContent).toContain("Context you own. AI you rent. Approval in between.");
   expect(container.textContent).not.toContain("INTELLIGENCE PLATFORM");
-  expect(container.querySelector("button[aria-label='Search platform']")).not.toBeNull();
   const current = container.querySelector("a[aria-current='page']");
   expect(current?.getAttribute("href")).toBe("/integrate");
   expect(current?.className).toContain("text-link");
@@ -105,27 +106,47 @@ it("follows the Figma Make navigation: header, product, scope, search, groups", 
   expect(container.querySelector("button[aria-controls='nav-group-integrate']")?.className).toContain("focus-visible:outline-ring");
   expect(container.textContent).toContain("Binding not verified");
   expect(container.querySelector("a[href='/integrate/hosts'] span.sr-only")?.textContent).toBe("Binding not verified");
+  expect(container.querySelector("button[aria-label='Account menu']")?.textContent).toContain(profileLabel("admin"));
 });
 
-it("keeps tenant, workspace, and environment in one scope control", async () => {
+it("shows the organization, workspace and environment the session resolved, without switching them", async () => {
   await renderSidebar();
-  const scope = container.querySelector("a[href='/account']");
-  expect(scope?.textContent).toContain("Organization / Workspace");
-  expect(scope?.textContent).toContain("fixture-tenant / fixture-workspace");
-  expect(scope?.textContent).toContain("development");
-  expect(scope?.getAttribute("title")).toBe(PLATFORM_SCOPE_TOOLTIP);
-  expect(scope?.getAttribute("aria-label")).toContain("fixture-tenant / fixture-workspace");
+  const organization = container.querySelector("a[aria-label='Organization fixture-tenant']");
+  const workspace = container.querySelector("a[aria-label='Workspace fixture-workspace']");
+  expect(organization?.getAttribute("href")).toBe("/account");
+  expect(workspace?.getAttribute("href")).toBe("/account");
+  expect(organization?.getAttribute("title")).toBe(PLATFORM_SCOPE_TOOLTIP);
+  expect(container.querySelectorAll("select")).toHaveLength(0);
   const environment = [...container.querySelectorAll("span")].find((node) => node.textContent?.trim() === "development");
   expect(environment?.className).toContain("text-[11px]");
 });
 
-it("asks the header to open page search instead of keeping a second command list", async () => {
+it("opens Twin Home in the Workbench from the product switcher", async () => {
   await renderSidebar();
-  const opened = vi.fn();
-  window.addEventListener(OPEN_PAGE_SEARCH_EVENT, opened);
-  await act(async () => container.querySelector<HTMLButtonElement>("button[aria-label='Search platform']")!.click());
-  window.removeEventListener(OPEN_PAGE_SEARCH_EVENT, opened);
-  expect(opened).toHaveBeenCalledTimes(1);
+  expect(container.querySelector("nav[aria-label='Applications']")).toBeNull();
+  await act(async () => container.querySelector<HTMLButtonElement>("button[aria-label='Switch product']")!.click());
+  const nav = container.querySelector("nav[aria-label='Applications']");
+  expect(nav?.querySelector(`a[href="${TWIN_HOME_ROUTE}"]`)?.textContent).toBe("Twin Home");
+  expect(nav?.querySelector("a[href^='https://ai.']")).toBeNull();
+  expect(TWIN_HOME_ROUTE.endsWith("/workspace/twin")).toBe(true);
+});
+
+it("keeps One Access out of the legacy operator navigation but still offers sign-out", async () => {
+  await renderSidebar({ surface: "internal-control" });
+  expect(container.querySelector("a[href='/account']")).toBeNull();
+  await act(async () => container.querySelector<HTMLButtonElement>("button[aria-label='Account menu']")!.click());
+  expect(container.querySelector("a[href='/account']")).toBeNull();
+  expect(container.textContent).toContain("Sign out");
+});
+
+it("renders Overview as one row rather than a collapsible group", async () => {
+  const overview: NavGroup = {
+    id: "home", label: "Overview", route: "/", icon: "home", surface: "customer-platform", module: "shared", defaultOpen: false,
+    destinations: [{ id: "overview", label: "Overview", route: "/", surface: "customer-platform", module: "shared", roles: [], binding: "bound" }],
+  };
+  await renderSidebar({ groups: [overview, ...groups] });
+  expect(container.querySelector("button[aria-controls='nav-group-home']")).toBeNull();
+  expect(container.querySelector("a[href='/']")?.textContent).toContain("Overview");
 });
 
 it("shows icon-only groups when collapsed", async () => {

@@ -14,7 +14,7 @@ type Icon = ComponentType<{ className?: string }>;
 export const GROUP_ICONS: Record<string, Icon> = {
   home: Home, plug: PlugZap, sliders: SlidersHorizontal, sparkles: Sparkles,
   boxes: Boxes, database: Database, "git-branch": GitBranch, shield: ShieldCheck,
-  code: Code2, settings: Settings2, terminal: TerminalSquare,
+  code: Code2, settings: Settings2, terminal: TerminalSquare, rocket: Rocket,
 };
 
 /**

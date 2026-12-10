@@ -12,8 +12,8 @@ does not name, so this is a coverage check, not a redesign.
 ## Summary
 
 - Proposed views: **121**
-- Served by an existing Console route: **121** (75 bound, 46 awaiting a contract)
-- No Console route: **0**
+- Served by an existing Console route: **102** (70 bound, 32 awaiting a contract)
+- No Console route: **19**
 
 ## By area
 
@@ -27,83 +27,83 @@ does not name, so this is a coverage check, not a redesign.
 | Activity Center | `/activity` (Activity) | bound |  |
 | Incidents | `/operations/incidents` (Incidents) | unsupported | needs operations.incidents — no incident store exists |
 
-### Organization & Identity (7/7 served)
+### Organization & Identity (6/7 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
 | Organizations | `/admin/organizations` (Organizations) | bound |  |
 | Workspaces | `/admin/workspaces` (Workspaces) | bound |  |
-| Users | `/admin/members` (Members & Roles) | bound |  |
+| Users | `/admin/members` (Members) | bound |  |
 | Teams | `/admin/teams` (Teams) | unsupported | needs admin.teams — no team store exists |
-| Roles & Permissions | `/admin/members` (Members & Roles) | bound | members and roles share one screen |
+| Roles & Permissions | `/admin/members` (Members) | bound | members and roles share one screen |
 | One Auth | `/account` (One Access) | bound | the Console shows One Access, not the identity provider |
-| Machine Identities | `/admin/machine-identities` (Machine Identities) | unsupported | needs admin.machine-identities — One Auth issues none yet |
+| Machine Identities | — | — |  |
 
-### Integration Management (9/9 served)
+### Integration Management (8/9 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Integration Manager | `/integrate` (Integration Manager) | bound |  |
+| Integration Manager | `/integrate` (Connections) | bound |  |
 | Application Registry | `/integrate/marketplace` (Connector Marketplace) | bound | connector catalogue, not an application registry |
 | Connector Manager | `/integrate/marketplace` (Connector Marketplace) | bound |  |
-| Integration Hosts | `/integrate/hosts` (Connected Hosts) | bound |  |
+| Integration Hosts | `/integrate/hosts` (AI hosts) | bound |  |
 | Integration Routes | `/configure/routes` (Routes) | bound |  |
 | Configuration Manager | `/configure` (Configuration Manager) | bound |  |
-| Activation Manager | `/integrate/activate` (Activation Hub) | bound |  |
+| Activation Manager | `/integrate/activate` (Capability activation) | bound |  |
 | Webhooks | `/developers/webhooks` (Webhooks) | bound |  |
-| Connection Health | `/integrate/connection-health` (Connection Health) | bound |  |
+| Connection Health | — | — |  |
 
-### MCP & Capabilities (7/7 served)
+### MCP & Capabilities (5/7 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| MCP Registry | `/capabilities/mcp-registry` (MCP Registry) | bound |  |
-| MCP Pool | `/capabilities/mcp-pool` (MCP Pool) | bound |  |
+| MCP Registry | — | — |  |
+| MCP Pool | `/capabilities/mcp-pool` (Tenant MCP Pool) | bound |  |
 | MCP Servers | `/capabilities/mcp-marketplace` (MCP Marketplace) | bound |  |
-| MCP Clients | `/capabilities/mcp-clients` (MCP Clients) | bound |  |
-| Tool Registry | `/capabilities/assets` (Plugins · Tools · Skills) | bound | plugins, tools and skills share one screen |
-| Capability Manager | `/capabilities` (Capability Manager) | bound |  |
-| Capability Testing | `/capabilities/testing` (Capability Testing) | unsupported | needs capability.test — no invocation sandbox contract exists |
+| MCP Clients | `/capabilities/mcp-clients` (MCP clients) | bound |  |
+| Tool Registry | `/capabilities/assets` (Skills & plugins) | bound | plugins, tools and skills share one screen |
+| Capability Manager | `/capabilities` (Capabilities) | bound |  |
+| Capability Testing | — | — |  |
 
-### Agents & Intelligence (9/9 served)
+### Agents & Intelligence (8/9 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Agent Manager | `/agents` (Agent Manager) | bound |  |
-| Agent Registry | `/agents/registry` (Agent Registry) | bound |  |
-| Agent Runtime | `/agents/runtime` (Agent Runtime) | bound |  |
-| Agent Executions | `/agents/executions` (Agent Executions) | bound |  |
+| Agent Manager | — | — |  |
+| Agent Registry | `/agents/registry` (Agent registry) | bound |  |
+| Agent Runtime | `/agents/runtime` (Agent runtime) | bound |  |
+| Agent Executions | `/agents/executions` (Agent executions) | bound |  |
 | Twin Management | `/agents/twin` (Twin Management) | unsupported | Twin lives in apps/agentic-home; needs twin.management — Twin lives in Agentic Home |
 | Discovery Agent | `/configure/discovery` (Discovery) | bound | discovery configuration, not an agent |
 | Schema Agent | `/configure/schemas` (Schemas) | bound | schema console, not an agent |
-| Adaptive Autotuner | `/agents/autotuner` (Adaptive Autotuner) | unsupported | needs agents.autotune — no tuning contract exists |
-| Agent Schedules | `/agents/schedules` (Agent Schedules) | unsupported | needs agents.schedules — no scheduler contract exists |
+| Adaptive Autotuner | `/agents/autotuner` (Adaptive autotuner) | unsupported | needs agents.autotune — no tuning contract exists |
+| Agent Schedules | `/agents/schedules` (Agent schedules) | unsupported | needs agents.schedules — no scheduler contract exists |
 
 ### AI Providers & Models (7/7 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| AI Providers | `/intelligence/models` (Models & Providers) | bound |  |
-| Model Registry | `/intelligence/models` (Models & Providers) | bound |  |
-| Model Gateway | `/intelligence/routing` (Model Router) | bound |  |
-| Inference Routes | `/intelligence/routing` (Model Router) | bound |  |
-| Model Playground | `/agentic/playground` (Playground & Evaluations) | contract | needs Scoped evaluation runner and evidence read |
-| Usage & Costs | `/developers/usage` (Usage) | bound |  |
-| Fallback Policies | `/intelligence/fallback` (Fallback Policies) | unsupported | needs models.fallback.policy — routing contract does not expose policies |
+| AI Providers | `/intelligence/models` (AI providers) | bound |  |
+| Model Registry | `/intelligence/models` (AI providers) | bound |  |
+| Model Gateway | `/intelligence/routing` (Models & routing) | bound |  |
+| Inference Routes | `/intelligence/routing` (Models & routing) | bound |  |
+| Model Playground | `/agentic/playground` (Playground & evaluations) | contract | needs Scoped evaluation runner and evidence read |
+| Usage & Costs | `/developers/usage` (Usage & rate limits) | bound |  |
+| Fallback Policies | `/intelligence/fallback` (Fallback policies) | unsupported | needs models.fallback.policy — routing contract does not expose policies |
 
-### Skills & Automation (7/7 served)
+### Skills & Automation (3/7 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Skills Manager | `/capabilities/assets` (Plugins · Tools · Skills) | bound |  |
-| Workflow Manager | `/pipelines/workflows` (Workflows) | bound |  |
-| Automation Manager | `/pipelines/automation` (Automation Manager) | unsupported | needs automation.rules — no automation store exists |
-| Trigger Manager | `/pipelines/triggers` (Trigger Manager) | unsupported | needs pipeline.triggers — triggers are not readable |
-| Execution Runs | `/pipelines/runs` (Runs) | bound |  |
-| Task Manager | `/pipelines/tasks` (Task Manager) | unsupported | needs pipeline.tasks — no task projection exists |
-| Job Scheduler | `/pipelines/scheduler` (Job Scheduler) | unsupported | needs pipeline.scheduler — no scheduler contract exists |
+| Skills Manager | `/capabilities/assets` (Skills & plugins) | bound |  |
+| Workflow Manager | `/pipelines/workflows` (Integration flows) | bound |  |
+| Automation Manager | — | — |  |
+| Trigger Manager | — | — |  |
+| Execution Runs | `/pipelines/runs` (Run history) | bound |  |
+| Task Manager | — | — |  |
+| Job Scheduler | — | — |  |
 
-### Data & Context (9/9 served)
+### Data & Context (7/9 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
@@ -111,9 +111,9 @@ does not name, so this is a coverage check, not a redesign.
 | Entity Registry | `/context/graph` (Records & Lineage) | bound |  |
 | Business Context | `/context` (Living Context & Memory) | bound |  |
 | Schema Manager | `/configure/schemas` (Schemas) | bound |  |
-| Loader Manager | `/pipelines/loaders` (Loader Manager) | unsupported | needs pipeline.loaders — loaders are bundled into the Pipeline Worker |
-| Normalizer Manager | `/pipelines/normalizers` (Normalizer Manager) | unsupported | needs pipeline.normalizers — normalizers are bundled into the Pipeline Worker |
-| Data Pipelines | `/pipelines` (Pipelines) | bound |  |
+| Loader Manager | — | — |  |
+| Normalizer Manager | — | — |  |
+| Data Pipelines | `/pipelines` (Pipeline configuration) | bound |  |
 | Data Quality | `/context/data-quality` (Data Quality) | bound |  |
 | Relationships & Lineage | `/context/graph` (Records & Lineage) | bound |  |
 
@@ -133,11 +133,11 @@ does not name, so this is a coverage check, not a redesign.
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Governance Policies | `/govern/policies` (Policies) | bound |  |
+| Governance Policies | `/govern/policies` (Approval & access policies) | bound |  |
 | Approvals | `/govern/approvals` (Approvals) | bound |  |
 | Execution Plans | `/govern/approvals` (Approvals) | bound |  |
-| Hermes | `/govern/executions` (Hermes Execution) | bound |  |
-| Execution History | `/govern/executions` (Hermes Execution) | bound |  |
+| Hermes | `/govern/executions` (Executions & receipts) | bound |  |
+| Execution History | `/govern/executions` (Executions & receipts) | bound |  |
 | Reconciliation | `/pipelines/reconciliation` (Reconciliation) | bound |  |
 | Audit Logs | `/govern/audit` (Audit) | bound |  |
 | Security Center | `/admin/security` (Security) | bound |  |
@@ -157,53 +157,53 @@ does not name, so this is a coverage check, not a redesign.
 | Networking | `/operations/networking` (Networking) | unsupported | needs operations.networking — no DNS or route read exists |
 | Backup & Recovery | `/operations/recovery` (Backup & Recovery) | unsupported | needs operations.recovery — no backup contract exists |
 
-### Observability (8/8 served)
+### Observability (7/8 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Logs | `/developers/logs` (Request Logs) | bound | Gateway request logs, not Worker logs |
+| Logs | `/developers/logs` (Request logs) | bound | Gateway request logs, not Worker logs |
 | Metrics | `/govern/metrics` (Metrics) | unsupported | needs observability.metrics — no telemetry query exists |
 | Traces | `/govern/traces` (Traces) | bound |  |
 | Alerts | `/govern/alerts` (Alerts) | unsupported | needs observability.alerts — no alert store exists |
 | Incidents | `/operations/incidents` (Incidents) | unsupported | needs operations.incidents — no incident store exists |
-| Dependency Health | `/govern/dependencies` (Dependency Health) | unsupported | needs observability.dependencies — dependency graph is not served |
+| Dependency Health | — | — |  |
 | Performance | `/govern/performance` (Performance) | unsupported | needs observability.performance — no latency read exists |
 | Operational Evidence | `/govern/observability` (Observability) | bound |  |
 
-### Marketplace & Distribution (7/7 served)
+### Marketplace & Distribution (3/7 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
 | Marketplace | `/capabilities/mcp-marketplace` (MCP Marketplace) | bound |  |
-| Package Manager | `/capabilities/assets` (Plugins · Tools · Skills) | bound |  |
-| Plugin Manager | `/capabilities/assets` (Plugins · Tools · Skills) | bound |  |
-| Extension Manager | `/capabilities/extensions` (Extension Manager) | unsupported | needs marketplace.extensions — no extension catalogue exists |
-| Distribution Channels | `/capabilities/distribution` (Distribution Channels) | bound |  |
-| Release Manager | `/capabilities/releases` (Release Manager) | unsupported | needs marketplace.releases — no release record exists |
-| Verification Center | `/capabilities/verification` (Verification Center) | unsupported | needs marketplace.verification — evidence is not served |
+| Package Manager | `/capabilities/assets` (Skills & plugins) | bound |  |
+| Plugin Manager | `/capabilities/assets` (Skills & plugins) | bound |  |
+| Extension Manager | — | — |  |
+| Distribution Channels | — | — |  |
+| Release Manager | — | — |  |
+| Verification Center | — | — |  |
 
-### Developer Center (8/8 served)
+### Developer Center (5/8 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
 | Developer Workbench | `/developers/workbench` (Developer Workbench) | unsupported | needs dev.workbench — Dev MCP has no runner or ingress |
-| API Explorer | `/developers` (API Reference) | bound |  |
-| SDK Manager | `/developers/sdk` (SDK Manager) | bound |  |
-| API Keys | `/developers/keys` (API Keys) | bound |  |
+| API Explorer | `/developers` (API registry) | bound |  |
+| SDK Manager | — | — |  |
+| API Keys | `/developers/keys` (API keys) | bound |  |
 | Developer MCP Pool | `/developers/mcp-pool` (Developer MCP Pool) | unsupported | needs dev.mcp.pool — pool binding exists, no runner behind it |
-| Testing Center | `/developers/testing` (Testing Center) | unsupported | needs dev.tests — no test-result read exists |
-| Repository Manager | `/developers/repositories` (Repository Manager) | unsupported | needs dev.repos — Bitbucket is not reached from the Console |
+| Testing Center | — | — |  |
+| Repository Manager | — | — |  |
 | Documentation | `/developers/docs` (Documentation) | unsupported | needs docs.index — no documentation read exists |
 
 ### Commercial Operations (7/7 served)
 
 | Proposed view | Console route | Binding | Note |
 | --- | --- | --- | --- |
-| Subscription | `/admin/billing` (Billing) | bound |  |
+| Subscription | `/admin/billing` (Billing & subscriptions) | bound |  |
 | Entitlements | `/admin/entitlements` (Entitlements) | bound |  |
-| Usage | `/developers/usage` (Usage) | bound |  |
+| Usage | `/developers/usage` (Usage & rate limits) | bound |  |
 | Quotas | `/admin/quotas` (Quotas) | bound |  |
-| Billing | `/admin/billing` (Billing) | bound |  |
+| Billing | `/admin/billing` (Billing & subscriptions) | bound |  |
 | Invoices | `/admin/invoices` (Invoices) | bound |  |
 | Cost Management | `/admin/costs` (Cost Management) | bound |  |
 

@@ -4,9 +4,8 @@ import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CUSTOMER_NAV_GROUPS, visibleGroupsForRole, type NavGroup } from "@/lib/navigation-catalog";
-import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
-import { ConsoleHeader } from "./console-header";
-import { ConsoleContextBar, type ViewerFacts } from "./console-shell";
+import { ConsoleBreadcrumb, ConsoleHeader, CREATE_ACTIONS, DOCS_URL } from "./console-header";
+import type { ViewerFacts } from "./console-shell";
 import { OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
 
 const { push, pathname } = vi.hoisted(() => ({ push: vi.fn(), pathname: vi.fn(() => "/") }));
@@ -64,7 +63,7 @@ afterEach(() => {
   host.remove();
 });
 
-it("renders the enterprise shell bar with the Platform identity and no scope control", () => {
+it("renders the Platform Console top bar: location, environment, search, Docs and activity, no scope control", () => {
   act(() => {
     root.render(
       <ConsoleHeader
@@ -81,26 +80,48 @@ it("renders the enterprise shell bar with the Platform identity and no scope con
   });
 
   const header = host.querySelector("header");
-  expect(header?.className).toContain("bg-white");
-  expect(header?.className).not.toContain("bg-shell");
-  expect(header?.className).toContain("h-12");
-  const home = host.querySelector("a[aria-label='Spine Intelligence Platform home']");
-  expect(home?.getAttribute("href")).toBe("/");
-  expect(home?.textContent).toContain("SpineWorkspace");
-  expect(home?.textContent).toContain("Intelligence Platform");
-  // Organization / Workspace lives in the navigation, as in the Figma Make shell.
+  expect(header?.className).toContain("bg-card");
+  expect(header?.className).toContain("h-14");
+  const location = host.querySelector("nav[aria-label='Current location']");
+  expect(location?.textContent).toContain("tenant-a");
+  expect(location?.textContent).toContain("workspace-a");
+  // Organization and Workspace are chosen by the Gateway and shown in the navigation, not switched here.
   expect(host.querySelector("a[href='/account']")).toBeNull();
   expect(host.querySelector("a[href='/activity']")?.getAttribute("aria-label")).toBe("Activity");
+  expect(host.querySelector("a[aria-label='Docs']")?.getAttribute("href")).toBe(DOCS_URL);
+  expect(DOCS_URL).not.toMatch(/\/\/docs\./);
   expect(host.innerHTML).not.toMatch(/text-\[(9|10)px\]/);
 });
 
-it("keeps the verified workspace in the signed-in app: the application switcher opens the Workbench Twin Home", () => {
+it("shows the environment that answered without offering a switch", () => {
   renderHeader();
-  const nav = host.querySelector("nav[aria-label='Applications']");
-  expect(nav?.textContent).toContain("Twin Home");
-  expect(nav?.querySelector(`a[href="${TWIN_HOME_ROUTE}"]`)?.textContent).toBe("Twin Home");
-  expect(nav?.querySelector("a[href^='https://ai.']")).toBeNull();
-  expect(TWIN_HOME_ROUTE.endsWith("/workspace/twin")).toBe(true);
+  const environment = host.querySelector("[role='group'][aria-label='Environment']");
+  expect(environment?.querySelector("[aria-current='true']")?.textContent).toBe("Development");
+  expect(environment?.querySelectorAll("button, a")).toHaveLength(0);
+  expect(environment?.textContent).not.toContain("Staging");
+});
+
+it("offers only the Create actions whose destinations the server already permitted", () => {
+  const permitted: NavGroup[] = [{
+    ...groups[1],
+    destinations: [
+      ...groups[1].destinations,
+      { id: "marketplace", label: "Connector Marketplace", route: "/integrate/marketplace", surface: "customer-platform", module: "integration-manager", roles: [], binding: "bound" },
+    ],
+  }];
+  act(() => root.render(<ConsoleHeader viewer={viewer} groups={permitted} controlGroup={null} surface="customer-platform" navigationOpen={false} twinOpen={false} onMenuClick={() => undefined} onTwinClick={() => undefined} />));
+  const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("Create"));
+  act(() => create!.click());
+  const items = [...host.querySelectorAll("[role='menuitem']")].map((item) => item.getAttribute("href"));
+  expect(items).toEqual(["/integrate/marketplace"]);
+  expect(CREATE_ACTIONS.map((action) => action.route)).toContain("/admin/members");
+  expect(host.querySelector("a[aria-label='Marketplace']")?.getAttribute("href")).toBe("/integrate/marketplace");
+});
+
+it("hides Create and Marketplace when no destination behind them is permitted", () => {
+  renderHeader();
+  expect([...host.querySelectorAll("button")].some((button) => button.textContent?.includes("Create"))).toBe(false);
+  expect(host.querySelector("a[aria-label='Marketplace']")).toBeNull();
 });
 
 it("opens page search when the navigation asks for it", () => {
@@ -143,9 +164,9 @@ const groups: NavGroup[] = [
 it("keeps customer account navigation out of the legacy operator header", () => {
   act(() => root.render(<ConsoleHeader viewer={viewer} groups={[]} controlGroup={null} surface="internal-control" navigationOpen={false} twinOpen={false} onMenuClick={() => undefined} onTwinClick={() => undefined} />));
   expect(host.querySelector("a[href='/account']")).toBeNull();
-  act(() => host.querySelector<HTMLButtonElement>("button[aria-label='Account menu']")!.click());
-  expect(host.querySelector("a[href='/account']")).toBeNull();
-  expect(host.textContent).toContain("Sign out");
+  expect(host.querySelector("a[href='/activity']")).toBeNull();
+  expect(host.querySelector("button[aria-label='Toggle Twin']")).toBeNull();
+  expect(host.textContent).toContain("Legacy Control Board");
 });
 
 function renderHeader() {
@@ -241,19 +262,28 @@ it("restores focus to the search trigger when the dialog is cancelled", () => {
   expect(document.body.querySelector('[aria-label="Console search"]')).toBeNull();
 });
 
-it("links Published Memory back to Context using the member navigation", () => {
+it("links Published Memory back to Spine Fabric using the member navigation", () => {
   pathname.mockReturnValue("/memory");
-  act(() => root.render(<ConsoleContextBar groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, "member")}
-    controlGroup={null} surface="customer-platform" environment="development" />));
+  act(() => root.render(<ConsoleBreadcrumb viewer={viewer} groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, "member")}
+    controlGroup={null} surface="customer-platform" />));
   expect(host.querySelector("[aria-current='page']")?.textContent).toBe("Published Memory");
   expect(host.querySelector("a")?.getAttribute("href")).toBe("/context");
+  expect(host.querySelector("a")?.textContent).toBe("Spine Fabric");
 });
 
 it("links to the permitted parent on nested routes without echoing the record ID", () => {
   pathname.mockReturnValue("/integrate/connections/record-id");
-  act(() => root.render(<ConsoleContextBar groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, "member")}
-    controlGroup={null} surface="customer-platform" environment="development" />));
+  act(() => root.render(<ConsoleBreadcrumb viewer={viewer} groups={visibleGroupsForRole(CUSTOMER_NAV_GROUPS, "member")}
+    controlGroup={null} surface="customer-platform" />));
   expect(host.querySelector("[aria-current='page']")?.textContent).toBe("Details");
-  expect(host.querySelector("a[href='/integrate']")?.textContent).toBe("Integration Manager");
+  expect(host.textContent).toContain("Integration Manager");
+  expect(host.querySelector("a[href='/integrate']")?.textContent).toBe("Connections");
   expect(host.textContent).not.toContain("record-id");
+});
+
+it("names the organization and workspace before the module, as the design's breadcrumb does", () => {
+  pathname.mockReturnValue("/govern/audit");
+  act(() => root.render(<ConsoleBreadcrumb viewer={viewer} groups={groups} controlGroup={null} surface="customer-platform" />));
+  const crumbs = [...host.querySelectorAll("li")].map((item) => item.textContent).filter(Boolean);
+  expect(crumbs).toEqual(["tenant-a", "workspace-a", "Govern", "Audit Log"]);
 });

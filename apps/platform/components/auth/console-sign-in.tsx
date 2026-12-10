@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, Database, Fingerprint, Scale } from "lucide-react";
 import { LogoMark } from "@spineworkspace/design-system/primitives";
-import { CONSOLE_SIGNUP_RETURN_COOKIE, signupReturnCookie } from "@/lib/console-login";
+import { CONSOLE_SIGNUP_RETURN_COOKIE, consoleDestination, signupReturnCookie } from "@/lib/console-login";
 
 type SocialProvider = "google" | "github" | "microsoft" | "cloudflare-one";
 type TenantChoice = { id: string; name: string };
@@ -243,6 +243,8 @@ export function ConsoleSignIn({
   const signupHref = workbench(
     signupReturn ? `/signup?console_next=${signupReturn.value}` : "/signup"
   );
+  // Design 26's held deep link: the bounded Console path this sign-in returns to, when it is not home.
+  const heldPath = consoleDestination(next);
   const links = [
     { label: "Forgot password / Recovery", href: workbench("/auth/forgot-password") },
     { label: "Accept invitation", href: workbench("/invitations/accept") },
@@ -282,6 +284,12 @@ export function ConsoleSignIn({
         <div className="mb-6 w-full max-w-[420px] lg:hidden">
           <BrandBadge compact />
         </div>
+        {heldPath !== "/" ? (
+          <p role="status" data-held-destination={heldPath} className="mb-4 w-full max-w-[420px] rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm leading-6 text-sky-900">
+            Your requested page, <code className="break-all font-mono text-[13px]">{heldPath}</code>, opens after you sign in
+            and your organization is confirmed.
+          </p>
+        ) : null}
         <div className="w-full max-w-[420px] rounded-xl border border-[var(--cs-line)] bg-white p-6 shadow-sm sm:p-8">
           <div className={`grid border-b border-slate-100 text-center text-sm ${signupHref ? "grid-cols-2" : "grid-cols-1"}`}>
             <h1 id="console-sign-in-title" className="relative flex min-h-11 items-center justify-center font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-indigo-600">
@@ -442,7 +450,7 @@ function BrandBadge({ compact = false }: { compact?: boolean }) {
       }`}
     >
       <span className="grid size-8 place-items-center rounded border border-current bg-white/95"><LogoMark size="sm" /></span>
-      <p className="text-xl font-semibold leading-7">SpineWorkspace</p>
+      <p className="text-xl font-semibold leading-7">Spine Platform</p>
     </div>
   );
 }

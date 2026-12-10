@@ -54,7 +54,7 @@ it("uses one console heading and keeps the fabric screens under it", async () =>
   ]);
   const breadcrumb = container.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? "";
   expect(breadcrumb).toContain("Platform");
-  expect(breadcrumb).toContain("Configure");
+  expect(breadcrumb).toContain("Configuration");
   expect(breadcrumb).toContain("Configuration Fabric");
   expect(container.querySelector('nav[aria-label="Configuration Fabric screens"]')?.textContent).toContain(
     "Layers"

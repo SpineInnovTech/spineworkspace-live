@@ -171,3 +171,19 @@ describe("ConsoleSignIn social login UI", () => {
     expect(document.cookie).not.toContain("spine_console_signup_next");
   });
 });
+
+describe("ConsoleSignIn held destination (design 26)", () => {
+  it("says which Console page opens after sign-in when a deep link is held", () => {
+    act(() => root.render(<ConsoleSignIn authUrl="https://auth.fixture/neondb/auth" next="/govern/approvals" workbenchOrigin={null} />));
+    const notice = container.querySelector('[data-held-destination]');
+    expect(notice?.getAttribute("data-held-destination")).toBe("/govern/approvals");
+    expect(notice?.textContent).toContain("opens after you sign in");
+  });
+
+  it("shows no notice for home or for a path the Console would not return to", () => {
+    act(() => root.render(<ConsoleSignIn authUrl="https://auth.fixture/neondb/auth" next="/" workbenchOrigin={null} />));
+    expect(container.querySelector("[data-held-destination]")).toBeNull();
+    act(() => root.render(<ConsoleSignIn authUrl="https://auth.fixture/neondb/auth" next="https://evil.example/" workbenchOrigin={null} />));
+    expect(container.querySelector("[data-held-destination]")).toBeNull();
+  });
+});
