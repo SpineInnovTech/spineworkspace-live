@@ -75,8 +75,20 @@ Bitbucket repository variables hold deployment identities, not application secre
 | `CLOUDFLARE_API_TOKEN` | secured | Worker publication for the approved environment |
 | `CLOUDFLARE_ACCOUNT_ID` | deployment | account selector |
 | `SPINE_RELEASE_IDENTITY` | deployment | who the pipeline acts as |
+| `MIRROR_GH_TOKEN` | secured | GitHub token (`contents: write`) for fast-forward mirroring to `SpineInnovTech/spineworkspace-live` |
 
 Application secrets stay in Infisical and are injected at release time; they are not Bitbucket variables.
+
+## Automated sync to GitHub
+
+`bitbucket-pipelines.yml` automatically fast-forward syncs every pushed branch (`pipelines.default`) and tag
+(`pipelines.tags`) from `iworg/spineworkspace-live` to `SpineInnovTech/spineworkspace-live` via
+`scripts/mirror/github-spineworkspace-live.sh`.
+
+- Pushes are fast-forward only and never prune GitHub-only branches (such as `continuity/sessions` or open PR branches).
+- Full clone depth (`clone.depth: full`) is configured on the sync step so pushes do not fail with shallow-update errors.
+- For initial catch-up or recovery across all branches and tags, run **Pipelines → Run pipeline → Custom → `sync-github-all`**.
+- If `MIRROR_GH_TOKEN` is unset in Bitbucket repository variables, the sync step logs a notice and exits 0 without failing branch builds.
 
 ## Remaining human action
 
