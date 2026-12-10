@@ -203,7 +203,7 @@ import { routeConnectionRegistry } from "./connection-registry";
 import { CONNECTION_REGISTRY_PATH } from "@spineworkspace/contracts";
 import { PERSONAL_HUBSPOT_GRANTS, routePersonalHubSpotCompany } from "./personal-hubspot-company";
 import { HUBSPOT_ADOPTION_PATH, routeHubSpotAdoption } from "./hubspot-adoption";
-import { resolveAuthHostBrowserRedirect } from "./auth-host-browser-entry";
+import { authHostBrowserNotFound, handleAuthHostBrowserEntry } from "./auth-host-browser-entry";
 import {
   injectTraceContextToHeaders,
   resolveMultiTenantTraceContext,
@@ -1882,9 +1882,8 @@ const handler = {
       }
 
       if (isSpineWorkspaceSurfaceHost(hostname, "auth")) {
-        const browserEntry = resolveAuthHostBrowserRedirect(url, request.method);
-        if (browserEntry) return Response.redirect(browserEntry, 302);
-        return new Response("Not Found", { status: 404 });
+        const browserEntry = await handleAuthHostBrowserEntry(request, env);
+        return browserEntry ?? authHostBrowserNotFound();
       }
     }
 

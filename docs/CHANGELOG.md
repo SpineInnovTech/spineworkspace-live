@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 — Historical sync of GitHub, Bitbucket and Replit
+
+GitHub `main` now carries the work that had reached Bitbucket or a Replit workspace but not GitHub: Bitbucket `main` (9 commits, same SHAs), the Bitbucket-only contact-ingress hardening, 35 Hermes commits from Bitbucket `fix/app-acceptance-gates`, the Bitbucket-only My Connections commit, and the uncommitted W2 One Auth browser entry from the SpineWorkspace Monorepo Repl. Two superseded commits are recorded in history without changing content.
+
+- **Proven locally:** gateway suite and typecheck, admin and touched web tests (see evidence).
+- **Unproven:** Bitbucket Pipelines on the merged branch, live Clerk sign-in, and Repl (2) commit `2640b6b` (not captured yet).
+- **Path:** SPINE-OPS → SPINE-AUTH
+- Evidence: `docs/evidence/2026-12-10/historical-sync-github-bitbucket-replit.md`
+
 ## 2026-12-09 — My Connections uses the shared connections target
 
 Workbench links named My Connections, Integration Manager, and Review existing connections no longer open the marketplace `view=mine` filter. When a control-plane origin is configured they open `/integrate?view=connections` (external). Otherwise they stay on `/platform/integration-manager`. Onboarding handoff `target=connections` maps to that same control-plane path.
