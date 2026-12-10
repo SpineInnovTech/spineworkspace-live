@@ -4,21 +4,73 @@ import type { NavDestination, NavGroup } from "./navigation-catalog";
 /**
  * One Gateway read per Platform module (ADR-2026-12-06-01, condition 5.3). Each module's landing
  * page shows a summary strip from this Board surface, as the KPI row in UX Pilot designs 15–22.
- * The strip only counts what the read returned; it never fills in the design's sample metrics.
+ * `counts` adds the design's other KPI tiles where a Board surface evidences them: one read each,
+ * labelled by what the read counts. The strip never fills in the design's sample metrics.
  */
-export const MODULE_SUMMARY_READS: Record<string, { surface: string; records: string }> = {
-  integrate: { surface: "connections", records: "Connections" },
-  pipelines: { surface: "pipelines", records: "Pipelines" },
-  developers: { surface: "developer", records: "Developer records" },
-  capabilities: { surface: "capabilities", records: "Runtime layers" },
+export interface ModuleSummaryRead {
+  surface: string;
+  records: string;
+  counts?: { surface: string; label: string }[];
+}
+
+export const MODULE_SUMMARY_READS: Record<string, ModuleSummaryRead> = {
+  integrate: {
+    surface: "connections",
+    records: "Connections",
+    counts: [
+      { surface: "marketplace", label: "Connectors available" },
+      { surface: "integration-projections", label: "Provider authorizations" },
+      { surface: "integration-sync", label: "Sync events" },
+    ],
+  },
+  pipelines: {
+    surface: "pipelines",
+    records: "Pipelines",
+    counts: [
+      { surface: "runs", label: "Recent runs" },
+      { surface: "automations", label: "Automations" },
+    ],
+  },
+  developers: { surface: "developer", records: "Developer records", counts: [{ surface: "usage", label: "Usage meters" }] },
+  capabilities: { surface: "capabilities", records: "Runtime layers", counts: [{ surface: "extensions", label: "Catalog extensions" }] },
   intelligence: { surface: "hosts", records: "AI hosts" },
   activation: { surface: "activation", records: "Activation steps" },
-  govern: { surface: "governance", records: "Decisions" },
-  context: { surface: "context", records: "Context records" },
+  govern: { surface: "governance", records: "Decisions", counts: [{ surface: "audit", label: "Audit events" }] },
+  context: {
+    surface: "context",
+    records: "Context records",
+    counts: [
+      { surface: "context/sources", label: "Sources" },
+      { surface: "context/mappings", label: "Mappings" },
+      { surface: "knowledge", label: "Knowledge records" },
+    ],
+  },
   configure: { surface: "settings", records: "Settings" },
   operations: { surface: "health", records: "Layers observed" },
-  admin: { surface: "members", records: "Members" },
+  admin: {
+    surface: "members",
+    records: "Members",
+    counts: [
+      { surface: "workspaces", label: "Workspaces" },
+      { surface: "roles", label: "Roles" },
+    ],
+  },
 };
+
+/** The most tiles the primary read contributes, so the counted reads still fit one row of six. */
+export function primaryTileLimit(read: ModuleSummaryRead): number {
+  return Math.max(1, 6 - (read.counts?.length ?? 0));
+}
+
+/** A counted read's tile: the number of records it returned, or "—" with the reason it could not. */
+export function countTile(surface: BoardSurface | undefined, label: string, failed: boolean): ModuleSummaryTile {
+  if (failed || !surface) return { label, value: "—", detail: "Not readable right now", tone: "neutral" };
+  if (surface.state !== "ready" && surface.state !== "partial" && surface.state !== "empty") {
+    const state = surface.state.replace(/_/g, " ");
+    return { label, value: "—", detail: state.charAt(0).toUpperCase() + state.slice(1), tone: "neutral" };
+  }
+  return { label, value: String(surface.rows.length), detail: surface.state === "partial" ? "Partial read" : undefined, tone: "neutral" };
+}
 
 export interface ModuleSummaryTile {
   label: string;
@@ -28,7 +80,7 @@ export interface ModuleSummaryTile {
 }
 
 /** Tiles for a read surface: what it returned, what reads healthy, what needs attention, then its own facts. */
-export function moduleSummaryTiles(surface: BoardSurface, records: string): ModuleSummaryTile[] {
+export function moduleSummaryTiles(surface: BoardSurface, records: string, limit = 5): ModuleSummaryTile[] {
   const healthy = surface.rows.filter((row) => row.tone === "success").length;
   const attention = surface.rows.filter((row) => row.tone === "warning" || row.tone === "danger").length;
   const toned = surface.rows.some((row) => row.tone);
@@ -40,10 +92,10 @@ export function moduleSummaryTiles(surface: BoardSurface, records: string): Modu
     tiles.push({ label: "Needs attention", value: String(attention), tone: attention ? "warning" : "neutral" });
   }
   for (const fact of surface.facts ?? []) {
-    if (tiles.length >= 5) break;
+    if (tiles.length >= limit) break;
     tiles.push({ label: fact.label, value: fact.value, tone: fact.tone === "success" ? "success" : fact.tone === "warning" || fact.tone === "danger" ? "warning" : "neutral" });
   }
-  return tiles;
+  return tiles.slice(0, limit);
 }
 
 /** The module page a group opens on: its own route when that is a destination, else its first destination. */
