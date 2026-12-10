@@ -229,25 +229,25 @@
   },
   "backlog": [
     {
+      "route": "/govern/dependencies",
+      "label": "Dependencies",
+      "group": "Activation Manager",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.dependencies — dependency graph is not served"
+    },
+    {
       "route": "/admin/invoices",
       "label": "Invoices",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "binding": "bound",
       "blocking": null
     },
     {
-      "route": "/admin/machine-identities",
-      "label": "Machine Identities",
-      "group": "Admin",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "admin.machine-identities — One Auth issues none yet"
-    },
-    {
       "route": "/admin/teams",
       "label": "Teams",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "admin.teams — no team store exists"
@@ -255,7 +255,7 @@
     {
       "route": "/admin/workspaces",
       "label": "Workspaces",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "binding": "bound",
       "blocking": null
@@ -263,7 +263,7 @@
     {
       "route": "/settings/notifications",
       "label": "Notifications",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "settings.notifications — no notification channel exists"
@@ -271,375 +271,39 @@
     {
       "route": "/settings/workspaces",
       "label": "Workspace Settings",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "settings.workspaces — no workspace settings API exists"
     },
     {
-      "route": "/capabilities",
-      "label": "Capability Manager",
-      "group": "Capabilities",
-      "module": "shared",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/capabilities/distribution",
-      "label": "Distribution Channels",
-      "group": "Capabilities",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/capabilities/extensions",
-      "label": "Extension Manager",
-      "group": "Capabilities",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "marketplace.extensions — no extension catalogue exists"
-    },
-    {
-      "route": "/capabilities/mcp-clients",
-      "label": "MCP Clients",
-      "group": "Capabilities",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/capabilities/mcp-registry",
-      "label": "MCP Registry",
-      "group": "Capabilities",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/capabilities/network",
-      "label": "Spine Network",
-      "group": "Capabilities",
-      "module": "mcp-marketplace",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/capabilities/releases",
-      "label": "Release Manager",
-      "group": "Capabilities",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "marketplace.releases — no release record exists"
-    },
-    {
-      "route": "/capabilities/testing",
-      "label": "Capability Testing",
-      "group": "Capabilities",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "capability.test — no invocation sandbox contract exists"
-    },
-    {
-      "route": "/capabilities/verification",
-      "label": "Verification Center",
-      "group": "Capabilities",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "marketplace.verification — evidence is not served"
-    },
-    {
-      "route": "/configure",
-      "label": "Configuration Manager",
-      "group": "Configure",
-      "module": "configuration-manager",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/configure/discovery",
-      "label": "Discovery",
-      "group": "Configure",
-      "module": "configuration-manager",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/configure/mappings",
-      "label": "Mappings",
-      "group": "Configure",
-      "module": "configuration-manager",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/configure/policies",
-      "label": "Policies",
-      "group": "Configure",
-      "module": "configuration-manager",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/configure/versions",
-      "label": "Compiled Versions",
-      "group": "Configure",
-      "module": "configuration-manager",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/platform/configuration-fabric",
-      "label": "Configuration Fabric",
-      "group": "Configure",
-      "module": "configuration-manager",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/context/continuity",
-      "label": "Continuity & Checkpoints",
-      "group": "Context",
-      "module": "memory-business-context",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/context/inspector",
-      "label": "Context Inspector",
-      "group": "Context",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "context.inspect — no authorized composition read exists"
-    },
-    {
-      "route": "/context/knowledge",
-      "label": "Knowledge",
-      "group": "Context",
-      "module": "memory-business-context",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/context/memory-providers",
-      "label": "Memory Providers",
-      "group": "Context",
-      "module": "memory-business-context",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/context/retrieval-testing",
-      "label": "Retrieval Testing",
-      "group": "Context",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "knowledge.retrieve.test — retrieval has no test contract"
-    },
-    {
-      "route": "/developers",
-      "label": "API Reference",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/developers/docs",
-      "label": "Documentation",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "docs.index — no documentation read exists"
-    },
-    {
-      "route": "/developers/mcp-pool",
-      "label": "Developer MCP Pool",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "dev.mcp.pool — pool binding exists, no runner behind it"
-    },
-    {
-      "route": "/developers/repositories",
-      "label": "Repository Manager",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "dev.repos — Bitbucket is not reached from the Console"
-    },
-    {
-      "route": "/developers/sdk",
-      "label": "SDK Manager",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/developers/testing",
-      "label": "Testing Center",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "dev.tests — no test-result read exists"
-    },
-    {
-      "route": "/developers/workbench",
-      "label": "Developer Workbench",
-      "group": "Developers",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "dev.workbench — Dev MCP has no runner or ingress"
-    },
-    {
-      "route": "/control-plane",
-      "label": "Control plane",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/govern/alerts",
-      "label": "Alerts",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "observability.alerts — no alert store exists"
-    },
-    {
-      "route": "/govern/dependencies",
-      "label": "Dependency Health",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "observability.dependencies — dependency graph is not served"
-    },
-    {
-      "route": "/govern/metrics",
-      "label": "Metrics",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "observability.metrics — no telemetry query exists"
-    },
-    {
-      "route": "/govern/observability",
-      "label": "Observability",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/govern/performance",
-      "label": "Performance",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "observability.performance — no latency read exists"
-    },
-    {
-      "route": "/operations/center",
-      "label": "Operations Center",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "contract",
-      "blocking": "GET /api/v1/operations/services — runtime state, logs and metrics"
-    },
-    {
-      "route": "/operations/deployments",
-      "label": "Deployment Manager",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.deployments — Bitbucket Pipelines is not read"
-    },
-    {
-      "route": "/operations/environments",
-      "label": "Environment Manager",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.environments — environments are deploy config only"
-    },
-    {
-      "route": "/operations/infrastructure",
-      "label": "Infrastructure Manager",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.infrastructure — no infrastructure read exists"
-    },
-    {
-      "route": "/operations/networking",
-      "label": "Networking",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.networking — no DNS or route read exists"
-    },
-    {
-      "route": "/operations/pipelines",
-      "label": "Bitbucket Pipelines",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.pipelines — no pipeline API client exists"
-    },
-    {
-      "route": "/operations/secrets",
-      "label": "Secrets Manager",
-      "group": "Govern",
-      "module": "governance-operations",
-      "binding": "unsupported",
-      "blocking": "operations.secrets — Infisical is read out-of-band, names only"
-    },
-    {
-      "route": "/integrate/connection-health",
-      "label": "Connection Health",
-      "group": "Integrate",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
-      "route": "/integrate/inventory",
-      "label": "Integration inventory",
-      "group": "Integrate",
-      "module": "governance-operations",
-      "binding": "bound",
-      "blocking": null
-    },
-    {
       "route": "/agents/autotuner",
-      "label": "Adaptive Autotuner",
-      "group": "Intelligence",
+      "label": "Adaptive autotuner",
+      "group": "AI Platform",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "agents.autotune — no tuning contract exists"
     },
     {
       "route": "/agents/executions",
-      "label": "Agent Executions",
-      "group": "Intelligence",
+      "label": "Agent executions",
+      "group": "AI Platform",
       "module": "governance-operations",
       "binding": "bound",
       "blocking": null
     },
     {
       "route": "/agents/runtime",
-      "label": "Agent Runtime",
-      "group": "Intelligence",
+      "label": "Agent runtime",
+      "group": "AI Platform",
       "module": "governance-operations",
       "binding": "bound",
       "blocking": null
     },
     {
       "route": "/agents/schedules",
-      "label": "Agent Schedules",
-      "group": "Intelligence",
+      "label": "Agent schedules",
+      "group": "AI Platform",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "agents.schedules — no scheduler contract exists"
@@ -647,47 +311,159 @@
     {
       "route": "/agents/twin",
       "label": "Twin Management",
-      "group": "Intelligence",
+      "group": "AI Platform",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "twin.management — Twin lives in Agentic Home"
     },
     {
       "route": "/intelligence/domains",
-      "label": "Domain Intelligence",
-      "group": "Intelligence",
+      "label": "Domain intelligence",
+      "group": "AI Platform",
       "module": "twin-ai-home",
       "binding": "bound",
       "blocking": null
     },
     {
       "route": "/intelligence/fallback",
-      "label": "Fallback Policies",
-      "group": "Intelligence",
+      "label": "Fallback policies",
+      "group": "AI Platform",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "models.fallback.policy — routing contract does not expose policies"
     },
     {
+      "route": "/admin/machine-identities",
+      "label": "Service accounts",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "admin.machine-identities — One Auth issues none yet"
+    },
+    {
+      "route": "/developers",
+      "label": "API registry",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/developers/docs",
+      "label": "Documentation",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "docs.index — no documentation read exists"
+    },
+    {
+      "route": "/developers/mcp-pool",
+      "label": "Developer MCP Pool",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.mcp.pool — pool binding exists, no runner behind it"
+    },
+    {
+      "route": "/developers/repositories",
+      "label": "Repositories",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.repos — Bitbucket is not reached from the Console"
+    },
+    {
+      "route": "/developers/sdk",
+      "label": "SDKs",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/developers/testing",
+      "label": "Testing",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.tests — no test-result read exists"
+    },
+    {
+      "route": "/developers/workbench",
+      "label": "Developer Workbench",
+      "group": "API Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "dev.workbench — Dev MCP has no runner or ingress"
+    },
+    {
+      "route": "/configure",
+      "label": "Configuration Manager",
+      "group": "Configuration",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/discovery",
+      "label": "Discovery",
+      "group": "Configuration",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/policies",
+      "label": "Policies",
+      "group": "Configuration",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/versions",
+      "label": "Compiled Versions",
+      "group": "Configuration",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/platform/configuration-fabric",
+      "label": "Configuration Fabric",
+      "group": "Configuration",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/configure/mappings",
+      "label": "Schema mapping",
+      "group": "Integration Console",
+      "module": "configuration-manager",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
       "route": "/pipelines/automation",
-      "label": "Automation Manager",
-      "group": "Pipelines",
+      "label": "Automations",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "automation.rules — no automation store exists"
     },
     {
       "route": "/pipelines/loaders",
-      "label": "Loader Manager",
-      "group": "Pipelines",
+      "label": "Loaders",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "pipeline.loaders — loaders are bundled into the Pipeline Worker"
     },
     {
       "route": "/pipelines/normalizers",
-      "label": "Normalizer Manager",
-      "group": "Pipelines",
+      "label": "Transformations",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "pipeline.normalizers — normalizers are bundled into the Pipeline Worker"
@@ -695,50 +471,274 @@
     {
       "route": "/pipelines/reconciliation",
       "label": "Reconciliation",
-      "group": "Pipelines",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "bound",
       "blocking": null
     },
     {
       "route": "/pipelines/runs",
-      "label": "Runs",
-      "group": "Pipelines",
+      "label": "Run history",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "bound",
       "blocking": null
     },
     {
       "route": "/pipelines/scheduler",
-      "label": "Job Scheduler",
-      "group": "Pipelines",
+      "label": "Scheduler",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "pipeline.scheduler — no scheduler contract exists"
     },
     {
       "route": "/pipelines/tasks",
-      "label": "Task Manager",
-      "group": "Pipelines",
+      "label": "Tasks",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "pipeline.tasks — no task projection exists"
     },
     {
       "route": "/pipelines/triggers",
-      "label": "Trigger Manager",
-      "group": "Pipelines",
+      "label": "Triggers",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "unsupported",
       "blocking": "pipeline.triggers — triggers are not readable"
     },
     {
       "route": "/pipelines/workflows",
-      "label": "Workflows",
-      "group": "Pipelines",
+      "label": "Integration flows",
+      "group": "Integration Console",
       "module": "governance-operations",
       "binding": "bound",
       "blocking": null
+    },
+    {
+      "route": "/integrate/connection-health",
+      "label": "Sync & connection health",
+      "group": "Integration Manager",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/integrate/inventory",
+      "label": "Integration inventory",
+      "group": "Integration Manager",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities",
+      "label": "Capabilities",
+      "group": "MCP Management",
+      "module": "shared",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/distribution",
+      "label": "Distribution",
+      "group": "MCP Management",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/extensions",
+      "label": "Extensions",
+      "group": "MCP Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "marketplace.extensions — no extension catalogue exists"
+    },
+    {
+      "route": "/capabilities/mcp-clients",
+      "label": "MCP clients",
+      "group": "MCP Management",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/mcp-registry",
+      "label": "MCP servers",
+      "group": "MCP Management",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/network",
+      "label": "Tool discovery",
+      "group": "MCP Management",
+      "module": "mcp-marketplace",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/capabilities/releases",
+      "label": "Releases",
+      "group": "MCP Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "marketplace.releases — no release record exists"
+    },
+    {
+      "route": "/capabilities/testing",
+      "label": "Tool playground",
+      "group": "MCP Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "capability.test — no invocation sandbox contract exists"
+    },
+    {
+      "route": "/capabilities/verification",
+      "label": "Verification",
+      "group": "MCP Management",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "marketplace.verification — evidence is not served"
+    },
+    {
+      "route": "/control-plane",
+      "label": "Control plane",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/govern/alerts",
+      "label": "Alerts",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.alerts — no alert store exists"
+    },
+    {
+      "route": "/govern/metrics",
+      "label": "Metrics",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.metrics — no telemetry query exists"
+    },
+    {
+      "route": "/govern/observability",
+      "label": "Observability",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/govern/performance",
+      "label": "Performance",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "observability.performance — no latency read exists"
+    },
+    {
+      "route": "/operations/center",
+      "label": "Operations Center",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "contract",
+      "blocking": "GET /api/v1/operations/services — runtime state, logs and metrics"
+    },
+    {
+      "route": "/operations/deployments",
+      "label": "Deployment Manager",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.deployments — Bitbucket Pipelines is not read"
+    },
+    {
+      "route": "/operations/environments",
+      "label": "Environment Manager",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.environments — environments are deploy config only"
+    },
+    {
+      "route": "/operations/infrastructure",
+      "label": "Infrastructure Manager",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.infrastructure — no infrastructure read exists"
+    },
+    {
+      "route": "/operations/networking",
+      "label": "Networking",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.networking — no DNS or route read exists"
+    },
+    {
+      "route": "/operations/pipelines",
+      "label": "Bitbucket Pipelines",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.pipelines — no pipeline API client exists"
+    },
+    {
+      "route": "/operations/secrets",
+      "label": "Secrets Manager",
+      "group": "Operations",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "operations.secrets — Infisical is read out-of-band, names only"
+    },
+    {
+      "route": "/context/continuity",
+      "label": "Continuity & Checkpoints",
+      "group": "Spine Fabric",
+      "module": "memory-business-context",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/context/inspector",
+      "label": "Context Inspector",
+      "group": "Spine Fabric",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "context.inspect — no authorized composition read exists"
+    },
+    {
+      "route": "/context/knowledge",
+      "label": "Knowledge",
+      "group": "Spine Fabric",
+      "module": "memory-business-context",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/context/memory-providers",
+      "label": "Memory Providers",
+      "group": "Spine Fabric",
+      "module": "memory-business-context",
+      "binding": "bound",
+      "blocking": null
+    },
+    {
+      "route": "/context/retrieval-testing",
+      "label": "Retrieval Testing",
+      "group": "Spine Fabric",
+      "module": "governance-operations",
+      "binding": "unsupported",
+      "blocking": "knowledge.retrieve.test — retrieval has no test contract"
     }
   ]
 }

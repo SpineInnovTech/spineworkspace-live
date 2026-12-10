@@ -61,7 +61,7 @@ it("uses the Configuration Manager frame heading for workspace drafts", async ()
   expect(frame).not.toBeNull();
   const breadcrumb = container.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? "";
   expect(breadcrumb).toContain("Platform");
-  expect(breadcrumb).toContain("Configure");
+  expect(breadcrumb).toContain("Configuration");
   expect(breadcrumb).toContain("Workspace Drafts");
   expect(container.textContent).toContain("Workspace drafts");
 });

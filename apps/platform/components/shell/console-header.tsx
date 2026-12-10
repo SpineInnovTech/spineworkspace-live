@@ -1,18 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Activity, Bot, ChevronDown, HelpCircle, Menu, Search, UserRound, X } from "lucide-react";
-import { CommandBar, LogoMark, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
-import { SignOutButton } from "@/components/access/sign-out-button";
-import { TWIN_HOME_ROUTE } from "@/lib/console-navigation";
+import { Bell, Bot, BookOpen, ChevronDown, ChevronRight, Menu, Plus, Search, Store, X } from "lucide-react";
+import { Button, CommandBar, PlatformBadge, ThemeToggle, type CommandItem } from "@spineworkspace/design-system/primitives";
+import { activeConsoleGroup, matchesConsoleRoute } from "@/lib/console-navigation";
 import type { NavGroup } from "@/lib/navigation-catalog";
 import { WORKSPACE_DOMAIN } from "@/lib/runtime-url-bindings";
 import type { ViewerFacts } from "./console-shell";
 import { OPEN_PAGE_SEARCH_EVENT } from "./console-sidebar";
+import { RuntimeSyncPill } from "./runtime-sync-pill";
 
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const quiet = `text-muted-foreground hover:bg-muted hover:text-foreground ${focus}`;
+
+/** Public developer documentation lives on Marketing (ADR-2026-12-06-01, phase C2); `docs.*` was never a live host. */
+export const DOCS_URL = `https://${WORKSPACE_DOMAIN}/developers`;
+
+/** Create actions in the top bar. Each appears only when the server already permitted its destination. */
+export const CREATE_ACTIONS: readonly { label: string; route: string }[] = [
+  { label: "Connect a system", route: "/integrate/marketplace" },
+  { label: "Add an MCP server", route: "/capabilities/mcp-marketplace" },
+  { label: "Create an API key", route: "/developers/keys" },
+  { label: "Invite a member", route: "/admin/members" },
+  { label: "Draft a configuration", route: "/configuration" },
+];
+
+/**
+ * Platform Console top bar, following the UX Pilot Platform Console set (design 14): where you
+ * are (organization › workspace › module › page), the environment that answered, page search,
+ * Docs, Marketplace, Twin, activity and Create. Every link it offers comes from the
+ * server-filtered navigation; nothing here grants access.
+ */
 export function ConsoleHeader({
   viewer,
   groups,
@@ -34,11 +55,12 @@ export function ConsoleHeader({
 }) {
   const router = useRouter();
   const [commandOpen, setCommandOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
-  const userMenuButton = useRef<HTMLButtonElement>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const createRef = useRef<HTMLDivElement>(null);
+  const createButton = useRef<HTMLButtonElement>(null);
   const searchDialog = useRef<HTMLDialogElement>(null);
   const searchReturnFocus = useRef<HTMLElement | null>(null);
+  const isControl = surface === "internal-control";
 
   function openSearch(trigger = document.activeElement) {
     searchReturnFocus.current = trigger instanceof HTMLElement ? trigger : null;
@@ -58,14 +80,13 @@ export function ConsoleHeader({
   }, [commandOpen]);
 
   useEffect(() => {
-    if (!userMenuOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node))
-        setUserMenuOpen(false);
+    if (!createOpen) return;
+    const dismiss = (event: MouseEvent) => {
+      if (createRef.current && !createRef.current.contains(event.target as Node)) setCreateOpen(false);
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [userMenuOpen]);
+    document.addEventListener("mousedown", dismiss);
+    return () => document.removeEventListener("mousedown", dismiss);
+  }, [createOpen]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -88,7 +109,7 @@ export function ConsoleHeader({
   }, []);
 
   const commands = useMemo<CommandItem[]>(() => {
-    const all = surface === "internal-control" ? (controlGroup ? [controlGroup] : []) : groups;
+    const all = isControl ? (controlGroup ? [controlGroup] : []) : groups;
     return all.flatMap((group) =>
       group.destinations.map((dest) => ({
         id: `${group.id}:${dest.id}`,
@@ -101,15 +122,13 @@ export function ConsoleHeader({
         },
       }))
     );
-  }, [groups, controlGroup, router, surface]);
+  }, [groups, controlGroup, router, isControl]);
 
-  const onShell = "text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]";
-  const initials = viewer.userId.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase();
-  const live = viewer.environment === "production";
+  const permittedRoutes = useMemo(() => new Set(groups.flatMap((group) => group.destinations.map((dest) => dest.route))), [groups]);
+  const createActions = isControl ? [] : CREATE_ACTIONS.filter((action) => permittedRoutes.has(action.route));
 
-  // Shell from the UX Pilot Platform Console batch (flagship 0bff10f3): white bar, ink wordmark, brand blue.
   return (
-    <header className="relative z-40 flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 text-[#0B1B3A]">
+    <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-3 md:px-5">
       <button
         id="console-navigation-toggle"
         type="button"
@@ -117,60 +136,85 @@ export function ConsoleHeader({
         aria-label="Toggle navigation"
         aria-controls="console-navigation"
         aria-expanded={navigationOpen}
-        className={`flex size-8 shrink-0 items-center justify-center rounded-sm md:hidden ${onShell}`}
+        className={`flex size-9 shrink-0 items-center justify-center rounded-md md:hidden ${quiet}`}
       >
         <Menu className="size-5" aria-hidden="true" />
       </button>
 
-      <Link
-        href="/"
-        aria-label="Spine Intelligence Platform home"
-        className="flex min-w-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-      >
-        <span className="flex size-6 shrink-0 items-center justify-center rounded bg-white ring-1 ring-slate-200" aria-hidden="true">
-          <LogoMark size="sm" aria-label="" />
-        </span>
-        <span className="truncate text-sm font-semibold tracking-tight">SpineWorkspace</span>
-        <span className="hidden text-slate-300 sm:inline" aria-hidden="true">/</span>
-        <span className="hidden truncate text-[13px] font-medium sm:block">
-          {surface === "internal-control" ? "Control Board" : "Platform Console"}
-        </span>
-        <span className="sr-only">Intelligence Platform</span>
-      </Link>
-      <nav aria-label="Applications" className="hidden items-center gap-1 md:flex">
-        <span aria-current="page" className="rounded bg-[#EFF6FF] px-2 py-1 text-[13px] font-medium text-[#1D4ED8]">Platform</span>
-        <a href={TWIN_HOME_ROUTE} className="rounded px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Twin Home</a>
-        {viewer.platformOwner ? (
-          <a href={`https://admin.${WORKSPACE_DOMAIN}`} className="rounded px-2 py-1 text-[13px] text-slate-600 hover:bg-slate-100">Admin</a>
+      <ConsoleBreadcrumb viewer={viewer} groups={groups} controlGroup={controlGroup} surface={surface} />
+
+      {isControl ? <PlatformBadge variant="primary" className="hidden lg:inline-flex">Control Board</PlatformBadge> : null}
+
+      <EnvironmentSwitch environment={viewer.environment} />
+
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        <span className="hidden 2xl:contents"><RuntimeSyncPill /></span>
+        <button
+          type="button"
+          onClick={(event) => openSearch(event.currentTarget)}
+          aria-haspopup="dialog"
+          aria-label="Go to a page (⌘K)"
+          className={`hidden h-9 w-52 items-center gap-2 rounded-md border border-border bg-background px-3 text-[13px] text-muted-foreground shadow-xs hover:bg-muted lg:flex 2xl:w-72 ${focus}`}
+        >
+          <Search className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">Search connections, tools, runs, keys…</span>
+          <kbd className="ml-auto rounded border border-border px-1 font-mono text-[11px]">⌘K</kbd>
+        </button>
+        <button type="button" onClick={(event) => openSearch(event.currentTarget)} aria-label="Search" aria-haspopup="dialog" className={`flex size-9 items-center justify-center rounded-md lg:hidden ${quiet}`}>
+          <Search className="size-4" aria-hidden="true" />
+        </button>
+
+        <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" aria-label="Docs" className={`hidden h-9 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium md:flex ${quiet}`}>
+          <BookOpen className="size-4 xl:hidden" aria-hidden="true" /><span className="hidden xl:inline">Docs</span>
+        </a>
+        {!isControl && permittedRoutes.has("/integrate/marketplace") ? (
+          <Link href="/integrate/marketplace" aria-label="Marketplace" className={`hidden h-9 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium md:flex ${quiet}`}>
+            <Store className="size-4 xl:hidden" aria-hidden="true" /><span className="hidden xl:inline">Marketplace</span>
+          </Link>
         ) : null}
-      </nav>
-      <span className="hidden items-center gap-2 lg:inline-flex">
-        <span className="inline-flex h-7 max-w-40 items-center gap-1.5 truncate rounded border border-slate-200 px-2 text-[13px]">
-          <span className="flex size-4 shrink-0 items-center justify-center rounded bg-[#1D4ED8] text-[11px] font-bold text-white">{(viewer.tenantId || "O").slice(0, 1).toUpperCase()}</span>
-          <span className="truncate">{viewer.tenantId}</span>
-        </span>
-        <span className="hidden h-7 max-w-40 items-center truncate rounded border border-slate-200 px-2 text-[13px] xl:inline-flex">{viewer.workspaceId}</span>
-        <span className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-[11px] font-medium ${live ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
-          <span className={`size-1.5 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden="true" />
-          {live ? "Production" : "Development"}
-        </span>
-      </span>
 
-      {surface === "internal-control" ? (
-        <PlatformBadge variant="primary" className="hidden lg:inline-flex">Control Board</PlatformBadge>
-      ) : null}
+        {!isControl ? (
+          <button
+            type="button"
+            onClick={onTwinClick}
+            aria-label="Toggle Twin"
+            aria-expanded={twinOpen}
+            aria-controls="console-twin"
+            className={`flex h-9 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium ${twinOpen ? "bg-[#EFF6FF] text-[#1D4ED8]" : quiet}`}
+          >
+            <Bot className="size-4" aria-hidden="true" />
+            <span className="hidden xl:inline">Twin</span>
+          </button>
+        ) : null}
+        {!isControl ? <Link href="/activity" aria-label="Activity" title="Activity" className={`hidden size-9 items-center justify-center rounded-md sm:flex ${quiet}`}>
+          <Bell className="size-4" aria-hidden="true" />
+        </Link> : null}
+        <span className="contents [&_button]:size-9 [&_button]:rounded-md [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-muted-foreground [&_button]:shadow-none [&_button:hover]:bg-muted">
+          <ThemeToggle />
+        </span>
 
-      <button
-        type="button"
-        onClick={(event) => openSearch(event.currentTarget)}
-        aria-haspopup="dialog"
-        aria-label="Go to a page (⌘K)"
-        className="ml-auto hidden h-8 w-full max-w-sm items-center gap-2 rounded-md border border-border bg-muted px-3 text-[13px] text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
-      >
-        <Search className="size-4 shrink-0" aria-hidden="true" />
-        <span className="truncate">Search workspace</span>
-        <kbd className="ml-auto font-mono text-[11px]">⌘K</kbd>
-      </button>
+        {createActions.length ? (
+          <div ref={createRef} className="relative ml-1" onKeyDown={(event) => {
+            if (event.key === "Escape" && createOpen) { setCreateOpen(false); createButton.current?.focus(); }
+          }}>
+            <Button ref={createButton} type="button" size="sm" onClick={() => setCreateOpen((value) => !value)} aria-haspopup="menu" aria-expanded={createOpen}
+              className="h-9 font-semibold shadow-sm">
+              <Plus className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Create</span>
+              <ChevronDown className="hidden size-3.5 sm:block" aria-hidden="true" />
+            </Button>
+            {createOpen ? (
+              <ul role="menu" aria-label="Create" className="absolute right-0 top-full z-50 mt-1 w-56 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg">
+                {createActions.map((action) => (
+                  <li key={action.route} role="none">
+                    <Link role="menuitem" href={action.route} onClick={() => setCreateOpen(false)} className={`flex h-8 items-center rounded px-2 text-[13px] hover:bg-muted ${focus}`}>{action.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
       {commandOpen
         ? createPortal(
@@ -184,7 +228,7 @@ export function ConsoleHeader({
               <div>
                 <div className="flex items-center justify-between gap-2 px-3 py-1">
                   <p className="text-sm font-medium">Search workspace pages</p>
-                  <button type="button" aria-label="Close search" className={`grid size-11 place-items-center rounded-md ${onShell}`} onClick={() => setCommandOpen(false)}>
+                  <button type="button" aria-label="Close search" className={`grid size-11 place-items-center rounded-md ${quiet}`} onClick={() => setCommandOpen(false)}>
                     <X className="size-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -194,84 +238,82 @@ export function ConsoleHeader({
             document.body,
           )
         : null}
-
-      <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-3">
-        <button type="button" onClick={(event) => openSearch(event.currentTarget)} aria-label="Search" aria-haspopup="dialog" className={`flex size-11 items-center justify-center rounded-sm md:hidden ${onShell}`}>
-          <Search className="size-4" aria-hidden="true" />
-        </button>
-        {surface !== "internal-control" ? <Link href="/activity" aria-label="Activity" title="Activity" className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}>
-          <Activity className="size-4" aria-hidden="true" />
-        </Link> : null}
-        {surface !== "internal-control" ? (
-          <button
-            type="button"
-            onClick={onTwinClick}
-            aria-label="Toggle Twin"
-            aria-expanded={twinOpen}
-            aria-controls="console-twin"
-            className={`flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium ${twinOpen ? "bg-[#EFF6FF] text-[#1D4ED8]" : onShell}`}
-          >
-            <Bot className="size-4" aria-hidden="true" />
-            <span className="hidden lg:inline">Twin</span>
-          </button>
-        ) : null}
-        <span className="contents [&_button]:size-8 [&_button]:rounded-sm [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-slate-600 [&_button]:shadow-none [&_button:hover]:bg-slate-100">
-          <ThemeToggle />
-        </span>
-        <a
-          href="https://docs.spineworkspace.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Help and documentation"
-          className={`hidden size-8 items-center justify-center rounded-sm sm:flex ${onShell}`}
-        >
-          <HelpCircle className="size-4" aria-hidden="true" />
-        </a>
-        <div ref={userMenuRef} className="relative" onKeyDown={(event) => {
-          if (event.key === "Escape" && userMenuOpen) {
-            setUserMenuOpen(false);
-            userMenuButton.current?.focus();
-          }
-        }}>
-          <button
-            ref={userMenuButton}
-            type="button"
-            onClick={() => setUserMenuOpen((v) => !v)}
-            aria-label="Account menu"
-            aria-expanded={userMenuOpen}
-            className={`flex h-8 items-center gap-2 rounded-sm px-1.5 ${onShell}`}
-          >
-            <span className="sr-only">{viewer.userId}</span>
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#EFF6FF] text-[11px] font-semibold text-[#1D4ED8]" aria-hidden="true">
-              {initials || <UserRound className="size-4" />}
-            </span>
-            <span className="hidden text-xs sm:inline">My workspace</span>
-            <ChevronDown className="hidden size-3 sm:block" aria-hidden="true" />
-          </button>
-          {userMenuOpen ? (
-            <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-border bg-popover py-1 text-popover-foreground shadow-lg">
-              <div className="border-b border-border px-3 py-2">
-                <p className="truncate text-sm font-medium">{viewer.userId}</p>
-                <p className="truncate font-mono text-[11px] text-muted-foreground">
-                  {viewer.profile} · {viewer.tenantId} · {viewer.environment}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  Workspace {viewer.workspaceId}
-                </p>
-                <p className="mt-1 text-[11px] text-muted-foreground">via One Access session</p>
-              </div>
-              {surface !== "internal-control" ? <Link
-                href="/account"
-                onClick={() => setUserMenuOpen(false)}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <UserRound className="h-4 w-4" aria-hidden="true" /> One Access
-              </Link> : null}
-              <SignOutButton compact />
-            </div>
-          ) : null}
-        </div>
-      </div>
     </header>
+  );
+}
+
+/**
+ * The environment that answered this session. Development and production are the two active
+ * environments (AGENTS.md, 2026-10-28); each is served from its own host, so this shows which
+ * one you are in rather than switching it.
+ */
+export function EnvironmentSwitch({ environment }: { environment: ViewerFacts["environment"] }) {
+  const options: { id: ViewerFacts["environment"]; label: string }[] = [
+    { id: "production", label: "Production" },
+    { id: "development", label: "Development" },
+  ];
+  return (
+    <div role="group" aria-label="Environment" title="Each environment is served from its own host."
+      className="hidden shrink-0 items-center rounded-md border border-border bg-muted p-0.5 xl:flex">
+      {options.map((option) => {
+        const current = option.id === environment;
+        return (
+          <span key={option.id} aria-current={current ? "true" : undefined}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium ${current ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
+            {current ? <span className={`size-1.5 shrink-0 rounded-full ${option.id === "production" ? "bg-success" : "bg-warning"}`} aria-hidden="true" /> : null}
+            {option.label}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Where the viewer is: organization › workspace › module › page, from the same server-filtered navigation. */
+export function ConsoleBreadcrumb({ viewer, groups, controlGroup, surface }: {
+  viewer: Pick<ViewerFacts, "tenantId" | "workspaceId">;
+  groups: NavGroup[];
+  controlGroup: NavGroup | null;
+  surface: ViewerFacts["surface"];
+}) {
+  const pathname = usePathname() ?? "/";
+  const isControl = surface === "internal-control";
+  const pool = isControl && controlGroup ? [controlGroup] : groups;
+  const groupId = activeConsoleGroup(pathname, pool);
+  const group = pool.find((entry) => entry.id === groupId) ?? null;
+  const page = group?.destinations
+    .filter((destination) => matchesConsoleRoute(pathname, destination.route))
+    .sort((a, b) => b.route.length - a.route.length)[0] ?? null;
+  const parent = group?.destinations.find((destination) => destination.route === group.route) ?? null;
+  const nested = Boolean(page && pathname !== page.route);
+  const showGroup = Boolean(group && !(group.destinations.length === 1 && parent === page));
+  const separator = <li aria-hidden="true"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>;
+  const crumbLink = `rounded hover:text-foreground hover:underline ${focus}`;
+  return (
+    <nav aria-label="Current location" className="min-w-0 flex-1">
+      <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
+        {!isControl ? <>
+          <li className="hidden max-w-36 truncate text-muted-foreground 2xl:block">{viewer.tenantId}</li>
+          <li aria-hidden="true" className="hidden 2xl:block"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
+          <li className="hidden max-w-36 truncate text-muted-foreground 2xl:block">{viewer.workspaceId}</li>
+          <li aria-hidden="true" className="hidden 2xl:block"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" /></li>
+        </> : null}
+        {showGroup && group ? (
+          <li className="truncate text-muted-foreground">
+            {!isControl && parent && parent !== page ? <Link href={parent.route} className={crumbLink}>{group.label}</Link> : group.label}
+          </li>
+        ) : !group ? <li className="truncate text-muted-foreground">{isControl ? "Legacy Control Board" : "Platform"}</li> : null}
+        {page ? <>
+          {showGroup || !group ? separator : null}
+          <li aria-current={nested ? undefined : "page"} className="truncate font-semibold text-foreground">
+            {nested ? <Link href={page.route} className={crumbLink}>{page.label}</Link> : page.label}
+          </li>
+          {nested ? <>
+            {separator}
+            <li aria-current="page" className="truncate text-foreground">Details</li>
+          </> : null}
+        </> : null}
+      </ol>
+    </nav>
   );
 }

@@ -155,7 +155,7 @@
     {
       "route": "/",
       "label": "Overview",
-      "group": "Home",
+      "group": "Overview",
       "module": "shared",
       "surface": "customer-platform",
       "roles": [],
@@ -185,7 +185,7 @@
     {
       "route": "/account",
       "label": "One Access",
-      "group": "Home",
+      "group": "Administration",
       "module": "shared",
       "surface": "customer-platform",
       "roles": [],
@@ -215,7 +215,7 @@
     {
       "route": "/activity",
       "label": "Activity",
-      "group": "Home",
+      "group": "Governance",
       "module": "shared",
       "surface": "customer-platform",
       "roles": [],
@@ -244,8 +244,8 @@
     },
     {
       "route": "/admin/billing",
-      "label": "Billing",
-      "group": "Admin",
+      "label": "Billing & subscriptions",
+      "group": "Administration",
       "module": "organization-admin",
       "surface": "platform-administration",
       "roles": [
@@ -279,7 +279,7 @@
     {
       "route": "/admin/costs",
       "label": "Cost Management",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -313,7 +313,7 @@
     {
       "route": "/admin/entitlements",
       "label": "Entitlements",
-      "group": "Admin",
+      "group": "Activation Manager",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -347,7 +347,7 @@
     {
       "route": "/admin/invoices",
       "label": "Invoices",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -380,8 +380,8 @@
     },
     {
       "route": "/admin/machine-identities",
-      "label": "Machine Identities",
-      "group": "Admin",
+      "label": "Service accounts",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -412,8 +412,8 @@
     },
     {
       "route": "/admin/members",
-      "label": "Members & Roles",
-      "group": "Admin",
+      "label": "Members",
+      "group": "Administration",
       "module": "organization-admin",
       "surface": "platform-administration",
       "roles": [
@@ -447,7 +447,7 @@
     {
       "route": "/admin/organizations",
       "label": "Organizations",
-      "group": "Admin",
+      "group": "Administration",
       "module": "organization-admin",
       "surface": "platform-administration",
       "roles": [
@@ -481,7 +481,7 @@
     {
       "route": "/admin/quotas",
       "label": "Quotas",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -515,7 +515,7 @@
     {
       "route": "/admin/security",
       "label": "Security",
-      "group": "Admin",
+      "group": "Administration",
       "module": "organization-admin",
       "surface": "platform-administration",
       "roles": [
@@ -547,7 +547,7 @@
     {
       "route": "/admin/teams",
       "label": "Teams",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -579,7 +579,7 @@
     {
       "route": "/admin/workspaces",
       "label": "Workspaces",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -612,8 +612,8 @@
     },
     {
       "route": "/agentic/playground",
-      "label": "Playground & Evaluations",
-      "group": "Intelligence",
+      "label": "Playground & evaluations",
+      "group": "AI Platform",
       "module": "twin-ai-home",
       "surface": "customer-platform",
       "roles": [],
@@ -642,8 +642,8 @@
     },
     {
       "route": "/agentic/prompts",
-      "label": "Prompts & Tools",
-      "group": "Intelligence",
+      "label": "Prompts & tools",
+      "group": "AI Platform",
       "module": "twin-ai-home",
       "surface": "customer-platform",
       "roles": [],
@@ -674,8 +674,8 @@
     },
     {
       "route": "/agents",
-      "label": "Agent Manager",
-      "group": "Intelligence",
+      "label": "Agents",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -708,8 +708,8 @@
     },
     {
       "route": "/agents/autotuner",
-      "label": "Adaptive Autotuner",
-      "group": "Intelligence",
+      "label": "Adaptive autotuner",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -740,8 +740,8 @@
     },
     {
       "route": "/agents/executions",
-      "label": "Agent Executions",
-      "group": "Intelligence",
+      "label": "Agent executions",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -774,8 +774,8 @@
     },
     {
       "route": "/agents/registry",
-      "label": "Agent Registry",
-      "group": "Intelligence",
+      "label": "Agent registry",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -808,8 +808,8 @@
     },
     {
       "route": "/agents/runtime",
-      "label": "Agent Runtime",
-      "group": "Intelligence",
+      "label": "Agent runtime",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -842,8 +842,8 @@
     },
     {
       "route": "/agents/schedules",
-      "label": "Agent Schedules",
-      "group": "Intelligence",
+      "label": "Agent schedules",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -875,7 +875,7 @@
     {
       "route": "/agents/twin",
       "label": "Twin Management",
-      "group": "Intelligence",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -906,8 +906,8 @@
     },
     {
       "route": "/capabilities",
-      "label": "Capability Manager",
-      "group": "Capabilities",
+      "label": "Capabilities",
+      "group": "MCP Management",
       "module": "shared",
       "surface": "customer-platform",
       "roles": [
@@ -940,8 +940,8 @@
     },
     {
       "route": "/capabilities/assets",
-      "label": "Plugins · Tools · Skills",
-      "group": "Capabilities",
+      "label": "Skills & plugins",
+      "group": "AI Platform",
       "module": "shared",
       "surface": "customer-platform",
       "roles": [
@@ -974,8 +974,8 @@
     },
     {
       "route": "/capabilities/distribution",
-      "label": "Distribution Channels",
-      "group": "Capabilities",
+      "label": "Distribution",
+      "group": "MCP Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1008,8 +1008,8 @@
     },
     {
       "route": "/capabilities/extensions",
-      "label": "Extension Manager",
-      "group": "Capabilities",
+      "label": "Extensions",
+      "group": "MCP Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1040,8 +1040,8 @@
     },
     {
       "route": "/capabilities/mcp-clients",
-      "label": "MCP Clients",
-      "group": "Capabilities",
+      "label": "MCP clients",
+      "group": "MCP Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1075,7 +1075,7 @@
     {
       "route": "/capabilities/mcp-marketplace",
       "label": "MCP Marketplace",
-      "group": "Capabilities",
+      "group": "MCP Management",
       "module": "mcp-marketplace",
       "surface": "customer-platform",
       "roles": [],
@@ -1104,8 +1104,8 @@
     },
     {
       "route": "/capabilities/mcp-pool",
-      "label": "MCP Pool",
-      "group": "Capabilities",
+      "label": "Tenant MCP Pool",
+      "group": "MCP Management",
       "module": "mcp-marketplace",
       "surface": "customer-platform",
       "roles": [
@@ -1145,8 +1145,8 @@
     },
     {
       "route": "/capabilities/mcp-registry",
-      "label": "MCP Registry",
-      "group": "Capabilities",
+      "label": "MCP servers",
+      "group": "MCP Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1179,8 +1179,8 @@
     },
     {
       "route": "/capabilities/network",
-      "label": "Spine Network",
-      "group": "Capabilities",
+      "label": "Tool discovery",
+      "group": "MCP Management",
       "module": "mcp-marketplace",
       "surface": "customer-platform",
       "roles": [
@@ -1213,8 +1213,8 @@
     },
     {
       "route": "/capabilities/releases",
-      "label": "Release Manager",
-      "group": "Capabilities",
+      "label": "Releases",
+      "group": "MCP Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1245,8 +1245,8 @@
     },
     {
       "route": "/capabilities/testing",
-      "label": "Capability Testing",
-      "group": "Capabilities",
+      "label": "Tool playground",
+      "group": "MCP Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1277,8 +1277,8 @@
     },
     {
       "route": "/capabilities/verification",
-      "label": "Verification Center",
-      "group": "Capabilities",
+      "label": "Verification",
+      "group": "MCP Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1310,7 +1310,7 @@
     {
       "route": "/configuration",
       "label": "Workspace Drafts",
-      "group": "Configure",
+      "group": "Configuration",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1344,7 +1344,7 @@
     {
       "route": "/configure",
       "label": "Configuration Manager",
-      "group": "Configure",
+      "group": "Configuration",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1378,7 +1378,7 @@
     {
       "route": "/configure/discovery",
       "label": "Discovery",
-      "group": "Configure",
+      "group": "Configuration",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1411,8 +1411,8 @@
     },
     {
       "route": "/configure/mappings",
-      "label": "Mappings",
-      "group": "Configure",
+      "label": "Schema mapping",
+      "group": "Integration Console",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1446,7 +1446,7 @@
     {
       "route": "/configure/policies",
       "label": "Policies",
-      "group": "Configure",
+      "group": "Configuration",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1480,7 +1480,7 @@
     {
       "route": "/configure/routes",
       "label": "Routes",
-      "group": "Configure",
+      "group": "Integration Console",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1514,7 +1514,7 @@
     {
       "route": "/configure/schemas",
       "label": "Schemas",
-      "group": "Configure",
+      "group": "Configuration",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1548,7 +1548,7 @@
     {
       "route": "/configure/versions",
       "label": "Compiled Versions",
-      "group": "Configure",
+      "group": "Configuration",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -1582,7 +1582,7 @@
     {
       "route": "/context",
       "label": "Living Context & Memory",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -1614,7 +1614,7 @@
     {
       "route": "/context/bundles",
       "label": "Bundles & Projections",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -1644,7 +1644,7 @@
     {
       "route": "/context/continuity",
       "label": "Continuity & Checkpoints",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -1676,7 +1676,7 @@
     {
       "route": "/context/data-quality",
       "label": "Data Quality",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1708,7 +1708,7 @@
     {
       "route": "/context/fabric",
       "label": "Fabric Store Overview",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -1740,7 +1740,7 @@
     {
       "route": "/context/files",
       "label": "Files, Documents & Media",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -1772,7 +1772,7 @@
     {
       "route": "/context/graph",
       "label": "Records & Lineage",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -1804,7 +1804,7 @@
     {
       "route": "/context/inspector",
       "label": "Context Inspector",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1836,7 +1836,7 @@
     {
       "route": "/context/knowledge",
       "label": "Knowledge",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -1868,7 +1868,7 @@
     {
       "route": "/context/memory-providers",
       "label": "Memory Providers",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [
@@ -1902,7 +1902,7 @@
     {
       "route": "/context/retrieval-testing",
       "label": "Retrieval Testing",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1934,7 +1934,7 @@
     {
       "route": "/control-plane",
       "label": "Control plane",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -1965,8 +1965,8 @@
     },
     {
       "route": "/developers",
-      "label": "API Reference",
-      "group": "Developers",
+      "label": "API registry",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [],
@@ -1996,7 +1996,7 @@
     {
       "route": "/developers/docs",
       "label": "Documentation",
-      "group": "Developers",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2027,8 +2027,8 @@
     },
     {
       "route": "/developers/keys",
-      "label": "API Keys",
-      "group": "Developers",
+      "label": "API keys",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2060,8 +2060,8 @@
     },
     {
       "route": "/developers/logs",
-      "label": "Request Logs",
-      "group": "Developers",
+      "label": "Request logs",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2093,7 +2093,7 @@
     {
       "route": "/developers/mcp-pool",
       "label": "Developer MCP Pool",
-      "group": "Developers",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2124,8 +2124,8 @@
     },
     {
       "route": "/developers/playground",
-      "label": "API Playground",
-      "group": "Developers",
+      "label": "API explorer",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2159,8 +2159,8 @@
     },
     {
       "route": "/developers/repositories",
-      "label": "Repository Manager",
-      "group": "Developers",
+      "label": "Repositories",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2191,8 +2191,8 @@
     },
     {
       "route": "/developers/sdk",
-      "label": "SDK Manager",
-      "group": "Developers",
+      "label": "SDKs",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2225,8 +2225,8 @@
     },
     {
       "route": "/developers/testing",
-      "label": "Testing Center",
-      "group": "Developers",
+      "label": "Testing",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2257,8 +2257,8 @@
     },
     {
       "route": "/developers/usage",
-      "label": "Usage",
-      "group": "Developers",
+      "label": "Usage & rate limits",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2290,7 +2290,7 @@
     {
       "route": "/developers/webhooks",
       "label": "Webhooks",
-      "group": "Developers",
+      "group": "Integration Manager",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2322,7 +2322,7 @@
     {
       "route": "/developers/workbench",
       "label": "Developer Workbench",
-      "group": "Developers",
+      "group": "API Management",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2354,7 +2354,7 @@
     {
       "route": "/govern/alerts",
       "label": "Alerts",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2386,7 +2386,7 @@
     {
       "route": "/govern/approvals",
       "label": "Approvals",
-      "group": "Govern",
+      "group": "Governance",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2420,7 +2420,7 @@
     {
       "route": "/govern/audit",
       "label": "Audit",
-      "group": "Govern",
+      "group": "Governance",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2453,8 +2453,8 @@
     },
     {
       "route": "/govern/dependencies",
-      "label": "Dependency Health",
-      "group": "Govern",
+      "label": "Dependencies",
+      "group": "Activation Manager",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2485,8 +2485,8 @@
     },
     {
       "route": "/govern/evidence",
-      "label": "Compliance & Evidence Centre",
-      "group": "Govern",
+      "label": "Compliance & evidence",
+      "group": "Governance",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2519,8 +2519,8 @@
     },
     {
       "route": "/govern/executions",
-      "label": "Hermes Execution",
-      "group": "Govern",
+      "label": "Executions & receipts",
+      "group": "Governance",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2554,7 +2554,7 @@
     {
       "route": "/govern/metrics",
       "label": "Metrics",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2586,7 +2586,7 @@
     {
       "route": "/govern/observability",
       "label": "Observability",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2618,7 +2618,7 @@
     {
       "route": "/govern/performance",
       "label": "Performance",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2649,8 +2649,8 @@
     },
     {
       "route": "/govern/policies",
-      "label": "Policies",
-      "group": "Govern",
+      "label": "Approval & access policies",
+      "group": "Governance",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2682,7 +2682,7 @@
     {
       "route": "/govern/traces",
       "label": "Traces",
-      "group": "Govern",
+      "group": "Governance",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2713,8 +2713,8 @@
     },
     {
       "route": "/integrate",
-      "label": "Integration Manager",
-      "group": "Integrate",
+      "label": "Connections",
+      "group": "Integration Manager",
       "module": "integration-manager",
       "surface": "customer-platform",
       "roles": [],
@@ -2743,8 +2743,8 @@
     },
     {
       "route": "/integrate/activate",
-      "label": "Activation Hub",
-      "group": "Integrate",
+      "label": "Capability activation",
+      "group": "Activation Manager",
       "module": "integration-manager",
       "surface": "customer-platform",
       "roles": [],
@@ -2773,8 +2773,8 @@
     },
     {
       "route": "/integrate/connection-health",
-      "label": "Connection Health",
-      "group": "Integrate",
+      "label": "Sync & connection health",
+      "group": "Integration Manager",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2807,8 +2807,8 @@
     },
     {
       "route": "/integrate/hosts",
-      "label": "Connected Hosts",
-      "group": "Integrate",
+      "label": "AI hosts",
+      "group": "AI Platform",
       "module": "integration-manager",
       "surface": "customer-platform",
       "roles": [],
@@ -2840,7 +2840,7 @@
     {
       "route": "/integrate/inventory",
       "label": "Integration inventory",
-      "group": "Integrate",
+      "group": "Integration Manager",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2872,7 +2872,7 @@
     {
       "route": "/integrate/marketplace",
       "label": "Connector Marketplace",
-      "group": "Integrate",
+      "group": "Integration Manager",
       "module": "connector-marketplace",
       "surface": "customer-platform",
       "roles": [],
@@ -2901,8 +2901,8 @@
     },
     {
       "route": "/intelligence/domains",
-      "label": "Domain Intelligence",
-      "group": "Intelligence",
+      "label": "Domain intelligence",
+      "group": "AI Platform",
       "module": "twin-ai-home",
       "surface": "customer-platform",
       "roles": [],
@@ -2931,8 +2931,8 @@
     },
     {
       "route": "/intelligence/fallback",
-      "label": "Fallback Policies",
-      "group": "Intelligence",
+      "label": "Fallback policies",
+      "group": "AI Platform",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -2963,8 +2963,8 @@
     },
     {
       "route": "/intelligence/models",
-      "label": "Models & Providers",
-      "group": "Intelligence",
+      "label": "AI providers",
+      "group": "AI Platform",
       "module": "twin-ai-home",
       "surface": "customer-platform",
       "roles": [
@@ -2997,8 +2997,8 @@
     },
     {
       "route": "/intelligence/routing",
-      "label": "Model Router",
-      "group": "Intelligence",
+      "label": "Models & routing",
+      "group": "AI Platform",
       "module": "twin-ai-home",
       "surface": "customer-platform",
       "roles": [
@@ -3032,7 +3032,7 @@
     {
       "route": "/memory",
       "label": "Published Memory",
-      "group": "Context",
+      "group": "Spine Fabric",
       "module": "memory-business-context",
       "surface": "customer-platform",
       "roles": [],
@@ -3064,7 +3064,7 @@
     {
       "route": "/operations/bindings",
       "label": "Resource Bindings",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3096,7 +3096,7 @@
     {
       "route": "/operations/center",
       "label": "Operations Center",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3128,7 +3128,7 @@
     {
       "route": "/operations/deployments",
       "label": "Deployment Manager",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3160,7 +3160,7 @@
     {
       "route": "/operations/environments",
       "label": "Environment Manager",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3192,7 +3192,7 @@
     {
       "route": "/operations/incidents",
       "label": "Incidents",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3224,7 +3224,7 @@
     {
       "route": "/operations/infrastructure",
       "label": "Infrastructure Manager",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3256,7 +3256,7 @@
     {
       "route": "/operations/networking",
       "label": "Networking",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3288,7 +3288,7 @@
     {
       "route": "/operations/pipelines",
       "label": "Bitbucket Pipelines",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3320,7 +3320,7 @@
     {
       "route": "/operations/recovery",
       "label": "Backup & Recovery",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3352,7 +3352,7 @@
     {
       "route": "/operations/secrets",
       "label": "Secrets Manager",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3384,7 +3384,7 @@
     {
       "route": "/operations/services",
       "label": "Service Manager",
-      "group": "Govern",
+      "group": "Operations",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3416,7 +3416,7 @@
     {
       "route": "/organization/application-registry",
       "label": "Application Registry",
-      "group": "Admin",
+      "group": "Administration",
       "module": "organization-admin",
       "surface": "platform-administration",
       "roles": [
@@ -3447,8 +3447,8 @@
     },
     {
       "route": "/pipelines",
-      "label": "Pipelines",
-      "group": "Pipelines",
+      "label": "Pipeline configuration",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "customer-platform",
       "roles": [
@@ -3481,8 +3481,8 @@
     },
     {
       "route": "/pipelines/automation",
-      "label": "Automation Manager",
-      "group": "Pipelines",
+      "label": "Automations",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3513,8 +3513,8 @@
     },
     {
       "route": "/pipelines/loaders",
-      "label": "Loader Manager",
-      "group": "Pipelines",
+      "label": "Loaders",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3545,8 +3545,8 @@
     },
     {
       "route": "/pipelines/normalizers",
-      "label": "Normalizer Manager",
-      "group": "Pipelines",
+      "label": "Transformations",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3578,7 +3578,7 @@
     {
       "route": "/pipelines/reconciliation",
       "label": "Reconciliation",
-      "group": "Pipelines",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "customer-platform",
       "roles": [
@@ -3611,8 +3611,8 @@
     },
     {
       "route": "/pipelines/runs",
-      "label": "Runs",
-      "group": "Pipelines",
+      "label": "Run history",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "customer-platform",
       "roles": [
@@ -3645,8 +3645,8 @@
     },
     {
       "route": "/pipelines/scheduler",
-      "label": "Job Scheduler",
-      "group": "Pipelines",
+      "label": "Scheduler",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3677,8 +3677,8 @@
     },
     {
       "route": "/pipelines/tasks",
-      "label": "Task Manager",
-      "group": "Pipelines",
+      "label": "Tasks",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3709,8 +3709,8 @@
     },
     {
       "route": "/pipelines/triggers",
-      "label": "Trigger Manager",
-      "group": "Pipelines",
+      "label": "Triggers",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3741,8 +3741,8 @@
     },
     {
       "route": "/pipelines/workflows",
-      "label": "Workflows",
-      "group": "Pipelines",
+      "label": "Integration flows",
+      "group": "Integration Console",
       "module": "governance-operations",
       "surface": "customer-platform",
       "roles": [
@@ -3776,7 +3776,7 @@
     {
       "route": "/platform/configuration-fabric",
       "label": "Configuration Fabric",
-      "group": "Configure",
+      "group": "Configuration",
       "module": "configuration-manager",
       "surface": "customer-platform",
       "roles": [
@@ -3810,7 +3810,7 @@
     {
       "route": "/readiness",
       "label": "Readiness",
-      "group": "Home",
+      "group": "Activation Manager",
       "module": "shared",
       "surface": "customer-platform",
       "roles": [],
@@ -3840,7 +3840,7 @@
     {
       "route": "/settings/feature-flags",
       "label": "Feature Flags",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3872,7 +3872,7 @@
     {
       "route": "/settings/notifications",
       "label": "Notifications",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3904,7 +3904,7 @@
     {
       "route": "/settings/preferences",
       "label": "Preferences",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3936,7 +3936,7 @@
     {
       "route": "/settings/support",
       "label": "Support",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [
@@ -3968,7 +3968,7 @@
     {
       "route": "/settings/workspaces",
       "label": "Workspace Settings",
-      "group": "Admin",
+      "group": "Administration",
       "module": "governance-operations",
       "surface": "platform-administration",
       "roles": [

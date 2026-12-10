@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PageHeader, PlatformBadge, StateSurface, unbound } from "@spineworkspace/design-system/primitives";
 import { findDestination, type Binding } from "@/lib/navigation-catalog";
 import { destinationIcon } from "@/lib/navigation-icons";
+import { ModuleSummary, ModuleTabs } from "./module-chrome";
 
 /**
  * Page chrome shared by every console module: breadcrumb, title, binding badge,
@@ -86,7 +87,14 @@ export function ConsolePage({
           </>
         }
       />
-      <div className="flex-1 p-4 sm:p-6 lg:p-7">{children}</div>
+      <div className="flex-1 p-4 sm:p-6 lg:p-7">
+        {/* Designs 15–22: the module's summary strip (landing page only) and its tab row. */}
+        <div className="mb-5 space-y-4 empty:hidden">
+          <ModuleSummary route={route} />
+          <ModuleTabs route={route} />
+        </div>
+        {children}
+      </div>
     </div>
   );
 }
