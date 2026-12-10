@@ -8,9 +8,9 @@
     "destinations": 118,
     "designed": 59,
     "backlog": 59,
-    "frames": 90,
-    "appliedInCode": 39,
-    "externalFrames": 26
+    "frames": 89,
+    "appliedInCode": 40,
+    "externalFrames": 27
   },
   "designedDestinations": {
     "/": [
@@ -194,8 +194,7 @@
       "Memory Stores"
     ],
     "/onboarding": [
-      "IDN-ONB-001",
-      "cj7qgh6O9kLV6jLLxA9U"
+      "IDN-ONB-001"
     ],
     "/operations/bindings": [
       "s1K05PwTAvxC80uDagIX"

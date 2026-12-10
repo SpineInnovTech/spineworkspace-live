@@ -17,7 +17,7 @@
     "screensFramedOnlyWithoutSource": 2,
     "screensWithCandidateImplementation": 2,
     "framesRecorded": 116,
-    "framesApplied": 39,
+    "framesApplied": 40,
     "destinations": 118,
     "destinationsDesigned": 59,
     "destinationsApplied": 42,
@@ -1306,6 +1306,14 @@
       "surface": "apps/platform Overview (control plane overview)",
       "routes": [
         "/"
+      ]
+    },
+    {
+      "frame": "zFBW17aVx1ECTSK1ATLc",
+      "markerValue": "IDN-AUTH-001",
+      "surface": "apps/platform console sign-in",
+      "routes": [
+        "/login"
       ]
     }
   ],

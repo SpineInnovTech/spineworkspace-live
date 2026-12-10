@@ -266,6 +266,13 @@
       "surface": "apps/platform Overview (control plane overview)",
       "marker": "data-uxpilot-frame",
       "note": "Shell, KPI row and module panels follow design 14. Every tile and panel is one Board or Govern read with its own empty, denied, not-configured and unavailable state; labels name what the read measures where the Gateway does not report the design value (MCP tool count, API request count, token usage)."
+    },
+    {
+      "frame": "zFBW17aVx1ECTSK1ATLc",
+      "surface": "apps/platform console sign-in",
+      "marker": "data-uxpilot-frame",
+      "markerValue": "IDN-AUTH-001",
+      "note": "Design 26 has the same layout as IDN-AUTH-001, which the sign-in already follows. Applied from 26: the held deep-link notice and the Spine Platform name. Not copied: the Zero Trust, private VPC and data residency claims, the MFA and passkey readiness sample values and the node id, none of which a read evidences; the expired-invitation state belongs to invitation acceptance in the Workbench."
     }
   ],
   "frames": [
@@ -927,15 +934,7 @@
       "title": "One Auth \u2014 Sign In / Sign Up",
       "app": "platform",
       "destinations": ["/login"],
-      "appliedInCode": false,
-      "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
-    },
-    {
-      "id": "cj7qgh6O9kLV6jLLxA9U",
-      "title": "Workspace Onboarding \u2014 Setup steps",
-      "app": "platform",
-      "destinations": ["/onboarding"],
-      "appliedInCode": false,
+      "appliedInCode": true,
       "note": "UX Pilot page 6xsuJ0X1vW5YNGzKwRk0 (Platform Console set, read 2026-12-07; copies in the project files designs/uxpilot/)"
     }
   ],
@@ -1058,6 +1057,11 @@
     {
       "id": "ib5ENcnS9xSD5DiGCxGE",
       "reason": "Chat-first Twin home (design #25); Workspace application, not apps/platform."
+    },
+    {
+      "id": "cj7qgh6O9kLV6jLLxA9U",
+      "title": "Workspace Onboarding \u2014 Setup steps",
+      "reason": "Workspace onboarding (design #27): onboarding lives only in the Human Workbench (apps/web); the Platform /onboarding route redirects to the console home (founder decision, 2026-11-25)."
     }
   ],
   "notCopied": [
