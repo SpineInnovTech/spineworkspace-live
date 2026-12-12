@@ -1,41 +1,29 @@
-# web.Dockerfile — Next.js standalone build for apps/web
-# Multi-stage build: install → build → runtime
-#
-# Usage:
-#   docker build -f infra/docker/web.Dockerfile -t iw-web .
-#   docker run -p 3000:3000 iw-web
-
-FROM node:22-slim AS base
-RUN npm install -g pnpm@10.4.1
+# Optional Next.js standalone target for this repository's apps/web.
+FROM node:22-bookworm-slim AS build
 WORKDIR /app
-
-# ─── Install stage ───────────────────────────────────────────────────────────
-FROM base AS install
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json ./
-COPY apps/web/package.json apps/web/
-# Copy only package.jsons of internal dependencies to satisfy workspace resolution
-COPY packages/ ./packages/
-COPY services/ ./services/
-RUN pnpm install --frozen-lockfile --filter @integratewise/web...
-
-# ─── Build stage ─────────────────────────────────────────────────────────────
-FROM base AS build
-COPY --from=install /app/node_modules ./node_modules
-COPY --from=install /app/apps/web/node_modules ./apps/web/node_modules
+RUN npm install --global pnpm@10.4.1
 COPY . .
-RUN pnpm --filter @integratewise/web build
+ENV NODE_OPTIONS=--max-old-space-size=3072
+RUN pnpm install --frozen-lockfile \
+    && pnpm -r --filter './packages/*' build \
+    && pnpm --dir apps/web run build
 
-# ─── Runtime stage ───────────────────────────────────────────────────────────
-FROM node:22-slim AS runtime
+# Next can place the entry under apps/web when tracing monorepo dependencies.
+WORKDIR /app/apps/web
+RUN set -eu; \
+    entry=server.js; \
+    if [ -f .next/standalone/apps/web/server.js ]; then entry=apps/web/server.js; fi; \
+    node --check ".next/standalone/$entry"; \
+    appdir=".next/standalone/$(dirname "$entry")"; \
+    mkdir -p "$appdir/.next"; \
+    cp -a .next/static "$appdir/.next/"; \
+    cp -a public "$appdir/"; \
+    ln -s "$entry" .next/standalone/start.cjs
+
+FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
-
-ENV NODE_ENV=production
-ENV PORT=3000
-
-COPY --from=build /app/apps/web/.next/standalone ./
-COPY --from=build /app/apps/web/.next/static ./apps/web/.next/static
-COPY --from=build /app/apps/web/public ./apps/web/public
-
+ENV NODE_ENV=production PORT=3000
+COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./
+USER node
 EXPOSE 3000
-
-CMD ["node", "apps/web/server.js"]
+CMD ["node", "start.cjs"]
